@@ -7,9 +7,10 @@ public sealed record HistoricalSource(string Name, string Url);
 
 public sealed record HistoricalTransportSite(string Id, string Kind, string Name, string Location,
     [property: JsonRequired] double Longitude, [property: JsonRequired] double Latitude,
-    IReadOnlyList<HistoricalSource> Sources, string? Note, int? ContainerVesselCalls);
+    IReadOnlyList<HistoricalSource>? Sources, int? ContainerVesselCalls, string? SourceGroup = null, string? SourceRecord = null);
 
-public sealed record HistoricalInfrastructure(int ReferenceYear, IReadOnlyList<HistoricalTransportSite> Sites)
+public sealed record HistoricalInfrastructure(int ReferenceYear, IReadOnlyList<HistoricalTransportSite> Sites,
+    IReadOnlyDictionary<string, IReadOnlyList<HistoricalSource>>? SourceGroups = null)
 {
     public static HistoricalInfrastructure Load(string path)
     {
@@ -18,6 +19,11 @@ public sealed record HistoricalInfrastructure(int ReferenceYear, IReadOnlyList<H
         if (catalog is not { ReferenceYear: 2000, Sites.Count: > 0 })
         {
             throw new InvalidDataException("The historical infrastructure catalog must contain sites for 2000.");
+        }
+
+        if (catalog.SourceGroups?.Values.Any(sources => !AreValid(sources)) == true)
+        {
+            throw new InvalidDataException("An infrastructure source group must contain valid sources.");
         }
 
         HashSet<string> ids = new(StringComparer.Ordinal);
@@ -30,7 +36,9 @@ public sealed record HistoricalInfrastructure(int ReferenceYear, IReadOnlyList<H
                 !double.IsFinite(site.Longitude) || site.Longitude is < -180 or > 180 ||
                 !double.IsFinite(site.Latitude) || site.Latitude is < -90 or > 90 ||
                 (site.ContainerVesselCalls is { } calls && (site.Kind != "port" || calls <= 0)) ||
-                site.Sources is not { Count: > 0 } || site.Sources.Any(source => !IsValid(source)))
+                (site.SourceGroup is { } group
+                    ? catalog.SourceGroups?.ContainsKey(group) != true || string.IsNullOrWhiteSpace(site.SourceRecord)
+                    : !AreValid(site.Sources)))
             {
                 throw new InvalidDataException($"Invalid historical infrastructure site '{site?.Id}'.");
             }
@@ -38,6 +46,8 @@ public sealed record HistoricalInfrastructure(int ReferenceYear, IReadOnlyList<H
 
         return catalog;
     }
+
+    private static bool AreValid(IReadOnlyList<HistoricalSource>? sources) => sources is { Count: > 0 } && sources.All(IsValid);
 
     private static bool IsValid(HistoricalSource? source) =>
         source is not null && !string.IsNullOrWhiteSpace(source.Name) &&

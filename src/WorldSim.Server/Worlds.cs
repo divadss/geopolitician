@@ -68,13 +68,20 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     double Satisfaction, double GdpPerCapita, double IncomeTaxRate, double SalesTaxRate, double IncomeTaxCollected,
     double SalesTaxCollected, double BudgetBalance, double Debt, int GovernmentTerm, EnergyView Energy,
     IReadOnlyList<RegionView> Regions, BudgetAccounts? Budget, TourismIndicators? Tourism, ServiceIndicators? Services,
-    ElectionView? Election, ExecutiveView? Executive, ParliamentaryView? Parliamentary);
+    ElectionView? Election, ExecutiveView? Executive, ParliamentaryView? Parliamentary, OfficeView? Leader);
 
-internal sealed record ElectionView(string Chamber, int TermYears, DateOnly? NextElection, bool RecordedPollingDate, bool TermIsMaximum);
+internal sealed record ElectionView(string Chamber, int TermYears, DateOnly? NextElection, bool RecordedPollingDate,
+    bool TermIsMaximum, bool TermIsEstimated, bool RenewsInParts, bool FormsGovernment, CandidateView? Winner,
+    IReadOnlyList<CandidateView>? Candidates);
+internal sealed record CandidateView(string? Name, string Party)
+{
+    public static CandidateView From(ElectionCandidate candidate) => new(candidate.Name, candidate.Party);
+}
 internal sealed record ParliamentaryView(OfficeView HeadOfGovernment, OfficeView HeadOfState, IReadOnlyList<string> GoverningParties);
 internal sealed record OfficeView(string Title, string? Holder, DateOnly InOfficeSince, int? TermYears = null);
 internal sealed record ExecutiveView(string Office, string? Incumbent, DateOnly TermStarted, int TermYears,
-    DateOnly? NextElection, bool RecordedPollingDate, DateOnly? Inauguration);
+    DateOnly? NextElection, bool RecordedPollingDate, DateOnly? Inauguration, string? Party, CandidateView? PresidentElect,
+    IReadOnlyList<CandidateView>? Candidates, int? NextTermYears, int? MaximumTerms, bool LifetimeLimit);
 internal sealed record EnergyView(double Coverage, double Stock, double Imports, double Exports);
 
 internal sealed record TourismIndicators(long BedNights, long AvailableBedNights, double ForeignReceiptsUsd,
@@ -98,6 +105,44 @@ internal sealed record WorldView(
 
 internal static class WorldViews
 {
+    private static OfficeView? DescribeLeader(CountryDefinition definition, CountryState state)
+    {
+        if (definition.Leadership is not { } leadership ||
+            (!leadership.SeparateOffice && (state.ExecutiveCycle is not null || state.ParliamentaryOffices is not null)))
+        {
+            return null;
+        }
+
+        var opening = leadership.Opening;
+        return new(opening.Title, state.NationalOffice?.Name ?? opening.Holder, state.NationalOffice?.InOfficeSince ?? opening.InOfficeSince);
+    }
+
+    private static ExecutiveView? DescribeExecutive(CountryDefinition definition, CountryState state, DateOnly date, bool selected)
+    {
+        if (definition.ExecutiveElectionLaw is not { } law || state.ExecutiveCycle is not { } cycle) return null;
+
+        var termYears = cycle.CurrentTermYears ?? law.TermYears;
+        var pending = cycle.PendingTransition;
+        var rules = law.RulesFor(date, cycle.NextElection);
+        var nextTermYears = pending?.TermYears ?? rules.TermYears;
+        return new(law.Office, cycle.Officeholder.Name, cycle.Officeholder.TermStarted, termYears,
+            cycle.NextElection == DateOnly.MaxValue ? null : cycle.NextElection, cycle.NextElection == law.FirstElection,
+            pending?.Inauguration, cycle.Officeholder.Party,
+            pending?.Winner is { } winner ? CandidateView.From(winner) : null,
+            selected && pending is null
+                ? DisplayCandidates(definition.CompetitiveElections?.Presidency, cycle.NextElection,
+                    candidate => rules.CanStand(cycle, candidate.Name)) : null,
+            nextTermYears == termYears ? null : nextTermYears,
+            rules.MaximumTerms == int.MaxValue ? null : rules.MaximumTerms, rules.LifetimeLimit);
+    }
+
+    private static CandidateView[]? DisplayCandidates(ElectionRoster? roster, DateOnly date, Predicate<ElectionCandidate>? eligible = null)
+    {
+        if (date == DateOnly.MaxValue || roster is null || roster.Candidates(date.Year) is not { Length: > 0 } candidates) return null;
+        return eligible is null ? Array.ConvertAll(candidates, CandidateView.From) :
+            [.. candidates.Where(candidate => eligible(candidate)).Select(CandidateView.From)];
+    }
+
     public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved,
         string? territoryId, bool regionalMetrics)
     {
@@ -169,19 +214,20 @@ internal static class WorldViews
                 nationalServices,
                 definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle
                     ? new ElectionView(law.Chamber, cycle.TermYears,
-                        state.NextElection == DateOnly.MaxValue ? null : state.NextElection, state.NextElection == law.FirstElection, law.TermIsMaximum)
+                        state.NextElection == DateOnly.MaxValue ? null : state.NextElection,
+                        law.HasObservedFirstPoll && state.NextElection == law.FirstElection, law.TermIsMaximum,
+                        law.SharedSchedule?.TermIsEstimated == true, law.SharedSchedule?.RenewsInParts == true, law.FormsGovernment,
+                        state.LegislativeWinner is { } winner ? CandidateView.From(winner) : null,
+                        selected ? DisplayCandidates(definition.CompetitiveElections?.Legislature, state.NextElection) : null)
                     : null,
-                definition.ExecutiveElectionLaw is { } executive && state.ExecutiveCycle is { } presidency
-                    ? new ExecutiveView(executive.Office, presidency.Officeholder.Name, presidency.Officeholder.TermStarted,
-                        executive.TermYears, presidency.NextElection == DateOnly.MaxValue ? null : presidency.NextElection,
-                        presidency.NextElection == executive.FirstElection, presidency.PendingTransition?.Inauguration)
-                    : null,
+                DescribeExecutive(definition, state, world.Date, selected),
                 definition.ParliamentaryProfile is { } profile && state.ParliamentaryOffices is { } offices
                     ? new ParliamentaryView(new(profile.HeadOfGovernment.Title,
                         offices.HeadOfGovernment.Name, offices.HeadOfGovernment.InOfficeSince),
                         new(profile.HeadOfState.Title, offices.HeadOfState.Name, offices.HeadOfState.InOfficeSince, profile.HeadOfStateTermYears),
-                        offices.HeadOfGovernment.Name is not null ? profile.OpeningGoverningParties : [])
-                    : null));
+                        offices.HeadOfGovernment.Name == profile.HeadOfGovernment.Holder ? profile.OpeningGoverningParties :
+                            state.LegislativeWinner is { } cabinet ? [cabinet.Party] : [])
+                    : null, DescribeLeader(definition, state)));
         }
 
         var territories = scenario.Countries.SelectMany(country => country.Regions).ToDictionary(region => region.Id,

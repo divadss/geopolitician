@@ -17,10 +17,31 @@ internal static class ParliamentaryCalendar
     {
         if (state.ParliamentaryOffices is not { } offices) return state;
 
-        var term = NextHeadOfStateTerm(offices, definition.ParliamentaryProfile);
+        var profile = definition.ParliamentaryProfile;
+        if (definition.Leadership is { } leadership && profile is not null)
+        {
+            if (offices.HeadOfGovernment.Name is null)
+            {
+                var government = offices.HeadOfGovernment;
+                offices = offices with
+                {
+                    HeadOfGovernment = government with { Name = leadership.NameFor(government.InOfficeSince, profile.HeadOfGovernment.Title) },
+                };
+            }
+            if (offices.HeadOfState.Name is null)
+            {
+                var headOfState = offices.HeadOfState;
+                offices = offices with
+                {
+                    HeadOfState = headOfState with { Name = leadership.NameFor(headOfState.InOfficeSince, profile.HeadOfState.Title) },
+                };
+            }
+        }
+
+        var term = NextHeadOfStateTerm(offices, profile);
         while (term <= date && term < DateOnly.MaxValue)
         {
-            offices = BeginHeadOfStateTerm(offices, term);
+            offices = BeginHeadOfStateTerm(offices, definition, term);
             term = NextHeadOfStateTerm(offices, definition.ParliamentaryProfile);
         }
 
@@ -39,7 +60,7 @@ internal static class ParliamentaryCalendar
         const string type = "head_of_state_term_started";
         events?.Add(new(ElectionCalendar.EventId(date, type, definition.Id), type, date, definition.Id, null,
             "New head of state term", $"A new term began for the office of {profile.HeadOfState.Title}.", null));
-        return state with { ParliamentaryOffices = BeginHeadOfStateTerm(offices, date) };
+        return state with { ParliamentaryOffices = BeginHeadOfStateTerm(offices, definition, date) };
     }
 
     private static DateOnly NextHeadOfStateTerm(ParliamentaryOffices offices, ParliamentaryProfile? profile) =>
@@ -47,6 +68,9 @@ internal static class ParliamentaryCalendar
             ? ElectionCalendar.AddYears(offices.HeadOfState.InOfficeSince, years)
             : DateOnly.MaxValue;
 
-    private static ParliamentaryOffices BeginHeadOfStateTerm(ParliamentaryOffices offices, DateOnly date) =>
-        offices with { HeadOfState = new(null, date) };
+    private static ParliamentaryOffices BeginHeadOfStateTerm(ParliamentaryOffices offices, CountryDefinition definition, DateOnly date) =>
+        offices with
+        {
+            HeadOfState = new(definition.Leadership?.NameFor(date, definition.ParliamentaryProfile!.HeadOfState.Title, offices.HeadOfState.Name), date),
+        };
 }

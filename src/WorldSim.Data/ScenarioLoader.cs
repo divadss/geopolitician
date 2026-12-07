@@ -12,6 +12,7 @@ public static class ScenarioLoader
         using var stream = File.OpenRead(path);
         var scenario = JsonSerializer.Deserialize<Scenario>(stream, JsonOptions)
             ?? throw new InvalidDataException("A scenario is required.");
+        scenario = PoliticalCatalogLoader.Apply(scenario, path);
         Validate(scenario);
         return scenario;
     }
@@ -53,6 +54,13 @@ public static class ScenarioLoader
             if (country.ExecutiveElectionLaw is { } executive)
             {
                 ValidateExecutiveElectionLaw(executive, scenario.Start);
+            }
+            if (country.Leadership is { } leadership &&
+                (!ValidOpeningOffice(leadership.Opening, scenario.Start) ||
+                 leadership.FictionalNames is not { Count: >= 2 } names || names.Any(string.IsNullOrWhiteSpace) ||
+                 names.Distinct(StringComparer.Ordinal).Count() != names.Count))
+            {
+                throw new InvalidDataException($"Invalid leadership profile for {country.Id}.");
             }
             if (country.ParliamentaryProfile is { } profile)
             {
@@ -133,7 +141,8 @@ public static class ScenarioLoader
         if (string.IsNullOrWhiteSpace(law.Chamber) || law.TermYears is < 1 or > 12 ||
             law.PreviousElection >= start || law.FirstElection <= start || law.FirstElection.Year >= 9999 ||
             law.PollingMonth is < 1 or > 12 || !ValidPollingRule(law.PollingWeekday, law.PollingWeek, law.PollingStartDay) ||
-            !IsHistoricalSource(law.LawSource) || !IsHistoricalSource(law.ElectionSource))
+            (law.SharedSchedule?.TermIsEstimated != true && !IsHistoricalSource(law.LawSource)) ||
+            (law.HasObservedFirstPoll && !IsHistoricalSource(law.ElectionSource)))
         {
             throw new InvalidDataException("A historical election law requires a sourced date, term and polling schedule.");
         }
@@ -141,7 +150,10 @@ public static class ScenarioLoader
         var previous = start;
         foreach (var amendment in law.Amendments ?? [])
         {
-            if (amendment.EffectiveDate <= previous || amendment.EffectiveDate == DateOnly.MaxValue || amendment.TermYears is < 1 or > 12)
+            if (amendment.EffectiveDate <= previous || amendment.EffectiveDate == DateOnly.MaxValue ||
+                amendment.TermYears is < 1 or > 12 || amendment.PollingMonth is < 1 or > 12 ||
+                (amendment.PollingWeek is { } week &&
+                    (amendment.PollingMonth is null || !ValidPollingRule(law.PollingWeekday, week, law.PollingStartDay))))
             {
                 throw new InvalidDataException("Election law amendments must be in effective-date order and have a valid term.");
             }
@@ -175,13 +187,13 @@ public static class ScenarioLoader
     {
         if (string.IsNullOrWhiteSpace(law.Office) || law.TermYears is < 1 or > 12 || law.MaximumConsecutiveTerms < 1 ||
             law.OpeningOfficeholder is not { } opening || string.IsNullOrWhiteSpace(opening.Name) ||
-            opening.ConsecutiveTerms < 1 || opening.ConsecutiveTerms > law.MaximumConsecutiveTerms ||
+            opening.ConsecutiveTerms < 0 || opening.ConsecutiveTerms > law.MaximumConsecutiveTerms ||
             law.PreviousElection == default || law.PreviousElection >= start ||
             opening.TermStarted <= law.PreviousElection || opening.TermStarted > start ||
             law.FirstElection <= start || law.FirstElection.Year >= 9999 || law.FirstInauguration <= law.FirstElection ||
             law.FirstInauguration.Year > law.FirstElection.Year + 1 ||
             (law.FirstInauguration.Month == 2 && law.FirstInauguration.Day == 29) ||
-            !ValidPollingRule(law.PollingWeekday, law.PollingWeek, law.PollingStartDay) ||
+            (!law.ProjectByAnniversary && !ValidPollingRule(law.PollingWeekday, law.PollingWeek, law.PollingStartDay)) ||
             !IsHistoricalSource(law.LawSource) || !IsHistoricalSource(law.PollingSource) ||
             !IsHistoricalSource(law.ElectionSource) || !IsHistoricalSource(law.OfficeholderSource))
         {
@@ -189,22 +201,44 @@ public static class ScenarioLoader
         }
 
         // Check the whole recurring window so a calendar shift cannot move inauguration ahead of polling.
-        var pollingStart = law.PollingStartDay + (law.PollingWeek - 1) * 7;
+        var pollingStart = law.ProjectByAnniversary ? law.FirstElection.Day : law.PollingStartDay + (law.PollingWeek - 1) * 7;
         var pollingMonth = law.FirstElection.Month;
-        var latestPollingDay = pollingStart + 6;
+        var latestPollingDay = law.ProjectByAnniversary ? pollingStart : pollingStart + 6;
         if (latestPollingDay > DateTime.DaysInMonth(2001, pollingMonth) ||
-            law.FirstElection.Day < pollingStart || law.FirstElection.Day > latestPollingDay ||
-            law.FirstElection.DayOfWeek != law.PollingWeekday ||
             (law.FirstInauguration.Year == law.FirstElection.Year &&
                 law.FirstInauguration <= new DateOnly(law.FirstElection.Year, pollingMonth, latestPollingDay)) ||
             (law.TermYears == 1 && law.FirstInauguration >= new DateOnly(law.FirstElection.Year + 1, pollingMonth, pollingStart)))
         {
             throw new InvalidDataException("The executive inauguration must fall between ordinary polling dates.");
         }
+        var previousAmendment = start;
+        foreach (var amendment in law.Amendments ?? [])
+        {
+            if (amendment.EffectiveDate <= previousAmendment || amendment.EffectiveDate == DateOnly.MaxValue ||
+                amendment.ElectionsFrom < amendment.EffectiveDate ||
+                amendment.TermYears is < 1 or > 12 || amendment.MaximumConsecutiveTerms is < 1 ||
+                (amendment.TermYears is null && amendment.MaximumConsecutiveTerms is null && amendment.Inauguration is null) ||
+                (amendment.AppliesToSittingTerm && (amendment.TermYears is null || amendment.ElectionsFrom is not null)) ||
+                string.IsNullOrWhiteSpace(amendment.Description) || !IsHistoricalSource(amendment.Source))
+            {
+                throw new InvalidDataException("Executive amendments require ordered effective dates, sourced descriptions and valid rules.");
+            }
+
+            if (amendment.Inauguration is { } inauguration &&
+                (inauguration.Month is < 1 or > 12 || inauguration.Day < 1 ||
+                    inauguration.Day > DateTime.DaysInMonth(2001, inauguration.Month) ||
+                    (law.FirstInauguration.Year == law.FirstElection.Year &&
+                        (inauguration.Month, inauguration.Day).CompareTo((pollingMonth, latestPollingDay)) <= 0)))
+            {
+                throw new InvalidDataException("An amended executive inauguration must follow the recurring polling window.");
+            }
+
+            previousAmendment = amendment.EffectiveDate;
+        }
     }
 
     private static bool ValidPollingRule(DayOfWeek weekday, int week, int startDay) =>
-        Enum.IsDefined(weekday) && week is >= 1 and <= 4 && startDay is >= 1 and <= 7 && startDay + week * 7 - 1 <= 28;
+        Enum.IsDefined(weekday) && week is >= 1 and <= 4 && startDay >= 1 && startDay <= 29 - week * 7;
 
     private static bool IsHistoricalSource(string? source) =>
         Uri.TryCreate(source, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps;

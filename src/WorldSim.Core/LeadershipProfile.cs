@@ -1,0 +1,12 @@
+namespace WorldSim.Core;
+
+public sealed record LeadershipProfile(OpeningOffice Opening, IReadOnlyList<string> FictionalNames, bool SeparateOffice = false, bool ChangesWithCabinet = false)
+{
+    public string NameFor(DateOnly accession, string office, string? predecessor = null)
+    {
+        var seed = unchecked((uint)accession.DayNumber * 16777619u);
+        foreach (var character in office) seed = unchecked(seed * 16777619u ^ character);
+        var index = (int)(seed % (uint)FictionalNames.Count);
+        return FictionalNames[index] == predecessor ? FictionalNames[(index + 1) % FictionalNames.Count] : FictionalNames[index];
+    }
+}

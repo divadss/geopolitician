@@ -1,0 +1,234 @@
+{
+  "airports": {
+    "BKK": {
+      "name": "Bangkok International Airport (Don Mueang)",
+      "location": "Bangkok, Thailand",
+      "latitude": 13.91258,
+      "longitude": 100.60675,
+      "country": "TH"
+    },
+    "IST": {
+      "name": "Istanbul Atatürk Airport",
+      "location": "Istanbul, Türkiye",
+      "latitude": 40.9769,
+      "longitude": 28.8146,
+      "country": "TR"
+    },
+    "MNL": {
+      "name": "Ninoy Aquino International Airport",
+      "location": "Manila, Philippines",
+      "latitude": 14.5086,
+      "longitude": 121.0198,
+      "country": "PH"
+    },
+    "KUL": {
+      "name": "Kuala Lumpur International Airport",
+      "location": "Sepang, Malaysia",
+      "latitude": 2.7456,
+      "longitude": 101.7099,
+      "country": "MY"
+    },
+    "TXL": {
+      "name": "Berlin Tegel Airport",
+      "location": "Berlin, Germany",
+      "latitude": 52.5597,
+      "longitude": 13.2877,
+      "country": "DE"
+    },
+    "TSE": {
+      "name": "Astana International Airport",
+      "location": "Astana, Kazakhstan",
+      "latitude": 51.0222,
+      "longitude": 71.4669,
+      "country": "KZ"
+    },
+    "DOH": {
+      "name": "Doha International Airport",
+      "location": "Doha, Qatar",
+      "latitude": 25.261,
+      "longitude": 51.565,
+      "country": "QA"
+    }
+  },
+  "excludedAirportCodes": [
+    "BER",
+    "DWC",
+    "HELX",
+    "HNDX",
+    "ISL",
+    "HXD",
+    "ICN",
+    "PKX",
+    "SZX0",
+    "HDO",
+    "SAW",
+    "SZX1",
+    "SDB",
+    "KUTX",
+    "BQSX"
+  ],
+  "excludedPortNames": [
+    "YANGSHAN",
+    "YANG SHAN",
+    "YANGSHAN DEEP WATER PORT",
+    "PORT TANGER MEDITERRANEE",
+    "TANGER MED",
+    "KHALIFA PORT",
+    "HAMAD PORT",
+    "PORT OF TAICANG",
+    "TUAS",
+    "GATEWAY TERMINAL",
+    "LONDON GATEWAY",
+    "YANGSHAN PORT",
+    "PORT TANGER MED",
+    "LONDON GATEWAY PORT",
+    "KHALIFA BIN SALMAN PORT",
+    "PRINCE RUPERT FAIRVIEW TERMINAL"
+  ],
+  "canals": [
+    {
+      "id": "canal-kiel",
+      "name": "Kiel Canal",
+      "location": "Schleswig-Holstein, Germany",
+      "longitude": 9.6375,
+      "latitude": 54.1825,
+      "country": "DE",
+      "sourceRecord": "Q144825"
+    },
+    {
+      "id": "canal-manchester",
+      "name": "Manchester Ship Canal",
+      "location": "Manchester, United Kingdom",
+      "longitude": -2.614,
+      "latitude": 53.35,
+      "country": "GB",
+      "sourceRecord": "Q935570"
+    },
+    {
+      "id": "canal-corinth",
+      "name": "Corinth Canal",
+      "location": "Corinth, Greece",
+      "longitude": 22.9915,
+      "latitude": 37.9345,
+      "country": "GR",
+      "sourceRecord": "Q182873"
+    },
+    {
+      "id": "canal-welland",
+      "name": "Welland Canal",
+      "location": "Ontario, Canada",
+      "longitude": -79.201,
+      "latitude": 43.1,
+      "country": "CA",
+      "sourceRecord": "Q1207321"
+    },
+    {
+      "id": "canal-rideau",
+      "name": "Rideau Canal",
+      "location": "Ottawa, Canada",
+      "longitude": -75.6929,
+      "latitude": 45.423,
+      "country": "CA",
+      "sourceRecord": "Q343494"
+    },
+    {
+      "id": "canal-erie",
+      "name": "Erie Canal",
+      "location": "New York, United States",
+      "longitude": -76.617,
+      "latitude": 43.064,
+      "country": "US",
+      "sourceRecord": "Q272528"
+    },
+    {
+      "id": "canal-volga-don",
+      "name": "Volga–Don Canal",
+      "location": "Volgograd, Russia",
+      "longitude": 44.371,
+      "latitude": 48.525,
+      "country": "RU",
+      "sourceRecord": "Q843525"
+    },
+    {
+      "id": "canal-rhine-main-danube",
+      "name": "Main–Danube Canal",
+      "location": "Bavaria, Germany",
+      "longitude": 11.233,
+      "latitude": 49.12,
+      "country": "DE",
+      "sourceRecord": "Q68784"
+    },
+    {
+      "id": "canal-grand",
+      "name": "Grand Canal",
+      "location": "Jiangsu, China",
+      "longitude": 119.402,
+      "latitude": 32.485,
+      "country": "CN",
+      "sourceRecord": "Q19630"
+    },
+    {
+      "id": "canal-augustow",
+      "name": "Augustów Canal",
+      "location": "Poland and Belarus",
+      "longitude": 23.206,
+      "latitude": 53.855,
+      "country": "PL",
+      "sourceRecord": "Q205154"
+    },
+    {
+      "id": "canal-caland",
+      "name": "Caland Canal",
+      "location": "Rotterdam, Netherlands",
+      "longitude": 4.164,
+      "latitude": 51.925,
+      "country": "NL",
+      "sourceRecord": "Q1050489"
+    },
+    {
+      "id": "canal-white-sea-baltic",
+      "name": "White Sea–Baltic Canal",
+      "location": "Karelia, Russia",
+      "longitude": 34.282,
+      "latitude": 63.968,
+      "country": "RU",
+      "sourceRecord": "Q461457"
+    },
+    {
+      "id": "canal-midi",
+      "name": "Canal du Midi",
+      "location": "Occitanie, France",
+      "longitude": 2.352,
+      "latitude": 43.215,
+      "country": "FR",
+      "sourceRecord": "Q207848"
+    },
+    {
+      "id": "canal-goeta",
+      "name": "Göta Canal",
+      "location": "Östergötland, Sweden",
+      "longitude": 15.107,
+      "latitude": 58.556,
+      "country": "SE",
+      "sourceRecord": "Q431863"
+    },
+    {
+      "id": "canal-danube-black-sea",
+      "name": "Danube–Black Sea Canal",
+      "location": "Constanța, Romania",
+      "longitude": 28.402,
+      "latitude": 44.259,
+      "country": "RO",
+      "sourceRecord": "Q775878"
+    },
+    {
+      "id": "canal-ithm",
+      "name": "Chesapeake and Delaware Canal",
+      "location": "Chesapeake City, United States",
+      "longitude": -75.811,
+      "latitude": 39.528,
+      "country": "US",
+      "sourceRecord": "Q1075692"
+    }
+  ]
+}

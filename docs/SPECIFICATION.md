@@ -1988,3 +1988,18 @@ Extended the historical legislative registry to seven countries with the United 
 ### 2026-12-07 · Parliamentary governments and leadership
 
 Extended the historical legislative registry to nine countries with Sweden and the United Kingdom. Added the January 2000 heads of government, heads of state and governing parties of Czechia, Germany, Sweden and the United Kingdom. Lower-house elections can change the government. Czech and German heads of state have a separate term calendar. Current officeholders appear in country details and saved snapshots. Legacy runs recover missing cabinet history from recorded election dispatches.
+
+
+### 2026-12-07 · Widespread competitive elections and candidates
+
+Expanded legislative calendars to 100 countries, including all 83 opening democracies, and separate presidential calendars to 18 countries. Added shared calendar rules and a generic four-year model for gaps. Party and candidate lists cover 63 countries, including verified nominees through 2026. The simulation resolves the winning party and candidate, preserves presidential results through inauguration, and supplies upcoming ballots for the selected country. Static election records are shared by the scenario and saved worlds retain political state.
+
+
+### 2026-12-07 · Dated presidential electoral reforms
+
+The simulation applies executive amendments from their effective dates, preserves sitting terms when mandated, and fixes the winner, term length and handover date when a presidential poll is resolved. Added the French five-year term and consecutive term limit, the Romanian direct presidential calendar and five-year reform, and the Brazilian inauguration change beginning with the 2026 contest. The observer displays a different next term length when an enacted law changes it. Legacy games retain their run and saved political outcomes. The data notes record sources and projection rules.
+
+
+### 2026-12-07 · Electoral autocracies, leaders and global infrastructure
+
+Added legislative calendars for all 57 opening electoral autocracies and separate presidential elections in Russia, Belarus, Iran and Ukraine. Added opening leadership to all 195 countries and persistent country-specific fictional successors when a named candidate is unavailable. Expanded the atlas to 500 airports, 500 ports, 500 rail sites and 96 canals with historical input records. Energy and transport layers are available in a single map disclosure. Infrastructure markers appear at regional zoom and preserve the map view at world scale. The observer displays site names, locations and available call counts. Saved games keep their established run and archive.

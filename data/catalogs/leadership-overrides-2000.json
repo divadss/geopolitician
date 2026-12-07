@@ -1,0 +1,489 @@
+{
+  "wikiNames": {
+    "BHS": "The Bahamas",
+    "BRN": "Brunei",
+    "CPV": "Cape Verde",
+    "COG": "Republic of the Congo",
+    "COD": "Democratic Republic of the Congo",
+    "CZE": "Czech Republic",
+    "SWZ": "Swaziland",
+    "MKD": "North Macedonia",
+    "FSM": "Federated States of Micronesia",
+    "PSE": "Palestinian National Authority",
+    "MMR": "Myanmar (Burma)",
+    "ZAF": "South Africa",
+    "KOR": "South Korea",
+    "PRK": "North Korea",
+    "VNM": "Vietnam",
+    "VAT": "Vatican City",
+    "USA": "United States",
+    "TZA": "Tanzania",
+    "XKX": "Kosovo",
+    "AND": "Andorra",
+    "STP": "São Tomé and Príncipe",
+    "IRL": "Republic of Ireland",
+    "NLD": "Netherlands",
+    "GMB": "The Gambia",
+    "PSX": "Palestinian National Authority"
+  },
+  "opening": {
+    "AFG": [
+      "De facto leader",
+      "Mohammed Omar",
+      "1996-09-27",
+      "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    ],
+    "BHR": [
+      "Emir",
+      "Hamad bin Isa Al Khalifa",
+      "1999-03-06",
+      "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    ],
+    "CHN": [
+      "President",
+      "Jiang Zemin",
+      "1993-03-27",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "CUB": [
+      "President of the Council of State",
+      "Fidel Castro",
+      "1976-12-02",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "ERI": [
+      "President",
+      "Isaias Afwerki",
+      "1993-05-24",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "FIN": [
+      "Prime Minister",
+      "Paavo Lipponen",
+      "1995-04-13",
+      "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    ],
+    "GHA": [
+      "President",
+      "Jerry John Rawlings",
+      "1997-01-07",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "GMB": [
+      "President",
+      "Yahya Jammeh",
+      "1996-11-06",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "IRL": [
+      "Taoiseach",
+      "Bertie Ahern",
+      "1997-06-26",
+      "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    ],
+    "IRQ": [
+      "President",
+      "Saddam Hussein",
+      "1979-07-16",
+      "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    ],
+    "LAO": [
+      "President",
+      "Khamtai Siphandone",
+      "1998-02-24",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "LBN": [
+      "Prime Minister",
+      "Salim Hoss",
+      "1998-12-04",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "LBY": [
+      "Leader of the Revolution",
+      "Muammar Gaddafi",
+      "1969-09-01",
+      "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    ],
+    "MKD": [
+      "Prime Minister",
+      "Ljubčo Georgievski",
+      "1998-11-30",
+      "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    ],
+    "MMR": [
+      "Chairman of the State Peace and Development Council",
+      "Than Shwe",
+      "1997-11-15",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "MNE": [
+      "President of Montenegro",
+      "Milo Đukanović",
+      "1998-01-15",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "MYS": [
+      "Prime Minister",
+      "Mahathir Mohamad",
+      "1981-07-16",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "NLD": [
+      "Prime Minister",
+      "Wim Kok",
+      "1994-08-22",
+      "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    ],
+    "NPL": [
+      "Prime Minister",
+      "Krishna Prasad Bhattarai",
+      "1999-05-31",
+      "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    ],
+    "PAK": [
+      "Chief Executive",
+      "Pervez Musharraf",
+      "1999-10-12",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "PER": [
+      "President",
+      "Alberto Fujimori",
+      "1995-07-28",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "POL": [
+      "Prime Minister",
+      "Jerzy Buzek",
+      "1997-10-31",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "PRY": [
+      "President",
+      "Luis Ángel González Macchi",
+      "1999-03-28",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "PSX": [
+      "President of the Palestinian Authority",
+      "Yasser Arafat",
+      "1994-07-05",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "RUS": [
+      "Acting President",
+      "Vladimir Putin",
+      "1999-12-31",
+      "https://odihr.osce.org/odihr/elections/russia/16275"
+    ],
+    "SAU": [
+      "King",
+      "Fahd bin Abdulaziz Al Saud",
+      "1982-06-13",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "SDS": [
+      "SPLM leader",
+      "John Garang",
+      "1983-05-16",
+      "https://digitallibrary.un.org/nanna/record/527747/files/E_CN.4_2005_7_Add.2-EN.pdf?registerDownload=1#page=8"
+    ],
+    "SMR": [
+      "Captains Regent",
+      "Marino Bollini and Giuseppe Arzilli",
+      "1999-10-01",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "SOM": [
+      "Faction leader",
+      "Hussein Mohamed Farrah Aidid",
+      "1996-08-02",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "SRB": [
+      "President of Serbia",
+      "Milan Milutinović",
+      "1997-12-29",
+      "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    ],
+    "CHE": [
+      "President of the Confederation",
+      "Adolf Ogi",
+      "2000-01-01",
+      "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    ],
+    "TLS": [
+      "UN Transitional Administrator",
+      "Sérgio Vieira de Mello",
+      "1999-11-16",
+      "https://digitallibrary.un.org/record/460783/files/671236-EN.pdf#page=311"
+    ],
+    "VEN": [
+      "President",
+      "Hugo Chávez",
+      "1999-02-02",
+      "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    ],
+    "IRN": [
+      "Supreme Leader",
+      "Ali Khamenei",
+      "1989-06-04",
+      "https://www.constituteproject.org/constitution/Iran_1989"
+    ]
+  },
+  "fictionalNames": {
+    "AFG": [
+      "Hamid Wardak",
+      "Abdul Latif Rahmani",
+      "Abdul Karim Barakzai"
+    ],
+    "BHR": [
+      "Salman Al Zayani",
+      "Khalid Al Doseri",
+      "Rashid Al Haddad"
+    ],
+    "BRN": [
+      "Abdul Rahman bin Yusof",
+      "Haji Karim bin Daud",
+      "Mohammad Faisal bin Omar"
+    ],
+    "CUB": [
+      "Esteban Valdés",
+      "Ramón Ortega",
+      "Emilio Pardo"
+    ],
+    "ERI": [
+      "Dawit Tesfay",
+      "Yonas Gebremedhin",
+      "Amanuel Tekle"
+    ],
+    "IRQ": [
+      "Hassan al-Tikriti",
+      "Karim al-Jubouri",
+      "Adil al-Samarrai"
+    ],
+    "IRL": [
+      "Seán Kavanagh",
+      "Niall Gallagher",
+      "Mary McCarthy"
+    ],
+    "LSO": [
+      "Thabo Mokete",
+      "Teboho Masilo",
+      "Mpho Mofokeng"
+    ],
+    "LBY": [
+      "Mahmoud al-Misrati",
+      "Omar al-Zawi",
+      "Salem al-Barasi"
+    ],
+    "LUX": [
+      "Jean-Pierre Hoffmann",
+      "Marc Schmitz",
+      "Anne Weber"
+    ],
+    "MNE": [
+      "Petar Vukčević",
+      "Nikola Radulović",
+      "Miloš Vujović"
+    ],
+    "MMR": [
+      "Htin Aung",
+      "Soe Min",
+      "Naing Myint"
+    ],
+    "NPL": [
+      "Hari Prasad Adhikari",
+      "Gopal Sharma",
+      "Madhav Thapa"
+    ],
+    "NLD": [
+      "Pieter de Vries",
+      "Willem van Dijk",
+      "Marieke van Leeuwen"
+    ],
+    "MKD": [
+      "Gjorgji Dimitrovski",
+      "Aleksandar Nikolovski",
+      "Vesna Stojanovska"
+    ],
+    "OMN": [
+      "Rashid bin Salim Al Harthi",
+      "Khalid bin Said Al Balushi",
+      "Hamid bin Nasser Al Rawahi"
+    ],
+    "PSX": [
+      "Khalil Nassar",
+      "Mahmoud Darwish Haddad",
+      "Nabil al-Khatib"
+    ],
+    "SAU": [
+      "Faisal bin Khalid Al Rashid",
+      "Abdullah bin Omar Al Harbi",
+      "Khalid bin Fahd Al Qahtani"
+    ],
+    "SDN": [
+      "Abdelrahman Idris",
+      "Hassan al-Mahadi",
+      "Osman Abdelkarim"
+    ],
+    "SDS": [
+      "Deng Akol",
+      "James Nyang",
+      "Peter Lado"
+    ],
+    "SOM": [
+      "Abdi Hassan Warsame",
+      "Mohamed Aden Farah",
+      "Hassan Ali Nur"
+    ],
+    "SRB": [
+      "Milan Jovanović",
+      "Petar Stanković",
+      "Ivana Nikolić"
+    ],
+    "TLS": [
+      "Manuel Soares",
+      "António da Costa",
+      "Domingos Pereira"
+    ],
+    "GMB": [
+      "Lamin Sanyang",
+      "Musa Jallow",
+      "Fatou Sarr"
+    ],
+    "VEN": [
+      "Javier Mendoza",
+      "Carmen Suárez",
+      "Héctor Rivas"
+    ]
+  },
+  "cabinetCountries": [
+    "ALB",
+    "BGD",
+    "KHM",
+    "ETH",
+    "LBN",
+    "MYS",
+    "MNE",
+    "NPL",
+    "MKD",
+    "SRB",
+    "SGP",
+    "SLB"
+  ],
+  "chambers": {
+    "ALB": "Assembly",
+    "DZA": "People’s National Assembly",
+    "ARM": "National Assembly",
+    "AZE": "National Assembly",
+    "BLR": "House of Representatives",
+    "KHM": "National Assembly",
+    "IRN": "Islamic Consultative Assembly",
+    "KAZ": "Mazhilis",
+    "KEN": "National Assembly",
+    "SGP": "Parliament",
+    "UKR": "Verkhovna Rada"
+  },
+  "legislatures": {
+    "RUS": {
+      "schedule": "legislative-4-first-sunday-december",
+      "chamber": "State Duma",
+      "previousPoll": "1999-12-19",
+      "firstPoll": "2003-12-07",
+      "termSource": "https://www.ifes.org/publications/parliamentary-and-presidential-elections-russia-1999-2000-technical-assessment",
+      "electionSource": "https://odihr.osce.org/odihr/elections/55979",
+      "amendments": [
+        {
+          "effectiveDate": "2008-12-31",
+          "termYears": 5,
+          "appliesToSittingTerm": false
+        },
+        {
+          "effectiveDate": "2015-07-14",
+          "termYears": 5,
+          "appliesToSittingTerm": false,
+          "pollingMonth": 9,
+          "pollingWeek": 3
+        }
+      ]
+    },
+    "IRN": {
+      "schedule": "legislative-4",
+      "chamber": "Islamic Consultative Assembly",
+      "previousPoll": "1996-03-08",
+      "firstPoll": "2000-02-18",
+      "termSource": "https://www.constituteproject.org/constitution/Iran_1989",
+      "electionSource": "https://irandataportal.syr.edu/parliamentary-elections/"
+    },
+    "BLR": {
+      "schedule": "legislative-4-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1995-05-14",
+      "firstPoll": "2000-10-15",
+      "electionSource": "https://odihr.osce.org/odihr/elections/14377"
+    },
+    "DJI": {
+      "schedule": "legislative-5",
+      "chamber": "National Assembly",
+      "previousPoll": "1997-12-19",
+      "firstPoll": "2003-01-10",
+      "termSource": "https://data.ipu.org/parliament/DJ/DJ-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2089_03.htm"
+    },
+    "GNQ": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "People’s House of Representatives",
+      "previousPoll": "1999-03-07",
+      "firstPoll": "2004-04-25",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2101_04.htm"
+    },
+    "MDV": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "People’s Majlis",
+      "previousPoll": "1999-11-19",
+      "firstPoll": "2005-01-22",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2199_09.htm"
+    },
+    "MNE": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1998-05-31",
+      "firstPoll": "2001-04-22",
+      "electionSource": "https://odihr.osce.org/sites/default/files/f/documents/a/2/15168.pdf"
+    },
+    "NPL": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "Legislature",
+      "previousPoll": "1999-05-03",
+      "firstPoll": "2008-04-10",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2386_08.htm"
+    },
+    "SRB": {
+      "schedule": "cabinet-4",
+      "chamber": "National Assembly",
+      "previousPoll": "1997-09-21",
+      "firstPoll": "2000-12-23",
+      "termSource": "https://www.parlament.gov.rs/national-assembly/history/after-second-world-war.534.html",
+      "electionSource": "https://odihr.osce.org/odihr/elections/serbia/15269"
+    },
+    "YEM": {
+      "schedule": "legislative-4",
+      "chamber": "House of Representatives",
+      "previousPoll": "1997-04-27",
+      "firstPoll": "2003-04-27",
+      "termSource": "https://data.ipu.org/parliament/YE/YE-LC01/election/YE-LC01-E20030427/",
+      "electionSource": "https://data.ipu.org/parliament/YE/YE-LC01/election/YE-LC01-E20030427/",
+      "amendments": [
+        {
+          "effectiveDate": "2001-02-20",
+          "termYears": 6
+        }
+      ]
+    }
+  },
+  "separateOffices": [
+    "IRN"
+  ]
+}

@@ -1,0 +1,3679 @@
+{
+  "CZE": {
+    "opening": {
+      "title": "Prime Minister",
+      "holder": "Miloš Zeman",
+      "inOfficeSince": "1998-07-17",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Miloš Havel",
+      "Václav Špidla",
+      "Vladimír Gross",
+      "Stanislav Paroubek",
+      "Jiří Topolánek",
+      "Mirek Fischer",
+      "Jan Zeman",
+      "Miloš Klaus",
+      "Václav Gross",
+      "Vladimír Paroubek",
+      "Stanislav Topolánek",
+      "Jiří Fischer"
+    ],
+    "changesWithCabinet": true
+  },
+  "NOR": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Kjell Magne Bondevik",
+      "inOfficeSince": "1998-09-24",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Kjell Magne V",
+      "Harald Stoltenberg",
+      "Jens Bondevik",
+      "Kjell Magne Stoltenberg",
+      "Harald Bondevik",
+      "Jens V"
+    ],
+    "changesWithCabinet": true
+  },
+  "DEU": {
+    "opening": {
+      "title": "Chancellor",
+      "holder": "Gerhard Schröder",
+      "inOfficeSince": "1998-10-27",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Gerhard Rau",
+      "Johannes Köhler",
+      "Horst Merkel",
+      "Angela Schröder",
+      "Gerhard Köhler",
+      "Johannes Merkel",
+      "Horst Schröder",
+      "Angela Rau",
+      "Gerhard Merkel",
+      "Johannes Schröder",
+      "Horst Rau",
+      "Angela Köhler"
+    ],
+    "changesWithCabinet": true
+  },
+  "AFG": {
+    "opening": {
+      "title": "De facto leader",
+      "holder": "Mohammed Omar",
+      "inOfficeSince": "1996-09-27",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Hamid Wardak",
+      "Abdul Latif Rahmani",
+      "Abdul Karim Barakzai"
+    ]
+  },
+  "ALB": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Ilir Meta",
+      "inOfficeSince": "1999-10-29",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Ilir Meidani",
+      "Rexhep Moisiu",
+      "Alfred Topi",
+      "Bamir Majko",
+      "Pandeli Nano",
+      "Fatos Berisha",
+      "Sali Meta",
+      "Ilir Moisiu",
+      "Rexhep Topi",
+      "Alfred Majko",
+      "Bamir Nano",
+      "Pandeli Berisha"
+    ],
+    "changesWithCabinet": true
+  },
+  "DZA": {
+    "opening": {
+      "title": "President",
+      "holder": "Abdelaziz Bouteflika",
+      "inOfficeSince": "1999-04-27",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Abdelaziz Benbitour",
+      "Ahmed Benflis",
+      "Ali Ouyahia",
+      "Ahmed Belkhadem",
+      "Abdelaziz Benflis",
+      "Ali Belkhadem",
+      "Ahmed Bouteflika",
+      "Abdelaziz Ouyahia",
+      "Ali Bouteflika",
+      "Ali Benbitour"
+    ]
+  },
+  "AND": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Marc Forné Molné",
+      "inOfficeSince": "1994-12-07",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Marc Forné Alanis",
+      "Joan Martí i Sicília",
+      "Joan Enric Vives Chirac",
+      "Jacques Sarkozy",
+      "Nicolas Pintat",
+      "Albert Bartumeu",
+      "Jaume Molné",
+      "Marc Forné Sicília",
+      "Joan Martí i Chirac",
+      "Joan Enric Vives Sarkozy",
+      "Jacques Pintat",
+      "Nicolas Bartumeu"
+    ],
+    "changesWithCabinet": true
+  },
+  "AGO": {
+    "opening": {
+      "title": "President",
+      "holder": "José Eduardo dos Santos",
+      "inOfficeSince": "1979-09-10",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Fernando da Piedade Dias dos Kassoma",
+      "Paulo Santos",
+      "José Eduardo dos Kassoma"
+    ]
+  },
+  "ATG": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Lester Bird",
+      "inOfficeSince": "1994-03-09",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Lester II",
+      "Elizabeth Spencer",
+      "Baldwin Bird",
+      "Lester Spencer",
+      "Elizabeth Bird",
+      "Baldwin II"
+    ],
+    "changesWithCabinet": true
+  },
+  "ARG": {
+    "opening": {
+      "title": "President",
+      "holder": "Fernando de la Rúa",
+      "inOfficeSince": "1999-12-10",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Fernando de la Saá",
+      "Adolfo Rodríguez Duhalde",
+      "Eduardo Kirchner",
+      "Cristina Fernández de Rúa",
+      "Fernando de la Duhalde",
+      "Adolfo Rodríguez Kirchner",
+      "Néstor Rúa",
+      "Cristina Fernández de Saá",
+      "Fernando de la Kirchner",
+      "Eduardo Rúa",
+      "Néstor Saá",
+      "Cristina Fernández de Duhalde"
+    ]
+  },
+  "ARM": {
+    "opening": {
+      "title": "President",
+      "holder": "Robert Kocharyan",
+      "inOfficeSince": "1998-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Robert Sargsyan",
+      "Aram Margaryan",
+      "Andranik Sargsyan",
+      "Tigran Kocharyan",
+      "Serzh Margaryan",
+      "Andranik Kocharyan",
+      "Robert Margaryan",
+      "Aram Kocharyan",
+      "Serzh Kocharyan",
+      "Tigran Margaryan"
+    ]
+  },
+  "AUS": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "John Howard",
+      "inOfficeSince": "1996-03-11",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "John II",
+      "Elizabeth Rudd",
+      "Kevin Howard",
+      "John Rudd",
+      "Elizabeth Howard",
+      "Kevin II"
+    ],
+    "changesWithCabinet": true
+  },
+  "AUT": {
+    "opening": {
+      "title": "Chancellor",
+      "holder": "Viktor Klima",
+      "inOfficeSince": "1997-01-28",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Viktor Klestil",
+      "Thomas Fischer",
+      "Heinz Schüssel",
+      "Wolfgang Gusenbauer",
+      "Alfred Faymann",
+      "Werner Klima",
+      "Viktor Fischer",
+      "Thomas Schüssel",
+      "Heinz Gusenbauer",
+      "Wolfgang Faymann",
+      "Alfred Klima",
+      "Werner Klestil"
+    ],
+    "changesWithCabinet": true
+  },
+  "AZE": {
+    "opening": {
+      "title": "President",
+      "holder": "Heydar Aliyev",
+      "inOfficeSince": "1993-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Ilham Rasizade",
+      "Artur Aliyev",
+      "Heydar Rasizade"
+    ]
+  },
+  "BHR": {
+    "opening": {
+      "title": "Emir",
+      "holder": "Hamad bin Isa Al Khalifa",
+      "inOfficeSince": "1999-03-06",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Salman Al Zayani",
+      "Khalid Al Doseri",
+      "Rashid Al Haddad"
+    ]
+  },
+  "BGD": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Sheikh Hasina",
+      "inOfficeSince": "1996-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Sheikh Ahmed",
+      "Shahabuddin Chowdhury",
+      "A. Q. M. Badruddoza Sircar",
+      "Muhammad Jamiruddin Ahmed",
+      "Iajuddin Rahman",
+      "Latifur Zia",
+      "Khaleda Haque",
+      "Fazlul Ahmed",
+      "Fakhruddin Hasina",
+      "Sheikh Chowdhury",
+      "Shahabuddin Sircar",
+      "A. Q. M. Badruddoza Ahmed"
+    ],
+    "changesWithCabinet": true
+  },
+  "BRB": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Owen Arthur",
+      "inOfficeSince": "1994-09-07",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Owen II",
+      "Elizabeth Thompson",
+      "David Arthur",
+      "Owen Thompson",
+      "Elizabeth Arthur",
+      "David II"
+    ],
+    "changesWithCabinet": true
+  },
+  "BLR": {
+    "opening": {
+      "title": "President",
+      "holder": "Alexander Lukashenko",
+      "inOfficeSince": "1994-07-20",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Alexander Ling",
+      "Sergey Yermoshin",
+      "Vladimir Novitsky",
+      "Gennady Sidorsky",
+      "Sergei Lukashenko",
+      "Alexander Yermoshin",
+      "Sergey Novitsky",
+      "Vladimir Sidorsky",
+      "Gennady Lukashenko",
+      "Sergei Ling",
+      "Alexander Novitsky",
+      "Sergey Sidorsky"
+    ]
+  },
+  "BEL": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Guy Verhofstadt",
+      "inOfficeSince": "1999-07-12",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Guy II",
+      "Albert Leterme",
+      "Yves Rompuy",
+      "Herman Van Verhofstadt",
+      "Guy Leterme",
+      "Albert Rompuy",
+      "Yves Verhofstadt",
+      "Herman Van II",
+      "Guy Rompuy",
+      "Albert Verhofstadt",
+      "Yves II",
+      "Herman Van Leterme"
+    ],
+    "changesWithCabinet": true
+  },
+  "BLZ": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Said Musa",
+      "inOfficeSince": "1998-08-28",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Said II",
+      "Elizabeth Barrow",
+      "Dean Musa",
+      "Said Barrow",
+      "Elizabeth Musa",
+      "Dean II"
+    ],
+    "changesWithCabinet": true
+  },
+  "BEN": {
+    "opening": {
+      "title": "President",
+      "holder": "Mathieu Kérékou",
+      "inOfficeSince": "1996-04-04",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Mathieu Yayi",
+      "Thomas Boni Kérékou"
+    ]
+  },
+  "BTN": {
+    "opening": {
+      "title": "Druk Gyalpo",
+      "holder": "Jigme Singye Wangchuck",
+      "inOfficeSince": "1972-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Jigme Khesar Namgyel Ngedup",
+      "Sangay Zimba",
+      "Yeshey Wangchuk",
+      "Khandu Dorji",
+      "Kinzang Thinley",
+      "Jigme Wangchuck",
+      "Jigme Singye Ngedup",
+      "Jigme Khesar Namgyel Zimba",
+      "Sangay Wangchuk",
+      "Yeshey Dorji",
+      "Khandu Thinley",
+      "Kinzang Wangchuck"
+    ]
+  },
+  "BOL": {
+    "opening": {
+      "title": "President",
+      "holder": "Hugo Banzer",
+      "inOfficeSince": "1997-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Hugo Quiroga",
+      "Jorge Lozada",
+      "Gonzalo Sánchez de Mesa",
+      "Carlos Rodríguez",
+      "Eduardo Morales",
+      "Evo Banzer",
+      "Hugo Lozada",
+      "Jorge Mesa",
+      "Gonzalo Sánchez de Rodríguez",
+      "Carlos Morales",
+      "Eduardo Banzer",
+      "Evo Quiroga"
+    ]
+  },
+  "BIH": {
+    "opening": {
+      "title": "Chairmen",
+      "holder": "Ante Jelavić",
+      "inOfficeSince": "1999-06-15",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Ante Petritsch",
+      "Wolfgang Ashdown",
+      "Paddy Schwarz-Schilling",
+      "Christian Lajčák",
+      "Miroslav Inzko",
+      "Valentin Izetbegović",
+      "Alija Radišić",
+      "Živko Križanović",
+      "Jozo Belkić",
+      "Beriz Šarović",
+      "Mirko Čović",
+      "Dragan Paravac"
+    ]
+  },
+  "BWA": {
+    "opening": {
+      "title": "President",
+      "holder": "Festus Mogae",
+      "inOfficeSince": "1998-03-31",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Festus Khama",
+      "Ian Mogae"
+    ]
+  },
+  "BRA": {
+    "opening": {
+      "title": "President",
+      "holder": "Fernando Henrique Cardoso",
+      "inOfficeSince": "1995-01-01",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Fernando Henrique Silva",
+      "Luiz Inácio Lula da Cardoso"
+    ]
+  },
+  "BRN": {
+    "opening": {
+      "title": "Sultan",
+      "holder": "Hassanal Bolkiah",
+      "inOfficeSince": "1967-10-04",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Abdul Rahman bin Yusof",
+      "Haji Karim bin Daud",
+      "Mohammad Faisal bin Omar"
+    ]
+  },
+  "BGR": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Ivan Yordanov Kostov",
+      "inOfficeSince": "1997-05-21",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Ivan Yordanov Stoyanov",
+      "Petar Parvanov",
+      "Georgi Saxe-Coburg-Gotha",
+      "Simeon Stanishev",
+      "Sergei Borisov",
+      "Boyko Kostov",
+      "Ivan Yordanov Parvanov",
+      "Petar Saxe-Coburg-Gotha",
+      "Georgi Stanishev",
+      "Simeon Borisov",
+      "Sergei Kostov",
+      "Boyko Stoyanov"
+    ],
+    "changesWithCabinet": true
+  },
+  "BFA": {
+    "opening": {
+      "title": "President",
+      "holder": "Blaise Compaoré",
+      "inOfficeSince": "1987-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Blaise Ouedraogo",
+      "Kadré Désiré Yonli",
+      "Paramanga Ernest Zongo",
+      "Tertius Compaoré",
+      "Blaise Yonli",
+      "Kadré Désiré Zongo",
+      "Paramanga Ernest Compaoré",
+      "Tertius Ouedraogo",
+      "Blaise Zongo",
+      "Kadré Désiré Compaoré",
+      "Paramanga Ernest Ouedraogo",
+      "Tertius Yonli"
+    ]
+  },
+  "BDI": {
+    "opening": {
+      "title": "President",
+      "holder": "Pierre Buyoya",
+      "inOfficeSince": "1996-07-25",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Pierre Ndayizeye",
+      "Domitien Nkurunziza",
+      "Domitien Buyoya"
+    ]
+  },
+  "KHM": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Hun Sen",
+      "inOfficeSince": "1997-07-06",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Hun Sihanouk",
+      "Norodom Sen",
+      "Hun Sihamoni"
+    ],
+    "changesWithCabinet": true
+  },
+  "CMR": {
+    "opening": {
+      "title": "President",
+      "holder": "Paul Biya",
+      "inOfficeSince": "1982-11-06",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Paul Musonge",
+      "Peter Mafany Inoni",
+      "Ephraïm Yang",
+      "Philémon Biya",
+      "Paul Inoni",
+      "Peter Mafany Yang",
+      "Ephraïm Biya",
+      "Philémon Musonge",
+      "Paul Yang",
+      "Peter Mafany Biya",
+      "Ephraïm Musonge",
+      "Philémon Inoni"
+    ]
+  },
+  "CAN": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Jean Chrétien",
+      "inOfficeSince": "1993-11-04",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Jean II",
+      "Elizabeth Martin",
+      "Paul Harper",
+      "Stephen Chrétien",
+      "Jean Martin",
+      "Elizabeth Harper",
+      "Paul Chrétien",
+      "Stephen II",
+      "Jean Harper",
+      "Elizabeth Chrétien",
+      "Paul II",
+      "Stephen Martin"
+    ],
+    "changesWithCabinet": true
+  },
+  "CPV": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Carlos Veiga",
+      "inOfficeSince": "1991-04-04",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Carlos Monteiro",
+      "António Mascarenhas Pires",
+      "Pedro Rosário",
+      "Gualberto do Neves",
+      "José Maria Veiga",
+      "Carlos Pires",
+      "António Mascarenhas Rosário",
+      "Pedro Neves",
+      "Gualberto do Veiga",
+      "José Maria Monteiro",
+      "Carlos Rosário",
+      "António Mascarenhas Neves"
+    ],
+    "changesWithCabinet": true
+  },
+  "CAF": {
+    "opening": {
+      "title": "President",
+      "holder": "Ange-Félix Patassé",
+      "inOfficeSince": "1993-10-22",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Ange-Félix Bozizé",
+      "François Dologuélé",
+      "Anicet-Georges Ziguélé",
+      "Martin Goumba",
+      "Abel Gaombalet",
+      "Célestin Doté",
+      "Élie Touadéra",
+      "Faustin-Archange Patassé",
+      "Ange-Félix Dologuélé",
+      "François Ziguélé",
+      "Anicet-Georges Goumba",
+      "Martin Gaombalet"
+    ]
+  },
+  "TCD": {
+    "opening": {
+      "title": "President",
+      "holder": "Idriss Déby",
+      "inOfficeSince": "1990-12-04",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Idriss Yamassoum",
+      "Nagoum Kabadi",
+      "Haroun Faki",
+      "Moussa Yoadimnadji",
+      "Pascal Younousmi",
+      "Adoum Koumakoye",
+      "Delwa Kassiré Abbas",
+      "Youssouf Saleh Déby",
+      "Idriss Kabadi",
+      "Nagoum Faki",
+      "Haroun Yoadimnadji",
+      "Moussa Younousmi"
+    ]
+  },
+  "CHL": {
+    "opening": {
+      "title": "President",
+      "holder": "Eduardo Frei Ruiz-Tagle",
+      "inOfficeSince": "1994-03-11",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Eduardo Frei Lagos",
+      "Ricardo Bachelet",
+      "Michelle Ruiz-Tagle",
+      "Eduardo Frei Bachelet",
+      "Ricardo Ruiz-Tagle",
+      "Michelle Lagos"
+    ]
+  },
+  "COL": {
+    "opening": {
+      "title": "President",
+      "holder": "Andrés Pastrana Arango",
+      "inOfficeSince": "1998-08-07",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Andrés Pastrana Vélez",
+      "Álvaro Uribe Arango"
+    ]
+  },
+  "COM": {
+    "opening": {
+      "title": "President",
+      "holder": "Azali Assoumani",
+      "inOfficeSince": "1999-04-30",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Azali Madi",
+      "Hamada Sambi",
+      "Ahmed Abdallah Mohamed Tarmidi",
+      "Bianrifi Assoumani",
+      "Azali Sambi",
+      "Hamada Tarmidi",
+      "Ahmed Abdallah Mohamed Assoumani",
+      "Bianrifi Madi",
+      "Azali Tarmidi",
+      "Hamada Assoumani",
+      "Ahmed Abdallah Mohamed Madi",
+      "Bianrifi Sambi"
+    ]
+  },
+  "CRI": {
+    "opening": {
+      "title": "President",
+      "holder": "Miguel Rodríguez Echeverría",
+      "inOfficeSince": "1998-05-08",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Miguel Rodríguez Espriella",
+      "Abel Pacheco de la Arias",
+      "Óscar Echeverría",
+      "Miguel Rodríguez Arias",
+      "Abel Pacheco de la Echeverría",
+      "Óscar Espriella"
+    ]
+  },
+  "HRV": {
+    "opening": {
+      "title": "Acting President",
+      "holder": "Vlatko Pavletić",
+      "inOfficeSince": "1999-11-26",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Vlatko Mesić",
+      "Stjepan Mateša",
+      "Zlatko Račan",
+      "Ivica Sanader",
+      "Ivo Kosor",
+      "Jadranka Pavletić",
+      "Vlatko Mateša",
+      "Stjepan Račan",
+      "Zlatko Sanader",
+      "Ivica Kosor",
+      "Ivo Pavletić",
+      "Jadranka Mesić"
+    ]
+  },
+  "CUB": {
+    "opening": {
+      "title": "President of the Council of State",
+      "holder": "Fidel Castro",
+      "inOfficeSince": "1976-12-02",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Esteban Valdés",
+      "Ramón Ortega",
+      "Emilio Pardo"
+    ]
+  },
+  "CYP": {
+    "opening": {
+      "title": "President",
+      "holder": "Glafcos Clerides",
+      "inOfficeSince": "1993-02-28",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Glafcos Papadopoulos",
+      "Tassos Christofias",
+      "Demetris Clerides",
+      "Glafcos Christofias",
+      "Tassos Clerides",
+      "Demetris Papadopoulos"
+    ]
+  },
+  "COD": {
+    "opening": {
+      "title": "President",
+      "holder": "Laurent-Désiré Kabila",
+      "inOfficeSince": "1997-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Joseph Gizenga",
+      "Antoine Muzito",
+      "Adolphe Kabila",
+      "Laurent-Désiré Gizenga",
+      "Joseph Muzito",
+      "Antoine Kabila",
+      "Laurent-Désiré Muzito",
+      "Adolphe Gizenga"
+    ]
+  },
+  "DNK": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Poul Nyrup Rasmussen",
+      "inOfficeSince": "1993-01-25",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Poul Nyrup II",
+      "Margrethe Rasmussen",
+      "Lars Løkke II",
+      "Anders Fogh II"
+    ],
+    "changesWithCabinet": true
+  },
+  "DJI": {
+    "opening": {
+      "title": "President",
+      "holder": "Ismaïl Omar Guelleh",
+      "inOfficeSince": "1999-05-08",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Ismaïl Omar Hamadou",
+      "Barkat Gourad Dileita",
+      "Dileita Mohamed Guelleh",
+      "Ismaïl Omar Dileita",
+      "Barkat Gourad Guelleh",
+      "Dileita Mohamed Hamadou"
+    ]
+  },
+  "DMA": {
+    "opening": {
+      "title": "President",
+      "holder": "Vernon Shaw",
+      "inOfficeSince": "1998-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Vernon Liverpool",
+      "Nicholas Charles",
+      "Pierre Riviere",
+      "Osborne Skerrit",
+      "Roosevelt Shaw",
+      "Vernon Charles",
+      "Nicholas Riviere",
+      "Pierre Skerrit",
+      "Osborne Shaw",
+      "Roosevelt Liverpool",
+      "Vernon Riviere",
+      "Nicholas Skerrit"
+    ]
+  },
+  "DOM": {
+    "opening": {
+      "title": "President",
+      "holder": "Leonel Fernández",
+      "inOfficeSince": "1996-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Leonel Mejía",
+      "Hipólito Fernández"
+    ]
+  },
+  "TLS": {
+    "opening": {
+      "title": "UN Transitional Administrator",
+      "holder": "Sérgio Vieira de Mello",
+      "inOfficeSince": "1999-11-16",
+      "source": "https://digitallibrary.un.org/record/460783/files/671236-EN.pdf#page=311"
+    },
+    "fictionalNames": [
+      "Manuel Soares",
+      "António da Costa",
+      "Domingos Pereira",
+      "Sérgio Vieira de Gusmão",
+      "Xanana Ramos-Horta",
+      "José Guterres",
+      "Vicente Araújo",
+      "Fernando de Alkatiri",
+      "Mari Silva",
+      "Estanislau da Mello",
+      "Sérgio Vieira de Ramos-Horta",
+      "Xanana Guterres"
+    ]
+  },
+  "ECU": {
+    "opening": {
+      "title": "President",
+      "holder": "Jamil Mahuad",
+      "inOfficeSince": "1998-08-10",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Jamil Noboa",
+      "Gustavo Gutiérrez",
+      "Lucio Palacio",
+      "Alfredo Correa",
+      "Rafael Mahuad",
+      "Jamil Gutiérrez",
+      "Gustavo Palacio",
+      "Lucio Correa",
+      "Alfredo Mahuad",
+      "Rafael Noboa",
+      "Jamil Palacio",
+      "Gustavo Correa"
+    ]
+  },
+  "EGY": {
+    "opening": {
+      "title": "President",
+      "holder": "Hosni Mubarak",
+      "inOfficeSince": "1981-10-14",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Hosni Ebeid",
+      "Atef Nazif",
+      "Ahmed Mubarak",
+      "Hosni Nazif",
+      "Atef Mubarak",
+      "Ahmed Ebeid"
+    ]
+  },
+  "SLV": {
+    "opening": {
+      "title": "President",
+      "holder": "Francisco Flores Pérez",
+      "inOfficeSince": "1999-06-01",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Francisco Flores Saca",
+      "Antonio Funes",
+      "Mauricio Pérez",
+      "Francisco Flores Funes",
+      "Antonio Pérez",
+      "Mauricio Saca"
+    ]
+  },
+  "GNQ": {
+    "opening": {
+      "title": "President",
+      "holder": "Teodoro Obiang Nguema Mbasogo",
+      "inOfficeSince": "1979-08-03",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Teodoro Obiang Nguema Dougan",
+      "Ángel Serafín Seriche Rivas",
+      "Cándido Muatetema Boricó",
+      "Miguel Abia Biteo Nfubea",
+      "Ricardo Mangue Obama Tang",
+      "Ignacio Milam Mbasogo",
+      "Teodoro Obiang Nguema Rivas",
+      "Ángel Serafín Seriche Boricó",
+      "Cándido Muatetema Nfubea",
+      "Miguel Abia Biteo Tang",
+      "Ricardo Mangue Obama Mbasogo",
+      "Ignacio Milam Dougan"
+    ]
+  },
+  "ERI": {
+    "opening": {
+      "title": "President",
+      "holder": "Isaias Afwerki",
+      "inOfficeSince": "1993-05-24",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Dawit Tesfay",
+      "Yonas Gebremedhin",
+      "Amanuel Tekle"
+    ]
+  },
+  "EST": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Mart Laar",
+      "inOfficeSince": "1999-03-25",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Mart Meri",
+      "Lennart Rüütel",
+      "Arnold Ilves",
+      "Toomas Hendrik Kallas",
+      "Siim Parts",
+      "Juhan Ansip",
+      "Andrus Laar",
+      "Mart Rüütel",
+      "Lennart Ilves",
+      "Arnold Kallas",
+      "Toomas Hendrik Parts",
+      "Siim Ansip"
+    ],
+    "changesWithCabinet": true
+  },
+  "SWZ": {
+    "opening": {
+      "title": "King",
+      "holder": "Mswati III",
+      "inOfficeSince": "1986-04-25",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Mswati Dlamini",
+      "Barnabas Sibusiso Shabangu",
+      "Paul Dlamini",
+      "Bheki III",
+      "Mswati Shabangu",
+      "Themba III",
+      "Paul III",
+      "Bheki Shabangu",
+      "Barnabas Sibusiso III",
+      "Themba Shabangu"
+    ]
+  },
+  "ETH": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Meles Zenawi",
+      "inOfficeSince": "1991-05-27",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Meles Gidada",
+      "Negasso Wolde-Giorgis",
+      "Girma Zenawi",
+      "Meles Wolde-Giorgis",
+      "Negasso Zenawi",
+      "Girma Gidada"
+    ],
+    "changesWithCabinet": true
+  },
+  "FSM": {
+    "opening": {
+      "title": "President",
+      "holder": "Leo Falcam",
+      "inOfficeSince": "1999-05-11",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Leo Urusemal",
+      "Joseph J. Mori",
+      "Manny Falcam",
+      "Leo Mori",
+      "Joseph J. Falcam",
+      "Manny Urusemal"
+    ]
+  },
+  "FJI": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Mahendra Chaudhry",
+      "inOfficeSince": "1999-05-19",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Mahendra Mara",
+      "Kamisese Iloilo",
+      "Josefa Bainimarama",
+      "Frank Nailatikau",
+      "Epeli Momoedonu",
+      "Tevita Qarase",
+      "Laisenia Senilagakali",
+      "Jona Chaudhry",
+      "Mahendra Iloilo",
+      "Kamisese Bainimarama",
+      "Josefa Nailatikau",
+      "Frank Momoedonu"
+    ],
+    "changesWithCabinet": true
+  },
+  "FIN": {
+    "opening": {
+      "title": "Prime Minister",
+      "holder": "Paavo Lipponen",
+      "inOfficeSince": "1995-04-13",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Paavo Ahtisaari",
+      "Martti Halonen",
+      "Tarja Jäätteenmäki",
+      "Anneli Vanhanen",
+      "Matti Lipponen",
+      "Paavo Halonen",
+      "Martti Jäätteenmäki",
+      "Tarja Vanhanen",
+      "Anneli Lipponen",
+      "Matti Ahtisaari",
+      "Paavo Jäätteenmäki",
+      "Martti Vanhanen"
+    ],
+    "changesWithCabinet": true
+  },
+  "FRA": {
+    "opening": {
+      "title": "President",
+      "holder": "Jacques Chirac",
+      "inOfficeSince": "1995-05-17",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Jacques Sarkozy",
+      "Nicolas Jospin",
+      "Lionel Raffarin",
+      "Jean-Pierre Villepin",
+      "Dominique de Fillon",
+      "François Chirac",
+      "Jacques Jospin",
+      "Nicolas Raffarin",
+      "Lionel Villepin",
+      "Jean-Pierre Fillon",
+      "Dominique de Chirac",
+      "François Sarkozy"
+    ]
+  },
+  "GAB": {
+    "opening": {
+      "title": "President",
+      "holder": "Omar Bongo",
+      "inOfficeSince": "1967-11-28",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Omar Ndinge",
+      "Didjob Divungi Di Rogombé",
+      "Rose Francine Ondimba",
+      "Ali Bongo Emane",
+      "Jean-François Ntoutoume Ndong",
+      "Jean Eyeghé Mba",
+      "Paul Biyoghé Bongo",
+      "Omar Rogombé",
+      "Didjob Divungi Di Ondimba",
+      "Rose Francine Emane",
+      "Ali Bongo Ndong",
+      "Jean-François Ntoutoume Mba"
+    ]
+  },
+  "GEO": {
+    "opening": {
+      "title": "President",
+      "holder": "Eduard Shevardnadze",
+      "inOfficeSince": "1992-03-10",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Eduard Burjanadze",
+      "Nino Saakashvili",
+      "Mikheil Lortkipanidze",
+      "Vazha Arsenishvili",
+      "Giorgi Jorbenadze",
+      "Avtandil Zhvania",
+      "Zurab Baramidze",
+      "Giorgi Gurgenidze",
+      "Lado Mgaloblishvili",
+      "Grigol Gilauri",
+      "Nika Shevardnadze",
+      "Eduard Saakashvili"
+    ]
+  },
+  "GHA": {
+    "opening": {
+      "title": "President",
+      "holder": "Jerry John Rawlings",
+      "inOfficeSince": "1997-01-07",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Jerry Kufuor",
+      "John Mills",
+      "John Atta Rawlings",
+      "Jerry John Kufuor",
+      "Jerry Mills",
+      "John Rawlings",
+      "Jerry John Mills",
+      "John Atta Kufuor"
+    ]
+  },
+  "GRC": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Costas Simitis",
+      "inOfficeSince": "1996-01-22",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Costas Stephanopoulos",
+      "Konstantinos Papoulias",
+      "Karolos Karamanlis",
+      "Kostas Papandreou",
+      "George Rugova",
+      "Ibrahim Bukoshi",
+      "Bujar Thaçi",
+      "Hashim Simitis",
+      "Costas Papoulias",
+      "Konstantinos Karamanlis",
+      "Karolos Papandreou",
+      "Kostas Rugova"
+    ],
+    "changesWithCabinet": true
+  },
+  "GRD": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Keith Mitchell",
+      "inOfficeSince": "1995-06-22",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Keith II",
+      "Elizabeth Thomas",
+      "Tillman Mitchell",
+      "Keith Thomas",
+      "Elizabeth Mitchell",
+      "Tillman II"
+    ],
+    "changesWithCabinet": true
+  },
+  "GTM": {
+    "opening": {
+      "title": "President",
+      "holder": "Álvaro Arzú",
+      "inOfficeSince": "1996-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Álvaro Portillo",
+      "Alfonso Berger",
+      "Óscar Colom",
+      "Álvaro Berger",
+      "Alfonso Colom",
+      "Óscar Arzú",
+      "Alfonso Arzú",
+      "Óscar Portillo"
+    ]
+  },
+  "GIN": {
+    "opening": {
+      "title": "President",
+      "holder": "Lansana Conté",
+      "inOfficeSince": "1984-04-03",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Lansana Camara",
+      "Moussa Dadis Konaté",
+      "Sékouba Sidimé",
+      "Lamine Fall",
+      "François Lonseny Diallo",
+      "Cellou Dalein Camara",
+      "Eugène Kouyaté",
+      "Lansana Souaré",
+      "Ahmed Tidiane Komara",
+      "Kabiné Conté",
+      "Lansana Konaté",
+      "Moussa Dadis Sidimé"
+    ]
+  },
+  "GNB": {
+    "opening": {
+      "title": "Acting President",
+      "holder": "Malam Bacai Sanhá",
+      "inOfficeSince": "1999-05-14",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Malam Bacai Ialá",
+      "Kumba Seabra",
+      "Veríssimo Correia Rosa",
+      "Henrique Vieira",
+      "João Bernardo Pereira",
+      "Raimundo Fadul",
+      "Francisco N'Tchama",
+      "Caetano Imbali",
+      "Faustino Nhassé",
+      "Alamara Pires",
+      "Mário Sanhá",
+      "Artur Júnior"
+    ]
+  },
+  "GUY": {
+    "opening": {
+      "title": "President",
+      "holder": "Bharrat Jagdeo",
+      "inOfficeSince": "1999-08-11",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Bharrat Hinds",
+      "Sam Jagdeo"
+    ]
+  },
+  "HTI": {
+    "opening": {
+      "title": "President",
+      "holder": "René Préval",
+      "inOfficeSince": "1996-02-07",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "René Aristide",
+      "Jean-Bertrand Alexandre",
+      "Boniface Alexis",
+      "Jacques-Édouard Chérestal",
+      "Jean Marie Neptune",
+      "Yvon Latortue",
+      "Gérard Pierre-Louis",
+      "Michèle Bellerive",
+      "Jean-Max Préval",
+      "René Alexandre",
+      "Jean-Bertrand Alexis",
+      "Boniface Chérestal"
+    ]
+  },
+  "HND": {
+    "opening": {
+      "title": "President",
+      "holder": "Carlos Roberto Flores",
+      "inOfficeSince": "1998-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Carlos Roberto Maduro",
+      "Ricardo Zelaya",
+      "Manuel Micheletti",
+      "Roberto Flores",
+      "Carlos Roberto Zelaya",
+      "Ricardo Micheletti",
+      "Manuel Flores",
+      "Roberto Maduro",
+      "Carlos Roberto Micheletti",
+      "Ricardo Flores",
+      "Manuel Maduro",
+      "Roberto Zelaya"
+    ]
+  },
+  "HUN": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Viktor Orbán",
+      "inOfficeSince": "1998-07-06",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Viktor Göncz",
+      "Árpád Mádl",
+      "Ferenc Sólyom",
+      "László Medgyessy",
+      "Péter Gyurcsány",
+      "Ferenc Bajnai",
+      "Gordon Orbán",
+      "Viktor Mádl",
+      "Árpád Sólyom",
+      "Ferenc Medgyessy",
+      "László Gyurcsány",
+      "Péter Bajnai"
+    ],
+    "changesWithCabinet": true
+  },
+  "ISL": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Davíð Oddsson",
+      "inOfficeSince": "1991-04-30",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Davíð Grímsson",
+      "Ólafur Ragnar Ásgrímsson",
+      "Halldór Haarde",
+      "Geir Sigurðardóttir",
+      "Jóhanna Oddsson",
+      "Davíð Ásgrímsson",
+      "Ólafur Ragnar Haarde",
+      "Halldór Sigurðardóttir",
+      "Geir Oddsson",
+      "Jóhanna Grímsson",
+      "Davíð Haarde",
+      "Ólafur Ragnar Sigurðardóttir"
+    ],
+    "changesWithCabinet": true
+  },
+  "IND": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Atal Bihari Vajpayee",
+      "inOfficeSince": "1998-03-19",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Atal Bihari Narayanan",
+      "K. R. Kalam",
+      "A. P. J. Abdul Patil",
+      "Pratibha Singh",
+      "Manmohan Vajpayee",
+      "Atal Bihari Kalam",
+      "K. R. Patil",
+      "A. P. J. Abdul Singh",
+      "Pratibha Vajpayee",
+      "Manmohan Narayanan",
+      "Atal Bihari Patil",
+      "K. R. Singh"
+    ],
+    "changesWithCabinet": true
+  },
+  "IDN": {
+    "opening": {
+      "title": "President",
+      "holder": "Abdurrahman Wahid",
+      "inOfficeSince": "1999-10-20",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Abdurrahman Sukarnoputri",
+      "Megawati Yudhoyono",
+      "Susilo Bambang Wahid",
+      "Abdurrahman Yudhoyono",
+      "Megawati Wahid",
+      "Susilo Bambang Sukarnoputri"
+    ]
+  },
+  "IRN": {
+    "opening": {
+      "title": "Supreme Leader",
+      "holder": "Ali Khamenei",
+      "inOfficeSince": "1989-06-04",
+      "source": "https://www.constituteproject.org/constitution/Iran_1989"
+    },
+    "fictionalNames": [
+      "Ali Khatami",
+      "Mohammad Ahmadinejad",
+      "Mahmoud Khamenei",
+      "Ali Ahmadinejad",
+      "Mohammad Khamenei",
+      "Mahmoud Khatami"
+    ],
+    "separateOffice": true
+  },
+  "IRQ": {
+    "opening": {
+      "title": "President",
+      "holder": "Saddam Hussein",
+      "inOfficeSince": "1979-07-16",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Hassan al-Tikriti",
+      "Karim al-Jubouri",
+      "Adil al-Samarrai"
+    ]
+  },
+  "IRL": {
+    "opening": {
+      "title": "Taoiseach",
+      "holder": "Bertie Ahern",
+      "inOfficeSince": "1997-06-26",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Seán Kavanagh",
+      "Niall Gallagher",
+      "Mary McCarthy",
+      "Bertie McAleese",
+      "Mary Cowen",
+      "Brian Ahern",
+      "Bertie Cowen",
+      "Mary Ahern",
+      "Brian McAleese"
+    ],
+    "changesWithCabinet": true
+  },
+  "ISR": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Ehud Barak",
+      "inOfficeSince": "1999-07-06",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Ehud Weizman",
+      "Ezer Katsav",
+      "Moshe Peres",
+      "Shimon Sharon",
+      "Ariel Olmert",
+      "Ehud Netanyahu",
+      "Benjamin Barak",
+      "Ehud Katsav",
+      "Ezer Peres",
+      "Moshe Sharon",
+      "Shimon Olmert",
+      "Ariel Netanyahu"
+    ],
+    "changesWithCabinet": true
+  },
+  "ITA": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Massimo D'Alema",
+      "inOfficeSince": "1998-10-21",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Massimo Ciampi",
+      "Carlo Azeglio Napolitano",
+      "Giorgio Amato",
+      "Giuliano Berlusconi",
+      "Silvio Prodi",
+      "Romano D'Alema",
+      "Massimo Napolitano",
+      "Carlo Azeglio Amato",
+      "Giorgio Berlusconi",
+      "Giuliano Prodi",
+      "Silvio D'Alema",
+      "Romano Ciampi"
+    ],
+    "changesWithCabinet": true
+  },
+  "CIV": {
+    "opening": {
+      "title": "President",
+      "holder": "Robert Guéï",
+      "inOfficeSince": "1999-12-25",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Robert Gbagbo",
+      "Laurent N'Guessan",
+      "Pascal Affi Diarra",
+      "Seydou Banny",
+      "Charles Konan Soro",
+      "Guillaume Guéï",
+      "Robert N'Guessan",
+      "Laurent Diarra",
+      "Pascal Affi Banny",
+      "Seydou Soro",
+      "Charles Konan Guéï",
+      "Guillaume Gbagbo"
+    ]
+  },
+  "JAM": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "P. J. Patterson",
+      "inOfficeSince": "1992-03-30",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "P. J. II",
+      "Elizabeth Simpson-Miller",
+      "Portia Golding",
+      "Bruce Patterson",
+      "P. J. Simpson-Miller",
+      "Elizabeth Golding",
+      "Portia Patterson",
+      "Bruce II",
+      "P. J. Golding",
+      "Elizabeth Patterson",
+      "Portia II",
+      "Bruce Simpson-Miller"
+    ],
+    "changesWithCabinet": true
+  },
+  "JPN": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Keizō Obuchi",
+      "inOfficeSince": "1998-07-30",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Keizō Aoki",
+      "Mikio Mori",
+      "Yoshirō Koizumi",
+      "Junichirō Abe",
+      "Shinzō Fukuda",
+      "Yasuo Asō",
+      "Tarō Hatoyama",
+      "Yukio Obuchi",
+      "Keizō Mori",
+      "Mikio Koizumi",
+      "Yoshirō Abe",
+      "Junichirō Fukuda"
+    ],
+    "changesWithCabinet": true
+  },
+  "JOR": {
+    "opening": {
+      "title": "King",
+      "holder": "Abdullah II",
+      "inOfficeSince": "1999-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Abdullah al-Rawabdeh",
+      "Abdelraouf al-Ragheb",
+      "Ali Abu al-Fayez",
+      "Faisal Badran",
+      "Adnan al-Bakhit",
+      "Marouf al-Dahabi",
+      "Nader Rifai",
+      "Samir II",
+      "Abdullah al-Ragheb",
+      "Abdelraouf al-Fayez",
+      "Ali Abu Badran",
+      "Faisal al-Bakhit"
+    ]
+  },
+  "KAZ": {
+    "opening": {
+      "title": "President",
+      "holder": "Nursultan Nazarbayev",
+      "inOfficeSince": "1991-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Nursultan Tokayev",
+      "Kassym-Jomart Tasmagambetov",
+      "Imangali Akhmetov",
+      "Daniyal Massimov",
+      "Karim Nazarbayev",
+      "Nursultan Tasmagambetov",
+      "Kassym-Jomart Akhmetov",
+      "Imangali Massimov",
+      "Daniyal Nazarbayev",
+      "Karim Tokayev",
+      "Nursultan Akhmetov",
+      "Kassym-Jomart Massimov"
+    ]
+  },
+  "KEN": {
+    "opening": {
+      "title": "President",
+      "holder": "Daniel arap Moi",
+      "inOfficeSince": "1978-08-22",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Daniel arap Kibaki",
+      "Mwai Odinga",
+      "Raila Moi",
+      "Daniel arap Odinga",
+      "Mwai Moi",
+      "Raila Kibaki"
+    ]
+  },
+  "KIR": {
+    "opening": {
+      "title": "President",
+      "holder": "Teburoro Tito",
+      "inOfficeSince": "1994-09-30",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Teburoro Otang",
+      "Tion Tong",
+      "Anote Tito",
+      "Teburoro Tong",
+      "Tion Tito",
+      "Anote Otang"
+    ]
+  },
+  "KWT": {
+    "opening": {
+      "title": "Emir",
+      "holder": "Jaber III",
+      "inOfficeSince": "1977-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Jaber I",
+      "Saad IV",
+      "Sabah Al-Abdullah",
+      "Saad Al-Ahmad",
+      "Sabah Al-Mohammed",
+      "Nasser III",
+      "Jaber IV",
+      "Saad Al-Mohammed",
+      "Sabah III",
+      "Nasser I",
+      "Jaber Al-Abdullah",
+      "Saad III"
+    ]
+  },
+  "KGZ": {
+    "opening": {
+      "title": "President",
+      "holder": "Askar Akayev",
+      "inOfficeSince": "1990-10-27",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Askar Kadyrbekov",
+      "Ishenbai Bakiyev",
+      "Kurmanbek Muraliyev",
+      "Amangeldy Tanayev",
+      "Nikolai Kerimkulov",
+      "Medetbek Kulov",
+      "Felix Isabekov",
+      "Azim Atambayev",
+      "Almazbek Aidaraliyev",
+      "Iskenderbek Chudinov",
+      "Igor Usenov",
+      "Daniar Akayev"
+    ]
+  },
+  "LAO": {
+    "opening": {
+      "title": "President",
+      "holder": "Khamtai Siphandone",
+      "inOfficeSince": "1998-02-24",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Khamtai Sayasone",
+      "Choummaly Keobounphanh",
+      "Sisavath Vorachit",
+      "Bounnhang Bouphavanh",
+      "Bouasone Siphandone",
+      "Khamtai Keobounphanh",
+      "Choummaly Vorachit",
+      "Sisavath Bouphavanh",
+      "Bounnhang Siphandone",
+      "Bouasone Sayasone",
+      "Khamtai Vorachit",
+      "Choummaly Bouphavanh"
+    ]
+  },
+  "LVA": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Andris Šķēle",
+      "inOfficeSince": "1999-07-16",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Andris Vīķe-Freiberga",
+      "Vaira Zatlers",
+      "Valdis Bērziņš",
+      "Andris Repše",
+      "Einars Emsis",
+      "Indulis Kalvītis",
+      "Aigars Godmanis",
+      "Ivars Dombrovskis",
+      "Valdis Šķēle",
+      "Andris Zatlers",
+      "Vaira Bērziņš",
+      "Valdis Repše"
+    ],
+    "changesWithCabinet": true
+  },
+  "LBN": {
+    "opening": {
+      "title": "Prime Minister",
+      "holder": "Salim Hoss",
+      "inOfficeSince": "1998-12-04",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Salim Lahoud",
+      "Émile Siniora",
+      "Fouad Suleiman",
+      "Michel Hoss",
+      "Selim Hariri",
+      "Rafic Karami",
+      "Omar Mikati",
+      "Najib Hariri",
+      "Saad Hoss",
+      "Salim Siniora",
+      "Émile Suleiman",
+      "Fouad Hoss"
+    ],
+    "changesWithCabinet": true
+  },
+  "LSO": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Pakalitha Mosisili",
+      "inOfficeSince": "1998-05-29",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Thabo Mokete",
+      "Teboho Masilo",
+      "Mpho Mofokeng"
+    ],
+    "changesWithCabinet": true
+  },
+  "LBR": {
+    "opening": {
+      "title": "President",
+      "holder": "Charles Taylor",
+      "inOfficeSince": "1997-08-02",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Charles Blah",
+      "Moses Bryant",
+      "Gyude Sirleaf",
+      "Ellen Johnson Taylor",
+      "Charles Bryant",
+      "Moses Sirleaf",
+      "Gyude Taylor",
+      "Ellen Johnson Blah",
+      "Charles Sirleaf",
+      "Moses Taylor",
+      "Gyude Blah",
+      "Ellen Johnson Bryant"
+    ]
+  },
+  "LBY": {
+    "opening": {
+      "title": "Leader of the Revolution",
+      "holder": "Muammar Gaddafi",
+      "inOfficeSince": "1969-09-01",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Mahmoud al-Misrati",
+      "Omar al-Zawi",
+      "Salem al-Barasi"
+    ]
+  },
+  "LIE": {
+    "opening": {
+      "title": "Prince",
+      "holder": "Hans-Adam II",
+      "inOfficeSince": "1989-11-13",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Hans-Adam Frick",
+      "Mario Hasler",
+      "Otmar Tschütscher",
+      "Klaus II",
+      "Hans-Adam Hasler",
+      "Mario Tschütscher",
+      "Otmar II",
+      "Klaus Frick",
+      "Hans-Adam Tschütscher",
+      "Mario II",
+      "Otmar Frick",
+      "Klaus Hasler"
+    ]
+  },
+  "LTU": {
+    "opening": {
+      "title": "President",
+      "holder": "Valdas Adamkus",
+      "inOfficeSince": "1998-02-26",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Valdas Paksas",
+      "Rolandas Paulauskas",
+      "Artūras Grybauskaitė",
+      "Dalia Kubilius",
+      "Andrius Gentvilas",
+      "Eugenijus Brazauskas",
+      "Algirdas Balčytis",
+      "Zigmantas Kirkilas",
+      "Gediminas Adamkus",
+      "Valdas Paulauskas",
+      "Rolandas Grybauskaitė",
+      "Artūras Kubilius"
+    ]
+  },
+  "LUX": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Jean-Claude Juncker",
+      "inOfficeSince": "1995-01-20",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Jean-Pierre Hoffmann",
+      "Marc Schmitz",
+      "Anne Weber"
+    ],
+    "changesWithCabinet": true
+  },
+  "MDG": {
+    "opening": {
+      "title": "President",
+      "holder": "Didier Ratsiraka",
+      "inOfficeSince": "1997-02-09",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Didier Ravalomanana",
+      "Marc Andrianarivo",
+      "Tantely Sylla",
+      "Jacques Rabemananjara",
+      "Charles Roindefo",
+      "Monja Mangalaza",
+      "Eugène Manorohanta",
+      "Cécile Vital",
+      "Albert Camille Ratsiraka",
+      "Didier Andrianarivo",
+      "Marc Sylla",
+      "Tantely Rabemananjara"
+    ]
+  },
+  "MWI": {
+    "opening": {
+      "title": "President",
+      "holder": "Bakili Muluzi",
+      "inOfficeSince": "1994-05-21",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Bakili Mutharika",
+      "Bingu wa Muluzi"
+    ]
+  },
+  "MYS": {
+    "opening": {
+      "title": "Prime Minister",
+      "holder": "Mahathir Mohamad",
+      "inOfficeSince": "1981-07-16",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Mahathir Selangor",
+      "Salahuddin of Perlis",
+      "Sirajuddin of Terengganu",
+      "Mizan Zainal Abidin of Badawi",
+      "Abdullah Ahmad Razak",
+      "Najib Mohamad",
+      "Mahathir Perlis",
+      "Salahuddin of Terengganu",
+      "Sirajuddin of Badawi",
+      "Mizan Zainal Abidin of Razak",
+      "Abdullah Ahmad Mohamad",
+      "Najib Selangor"
+    ],
+    "changesWithCabinet": true
+  },
+  "MDV": {
+    "opening": {
+      "title": "President",
+      "holder": "Maumoon Abdul Gayoom",
+      "inOfficeSince": "1978-11-11",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Maumoon Abdul Nasheed",
+      "Mohamed Gayoom"
+    ]
+  },
+  "MLI": {
+    "opening": {
+      "title": "President",
+      "holder": "Alpha Oumar Konaré",
+      "inOfficeSince": "1992-06-06",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Alpha Oumar Touré",
+      "Amadou Toumani Keïta",
+      "Ibrahim Boubacar Sidibé",
+      "Mandé Keita",
+      "Modibo Hamani",
+      "Ahmed Mohamed ag Maïga",
+      "Ousmane Issoufi Sidibé",
+      "Modibo Konaré",
+      "Alpha Oumar Keïta",
+      "Amadou Toumani Sidibé",
+      "Mandé Hamani",
+      "Modibo Maïga"
+    ]
+  },
+  "MLT": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Eddie Fenech Adami",
+      "inOfficeSince": "1998-09-06",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Eddie Fenech Marco",
+      "Guido de Abela",
+      "George Gonzi",
+      "Lawrence Adami",
+      "Eddie Fenech Abela",
+      "Guido de Gonzi",
+      "George Adami",
+      "Lawrence Marco",
+      "Eddie Fenech Gonzi",
+      "Guido de Adami",
+      "George Marco",
+      "Lawrence Abela"
+    ],
+    "changesWithCabinet": true
+  },
+  "MHL": {
+    "opening": {
+      "title": "President",
+      "holder": "Imata Kabua",
+      "inOfficeSince": "1997-01-14",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Imata Note",
+      "Kessai Tomeing",
+      "Litokwa Zackhras",
+      "Ruben Zedkaia",
+      "Jurelang Kabua",
+      "Imata Tomeing",
+      "Kessai Zackhras",
+      "Litokwa Zedkaia",
+      "Ruben Kabua",
+      "Jurelang Note",
+      "Imata Zackhras",
+      "Kessai Zedkaia"
+    ]
+  },
+  "MRT": {
+    "opening": {
+      "title": "President",
+      "holder": "Maaouya Ould Sid'Ahmed Taya",
+      "inOfficeSince": "1984-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Maaouya Ould Sid'Ahmed Vall",
+      "Ely Ould Mohamed Abdallahi",
+      "Sidi Ould Cheikh Aziz",
+      "Mohamed Ould Abdel Mbaré",
+      "Ba Mamadou Khouna",
+      "Cheikh El Avia Ould Mohamed M'Bareck",
+      "Sghair Ould Boubacar",
+      "Sidi Mohamed Ould Zeidane",
+      "Zeine Ould Waghef",
+      "Yahya Ould Ahmed El Laghdaf",
+      "Moulaye Ould Mohamed Taya",
+      "Maaouya Ould Sid'Ahmed Abdallahi"
+    ]
+  },
+  "MUS": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Navin Ramgoolam",
+      "inOfficeSince": "1995-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Navin Uteem",
+      "Cassam Chettiar",
+      "Angidi Pillay",
+      "Ariranga Offmann",
+      "Karl Bundhun",
+      "Raouf Jugnauth",
+      "Anerood Bérenger",
+      "Paul Ramgoolam",
+      "Navin Chettiar",
+      "Cassam Pillay",
+      "Angidi Offmann",
+      "Ariranga Bundhun"
+    ],
+    "changesWithCabinet": true
+  },
+  "MEX": {
+    "opening": {
+      "title": "President",
+      "holder": "Ernesto Zedillo",
+      "inOfficeSince": "1994-12-01",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Ernesto Fox",
+      "Vicente Calderón",
+      "Felipe Zedillo",
+      "Ernesto Calderón",
+      "Vicente Zedillo",
+      "Felipe Fox"
+    ]
+  },
+  "MDA": {
+    "opening": {
+      "title": "President",
+      "holder": "Petru Lucinschi",
+      "inOfficeSince": "1997-01-15",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Petru Voronin",
+      "Vladimir Ghimpu",
+      "Mihai Braghiș",
+      "Dumitru Tarlev",
+      "Vasile Greceanîi",
+      "Zinaida Pîrlog",
+      "Vitalie Filat",
+      "Vlad Lucinschi",
+      "Petru Ghimpu",
+      "Vladimir Braghiș",
+      "Mihai Tarlev",
+      "Dumitru Greceanîi"
+    ]
+  },
+  "MCO": {
+    "opening": {
+      "title": "Prince",
+      "holder": "Rainier III",
+      "inOfficeSince": "1949-05-09",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Rainier II",
+      "Albert Lévêque",
+      "Michel Leclercq",
+      "Patrick Proust",
+      "Jean-Paul III",
+      "Rainier Lévêque",
+      "Albert Leclercq",
+      "Michel Proust",
+      "Patrick III",
+      "Jean-Paul II",
+      "Rainier Leclercq",
+      "Albert Proust"
+    ]
+  },
+  "MNG": {
+    "opening": {
+      "title": "President",
+      "holder": "Natsagiin Bagabandi",
+      "inOfficeSince": "1997-06-20",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Natsagiin Enkhbayar",
+      "Nambaryn Elbegdorj",
+      "Tsakhiagiin Amarjargal",
+      "Rinchinnyamyn Enkhbold",
+      "Miyeegombyn Bayar",
+      "Sanjaagiin Batbold",
+      "Sükhbaataryn Bagabandi",
+      "Natsagiin Elbegdorj",
+      "Nambaryn Amarjargal",
+      "Tsakhiagiin Enkhbold",
+      "Rinchinnyamyn Bayar",
+      "Miyeegombyn Batbold"
+    ]
+  },
+  "MNE": {
+    "opening": {
+      "title": "President of Montenegro",
+      "holder": "Milo Đukanović",
+      "inOfficeSince": "1998-01-15",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Petar Vukčević",
+      "Nikola Radulović",
+      "Miloš Vujović",
+      "Milo Vujanović",
+      "Filip Šturanović",
+      "Željko Đukanović",
+      "Milo Šturanović",
+      "Filip Đukanović",
+      "Željko Vujanović"
+    ]
+  },
+  "MAR": {
+    "opening": {
+      "title": "King",
+      "holder": "Mohammed VI",
+      "inOfficeSince": "1999-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Mohammed Youssoufi",
+      "Abderrahmane Jettou",
+      "Driss Fassi",
+      "Abbas El VI",
+      "Mohammed Jettou",
+      "Abderrahmane Fassi",
+      "Driss VI",
+      "Abbas El Youssoufi",
+      "Mohammed Fassi",
+      "Abderrahmane VI",
+      "Driss Youssoufi",
+      "Abbas El Jettou"
+    ]
+  },
+  "MOZ": {
+    "opening": {
+      "title": "President",
+      "holder": "Joaquim Chissano",
+      "inOfficeSince": "1986-11-06",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Joaquim Guebuza",
+      "Armando Mocumbi",
+      "Pascoal Diogo",
+      "Luísa Chissano",
+      "Joaquim Mocumbi",
+      "Armando Diogo",
+      "Pascoal Chissano",
+      "Luísa Guebuza",
+      "Joaquim Diogo",
+      "Armando Chissano",
+      "Pascoal Guebuza",
+      "Luísa Mocumbi"
+    ]
+  },
+  "MMR": {
+    "opening": {
+      "title": "Chairman of the State Peace and Development Council",
+      "holder": "Than Shwe",
+      "inOfficeSince": "1997-11-15",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Htin Aung",
+      "Soe Min",
+      "Naing Myint"
+    ]
+  },
+  "NAM": {
+    "opening": {
+      "title": "President",
+      "holder": "Sam Nujoma",
+      "inOfficeSince": "1990-03-21",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Sam Pohamba",
+      "Hifikepunye Geingob",
+      "Hage Gurirab",
+      "Theo-Ben Angula",
+      "Nahas Nujoma",
+      "Sam Geingob",
+      "Hifikepunye Gurirab",
+      "Hage Angula",
+      "Theo-Ben Nujoma",
+      "Nahas Pohamba",
+      "Sam Gurirab",
+      "Hifikepunye Angula"
+    ]
+  },
+  "NRU": {
+    "opening": {
+      "title": "President",
+      "holder": "René Harris",
+      "inOfficeSince": "1999-04-27",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "René Dowiyogo",
+      "Bernard Gioura",
+      "Derog Scotty",
+      "Ludwig Stephen",
+      "Marcus Harris",
+      "René Gioura",
+      "Bernard Scotty",
+      "Derog Stephen",
+      "Ludwig Harris",
+      "Marcus Dowiyogo",
+      "René Scotty",
+      "Bernard Stephen"
+    ]
+  },
+  "NPL": {
+    "opening": {
+      "title": "Prime Minister",
+      "holder": "Krishna Prasad Bhattarai",
+      "inOfficeSince": "1999-05-31",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Hari Prasad Adhikari",
+      "Gopal Sharma",
+      "Madhav Thapa"
+    ],
+    "changesWithCabinet": true
+  },
+  "NLD": {
+    "opening": {
+      "title": "Prime Minister",
+      "holder": "Wim Kok",
+      "inOfficeSince": "1994-08-22",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Pieter de Vries",
+      "Willem van Dijk",
+      "Marieke van Leeuwen"
+    ],
+    "changesWithCabinet": true
+  },
+  "NZL": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Helen Clark",
+      "inOfficeSince": "1999-12-10",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Helen II",
+      "Elizabeth Key",
+      "John Clark",
+      "Helen Key",
+      "Elizabeth Clark",
+      "John II"
+    ],
+    "changesWithCabinet": true
+  },
+  "NIC": {
+    "opening": {
+      "title": "President",
+      "holder": "Arnoldo Alemán",
+      "inOfficeSince": "1997-01-10",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Arnoldo Bolaños",
+      "Enrique Ortega",
+      "Daniel Alemán",
+      "Arnoldo Ortega",
+      "Enrique Alemán",
+      "Daniel Bolaños"
+    ]
+  },
+  "NER": {
+    "opening": {
+      "title": "President",
+      "holder": "Mamadou Tandja",
+      "inOfficeSince": "1999-12-22",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Mamadou Mayaki",
+      "Ibrahim Hassane Amadou",
+      "Hama Oumarou",
+      "Seyni Abouba",
+      "Albadé Gamatié",
+      "Ali Badjo Tandja",
+      "Mamadou Amadou",
+      "Ibrahim Hassane Oumarou",
+      "Hama Abouba",
+      "Seyni Gamatié",
+      "Albadé Tandja",
+      "Ali Badjo Mayaki"
+    ]
+  },
+  "NGA": {
+    "opening": {
+      "title": "President",
+      "holder": "Olusegun Obasanjo",
+      "inOfficeSince": "1999-05-29",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Olusegun Yar'Adua",
+      "Umaru Musa Obasanjo"
+    ]
+  },
+  "PRK": {
+    "opening": {
+      "title": "General Secretary",
+      "holder": "Kim Jong-il",
+      "inOfficeSince": "1994-07-08",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Kim Song-nam",
+      "Hong Pong-ju",
+      "Pak Yong-il",
+      "Kim Pong-ju",
+      "Hong Yong-il",
+      "Pak Jong-il",
+      "Hong Jong-il",
+      "Pak Song-nam"
+    ]
+  },
+  "MKD": {
+    "opening": {
+      "title": "Prime Minister",
+      "holder": "Ljubčo Georgievski",
+      "inOfficeSince": "1998-11-30",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Gjorgji Dimitrovski",
+      "Aleksandar Nikolovski",
+      "Vesna Stojanovska"
+    ],
+    "changesWithCabinet": true
+  },
+  "OMN": {
+    "opening": {
+      "title": "Sultan",
+      "holder": "Qaboos bin Said",
+      "inOfficeSince": "1970-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Rashid bin Salim Al Harthi",
+      "Khalid bin Said Al Balushi",
+      "Hamid bin Nasser Al Rawahi"
+    ]
+  },
+  "PAK": {
+    "opening": {
+      "title": "Chief Executive",
+      "holder": "Pervez Musharraf",
+      "inOfficeSince": "1999-10-12",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Pervez Tarar",
+      "Muhammad Rafiq Soomro",
+      "Muhammad Mian Zardari",
+      "Asif Ali Jamali",
+      "Zafarullah Khan Hussain",
+      "Chaudhry Shujaat Aziz",
+      "Shaukat Gillani",
+      "Yousaf Raza Musharraf",
+      "Pervez Soomro",
+      "Muhammad Rafiq Zardari",
+      "Muhammad Mian Jamali",
+      "Asif Ali Hussain"
+    ]
+  },
+  "PLW": {
+    "opening": {
+      "title": "President",
+      "holder": "Kuniwo Nakamura",
+      "inOfficeSince": "1993-01-01",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Kuniwo Jr.",
+      "Tommy Remengesau Toribiong",
+      "Johnson Nakamura",
+      "Kuniwo Toribiong",
+      "Tommy Remengesau Nakamura",
+      "Johnson Jr."
+    ]
+  },
+  "PSX": {
+    "opening": {
+      "title": "President of the Palestinian Authority",
+      "holder": "Yasser Arafat",
+      "inOfficeSince": "1994-07-05",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Khalil Nassar",
+      "Mahmoud Darwish Haddad",
+      "Nabil al-Khatib"
+    ]
+  },
+  "PAN": {
+    "opening": {
+      "title": "President",
+      "holder": "Mireya Moscoso",
+      "inOfficeSince": "1999-09-01",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Mireya Torrijos",
+      "Martín Martinelli",
+      "Ricardo Moscoso",
+      "Mireya Martinelli",
+      "Martín Moscoso",
+      "Ricardo Torrijos"
+    ]
+  },
+  "PNG": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Mekere Morauta",
+      "inOfficeSince": "1999-07-14",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Mekere II",
+      "Elizabeth Somare",
+      "Michael Morauta",
+      "Mekere Somare",
+      "Elizabeth Morauta",
+      "Michael II"
+    ],
+    "changesWithCabinet": true
+  },
+  "PRY": {
+    "opening": {
+      "title": "President",
+      "holder": "Luis Ángel González Macchi",
+      "inOfficeSince": "1999-03-28",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Luis Ángel González González",
+      "Luis Duarte",
+      "Nicanor Lugo",
+      "Fernando Macchi",
+      "Luis Ángel González Duarte",
+      "Luis Lugo",
+      "Nicanor Macchi",
+      "Fernando González",
+      "Luis Ángel González Lugo",
+      "Luis Macchi",
+      "Nicanor González",
+      "Fernando Duarte"
+    ]
+  },
+  "CHN": {
+    "opening": {
+      "title": "President",
+      "holder": "Jiang Zemin",
+      "inOfficeSince": "1993-03-27",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Jiang Jintao",
+      "Hu Rongji",
+      "Zhu Jiabao",
+      "Wen Zemin",
+      "Jiang Rongji",
+      "Hu Jiabao",
+      "Zhu Zemin",
+      "Wen Jintao",
+      "Jiang Jiabao",
+      "Hu Zemin",
+      "Zhu Jintao",
+      "Wen Rongji"
+    ]
+  },
+  "PER": {
+    "opening": {
+      "title": "President",
+      "holder": "Alberto Fujimori",
+      "inOfficeSince": "1995-07-28",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Alberto Paniagua",
+      "Valentín Toledo",
+      "Alejandro Pérez",
+      "Alan García Belaúnde",
+      "Alberto Bustamante Salas",
+      "Federico Cuéllar",
+      "Javier Pérez de Dañino",
+      "Roberto Fuente",
+      "Luis Solari De La Merino",
+      "Beatriz Ferrero",
+      "Carlos Kuczynski",
+      "Pedro Pablo Castillo"
+    ]
+  },
+  "PHL": {
+    "opening": {
+      "title": "President",
+      "holder": "Joseph Estrada",
+      "inOfficeSince": "1998-06-30",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Joseph Arroyo",
+      "Gloria Macapagal Estrada"
+    ]
+  },
+  "POL": {
+    "opening": {
+      "title": "Prime Minister",
+      "holder": "Jerzy Buzek",
+      "inOfficeSince": "1997-10-31",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Jerzy Kwaśniewski",
+      "Aleksander Kaczyński",
+      "Lech Miller",
+      "Leszek Belka",
+      "Marek Marcinkiewicz",
+      "Kazimierz Kaczyński",
+      "Jarosław Tusk",
+      "Donald Buzek",
+      "Jerzy Kaczyński",
+      "Aleksander Miller",
+      "Lech Belka",
+      "Leszek Marcinkiewicz"
+    ],
+    "changesWithCabinet": true
+  },
+  "PRT": {
+    "opening": {
+      "title": "President",
+      "holder": "Jorge Sampaio",
+      "inOfficeSince": "1996-03-09",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Jorge Silva",
+      "Aníbal Cavaco Guterres",
+      "António Barroso",
+      "José Manuel Lopes",
+      "Pedro Santana Sócrates",
+      "José Sampaio",
+      "Jorge Guterres",
+      "Aníbal Cavaco Barroso",
+      "António Lopes",
+      "José Manuel Sócrates",
+      "Pedro Santana Sampaio",
+      "José Silva"
+    ]
+  },
+  "QAT": {
+    "opening": {
+      "title": "Emir",
+      "holder": "Hamad bin Khalifa Al Thani",
+      "inOfficeSince": "1995-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Hamad bin Khalifa Al Khalifa",
+      "Abdullah bin Jassim",
+      "Hamad bin Thani",
+      "Hamad bin Khalifa Al Jassim",
+      "Abdullah bin Thani",
+      "Hamad bin Khalifa"
+    ]
+  },
+  "COG": {
+    "opening": {
+      "title": "President",
+      "holder": "Denis Sassou Nguesso",
+      "inOfficeSince": "1997-10-15",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Denis Sassou Mvouba",
+      "Isidore Nguesso"
+    ]
+  },
+  "ROU": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Mugur Isărescu",
+      "inOfficeSince": "1999-12-22",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Mugur Constantinescu",
+      "Emil Iliescu",
+      "Ion Băsescu",
+      "Traian Văcăroiu",
+      "Nicolae Năstase",
+      "Adrian Bejinariu",
+      "Eugen Popescu-Tăriceanu",
+      "Călin Boc",
+      "Emil Isărescu",
+      "Mugur Iliescu",
+      "Emil Băsescu",
+      "Ion Văcăroiu"
+    ],
+    "changesWithCabinet": true
+  },
+  "RUS": {
+    "opening": {
+      "title": "Acting President",
+      "holder": "Vladimir Putin",
+      "inOfficeSince": "1999-12-31",
+      "source": "https://odihr.osce.org/odihr/elections/russia/16275"
+    },
+    "fictionalNames": [
+      "Vladimir Medvedev",
+      "Dmitry Kasyanov",
+      "Mikhail Khristenko",
+      "Viktor Fradkov",
+      "Mikhail Zubkov",
+      "Viktor Putin",
+      "Vladimir Kasyanov",
+      "Dmitry Khristenko",
+      "Mikhail Putin",
+      "Viktor Medvedev",
+      "Vladimir Khristenko",
+      "Dmitry Fradkov"
+    ]
+  },
+  "RWA": {
+    "opening": {
+      "title": "President",
+      "holder": "Pasteur Bizimungu",
+      "inOfficeSince": "1994-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Pasteur Kagame",
+      "Paul Rwigema",
+      "Pierre-Célestin Makuza",
+      "Bernard Bizimungu",
+      "Pasteur Rwigema",
+      "Paul Makuza",
+      "Pierre-Célestin Bizimungu",
+      "Bernard Kagame",
+      "Pasteur Makuza",
+      "Paul Bizimungu",
+      "Pierre-Célestin Kagame",
+      "Bernard Rwigema"
+    ]
+  },
+  "KNA": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Denzil Douglas",
+      "inOfficeSince": "1995-07-04",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Denzil II",
+      "Elizabeth Douglas"
+    ],
+    "changesWithCabinet": true
+  },
+  "LCA": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Kenny Anthony",
+      "inOfficeSince": "1997-05-24",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Kenny II",
+      "Elizabeth Compton",
+      "John King",
+      "Stephenson Anthony",
+      "Kenny Compton",
+      "Elizabeth King",
+      "John Anthony",
+      "Stephenson II",
+      "Kenny King",
+      "Elizabeth Anthony",
+      "John II",
+      "Stephenson Compton"
+    ],
+    "changesWithCabinet": true
+  },
+  "VCT": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "James Fitz-Allen Mitchell",
+      "inOfficeSince": "1984-07-30",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "James Fitz-Allen II",
+      "Elizabeth Eustace",
+      "Arnhim Gonsalves",
+      "Ralph Mitchell",
+      "James Fitz-Allen Eustace",
+      "Elizabeth Gonsalves",
+      "Arnhim Mitchell",
+      "Ralph II",
+      "James Fitz-Allen Gonsalves",
+      "Elizabeth Mitchell",
+      "Arnhim II",
+      "Ralph Eustace"
+    ],
+    "changesWithCabinet": true
+  },
+  "WSM": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Tuila'epa Sa'ilele Malielegaoi",
+      "inOfficeSince": "1998-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Tuila'epa Sa'ilele II",
+      "Malietoa Tanumafili Efi",
+      "Tui Ātua Tupua Tamasese Malielegaoi",
+      "Tuila'epa Sa'ilele Efi",
+      "Malietoa Tanumafili Malielegaoi",
+      "Tui Ātua Tupua Tamasese II"
+    ],
+    "changesWithCabinet": true
+  },
+  "SMR": {
+    "opening": {
+      "title": "Captains Regent",
+      "holder": "Marino Bollini and Giuseppe Arzilli",
+      "inOfficeSince": "1999-10-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Marino Bollini and Giuseppe Bollini",
+      "Marino Michelotti",
+      "Maria Domenica Terenzi",
+      "Gianfranco Lonfernini",
+      "Luigi Cecchetti",
+      "Alberto Volpinari",
+      "Antonio Lazzaro Chiaruzzi",
+      "Mauro Menicucci",
+      "Pier Marino Lonfernini",
+      "Giovanni Bollini",
+      "Paolo Arzilli",
+      "Giuseppe Morganti"
+    ]
+  },
+  "STP": {
+    "opening": {
+      "title": "President",
+      "holder": "Miguel Trovoada",
+      "inOfficeSince": "1991-04-03",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Miguel Menezes",
+      "Fradique de Pereira",
+      "Fernando Costa",
+      "Guilherme Posser da Carvalho",
+      "Evaristo Costa",
+      "Gabriel Neves",
+      "Maria das d'Almeida",
+      "Damião Vaz Silveira",
+      "Maria do Carmo Cruz",
+      "Tomé Vera Trovoada",
+      "Patrice Branco",
+      "Joaquim Rafael Trovoada"
+    ]
+  },
+  "SAU": {
+    "opening": {
+      "title": "King",
+      "holder": "Fahd bin Abdulaziz Al Saud",
+      "inOfficeSince": "1982-06-13",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Faisal bin Khalid Al Rashid",
+      "Abdullah bin Omar Al Harbi",
+      "Khalid bin Fahd Al Qahtani"
+    ]
+  },
+  "SEN": {
+    "opening": {
+      "title": "President",
+      "holder": "Abdou Diouf",
+      "inOfficeSince": "1981-01-01",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Abdou Wade",
+      "Abdoulaye Loum",
+      "Mamadou Lamine Niasse",
+      "Moustapha Boye",
+      "Mame Madior Seck",
+      "Idrissa Sall",
+      "Macky Soumaré",
+      "Cheikh Hadjibou Ndiaye",
+      "Souleymane Ndéné Diouf",
+      "Abdou Loum",
+      "Abdoulaye Niasse",
+      "Mamadou Lamine Boye"
+    ]
+  },
+  "SRB": {
+    "opening": {
+      "title": "President of Serbia",
+      "holder": "Milan Milutinović",
+      "inOfficeSince": "1997-12-29",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Milan Jovanović",
+      "Petar Stanković",
+      "Ivana Nikolić",
+      "Milan Tadić",
+      "Boris Koštunica",
+      "Vojislav Cvetković",
+      "Mirko Milutinović",
+      "Milan Koštunica",
+      "Boris Cvetković",
+      "Vojislav Milutinović",
+      "Mirko Tadić",
+      "Milan Cvetković"
+    ]
+  },
+  "SYC": {
+    "opening": {
+      "title": "President",
+      "holder": "France-Albert René",
+      "inOfficeSince": "1977-06-05",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "France-Albert Michel",
+      "James René"
+    ]
+  },
+  "SLE": {
+    "opening": {
+      "title": "President",
+      "holder": "Ahmad Tejan Kabbah",
+      "inOfficeSince": "1998-03-10",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Ahmad Tejan Koroma",
+      "Ernest Bai Kabbah"
+    ]
+  },
+  "SGP": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Goh Chok Tong",
+      "inOfficeSince": "1990-11-28",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Goh Chok Nathan",
+      "S. R. Loong",
+      "Lee Hsien Tong",
+      "Goh Chok Loong",
+      "S. R. Tong",
+      "Lee Hsien Nathan"
+    ],
+    "changesWithCabinet": true
+  },
+  "SVK": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Mikuláš Dzurinda",
+      "inOfficeSince": "1998-10-30",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Mikuláš Schuster",
+      "Rudolf Gašparovič",
+      "Ivan Fico",
+      "Robert Dzurinda",
+      "Mikuláš Gašparovič",
+      "Rudolf Fico",
+      "Ivan Dzurinda",
+      "Robert Schuster",
+      "Mikuláš Fico",
+      "Rudolf Dzurinda",
+      "Ivan Schuster",
+      "Robert Gašparovič"
+    ],
+    "changesWithCabinet": true
+  },
+  "SVN": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Janez Drnovšek",
+      "inOfficeSince": "1992-05-14",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Janez Kučan",
+      "Milan Türk",
+      "Danilo Bajuk",
+      "Andrej Rop",
+      "Anton Janša",
+      "Janez Pahor",
+      "Borut Drnovšek",
+      "Janez Türk",
+      "Milan Bajuk",
+      "Danilo Rop",
+      "Andrej Janša",
+      "Anton Pahor"
+    ],
+    "changesWithCabinet": true
+  },
+  "SLB": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Bartholomew Ulufa'alu",
+      "inOfficeSince": "1997-08-27",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Bartholomew II",
+      "Elizabeth Sogavare",
+      "Manasseh Kemakeza",
+      "Allan Rini",
+      "Snyder Sikua",
+      "Derek Ulufa'alu",
+      "Bartholomew Sogavare",
+      "Elizabeth Kemakeza",
+      "Manasseh Rini",
+      "Allan Sikua",
+      "Snyder Ulufa'alu",
+      "Derek II"
+    ],
+    "changesWithCabinet": true
+  },
+  "SOM": {
+    "opening": {
+      "title": "Faction leader",
+      "holder": "Hussein Mohamed Farrah Aidid",
+      "inOfficeSince": "1996-08-02",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Abdi Hassan Warsame",
+      "Mohamed Aden Farah",
+      "Hassan Ali Nur"
+    ]
+  },
+  "ZAF": {
+    "opening": {
+      "title": "President",
+      "holder": "Thabo Mbeki",
+      "inOfficeSince": "1999-06-16",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Thabo Matsepe-Casaburri",
+      "Ivy Motlanthe",
+      "Kgalema Zuma",
+      "Jacob Mbeki",
+      "Thabo Motlanthe",
+      "Ivy Zuma",
+      "Kgalema Mbeki",
+      "Jacob Matsepe-Casaburri",
+      "Thabo Zuma",
+      "Ivy Mbeki",
+      "Kgalema Matsepe-Casaburri",
+      "Jacob Motlanthe"
+    ]
+  },
+  "KOR": {
+    "opening": {
+      "title": "President",
+      "holder": "Kim Dae-jung",
+      "inOfficeSince": "1998-02-25",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Kim Moo-hyun",
+      "Roh Kun",
+      "Goh Myung-bak",
+      "Lee Jong-pil",
+      "Kim Tae-joon",
+      "Park Han-dong",
+      "Lee Sang",
+      "Chang Suk-soo",
+      "Kim Hae-chan",
+      "Lee Myeong-sook",
+      "Han Un-chan",
+      "Chung Dae-jung"
+    ]
+  },
+  "SDS": {
+    "opening": {
+      "title": "SPLM leader",
+      "holder": "John Garang",
+      "inOfficeSince": "1983-05-16",
+      "source": "https://digitallibrary.un.org/nanna/record/527747/files/E_CN.4_2005_7_Add.2-EN.pdf?registerDownload=1#page=8"
+    },
+    "fictionalNames": [
+      "Deng Akol",
+      "James Nyang",
+      "Peter Lado"
+    ]
+  },
+  "ESP": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "José María Aznar",
+      "inOfficeSince": "1996-05-05",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "José María I",
+      "Juan Carlos Zapatero",
+      "José Luis Rodríguez Aznar",
+      "José María Zapatero",
+      "Juan Carlos Aznar",
+      "José Luis Rodríguez I"
+    ],
+    "changesWithCabinet": true
+  },
+  "LKA": {
+    "opening": {
+      "title": "President",
+      "holder": "Chandrika Kumaratunga",
+      "inOfficeSince": "1994-11-12",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Chandrika Rajapaksa",
+      "Mahinda Bandaranaike",
+      "Sirimavo Wickremanayake",
+      "Ratnasiri Wickremesinghe",
+      "Ranil Kumaratunga",
+      "Chandrika Bandaranaike",
+      "Mahinda Wickremanayake",
+      "Sirimavo Wickremesinghe",
+      "Ratnasiri Kumaratunga",
+      "Ranil Rajapaksa",
+      "Chandrika Wickremanayake",
+      "Mahinda Wickremesinghe"
+    ]
+  },
+  "SDN": {
+    "opening": {
+      "title": "President",
+      "holder": "Omar al-Bashir",
+      "inOfficeSince": "1989-06-30",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Abdelrahman Idris",
+      "Hassan al-Mahadi",
+      "Osman Abdelkarim"
+    ]
+  },
+  "SUR": {
+    "opening": {
+      "title": "President",
+      "holder": "Jules Wijdenbosch",
+      "inOfficeSince": "1996-09-15",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Jules Venetiaan",
+      "Ronald Wijdenbosch"
+    ]
+  },
+  "SWE": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Göran Persson",
+      "inOfficeSince": "1996-03-21",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Göran Gustaf",
+      "Carl XVI Reinfeldt",
+      "Fredrik Persson",
+      "Göran Reinfeldt",
+      "Carl XVI Persson",
+      "Fredrik Gustaf"
+    ],
+    "changesWithCabinet": true
+  },
+  "CHE": {
+    "opening": {
+      "title": "President of the Confederation",
+      "holder": "Adolf Ogi",
+      "inOfficeSince": "2000-01-01",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Adolf Leuenberger",
+      "Moritz Villiger",
+      "Kaspar Couchepin",
+      "Pascal Deiss",
+      "Joseph Schmid",
+      "Samuel Calmy-Rey",
+      "Micheline Merz",
+      "Hans-Rudolf Ogi",
+      "Adolf Villiger",
+      "Moritz Couchepin",
+      "Kaspar Deiss",
+      "Pascal Schmid"
+    ]
+  },
+  "SYR": {
+    "opening": {
+      "title": "President",
+      "holder": "Hafez al-Assad",
+      "inOfficeSince": "1971-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Hafez Khaddam",
+      "Abdul Halim al-Assad",
+      "Bashar Zuabi",
+      "Mahmoud Mero",
+      "Muhammad Mustafa al-Otari",
+      "Muhammad Naji al-Assad",
+      "Abdul Halim Zuabi",
+      "Bashar Mero",
+      "Mahmoud al-Otari",
+      "Muhammad Mustafa al-Assad",
+      "Muhammad Naji Khaddam",
+      "Hafez Zuabi"
+    ]
+  },
+  "TJK": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Oqil Oqilov",
+      "inOfficeSince": "1999-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Oqil Rahmon",
+      "Emomali Oqilov"
+    ],
+    "changesWithCabinet": true
+  },
+  "TZA": {
+    "opening": {
+      "title": "President",
+      "holder": "Benjamin Mkapa",
+      "inOfficeSince": "1995-11-05",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Benjamin Kikwete",
+      "Jakaya Sumaye",
+      "Frederick Lowassa",
+      "Edward Pinda",
+      "Mizengo Mkapa",
+      "Benjamin Sumaye",
+      "Jakaya Lowassa",
+      "Frederick Pinda",
+      "Edward Mkapa",
+      "Mizengo Kikwete",
+      "Benjamin Lowassa",
+      "Jakaya Pinda"
+    ]
+  },
+  "THA": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Chuan Leekpai",
+      "inOfficeSince": "1997-11-09",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Chuan Adulyadej",
+      "Bhumibol Shinawatra",
+      "Thaksin Wannasathit",
+      "Chitchai Boonyaratglin",
+      "Sonthi Chulanont",
+      "Surayud Sundaravej",
+      "Samak Wongsawat",
+      "Somchai Chanweerakul",
+      "Chaovarat Vejjajiva",
+      "Abhisit Leekpai",
+      "Chuan Shinawatra",
+      "Bhumibol Wannasathit"
+    ],
+    "changesWithCabinet": true
+  },
+  "BHS": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Hubert Ingraham",
+      "inOfficeSince": "1992-08-21",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Hubert II",
+      "Elizabeth Christie",
+      "Perry Ingraham",
+      "Hubert Christie",
+      "Elizabeth Ingraham",
+      "Perry II"
+    ],
+    "changesWithCabinet": true
+  },
+  "GMB": {
+    "opening": {
+      "title": "President",
+      "holder": "Yahya Jammeh",
+      "inOfficeSince": "1996-11-06",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Lamin Sanyang",
+      "Musa Jallow",
+      "Fatou Sarr"
+    ]
+  },
+  "TGO": {
+    "opening": {
+      "title": "President",
+      "holder": "Gnassingbé Eyadéma",
+      "inOfficeSince": "1967-04-14",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Gnassingbé Gnassingbé",
+      "Faure Abass",
+      "Bonfoh Adoboli",
+      "Eugène Koffi Kodjo",
+      "Agbéyomé Sama",
+      "Koffi Kodjo",
+      "Edem Agboyibo",
+      "Yawovi Mally",
+      "Komlan Houngbo",
+      "Gilbert Eyadéma",
+      "Gnassingbé Abass",
+      "Faure Adoboli"
+    ]
+  },
+  "TON": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Baron Vaea",
+      "inOfficeSince": "1991-08-21",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Baron IV",
+      "Tāufaʻāhau Tupou V",
+      "George Tupou VI",
+      "Tupou Sevele",
+      "Feleti Vaea",
+      "Baron V",
+      "Tāufaʻāhau Tupou VI",
+      "George Tupou Sevele",
+      "Tupou Vaea",
+      "Feleti IV",
+      "Baron VI",
+      "Tāufaʻāhau Tupou Sevele"
+    ],
+    "changesWithCabinet": true
+  },
+  "TTO": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Basdeo Panday",
+      "inOfficeSince": "1995-11-09",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Basdeo Robinson",
+      "A. N. R. Richards",
+      "George Maxwell Manning",
+      "Patrick Panday",
+      "Basdeo Richards",
+      "A. N. R. Manning",
+      "George Maxwell Panday",
+      "Patrick Robinson",
+      "Basdeo Manning",
+      "A. N. R. Panday",
+      "George Maxwell Robinson",
+      "Patrick Richards"
+    ],
+    "changesWithCabinet": true
+  },
+  "TUN": {
+    "opening": {
+      "title": "President",
+      "holder": "Zine El Abidine Ben Ali",
+      "inOfficeSince": "1987-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Zine El Abidine Ben Ghannouchi",
+      "Mohamed Ali"
+    ]
+  },
+  "TUR": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Bülent Ecevit",
+      "inOfficeSince": "1999-01-11",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Bülent Demirel",
+      "Süleyman Sezer",
+      "Ahmet Necdet Gül",
+      "Abdullah Erdoğan",
+      "Recep Tayyip Ecevit",
+      "Bülent Sezer",
+      "Süleyman Gül",
+      "Ahmet Necdet Erdoğan",
+      "Abdullah Ecevit",
+      "Recep Tayyip Demirel",
+      "Bülent Gül",
+      "Süleyman Erdoğan"
+    ],
+    "changesWithCabinet": true
+  },
+  "TKM": {
+    "opening": {
+      "title": "President",
+      "holder": "Saparmurat Niyazov",
+      "inOfficeSince": "1990-10-27",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Saparmurat Berdimuhamedow",
+      "Gurbanguly Niyazov"
+    ]
+  },
+  "TUV": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Ionatana Ionatana",
+      "inOfficeSince": "1999-04-27",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Ionatana II",
+      "Elizabeth Tuilimu",
+      "Lagitupu Luka",
+      "Faimalaga Talake",
+      "Koloa Sopoanga",
+      "Saufatu Toafa",
+      "Maatia Ielemia",
+      "Apisai Ionatana",
+      "Ionatana Tuilimu",
+      "Elizabeth Luka",
+      "Lagitupu Talake",
+      "Faimalaga Sopoanga"
+    ],
+    "changesWithCabinet": true
+  },
+  "UGA": {
+    "opening": {
+      "title": "President",
+      "holder": "Yoweri Museveni",
+      "inOfficeSince": "1986-01-29",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Yoweri Nsibambi",
+      "Apolo Museveni"
+    ]
+  },
+  "UKR": {
+    "opening": {
+      "title": "President",
+      "holder": "Leonid Kuchma",
+      "inOfficeSince": "1994-07-19",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Leonid Yushchenko",
+      "Viktor Kinakh",
+      "Anatoliy Yanukovych",
+      "Viktor Azarov",
+      "Mykola Tymoshenko",
+      "Yulia Yekhanurov",
+      "Yuriy Kuchma",
+      "Leonid Kinakh",
+      "Anatoliy Azarov",
+      "Viktor Tymoshenko",
+      "Mykola Yekhanurov",
+      "Yulia Kuchma"
+    ]
+  },
+  "ARE": {
+    "opening": {
+      "title": "President",
+      "holder": "Zayed bin Sultan Al Nahyan",
+      "inOfficeSince": "1971-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Khalifa bin Zayed Al Maktoum",
+      "Mohammed bin Rashid Al Nahyan",
+      "Zayed bin Sultan Al Maktoum",
+      "Maktoum bin Rashid Al Nahyan"
+    ]
+  },
+  "GBR": {
+    "opening": {
+      "title": "Prime Minister",
+      "holder": "Tony Blair",
+      "inOfficeSince": "1997-05-02",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Tony II",
+      "Elizabeth Brown",
+      "Gordon Blair",
+      "Tony Brown",
+      "Elizabeth Blair",
+      "Gordon II"
+    ],
+    "changesWithCabinet": true
+  },
+  "USA": {
+    "opening": {
+      "title": "President",
+      "holder": "Bill Clinton",
+      "inOfficeSince": "1993-01-20",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Bill Bush",
+      "George W. Obama",
+      "Barack Clinton",
+      "Bill Obama",
+      "George W. Clinton",
+      "Barack Bush"
+    ]
+  },
+  "URY": {
+    "opening": {
+      "title": "President",
+      "holder": "Julio María Sanguinetti",
+      "inOfficeSince": "1995-03-01",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Julio María Batlle",
+      "Jorge Vázquez",
+      "Tabaré Sanguinetti",
+      "Julio María Vázquez",
+      "Jorge Sanguinetti",
+      "Tabaré Batlle"
+    ]
+  },
+  "UZB": {
+    "opening": {
+      "title": "President",
+      "holder": "Islam Karimov",
+      "inOfficeSince": "1990-03-24",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Islam Sultonov",
+      "Oʻtkir Mirziyoyev",
+      "Shavkat Karimov",
+      "Islam Mirziyoyev",
+      "Oʻtkir Karimov",
+      "Shavkat Sultonov"
+    ]
+  },
+  "VUT": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Barak Sopé",
+      "inOfficeSince": "1999-11-25",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Barak Bani",
+      "John Abiut",
+      "Roger Maseng",
+      "Alfred Moli",
+      "Josias Mataskelekele",
+      "Kalkot Korman",
+      "Maxime Carlot Abil",
+      "Iolu Natapei",
+      "Edward Vohor",
+      "Serge Lini",
+      "Ham Sopé",
+      "Barak Abiut"
+    ],
+    "changesWithCabinet": true
+  },
+  "VAT": {
+    "opening": {
+      "title": "Sovereign",
+      "holder": "John Paul II",
+      "inOfficeSince": "1978-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "John Paul XVI",
+      "Benedict Szoka",
+      "Edmund Lajolo",
+      "Giovanni II",
+      "John Paul Szoka",
+      "Benedict Lajolo",
+      "Edmund II",
+      "Giovanni XVI",
+      "John Paul Lajolo",
+      "Benedict II",
+      "Edmund XVI",
+      "Giovanni Szoka"
+    ]
+  },
+  "VEN": {
+    "opening": {
+      "title": "President",
+      "holder": "Hugo Chávez",
+      "inOfficeSince": "1999-02-02",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Javier Mendoza",
+      "Carmen Suárez",
+      "Héctor Rivas"
+    ]
+  },
+  "VNM": {
+    "opening": {
+      "title": "General Secretary",
+      "holder": "Lê Khả Phiêu",
+      "inOfficeSince": "1997-12-29",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Lê Khả Mạnh",
+      "Nông Đức Lương",
+      "Trần Đức Triết",
+      "Nguyễn Minh Khải",
+      "Phan Văn Dũng",
+      "Nguyễn Tấn Phiêu",
+      "Lê Khả Lương",
+      "Nông Đức Triết",
+      "Trần Đức Khải",
+      "Nguyễn Minh Dũng",
+      "Phan Văn Phiêu",
+      "Nguyễn Tấn Mạnh"
+    ]
+  },
+  "YEM": {
+    "opening": {
+      "title": "Prime minister",
+      "holder": "Abd Al-Karim Al-Iryani",
+      "inOfficeSince": "1998-01-01",
+      "source": "https://en.wikipedia.org/wiki/List_of_state_leaders_in_the_2000s"
+    },
+    "fictionalNames": [
+      "Abd Al-Karim Saleh",
+      "Ali Abdullah Bajamal",
+      "Abdul Qadir Mujawar",
+      "Ali Muhammad Al-Iryani",
+      "Abd Al-Karim Bajamal",
+      "Ali Abdullah Mujawar",
+      "Abdul Qadir Al-Iryani",
+      "Ali Muhammad Saleh",
+      "Abd Al-Karim Mujawar",
+      "Ali Abdullah Al-Iryani",
+      "Abdul Qadir Saleh",
+      "Ali Muhammad Bajamal"
+    ],
+    "changesWithCabinet": true
+  },
+  "ZMB": {
+    "opening": {
+      "title": "President",
+      "holder": "Frederick Chiluba",
+      "inOfficeSince": "1991-11-02",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Frederick Mwanawasa",
+      "Levy Banda",
+      "Rupiah Chiluba",
+      "Frederick Banda",
+      "Levy Chiluba",
+      "Rupiah Mwanawasa"
+    ]
+  },
+  "ZWE": {
+    "opening": {
+      "title": "President",
+      "holder": "Robert Mugabe",
+      "inOfficeSince": "1980-03-04",
+      "source": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "fictionalNames": [
+      "Robert Tsvangirai",
+      "Morgan Mugabe"
+    ]
+  }
+}

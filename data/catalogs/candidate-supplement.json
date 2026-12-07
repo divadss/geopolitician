@@ -1,0 +1,790 @@
+[
+  {
+    "countryId": "GBR",
+    "office": "legislature",
+    "source": "https://api.parliament.uk/historic-hansard/offices/leader-of-the-opposition",
+    "years": {
+      "2001": [
+        [
+          "GB1",
+          "William Hague"
+        ]
+      ],
+      "2005": [
+        [
+          "GB1",
+          "Michael Howard"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "GBR",
+    "office": "legislature",
+    "source": "https://www.parliament.uk/business/publications/research/parliament-facts-and-figures/parties-and-elections/",
+    "years": {
+      "2001": [
+        [
+          "GB22",
+          "Charles Kennedy"
+        ]
+      ],
+      "2005": [
+        [
+          "GB22",
+          "Charles Kennedy"
+        ]
+      ],
+      "2010": [
+        [
+          "GB22",
+          "Nick Clegg"
+        ],
+        [
+          "GB6",
+          "Gordon Brown"
+        ]
+      ],
+      "2015": [
+        [
+          "GB22",
+          "Nick Clegg"
+        ],
+        [
+          "GB6",
+          "Ed Miliband"
+        ]
+      ],
+      "2017": [
+        [
+          "GB22",
+          "Tim Farron"
+        ],
+        [
+          "GB6",
+          "Jeremy Corbyn"
+        ]
+      ],
+      "2019": [
+        [
+          "GB22",
+          "Jo Swinson"
+        ],
+        [
+          "GB6",
+          "Jeremy Corbyn"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "GBR",
+    "office": "legislature",
+    "source": "https://commonslibrary.parliament.uk/research-briefings/cbp-10009/",
+    "years": {
+      "2024": [
+        [
+          "GB1",
+          "Rishi Sunak"
+        ],
+        [
+          "GB6",
+          "Keir Starmer"
+        ],
+        [
+          "GB22",
+          "Ed Davey"
+        ],
+        [
+          "GB45",
+          "Nigel Farage"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "DEU",
+    "office": "legislature",
+    "source": "https://www.bundestag.de/resource/blob/196252/16447c0f37e70d24b9de28994f920686/Kapitel_06_05_Kanzlerkandidatur__Partei-_und_Fraktionsvorsitz-data.pdf",
+    "years": {
+      "2002": [
+        [
+          "DE2",
+          "Gerhard Schröder"
+        ],
+        [
+          "DE36",
+          "Edmund Stoiber"
+        ]
+      ],
+      "2005": [
+        [
+          "DE2",
+          "Gerhard Schröder"
+        ],
+        [
+          "DE36",
+          "Angela Merkel"
+        ]
+      ],
+      "2009": [
+        [
+          "DE2",
+          "Frank-Walter Steinmeier"
+        ],
+        [
+          "DE36",
+          "Angela Merkel"
+        ]
+      ],
+      "2013": [
+        [
+          "DE2",
+          "Peer Steinbrück"
+        ],
+        [
+          "DE36",
+          "Angela Merkel"
+        ]
+      ],
+      "2017": [
+        [
+          "DE2",
+          "Martin Schulz"
+        ],
+        [
+          "DE36",
+          "Angela Merkel"
+        ]
+      ],
+      "2021": [
+        [
+          "DE2",
+          "Olaf Scholz"
+        ],
+        [
+          "DE36",
+          "Armin Laschet"
+        ],
+        [
+          "DE58",
+          "Annalena Baerbock"
+        ]
+      ],
+      "2025": [
+        [
+          "DE2",
+          "Olaf Scholz"
+        ],
+        [
+          "DE36",
+          "Friedrich Merz"
+        ],
+        [
+          "DE58",
+          "Robert Habeck"
+        ],
+        [
+          "DE61",
+          "Alice Weidel"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "SWE",
+    "office": "legislature",
+    "source": "https://www.riksdagen.se/sv/sa-fungerar-riksdagen/demokrati/sa-bildas-regeringen/tidigare-regeringsbildningar-och-statsministrar/",
+    "years": {
+      "2026": [
+        [
+          "SE5",
+          "Magdalena Andersson"
+        ],
+        [
+          "SE6",
+          "Ulf Kristersson"
+        ],
+        [
+          "SE7",
+          "Elisabeth Thand Ringqvist"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "BRA",
+    "office": "presidency",
+    "source": "https://www.tse.jus.br/comunicacao/noticias/2026/Setembro/eleicoes-2026-tem-12-candidaturas-na-disputa-pela-presidencia-da-republica",
+    "years": {
+      "2026": [
+        [
+          "BR9",
+          "Luiz Inácio Lula da Silva"
+        ],
+        [
+          "BR33",
+          "Flávio Bolsonaro"
+        ],
+        [
+          "BR41",
+          "Ronaldo Caiado"
+        ],
+        [
+          "BR11",
+          "Rui Costa Pimenta",
+          "Workers' Cause Party"
+        ],
+        [
+          "BR-UP",
+          "Samara Martins",
+          "Popular Unity"
+        ],
+        [
+          "BR-NOVO",
+          "Romeu Zema",
+          "New Party"
+        ],
+        [
+          "BR-PSTU",
+          "Hertz Dias",
+          "Unified Workers' Socialist Party"
+        ],
+        [
+          "BR-PCB",
+          "Edmilson Costa",
+          "Brazilian Communist Party"
+        ],
+        [
+          "BR-MISSAO",
+          "Renan Santos",
+          "Mission"
+        ],
+        [
+          "BR-DEMOCRATA",
+          "Wilson Grassi",
+          "Democrata"
+        ],
+        [
+          "BR-DC",
+          "Clariana Barão",
+          "Christian Democracy"
+        ],
+        [
+          "BR-AVANTE",
+          "Augusto Cury",
+          "Forward"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "PRT",
+    "office": "presidency",
+    "source": "https://www.cne.pt/content/eleicao-para-o-presidente-da-republica-2026-2o-sufragio",
+    "years": {
+      "2026": [
+        [
+          "PT4",
+          "António José Seguro",
+          "Socialist Party"
+        ],
+        [
+          "PT41",
+          "André Ventura",
+          "Chega"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "CRI",
+    "office": "presidency",
+    "source": "https://www.tse.go.cr/juris/relevantes/1876-E11-2026.html",
+    "years": {
+      "2026": [
+        [
+          "CR-PPSO",
+          "Laura Fernández Delgado",
+          "Sovereign People's Party"
+        ],
+        [
+          "CR1",
+          "Álvaro Ramos Chaves",
+          "National Liberation Party"
+        ],
+        [
+          "CR-CAC",
+          "Claudia Dobles Camargo",
+          "Citizen Agenda Coalition"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "CZE",
+    "office": "legislature",
+    "source": "https://www.ods.cz/o-nas/historie",
+    "years": {
+      "2002": [
+        [
+          "CZ5",
+          "Václav Klaus"
+        ]
+      ],
+      "2006": [
+        [
+          "CZ5",
+          "Mirek Topolánek"
+        ]
+      ],
+      "2010": [
+        [
+          "CZ5",
+          "Petr Nečas"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "CZE",
+    "office": "legislature",
+    "source": "https://www.ods.cz/profil/petr-fiala",
+    "years": {
+      "2017": [
+        [
+          "CZ5",
+          "Petr Fiala"
+        ]
+      ],
+      "2021": [
+        [
+          "CZ681",
+          "Petr Fiala",
+          "SPOLU"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "CZE",
+    "office": "legislature",
+    "source": "https://vlada.gov.cz/assets/ppov/zavislosti/vyrocni-zpravy/VZ-o-cinnosti-RVKPZ_2025_web260529.pdf#page=7",
+    "years": {
+      "2025": [
+        [
+          "CZ22",
+          "Andrej Babiš",
+          "ANO 2011"
+        ],
+        [
+          "CZ681",
+          "Petr Fiala",
+          "SPOLU"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "HUN",
+    "office": "legislature",
+    "source": "https://vtr.valasztas.hu/ogy2026/orszagos-listak?tab=partlistak",
+    "years": {
+      "2026": [
+        [
+          "HU-TISZA",
+          "Péter Magyar",
+          "Respect and Freedom Party"
+        ],
+        [
+          "HU630",
+          "Viktor Orbán",
+          "Fidesz–KDNP"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "DNK",
+    "office": "legislature",
+    "source": "https://stm.dk/presse/pressemeddelelser/2026/regeringsdannelse/",
+    "years": {
+      "2026": [
+        [
+          "DK4",
+          "Mette Frederiksen"
+        ],
+        [
+          "DK16",
+          "Pia Olsen Dyhr"
+        ],
+        [
+          "DK31",
+          "Lars Løkke Rasmussen"
+        ],
+        [
+          "DK5",
+          "Martin Lidegaard"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "DNK",
+    "office": "legislature",
+    "source": "https://www.ft.dk/Folkestyret/Folketinget/Hvem-er-hvad-i-Folketinget",
+    "years": {
+      "2026": [
+        [
+          "DK6",
+          "Troels Lund Poulsen",
+          "Venstre"
+        ],
+        [
+          "DK28",
+          "Alex Vanopslagh"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "SVN",
+    "office": "legislature",
+    "source": "https://www.gov.si/en/news/2026-06-05-national-assembly-confirms-new-government-cabinet/",
+    "years": {
+      "2026": [
+        [
+          "SI37",
+          "Robert Golob"
+        ],
+        [
+          "SI17",
+          "Janez Janša"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "LVA",
+    "office": "legislature",
+    "source": "https://www.saeima.lv/lv/aktualitates/apstiprinatas-15-saeimas-pilnvaras/",
+    "years": {
+      "2026": [
+        [
+          "LV621",
+          "Andris Kulbergs",
+          "United List"
+        ],
+        [
+          "LV731",
+          "Evika Siliņa",
+          "New Unity"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "COL",
+    "office": "presidency",
+    "source": "https://cne.gov.co/publicaciones-generales-2026/cne-e-dg-2026-012113",
+    "years": {
+      "2026": [
+        [
+          "CO-ALIANZA-VIDA",
+          "Iván Cepeda",
+          "Alliance for Life"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "COL",
+    "office": "presidency",
+    "source": "https://www.cne.gov.co/resoluciones-cne-2026/13792?layout=print&print=1&tmpl=component",
+    "years": {
+      "2026": [
+        [
+          "CO-DEFENSORES",
+          "Abelardo de la Espriella",
+          "Defenders of the Homeland"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "CZE",
+    "office": "legislature",
+    "source": "https://www.psp.cz/sqw/fsnem.sqw?org=603",
+    "years": {
+      "2002": [
+        [
+          "CZ2",
+          "Vladimír Špidla"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "ROU",
+    "office": "presidency",
+    "source": "https://www.osce.org/files/f/documents/9/1/587160.pdf#page=3",
+    "years": {
+      "2024": [
+        [
+          "RO-IND-GEORGESCU",
+          "Călin Georgescu",
+          "Independent"
+        ],
+        [
+          "RO46",
+          "Elena Lasconi",
+          "Save Romania Union"
+        ],
+        [
+          "RO21",
+          "Marcel Ciolacu",
+          "Social Democratic Party"
+        ],
+        [
+          "RO45",
+          "George Simion",
+          "Alliance for the Union of Romanians"
+        ],
+        [
+          "RO2",
+          "Nicolae Ciucă",
+          "National Liberal Party"
+        ],
+        [
+          "RO-IND-GEOANA",
+          "Mircea Geoană",
+          "Independent"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "ROU",
+    "office": "presidency",
+    "source": "https://odihr.osce.org/odihr/elections/romania/600295",
+    "years": {
+      "2025": [
+        [
+          "RO45",
+          "George Simion",
+          "Alliance for the Union of Romanians"
+        ],
+        [
+          "RO-IND-DAN",
+          "Nicușor Dan",
+          "Independent"
+        ],
+        [
+          "RO-ARO",
+          "Crin Antonescu",
+          "Romania Forward Electoral Alliance"
+        ],
+        [
+          "RO-IND-PONTA",
+          "Victor Ponta",
+          "Independent"
+        ],
+        [
+          "RO46",
+          "Elena Lasconi",
+          "Save Romania Union"
+        ],
+        [
+          "RO-PUSL",
+          "Lavinia Șandru",
+          "Social Liberal Humanist Party"
+        ],
+        [
+          "RO-IND-FUNERIU",
+          "Daniel Funeriu",
+          "Independent"
+        ],
+        [
+          "RO49",
+          "Cristian Terheș",
+          "Romanian National Conservative Party"
+        ],
+        [
+          "RO-PNR",
+          "Sebastian Popescu",
+          "New Romania Party"
+        ],
+        [
+          "RO-IND-BANU-MUSCEL",
+          "John-Ion Banu-Muscel",
+          "Independent"
+        ],
+        [
+          "RO-PLAN",
+          "Silviu Predoiu",
+          "National Action League"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "IRN",
+    "office": "presidency",
+    "source": "https://irandataportal.syr.edu/presidential-elections/",
+    "years": {
+      "2001": [
+        [
+          "IR-REFORM",
+          "Mohammad Khatami",
+          "Reformists"
+        ],
+        [
+          "IR-TAVAKOLI",
+          "Ahmad Tavakkoli",
+          "Conservatives"
+        ]
+      ],
+      "2005": [
+        [
+          "IR-AHMADINEJAD",
+          "Mahmoud Ahmadinejad",
+          "Principlists"
+        ],
+        [
+          "IR-RAFSANJANI",
+          "Akbar Hashemi Rafsanjani",
+          "Moderates"
+        ],
+        [
+          "IR-KARROUBI",
+          "Mehdi Karroubi",
+          "Reformists"
+        ],
+        [
+          "IR-QALIBAF",
+          "Mohammad Bagher Ghalibaf",
+          "Principlists"
+        ]
+      ],
+      "2009": [
+        [
+          "IR-AHMADINEJAD",
+          "Mahmoud Ahmadinejad",
+          "Principlists"
+        ],
+        [
+          "IR-MOUSAVI",
+          "Mir-Hossein Mousavi",
+          "Reformists"
+        ],
+        [
+          "IR-KARROUBI",
+          "Mehdi Karroubi",
+          "Reformists"
+        ],
+        [
+          "IR-REZAEI",
+          "Mohsen Rezaei",
+          "Principlists"
+        ]
+      ],
+      "2013": [
+        [
+          "IR-ROUHANI",
+          "Hassan Rouhani",
+          "Moderates"
+        ],
+        [
+          "IR-QALIBAF",
+          "Mohammad Bagher Ghalibaf",
+          "Principlists"
+        ],
+        [
+          "IR-JALILI",
+          "Saeed Jalili",
+          "Principlists"
+        ]
+      ],
+      "2017": [
+        [
+          "IR-ROUHANI",
+          "Hassan Rouhani",
+          "Moderates"
+        ],
+        [
+          "IR-RAISI",
+          "Ebrahim Raisi",
+          "Principlists"
+        ],
+        [
+          "IR-MIRSALIM",
+          "Mostafa Mir-Salim",
+          "Conservatives"
+        ]
+      ],
+      "2021": [
+        [
+          "IR-RAISI",
+          "Ebrahim Raisi",
+          "Principlists"
+        ],
+        [
+          "IR-REZAEI",
+          "Mohsen Rezaei",
+          "Principlists"
+        ],
+        [
+          "IR-HEMMATI",
+          "Abdolnaser Hemmati",
+          "Moderates"
+        ]
+      ],
+      "2024": [
+        [
+          "IR-REFORM",
+          "Masoud Pezeshkian",
+          "Reformists"
+        ],
+        [
+          "IR-JALILI",
+          "Saeed Jalili",
+          "Principlists"
+        ],
+        [
+          "IR-QALIBAF",
+          "Mohammad Bagher Ghalibaf",
+          "Principlists"
+        ],
+        [
+          "IR-POURMOHAMMADI",
+          "Mostafa Pourmohammadi",
+          "Conservatives"
+        ]
+      ]
+    }
+  },
+  {
+    "countryId": "BLR",
+    "office": "presidency",
+    "source": "https://odihr.osce.org/odihr/elections/belarus/111402",
+    "years": {
+      "2001": [
+        [
+          "BY-LUKASHENKO",
+          "Alexander Lukashenko",
+          "Independent"
+        ],
+        [
+          "BY-GONCHARIK",
+          "Vladimir Goncharik",
+          "Independent"
+        ],
+        [
+          "BY-LDPB",
+          "Sergey Gaidukevich",
+          "Liberal Democratic Party"
+        ]
+      ]
+    }
+  }
+]

@@ -1,0 +1,126 @@
+using System.Collections.Frozen;
+using System.Text.Json;
+using WorldSim.Core;
+
+namespace WorldSim.Data;
+
+internal static class PoliticalCatalogLoader
+{
+    private static readonly ElectionSchedule GenericSchedule = new(4, true, TermIsEstimated: true);
+    private static readonly ElectionSchedule GenericAutocracySchedule = new(4, false, TermIsEstimated: true);
+
+    public static Scenario Apply(Scenario scenario, string scenarioPath)
+    {
+        if (scenario.ElectionCatalog is not { } catalogName) return scenario;
+
+        var directory = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "catalogs"));
+        var catalog = Read<Catalog>(directory, catalogName);
+        var ballots = Read<Dictionary<string, CountryBallots>>(directory, catalog.BallotsFile);
+        var leadership = catalog.LeadershipFile is { } leadershipFile
+            ? Read<Dictionary<string, LeadershipProfile>>(directory, leadershipFile) : null;
+        var ids = scenario.Countries.Select(country => country.Id).ToHashSet(StringComparer.Ordinal);
+        if (catalog.Legislatures.Keys.Concat(catalog.Presidencies.Keys).Concat(ballots.Keys).Concat(leadership is null ? [] : leadership.Keys).Any(id => !ids.Contains(id)))
+        {
+            throw new InvalidDataException("A political catalog entry references an unknown country.");
+        }
+
+        var countries = scenario.Countries.Select(country =>
+        {
+            var legislature = country.ElectionLaw ?? ExpandedLegislature(scenario.Start, country, catalog);
+            var presidency = country.ExecutiveElectionLaw ?? catalog.Presidencies.GetValueOrDefault(country.Id);
+
+            var candidates = ballots.GetValueOrDefault(country.Id);
+            return country with
+            {
+                ElectionLaw = legislature,
+                ExecutiveElectionLaw = presidency,
+                Leadership = leadership?.GetValueOrDefault(country.Id) ?? country.Leadership,
+                CompetitiveElections = candidates is null ? null : new(
+                    legislature is null ? null : CreateRoster(candidates, candidates.Legislature),
+                    presidency is null ? null : CreateRoster(candidates, candidates.Presidency)),
+            };
+        });
+        return scenario with { Countries = [.. countries] };
+    }
+
+    private static ElectionLaw? ExpandedLegislature(DateOnly start, CountryDefinition country, Catalog catalog)
+    {
+        if (catalog.Legislatures.TryGetValue(country.Id, out var baseline))
+        {
+            if (!catalog.Schedules.TryGetValue(baseline.Schedule, out var schedule))
+            {
+                throw new InvalidDataException($"Missing election schedule {baseline.Schedule} for {country.Id}.");
+            }
+
+            return new(baseline.Chamber, schedule.TermYears, baseline.PreviousPoll, baseline.FirstPoll,
+                schedule.PollingWeekday, schedule.PollingWeek, baseline.TermSource, baseline.ElectionSource,
+                Amendments: baseline.Amendments, FormsGovernment: schedule.FormsGovernment, PollingMonth: schedule.PollingMonth, TermIsMaximum: schedule.TermIsMaximum,
+                SharedSchedule: schedule, HasObservedFirstPoll: baseline.HasObservedFirstPoll);
+        }
+        var fallback = country.Regime switch
+        {
+            "Liberal democracy" or "Electoral democracy" => GenericSchedule,
+            "Electoral autocracy" => GenericAutocracySchedule,
+            _ => null,
+        };
+        if (fallback is null) return null;
+
+        var phase = country.Id.Aggregate(0, (hash, character) => (hash * 31 + character) % fallback.TermYears);
+        var firstPoll = new DateOnly(start.Year + phase, 10, 1);
+        if (firstPoll <= start) firstPoll = firstPoll.AddYears(fallback.TermYears);
+        var previousPoll = firstPoll.AddYears(-fallback.TermYears);
+        return new("Legislature", fallback.TermYears, previousPoll, firstPoll, DayOfWeek.Sunday, 1, null, null,
+            FormsGovernment: fallback.FormsGovernment, SharedSchedule: fallback, HasObservedFirstPoll: false);
+    }
+
+    private static ElectionRoster? CreateRoster(CountryBallots country, Roster? roster)
+    {
+        if (roster is null) return null;
+        if (roster.OpeningPartyId is { } opening && !country.Parties.ContainsKey(opening))
+        {
+            throw new InvalidDataException("An opening party is missing from its country roster.");
+        }
+
+        var contests = roster.Ballots.ToFrozenDictionary(pair => pair.Key, pair =>
+        {
+            var (year, candidates) = pair;
+            if (year is < 2000 or > 9998 || candidates.Length == 0)
+            {
+                throw new InvalidDataException("An election roster requires at least one candidate and a valid year.");
+            }
+
+            return candidates.Select(candidate =>
+            {
+                if (candidate.Weight is < 1 or > 10000 || !country.Parties.TryGetValue(candidate.PartyId, out var party) || string.IsNullOrWhiteSpace(party) ||
+                    candidate.Name is { } name && string.IsNullOrWhiteSpace(name))
+                {
+                    throw new InvalidDataException("An election candidate requires a valid party and name.");
+                }
+
+                return new ElectionCandidate(candidate.Name, candidate.PartyId, party, candidate.Weight);
+            }).ToArray();
+        });
+        var openingParty = roster.OpeningPartyId is { } id ? country.Parties[id] : null;
+        return new(roster.OpeningPartyId, openingParty, contests);
+    }
+
+    private static T Read<T>(string directory, string file)
+    {
+        if (string.IsNullOrWhiteSpace(file) || !string.Equals(file, Path.GetFileName(file), StringComparison.Ordinal))
+        {
+            throw new InvalidDataException("Political catalogs must use a file name in the data catalogs directory.");
+        }
+
+        using var stream = File.OpenRead(Path.Combine(directory, file));
+        return JsonSerializer.Deserialize<T>(stream, ScenarioLoader.JsonOptions)
+            ?? throw new InvalidDataException($"Missing political catalog data in {file}.");
+    }
+
+    private sealed record Catalog(string BallotsFile, Dictionary<string, ElectionSchedule> Schedules,
+        Dictionary<string, Legislature> Legislatures, Dictionary<string, ExecutiveElectionLaw> Presidencies, string? LeadershipFile = null);
+    private sealed record Legislature(string Schedule, string Chamber, DateOnly PreviousPoll, DateOnly FirstPoll,
+        string? TermSource, string? ElectionSource, bool HasObservedFirstPoll = true, IReadOnlyList<ElectionLawAmendment>? Amendments = null);
+    private sealed record CountryBallots(Dictionary<string, string> Parties, Roster? Legislature, Roster? Presidency);
+    private sealed record Roster(string? OpeningPartyId, Dictionary<int, Candidacy[]> Ballots);
+    private sealed record Candidacy(string PartyId, string? Name = null, int Weight = 1);
+}

@@ -1,0 +1,1766 @@
+{
+  "ballotsFile": "competitive-ballots.json",
+  "schedules": {
+    "cabinet-3-estimate": {
+      "termYears": 3,
+      "formsGovernment": true,
+      "termIsEstimated": true
+    },
+    "cabinet-3-maximum": {
+      "termYears": 3,
+      "formsGovernment": true,
+      "termIsMaximum": true
+    },
+    "cabinet-4": {
+      "termYears": 4,
+      "formsGovernment": true
+    },
+    "cabinet-4-estimate": {
+      "termYears": 4,
+      "formsGovernment": true,
+      "termIsEstimated": true
+    },
+    "cabinet-4-first-saturday-october": {
+      "termYears": 4,
+      "formsGovernment": true,
+      "pollingMonth": 10,
+      "pollingWeekday": 6,
+      "pollingWeek": 1
+    },
+    "cabinet-4-first-sunday-march": {
+      "termYears": 4,
+      "formsGovernment": true,
+      "pollingMonth": 3,
+      "pollingWeekday": 0,
+      "pollingWeek": 1
+    },
+    "cabinet-4-maximum": {
+      "termYears": 4,
+      "formsGovernment": true,
+      "termIsMaximum": true
+    },
+    "cabinet-4-maximum-estimate": {
+      "termYears": 4,
+      "formsGovernment": true,
+      "termIsMaximum": true,
+      "termIsEstimated": true
+    },
+    "cabinet-4-third-sunday-march": {
+      "termYears": 4,
+      "formsGovernment": true,
+      "pollingMonth": 3,
+      "pollingWeekday": 0,
+      "pollingWeek": 3
+    },
+    "cabinet-5-estimate": {
+      "termYears": 5,
+      "formsGovernment": true,
+      "termIsEstimated": true
+    },
+    "cabinet-5-maximum": {
+      "termYears": 5,
+      "formsGovernment": true,
+      "termIsMaximum": true
+    },
+    "cabinet-5-maximum-estimate": {
+      "termYears": 5,
+      "formsGovernment": true,
+      "termIsMaximum": true,
+      "termIsEstimated": true
+    },
+    "legislative-2-partial": {
+      "termYears": 2,
+      "formsGovernment": false,
+      "renewsInParts": true
+    },
+    "legislative-3": {
+      "termYears": 3,
+      "formsGovernment": false
+    },
+    "legislative-3-estimate": {
+      "termYears": 3,
+      "formsGovernment": false,
+      "termIsEstimated": true
+    },
+    "legislative-4": {
+      "termYears": 4,
+      "formsGovernment": false
+    },
+    "legislative-4-estimate": {
+      "termYears": 4,
+      "formsGovernment": false,
+      "termIsEstimated": true
+    },
+    "legislative-4-first-sunday-february": {
+      "termYears": 4,
+      "formsGovernment": false,
+      "pollingMonth": 2,
+      "pollingWeekday": 0,
+      "pollingWeek": 1
+    },
+    "legislative-5": {
+      "termYears": 5,
+      "formsGovernment": false
+    },
+    "legislative-5-estimate": {
+      "termYears": 5,
+      "formsGovernment": false,
+      "termIsEstimated": true
+    },
+    "legislative-4-first-sunday-december": {
+      "termYears": 4,
+      "formsGovernment": false,
+      "pollingMonth": 12,
+      "pollingWeekday": 0,
+      "pollingWeek": 1
+    },
+    "cabinet-5": {
+      "termYears": 5,
+      "formsGovernment": true
+    },
+    "legislative-6": {
+      "termYears": 6,
+      "formsGovernment": false
+    }
+  },
+  "legislatures": {
+    "ALB": {
+      "schedule": "cabinet-4",
+      "chamber": "Assembly",
+      "previousPoll": "1997-06-29",
+      "firstPoll": "2001-06-24",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "AND": {
+      "schedule": "cabinet-4",
+      "chamber": "General Council",
+      "previousPoll": "1997-02-16",
+      "firstPoll": "2001-03-04",
+      "termSource": "https://www.consellgeneral.ad/ca/el-consell-dandorra/constitucio-i-reglament/constitucio-del-principat-dandorra",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2005_01.htm"
+    },
+    "ARG": {
+      "schedule": "legislative-2-partial",
+      "chamber": "Chamber of Deputies",
+      "previousPoll": "1999-10-24",
+      "firstPoll": "2001-10-14",
+      "termSource": "https://www.argentina.gob.ar/normativa/nacional/ley-24430-804/texto",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2011_01.htm"
+    },
+    "ARM": {
+      "schedule": "legislative-4",
+      "chamber": "National Assembly",
+      "previousPoll": "1999-05-30",
+      "firstPoll": "2003-05-25",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "ATG": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1999-03-09",
+      "firstPoll": "2004-03-23",
+      "termSource": "https://data.ipu.org/parliament/AG/AG-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2009_04.htm"
+    },
+    "AUS": {
+      "schedule": "cabinet-3-maximum",
+      "chamber": "House of Representatives",
+      "previousPoll": "1998-10-03",
+      "firstPoll": "2001-11-10",
+      "termSource": "https://www.legislation.gov.au/C2004Q00685/latest/text",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "AUT": {
+      "schedule": "cabinet-4-maximum-estimate",
+      "chamber": "National Council",
+      "previousPoll": "1999-10-03",
+      "firstPoll": "2002-11-24",
+      "termSource": null,
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "AZE": {
+      "schedule": "legislative-5",
+      "chamber": "National Assembly",
+      "previousPoll": "1995-11-12",
+      "firstPoll": "2000-11-05",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "BEL": {
+      "schedule": "cabinet-4-maximum-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1999-06-13",
+      "firstPoll": "2003-05-18",
+      "termSource": null,
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "BEN": {
+      "schedule": "legislative-4-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1999-03-30",
+      "firstPoll": "2003-03-30",
+      "termSource": "https://data.ipu.org/parliament/BJ/BJ-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2033_03.htm"
+    },
+    "BFA": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1997-05-11",
+      "firstPoll": "2002-05-05",
+      "termSource": null,
+      "electionSource": "https://www.assembleenationale.bf/legislatures/parlementarisme1991anosjours"
+    },
+    "BGD": {
+      "schedule": "cabinet-5-maximum-estimate",
+      "chamber": "Parliament",
+      "previousPoll": "1996-06-12",
+      "firstPoll": "2001-10-01",
+      "termSource": "https://data.ipu.org/parliament/BD/BD-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2023_01.htm"
+    },
+    "BGR": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1997-04-19",
+      "firstPoll": "2001-06-17",
+      "termSource": "https://data.ipu.org/parliament/BG/BG-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2045_01.htm"
+    },
+    "BHS": {
+      "schedule": "cabinet-5-maximum-estimate",
+      "chamber": "House of Assembly",
+      "previousPoll": "1997-03-14",
+      "firstPoll": "2002-05-02",
+      "termSource": "https://data.ipu.org/parliament/BS/BS-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "BIH": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1998-09-12",
+      "firstPoll": "2000-11-11",
+      "termSource": "https://data.ipu.org/parliament/BA/BA-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2039_00.htm"
+    },
+    "BLR": {
+      "schedule": "legislative-4-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1995-05-14",
+      "firstPoll": "2000-10-15",
+      "electionSource": "https://odihr.osce.org/odihr/elections/14377"
+    },
+    "BLZ": {
+      "schedule": "cabinet-5-maximum-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1998-08-27",
+      "firstPoll": "2003-03-05",
+      "termSource": "https://data.ipu.org/parliament/BZ/BZ-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2031_03.htm"
+    },
+    "BOL": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "Chamber of Deputies",
+      "previousPoll": "1997-06-01",
+      "firstPoll": "2002-06-30",
+      "termSource": "https://data.ipu.org/parliament/BO/BO-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "BRB": {
+      "schedule": "cabinet-5-maximum-estimate",
+      "chamber": "House of Assembly",
+      "previousPoll": "1999-01-20",
+      "firstPoll": "2003-05-21",
+      "termSource": "https://data.ipu.org/parliament/BB/BB-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "BWA": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1999-10-16",
+      "firstPoll": "2004-10-30",
+      "termSource": "https://data.ipu.org/parliament/BW/BW-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2041_04.htm"
+    },
+    "CAF": {
+      "schedule": "legislative-4-estimate",
+      "chamber": "Legislature",
+      "previousPoll": "1998-11-22",
+      "firstPoll": "2005-03-13",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "CAN": {
+      "schedule": "cabinet-5-maximum",
+      "chamber": "House of Commons",
+      "previousPoll": "1997-06-02",
+      "firstPoll": "2000-11-27",
+      "termSource": "https://laws-lois.justice.gc.ca/eng/const/section-50.html",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "CIV": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1995-11-26",
+      "firstPoll": "2000-12-10",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "CMR": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1997-05-17",
+      "firstPoll": "2002-06-30",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "COL": {
+      "schedule": "legislative-4",
+      "chamber": "House of Representatives",
+      "previousPoll": "1998-03-08",
+      "firstPoll": "2002-03-10",
+      "termSource": "https://www.cancilleria.gov.co/sites/default/files/Normograma/docs/constitucion_politica_1991.htm",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "CPV": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1995-12-17",
+      "firstPoll": "2001-01-14",
+      "termSource": "https://data.ipu.org/parliament/CV/CV-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2057_01.htm"
+    },
+    "CRI": {
+      "schedule": "legislative-4-first-sunday-february",
+      "chamber": "Legislative Assembly",
+      "previousPoll": "1998-02-01",
+      "firstPoll": "2002-02-03",
+      "termSource": "https://tse.go.cr/pdf/normativa/constitucion.pdf",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "CYP": {
+      "schedule": "legislative-5",
+      "chamber": "House of Representatives",
+      "previousPoll": "1996-05-26",
+      "firstPoll": "2001-05-27",
+      "termSource": "https://www.law.gov.cy/law/law.nsf/1D2CDD154DCF33C9C225878E0030BA5E/%24file/The%20Constitution%20of%20the%20Republic%20of%20Cyprus%20as%20amended%20until%202013.pdf",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "DJI": {
+      "schedule": "legislative-5",
+      "chamber": "National Assembly",
+      "previousPoll": "1997-12-19",
+      "firstPoll": "2003-01-10",
+      "termSource": "https://data.ipu.org/parliament/DJ/DJ-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2089_03.htm"
+    },
+    "DMA": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "House of Assembly",
+      "previousPoll": "1995-06-12",
+      "firstPoll": "2000-01-31",
+      "termSource": "https://data.ipu.org/parliament/DM/DM-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2091_00.htm"
+    },
+    "DNK": {
+      "schedule": "cabinet-4-maximum",
+      "chamber": "Folketing",
+      "previousPoll": "1998-03-11",
+      "firstPoll": "2001-11-20",
+      "termSource": "https://www.ft.dk/dokumenter/bestil-publikationer/publikationer/grundloven/danmarks-riges-grundlov/kapitel-4/paragraf-32",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "DOM": {
+      "schedule": "legislative-4-estimate",
+      "chamber": "Chamber of Deputies",
+      "previousPoll": "1998-05-16",
+      "firstPoll": "2002-05-16",
+      "termSource": "https://data.ipu.org/parliament/DO/DO-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "DZA": {
+      "schedule": "legislative-5",
+      "chamber": "People’s National Assembly",
+      "previousPoll": "1997-06-05",
+      "firstPoll": "2002-05-30",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "ECU": {
+      "schedule": "legislative-4-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1998-05-31",
+      "firstPoll": "2002-10-22",
+      "termSource": "https://data.ipu.org/parliament/EC/EC-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2095_02.htm"
+    },
+    "EGY": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1995-11-29",
+      "firstPoll": "2000-10-18",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "ESP": {
+      "schedule": "cabinet-4-maximum",
+      "chamber": "Congress of Deputies",
+      "previousPoll": "1996-03-03",
+      "firstPoll": "2000-03-12",
+      "termSource": "https://boe.es/buscar/pdf/1978/BOE-A-1978-31229-consolidado.pdf#page=15",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "EST": {
+      "schedule": "cabinet-4-first-sunday-march",
+      "chamber": "Riigikogu",
+      "previousPoll": "1999-03-07",
+      "firstPoll": "2003-03-02",
+      "termSource": "https://www.riigiteataja.ee/akt/523042025002",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "ETH": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "Legislature",
+      "previousPoll": "1995-05-07",
+      "firstPoll": "2000-05-14",
+      "electionSource": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html"
+    },
+    "FIN": {
+      "schedule": "cabinet-4-third-sunday-march",
+      "chamber": "Parliament",
+      "previousPoll": "1999-03-21",
+      "firstPoll": "2003-03-16",
+      "termSource": "https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/1998/714",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "FRA": {
+      "schedule": "cabinet-5-maximum",
+      "chamber": "National Assembly",
+      "previousPoll": "1997-05-25",
+      "firstPoll": "2002-06-09",
+      "termSource": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000006353301",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "GAB": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1996-12-15",
+      "firstPoll": "2001-12-09",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "GEO": {
+      "schedule": "legislative-4",
+      "chamber": "Legislature",
+      "previousPoll": "1999-10-31",
+      "firstPoll": "2003-11-02",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "GHA": {
+      "schedule": "legislative-4",
+      "chamber": "Parliament",
+      "previousPoll": "1996-12-07",
+      "firstPoll": "2000-12-07",
+      "termSource": "https://osp.gov.gh/media/Resources/constitutionofghana.pdf",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "GIN": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1995-06-11",
+      "firstPoll": "2002-06-30",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "GMB": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1997-01-02",
+      "firstPoll": "2002-01-17",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "GNB": {
+      "schedule": "legislative-4",
+      "chamber": "Legislature",
+      "previousPoll": "1999-11-28",
+      "firstPoll": "2004-03-28",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "GNQ": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "People’s House of Representatives",
+      "previousPoll": "1999-03-07",
+      "firstPoll": "2004-04-25",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2101_04.htm"
+    },
+    "GRC": {
+      "schedule": "cabinet-4-maximum-estimate",
+      "chamber": "Hellenic Parliament",
+      "previousPoll": "1996-09-22",
+      "firstPoll": "2000-04-09",
+      "termSource": "https://data.ipu.org/parliament/GR/GR-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "GRD": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1999-01-18",
+      "firstPoll": "2003-11-27",
+      "termSource": "https://data.ipu.org/parliament/GD/GD-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2127_03.htm"
+    },
+    "GTM": {
+      "schedule": "legislative-4-estimate",
+      "chamber": "Congress of the Republic",
+      "previousPoll": "1999-11-07",
+      "firstPoll": "2003-11-09",
+      "termSource": "https://data.ipu.org/parliament/GT/GT-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "GUY": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1997-12-15",
+      "firstPoll": "2001-03-19",
+      "termSource": "https://data.ipu.org/parliament/GY/GY-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2135_01.htm"
+    },
+    "HND": {
+      "schedule": "legislative-4-estimate",
+      "chamber": "National Congress",
+      "previousPoll": "1997-11-30",
+      "firstPoll": "2001-11-25",
+      "termSource": "https://data.ipu.org/parliament/HN/HN-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2139_01.htm"
+    },
+    "HRV": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "Croatian Parliament",
+      "previousPoll": "1995-10-29",
+      "firstPoll": "2000-01-03",
+      "termSource": "https://data.ipu.org/parliament/HR/HR-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "HTI": {
+      "schedule": "legislative-4",
+      "chamber": "Legislature",
+      "previousPoll": "1995-06-25",
+      "firstPoll": "2000-05-21",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "HUN": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1998-05-10",
+      "firstPoll": "2002-04-07",
+      "termSource": "https://data.ipu.org/parliament/HU/HU-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "CHE": {
+      "schedule": "legislative-4-estimate",
+      "chamber": "National Council",
+      "previousPoll": "1999-10-24",
+      "firstPoll": "2003-10-19",
+      "termSource": "https://data.ipu.org/parliament/CH/CH-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "CHL": {
+      "schedule": "legislative-4-estimate",
+      "chamber": "Chamber of Deputies",
+      "previousPoll": "1997-12-11",
+      "firstPoll": "2001-12-16",
+      "termSource": "https://data.ipu.org/parliament/CL/CL-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "IDN": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1999-06-07",
+      "firstPoll": "2004-04-05",
+      "termSource": "https://data.ipu.org/parliament/ID/ID-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2147_04.htm"
+    },
+    "IND": {
+      "schedule": "cabinet-5-maximum",
+      "chamber": "House of the People",
+      "previousPoll": "1999-09-05",
+      "firstPoll": "2004-04-20",
+      "termSource": "https://upload.indiacode.nic.in/showfile?actid=AC_AN_91_1361_00006_00006_1696917644691&filename=constitution_of_india.pdf&type=actfile#page=41",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "IRL": {
+      "schedule": "cabinet-5-maximum-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1997-06-06",
+      "firstPoll": "2002-05-17",
+      "termSource": "https://data.ipu.org/parliament/IE/IE-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "IRN": {
+      "schedule": "legislative-4",
+      "chamber": "Islamic Consultative Assembly",
+      "previousPoll": "1996-03-08",
+      "firstPoll": "2000-02-18",
+      "termSource": "https://www.constituteproject.org/constitution/Iran_1989",
+      "electionSource": "https://irandataportal.syr.edu/parliamentary-elections/"
+    },
+    "ISL": {
+      "schedule": "cabinet-4-maximum-estimate",
+      "chamber": "Althing",
+      "previousPoll": "1999-05-08",
+      "firstPoll": "2003-05-10",
+      "termSource": "https://data.ipu.org/parliament/IS/IS-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "ISR": {
+      "schedule": "cabinet-4-maximum-estimate",
+      "chamber": "Knesset",
+      "previousPoll": "1999-05-17",
+      "firstPoll": "2003-01-28",
+      "termSource": "https://data.ipu.org/parliament/IL/IL-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "ITA": {
+      "schedule": "cabinet-5-maximum-estimate",
+      "chamber": "Chamber of Deputies",
+      "previousPoll": "1996-04-21",
+      "firstPoll": "2001-05-13",
+      "termSource": "https://data.ipu.org/parliament/IT/IT-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "JAM": {
+      "schedule": "cabinet-5-maximum-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1997-12-18",
+      "firstPoll": "2002-10-16",
+      "termSource": "https://data.ipu.org/parliament/JM/JM-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "KAZ": {
+      "schedule": "legislative-5",
+      "chamber": "Mazhilis",
+      "previousPoll": "1999-10-10",
+      "firstPoll": "2004-09-19",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "KEN": {
+      "schedule": "legislative-5",
+      "chamber": "National Assembly",
+      "previousPoll": "1997-12-29",
+      "firstPoll": "2002-12-27",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "KGZ": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1995-02-05",
+      "firstPoll": "2000-02-20",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "KHM": {
+      "schedule": "cabinet-5",
+      "chamber": "National Assembly",
+      "previousPoll": "1998-07-26",
+      "firstPoll": "2003-07-27",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "KIR": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "House of Assembly",
+      "previousPoll": "1998-09-23",
+      "firstPoll": "2002-11-29",
+      "termSource": "https://data.ipu.org/parliament/KI/KI-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2169_02.htm"
+    },
+    "KNA": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1995-07-03",
+      "firstPoll": "2000-03-06",
+      "termSource": "https://data.ipu.org/parliament/KN/KN-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2267_00.htm"
+    },
+    "KOR": {
+      "schedule": "legislative-4-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1996-04-11",
+      "firstPoll": "2000-04-13",
+      "termSource": "https://data.ipu.org/parliament/KR/KR-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "KWT": {
+      "schedule": "legislative-4",
+      "chamber": "Legislature",
+      "previousPoll": "1999-07-03",
+      "firstPoll": "2003-07-05",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "LBN": {
+      "schedule": "cabinet-4",
+      "chamber": "Legislature",
+      "previousPoll": "1996-08-18",
+      "firstPoll": "2000-08-27",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "LBR": {
+      "schedule": "legislative-6",
+      "chamber": "Legislature",
+      "previousPoll": "1997-07-19",
+      "firstPoll": "2005-10-11",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "LCA": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "House of Assembly",
+      "previousPoll": "1997-05-22",
+      "firstPoll": "2001-12-03",
+      "termSource": "https://data.ipu.org/parliament/LC/LC-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2269_01.htm"
+    },
+    "LIE": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "Diet",
+      "previousPoll": "1997-02-02",
+      "firstPoll": "2001-02-11",
+      "termSource": "https://data.ipu.org/parliament/LI/LI-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2187_01.htm"
+    },
+    "LKA": {
+      "schedule": "legislative-6",
+      "chamber": "Legislature",
+      "previousPoll": "1994-08-16",
+      "firstPoll": "2000-10-10",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "LTU": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "Seimas",
+      "previousPoll": "1996-10-20",
+      "firstPoll": "2000-10-08",
+      "termSource": "https://data.ipu.org/parliament/LT/LT-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "LUX": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "Chamber of Deputies",
+      "previousPoll": "1999-06-13",
+      "firstPoll": "2004-06-13",
+      "termSource": "https://data.ipu.org/parliament/LU/LU-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "LVA": {
+      "schedule": "cabinet-4-first-saturday-october",
+      "chamber": "Saeima",
+      "previousPoll": "1998-10-03",
+      "firstPoll": "2002-10-05",
+      "termSource": "https://www.saeima.lv/LapasEnglish/Constitution_Visa.htm",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "MDA": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "Parliament",
+      "previousPoll": "1998-03-22",
+      "firstPoll": "2001-02-25",
+      "termSource": "https://data.ipu.org/parliament/MD/MD-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "MDG": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1998-05-17",
+      "firstPoll": "2002-12-15",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "MDV": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "People’s Majlis",
+      "previousPoll": "1999-11-19",
+      "firstPoll": "2005-01-22",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2199_09.htm"
+    },
+    "MHL": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "Parliament",
+      "previousPoll": "1999-11-22",
+      "firstPoll": "2003-11-17",
+      "termSource": "https://data.ipu.org/parliament/MH/MH-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2205_03.htm"
+    },
+    "MKD": {
+      "schedule": "cabinet-4",
+      "chamber": "Legislature",
+      "previousPoll": "1998-10-18",
+      "firstPoll": "2002-09-15",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "MLI": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1997-07-20",
+      "firstPoll": "2002-07-14",
+      "termSource": null,
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2201_02.htm"
+    },
+    "MLT": {
+      "schedule": "cabinet-5-maximum-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1998-09-05",
+      "firstPoll": "2003-04-12",
+      "termSource": "https://data.ipu.org/parliament/MT/MT-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2203_03.htm"
+    },
+    "MNE": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1998-05-31",
+      "firstPoll": "2001-04-22",
+      "electionSource": "https://odihr.osce.org/sites/default/files/f/documents/a/2/15168.pdf"
+    },
+    "MNG": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "State Great Hural",
+      "previousPoll": "1996-06-30",
+      "firstPoll": "2000-07-02",
+      "termSource": "https://data.ipu.org/parliament/MN/MN-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2219_00.htm"
+    },
+    "MOZ": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1999-12-03",
+      "firstPoll": "2004-12-01",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "MRT": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1996-10-11",
+      "firstPoll": "2001-10-19",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "MUS": {
+      "schedule": "cabinet-5-maximum",
+      "chamber": "National Assembly",
+      "previousPoll": "1995-12-20",
+      "firstPoll": "2000-09-11",
+      "termSource": "https://data.ipu.org/election-summary/HTML/2209_00.htm",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "MWI": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1999-06-15",
+      "firstPoll": "2004-05-20",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "MYS": {
+      "schedule": "cabinet-5",
+      "chamber": "Legislature",
+      "previousPoll": "1999-11-29",
+      "firstPoll": "2004-03-21",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "NAM": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1999-11-30",
+      "firstPoll": "2004-11-15",
+      "termSource": "https://data.ipu.org/parliament/NA/NA-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2225_04.htm"
+    },
+    "NER": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1999-11-24",
+      "firstPoll": "2004-12-04",
+      "termSource": "https://data.ipu.org/parliament/NE/NE-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2237_04.htm"
+    },
+    "NGA": {
+      "schedule": "legislative-4",
+      "chamber": "Legislature",
+      "previousPoll": "1999-02-20",
+      "firstPoll": "2003-04-12",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "NIC": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1996-10-20",
+      "firstPoll": "2001-11-04",
+      "termSource": "https://data.ipu.org/parliament/NI/NI-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "NLD": {
+      "schedule": "cabinet-4-maximum-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1998-05-06",
+      "firstPoll": "2002-05-15",
+      "termSource": "https://data.ipu.org/parliament/NL/NL-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "NPL": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "Legislature",
+      "previousPoll": "1999-05-03",
+      "firstPoll": "2008-04-10",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2386_08.htm"
+    },
+    "NRU": {
+      "schedule": "cabinet-3-estimate",
+      "chamber": "Parliament",
+      "previousPoll": "1997-02-08",
+      "firstPoll": "2000-04-08",
+      "termSource": "https://data.ipu.org/parliament/NR/NR-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2227_00.htm"
+    },
+    "NZL": {
+      "schedule": "cabinet-3-maximum",
+      "chamber": "House of Representatives",
+      "previousPoll": "1999-11-27",
+      "firstPoll": "2002-07-27",
+      "termSource": "https://www.legislation.govt.nz/act/public/1986/114/en/latest/sections/DLM94241/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "PAN": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "Legislative Assembly",
+      "previousPoll": "1999-05-02",
+      "firstPoll": "2004-05-02",
+      "termSource": "https://data.ipu.org/parliament/PA/PA-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "PER": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1995-04-09",
+      "firstPoll": "2000-04-09",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "PHL": {
+      "schedule": "legislative-3",
+      "chamber": "House of Representatives",
+      "previousPoll": "1998-05-11",
+      "firstPoll": "2001-05-14",
+      "termSource": "https://officialgazette.gov.ph/constitutions/1987-constitution/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2253_01.htm"
+    },
+    "PLW": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "House of Delegates",
+      "previousPoll": "1996-11-05",
+      "firstPoll": "2000-11-07",
+      "termSource": "https://data.ipu.org/parliament/PW/PW-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2243_00.htm"
+    },
+    "PNG": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "National Parliament",
+      "previousPoll": "1997-06-14",
+      "firstPoll": "2002-06-15",
+      "termSource": "https://data.ipu.org/parliament/PG/PG-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2247_02.htm"
+    },
+    "POL": {
+      "schedule": "cabinet-4",
+      "chamber": "Sejm",
+      "previousPoll": "1997-09-21",
+      "firstPoll": "2001-09-23",
+      "termSource": "https://www.sejm.gov.pl/prawo/konst/angielski/konse.htm",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "PRT": {
+      "schedule": "cabinet-4-maximum",
+      "chamber": "Assembly of the Republic",
+      "previousPoll": "1999-10-10",
+      "firstPoll": "2002-03-17",
+      "termSource": "https://www.parlamento.pt/Legislacao/Paginas/ConstituicaoRepublicaPortuguesa.aspx",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "PRY": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "Chamber of Deputies",
+      "previousPoll": "1998-05-10",
+      "firstPoll": "2003-04-27",
+      "termSource": "https://data.ipu.org/parliament/PY/PY-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "ROU": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "Chamber of Deputies",
+      "previousPoll": "1996-11-03",
+      "firstPoll": "2000-11-26",
+      "termSource": "https://data.ipu.org/parliament/RO/RO-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "RUS": {
+      "schedule": "legislative-4-first-sunday-december",
+      "chamber": "State Duma",
+      "previousPoll": "1999-12-19",
+      "firstPoll": "2003-12-07",
+      "termSource": "https://www.ifes.org/publications/parliamentary-and-presidential-elections-russia-1999-2000-technical-assessment",
+      "electionSource": "https://odihr.osce.org/odihr/elections/55979",
+      "amendments": [
+        {
+          "effectiveDate": "2008-12-31",
+          "termYears": 5,
+          "appliesToSittingTerm": false
+        },
+        {
+          "effectiveDate": "2015-07-14",
+          "termYears": 5,
+          "appliesToSittingTerm": false,
+          "pollingMonth": 9,
+          "pollingWeek": 3
+        }
+      ]
+    },
+    "SDN": {
+      "schedule": "legislative-4",
+      "chamber": "Legislature",
+      "previousPoll": "1996-03-06",
+      "firstPoll": "2000-12-13",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "SEN": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1999-01-24",
+      "firstPoll": "2001-04-29",
+      "termSource": "https://data.ipu.org/parliament/SN/SN-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2277_01.htm"
+    },
+    "SGP": {
+      "schedule": "cabinet-5",
+      "chamber": "Parliament",
+      "previousPoll": "1997-01-02",
+      "firstPoll": "2001-11-03",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "SLB": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "Legislature",
+      "previousPoll": "1984-10-24",
+      "firstPoll": "2001-12-05",
+      "electionSource": "https://nelda.co/"
+    },
+    "SLV": {
+      "schedule": "legislative-3-estimate",
+      "chamber": "Legislative Assembly",
+      "previousPoll": "1997-03-16",
+      "firstPoll": "2000-03-12",
+      "termSource": "https://data.ipu.org/parliament/SV/SV-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "SMR": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "Great and General Council",
+      "previousPoll": "1998-05-31",
+      "firstPoll": "2001-06-10",
+      "termSource": "https://data.ipu.org/parliament/SM/SM-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2273_01.htm"
+    },
+    "SRB": {
+      "schedule": "cabinet-4",
+      "chamber": "National Assembly",
+      "previousPoll": "1997-09-21",
+      "firstPoll": "2000-12-23",
+      "termSource": "https://www.parlament.gov.rs/national-assembly/history/after-second-world-war.534.html",
+      "electionSource": "https://odihr.osce.org/odihr/elections/serbia/15269"
+    },
+    "STP": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1998-11-08",
+      "firstPoll": "2002-03-03",
+      "termSource": "https://data.ipu.org/parliament/ST/ST-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2275_02.htm"
+    },
+    "SUR": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1996-05-23",
+      "firstPoll": "2000-05-25",
+      "termSource": "https://data.ipu.org/parliament/SR/SR-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2299_00.htm"
+    },
+    "SVK": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "National Council",
+      "previousPoll": "1998-09-26",
+      "firstPoll": "2002-09-20",
+      "termSource": "https://data.ipu.org/parliament/SK/SK-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "SVN": {
+      "schedule": "cabinet-4",
+      "chamber": "National Assembly",
+      "previousPoll": "1996-11-10",
+      "firstPoll": "2000-10-15",
+      "termSource": "https://www.us-rs.si/en/legal-basis/constitution",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "SYC": {
+      "schedule": "legislative-4-estimate",
+      "chamber": "Legislature",
+      "previousPoll": "1987-12-06",
+      "firstPoll": "2002-12-06",
+      "electionSource": "https://nelda.co/"
+    },
+    "SYR": {
+      "schedule": "legislative-4",
+      "chamber": "Legislature",
+      "previousPoll": "1998-11-30",
+      "firstPoll": "2003-03-02",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "TCD": {
+      "schedule": "legislative-4",
+      "chamber": "Legislature",
+      "previousPoll": "1997-01-05",
+      "firstPoll": "2002-04-21",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "TGO": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1999-03-21",
+      "firstPoll": "2002-10-27",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "THA": {
+      "schedule": "cabinet-4-maximum-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1996-11-17",
+      "firstPoll": "2001-01-06",
+      "termSource": "https://data.ipu.org/parliament/TH/TH-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2311_01.htm"
+    },
+    "TJK": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1995-02-26",
+      "firstPoll": "2000-02-27",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "TTO": {
+      "schedule": "cabinet-5-maximum-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1995-11-06",
+      "firstPoll": "2000-12-11",
+      "termSource": "https://data.ipu.org/parliament/TT/TT-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "TUN": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1999-10-24",
+      "firstPoll": "2004-10-24",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "TUR": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "Grand National Assembly",
+      "previousPoll": "1999-04-18",
+      "firstPoll": "2002-11-03",
+      "termSource": "https://data.ipu.org/parliament/TR/TR-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "TUV": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "Parliament of Tuvalu",
+      "previousPoll": "1998-03-26",
+      "firstPoll": "2002-07-25",
+      "termSource": "https://data.ipu.org/parliament/TV/TV-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2327_02.htm"
+    },
+    "TZA": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1995-10-28",
+      "firstPoll": "2000-10-29",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "UGA": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1996-06-27",
+      "firstPoll": "2001-06-26",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "UKR": {
+      "schedule": "legislative-4",
+      "chamber": "Verkhovna Rada",
+      "previousPoll": "1998-03-29",
+      "firstPoll": "2002-03-31",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "URY": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "House of Representatives",
+      "previousPoll": "1999-10-31",
+      "firstPoll": "2004-10-31",
+      "termSource": "https://data.ipu.org/parliament/UY/UY-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "UZB": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1999-12-05",
+      "firstPoll": "2004-12-26",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "VCT": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "House of Assembly",
+      "previousPoll": "1998-06-15",
+      "firstPoll": "2001-03-28",
+      "termSource": "https://data.ipu.org/parliament/VC/VC-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2271_01.htm"
+    },
+    "VEN": {
+      "schedule": "legislative-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1998-11-08",
+      "firstPoll": "2000-07-30",
+      "termSource": "https://data.ipu.org/parliament/VE/VE-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "VUT": {
+      "schedule": "cabinet-4-estimate",
+      "chamber": "Parliament",
+      "previousPoll": "1998-03-06",
+      "firstPoll": "2002-05-02",
+      "termSource": "https://data.ipu.org/parliament/VU/VU-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2345_02.htm"
+    },
+    "WSM": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "Legislative Assembly",
+      "previousPoll": "1996-04-26",
+      "firstPoll": "2001-03-02",
+      "termSource": "https://data.ipu.org/parliament/WS/WS-LC01/",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2351_01.htm"
+    },
+    "YEM": {
+      "schedule": "legislative-4",
+      "chamber": "House of Representatives",
+      "previousPoll": "1997-04-27",
+      "firstPoll": "2003-04-27",
+      "termSource": "https://data.ipu.org/parliament/YE/YE-LC01/election/YE-LC01-E20030427/",
+      "electionSource": "https://data.ipu.org/parliament/YE/YE-LC01/election/YE-LC01-E20030427/",
+      "amendments": [
+        {
+          "effectiveDate": "2001-02-20",
+          "termYears": 6
+        }
+      ]
+    },
+    "ZAF": {
+      "schedule": "cabinet-5-estimate",
+      "chamber": "National Assembly",
+      "previousPoll": "1999-06-02",
+      "firstPoll": "2004-04-14",
+      "termSource": "https://data.ipu.org/parliament/ZA/ZA-LC01/",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "ZMB": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1996-11-18",
+      "firstPoll": "2001-12-27",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    },
+    "ZWE": {
+      "schedule": "legislative-5",
+      "chamber": "Legislature",
+      "previousPoll": "1995-04-08",
+      "firstPoll": "2000-06-24",
+      "electionSource": "https://doi.org/10.1016/j.electstud.2025.102964",
+      "termSource": "https://doi.org/10.1016/j.electstud.2025.102964"
+    }
+  },
+  "presidencies": {
+    "AUT": {
+      "office": "President",
+      "termYears": 6,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1998-04-19",
+      "firstElection": "2004-04-25",
+      "firstInauguration": "2004-07-08",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Thomas Klestil",
+        "termStarted": "1998-07-08",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://www.ris.bka.gv.at/GeltendeFassung.Wxe?Abfrage=Bundesnormen&Gesetzesnummer=10000138&FassungVom=2000-01-01",
+      "pollingSource": "https://www.ris.bka.gv.at/GeltendeFassung.Wxe?Abfrage=Bundesnormen&Gesetzesnummer=10000138&FassungVom=2000-01-01",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true
+    },
+    "BGR": {
+      "office": "President",
+      "termYears": 5,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1996-10-27",
+      "firstElection": "2001-11-11",
+      "firstInauguration": "2002-01-22",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Petar Stoyanov",
+        "termStarted": "1997-01-22",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://parliament.bg/en/const",
+      "pollingSource": "https://parliament.bg/en/const",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true
+    },
+    "BLR": {
+      "office": "President",
+      "termYears": 5,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1994-06-23",
+      "firstElection": "2001-09-09",
+      "firstInauguration": "2001-09-20",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Alexander Lukashenko",
+        "termStarted": "1994-07-20",
+        "consecutiveTerms": 1,
+        "partyId": "BY-LUKASHENKO",
+        "party": "Independent"
+      },
+      "lawSource": "https://odihr.osce.org/odihr/elections/belarus/17906",
+      "pollingSource": "https://odihr.osce.org/odihr/elections/belarus/17906",
+      "electionSource": "https://odihr.osce.org/odihr/elections/belarus/111402",
+      "officeholderSource": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html",
+      "projectByAnniversary": true,
+      "lifetimeLimit": true,
+      "amendments": [
+        {
+          "effectiveDate": "2004-10-17",
+          "maximumConsecutiveTerms": 2147483647,
+          "source": "https://constituteproject.org/constitution/Belarus_2004",
+          "description": "The two-term limit for the presidency was lifted."
+        }
+      ]
+    },
+    "COL": {
+      "office": "President",
+      "termYears": 4,
+      "maximumConsecutiveTerms": 1,
+      "previousElection": "1998-05-31",
+      "firstElection": "2002-05-26",
+      "firstInauguration": "2002-08-07",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Andrés Pastrana Arango",
+        "termStarted": "1998-08-07",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://gestornormativo.creg.gov.co/Publicac.nsf/Indice01/Constituci%C3%B3n.html",
+      "pollingSource": "https://gestornormativo.creg.gov.co/Publicac.nsf/Indice01/Constituci%C3%B3n.html",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true,
+      "lifetimeLimit": true
+    },
+    "CRI": {
+      "office": "President",
+      "termYears": 4,
+      "maximumConsecutiveTerms": 1,
+      "previousElection": "1998-02-01",
+      "firstElection": "2002-02-03",
+      "firstInauguration": "2002-05-08",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Miguel A. Rodríguez",
+        "termStarted": "1998-05-08",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://tse.go.cr/pdf/normativa/constitucion.pdf",
+      "pollingSource": "https://tse.go.cr/pdf/normativa/constitucion.pdf",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": false,
+      "lifetimeLimit": true
+    },
+    "CYP": {
+      "office": "President",
+      "termYears": 5,
+      "maximumConsecutiveTerms": 2147483647,
+      "previousElection": "1998-02-08",
+      "firstElection": "2003-02-16",
+      "firstInauguration": "2003-02-28",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Glafcos Clerides",
+        "termStarted": "1998-02-28",
+        "consecutiveTerms": 2
+      },
+      "lawSource": "https://www.law.gov.cy/law/law.nsf/1D2CDD154DCF33C9C225878E0030BA5E/%24file/The%20Constitution%20of%20the%20Republic%20of%20Cyprus%20as%20amended%20until%202013.pdf",
+      "pollingSource": "https://www.law.gov.cy/law/law.nsf/1D2CDD154DCF33C9C225878E0030BA5E/%24file/The%20Constitution%20of%20the%20Republic%20of%20Cyprus%20as%20amended%20until%202013.pdf",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true
+    },
+    "DOM": {
+      "office": "President",
+      "termYears": 4,
+      "maximumConsecutiveTerms": 1,
+      "previousElection": "1996-05-16",
+      "firstElection": "2000-05-16",
+      "firstInauguration": "2000-08-16",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Leonel Antonio Fernández Reyna",
+        "termStarted": "1996-08-16",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://bibliotecadelcongreso.gob.do/Libros/0008586.pdf#page=439",
+      "pollingSource": "https://bibliotecadelcongreso.gob.do/Libros/0008586.pdf#page=439",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true
+    },
+    "FIN": {
+      "office": "President",
+      "termYears": 6,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1994-01-16",
+      "firstElection": "2000-01-16",
+      "firstInauguration": "2000-03-01",
+      "pollingWeekday": 0,
+      "pollingWeek": 3,
+      "openingOfficeholder": {
+        "name": "Martti Ahtisaari",
+        "termStarted": "1994-03-01",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://www.finlex.fi/fi/lainsaadanto/1999/731",
+      "pollingSource": "https://www.presidentti.fi/ahtisaari/eng/institution/manninen_1.html",
+      "electionSource": "https://www.presidentti.fi/ahtisaari/eng/institution/stat.html",
+      "officeholderSource": "https://www.presidentti.fi/ahtisaari/eng/index.html",
+      "projectByAnniversary": false
+    },
+    "FRA": {
+      "office": "President",
+      "termYears": 7,
+      "maximumConsecutiveTerms": 2147483647,
+      "previousElection": "1995-04-23",
+      "firstElection": "2002-04-21",
+      "firstInauguration": "2002-05-17",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Jacques Chirac",
+        "termStarted": "1995-05-17",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://www.legifrance.gouv.fr/loda/article_lc/LEGIARTI000006527461/1999-01-26",
+      "pollingSource": "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000571356/2000-10-03",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://www.elysee.fr/la-presidence/l-investiture-de-jacques-chirac",
+      "pollingStartDay": 21,
+      "amendments": [
+        {
+          "effectiveDate": "2000-10-03",
+          "termYears": 5,
+          "source": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000000219201",
+          "description": "The next presidential term will last five years. The sitting seven-year term runs to its scheduled end."
+        },
+        {
+          "effectiveDate": "2008-07-25",
+          "maximumConsecutiveTerms": 2,
+          "source": "https://www.legifrance.gouv.fr/codes/article_lc/LEGIARTI000019241002",
+          "description": "Presidents may now serve a maximum of two consecutive terms."
+        }
+      ]
+    },
+    "GHA": {
+      "office": "President",
+      "termYears": 4,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1996-12-07",
+      "firstElection": "2000-12-07",
+      "firstInauguration": "2001-01-07",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Jerry John Rawlings",
+        "termStarted": "1997-01-07",
+        "consecutiveTerms": 2
+      },
+      "lawSource": "https://osp.gov.gh/media/Resources/constitutionofghana.pdf",
+      "pollingSource": "https://osp.gov.gh/media/Resources/constitutionofghana.pdf",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true,
+      "lifetimeLimit": true
+    },
+    "IRN": {
+      "office": "President",
+      "termYears": 4,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1997-05-23",
+      "firstElection": "2001-06-08",
+      "firstInauguration": "2001-08-08",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Mohammad Khatami",
+        "termStarted": "1997-08-03",
+        "consecutiveTerms": 1,
+        "partyId": "IR-REFORM",
+        "party": "Reformists"
+      },
+      "lawSource": "https://www.constituteproject.org/constitution/Iran_1989",
+      "pollingSource": "https://www.constituteproject.org/constitution/Iran_1989",
+      "electionSource": "https://irandataportal.syr.edu/presidential-elections/",
+      "officeholderSource": "https://oefdatascience.github.io/REIGN.github.io/menu/reign_current.html",
+      "projectByAnniversary": true
+    },
+    "KOR": {
+      "office": "President",
+      "termYears": 5,
+      "maximumConsecutiveTerms": 1,
+      "previousElection": "1997-12-18",
+      "firstElection": "2002-12-19",
+      "firstInauguration": "2003-02-25",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Kim Dae-jung",
+        "termStarted": "1998-02-25",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://elaw.klri.re.kr/eng_mobile/viewer.do?hseq=1&key=1&type=part",
+      "pollingSource": "https://elaw.klri.re.kr/eng_mobile/viewer.do?hseq=1&key=1&type=part",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true,
+      "lifetimeLimit": true
+    },
+    "LTU": {
+      "office": "President",
+      "termYears": 5,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1997-12-21",
+      "firstElection": "2002-12-22",
+      "firstInauguration": "2003-02-26",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Valdas Adamkus",
+        "termStarted": "1998-02-04",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://www.lrs.lt/home/Konstitucija/Constitution.htm",
+      "pollingSource": "https://www.lrs.lt/home/Konstitucija/Constitution.htm",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true
+    },
+    "POL": {
+      "office": "President",
+      "termYears": 5,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1995-11-05",
+      "firstElection": "2000-10-08",
+      "firstInauguration": "2000-12-23",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Aleksander Kwaśniewski",
+        "termStarted": "1995-12-23",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://www.sejm.gov.pl/prawo/konst/angielski/konse.htm",
+      "pollingSource": "https://www.sejm.gov.pl/prawo/konst/angielski/konse.htm",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true,
+      "lifetimeLimit": true
+    },
+    "PRT": {
+      "office": "President",
+      "termYears": 5,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1996-01-14",
+      "firstElection": "2001-01-14",
+      "firstInauguration": "2001-03-09",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Jorge Sampaio",
+        "termStarted": "1996-03-09",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://www.parlamento.pt/Legislacao/Paginas/ConstituicaoRepublicaPortuguesa.aspx",
+      "pollingSource": "https://www.parlamento.pt/Legislacao/Paginas/ConstituicaoRepublicaPortuguesa.aspx",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true
+    },
+    "ROU": {
+      "office": "President",
+      "termYears": 4,
+      "maximumConsecutiveTerms": 2,
+      "lifetimeLimit": true,
+      "previousElection": "1996-11-03",
+      "firstElection": "2000-11-26",
+      "firstInauguration": "2000-12-20",
+      "pollingWeekday": 0,
+      "pollingWeek": 4,
+      "openingOfficeholder": {
+        "name": "Emil Constantinescu",
+        "termStarted": "1996-11-29",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://www.cdep.ro/ords/pls/dic/act_show?ida=1&idl=2&tit=0",
+      "pollingSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "amendments": [
+        {
+          "effectiveDate": "2003-10-29",
+          "termYears": 5,
+          "source": "https://www.cdep.ro/ords/pls/dic/site.page?id=371&idl=2&par1=8",
+          "description": "The next presidential term will last five years. The sitting four-year term runs to its scheduled end."
+        }
+      ]
+    },
+    "RUS": {
+      "office": "President",
+      "termYears": 4,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1996-06-16",
+      "firstElection": "2000-03-26",
+      "firstInauguration": "2000-05-07",
+      "pollingWeekday": 0,
+      "pollingWeek": 2,
+      "openingOfficeholder": {
+        "name": "Vladimir Putin",
+        "termStarted": "1999-12-31",
+        "consecutiveTerms": 0
+      },
+      "lawSource": "https://www.ifes.org/publications/parliamentary-and-presidential-elections-russia-1999-2000-technical-assessment",
+      "pollingSource": "https://www.ifes.org/publications/parliamentary-and-presidential-elections-russia-1999-2000-technical-assessment",
+      "electionSource": "https://odihr.osce.org/odihr/elections/russia/16275",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": false,
+      "amendments": [
+        {
+          "effectiveDate": "2008-12-31",
+          "termYears": 6,
+          "source": "https://www.wipo.int/wipolex/en/legislation/details/6774",
+          "description": "The next elected presidential term will last six years. The sitting four-year term continues to its scheduled end."
+        }
+      ]
+    },
+    "SVK": {
+      "office": "President",
+      "termYears": 5,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1999-05-15",
+      "firstElection": "2004-04-03",
+      "firstInauguration": "2004-06-15",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Rudolf Schuster",
+        "termStarted": "1999-06-15",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://www.prezident.sk/upload-files/36982.pdf",
+      "pollingSource": "https://www.prezident.sk/upload-files/36982.pdf",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true
+    },
+    "SVN": {
+      "office": "President",
+      "termYears": 5,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1997-11-23",
+      "firstElection": "2002-11-10",
+      "firstInauguration": "2002-12-22",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Milan Kučan",
+        "termStarted": "1997-12-23",
+        "consecutiveTerms": 2
+      },
+      "lawSource": "https://www.us-rs.si/en/legal-basis/constitution",
+      "pollingSource": "https://www.us-rs.si/en/legal-basis/constitution",
+      "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true
+    },
+    "UKR": {
+      "office": "President",
+      "termYears": 5,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1999-10-31",
+      "firstElection": "2004-10-31",
+      "firstInauguration": "2005-01-23",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Leonid Kuchma",
+        "termStarted": "1999-11-30",
+        "consecutiveTerms": 2
+      },
+      "lawSource": "https://www.president.gov.ua/ua/documents/constitution/konstituciya-ukrayini-rozdil-v",
+      "pollingSource": "https://www.president.gov.ua/ua/documents/constitution/konstituciya-ukrayini-rozdil-v",
+      "electionSource": "https://odihr.osce.org/odihr/elections/ukraine/eoms/presidential_2004",
+      "officeholderSource": "https://doi.org/10.7910/DVN/5OAH7P",
+      "projectByAnniversary": true
+    }
+  },
+  "leadershipFile": "leadership-2000.json"
+}

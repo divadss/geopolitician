@@ -1,0 +1,1483 @@
+[
+  {
+    "id": "port-hamburg",
+    "kind": "port",
+    "name": "Port of Hamburg",
+    "location": "Hamburg, Germany",
+    "longitude": 9.917,
+    "latitude": 53.539,
+    "sources": [
+      {
+        "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+        "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+      },
+      {
+        "name": "HHLA, history of Container Terminal Burchardkai",
+        "url": "https://hhla.de/en/the-power-of-networks/automation/ctb-hamburg-container-terminal-burchardkai"
+      }
+    ],
+    "containerVesselCalls": 1745
+  },
+  {
+    "id": "port-singapore",
+    "kind": "port",
+    "name": "Port of Singapore",
+    "location": "Singapore",
+    "longitude": 103.85,
+    "latitude": 1.267,
+    "sources": [
+      {
+        "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+        "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+      },
+      {
+        "name": "Maritime and Port Authority of Singapore, 50 years of container shipping",
+        "url": "https://www.mpa.gov.sg/media-centre/details/exhibition-for-youths-to-commemorate-50-years-of-singapore-s-container-shipping-journey"
+      }
+    ],
+    "containerVesselCalls": 11286
+  },
+  {
+    "id": "port-antwerp",
+    "kind": "port",
+    "name": "Port of Antwerp",
+    "location": "Antwerp, Belgium",
+    "longitude": 4.322,
+    "latitude": 51.326,
+    "sources": [
+      {
+        "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+        "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+      }
+    ],
+    "containerVesselCalls": 2111
+  },
+  {
+    "id": "port-busan",
+    "kind": "port",
+    "name": "Port of Busan",
+    "location": "Busan, South Korea",
+    "longitude": 129.055,
+    "latitude": 35.106,
+    "sources": [
+      {
+        "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+        "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+      }
+    ],
+    "containerVesselCalls": 5217
+  },
+  {
+    "id": "port-durban",
+    "kind": "port",
+    "name": "Port of Durban",
+    "location": "Durban, South Africa",
+    "longitude": 31.028,
+    "latitude": -29.883,
+    "sources": [
+      {
+        "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+        "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+      }
+    ],
+    "containerVesselCalls": 1043
+  },
+  {
+    "id": "port-hong-kong",
+    "kind": "port",
+    "name": "Port of Hong Kong",
+    "location": "Hong Kong, China",
+    "longitude": 114.129,
+    "latitude": 22.335,
+    "sources": [
+      {
+        "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+        "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+      },
+      {
+        "name": "Hong Kong Yearbook 2000, port infrastructure",
+        "url": "https://www.yearbook.gov.hk/2000/eng/14/c14-16_content.htm"
+      }
+    ],
+    "containerVesselCalls": 12462
+  },
+  {
+    "id": "port-rotterdam",
+    "kind": "port",
+    "name": "Port of Rotterdam",
+    "location": "Rotterdam, Netherlands",
+    "longitude": 4.037,
+    "latitude": 51.951,
+    "sources": [
+      {
+        "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+        "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+      },
+      {
+        "name": "Port of Rotterdam, container terminal history",
+        "url": "https://www.portofrotterdam.com/sites/default/files/2021-09/havenkrant-30.pdf#page=7"
+      }
+    ],
+    "containerVesselCalls": 2528
+  },
+  {
+    "id": "port-santos",
+    "kind": "port",
+    "name": "Port of Santos",
+    "location": "Santos, Brazil",
+    "longitude": -46.305,
+    "latitude": -23.95,
+    "sources": [
+      {
+        "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+        "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+      }
+    ],
+    "containerVesselCalls": 1547
+  },
+  {
+    "id": "port-shanghai",
+    "kind": "port",
+    "name": "Port of Shanghai",
+    "location": "Shanghai, China",
+    "longitude": 121.54,
+    "latitude": 31.366,
+    "sources": [
+      {
+        "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+        "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+      }
+    ],
+    "containerVesselCalls": 1763
+  },
+  {
+    "id": "airport-prague-ruzyne",
+    "kind": "airport",
+    "name": "Prague-Ruzyně Airport",
+    "location": "Prague, Czechia",
+    "longitude": 14.257,
+    "latitude": 50.101,
+    "sources": [
+      {
+        "name": "Prague Airport, airport history and renaming",
+        "url": "https://www.prg.aero/en/history-vaclav-havel-airport-prague"
+      }
+    ]
+  },
+  {
+    "id": "airport-frankfurt",
+    "kind": "airport",
+    "name": "Frankfurt Airport",
+    "location": "Frankfurt, Germany",
+    "longitude": 8.572,
+    "latitude": 50.05,
+    "sources": [
+      {
+        "name": "Fraport, 25th anniversary of Terminal 2",
+        "url": "https://www.fraport.com/en/newsroom/press-releases/2019/q4-2019/frankfurt-airport-celebrates-25th-anniversary-of-terminal-2.html"
+      }
+    ]
+  },
+  {
+    "id": "airport-hamburg-fuhlsbuettel",
+    "kind": "airport",
+    "name": "Hamburg-Fuhlsbüttel Airport",
+    "location": "Hamburg, Germany",
+    "longitude": 9.992,
+    "latitude": 53.631,
+    "sources": [
+      {
+        "name": "Hamburg Airport, 109 years of airport history",
+        "url": "https://www.hamburg-airport.de/de/unternehmen/presse/pressemitteilungen/109-jahre-hamburg-airport-1206"
+      }
+    ]
+  },
+  {
+    "id": "airport-hong-kong-chek-lap-kok",
+    "kind": "airport",
+    "name": "Hong Kong International Airport",
+    "location": "Chek Lap Kok, Hong Kong, China",
+    "longitude": 113.918,
+    "latitude": 22.308,
+    "sources": [
+      {
+        "name": "Airport Authority Hong Kong, airport history",
+        "url": "https://www.hongkongairport.com/en/about-us/?section=future"
+      }
+    ]
+  },
+  {
+    "id": "airport-london-heathrow",
+    "kind": "airport",
+    "name": "London Heathrow Airport",
+    "location": "London, United Kingdom",
+    "longitude": -0.454,
+    "latitude": 51.47,
+    "sources": [
+      {
+        "name": "Heathrow, history of the terminals and airfield",
+        "url": "https://www.heathrow.com/company/about-heathrow/our-history/terminals-and-airfield"
+      }
+    ]
+  },
+  {
+    "id": "airport-los-angeles",
+    "kind": "airport",
+    "name": "Los Angeles International Airport",
+    "location": "Los Angeles, United States",
+    "longitude": -118.409,
+    "latitude": 33.942,
+    "sources": [
+      {
+        "name": "Los Angeles World Airports, historical passenger record",
+        "url": "https://www.lawa.org/news-releases/2015/news-release-116"
+      }
+    ]
+  },
+  {
+    "id": "airport-oslo-gardermoen",
+    "kind": "airport",
+    "name": "Oslo Airport, Gardermoen",
+    "location": "Gardermoen, Norway",
+    "longitude": 11.1,
+    "latitude": 60.194,
+    "sources": [
+      {
+        "name": "Avinor, airport history in the 2022 annual report",
+        "url": "https://om.avinor.no/siteassets/om-avinor/finansielle-rapporter/arkiv-engelsk/avinor-annual-and-sustainability-report-2022.pdf#page=7"
+      }
+    ]
+  },
+  {
+    "id": "airport-singapore-changi",
+    "kind": "airport",
+    "name": "Singapore Changi Airport",
+    "location": "Singapore",
+    "longitude": 103.989,
+    "latitude": 1.356,
+    "sources": [
+      {
+        "name": "Changi Airport Group, 30 years at Changi",
+        "url": "https://www.changiairport.com/content/dam/cacorp/publications/Annual%20Reports/2011/CAG-AR2010-11-ALL.pdf#page=18"
+      }
+    ]
+  },
+  {
+    "id": "rail-hamburg-central",
+    "kind": "rail",
+    "name": "Hamburg Central Station",
+    "location": "Hamburg, Germany",
+    "longitude": 10.006,
+    "latitude": 53.553,
+    "sources": [
+      {
+        "name": "Deutsche Bahn, history of Hamburg Hauptbahnhof",
+        "url": "https://www.deutschebahn.com/de/presse/presse-regional/pr-hamburg-de/DB-im-Norden-1/Hamburg-Hauptbahnhof-8857550"
+      }
+    ]
+  },
+  {
+    "id": "rail-prague-main",
+    "kind": "rail",
+    "name": "Prague Main Railway Station",
+    "location": "Prague, Czechia",
+    "longitude": 14.436,
+    "latitude": 50.083,
+    "sources": [
+      {
+        "name": "Prague City Tourism, history of the main railway station",
+        "url": "https://prague.eu/en/objevujte/prague-main-railway-station-praha-hlavni-nadrazi/"
+      }
+    ]
+  },
+  {
+    "id": "rail-channel-tunnel",
+    "kind": "rail",
+    "name": "Channel Tunnel",
+    "location": "Coquelles, France / Folkestone, United Kingdom",
+    "longitude": 1.788,
+    "latitude": 50.936,
+    "sources": [
+      {
+        "name": "Getlink, Channel Tunnel opening and start of commercial services",
+        "url": "https://www.getlinkgroup.com/en/our-group/history/"
+      }
+    ]
+  },
+  {
+    "id": "canal-panama",
+    "kind": "canal",
+    "name": "Panama Canal",
+    "location": "Panama",
+    "longitude": -79.652,
+    "latitude": 9.117,
+    "sources": [
+      {
+        "name": "Panama Canal Authority, legal foundations and transfer",
+        "url": "https://pancanal.com/en/legal-foundations/"
+      }
+    ]
+  },
+  {
+    "id": "canal-suez",
+    "kind": "canal",
+    "name": "Suez Canal",
+    "location": "Egypt",
+    "longitude": 32.319,
+    "latitude": 30.591,
+    "sources": [
+      {
+        "name": "Suez Canal Authority, canal history",
+        "url": "https://www.suezcanal.gov.eg/English/About/SuezCanal/Pages/CanalHistory.aspx"
+      }
+    ]
+  },
+  {
+    "id": "rail-london-waterloo",
+    "kind": "rail",
+    "name": "London Waterloo",
+    "location": "London, United Kingdom",
+    "longitude": -0.1132,
+    "latitude": 51.5031,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/London_Waterloo_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-london-kings-cross",
+    "kind": "rail",
+    "name": "London King's Cross",
+    "location": "London, United Kingdom",
+    "longitude": -0.1233,
+    "latitude": 51.5308,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/London_King%27s_Cross_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-paris-nord",
+    "kind": "rail",
+    "name": "Gare du Nord",
+    "location": "Paris, France",
+    "longitude": 2.3553,
+    "latitude": 48.8809,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Gare_du_Nord"
+      }
+    ]
+  },
+  {
+    "id": "rail-paris-lyon",
+    "kind": "rail",
+    "name": "Gare de Lyon",
+    "location": "Paris, France",
+    "longitude": 2.3738,
+    "latitude": 48.8448,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Gare_de_Lyon"
+      }
+    ]
+  },
+  {
+    "id": "rail-amsterdam-centraal",
+    "kind": "rail",
+    "name": "Amsterdam Centraal",
+    "location": "Amsterdam, Netherlands",
+    "longitude": 4.9007,
+    "latitude": 52.378,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Amsterdam_Centraal_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-rotterdam-centraal",
+    "kind": "rail",
+    "name": "Rotterdam Centraal",
+    "location": "Rotterdam, Netherlands",
+    "longitude": 4.4693,
+    "latitude": 51.9245,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Rotterdam_Centraal_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-brussels-midi",
+    "kind": "rail",
+    "name": "Brussels-South",
+    "location": "Brussels, Belgium",
+    "longitude": 4.3367,
+    "latitude": 50.8364,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Brussels-South_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-munich-central",
+    "kind": "rail",
+    "name": "Munich Central Station",
+    "location": "Munich, Germany",
+    "longitude": 11.5586,
+    "latitude": 48.1402,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/M%C3%BCnchen_Hauptbahnhof"
+      }
+    ]
+  },
+  {
+    "id": "rail-frankfurt-central",
+    "kind": "rail",
+    "name": "Frankfurt Central Station",
+    "location": "Frankfurt, Germany",
+    "longitude": 8.6638,
+    "latitude": 50.1067,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Frankfurt_(Main)_Hauptbahnhof"
+      }
+    ]
+  },
+  {
+    "id": "rail-berlin-zoo",
+    "kind": "rail",
+    "name": "Berlin Zoologischer Garten",
+    "location": "Berlin, Germany",
+    "longitude": 13.3328,
+    "latitude": 52.5072,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Zoologischer_Garten_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-rome-termini",
+    "kind": "rail",
+    "name": "Roma Termini",
+    "location": "Rome, Italy",
+    "longitude": 12.5028,
+    "latitude": 41.9008,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Roma_Termini_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-milan-centrale",
+    "kind": "rail",
+    "name": "Milano Centrale",
+    "location": "Milan, Italy",
+    "longitude": 9.2043,
+    "latitude": 45.4861,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Milano_Centrale_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-madrid-atocha",
+    "kind": "rail",
+    "name": "Madrid Atocha",
+    "location": "Madrid, Spain",
+    "longitude": -3.6884,
+    "latitude": 40.4067,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Madrid_Atocha_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-lisbon-santa-apolonia",
+    "kind": "rail",
+    "name": "Lisboa Santa Apolónia",
+    "location": "Lisbon, Portugal",
+    "longitude": -9.1239,
+    "latitude": 38.7145,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Santa_Apol%C3%B3nia_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-zurich-main",
+    "kind": "rail",
+    "name": "Zürich Hauptbahnhof",
+    "location": "Zürich, Switzerland",
+    "longitude": 8.5402,
+    "latitude": 47.378,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Z%C3%BCrich_Hauptbahnhof"
+      }
+    ]
+  },
+  {
+    "id": "rail-vienna-west",
+    "kind": "rail",
+    "name": "Wien Westbahnhof",
+    "location": "Vienna, Austria",
+    "longitude": 16.3375,
+    "latitude": 48.1966,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Wien_Westbahnhof"
+      }
+    ]
+  },
+  {
+    "id": "rail-stockholm-central",
+    "kind": "rail",
+    "name": "Stockholm Central Station",
+    "location": "Stockholm, Sweden",
+    "longitude": 18.0574,
+    "latitude": 59.3308,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Stockholm_Central_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-copenhagen-central",
+    "kind": "rail",
+    "name": "Copenhagen Central Station",
+    "location": "Copenhagen, Denmark",
+    "longitude": 12.5656,
+    "latitude": 55.6729,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Copenhagen_Central_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-helsinki-central",
+    "kind": "rail",
+    "name": "Helsinki Central Station",
+    "location": "Helsinki, Finland",
+    "longitude": 24.9414,
+    "latitude": 60.1719,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Helsinki_Central_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-warsaw-central",
+    "kind": "rail",
+    "name": "Warszawa Centralna",
+    "location": "Warsaw, Poland",
+    "longitude": 21.0033,
+    "latitude": 52.229,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Warszawa_Centralna_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-budapest-keleti",
+    "kind": "rail",
+    "name": "Budapest Keleti",
+    "location": "Budapest, Hungary",
+    "longitude": 19.0839,
+    "latitude": 47.5002,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Budapest_Keleti_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-bucharest-north",
+    "kind": "rail",
+    "name": "Gara de Nord",
+    "location": "Bucharest, Romania",
+    "longitude": 26.0733,
+    "latitude": 44.4472,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Bucharest_North_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-zagreb-main",
+    "kind": "rail",
+    "name": "Zagreb Glavni Kolodvor",
+    "location": "Zagreb, Croatia",
+    "longitude": 15.9783,
+    "latitude": 45.8049,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Zagreb_Glavni_kolodvor"
+      }
+    ]
+  },
+  {
+    "id": "rail-sofia-central",
+    "kind": "rail",
+    "name": "Sofia Central Station",
+    "location": "Sofia, Bulgaria",
+    "longitude": 23.3206,
+    "latitude": 42.7117,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Sofia_Central_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-istanbul-sirkeci",
+    "kind": "rail",
+    "name": "Sirkeci Station",
+    "location": "Istanbul, Türkiye",
+    "longitude": 28.9773,
+    "latitude": 41.0157,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Sirkeci_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-kyiv-passenger",
+    "kind": "rail",
+    "name": "Kyiv Passenger Railway Station",
+    "location": "Kyiv, Ukraine",
+    "longitude": 30.4883,
+    "latitude": 50.4408,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Kyiv-Pasazhyrskyi_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-moscow-leningradsky",
+    "kind": "rail",
+    "name": "Leningradsky Station",
+    "location": "Moscow, Russia",
+    "longitude": 37.6558,
+    "latitude": 55.776,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Moscow_Leningradsky_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-moscow-yaroslavsky",
+    "kind": "rail",
+    "name": "Yaroslavsky Station",
+    "location": "Moscow, Russia",
+    "longitude": 37.6575,
+    "latitude": 55.7761,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Moscow_Yaroslavsky_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-minsk-passenger",
+    "kind": "rail",
+    "name": "Minsk Passenger Railway Station",
+    "location": "Minsk, Belarus",
+    "longitude": 27.551,
+    "latitude": 53.8907,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Minsk-Pasa%C5%BEyrski_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-tbilisi-central",
+    "kind": "rail",
+    "name": "Tbilisi Central",
+    "location": "Tbilisi, Georgia",
+    "longitude": 44.8008,
+    "latitude": 41.72,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Tbilisi_Central_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-almaty-two",
+    "kind": "rail",
+    "name": "Almaty-2",
+    "location": "Almaty, Kazakhstan",
+    "longitude": 76.9391,
+    "latitude": 43.2723,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Almaty-2_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-cairo-ramses",
+    "kind": "rail",
+    "name": "Ramses Station",
+    "location": "Cairo, Egypt",
+    "longitude": 31.2469,
+    "latitude": 30.0632,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Ramses_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-casablanca-voyageurs",
+    "kind": "rail",
+    "name": "Casa-Voyageurs",
+    "location": "Casablanca, Morocco",
+    "longitude": -7.5903,
+    "latitude": 33.5899,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Casa-Voyageurs_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-dakar",
+    "kind": "rail",
+    "name": "Dakar Railway Station",
+    "location": "Dakar, Senegal",
+    "longitude": -17.4308,
+    "latitude": 14.6767,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Dakar_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-nairobi",
+    "kind": "rail",
+    "name": "Nairobi Railway Station",
+    "location": "Nairobi, Kenya",
+    "longitude": 36.8308,
+    "latitude": -1.2916,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Nairobi_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-addis-la-gare",
+    "kind": "rail",
+    "name": "Legehar Station",
+    "location": "Addis Ababa, Ethiopia",
+    "longitude": 38.7529,
+    "latitude": 9.0107,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Legehar_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-maputo",
+    "kind": "rail",
+    "name": "Maputo Central Railway Station",
+    "location": "Maputo, Mozambique",
+    "longitude": 32.5677,
+    "latitude": -25.9724,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Maputo_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-johannesburg-park",
+    "kind": "rail",
+    "name": "Johannesburg Park Station",
+    "location": "Johannesburg, South Africa",
+    "longitude": 28.041,
+    "latitude": -26.1975,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Johannesburg_Park_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-cape-town",
+    "kind": "rail",
+    "name": "Cape Town Railway Station",
+    "location": "Cape Town, South Africa",
+    "longitude": 18.4269,
+    "latitude": -33.9244,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Cape_Town_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-harare",
+    "kind": "rail",
+    "name": "Harare Railway Station",
+    "location": "Harare, Zimbabwe",
+    "longitude": 31.0495,
+    "latitude": -17.8361,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Harare_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-dar-es-salaam-tazara",
+    "kind": "rail",
+    "name": "Dar es Salaam TAZARA Station",
+    "location": "Dar es Salaam, Tanzania",
+    "longitude": 39.25,
+    "latitude": -6.8523,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/TAZARA_Railway"
+      }
+    ]
+  },
+  {
+    "id": "rail-tehran",
+    "kind": "rail",
+    "name": "Tehran Railway Station",
+    "location": "Tehran, Iran",
+    "longitude": 51.3983,
+    "latitude": 35.6583,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Tehran_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-beijing",
+    "kind": "rail",
+    "name": "Beijing Railway Station",
+    "location": "Beijing, China",
+    "longitude": 116.4272,
+    "latitude": 39.9028,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Beijing_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-shanghai",
+    "kind": "rail",
+    "name": "Shanghai Railway Station",
+    "location": "Shanghai, China",
+    "longitude": 121.4558,
+    "latitude": 31.2502,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Shanghai_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-guangzhou",
+    "kind": "rail",
+    "name": "Guangzhou Railway Station",
+    "location": "Guangzhou, China",
+    "longitude": 113.2554,
+    "latitude": 23.1494,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Guangzhou_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-hong-kong-hung-hom",
+    "kind": "rail",
+    "name": "Hung Hom Station",
+    "location": "Hong Kong",
+    "longitude": 114.1818,
+    "latitude": 22.3023,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Hung_Hom_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-taipei",
+    "kind": "rail",
+    "name": "Taipei Main Station",
+    "location": "Taipei, Taiwan",
+    "longitude": 121.5172,
+    "latitude": 25.0478,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Taipei_Main_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-tokyo",
+    "kind": "rail",
+    "name": "Tokyo Station",
+    "location": "Tokyo, Japan",
+    "longitude": 139.7671,
+    "latitude": 35.6813,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Tokyo_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-osaka",
+    "kind": "rail",
+    "name": "Osaka Station",
+    "location": "Osaka, Japan",
+    "longitude": 135.4959,
+    "latitude": 34.7024,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Osaka_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-seoul",
+    "kind": "rail",
+    "name": "Seoul Station",
+    "location": "Seoul, South Korea",
+    "longitude": 126.9723,
+    "latitude": 37.5551,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Seoul_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-pyongyang",
+    "kind": "rail",
+    "name": "Pyongyang Station",
+    "location": "Pyongyang, North Korea",
+    "longitude": 125.7364,
+    "latitude": 39.0033,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Pyongyang_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-hanoi",
+    "kind": "rail",
+    "name": "Hanoi Railway Station",
+    "location": "Hanoi, Vietnam",
+    "longitude": 105.8412,
+    "latitude": 21.0246,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Hanoi_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-bangkok-hua-lamphong",
+    "kind": "rail",
+    "name": "Bangkok Hua Lamphong",
+    "location": "Bangkok, Thailand",
+    "longitude": 100.5165,
+    "latitude": 13.7384,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Hua_Lamphong_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-kuala-lumpur",
+    "kind": "rail",
+    "name": "Kuala Lumpur Railway Station",
+    "location": "Kuala Lumpur, Malaysia",
+    "longitude": 101.6931,
+    "latitude": 3.1393,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Kuala_Lumpur_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-singapore-tanjong-pagar",
+    "kind": "rail",
+    "name": "Tanjong Pagar Railway Station",
+    "location": "Singapore",
+    "longitude": 103.8396,
+    "latitude": 1.2743,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Tanjong_Pagar_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-jakarta-gambir",
+    "kind": "rail",
+    "name": "Gambir Railway Station",
+    "location": "Jakarta, Indonesia",
+    "longitude": 106.8306,
+    "latitude": -6.1767,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Gambir_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-yangon-central",
+    "kind": "rail",
+    "name": "Yangon Central Railway Station",
+    "location": "Yangon, Myanmar",
+    "longitude": 96.1618,
+    "latitude": 16.7831,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Yangon_Central_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-dhaka-kamalapur",
+    "kind": "rail",
+    "name": "Kamalapur Railway Station",
+    "location": "Dhaka, Bangladesh",
+    "longitude": 90.4257,
+    "latitude": 23.7321,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Kamalapur_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-new-delhi",
+    "kind": "rail",
+    "name": "New Delhi Railway Station",
+    "location": "Delhi, India",
+    "longitude": 77.2201,
+    "latitude": 28.6425,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/New_Delhi_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-mumbai-terminus",
+    "kind": "rail",
+    "name": "Chhatrapati Shivaji Terminus",
+    "location": "Mumbai, India",
+    "longitude": 72.8353,
+    "latitude": 18.9398,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Chhatrapati_Shivaji_Terminus"
+      }
+    ]
+  },
+  {
+    "id": "rail-howrah",
+    "kind": "rail",
+    "name": "Howrah Junction",
+    "location": "Kolkata, India",
+    "longitude": 88.3425,
+    "latitude": 22.5836,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Howrah_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-lahore-junction",
+    "kind": "rail",
+    "name": "Lahore Junction",
+    "location": "Lahore, Pakistan",
+    "longitude": 74.3342,
+    "latitude": 31.5775,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Lahore_Junction_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-colombo-fort",
+    "kind": "rail",
+    "name": "Colombo Fort",
+    "location": "Colombo, Sri Lanka",
+    "longitude": 79.8543,
+    "latitude": 6.9344,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Fort_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-sydney-central",
+    "kind": "rail",
+    "name": "Sydney Central Station",
+    "location": "Sydney, Australia",
+    "longitude": 151.2068,
+    "latitude": -33.8832,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Central_railway_station,_Sydney"
+      }
+    ]
+  },
+  {
+    "id": "rail-melbourne-flinders",
+    "kind": "rail",
+    "name": "Flinders Street Station",
+    "location": "Melbourne, Australia",
+    "longitude": 144.9671,
+    "latitude": -37.8183,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Flinders_Street_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-wellington",
+    "kind": "rail",
+    "name": "Wellington Railway Station",
+    "location": "Wellington, New Zealand",
+    "longitude": 174.7809,
+    "latitude": -41.2787,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Wellington_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-new-york-grand-central",
+    "kind": "rail",
+    "name": "Grand Central Terminal",
+    "location": "New York, United States",
+    "longitude": -73.9772,
+    "latitude": 40.7527,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Grand_Central_Terminal"
+      }
+    ]
+  },
+  {
+    "id": "rail-new-york-penn",
+    "kind": "rail",
+    "name": "Penn Station",
+    "location": "New York, United States",
+    "longitude": -73.9935,
+    "latitude": 40.7506,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Pennsylvania_Station_(New_York_City)"
+      }
+    ]
+  },
+  {
+    "id": "rail-washington-union",
+    "kind": "rail",
+    "name": "Washington Union Station",
+    "location": "Washington, United States",
+    "longitude": -77.0065,
+    "latitude": 38.8972,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Washington_Union_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-chicago-union",
+    "kind": "rail",
+    "name": "Chicago Union Station",
+    "location": "Chicago, United States",
+    "longitude": -87.6403,
+    "latitude": 41.8786,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Chicago_Union_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-los-angeles-union",
+    "kind": "rail",
+    "name": "Los Angeles Union Station",
+    "location": "Los Angeles, United States",
+    "longitude": -118.2363,
+    "latitude": 34.0561,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Union_Station_(Los_Angeles)"
+      }
+    ]
+  },
+  {
+    "id": "rail-toronto-union",
+    "kind": "rail",
+    "name": "Toronto Union Station",
+    "location": "Toronto, Canada",
+    "longitude": -79.3809,
+    "latitude": 43.6453,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Union_Station_(Toronto)"
+      }
+    ]
+  },
+  {
+    "id": "rail-montreal-central",
+    "kind": "rail",
+    "name": "Montreal Central Station",
+    "location": "Montreal, Canada",
+    "longitude": -73.5661,
+    "latitude": 45.5004,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Montreal_Central_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-mexico-buenavista",
+    "kind": "rail",
+    "name": "Buenavista Station",
+    "location": "Mexico City, Mexico",
+    "longitude": -99.1515,
+    "latitude": 19.4473,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Buenavista_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-havana-central",
+    "kind": "rail",
+    "name": "Havana Central Railway Station",
+    "location": "Havana, Cuba",
+    "longitude": -82.3526,
+    "latitude": 23.1306,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Havana_Central_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-sao-paulo-luz",
+    "kind": "rail",
+    "name": "Luz Station",
+    "location": "São Paulo, Brazil",
+    "longitude": -46.6356,
+    "latitude": -23.534,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Luz_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-rio-central",
+    "kind": "rail",
+    "name": "Central do Brasil",
+    "location": "Rio de Janeiro, Brazil",
+    "longitude": -43.1919,
+    "latitude": -22.9038,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Central_do_Brasil"
+      }
+    ]
+  },
+  {
+    "id": "rail-buenos-aires-retiro",
+    "kind": "rail",
+    "name": "Retiro Mitre",
+    "location": "Buenos Aires, Argentina",
+    "longitude": -58.3747,
+    "latitude": -34.5909,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Retiro_Mitre_railway_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-montevideo-artigas",
+    "kind": "rail",
+    "name": "General Artigas Central Station",
+    "location": "Montevideo, Uruguay",
+    "longitude": -56.192,
+    "latitude": -34.8963,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/General_Artigas_Central_Station"
+      }
+    ]
+  },
+  {
+    "id": "rail-santiago-central",
+    "kind": "rail",
+    "name": "Estación Central",
+    "location": "Santiago, Chile",
+    "longitude": -70.6792,
+    "latitude": -33.4518,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Estaci%C3%B3n_Central,_Santiago"
+      }
+    ]
+  },
+  {
+    "id": "rail-lima-desamparados",
+    "kind": "rail",
+    "name": "Desamparados Station",
+    "location": "Lima, Peru",
+    "longitude": -77.0293,
+    "latitude": -12.0435,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Desamparados_station"
+      }
+    ]
+  },
+  {
+    "id": "rail-quito-chimbacalle",
+    "kind": "rail",
+    "name": "Chimbacalle Station",
+    "location": "Quito, Ecuador",
+    "longitude": -78.5175,
+    "latitude": -0.2371,
+    "sources": [
+      {
+        "name": "Station history",
+        "url": "https://en.wikipedia.org/wiki/Chimbacalle_railway_station"
+      }
+    ]
+  }
+]

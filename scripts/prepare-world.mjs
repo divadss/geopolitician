@@ -251,11 +251,11 @@ for (const { hub, netImports } of participants.filter(country => country.netImpo
 // Keep the authored countries first so the Czech example and reference checks retain their original ordering.
 const byId = new Map(expanded.map(country => [country.id, country]))
 const ordered = [...authored.keys()].map(id => byId.get(id)).concat(expanded.filter(country => !authored.has(country.id)))
-const result = { ...world, saveGeneration: 2,
+const result = { ...world, saveGeneration: 2, electionCatalog: 'competitive-calendars.json',
   countries: ordered.map(country => ({ ...calibrate(country), ...elections[country.id] })),
   currencies: [...currencies.values()], energyLinks }
 const header = JSON.stringify({ version: result.version, id: result.id, name: result.name, map: result.map,
-  start: result.start, saveGeneration: result.saveGeneration }, null, 2).slice(0, -2)
+  start: result.start, saveGeneration: result.saveGeneration, electionCatalog: result.electionCatalog }, null, 2).slice(0, -2)
 const countryRows = result.countries.map(country => '    ' + JSON.stringify(country)).join(',\n')
 const finish = JSON.stringify({ currencies: result.currencies, energyLinks: result.energyLinks, shock: result.shock }, null, 2).slice(2)
 writeFileSync(output, header + ',\n  "countries": [\n' + countryRows + '\n  ],\n' + finish + '\n')

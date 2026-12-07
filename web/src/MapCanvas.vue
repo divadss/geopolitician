@@ -4,8 +4,9 @@ import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
 import type { ExpressionSpecification, GeoJSONSource, GeoJSONSourceSpecification, SymbolLayerSpecification } from 'maplibre-gl'
 import type { FeatureCollection, LineString, MultiLineString } from 'geojson'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import type { AtlasCountry, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, InfrastructureKind, PassengerRoute, Region, RouteEndpoint, Scenario } from './api'
+import type { AtlasCountry, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, PassengerRoute, Region, RouteEndpoint, Scenario } from './api'
 import { metrics, palette } from './map-metrics'
+import { infrastructureIcon } from './infrastructure-icons'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
 
 const props = defineProps<{
@@ -44,13 +45,8 @@ let tradeMarkers: TrafficMarker[] = []
 let passengerMarkers: TrafficMarker[] = []
 let foodMarkers: TrafficMarker[] = []
 let terminalMarkers: Marker[] = []
-let infrastructureMarkers: Marker[] = []
-const infrastructureSymbols: Record<InfrastructureKind, string> = {
-  port: '⚓',
-  airport: '✈',
-  rail: 'R',
-  canal: '≈',
-}
+const infrastructureMarkers = new Map<string, Marker>()
+const infrastructureZoom = 5
 let tradeFrame = 0
 const politicalColor: ExpressionSpecification = ['to-color', ['get', 'color'], '#41565c']
 let regionsRequested = false
@@ -283,21 +279,45 @@ function drawTerminals() {
 function drawInfrastructure() {
   const view = map
   if (!view || !ready) return
-  infrastructureMarkers.forEach(marker => marker.remove())
-  infrastructureMarkers = props.infrastructureSites.map(site => {
-    const label = document.createElement('button')
-    label.type = 'button'
-    label.className = 'terminal-marker infrastructure-marker'
-    label.dataset.kind = site.kind
-    label.textContent = infrastructureSymbols[site.kind]
-    label.title = site.name
-    label.setAttribute('aria-label', site.name)
-    label.addEventListener('click', event => {
-      event.stopPropagation()
-      emit('infrastructure', site.id)
-    })
-    return new Marker({ element: label }).setLngLat([site.longitude, site.latitude]).addTo(view)
-  })
+
+  const visible = new Set<string>()
+  if (view.getZoom() >= infrastructureZoom && props.infrastructureSites.length > 0) {
+    const center = view.getCenter().lng
+    const { clientWidth: width, clientHeight: height } = view.getContainer()
+    const occupied = new Set<string>()
+    const focused = props.focusedInfrastructure
+    const sites = focused ? [focused, ...props.infrastructureSites] : props.infrastructureSites
+    for (const site of sites) {
+      if (visible.has(site.id)) continue
+      const longitude = site.longitude + Math.round((center - site.longitude) / 360) * 360
+      const position = view.project([longitude, site.latitude])
+      if (position.x < 0 || position.x > width || position.y < 0 || position.y > height) continue
+      const cell = Math.floor(position.x / 25) + '/' + Math.floor(position.y / 25)
+      if (occupied.has(cell)) continue
+      occupied.add(cell)
+      visible.add(site.id)
+      if (infrastructureMarkers.has(site.id)) continue
+
+      const label = document.createElement('button')
+      label.type = 'button'
+      label.className = 'infrastructure-marker'
+      label.title = site.name
+      label.setAttribute('aria-label', site.name)
+      label.append(infrastructureIcon(site.kind))
+      label.addEventListener('click', event => {
+        event.stopPropagation()
+        emit('infrastructure', site.id)
+      })
+      const marker = new Marker({ element: label }).setLngLat([longitude, site.latitude]).addTo(view)
+      infrastructureMarkers.set(site.id, marker)
+    }
+  }
+
+  for (const [id, marker] of infrastructureMarkers) {
+    if (visible.has(id)) continue
+    marker.remove()
+    infrastructureMarkers.delete(id)
+  }
 }
 
 function restartMotion() {
@@ -429,6 +449,10 @@ onMounted(() => {
       drawInfrastructure()
       focusInfrastructure()
     })
+    map.on('moveend', drawInfrastructure)
+    map.on('zoom', () => {
+      if (map && map.getZoom() < infrastructureZoom && infrastructureMarkers.size > 0) drawInfrastructure()
+    })
     map.on('zoomend', () => {
       zoom.value = map?.getZoom() ?? 2
       styleMap()
@@ -475,6 +499,7 @@ watch(() => props.animateTraffic, restartMotion)
 onBeforeUnmount(() => {
   cancelAnimationFrame(tradeFrame)
   motionPreference?.removeEventListener('change', restartMotion)
+  infrastructureMarkers.clear()
   map?.remove()
 })
 </script>

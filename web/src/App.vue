@@ -406,25 +406,31 @@ onUnmounted(() => {
             <select v-model="level" aria-label="Territory level">
               <option value="auto">Auto level</option><option value="country">Countries</option><option value="region">Regions</option>
             </select>
-            <button :aria-pressed="trade" @click="trade = !trade">Energy links</button>
-            <button v-if="scenario?.hasTourism" :aria-pressed="passengers" @click="passengers = !passengers">Passenger links</button>
-            <button
-              v-if="scenario?.hasHistoricalInfrastructure" :aria-pressed="showInfrastructure"
-              :disabled="loadingInfrastructure" @click="toggleInfrastructure"
-            >2000 infrastructure</button>
-            <select
-              v-if="infrastructureSites.length" class="infrastructure-picker"
-              aria-label="Find historical infrastructure" :value="selectedInfrastructureId"
-              @change="selectInfrastructure(($event.target as HTMLSelectElement).value)"
-            >
-              <option value="">Find a site</option>
-              <optgroup v-for="group in infrastructureGroups" :key="group.kind" :label="infrastructureLabels[group.kind]">
-                <option v-for="site in group.sites" :key="site.id" :value="site.id">
-                  {{ site.name }}
-                </option>
-              </optgroup>
-            </select>
-            <button v-if="scenario?.hasCivilTransport" :aria-pressed="terminals" @click="terminals = !terminals">Civil terminals</button>
+            <details class="map-layers">
+              <summary>Map layers</summary>
+              <div class="map-layer-options">
+                <label><input v-model="trade" type="checkbox"> Energy links</label>
+                <label v-if="scenario?.hasTourism"><input v-model="passengers" type="checkbox"> Passenger links</label>
+                <label v-if="scenario?.hasCivilTransport"><input v-model="terminals" type="checkbox"> Civil terminals</label>
+                <label v-if="scenario?.hasHistoricalInfrastructure">
+                  <input type="checkbox" :checked="showInfrastructure" :disabled="loadingInfrastructure" @change="toggleInfrastructure">
+                  Infrastructure
+                </label>
+                <select
+                  v-if="infrastructureSites.length" class="infrastructure-picker"
+                  aria-label="Find infrastructure" :value="selectedInfrastructureId"
+                  @change="selectInfrastructure(($event.target as HTMLSelectElement).value)"
+                >
+                  <option value="">Find a site</option>
+                  <optgroup v-for="group in infrastructureGroups" :key="group.kind" :label="infrastructureLabels[group.kind]">
+                    <option v-for="site in group.sites" :key="site.id" :value="site.id">
+                      {{ site.name }}
+                    </option>
+                  </optgroup>
+                </select>
+                <p v-if="showInfrastructure" class="map-layer-hint">Zoom in to see sites.</p>
+              </div>
+            </details>
           </div>
           <div class="map-tools">
             <button aria-label="Reset world view" @click="resetAtlas">⌂</button>
@@ -442,25 +448,21 @@ onUnmounted(() => {
 
         <aside v-if="detailsOpen" class="inspector" aria-label="Territory details">
           <button class="panel-close" aria-label="Close details" @click="detailsOpen = false">×</button>
-          <section v-if="selectedInfrastructure" class="inspector-body" aria-label="Historical infrastructure">
+          <section v-if="selectedInfrastructure" class="inspector-body" aria-label="Infrastructure">
             <button class="text-button breadcrumb" @click="selectedInfrastructureId = ''">← Territory details</button>
             <div class="territory-title">
               <div>
-                <span class="eyebrow">{{ infrastructure?.referenceYear }} infrastructure</span>
+                <span class="eyebrow">{{ infrastructureLabels[selectedInfrastructure.kind] }}</span>
                 <h2>{{ selectedInfrastructure.name }}</h2>
                 <p class="comparison-note">{{ selectedInfrastructure.location }}</p>
               </div>
             </div>
-            <p v-if="selectedInfrastructure.note" class="comparison-note">{{ selectedInfrastructure.note }}</p>
             <dl v-if="selectedInfrastructure.containerVesselCalls !== null">
               <div>
-                <dt>Container vessel calls in {{ infrastructure?.referenceYear }}</dt>
+                <dt>Container vessel calls</dt>
                 <dd>{{ numbers.format(selectedInfrastructure.containerVesselCalls) }}</dd>
               </div>
             </dl>
-            <p v-if="selectedInfrastructure.containerVesselCalls !== null" class="comparison-note">
-              The total covers the entire harbor.
-            </p>
           </section>
           <div v-else class="inspector-body">
             <label v-if="atlasEntry?.country.regions.length" class="territory-picker">
@@ -510,6 +512,9 @@ onUnmounted(() => {
                   <div v-if="region"><dt>Industrial energy coverage</dt><dd>{{ percent(region.energyCoverage) }}</dd></div>
                   <div v-if="!region"><dt>Government support</dt><dd>{{ numbers.format(country.governmentSupport) }}%</dd></div>
                   <div v-if="!region"><dt>Political regime</dt><dd>{{ country.regime === 'Unspecified' ? '—' : country.regime }}</dd></div>
+                  <div v-if="!region && country.leader">
+                    <dt>{{ country.leader.title }}</dt><dd>{{ country.leader.holder }}</dd>
+                  </div>
                   <template v-if="!region && country.parliamentary">
                     <div
                       v-for="office in [country.parliamentary.headOfGovernment, country.parliamentary.headOfState]"
@@ -517,7 +522,7 @@ onUnmounted(() => {
                     >
                       <dt>{{ office.title }}</dt>
                       <dd>
-                        {{ office.holder ?? 'Simulated officeholder' }}
+                        {{ office.holder }}
                         <time class="office-date" :datetime="office.inOfficeSince">
                           {{ office.termYears ? 'Term began' : 'Since' }} {{ displayDate(office.inOfficeSince) }}
                         </time>
@@ -529,17 +534,35 @@ onUnmounted(() => {
                   </template>
                   <template v-if="!region && country.election">
                     <div>
-                      <dt>{{ country.election.chamber }} term</dt>
-                      <dd>{{ country.election.termIsMaximum ? 'Up to ' : '' }}{{ country.election.termYears }} years</dd>
+                      <dt>{{ country.election.chamber }} {{ country.election.renewsInParts ? 'election interval' : 'term' }}</dt>
+                      <dd>{{ country.election.termIsMaximum ? 'Up to ' : '' }}{{ country.election.termYears }} years{{ country.election.termIsEstimated ? ' (estimated)' : '' }}</dd>
                     </div>
                     <div v-if="country.election.nextElection">
                       <dt>{{ country.election.recordedPollingDate ? 'Next' : 'Projected' }} legislative election</dt>
                       <dd>{{ displayDate(country.election.nextElection) }}</dd>
                     </div>
+                    <div v-if="country.election.winner && (!country.election.formsGovernment || !country.parliamentary)">
+                      <dt>Elected party</dt><dd>{{ country.election.winner.party }}</dd>
+                    </div>
+                    <div v-if="!country.parliamentary && !country.leader && country.election.formsGovernment && country.election.winner?.name">
+                      <dt>Head of government</dt><dd>{{ country.election.winner.name }}</dd>
+                    </div>
                   </template>
                   <template v-if="!region && country.executive">
-                    <div><dt>{{ country.executive.office }}</dt><dd>{{ country.executive.incumbent ?? 'Simulated officeholder' }}</dd></div>
+                    <div><dt>{{ country.executive.office }}</dt><dd>{{ country.executive.incumbent }}</dd></div>
+                    <div v-if="country.executive.party"><dt>President's party</dt><dd>{{ country.executive.party }}</dd></div>
                     <div><dt>Presidential term</dt><dd>{{ country.executive.termYears }} years</dd></div>
+                    <div v-if="country.executive.nextTermYears != null">
+                      <dt>Next presidential term</dt><dd>{{ country.executive.nextTermYears }} years</dd>
+                    </div>
+                    <div v-if="country.executive.maximumTerms != null">
+                      <dt>{{ country.executive.lifetimeLimit ? 'Lifetime term limit' : 'Consecutive term limit' }}</dt>
+                      <dd>{{ country.executive.maximumTerms }}</dd>
+                    </div>
+                    <div v-if="country.executive.presidentElect">
+                      <dt>President-elect</dt>
+                      <dd>{{ country.executive.presidentElect.name ?? country.executive.presidentElect.party }}</dd>
+                    </div>
                     <div><dt>Term started</dt><dd>{{ displayDate(country.executive.termStarted) }}</dd></div>
                     <div v-if="country.executive.nextElection">
                       <dt>{{ country.executive.recordedPollingDate ? 'Next' : 'Projected' }} presidential election</dt>
@@ -551,6 +574,24 @@ onUnmounted(() => {
                   </template>
                   <div><dt>Policy rate <small>{{ country.currency }}</small></dt><dd>{{ percent(country.policyRate) }}</dd></div>
                 </dl>
+                <template v-if="!region">
+                  <details v-if="country.election?.candidates?.length" class="ballot">
+                    <summary>Legislative ballot</summary>
+                    <ul>
+                      <li v-for="candidate in country.election.candidates" :key="candidate.party + '/' + candidate.name">
+                        <span>{{ candidate.party }}</span><strong v-if="candidate.name">{{ candidate.name }}</strong>
+                      </li>
+                    </ul>
+                  </details>
+                  <details v-if="country.executive?.candidates?.length" class="ballot">
+                    <summary>Presidential ballot</summary>
+                    <ul>
+                      <li v-for="candidate in country.executive.candidates" :key="candidate.party + '/' + candidate.name">
+                        <span>{{ candidate.party }}</span><strong v-if="candidate.name">{{ candidate.name }}</strong>
+                      </li>
+                    </ul>
+                  </details>
+                </template>
               </template>
               <EconomicPanel
                 v-else-if="tab === 'economy'" :currency="country.currency"

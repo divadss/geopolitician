@@ -42,7 +42,8 @@
       "pollingSource": "https://www.govinfo.gov/content/pkg/USCODE-2000-title3/html/USCODE-2000-title3-chap1.htm",
       "electionSource": "https://www.fec.gov/resources/cms-content/documents/federalelections00.pdf#page=125",
       "officeholderSource": "https://clintonwhitehouse6.archives.gov/1997/01/1997-01-20-presidents-inaugural-address.html",
-      "pollingStartDay": 2
+      "pollingStartDay": 2,
+      "lifetimeLimit": true
     }
   },
   "MEX": {
@@ -74,7 +75,8 @@
       "lawSource": "https://www.asf.gob.mx/Trans/Informes/IR2000i/ir2000/Compila2000/leyes/01cepeum/cpeum00.htm",
       "pollingSource": "https://portalanterior.ine.mx/documentos/TRANSP/docs/consejo-general/acuer-resol/03OCT02/punto7/aop7031002a.htm",
       "electionSource": "https://portalanterior.ine.mx/documentos/PREP/prep/memorias/libroprep2000.pdf#page=23",
-      "officeholderSource": "https://re.sre.gob.mx/rmpe/index.php/rmpe/article/download/1311/1240/1285#page=1"
+      "officeholderSource": "https://re.sre.gob.mx/rmpe/index.php/rmpe/article/download/1311/1240/1285#page=1",
+      "lifetimeLimit": true
     }
   },
   "BRA": {
@@ -106,7 +108,19 @@
       "lawSource": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc16.htm",
       "pollingSource": "https://www.planalto.gov.br/ccivil_03/leis/l9504compilado.htm",
       "electionSource": "https://www.tse.jus.br/legislacao/compilada/res/2002/resolucao-no-20-997-de-26-de-fevereiro-de-2002",
-      "officeholderSource": "https://www.tse.jus.br/servicos-eleitorais/glossario/termos/eleicao-direta"
+      "officeholderSource": "https://www.tse.jus.br/servicos-eleitorais/glossario/termos/eleicao-direta",
+      "amendments": [
+        {
+          "effectiveDate": "2021-09-29",
+          "electionsFrom": "2026-01-01",
+          "inauguration": {
+            "month": 1,
+            "day": 5
+          },
+          "source": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc111.htm",
+          "description": "The presidential inauguration moves to 5 January beginning with the 2026 election."
+        }
+      ]
     }
   },
   "CZE": {

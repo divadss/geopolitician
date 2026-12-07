@@ -11,7 +11,8 @@ public sealed record CountryDefinition(
     string Id, string Name, string CurrencyId, string Flag, string Regime,
     double IncomeTaxRate, double SalesTaxRate, double OpeningDebtMillions,
     ImmutableArray<RegionDefinition> Regions, ElectionLaw? ElectionLaw = null, OpeningStatistics? Opening = null,
-    ExecutiveElectionLaw? ExecutiveElectionLaw = null, ParliamentaryProfile? ParliamentaryProfile = null);
+    ExecutiveElectionLaw? ExecutiveElectionLaw = null, ParliamentaryProfile? ParliamentaryProfile = null,
+    CompetitiveElections? CompetitiveElections = null, LeadershipProfile? Leadership = null);
 
 public sealed record OpeningStatistics(double Employment, double LaborForceShare, double PurchasingPower,
     double Satisfaction, double EducationCoverage, double HealthCoverage, double GovernmentSupport)
@@ -27,7 +28,7 @@ public sealed record Scenario(
     ImmutableArray<CountryDefinition> Countries, ImmutableArray<CurrencyDefinition> Currencies,
     ImmutableArray<EnergyLink> EnergyLinks, EnergyShock? Shock, FoodMarketDefinition? FoodMarket = null,
     TourismDefinition? Tourism = null, PublicServicesDefinition? PublicServices = null,
-    CivilTransportDefinition? CivilTransport = null, int SaveGeneration = 0);
+    CivilTransportDefinition? CivilTransport = null, int SaveGeneration = 0, string? ElectionCatalog = null);
 
 public sealed record RegionState(
     string Id, double EnergyStock, double EnergyCoverage, double EnergyImports, double EnergyExports,
@@ -41,13 +42,13 @@ public sealed record CountryState(
     double IncomeTaxCollected, double SalesTaxCollected, double BudgetBalance, double Debt,
     DateOnly NextElection, int GovernmentTerm, BudgetAccounts? Budget = null,
     ElectionCycle? ElectionCycle = null, ExecutiveCycle? ExecutiveCycle = null,
-    ParliamentaryOffices? ParliamentaryOffices = null);
+    ParliamentaryOffices? ParliamentaryOffices = null, ElectionCandidate? LegislativeWinner = null, ParliamentaryOfficeholder? NationalOffice = null);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar);
 
 public sealed record WorldEvent(
     string Id, string Type, DateOnly Date, string CountryId, string? RegionId,
-    string Title, string Explanation, string? CauseId);
+    string Title, string Explanation, string? CauseId, ElectionCandidate? ElectionWinner = null);
 
 public sealed record WorldState(
     DateOnly Date, long Revision, ImmutableArray<RegionState> Regions,

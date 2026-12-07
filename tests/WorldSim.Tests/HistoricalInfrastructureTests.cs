@@ -20,13 +20,18 @@ public sealed class HistoricalInfrastructureTests
         var hamburg = Assert.Single(catalog.Sites, site => site.Id == "port-hamburg");
         Assert.Equal("Port of Hamburg", hamburg.Name);
         Assert.Equal(1745, hamburg.ContainerVesselCalls);
-        Assert.Contains("Burchardkai", hamburg.Note, StringComparison.Ordinal);
 
         var singapore = Assert.Single(catalog.Sites, site => site.Id == "port-singapore");
         Assert.Equal(11286, singapore.ContainerVesselCalls);
-        Assert.Contains("Tanjong Pagar", singapore.Note, StringComparison.Ordinal);
         Assert.Contains(catalog.Sites, site => site.Id == "airport-hong-kong-chek-lap-kok");
-        Assert.DoesNotContain(catalog.Sites, site => site.Id is "airport-kai-tak" or "port-tuas");
+        Assert.DoesNotContain(catalog.Sites, site => site.Id is "airport-kai-tak" or "port-tuas" or "airport-ber" or "airport-pkx");
+        Assert.Equal(500, catalog.Sites.Count(site => site.Kind == "airport"));
+        Assert.Equal(500, catalog.Sites.Count(site => site.Kind == "port"));
+        Assert.Equal(500, catalog.Sites.Count(site => site.Kind == "rail"));
+        Assert.True(catalog.Sites.Count(site => site.Kind == "canal") >= 90);
+        Assert.Contains(catalog.Sites, site => site.Id == "rail-nairobi");
+        Assert.Contains(catalog.Sites, site => site.Id == "rail-buenos-aires-retiro");
+        Assert.Contains(catalog.Sites, site => site.Id == "airport-bkk" && site.Name.Contains("Don Mueang", StringComparison.Ordinal));
     }
 }
 

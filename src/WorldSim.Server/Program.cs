@@ -84,7 +84,6 @@ world.MapGet("/infrastructure", (string id) =>
             site.Location,
             site.Longitude,
             site.Latitude,
-            site.Note,
             site.ContainerVesselCalls
         })
     }) : Results.NotFound());

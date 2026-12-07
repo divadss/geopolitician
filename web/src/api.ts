@@ -198,6 +198,11 @@ export interface Region extends Territory {
   publicServices: RegionalPublicServices | null
 }
 
+interface ElectionCandidate {
+  name: string | null
+  party: string
+}
+
 interface ParliamentaryOffice {
   title: string
   holder: string | null
@@ -219,7 +224,13 @@ export interface Country extends Territory {
     nextElection: string | null
     recordedPollingDate: boolean
     termIsMaximum: boolean
+    termIsEstimated: boolean
+    renewsInParts: boolean
+    formsGovernment: boolean
+    winner: ElectionCandidate | null
+    candidates: ElectionCandidate[] | null
   } | null
+  leader: ParliamentaryOffice | null
   parliamentary: {
     headOfGovernment: ParliamentaryOffice
     headOfState: ParliamentaryOffice
@@ -230,9 +241,15 @@ export interface Country extends Territory {
     incumbent: string | null
     termStarted: string
     termYears: number
+    nextTermYears: number | null
+    maximumTerms: number | null
+    lifetimeLimit: boolean
     nextElection: string | null
     recordedPollingDate: boolean
     inauguration: string | null
+    party: string | null
+    presidentElect: ElectionCandidate | null
+    candidates: ElectionCandidate[] | null
   } | null
   incomeTaxRate: number
   salesTaxRate: number
@@ -277,7 +294,6 @@ export interface HistoricalTransportSite {
   location: string
   longitude: number
   latitude: number
-  note: string | null
   containerVesselCalls: number | null
 }
 
