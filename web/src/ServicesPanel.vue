@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Country, HealthcareRoute, Region, ServiceCapacity, ServiceComparison } from './api'
+import type { Country, HealthcareRoute, Region, ServiceCapacity } from './api'
 
 const props = defineProps<{
   country: Country
   region: Region | undefined
   routes: HealthcareRoute[]
-  comparison: ServiceComparison | null
 }>()
 const emit = defineEmits<{ cause: [id: string] }>()
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
@@ -16,11 +15,6 @@ const routes = computed(() => props.routes.filter(route => scope.value.has(route
 const school = computed(() => props.region?.publicServices?.education)
 const care = computed(() => props.region?.publicServices?.healthcare)
 const summary = computed(() => props.country.services)
-const comparisons = computed(() => [
-  ...(props.comparison?.staffing ?? []).map(row => ({ ...row, label: 'School admissions' })),
-  ...(props.comparison?.access ?? []).map(row => ({ ...row, label: 'Treatments for residents' })),
-].filter(row => scope.value.has(row.regionId)))
-
 function capacityRows(capacity: ServiceCapacity) {
   return [
     ['Funded capacity', numbers.format(capacity.fundedUnits)],
@@ -91,18 +85,6 @@ function percent(value: number) { return numbers.format(value * 100) + '%' }
       </table>
     </template>
 
-    <template v-if="comparisons.length">
-      <h3>Scenario comparisons</h3>
-      <table aria-label="Public-service comparisons">
-        <thead><tr><th scope="col">Service and period</th><th scope="col">With disruption</th><th scope="col">Baseline</th></tr></thead>
-        <tbody>
-          <tr v-for="row in comparisons" :key="row.regionId + row.month + row.label">
-            <th scope="row">{{ row.label }} · {{ month(row.month) }}</th>
-            <td>{{ numbers.format(row.observed) }}</td><td>{{ numbers.format(row.baseline) }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </template>
     <p v-if="!region && !summary" class="comparison-note">Choose a participating region or advance to a completed month.</p>
   </section>
 </template>

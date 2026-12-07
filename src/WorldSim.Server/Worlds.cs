@@ -65,12 +65,17 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
 
 internal sealed record CountryView(string Id, string Name, string Currency, double PolicyRate, string Flag, string Regime,
     double AreaKm2, long Population, double GovernmentSupport, double Employment, double PurchasingPower,
-    double Satisfaction, double GdpPerCapita, double IncomeTaxRate, double ReferenceIncomeTaxRate, double IncomeTaxCollected,
-    double SalesTaxCollected, double BudgetBalance, double Debt, DateOnly NextElection, int GovernmentTerm,
+    double Satisfaction, double GdpPerCapita, double IncomeTaxRate, double SalesTaxRate, double IncomeTaxCollected,
+    double SalesTaxCollected, double BudgetBalance, double Debt, int GovernmentTerm, EnergyView Energy,
     IReadOnlyList<RegionView> Regions, BudgetAccounts? Budget, TourismIndicators? Tourism, ServiceIndicators? Services,
-    ElectionView? Election);
+    ElectionView? Election, ExecutiveView? Executive, ParliamentaryView? Parliamentary);
 
-internal sealed record ElectionView(string Chamber, int TermYears, bool Projected, string LawSource, string ElectionSource);
+internal sealed record ElectionView(string Chamber, int TermYears, DateOnly? NextElection, bool RecordedPollingDate, bool TermIsMaximum);
+internal sealed record ParliamentaryView(OfficeView HeadOfGovernment, OfficeView HeadOfState, IReadOnlyList<string> GoverningParties);
+internal sealed record OfficeView(string Title, string? Holder, DateOnly InOfficeSince, int? TermYears = null);
+internal sealed record ExecutiveView(string Office, string? Incumbent, DateOnly TermStarted, int TermYears,
+    DateOnly? NextElection, bool RecordedPollingDate, DateOnly? Inauguration);
+internal sealed record EnergyView(double Coverage, double Stock, double Imports, double Exports);
 
 internal sealed record TourismIndicators(long BedNights, long AvailableBedNights, double ForeignReceiptsUsd,
     double VisitorValueAdded, double GrossValueAdded);
@@ -93,25 +98,36 @@ internal sealed record WorldView(
 
 internal static class WorldViews
 {
-    public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved)
+    public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved,
+        string? territoryId, bool regionalMetrics)
     {
         var world = run.World;
         var scenario = runner.Scenario;
         var foreignReceipts = world.Tourism?.Flows.Where(flow => flow.CrossBorder)
             .GroupBy(flow => flow.ToRegionId, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.Sum(flow => flow.SpendingUsd), StringComparer.Ordinal);
+        var currencies = world.Currencies.ToDictionary(currency => currency.Id, StringComparer.Ordinal);
+        var referenceRates = scenario.Currencies.ToDictionary(currency => currency.Id, currency => currency.UnitsPerDollar, StringComparer.Ordinal);
         var stateIndex = 0;
         var countries = new List<CountryView>(scenario.Countries.Length);
         for (var index = 0; index < scenario.Countries.Length; index++)
         {
             var definition = scenario.Countries[index];
             var state = world.Countries[index];
-            var currency = world.Currencies.First(item => item.Id == definition.CurrencyId);
-            var referenceExchangeRate = scenario.Currencies.First(item => item.Id == definition.CurrencyId).UnitsPerDollar;
+            var currency = currencies[definition.CurrencyId];
+            var referenceExchangeRate = referenceRates[definition.CurrencyId];
+            var selected = territoryId is not null && (definition.Id == territoryId || definition.Regions.Any(region => region.Id == territoryId));
+            var industrialDemand = definition.Regions.Sum(region => region.IndustrialEnergy);
+            double suppliedIndustry = 0, employment = 0, laborForce = 0;
+            var opening = definition.Opening ?? OpeningStatistics.Default;
             var regions = new List<RegionView>(definition.Regions.Length);
             foreach (var region in definition.Regions)
             {
                 var value = world.Regions[stateIndex++];
+                var regionalLaborForce = region.Population * (region.Opening ?? opening).LaborForceShare;
+                laborForce += regionalLaborForce;
+                employment += regionalLaborForce * value.Employment;
+                suppliedIndustry += value.EnergyCoverage * region.IndustrialEnergy;
                 var tourism = value.Accounts?.Tourism is { } visitors
                     ? new TourismIndicators(visitors.BedNights, visitors.AvailableBedNights,
                         foreignReceipts?.GetValueOrDefault(value.Id) ?? 0, visitors.VisitorValueAdded,
@@ -122,7 +138,7 @@ internal static class WorldViews
                     value.RealOutput * 12_000_000 / referenceExchangeRate / region.Population,
                     value.EnergyCoverage, value.EnergyStock, value.EnergyImports, value.EnergyExports,
                     value.RealOutput, value.NominalOutput, value.FoodStock, value.Technology,
-                    value.EducationCoverage, value.HealthCoverage, value.TourismOutput, value.CauseId, value.Accounts, tourism,
+                    value.EducationCoverage, value.HealthCoverage, value.TourismOutput, value.CauseId, region.Id == territoryId || world.Tourism is not null ? value.Accounts : null, tourism,
                     value.PublicServices, value.PublicServices is { } services
                         ? new ServiceIndicators(services.Education?.Coverage, services.Healthcare?.Coverage) : null));
             }
@@ -140,20 +156,35 @@ internal static class WorldViews
                 careDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Healthcare?.ResidentTreatments ?? 0) / careDemand : null);
             countries.Add(new(state.Id, definition.Name, currency.Id, currency.PolicyRate, definition.Flag, definition.Regime,
                 regions.Sum(r => r.AreaKm2), people, state.GovernmentSupport,
-                regions.Sum(r => r.Employment * r.Population) / people,
+                employment / laborForce,
                 regions.Sum(r => r.PurchasingPower * r.Population) / people,
                 regions.Sum(r => r.Satisfaction * r.Population) / people,
                 regions.Sum(r => r.GdpPerCapita * r.Population) / people,
-                state.IncomeTaxRate, definition.IncomeTaxRate, state.IncomeTaxCollected, state.SalesTaxCollected,
-                state.BudgetBalance, state.Debt, state.NextElection, state.GovernmentTerm, regions, state.Budget, nationalTourism,
+                state.IncomeTaxRate, definition.SalesTaxRate, state.IncomeTaxCollected, state.SalesTaxCollected,
+                state.BudgetBalance, state.Debt, state.GovernmentTerm,
+                new EnergyView(industrialDemand > 0 ? suppliedIndustry / industrialDemand : 1,
+                    regions.Sum(region => region.EnergyStock), regions.Sum(region => region.EnergyImports),
+                    regions.Sum(region => region.EnergyExports)),
+                regionalMetrics || selected ? regions : [], selected ? state.Budget : null, nationalTourism,
                 nationalServices,
                 definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle
-                    ? new ElectionView(law.Chamber, cycle.TermYears, state.NextElection != law.FirstElection,
-                        law.LawSource, law.ElectionSource)
+                    ? new ElectionView(law.Chamber, cycle.TermYears,
+                        state.NextElection == DateOnly.MaxValue ? null : state.NextElection, state.NextElection == law.FirstElection, law.TermIsMaximum)
+                    : null,
+                definition.ExecutiveElectionLaw is { } executive && state.ExecutiveCycle is { } presidency
+                    ? new ExecutiveView(executive.Office, presidency.Officeholder.Name, presidency.Officeholder.TermStarted,
+                        executive.TermYears, presidency.NextElection == DateOnly.MaxValue ? null : presidency.NextElection,
+                        presidency.NextElection == executive.FirstElection, presidency.PendingTransition?.Inauguration)
+                    : null,
+                definition.ParliamentaryProfile is { } profile && state.ParliamentaryOffices is { } offices
+                    ? new ParliamentaryView(new(profile.HeadOfGovernment.Title,
+                        offices.HeadOfGovernment.Name, offices.HeadOfGovernment.InOfficeSince),
+                        new(profile.HeadOfState.Title, offices.HeadOfState.Name, offices.HeadOfState.InOfficeSince, profile.HeadOfStateTermYears),
+                        offices.HeadOfGovernment.Name is not null ? profile.OpeningGoverningParties : [])
                     : null));
         }
 
-        var territories = countries.SelectMany(country => country.Regions).ToDictionary(region => region.Id,
+        var territories = scenario.Countries.SelectMany(country => country.Regions).ToDictionary(region => region.Id,
             region => new RouteEndpoint(region.Id, region.Name, region.Longitude, region.Latitude), StringComparer.Ordinal);
         var terminals = scenario.CivilTransport?.Terminals.ToDictionary(terminal => terminal.Id, StringComparer.Ordinal);
         var terminalRoutes = scenario.CivilTransport?.Connections.ToDictionary(connection =>

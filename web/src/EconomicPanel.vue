@@ -62,15 +62,15 @@ const fiscal = computed(() => {
       <div><dt>Production GDP</dt><dd>{{ numbers.format(accounts.production.gdp) }}</dd></div>
       <div><dt>Expenditure GDP</dt><dd>{{ numbers.format(accounts.expenditure.gdp) }}</dd></div>
       <div><dt>Statistical discrepancy</dt><dd>{{ numbers.format(Math.abs(accounts.statisticalDiscrepancy) < 0.005 ? 0 : accounts.statisticalDiscrepancy) }}</dd></div>
-      <div><dt>Real GDP <small>2000 prices</small></dt><dd>{{ numbers.format(accounts.realGdp) }}</dd></div>
-      <div><dt>GDP deflator <small>2000 = 100</small></dt><dd>{{ numbers.format(accounts.gdpDeflator) }}</dd></div>
+      <div><dt>Real GDP</dt><dd>{{ numbers.format(accounts.realGdp) }}</dd></div>
+      <div><dt>GDP deflator</dt><dd>{{ numbers.format(accounts.gdpDeflator) }}</dd></div>
     </dl>
     <details>
       <summary>Expenditure and closing balances</summary>
       <dl>
         <div v-for="[label, value] in expenditure" :key="label"><dt>{{ label }}</dt><dd>{{ numbers.format(value) }}</dd></div>
         <div><dt>Household savings</dt><dd>{{ numbers.format(accounts.householdSavings) }}</dd></div>
-        <div><dt>Productive capital <small>2000 prices</small></dt><dd>{{ numbers.format(accounts.productiveCapital) }}</dd></div>
+        <div><dt>Productive capital</dt><dd>{{ numbers.format(accounts.productiveCapital) }}</dd></div>
       </dl>
     </details>
   </section>
@@ -81,5 +81,5 @@ const fiscal = computed(() => {
       <div v-for="[label, value] in fiscal" :key="label"><dt>{{ label }}</dt><dd>{{ numbers.format(value) }}</dd></div>
     </dl>
   </section>
-  <p v-else class="comparison-note">Detailed accounts are available after a month closes under the current model.</p>
+  <p v-else class="comparison-note">Detailed accounts become available after the first month.</p>
 </template>

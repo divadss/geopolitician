@@ -2,12 +2,12 @@
 
 | Dataset | Coverage | Status |
 | --- | --- | --- |
-| Earth countries and territories | 258 Natural Earth ADM0 units | Modern reference geometry |
-| Earth subdivisions | 4,596 Natural Earth ADM1 features | Modern reference geometry |
+| Earth countries | 195 sovereign country profiles derived from 258 Natural Earth units | Modern reference geography |
+| Earth subdivisions | 3,743 regional polygons, including compact game regions and overseas and autonomous regions | Modern reference geometry |
 | Earth surface | Global shaded relief plus coarse rivers and lakes | Modern reference geometry |
-| National year-2000 statistics | World Bank population, land area and GDP per capita where reported | Historical observations |
-| Earth starting values | Three countries, including 14 Czech region records and two national aggregates | Illustrative |
-| Earth flags | Czechia, Germany and Norway | Three local assets |
+| National year-2000 statistics | Population, land area, GDP, labor, purchasing power, satisfaction, public services, taxes, debt and monetary rates | Historical observations and documented estimates |
+| Earth calibration | 195 country economies and 3,743 modeled regions | Historical national anchors and modeled allocations |
+| Earth flags | Local symbols for mapped territories with matching ISO flag assets | Modern cartographic reference assets |
 | Earth transport infrastructure | 9 ports, 8 airports, 3 rail sites and 2 canals | Verified reference sites for 2000 |
 | Laboratory fixture | Three fictional countries, six regions, two currencies, staple trade, tourism and Lydia service profiles | Isolated test data |
 | Civil terminal fixture | Eight fictional ports and airports | Test-only capacity and disruption inputs |
@@ -15,13 +15,38 @@
 | Reference scenarios | 11 supplied examples in schema 1 | Isolated test data |
 | Interventions | Six proposed entries in schema 1 | Inactive source data |
 
-The atlas covers modern administrative geometry. Some borders, territory labels, capital locations and shapes differ from January 2000. All units can be inspected on the map. Economic settlements currently cover Czechia and its 14 regions, plus national aggregates for Germany and Norway. These live inputs are illustrative.
+The atlas covers modern administrative geometry. Some borders, territory labels, capital locations and shapes differ from January 2000. The simulation advances the sovereign countries and their assigned regions. Neutral geography is visible on the map. Czechia’s original regional example remains in the scenario. Germany and Norway now have first-level regions, and the historical energy disruption originates in the Norwegian model region of Rogaland.
 
 - The 1:10m ADM0 and ADM1 inputs come from Natural Earth v5.1.1. Region polygons were cleaned and simplified together, then dissolved by country to produce the outer borders. Seven ADM0 polygons supply units absent from ADM1. Country and subdivision layers share their exterior edges. Czech subdivision identifiers are mapped to the existing ISO codes used by the simulation. Rivers and lakes remain Natural Earth v5.1.2 at 1:110m. [Natural Earth cultural vectors](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/) · [Terms of use](https://www.naturalearthdata.com/about/terms-of-use/)
 - Country observations use World Bank indicators SP.POP.TOTL, AG.LND.TOTL.K2 and NY.GDP.MKTP.CD for 2000. GDP per capita is annual GDP divided by the recorded population. Null values indicate an unavailable observation. These figures are retrospective series using World Bank country definitions. [World Development Indicators](https://databank.worldbank.org/source/world-development-indicators)
 - Natural Earth Shaded Relief Basic 1:50m v3.2.0 was downsampled and reprojected to Web Mercator for the bundled display image. [Shaded relief](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/)
-- The three Earth flag SVGs are from Flag Icons v7.5.0. [Flag Icons](https://github.com/lipis/flag-icons/tree/v7.5.0) · [License](https://github.com/lipis/flag-icons/blob/v7.5.0/LICENSE)
+- The local flag sprite combines 4:3 assets from Flag Icons v7.5.0. These describe the map’s modern reference geography. A territory without a matching symbol can appear without a flag. [Flag Icons](https://github.com/lipis/flag-icons/tree/v7.5.0) · [License](https://github.com/lipis/flag-icons/blob/v7.5.0/LICENSE)
 - The three supplied Czech-language JSON attachments are preserved verbatim in `data/catalogs` and `data/fixtures`. English scenario definitions live in `data/scenarios`. The proposed intervention catalog is retained for later work.
+
+## Political attribution
+
+The [sovereignty catalog](../data/catalogs/sovereignty.json) accounts for all 258 source units. It uses the 193 UN member countries and the two permanent observer states for the modern reference layer. The simulation still starts in 2000. It groups 50 dependent and special units under existing countries and displays 13 other units as neutral terrain. The neutral convention covers Antarctica, disputed units such as Taiwan, Kosovo and Western Sahara, and the self-governing states in free association with New Zealand. It expresses the game’s country-list convention. [UN members](https://www.un.org/en/about-us/member-states) · [UN observers](https://www.un.org/en/about-us/non-member-states) · [New Zealand Ministry of Foreign Affairs and Trade](https://www.mfat.govt.nz/en/countries-and-regions/australia-and-pacific/cook-islands)
+
+| Region | Country profile |
+| --- | --- |
+| Greenland and Faroe Islands | Denmark |
+| Akrotiri and Dhekelia | United Kingdom |
+| Northern Cyprus and the UN Buffer Zone | Cyprus |
+| Åland | Finland |
+| Hong Kong and Macau | China |
+| Puerto Rico | United States |
+
+The setup uses Greenland’s position in the Danish Realm and the United Kingdom’s sovereignty over the two base areas under the 1960 treaty. The UN mission supervises the Cyprus buffer zone. [Danish Prime Minister’s Office](https://english.stm.dk/the-prime-ministers-office/the-unity-of-the-realm/greenland/) · [1960 Treaty of Establishment](https://treaties.un.org/doc/Publication/UNTS/Volume%20382/v382.pdf#page=20) · [UNFICYP](https://unficyp.unmissions.org/en/about-buffer-zone)
+
+Each assigned territory is one first-level game region. Its population, production, energy and starting indicators carry over from its source profile. The consolidated economy converts nominal values to the sovereign country’s currency and remaps energy shipments to the new region IDs.
+
+## Regional consolidation
+
+Slovenia uses six game regions formed by pairing adjacent statistical regions. Central Slovenia combines Osrednjeslovenska and Zasavska. Northwest Slovenia combines Gorenjska and Goriška. Coast and Karst combines Obalno-kraška and Primorsko-notranjska. Southeast Slovenia combines Jugovzhodna Slovenija and Posavska. Savinja and Carinthia combines Savinjska and Koroška. Drava and Mura combines Podravska and Pomurska. Latvia uses Riga, Pierīga, Kurzeme, Latgale, Vidzeme and Zemgale, the six statistical regions in use before 2024. The [regional crosswalk](../data/catalogs/region-groups.json) assigns the original atlas units using their largest polygon overlap with Eurostat NUTS 2021 boundaries. Each of the resulting groups is checked for shared-edge connectivity. [Statistics Slovenia, SURS](https://stat.si/obcine/en) · [Central Statistical Bureau of Latvia](https://stat.gov.lv/en/statistics-themes/environment/nature-resources/publications-and-infographics/21408-statistical) · [Eurostat GISCO NUTS 2021](https://gisco-services.ec.europa.eu/distribution/v1/nuts-2021.html)
+
+The automatic rule applies to countries with more than six domestic subdivisions, up to 70,000 km² of domestic land and an average subdivision area of at most 1,250 km². The target is six groups, with five up to 10,000 km², four up to 3,000 km² and three up to 200 km². The smallest groups merge first. The algorithm prefers shared borders and uses distance and resulting size to choose a nearby group. Islands and separated areas can join their closest group across water. Each group uses a name from its original areas. Regions with separately calibrated opening values, such as overseas territories, retain their own profiles.
+
+The generator uses the same assignment for map polygons and simulation records. It verifies the original exterior edges, sums population and additive economic values, and reroutes energy shipments to the merged regions.
 
 ## Historical transport infrastructure
 
@@ -35,21 +60,114 @@ Add sites with a reference confirming operation in 2000 and a point for the site
 
 Use the Natural Earth v5.1.1 shapefiles with their DBF, SHX, PRJ and encoding sidecars. Place the year-2000 World Bank API responses in the same directory as **pop.json**, **area.json** and **gdp.json**. The generator validates the reference year and the shared outer edges. It uses Mapshaper 0.6.121 as a build-time tool.
 
-Install the preparation tool outside the web dependencies, then run the generator from the repository root.
+Install the preparation tool outside the web dependencies. Create `.local/base-atlas` and `.local/sovereign-atlas`, then prepare the base polygons from the repository root.
 
     npm install --prefix .local/atlas-tools --ignore-scripts mapshaper@0.6.121
-    node scripts/prepare-maps.mjs <input-dir> web/public/maps .local/atlas-tools/node_modules/mapshaper/bin/mapshaper
+    node scripts/prepare-maps.mjs <input-dir> .local/base-atlas .local/atlas-tools/node_modules/mapshaper/bin/mapshaper
+
+After preparing the calibrated base world below, prepare the sovereign atlas and publish the compact regional atlas together with its scenario.
+
+    node scripts/prepare-sovereign-atlas.mjs .local/base-atlas .local/base-world.json .local/atlas-tools/node_modules/mapshaper/bin/mapshaper .local/sovereign-atlas .local/sovereign-world.json
+    node scripts/prepare-compact-atlas.mjs .local/sovereign-atlas .local/sovereign-world.json .local/atlas-tools/node_modules/mapshaper/bin/mapshaper
 
 Use the [World Bank API](https://datahelpdesk.worldbank.org/knowledgebase/articles/898581-api-basic-call-structures) with date=2000, per_page=350 and format=json. Request each indicator separately.
 
-## Parliamentary election rules
+Country and regional labels are derived from the published polygons in Web Mercator. The preparation script fits horizontal or tilted text inside each territory, accounting for separate land areas and polygon holes. Long names can use two lines, and familiar short country names are used where they improve legibility. The atlas build generates both offline label layers.
 
-| Country | Chamber | Ordinary term | First recorded polling date after start |
+To refresh only the labels after updating the published polygons, run:
+
+    node scripts/prepare-labels.mjs web/public/maps .local/sovereign-atlas
+
+## Election rules at the start of 2000
+
+| Country | Legislature | Term | Previous poll | First recorded poll after start | Ordinary polling rule in the simulation |
+| --- | --- | --- | --- | --- | --- |
+| Czechia | Chamber of Deputies | Four years | 20 June 1998, the second day of voting | 15 June 2002, the second day of voting | Third Saturday in June, model convention |
+| Germany | Bundestag | Four years | 27 September 1998 | 22 September 2002 | Fourth Sunday in September, model convention |
+| Norway | Storting | Four years | 15 September 1997 | 10 September 2001 | Second Monday in September, model convention |
+| Japan | House of Representatives | Four years | 20 October 1996 | 25 June 2000 | Fourth Sunday in June, model convention |
+| Brazil | Chamber of Deputies | Four years | 4 October 1998 | 6 October 2002 | First Sunday in October |
+| Mexico | Chamber of Deputies | Three years | 6 July 1997 | 2 July 2000 | First Sunday in July |
+| Sweden | Riksdag | Four years | 20 September 1998 | 15 September 2002 | Third Sunday in September under the 1997 Election Act |
+| United Kingdom | House of Commons | Five years maximum | 1 May 1997 | 7 June 2001 | First Thursday in May in the fifth year, model convention |
+| United States | House of Representatives | Two years | 3 November 1998 | 7 November 2000 | Tuesday after the first Monday in November |
+
+The scenario stores the law and electoral records for each schedule. A model convention projects a date within an ordinary electoral window when the exact date can vary. The US, Mexican and Brazilian lower-house elections run independently of executive succession. Other countries require a verified rule before the engine schedules their regular elections. [Japanese constitution](https://www.shugiin.go.jp/internet/itdb_kenpou.nsf/html/kenpou/en/constitution.htm) · [Japanese 2000 election](https://data.ipu.org/election-summary/HTML/2161_00.htm) · [US Constitution, Articles I and II](https://www.archives.gov/founding-docs/constitution-transcript) · [US House election law in 1996](https://www.govinfo.gov/content/pkg/USCODE-1996-title2/html/USCODE-1996-title2-chap1.htm) · [US House election statistics](https://history.house.gov/Institution/Election-Statistics/) · [Mexican election authority historical rolls](https://repositoriodocumental.ine.mx/xmlui/bitstream/handle/123456789/162684/20150619-E-4-3-276-8-1.pdf#page=55) · [Brazilian constitution](https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm)
+
+The British five-year rule was a maximum duration for the Parliament, measured from its first meeting. The model uses the recorded 2001 election as the initial anchor and a May convention for future ordinary elections. Sweden uses the four-year cycle and September polling date specified by the law in force at the opening. [British Parliament Act 1911, section 7](https://www.legislation.gov.uk/ukpga/Geo5/1-2/13/section/7/enacted) · [British parliamentary election archive](https://www.parliament.uk/about/how/elections-and-voting/general/previous-general-elections-in-the-uk/) · [Swedish Election Act 1997:157, chapter 1 section 10](https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/vallag-1997157_sfs-1997-157/) · [Swedish Election Authority’s 2002 result](https://www.val.se/valresultat-och-statistik/riksdags--region--och-kommunval/tidigare-valresultat) · [Statistics Sweden’s 1998 election archive](https://www.scb.se/hitta-statistik/aldre-statistik/innehall/sveriges-officiella-statistik-sos/valstatistik-19091999/allmanna-valen-1970-1998/)
+
+### Parliamentary governments
+
+| Country | Head of government on 1 January 2000 | Governing parties | Head of state and start of current tenure or term |
 | --- | --- | --- | --- |
-| Czechia | Chamber of Deputies | Four years | 15 June 2002, the second day of voting |
-| Germany | Bundestag | Four years | 22 September 2002 |
-| Norway | Storting | Four years | 10 September 2001 |
+| Czechia | Prime Minister Miloš Zeman, 17 July 1998 | Czech Social Democratic Party | President Václav Havel, 2 February 1998 |
+| Germany | Federal Chancellor Gerhard Schröder, 27 October 1998 | Social Democratic Party and Alliance 90/The Greens | Federal President Johannes Rau, 1 July 1999 |
+| Sweden | Prime Minister Göran Persson, 22 March 1996 | Social Democratic Party | Monarch Carl XVI Gustaf, 15 September 1973 |
+| United Kingdom | Prime Minister Tony Blair, 2 May 1997 | Labour Party | Monarch Elizabeth II, 6 February 1952 |
 
-The scenario provides the sources for both the law and the first election. For subsequent ordinary elections, the simulation projects the third Saturday in June for Czechia, the fourth Sunday in September for Germany and the second Monday in September for Norway. These are scheduling conventions for the model. The countries’ legal windows and appointment procedures allow dates to vary. Snap elections, bicameral election cycles and changes to voting systems are outside the current model.
+- Czechia’s opening date for the Prime Minister refers to his appointment. The government’s members took office on 22 July. The joint parliamentary record gives the date of Havel’s oath for his second five-year term. [Prime Minister’s appointment](https://vlada.gov.cz/cz/clenove-vlady/historie-minulych-vlad/prehled-vlad-cr/1993-2010-cr/milos-zeman/milos-zeman-26644/) · [Cabinet roster](https://vlada.gov.cz/cz/clenove-vlady/historie-minulych-vlad/prehled-vlad-cr/1993-2010-cr/milos-zeman/prehled-clenu-vlady-22--7--1998---12--7--2002--24634/) · [Havel’s oath](https://www.psp.cz/eknih/1996ps/psse/stenprot/002schuz/s002001.htm)
+- In Germany the Chancellor took office in October 1998, while the Federal President began a separate five-year term in July 1999. [Chancellor’s election and appointment](https://www.bundesregierung.de/breg-de/suche/gerhard-schroeder-zum-bundeskanzler-gewaehlt-807042) · [Federal President’s oath](https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/bulletin/erklaerung-des-praesidenten-des-deutschen-bundestages-wolfgang-thierse-und-eidesleistung-des-bundespraesidenten-dr-h-c-johannes-rau-782438) · [Basic Law, Article 54](https://www.gesetze-im-internet.de/gg/art_54.html)
+- The Swedish and British government and royal archives supply the start dates and initial governing parties. [Swedish prime ministers](https://government.se/how-sweden-is-governed/the-office-of-prime-minister-in-sweden/) · [Carl XVI Gustaf’s accession](https://www.kungahuset.se/english/royal-house/hm-the-king) · [Tony Blair’s appointment](https://www.gov.uk/government/history/past-prime-ministers/tony-blair) · [Elizabeth II’s accession](https://www.royal.uk/queen-elizabeth-iis-accession-and-coronation)
 
-Each optional term-length amendment supplies an effective date and a new term in years. The schedule recalculates from the last election when the amendment takes effect. An overdue poll takes place on the effective date. Archived snapshots preserve the schedule and law that applied at their own dates.
+The cabinet model resolves formation on the polling date. The initial head of government and governing parties remain in office when the incumbent wins. A loss installs a simulated head of government. Czech and German presidential terms turn over on their own schedules and use a simulated officeholder after the opening term. Indirect ballots, appointment intervals, cabinet formation negotiations and royal succession are future work. The modeled monarchy has an open-ended tenure.
+
+### Presidential offices
+
+| Country | President on 1 January 2000 | Current term began | Previous poll | First recorded poll after start | First handover | Ordinary term and eligibility |
+| --- | --- | --- | --- | --- | --- | --- |
+| Mexico | Ernesto Zedillo | 1 December 1994 | 21 August 1994 | 2 July 2000 | 1 December 2000 | Six years, one term |
+| United States | Bill Clinton | 20 January 1997 | 5 November 1996 | 7 November 2000 | 20 January 2001 | Four years, at most two elections to the office in ordinary circumstances |
+| Brazil | Fernando Henrique Cardoso | 1 January 1999 | 4 October 1998 | 6 October 2002, first round | 1 January 2003 | Four years, at most two consecutive terms |
+
+- **Mexico.** Article 83 supplied the six-year term, December handover and bar on re-election. The 2000 electoral calendar used the first Sunday in July. [Constitution as published for the 2000 audit](https://www.asf.gob.mx/Trans/Informes/IR2000i/ir2000/Compila2000/leyes/01cepeum/cpeum00.htm) · [Federal Electoral Institute polling rule](https://portalanterior.ine.mx/documentos/TRANSP/docs/consejo-general/acuer-resol/03OCT02/punto7/aop7031002a.htm) · [1994 electoral record](https://portalanterior.ine.mx/documentos/TRANSP/docs/consejo-general/acuer-resol/oct94/AEP2221094A3.htm) · [2000 electoral report](https://portalanterior.ine.mx/documentos/PREP/prep/memorias/libroprep2000.pdf#page=23) · [Zedillo’s inauguration](https://re.sre.gob.mx/rmpe/index.php/rmpe/article/download/1311/1240/1285#page=1)
+- **United States.** Federal law scheduled the presidential poll on the Tuesday after the first Monday in November. The 20th and 22nd amendments supply the January handover and ordinary two-election limit. The presidential and House calendars coincide only in presidential election years. [3 U.S.C. § 1, 2000 edition](https://www.govinfo.gov/content/pkg/USCODE-2000-title3/html/USCODE-2000-title3-chap1.htm) · [Constitutional amendments](https://www.archives.gov/founding-docs/amendments-11-27) · [1996 election](https://www.fec.gov/introduction-campaign-finance/election-results-and-voting-information/federal-elections-1996/) · [2000 election](https://www.fec.gov/resources/cms-content/documents/federalelections00.pdf#page=125) · [Clinton’s second inauguration](https://clintonwhitehouse6.archives.gov/1997/01/1997-01-20-presidents-inaugural-address.html)
+- **Brazil.** Constitutional Amendment 16 and Election Law 9,504 supplied the four-year term, re-election cap, January handover and October polling date. The model resolves the regular presidential contest on the first polling date and treats a runoff as part of that result. [Constitutional Amendment 16](https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc16.htm) · [Election Law 9,504](https://www.planalto.gov.br/ccivil_03/leis/l9504compilado.htm) · [2002 electoral timetable](https://www.tse.jus.br/legislacao/compilada/res/2002/resolucao-no-20-997-de-26-de-fevereiro-de-2002) · [Previous polls and Cardoso’s terms](https://www.tse.jus.br/servicos-eleitorais/glossario/termos/eleicao-direta)
+
+The historical name and term start describe the sitting president at the world opening. The initial polls are recorded dates. Later dates are calendar projections under the rules in force at the opening. The game resolves each presidential contest from incumbent eligibility and government support of at least 50%. A new president is displayed as a simulated officeholder and takes office on the constitutional inauguration date. The model covers ordinary elections and continuous terms. Candidate lists, partisan seat counts, nonconsecutive candidacies, special elections and upper houses are future work.
+
+Each optional legislative term amendment supplies an effective date and a new term in years. The schedule recalculates from the last election when the amendment takes effect. An overdue poll takes place on the effective date. Archived snapshots preserve the schedule and law that applied at their own dates. The preparation script applies the expanded election and leadership profiles in `data/catalogs/elections-2000.json` to the global scenario.
+
+## Preparing the global scenario
+
+The authored starting values, currencies and Czech energy example are in [world-start.json](../data/fixtures/world-start.json). The generated Earth scenario is [00-world.json](../data/scenarios/00-world.json). The normal simulator runs offline.
+
+To regenerate the model, use the country and subdivision map assets and collect these World Bank V2 responses for year 2000. Request each indicator separately with per_page=350 and format=json.
+
+| File | Indicator |
+| --- | --- |
+| population.json | SP.POP.TOTL, national population |
+| area.json | AG.LND.TOTL.K2, land area |
+| gdp.json | NY.GDP.MKTP.CD, GDP in current USD |
+| industry.json | NV.IND.TOTL.ZS, industry share |
+| exchange.json | PA.NUS.FCRF, official exchange rate |
+| energy.json | EG.USE.PCAP.KG.OE, annual energy use per resident |
+| imports.json | EG.IMP.CONS.ZS, net energy imports as a share of energy use |
+| unemployment.json, nationalUnemployment.json | SL.UEM.TOTL.ZS, SL.UEM.TOTL.NE.ZS, modeled ILO and national unemployment |
+| laborForce.json | SL.TLF.TOTL.IN, size of the labor force |
+| consumption.json, gdpPpp.json | NE.CON.PCAP.PP.CD, NY.GDP.PCAP.PP.CD, PPP household consumption and GDP per resident |
+| lifeExpectancy.json | SP.DYN.LE00.IN, life expectancy at birth |
+| schoolNet.json, schoolGross.json | SE.SEC.NENR, SE.SEC.ENRR, net and gross secondary enrollment |
+| health.json | SH_UHC_SCI, WHO essential health service coverage index |
+| taxRevenue.json, incomeTaxShare.json, goodsTaxShare.json | GC.TAX.TOTL.GD.ZS, GC.TAX.YPKG.RV.ZS, GC.TAX.GSRV.RV.ZS, tax revenue and its composition |
+| deposit.json, inflation.json | FR.INR.DPST, FP.CPI.TOTL.ZG, deposit rates and consumer inflation |
+
+Add countries.json from the World Bank country endpoint with the same page size and currencies.json from CLDR JSON v48.0.0 supplemental currencyData.json. Save the [IMF gross public debt API response](https://www.imf.org/external/datamapper/api/v1/GGXWDG_NGDP?periods=2000) as debt.json and the [BIS monthly policy-rate CSV](https://stats.bis.org/api/v1/data/WS_CBPOL/M/all?startPeriod=1999-12&endPeriod=2000-01&format=csvfile) as bis.csv. Save the political-regime CSV as regimes.csv. To rebuild the flag sprite, unpack the Flag Icons v7.5.0 package into the input directory under package/flags/4x3.
+
+    node scripts/prepare-world.mjs <input-dir> .local/base-atlas .local/base-world.json
+
+The generator applies national population, land area, annual GDP, industry share and debt to the opening simulation. It keeps the authored Czech distribution across regions and estimates other regional shares using polygon area. The energy model uses observed energy use and net imports where available. It estimates the link volumes and origin regions and retains the authored Czech disruption links. The opening observations anchor the month-by-month simulation. Closed sector accounts, government behavior, energy coverage and balances are simulation results.
+
+- Employment is the employed share of the labor force. The internationally comparable ILO estimates take precedence, followed by national data. The internal workforce uses labor force divided by total population. Taiwan uses the year-2000 DGBAS labor survey. [World Development Indicators labor series](https://datatopics.worldbank.org/world-development-indicators/themes/economy.html) · [Taiwan DGBAS manpower survey](https://ws.dgbas.gov.tw/public/attachment/272016123171.pdf#page=2)
+- Purchasing power is the household consumption index on a common PPP basis. The world consumption per resident in 2000 is 100. Missing consumption is estimated from PPP GDP with the consumption share of comparable countries, or from nearby comparable countries if PPP GDP is missing.
+- Satisfaction uses the published year-2000 survey results where available and rescales them from 0–10 to 0–100. The [opening satisfaction catalog](../data/catalogs/life-satisfaction-2000.json) contains 38 annual observations from Trends in Nations, worksheet M, and 151 period observations from States of Nations, series HappinessLS10.11_2000s. The annual column uses national series ordered by the number of response choices and the period average supplies an estimate when an annual observation is missing. Remaining gaps use comparable countries. Government support is initialized as 12 plus 70% of satisfaction as a game estimate. [R. Veenhoven, Trends in Nations, Erasmus University Rotterdam](https://worlddatabaseofhappiness.eur.nl/related-sources/data-set-trends-in-nations/what-is-this-data-file-trends-in-nations/) · [R. Veenhoven, States of Nations, Erasmus University Rotterdam](https://worlddatabaseofhappiness.eur.nl/related-sources/summary-datafile-states-of-nations/)
+- School coverage is based on secondary enrollment, using the net rate where available. Gross rates and the WHO service-coverage index are capped at the scale limits. Countries inherit the national starting value across their modeled regions.
+- Debt uses IMF gross government debt as a share of GDP. The model uses OECD effective personal income tax for a single person earning the average wage and opening standard VAT rates where published. Other opening rates are estimated from tax receipts and broad wage or consumption bases. The US sales tax rate uses national state and local general sales collections divided by consumption. The simulation uses a single rate per tax type. [IMF World Economic Outlook](https://www.imf.org/external/datamapper/GGXWDG_NGDP@WEO) · [OECD Taxing Wages, table 6.10](https://www.oecd.org/en/publications/taxing-wages-2021_83a87978-en/full-report/component-9.html) · [OECD Consumption Tax Trends, table 3.5](https://www.oecd.org/content/dam/oecd/en/publications/reports/2001/12/consumption-tax-trends-2001_g1ghgcc5/ctt-2001-en.pdf#page=16) · [US Census state and local finances](https://www.census.gov/content/dam/Census/library/publications/2003/econ/00allpub.pdf#page=14)
+- Opening policy rates use December 1999 closing observations from the BIS and the Bank of Japan's zero-rate decision. Deposit rates, inflation and peer estimates fill gaps. Local exchange rates use WDI annual averages where available in compatible units and apply known redenominations. Opening parity serves as the accounting unit for currencies without a compatible observation. Taiwan uses its published year-2000 population, GDP and exchange rate. [BIS policy rates](https://data.bis.org/topics/CBPOL) · [Bank of Japan's 1999 policy](https://www2.boj.or.jp/archive/en/announcements/press/koen_1999/ko990921a.htm) · [IMF exchange-rate metadata](https://data.imf.org/Datasets/ER)
+
+For other missing national observations, the generator estimates values from up to five comparable territories using geographic distance, purchasing power or income, and life expectancy. Very small and uninhabited atlas units receive a positive simulated population to keep accounts defined. Political classifications use published regime data. Survey and statistical provenance stays in the repository documentation.
+
+The political palette assigns a unique RGB color globally and prioritizes contrast across shared edges. A thematic indicator switches to the combined or physical map view.
+
+Source datasets and methods are recorded here. The application displays the current selected simulation state, with a separate optional layer for historical transport facilities.
+
+[World Bank indicator API](https://datahelpdesk.worldbank.org/knowledgebase/articles/898599-indicator-api-queries) · [Unicode CLDR](https://unicode.org/reports/tr35/tr35.html) · [Regimes of the World from Our World in Data](https://ourworldindata.org/grapher/political-regime) · [Taiwan GDP](https://ws.dgbas.gov.tw/001/Upload/464/relfile/10866/235856/nie.pdf#page=2) · [Taiwan economic indicators](https://www.moeaea.gov.tw/ecw/main/content/wHandMenuFile.ashx?file_id=1473#page=1)

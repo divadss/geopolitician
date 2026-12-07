@@ -92,24 +92,26 @@ public sealed class CivilTransportTests : IDisposable
     }
 
     [Fact]
-    public void SavedMonthPreservesMovementsAndLinksThemToTheTerminalEvent()
+    public void RestoredRunPreservesMovementsAndLinksThemToTheTerminalEvent()
     {
         using (var store = Store())
         {
             var runner = new WorldRunner(Scenario(), store, TimeProvider.System);
-            while (runner.Current.World.Date <= Settlement)
+            while (runner.Current.World.Date < Settlement)
             {
                 runner.Execute(new(Guid.NewGuid(), "month", null));
             }
         }
         using var reopened = Store();
         var restored = new WorldRunner(Scenario(), reopened, TimeProvider.System);
-        var archived = restored.Checkpoint(Settlement)!.World;
-        var movement = archived.CivilTransport!.Movements.Single(route => route.ToTerminalId == "valley-port");
+        var world = restored.Current.World;
+        Assert.Equal(Settlement, world.Date);
+        var movement = world.CivilTransport!.Movements.Single(route => route.ToTerminalId == "valley-port");
         Assert.Equal(30, movement.Delivered, 10);
         var routeEvent = restored.Event(movement.CauseId!)!;
         Assert.Equal("LYD-01", routeEvent.RegionId);
         Assert.Equal("ARV-01", restored.Event(routeEvent.CauseId!)!.RegionId);
+        restored.Execute(new(Guid.NewGuid(), "month", null));
         Assert.Equal(76, Terminal(restored.Current.World, "north-coast-port").Available.Energy);
     }
 

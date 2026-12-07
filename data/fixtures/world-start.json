@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "start": "2000-01-01",
+  "id": "world-2000",
+  "name": "World 2000",
+  "map": "earth",
+  "countries": [
+    {
+      "id": "CZE",
+      "name": "Czechia",
+      "currencyId": "CZK",
+      "flag": "cz",
+      "regime": "Parliamentary democracy",
+      "incomeTaxRate": 0.3,
+      "salesTaxRate": 0.17,
+      "openingDebtMillions": 390000,
+      "electionLaw": {
+        "chamber": "Chamber of Deputies",
+        "termYears": 4,
+        "previousElection": "1998-06-20",
+        "firstElection": "2002-06-15",
+        "pollingWeekday": 6,
+        "pollingWeek": 3,
+        "lawSource": "https://pspen.psp.cz/chamber-members/legal-framework/",
+        "electionSource": "https://csu.gov.cz/produkty-archiv/13-5311-02--uvod"
+      },
+      "regions": [
+        {
+          "id": "CZ-10",
+          "name": "Prague",
+          "population": 1180000,
+          "areaKm2": 496,
+          "industrialShare": 0.12,
+          "monthlyOutputMillions": 27000,
+          "energyProduction": 24,
+          "essentialEnergy": 20,
+          "industrialEnergy": 20,
+          "openingEnergyStock": 5,
+          "longitude": 14.42,
+          "latitude": 50.08
+        },
+        {
+          "id": "CZ-20",
+          "name": "Central Bohemia",
+          "population": 1110000,
+          "areaKm2": 11015,
+          "industrialShare": 0.57,
+          "monthlyOutputMillions": 19500,
+          "energyProduction": 40,
+          "essentialEnergy": 40,
+          "industrialEnergy": 60,
+          "openingEnergyStock": 20,
+          "longitude": 14.64,
+          "latitude": 49.94
+        },
+        {
+          "id": "CZ-31",
+          "name": "South Bohemia",
+          "population": 626000,
+          "areaKm2": 10057,
+          "industrialShare": 0.29,
+          "monthlyOutputMillions": 9200,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 14.36,
+          "latitude": 49.05
+        },
+        {
+          "id": "CZ-32",
+          "name": "Plzeň",
+          "population": 551000,
+          "areaKm2": 7561,
+          "industrialShare": 0.36,
+          "monthlyOutputMillions": 8700,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 13.18,
+          "latitude": 49.65
+        },
+        {
+          "id": "CZ-41",
+          "name": "Karlovy Vary",
+          "population": 305000,
+          "areaKm2": 3314,
+          "industrialShare": 0.26,
+          "monthlyOutputMillions": 4300,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 12.77,
+          "latitude": 50.18
+        },
+        {
+          "id": "CZ-42",
+          "name": "Ústí nad Labem",
+          "population": 825000,
+          "areaKm2": 5335,
+          "industrialShare": 0.48,
+          "monthlyOutputMillions": 9800,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 13.85,
+          "latitude": 50.52
+        },
+        {
+          "id": "CZ-51",
+          "name": "Liberec",
+          "population": 428000,
+          "areaKm2": 3163,
+          "industrialShare": 0.38,
+          "monthlyOutputMillions": 5900,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 14.86,
+          "latitude": 50.71
+        },
+        {
+          "id": "CZ-52",
+          "name": "Hradec Králové",
+          "population": 553000,
+          "areaKm2": 4759,
+          "industrialShare": 0.31,
+          "monthlyOutputMillions": 7400,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 15.92,
+          "latitude": 50.44
+        },
+        {
+          "id": "CZ-53",
+          "name": "Pardubice",
+          "population": 508000,
+          "areaKm2": 4519,
+          "industrialShare": 0.39,
+          "monthlyOutputMillions": 6800,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 16.14,
+          "latitude": 49.9
+        },
+        {
+          "id": "CZ-63",
+          "name": "Vysočina",
+          "population": 522000,
+          "areaKm2": 6796,
+          "industrialShare": 0.37,
+          "monthlyOutputMillions": 6700,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 15.57,
+          "latitude": 49.4
+        },
+        {
+          "id": "CZ-64",
+          "name": "South Moravia",
+          "population": 1134000,
+          "areaKm2": 7195,
+          "industrialShare": 0.27,
+          "monthlyOutputMillions": 14500,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 16.67,
+          "latitude": 49.05
+        },
+        {
+          "id": "CZ-71",
+          "name": "Olomouc",
+          "population": 641000,
+          "areaKm2": 5272,
+          "industrialShare": 0.36,
+          "monthlyOutputMillions": 7700,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 17.14,
+          "latitude": 49.69
+        },
+        {
+          "id": "CZ-72",
+          "name": "Zlín",
+          "population": 598000,
+          "areaKm2": 3963,
+          "industrialShare": 0.45,
+          "monthlyOutputMillions": 8100,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 17.79,
+          "latitude": 49.21
+        },
+        {
+          "id": "CZ-80",
+          "name": "Moravian-Silesian",
+          "population": 1284000,
+          "areaKm2": 5427,
+          "industrialShare": 0.49,
+          "monthlyOutputMillions": 16500,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 18.05,
+          "latitude": 49.82
+        }
+      ]
+    },
+    {
+      "id": "NOR",
+      "name": "Norway",
+      "currencyId": "NOK",
+      "flag": "no",
+      "regime": "Parliamentary democracy",
+      "incomeTaxRate": 0.3,
+      "salesTaxRate": 0.17,
+      "openingDebtMillions": 224000,
+      "electionLaw": {
+        "chamber": "Storting",
+        "termYears": 4,
+        "previousElection": "1997-09-15",
+        "firstElection": "2001-09-10",
+        "pollingWeekday": 1,
+        "pollingWeek": 2,
+        "lawSource": "https://www.stortinget.no/no/In-English/About-the-Storting/",
+        "electionSource": "https://data.ipu.org/election-summary/HTML/2239_01.htm"
+      },
+      "regions": [
+        {
+          "id": "NOR",
+          "name": "Norway",
+          "population": 4491000,
+          "areaKm2": 323802,
+          "industrialShare": 0.39,
+          "monthlyOutputMillions": 13500,
+          "energyProduction": 143,
+          "essentialEnergy": 25,
+          "industrialEnergy": 42,
+          "openingEnergyStock": 0,
+          "longitude": 11,
+          "latitude": 63
+        }
+      ]
+    },
+    {
+      "id": "DEU",
+      "name": "Germany",
+      "currencyId": "EUR",
+      "flag": "de",
+      "regime": "Parliamentary democracy",
+      "incomeTaxRate": 0.3,
+      "salesTaxRate": 0.17,
+      "openingDebtMillions": 1200000,
+      "electionLaw": {
+        "chamber": "Bundestag",
+        "termYears": 4,
+        "previousElection": "1998-09-27",
+        "firstElection": "2002-09-22",
+        "pollingWeekday": 0,
+        "pollingWeek": 4,
+        "lawSource": "https://bundeswahlleiterin.de/en/service/glossar/w/wahlperiode.html",
+        "electionSource": "https://www.bundeswahlleiterin.de/en/bundestagswahlen/2002.html"
+      },
+      "regions": [
+        {
+          "id": "DEU",
+          "name": "Germany",
+          "population": 82160000,
+          "areaKm2": 357022,
+          "industrialShare": 0.34,
+          "monthlyOutputMillions": 158000,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 10.45,
+          "latitude": 51.15
+        }
+      ]
+    }
+  ],
+  "currencies": [
+    {
+      "id": "CZK",
+      "name": "Czech koruna",
+      "referenceRate": 0.0525,
+      "unitsPerDollar": 36
+    },
+    {
+      "id": "NOK",
+      "name": "Norwegian krone",
+      "referenceRate": 0.055,
+      "unitsPerDollar": 8.8
+    },
+    {
+      "id": "EUR",
+      "name": "Euro",
+      "referenceRate": 0.03,
+      "unitsPerDollar": 0.99
+    }
+  ],
+  "energyLinks": [
+    {
+      "fromRegionId": "NOR",
+      "toRegionId": "CZ-20",
+      "monthlyUnits": 60
+    },
+    {
+      "fromRegionId": "NOR",
+      "toRegionId": "CZ-10",
+      "monthlyUnits": 16
+    }
+  ],
+  "shock": {
+    "sourceCountryId": "NOR",
+    "start": "2000-02-01",
+    "end": "2000-05-01",
+    "lostShare": 0.5
+  }
+}

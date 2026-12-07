@@ -9,7 +9,8 @@ public sealed class WorldEngine
     private readonly (int From, int To, double Units, bool ShockSource)[] _energyRoutes;
     private readonly RegionDefinition[] _regions;
     private readonly RegionalEconomy[] _economies;
-    private readonly (int Start, int Count)[] _countryRegions;
+    private readonly int[] _countryCurrencies;
+    private readonly (int Start, int Count, double OpeningSatisfaction)[] _countryRegions;
     private readonly HashSet<int> _importersExposedToShock;
     private readonly FoodMarket? _foodMarket;
     private readonly TourismMarket? _tourism;
@@ -22,15 +23,22 @@ public sealed class WorldEngine
         _scenario = scenario;
         _regions = [.. scenario.Countries.SelectMany(country => country.Regions)];
         var regionIndex = _regions.Select((region, index) => (region.Id, index)).ToDictionary();
-        var currencies = scenario.Currencies.ToDictionary(currency => currency.Id, StringComparer.Ordinal);
+        var currencies = scenario.Currencies.Select((currency, index) => (currency.Id, index))
+            .ToDictionary(item => item.Id, item => item.index, StringComparer.Ordinal);
+        _countryCurrencies = [.. scenario.Countries.Select(country => currencies[country.CurrencyId])];
         _economies = [.. scenario.Countries.SelectMany(country => country.Regions.Select(region =>
-            new RegionalEconomy(region, currencies[country.CurrencyId].UnitsPerDollar)))];
-        _countryRegions = new (int, int)[scenario.Countries.Length];
+            new RegionalEconomy(region, scenario.Currencies[currencies[country.CurrencyId]].UnitsPerDollar,
+                region.Opening ?? country.Opening)))];
+        _countryRegions = new (int, int, double)[scenario.Countries.Length];
         var offset = 0;
         for (var index = 0; index < _countryRegions.Length; index++)
         {
-            var count = scenario.Countries[index].Regions.Length;
-            _countryRegions[index] = (offset, count);
+            var country = scenario.Countries[index];
+            var opening = country.Opening ?? OpeningStatistics.Default;
+            var satisfaction = country.Regions.Sum(region => (region.Opening ?? opening).Satisfaction * region.Population)
+                / country.Regions.Sum(region => region.Population);
+            var count = country.Regions.Length;
+            _countryRegions[index] = (offset, count, satisfaction);
             offset += count;
         }
 
@@ -50,23 +58,31 @@ public sealed class WorldEngine
 
     public WorldState Create() => new(
         _scenario.Start, 0,
-        [.. _regions.Select(region => new RegionState(region.Id, region.OpeningEnergyStock, 1, 0, 0,
-            0.94, 100, 65, 1, region.MonthlyOutputMillions, region.MonthlyOutputMillions,
-            region.MonthlyOutputMillions, 1, _openingFoodStock.GetValueOrDefault(region.Id, 1.5), 0.9, 0.93, 0, null))],
-        [.. _scenario.Countries.Select(country => ElectionCalendar.Initialize(new CountryState(country.Id, 58, country.IncomeTaxRate,
-            1, 0, 0, 0, country.OpeningDebtMillions, default, 1), country.ElectionLaw, _scenario.Start))],
+        [.. _economies.Select((economy, index) => economy.Create(_openingFoodStock.GetValueOrDefault(_regions[index].Id, 1.5)))],
+        [.. _scenario.Countries.Select(country => ElectionCalendar.Initialize(new CountryState(country.Id,
+            (country.Opening ?? OpeningStatistics.Default).GovernmentSupport, country.IncomeTaxRate,
+            1, 0, 0, 0, country.OpeningDebtMillions, default, 1), country, _scenario.Start, _scenario.Map != "earth"))],
         [.. _scenario.Currencies.Select(currency =>
             new CurrencyState(currency.Id, currency.ReferenceRate, currency.UnitsPerDollar))],
         [.. new double[_energyRoutes.Length]],
         []);
 
-    public WorldState RestoreElections(WorldState state)
+    public bool CanRestore(WorldState state) =>
+        state.Date >= _scenario.Start &&
+        !state.Regions.IsDefault && !state.Countries.IsDefault &&
+        !state.Currencies.IsDefault && !state.EnergyFlows.IsDefault &&
+        state.Regions.Select(region => region.Id).SequenceEqual(_regions.Select(region => region.Id)) &&
+        state.Countries.Select(country => country.Id).SequenceEqual(_scenario.Countries.Select(country => country.Id)) &&
+        state.Currencies.Select(currency => currency.Id).SequenceEqual(_scenario.Currencies.Select(currency => currency.Id)) &&
+        state.EnergyFlows.Length == _energyRoutes.Length;
+
+    public WorldState RestoreElections(WorldState state, Func<string, WorldEvent?>? readEvent = null)
     {
         ImmutableArray<CountryState>.Builder? countries = null;
         for (var index = 0; index < _scenario.Countries.Length; index++)
         {
             var previous = state.Countries[index];
-            var restored = ElectionCalendar.Restore(previous, _scenario.Countries[index], state.Date);
+            var restored = ElectionCalendar.Restore(previous, _scenario.Countries[index], state.Date, readEvent);
             if (!ReferenceEquals(previous, restored))
             {
                 countries ??= state.Countries.ToBuilder();
@@ -171,9 +187,9 @@ public sealed class WorldEngine
             {
                 var country = _scenario.Countries[countryIndex];
                 var previousCountry = state.Countries[countryIndex];
-                var exchange = state.Currencies.First(item => item.Id == country.CurrencyId).UnitsPerDollar;
+                var exchange = state.Currencies[_countryCurrencies[countryIndex]].UnitsPerDollar;
                 var ratio = AdjustTaxBase(country, previousCountry);
-                var (start, count) = _countryRegions[countryIndex];
+                var (start, count, _) = _countryRegions[countryIndex];
                 for (var index = start; index < start + count; index++)
                 {
                     var previous = state.Regions[index];
@@ -198,10 +214,10 @@ public sealed class WorldEngine
         {
             var definition = _scenario.Countries[index];
             var previous = state.Countries[index];
-            var currency = state.Currencies.First(item => item.Id == definition.CurrencyId);
-            var referenceRate = _scenario.Currencies.First(item => item.Id == definition.CurrencyId).ReferenceRate;
+            var currency = state.Currencies[_countryCurrencies[index]];
+            var referenceRate = _scenario.Currencies[_countryCurrencies[index]].ReferenceRate;
             var ratio = AdjustTaxBase(definition, previous);
-            var (start, count) = _countryRegions[index];
+            var (start, count, openingSatisfaction) = _countryRegions[index];
             double nominal = 0, incomeTax = 0, salesTax = 0, publicServices = 0, transfers = 0;
             double weightedSatisfaction = 0, disruptionTransfers = 0, priceChange = 0;
             long people = 0;
@@ -298,7 +314,10 @@ public sealed class WorldEngine
             }
 
             var satisfaction = weightedSatisfaction / people;
-            var approval = Economy.Adjust(previous.GovernmentSupport, satisfaction - 8, 0.35);
+            var approvalTarget = definition.Opening is { } opening
+                ? Math.Clamp(opening.GovernmentSupport + satisfaction - openingSatisfaction, 0, 100)
+                : satisfaction - 8;
+            var approval = Economy.Adjust(previous.GovernmentSupport, approvalTarget, 0.35);
             var interest = previous.Debt * (Math.Pow(1 + currency.PolicyRate, 1.0 / 12) - 1);
             var budget = Economy.SettleBudget(incomeTax + salesTax, publicServices, transfers, interest,
                 previous.Debt, previous.Budget?.Cash ?? 0);
@@ -324,13 +343,14 @@ public sealed class WorldEngine
         }
 
         return new(date, state.Revision + 1, regions.MoveToImmutable(), countries.MoveToImmutable(),
-            [.. state.Currencies.Select(currency =>
+            [.. state.Currencies.Select((currency, index) =>
             {
                 var (change, people) = inflation[currency.Id];
                 var annualInflation = Math.Pow(1 + change / people, 12) - 1;
                 return currency with
                 {
-                    PolicyRate = Math.Clamp(currency.PolicyRate + (annualInflation - 0.02) * 0.05, 0, 0.18),
+                    PolicyRate = Math.Clamp(currency.PolicyRate + (annualInflation - 0.02) * 0.05, 0,
+                        Math.Max(0.18, _scenario.Currencies[index].ReferenceRate)),
                     UnitsPerDollar = currency.UnitsPerDollar * Math.Clamp(1 + change / people - 0.02 / 12, 0.98, 1.02)
                 };
             })],

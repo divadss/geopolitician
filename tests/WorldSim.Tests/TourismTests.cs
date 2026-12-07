@@ -88,16 +88,16 @@ public sealed class TourismTests : IDisposable
                 runner.Execute(new(Guid.NewGuid(), "month", null));
             }
             causeId = Accounts(runner.Current.World, "LYD-02").CauseId!;
-            runner.Execute(new(Guid.NewGuid(), "month", null));
         }
 
         using var reopened = new SqliteRunStore(database);
         var restored = new WorldRunner(scenario, reopened, TimeProvider.System);
-        var archived = restored.Checkpoint(RestrictedSettlement)!.World;
-        Assert.Equal(200, Air(archived).OvernightTrips);
+        Assert.Equal(RestrictedSettlement, restored.Current.World.Date);
+        Assert.Equal(200, Air(restored.Current.World).OvernightTrips);
         var arrivalEvent = restored.Event(causeId)!;
         Assert.Equal("LYD-02", arrivalEvent.RegionId);
         Assert.Equal("ARV-01", restored.Event(arrivalEvent.CauseId!)!.RegionId);
+        restored.Execute(new(Guid.NewGuid(), "month", null));
         Assert.Equal(800, Air(restored.Current.World).PassengerCapacity);
     }
 

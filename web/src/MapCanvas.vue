@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
-import type { ExpressionSpecification, GeoJSONSource, GeoJSONSourceSpecification } from 'maplibre-gl'
-import type { FeatureCollection, LineString } from 'geojson'
+import type { ExpressionSpecification, GeoJSONSource, GeoJSONSourceSpecification, SymbolLayerSpecification } from 'maplibre-gl'
+import type { FeatureCollection, LineString, MultiLineString } from 'geojson'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { AtlasCountry, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, InfrastructureKind, PassengerRoute, Region, RouteEndpoint, Scenario } from './api'
 import { metrics, palette } from './map-metrics'
@@ -38,8 +38,6 @@ const error = ref('')
 const zoom = ref(2)
 let map: MapLibreMap | undefined
 let ready = false
-let regionMarkers: Marker[] = []
-let countryMarkers: Marker[] = []
 type Position = Pick<RouteEndpoint, 'longitude' | 'latitude'>
 interface TrafficMarker { marker: Marker; from: Position; to: Position; moves: boolean }
 let tradeMarkers: TrafficMarker[] = []
@@ -57,6 +55,44 @@ let tradeFrame = 0
 const politicalColor: ExpressionSpecification = ['to-color', ['get', 'color'], '#41565c']
 let regionsRequested = false
 const missingColor = '#39434b'
+const hitLayers = ['passenger-links', 'region-labels', 'country-labels', 'regions-fill', 'countries-fill']
+
+function territoryLabels(id: string, country: boolean): SymbolLayerSpecification {
+  const largest = country ? 48 : 32
+  const baseTracking = country ? 0.19 : 0.06
+  const sizeStops: (number | ExpressionSpecification)[] = []
+  const trackingStops: (number | ExpressionSpecification)[] = []
+  for (let level = -2; level <= 13; level++) {
+    const fitted: ExpressionSpecification = ['*', ['number', ['get', 'size']], 2 ** level]
+    const extraTracking: ExpressionSpecification = ['*', 0.32, ['-', ['/', fitted, largest], 1]]
+    sizeStops.push(level, ['min', largest, fitted])
+    trackingStops.push(level, ['+', baseTracking, ['min', 0.34, ['max', 0, extraTracking]]])
+  }
+  return {
+    id, type: 'symbol', source: id,
+    layout: {
+      'text-field': ['get', 'text'],
+      'text-font': country ? ['Georgia', 'serif'] : ['Arial', 'sans-serif'],
+      'text-transform': country ? 'uppercase' : 'none',
+      'text-letter-spacing': ['interpolate', ['exponential', 2], ['zoom'], ...trackingStops],
+      'text-size': ['interpolate', ['exponential', 2], ['zoom'], ...sizeStops],
+      'text-max-width': 64,
+      'text-line-height': 1.12,
+      'text-rotate': ['get', 'angle'],
+      'text-rotation-alignment': 'map',
+      'text-pitch-alignment': 'map',
+      'text-padding': country ? 3 : 1,
+      'symbol-sort-key': ['-', ['number', ['get', 'size']]],
+      visibility: country ? 'visible' : 'none',
+    },
+    paint: {
+      'text-color': country ? '#fff2d6' : '#f5f5ee',
+      'text-halo-color': '#18242d',
+      'text-halo-width': ['interpolate', ['linear'], ['zoom'], 0, 0.65, 6, country ? 1.35 : 1],
+      'text-halo-blur': 0.35,
+    },
+  }
+}
 
 function colors(items: (Country | Region)[], national: boolean): ExpressionSpecification {
   const selectedMetric = metrics[props.metric]
@@ -87,12 +123,14 @@ function styleMap() {
   if (regionVisible && !regionsRequested) {
     regionsRequested = true
     map.getSource<GeoJSONSource>('regions')?.setData('/maps/regions.geojson')
+    map.getSource<GeoJSONSource>('region-labels')?.setData('/maps/region-labels.geojson')
   }
   const colorVisible = props.basemap !== 'physical' || props.metric !== 'none'
   const alpha = props.basemap === 'political' ? 1 : props.basemap === 'combined' ? props.opacity : 0.72
   const regions = props.metric === 'regime' ? [] : props.countries.flatMap(country => country.regions)
   map.setPaintProperty('countries-fill', 'fill-color', props.metric === 'none' ? politicalColor : colors(props.countries, true))
   map.setPaintProperty('regions-fill', 'fill-color', props.metric === 'none' ? 'rgba(0,0,0,0)' : colors(regions, false))
+  map.setPaintProperty('neutral-land', 'fill-opacity', props.basemap === 'physical' ? 0 : alpha)
   map.setPaintProperty('countries-fill', 'fill-opacity', colorVisible ? alpha : 0)
   map.setPaintProperty('regions-fill', 'fill-opacity', colorVisible ? alpha : 0)
   map.setPaintProperty('countries-border', 'line-opacity', props.basemap === 'physical' ? 0.52 : 0.95)
@@ -102,46 +140,48 @@ function styleMap() {
   for (const level of ['countries', 'regions']) {
     map.setFilter(level + '-selected', ['==', ['get', 'id'], props.selected])
   }
-  for (const marker of regionMarkers) marker.getElement().hidden = !regionVisible || zoom.value < 5
-  for (const marker of countryMarkers) marker.getElement().hidden = (regionVisible && zoom.value >= 5)
+  map.setLayoutProperty('country-labels', 'visibility', regionVisible ? 'none' : 'visible')
+  map.setLayoutProperty('region-labels', 'visibility', regionVisible ? 'visible' : 'none')
+  const pixelsPerWorldPixel = 2 ** zoom.value
+  map.setFilter('country-labels', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel])
+  map.setFilter('region-labels', ['>=', ['get', 'size'], 9.2 / pixelsPerWorldPixel])
 }
 
 function choose(id: string, name: string) {
   emit('select', id, name)
 }
 
-function marker(name: string, id: string, coordinates: [number, number], group: Marker[]) {
-  if (!map) return
-  const label = document.createElement('button')
-  label.type = 'button'
-  label.className = 'map-label'
-  label.textContent = name
-  label.setAttribute('aria-label', name)
-  label.addEventListener('click', event => {
-    event.stopPropagation()
-    choose(id, name)
-    if (group === countryMarkers) focus(id)
-  })
-  // Keep the neighboring labels separately clickable on the world overview.
-  const offset: [number, number] = id === 'DEU' ? [-24, -10] : id === 'CZE' ? [22, 10] : [0, 0]
-  const marker = new Marker({ element: label, offset }).setLngLat(coordinates).addTo(map)
-  marker.getElement().setAttribute('aria-label', name)
-  group.push(marker)
+function routePosition(from: Position, to: Position, fraction: number): [number, number] {
+  const difference = to.longitude - from.longitude
+  const longitude = Math.abs(difference) > 180 ? difference - Math.sign(difference) * 360 : difference
+  return [from.longitude + fraction * longitude, from.latitude + fraction * (to.latitude - from.latitude)]
+}
+
+function routeLine(from: Position, to: Position): LineString | MultiLineString {
+  const start = routePosition(from, to, 0)
+  const end = routePosition(from, to, 1)
+  if (Math.abs(end[0]) <= 180) return { type: 'LineString', coordinates: [start, end] }
+
+  const edge = Math.sign(end[0]) * 180
+  const fraction = (edge - start[0]) / (end[0] - start[0])
+  const latitude = routePosition(from, to, fraction)[1]
+  const segments: [[number, number], [number, number]][] = [
+    [start, [edge, latitude]],
+    [[-edge, latitude], [to.longitude, to.latitude]],
+  ]
+  return { type: 'MultiLineString', coordinates: segments.filter(([a, b]) => a[0] !== b[0] || a[1] !== b[1]) }
 }
 
 function drawTrade() {
   if (!map || !ready) return
   tradeMarkers.forEach(item => item.marker.remove())
   tradeMarkers = []
-  const coordinates = (route: EnergyRoute): [number, number][] => [
-    [route.from.longitude, route.from.latitude], [route.to.longitude, route.to.latitude],
-  ]
   const routes = props.trade ? props.routes : []
-  const lines: FeatureCollection<LineString> = {
+  const lines: FeatureCollection<LineString | MultiLineString> = {
     type: 'FeatureCollection',
     features: routes.map(route => ({
       type: 'Feature', properties: { delivered: route.delivered, contracted: route.contracted },
-      geometry: { type: 'LineString', coordinates: coordinates(route) },
+      geometry: routeLine(route.from, route.to),
     })),
   }
   map.getSource<GeoJSONSource>('trade')?.setData(lines)
@@ -167,15 +207,12 @@ function drawPassengers() {
   passengerMarkers.forEach(item => item.marker.remove())
   passengerMarkers = []
   const routes = props.showPassengers ? props.passengerRoutes : []
-  const lines: FeatureCollection<LineString> = {
+  const lines: FeatureCollection<LineString | MultiLineString> = {
     type: 'FeatureCollection',
     features: routes.map(route => ({
       type: 'Feature',
       properties: { id: route.to.id, name: route.to.name, mode: route.flow.mode },
-      geometry: {
-        type: 'LineString',
-        coordinates: [[route.from.longitude, route.from.latitude], [route.to.longitude, route.to.latitude]],
-      },
+      geometry: routeLine(route.from, route.to),
     })),
   }
   map.getSource<GeoJSONSource>('passengers')?.setData(lines)
@@ -191,10 +228,7 @@ function drawPassengers() {
       event.stopPropagation()
       emit('passenger', route.to.id, route.to.name)
     })
-    const marker = new Marker({ element: label }).setLngLat([
-      route.from.longitude + (route.to.longitude - route.from.longitude) * 0.6,
-      route.from.latitude + (route.to.latitude - route.from.latitude) * 0.6,
-    ]).addTo(map)
+    const marker = new Marker({ element: label }).setLngLat(routePosition(route.from, route.to, 0.6)).addTo(map)
     marker.getElement().setAttribute('aria-label', description)
     passengerMarkers.push({ marker, from: route.from, to: route.to, moves: route.flow.mode !== 'road' })
   }
@@ -279,32 +313,12 @@ function animateTrade(time: number) {
       const animated = moving && moves
       canMove ||= animated
       const fraction = animated ? (time % 8000) / 8000 : 0.55
-      marker.setLngLat([
-        from.longitude + fraction * (to.longitude - from.longitude),
-        from.latitude + fraction * (to.latitude - from.latitude),
-      ])
+      marker.setLngLat(routePosition(from, to, fraction))
     }
   }
   if (canMove) {
     tradeFrame = requestAnimationFrame(animateTrade)
   }
-}
-
-function createMarkers() {
-  regionMarkers.forEach(item => item.remove())
-  countryMarkers.forEach(item => item.remove())
-  regionMarkers = []
-  countryMarkers = []
-  for (const country of props.countries) {
-    const first = country.regions[0]
-    if (!first) continue
-    const coordinates: [number, number] = country.id === 'CZE' ? [15.25, 49.8] : [first.longitude, first.latitude]
-    marker(country.name, country.id, coordinates, countryMarkers)
-    for (const region of country.regions) {
-      if (region.id !== country.id) marker(region.name, region.id, [region.longitude, region.latitude], regionMarkers)
-    }
-  }
-  styleMap()
 }
 
 function focus(id: string) {
@@ -355,13 +369,17 @@ onMounted(() => {
       center: [0, 17],
       zoom: 0,
       minZoom: -2,
-      maxZoom: 10,
-      renderWorldCopies: false,
+      maxZoom: 13,
+      renderWorldCopies: true,
       attributionControl: false,
       style: {
         version: 8,
         sources: {
           countries: source('countries', 0),
+          neutral: props.scenario.map === 'earth' ? source('neutral', 0) :
+            { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          'country-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          'region-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           regions: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, tolerance: 0 },
           rivers: source('rivers'),
           lakes: source('lakes'),
@@ -373,6 +391,7 @@ onMounted(() => {
         layers: [
           { id: 'ocean', type: 'background', paint: { 'background-color': '#15232e' } },
           { id: 'relief', type: 'raster', source: 'relief', paint: { 'raster-opacity': 0 } },
+          { id: 'neutral-land', type: 'fill', source: 'neutral', paint: { 'fill-color': missingColor } },
           { id: 'countries-fill', type: 'fill', source: 'countries', paint: { 'fill-color': politicalColor } },
           { id: 'regions-fill', type: 'fill', source: 'regions', layout: { visibility: 'none' }, paint: { 'fill-color': 'rgba(0,0,0,0)' } },
           { id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': '#284755', 'fill-opacity': 0.76 } },
@@ -392,6 +411,8 @@ onMounted(() => {
             filter: ['==', ['get', 'id'], props.selected], paint: { 'line-color': '#f4c77c', 'line-width': 2 } },
           { id: 'regions-selected', type: 'line', source: 'regions',
             filter: ['==', ['get', 'id'], props.selected], paint: { 'line-color': '#f4c77c', 'line-width': 2 } },
+          territoryLabels('country-labels', true),
+          territoryLabels('region-labels', false),
         ],
       },
     })
@@ -400,7 +421,8 @@ onMounted(() => {
     map.on('load', () => {
       ready = true
       zoom.value = map?.getZoom() ?? 2
-      createMarkers()
+      map?.getSource<GeoJSONSource>('country-labels')?.setData('/maps/country-labels.geojson')
+      styleMap()
       drawTrade()
       drawPassengers()
       drawTerminals()
@@ -413,17 +435,20 @@ onMounted(() => {
     })
     map.on('click', event => {
       if (!ready) return
-      const item = map?.queryRenderedFeatures(event.point, { layers: ['passenger-links', 'regions-fill', 'countries-fill'] })[0]
+      const item = map?.queryRenderedFeatures(event.point, { layers: hitLayers })[0]
       if (item?.properties?.id) {
         const id = String(item.properties.id)
         const name = String(item.properties.name)
         if (item.layer.id === 'passenger-links') emit('passenger', id, name)
-        else choose(id, name)
+        else {
+          choose(id, name)
+          if (item.layer.id === 'country-labels') focus(id)
+        }
       }
     })
     map.on('mousemove', event => {
       if (map && ready) map.getCanvas().style.cursor =
-        map.queryRenderedFeatures(event.point, { layers: ['passenger-links', 'regions-fill', 'countries-fill'] }).length ? 'pointer' : ''
+        map.queryRenderedFeatures(event.point, { layers: hitLayers }).length ? 'pointer' : ''
     })
     map.on('error', event => {
       if (!ready) error.value = event.error.message
@@ -433,7 +458,6 @@ onMounted(() => {
   }
 })
 
-watch(() => props.countries.map(country => country.id).join(','), () => { if (ready) createMarkers() })
 watch([
   () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity,
   () => props.metric === 'none' ? props.countries.length : props.countries.flatMap(country => [country, ...country.regions])

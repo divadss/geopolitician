@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text.Json.Nodes;
+using Microsoft.Data.Sqlite;
 using WorldSim.Application;
 using WorldSim.Core;
 using WorldSim.Data;
@@ -30,7 +33,7 @@ public sealed class WorldTests : IDisposable
         Assert.Equal(14, czechia.Regions.Length);
         Assert.Single(czechia.Regions, region => region.Id == "CZ-10");
         Assert.Single(czechia.Regions, region => region.Id == "CZ-20");
-        Assert.Equal(10_265_000, czechia.Regions.Sum(region => region.Population));
+        Assert.Equal(10_255_063, czechia.Regions.Sum(region => region.Population));
     }
 
     [Fact]
@@ -131,7 +134,6 @@ public sealed class WorldTests : IDisposable
             clock.Add(TimeSpan.FromSeconds(45));
             Run(runner, "pause");
             runner.Execute(command);
-            Run(runner, "save");
             runner.Flush();
         }
 
@@ -140,8 +142,10 @@ public sealed class WorldTests : IDisposable
         var restored = new WorldRunner(scenario, reopened, clock);
         Assert.Equal(branch, restored.Current.BranchId);
         Assert.Equal(1, restored.Execute(command).Revision);
-        Assert.Throws<InvalidOperationException>(() => restored.Execute(command with { Kind = "save" }));
-        Assert.Equal(1, restored.Checkpoint(new DateOnly(2000, 1, 2))!.World.Revision);
+        Assert.Throws<InvalidOperationException>(() => restored.Execute(command with { Kind = "pause" }));
+        Assert.Equal(1, restored.Current.World.Revision);
+        Assert.Equal(0, restored.Checkpoint(scenario.Start)!.World.Revision);
+        Assert.Null(restored.Checkpoint(new DateOnly(2000, 1, 2)));
         Run(restored, "play");
         clock.Add(TimeSpan.FromSeconds(14.999));
         Assert.False(restored.Tick());
@@ -164,12 +168,201 @@ public sealed class WorldTests : IDisposable
         }
         using var reopened = Store();
         var restored = new WorldRunner(scenario, reopened, new ManualClock());
-        var reference = restored.Checkpoint(new DateOnly(2000, 2, 1))!;
-        Assert.Equal(31, reference.World.Revision);
+        Assert.Equal(new DateOnly(2000, 3, 1), restored.Current.World.Date);
+        Assert.Equal([scenario.Start], restored.Checkpoints());
         var effect = restored.Events(restored.Current.World.Date).First(item => item.RegionId == "LYD-01");
         var root = restored.Event(effect.CauseId!);
         Assert.Equal("ARV", root?.CountryId);
         Assert.Equal(new DateOnly(2000, 2, 1), root?.Date);
+    }
+
+    [Fact]
+    public void UpgradingArchiveClearsLegacyDatesAndKeepsTheLiveRun()
+    {
+        var scenario = Scenario();
+        var month = new WorldCommand(Guid.NewGuid(), "month", null);
+        var annualDate = new DateOnly(2001, 1, 1);
+        RunState previous;
+        CommandResult monthResult;
+        string eventId;
+        using (var store = Store())
+        {
+            var runner = new WorldRunner(scenario, store, new ManualClock());
+            monthResult = runner.Execute(month);
+            var february = runner.Current;
+            Run(runner, "month");
+            Run(runner, "step");
+            previous = runner.Current;
+            eventId = runner.Events(previous.World.Date)[0].Id;
+            store.Commit(previous, [february, previous], []);
+            Assert.Equal([previous.World.Date, february.World.Date, scenario.Start], runner.Checkpoints());
+
+            using var connection = new SqliteConnection("Data Source=" + DatabasePath);
+            connection.Open();
+            using var version = new SqliteCommand("PRAGMA user_version=1;", connection);
+            version.ExecuteNonQuery();
+        }
+
+        using (var migrated = Store())
+        {
+            var runner = new WorldRunner(scenario, migrated, new ManualClock());
+            Assert.Equal(previous.BranchId, runner.Current.BranchId);
+            Assert.Equal(previous.RunId, runner.Current.RunId);
+            Assert.Equal(previous.Paused, runner.Current.Paused);
+            Assert.Equal(previous.World.Date, runner.Current.World.Date);
+            Assert.Equal(previous.World.Revision, runner.Current.World.Revision);
+            Assert.Empty(runner.Checkpoints());
+            Assert.Null(runner.Checkpoint(scenario.Start));
+            Assert.Null(runner.Checkpoint(monthResult.Date));
+            Assert.Null(runner.Checkpoint(previous.World.Date));
+            Assert.NotNull(runner.Event(eventId));
+            Assert.Equal(monthResult, runner.Execute(month));
+
+            while (runner.Current.World.Date < annualDate)
+            {
+                Run(runner, "month");
+            }
+            Run(runner, "month");
+        }
+
+        using var reopened = Store();
+        var restored = new WorldRunner(scenario, reopened, new ManualClock());
+        Assert.Equal([annualDate], restored.Checkpoints());
+        Assert.Equal(annualDate, restored.Checkpoint(annualDate)!.World.Date);
+        Assert.Equal(366, restored.Checkpoint(annualDate)!.World.Revision);
+        Assert.Equal(new DateOnly(2001, 2, 1), restored.Current.World.Date);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void IncompatibleWorldStartsOverAndDropsItsOwnHistory(bool generationChanged)
+    {
+        var scenario = Scenario();
+        var command = new WorldCommand(Guid.NewGuid(), "month", null);
+        using var store = Store();
+        var other = new WorldRunner(scenario with { Id = "other-world" }, store, new ManualClock());
+        var original = new WorldRunner(scenario, store, new ManualClock());
+        original.Execute(command);
+        Run(original, "month");
+        var previous = original.Current;
+        Assert.NotEmpty(original.Events(previous.World.Date));
+        Assert.NotNull(store.ReadCommand(previous.BranchId, command.Id));
+
+        if (generationChanged) ReplaceWorldPayload(scenario.Id);
+        var updated = generationChanged
+            ? scenario with { SaveGeneration = scenario.SaveGeneration + 1 }
+            : scenario with { Countries = [.. scenario.Countries.Reverse()] };
+        var reset = new WorldRunner(updated, store, new ManualClock());
+
+        Assert.NotEqual(previous.BranchId, reset.Current.BranchId);
+        Assert.Equal(updated.Start, reset.Current.World.Date);
+        Assert.Equal(updated.SaveGeneration, reset.Current.SaveGeneration);
+        Assert.Equal(0, reset.Current.World.Revision);
+        Assert.True(reset.Current.Paused);
+        Assert.Equal([updated.Start], reset.Checkpoints());
+        Assert.Empty(store.CheckpointDates(previous.BranchId));
+        Assert.Empty(store.ReadEvents(previous.BranchId, previous.World.Date, 10));
+        Assert.Null(store.ReadCommand(previous.BranchId, command.Id));
+        Assert.Equal(other.Current.BranchId, store.Load(other.Scenario.Id, other.Scenario.SaveGeneration).State?.BranchId);
+    }
+
+    [Fact]
+    public void CountriesStartWithDistinctYear2000ObservationsAndKeepTheirBaselines()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        Assert.All(scenario.Countries, country => Assert.NotNull(country.Opening));
+        var engine = new WorldEngine(scenario);
+        var world = engine.Create();
+        var regions = world.Regions.ToDictionary(region => region.Id, StringComparer.Ordinal);
+        RegionState FirstRegion(string id, IReadOnlyDictionary<string, RegionState> states) =>
+            states[scenario.Countries.Single(country => country.Id == id).Regions[0].Id];
+
+        var czechia = FirstRegion("CZE", regions);
+        var unitedStates = FirstRegion("USA", regions);
+        var japan = FirstRegion("JPN", regions);
+        Assert.Equal(0.91236, czechia.Employment, 5);
+        Assert.Equal(0.96008, unitedStates.Employment, 5);
+        Assert.Equal(0.95252, japan.Employment, 5);
+        Assert.Equal(78.2, unitedStates.Satisfaction, 1);
+        Assert.Equal(60.9, japan.Satisfaction, 1);
+        Assert.True(unitedStates.PurchasingPower > japan.PurchasingPower);
+        Assert.True(japan.PurchasingPower > czechia.PurchasingPower);
+        Assert.True(FirstRegion("VAT", regions).PurchasingPower > 0);
+
+        do world = engine.Advance(world, true);
+        while (world.Date.Day != 1);
+        var settled = world.Regions.ToDictionary(region => region.Id, StringComparer.Ordinal);
+        Assert.True(FirstRegion("USA", settled).Employment > FirstRegion("CZE", settled).Employment);
+        Assert.True(FirstRegion("USA", settled).PurchasingPower > FirstRegion("JPN", settled).PurchasingPower);
+    }
+
+    [Fact]
+    public void DependentTerritoriesKeepTheirStatisticsInsideSovereignCountries()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var countries = scenario.Countries.ToDictionary(country => country.Id, StringComparer.Ordinal);
+        var greenland = Assert.Single(countries["DNK"].Regions, region => region.Id == "GRL");
+        Assert.Equal("Greenland", greenland.Name);
+        Assert.Equal(56_185, greenland.Population);
+        Assert.Single(countries["GBR"].Regions, region => region.Id == "WSB");
+        Assert.Single(countries["GBR"].Regions, region => region.Id == "ESB");
+        Assert.Single(countries["CYP"].Regions, region => region.Id == "CNM");
+        foreach (var id in new[] { "GRL", "WSB", "ESB", "CNM", "ATA" })
+        {
+            Assert.False(countries.ContainsKey(id));
+        }
+
+        var world = new WorldEngine(scenario).Create();
+        var opening = Assert.IsType<OpeningStatistics>(greenland.Opening);
+        var region = Assert.Single(world.Regions, state => state.Id == greenland.Id);
+        Assert.Equal(opening.Employment, region.Employment);
+        Assert.Equal(opening.PurchasingPower, region.PurchasingPower);
+        Assert.NotEqual(countries["DNK"].Opening!.PurchasingPower, region.PurchasingPower);
+    }
+
+    [Fact]
+    public void DenseSmallCountriesUseCompactRegionsAndKeepTheirNationalTotals()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var countries = scenario.Countries.ToDictionary(country => country.Id, StringComparer.Ordinal);
+        var slovenia = countries["SVN"].Regions;
+        var latvia = countries["LVA"].Regions;
+        Assert.Equal(6, slovenia.Length);
+        Assert.Equal(6, latvia.Length);
+        Assert.Equal(4, countries["MLT"].Regions.Length);
+        Assert.Equal(5, countries["SGP"].Regions.Length);
+        Assert.Equal(14, countries["CZE"].Regions.Length);
+        Assert.Contains(slovenia, region => region.Name == "Central Slovenia");
+        Assert.Contains(latvia, region => region.Name == "Riga");
+        Assert.Equal(1_988_925, slovenia.Sum(region => region.Population));
+        Assert.Equal(2_367_550, latvia.Sum(region => region.Population));
+        Assert.Equal(374_047.2078737, slovenia.Sum(region => region.MonthlyOutputMillions), 6);
+        Assert.Equal(392.2666421886, latvia.Sum(region => region.MonthlyOutputMillions), 6);
+    }
+
+    [Fact]
+    public void GlobalRunSettlesEveryTerritoryAndCanBeReadBackFromStorage()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        Guid branch;
+        using (var store = Store())
+        {
+            var runner = new WorldRunner(scenario, store, new ManualClock());
+            branch = runner.Current.BranchId;
+            Run(runner, "month");
+        }
+
+        using var reopened = Store();
+        var current = new WorldRunner(scenario, reopened, new ManualClock()).Current;
+        Assert.Equal(branch, current.BranchId);
+        Assert.Equal(new DateOnly(2000, 2, 1), current.World.Date);
+        Assert.Equal(195, current.World.Countries.Length);
+        Assert.Equal(3743, current.World.Regions.Length);
+        Assert.All(current.World.Countries, country => Assert.NotNull(country.Budget));
+        Assert.All(current.World.Regions, region => Assert.NotNull(region.Accounts));
+        Assert.Equal([scenario.Start], reopened.CheckpointDates(branch));
+        Assert.Null(reopened.Checkpoint(branch, current.World.Date));
     }
 
     [Fact]
@@ -207,11 +400,29 @@ public sealed class WorldTests : IDisposable
     private static Scenario Scenario() =>
         ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"));
 
-    private SqliteRunStore Store() => new(Path.Combine(_directory, "worlds.db"));
+    private void ReplaceWorldPayload(string scenarioId)
+    {
+        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = DatabasePath }.ToString());
+        connection.Open();
+        using var read = new SqliteCommand("SELECT payload FROM runs WHERE scenario = $scenario;", connection);
+        read.Parameters.AddWithValue("$scenario", scenarioId);
+        var document = JsonNode.Parse((byte[])read.ExecuteScalar()!)!;
+        document["world"] = "Payload from an incompatible schema";
+        var payload = System.Text.Encoding.UTF8.GetBytes(document.ToJsonString());
+        using var write = new SqliteCommand("UPDATE runs SET payload = $payload, digest = $digest WHERE scenario = $scenario;", connection);
+        write.Parameters.AddWithValue("$scenario", scenarioId);
+        write.Parameters.AddWithValue("$payload", payload);
+        write.Parameters.AddWithValue("$digest", SHA256.HashData(payload));
+        write.ExecuteNonQuery();
+    }
+
+    private string DatabasePath => Path.Combine(_directory, "worlds.db");
+
+    private SqliteRunStore Store() => new(DatabasePath);
 
     public void Dispose()
     {
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        SqliteConnection.ClearAllPools();
         foreach (var path in Directory.EnumerateFiles(_directory))
         {
             File.Delete(path);

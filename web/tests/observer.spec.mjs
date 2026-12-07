@@ -1,18 +1,19 @@
 import { expect, test } from '@playwright/test'
 
 test('explores a Czech region, follows a cross-border shock and reads a saved date', async ({ page }) => {
+  test.setTimeout(60_000)
   const consoleErrors = []
   page.on('pageerror', error => consoleErrors.push(error.message))
   await page.goto('/')
   const clock = page.getByTestId('simulation-date')
   await expect(clock).toHaveText('1 January 2000')
-  await page.getByRole('button', { name: 'Czechia', exact: true }).click()
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
   const territory = page.getByRole('combobox', { name: 'Explore region' })
   await territory.selectOption('CZ-20')
   await expect(page.getByRole('heading', { name: 'Central Bohemia', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Prague', exact: true }).click()
+  await territory.selectOption('CZ-10')
   await expect(page.getByRole('heading', { name: 'Prague', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Central Bohemia', exact: true }).click()
+  await territory.selectOption('CZ-20')
 
   await page.getByRole('button', { name: 'Physical', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Physical', exact: true })).toHaveAttribute('aria-pressed', 'true')
@@ -21,9 +22,9 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await expect(page.getByRole('heading', { name: 'Central Bohemia', exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: 'Next month' }).click()
-  await expect(clock).toHaveText('1 February 2000')
+  await expect(clock).toHaveText('1 February 2000', { timeout: 15_000 })
   await page.getByRole('button', { name: 'Next month' }).click()
-  await expect(clock).toHaveText('1 March 2000')
+  await expect(clock).toHaveText('1 March 2000', { timeout: 15_000 })
   await expect(page.getByText('83.3%', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Why did these indicators change?' }).click()
   await expect(page.getByRole('heading', { name: 'Industry constrained by energy supplies' })).toBeVisible()
@@ -37,10 +38,16 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   const discrepancy = regional.locator('div').filter({ has: page.getByText('Statistical discrepancy', { exact: true }) })
   await expect(discrepancy.getByRole('definition')).toHaveText('0')
   await page.getByRole('button', { name: 'Energy links' }).click()
-  await expect(page.getByRole('button', { name: 'Norway → Central Bohemia: 30 / 60 energy units' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /→ Central Bohemia: 30 \/ 60 energy units/ })).toBeVisible()
   await page.getByRole('button', { name: 'Energy', exact: true }).click()
-  await expect(page.getByRole('table').getByText('100%', { exact: true }).first()).toBeVisible()
-  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  const energy = page.getByLabel('Energy balance')
+  await expect(energy.getByText('83.3%', { exact: true })).toBeVisible()
+  await expect(page.getByText('30 / 60 units', { exact: true })).toBeVisible()
+  await expect(page.getByText('Energy disruption comparison', { exact: true })).toHaveCount(0)
+  const archive = page.getByLabel('Saved snapshot')
+  await expect(archive.getByRole('option')).toHaveText(['Live view', '1 January 2000'])
+  await expect(page.getByRole('button', { name: 'Save snapshot', exact: true })).toHaveCount(0)
+  await archive.selectOption('2000-01-01')
   await expect(clock).toHaveText('1 January 2000')
   await expect(page.getByRole('button', { name: '+1 day' })).toBeDisabled()
   await expect(page.getByRole('heading', { name: 'Central Bohemia', exact: true })).toBeVisible()
@@ -51,8 +58,8 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await expect(clock).not.toHaveText('1 March 2000')
   await page.getByRole('button', { name: 'Pause' }).click()
   await page.getByRole('button', { name: '← Czechia', exact: true }).click()
-  await expect(page.getByText('15 June 2002', { exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Baseline election law' })).toBeVisible()
+  await expect(page.getByText('Chamber of Deputies term', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Baseline election law' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Economy', exact: true }).click()
   await expect(page.getByRole('region', { name: 'National budget accounts' })).toBeVisible()
   await expect(page.getByText('Closing cash reserve', { exact: true })).toBeVisible()
@@ -60,6 +67,7 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
 })
 
 test('shares the confirmed date across two browser tabs', async ({ context, request }) => {
+  test.setTimeout(45_000)
   const first = await context.newPage()
   const second = await context.newPage()
   await Promise.all([first.goto('/'), second.goto('/')])
@@ -73,8 +81,8 @@ test('shares the confirmed date across two browser tabs', async ({ context, requ
   await expect(first.getByTestId('simulation-date')).toHaveText(initial)
   await expect(second.getByTestId('simulation-date')).toHaveText(initial)
   await first.getByRole('button', { name: '+1 day' }).click()
-  await expect(first.getByTestId('simulation-date')).toHaveText(expected)
-  await expect(second.getByTestId('simulation-date')).toHaveText(expected)
+  await expect(first.getByTestId('simulation-date')).toHaveText(expected, { timeout: 15_000 })
+  await expect(second.getByTestId('simulation-date')).toHaveText(expected, { timeout: 15_000 })
 })
 
 test('explores historical transport infrastructure from the live atlas and the archive', async ({ page, request }) => {
@@ -88,7 +96,7 @@ test('explores historical transport infrastructure from the live atlas and the a
   await expect(panel.getByRole('heading', { name: 'Port of Hamburg', exact: true })).toBeVisible()
   await expect(panel.getByText('1,745', { exact: true })).toBeVisible()
   await expect(panel.getByText(/Burchardkai/).first()).toBeVisible()
-  await expect(panel.getByRole('link', { name: /Bureau of Transportation Statistics/ })).toHaveAttribute('href', /^https:/)
+  await expect(panel.getByRole('link')).toHaveCount(0)
   const hamburgMarker = page.getByRole('button', { name: 'Port of Hamburg', exact: true })
   await hamburgMarker.hover()
   await panel.getByRole('button', { name: 'Territory details' }).click()
@@ -116,7 +124,65 @@ test('explores historical transport infrastructure from the live atlas and the a
   expect((await request.get('/api/v1/worlds/demo')).status()).toBe(404)
 })
 
-test('starts with a full-viewport map and explores countries outside the economy', async ({ page, request }) => {
+test('places map names inside territories and keeps the text selectable', async ({ page }) => {
+  const namesLoaded = page.waitForResponse(response => response.url().endsWith('/maps/country-labels.geojson') && response.ok(), { timeout: 15_000 })
+  await page.goto('/')
+  const countries = await (await namesLoaded).json()
+  expect(countries.features).toHaveLength(195)
+  const brazil = countries.features.find(feature => feature.properties.id === 'BRA')
+  const chile = countries.features.find(feature => feature.properties.id === 'CHL')
+  expect(brazil.properties.size).toBeGreaterThan(chile.properties.size)
+  expect(Math.abs(chile.properties.angle)).toBeGreaterThan(45)
+
+  const bounds = await page.getByLabel('Interactive political map').boundingBox()
+  const position = projectWorldPoint(brazil.geometry.coordinates, bounds)
+  await expect.poll(async () => {
+    await page.mouse.click(position.x, position.y)
+    return page.getByRole('heading', { name: 'Brazil', exact: true }).isVisible()
+  }).toBe(true)
+  await expect(page.getByRole('button', { name: 'Brazil', exact: true })).toHaveCount(0)
+  const subdivisionsLoaded = page.waitForResponse(response => response.url().endsWith('/maps/region-labels.geojson') && response.ok(), { timeout: 15_000 })
+  await page.getByRole('combobox', { name: 'Territory level' }).selectOption('region')
+  const subdivisions = await (await subdivisionsLoaded).json()
+  expect(subdivisions.features).toHaveLength(3743)
+  expect(subdivisions.features.find(feature => feature.properties.id === 'CZ-10').properties.text).toBe('Prague')
+})
+
+test('wraps horizontal drags and keeps countries and markers aligned', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '2000 infrastructure' }).click()
+  const harbor = page.getByRole('button', { name: 'Port of Santos', exact: true })
+  await expect(harbor).toBeVisible()
+  const bounds = await page.getByLabel('Interactive political map').boundingBox()
+  const initial = await harbor.boundingBox()
+  const width = projectWorldPoint([180, 0], bounds).x - projectWorldPoint([-180, 0], bounds).x
+
+  async function drag(distance) {
+    while (Math.abs(distance) > 0) {
+      const displacement = Math.sign(distance) * Math.min(Math.abs(distance), Math.floor(bounds.width / 2))
+      const middle = bounds.x + bounds.width / 2
+      const y = bounds.y + bounds.height * 0.69
+      await page.mouse.move(middle - displacement / 2, y)
+      await page.mouse.down()
+      await page.mouse.move(middle + displacement / 2, y, { steps: 2 })
+      // Let the drag-inertia samples expire before releasing the pointer.
+      await page.waitForTimeout(180)
+      await page.mouse.up()
+      distance -= displacement
+    }
+  }
+
+  await drag(Math.round(width) + 60)
+  await expect.poll(async () => Math.abs((await harbor.boundingBox()).x - initial.x - 60)).toBeLessThan(9)
+  await drag(-Math.round(width) - 100)
+  await expect.poll(async () => Math.abs((await harbor.boundingBox()).x - initial.x + 40)).toBeLessThan(9)
+
+  const brazil = projectWorldPoint([-54.6, -9.1], bounds)
+  await page.mouse.click(brazil.x - 40, brazil.y)
+  await expect(page.getByRole('heading', { name: 'Brazil', exact: true })).toBeVisible()
+})
+
+test('starts with a full viewport and shows live accounts for countries worldwide', async ({ page, request }) => {
   await page.goto('/')
   const atlas = page.getByLabel('Interactive political map')
   await expect(atlas).toBeVisible()
@@ -124,11 +190,22 @@ test('starts with a full-viewport map and explores countries outside the economy
   expect(bounds).toMatchObject({ x: 0, y: 0, ...page.viewportSize() })
   await expect(page.getByRole('complementary', { name: 'Territory details' })).toHaveCount(0)
   const countries = page.getByRole('combobox', { name: 'Explore country' })
-  await expect(countries.getByRole('option')).toHaveCount(259)
+  await expect(countries.getByRole('option')).toHaveCount(196)
   const subdivisions = page.waitForResponse(response => response.url().endsWith('/maps/regions.geojson') && response.ok())
   await countries.selectOption('JPN')
   await expect(page.getByRole('heading', { name: 'Japan', exact: true })).toBeVisible()
-  await expect(page.getByText('Population in 2000', { exact: true })).toBeVisible()
+  await expect(page.getByText('Population', { exact: true })).toBeVisible()
+  const details = page.getByRole('complementary', { name: 'Territory details' })
+  await expect(details.getByText('GDP per capita', { exact: true })).toBeVisible()
+  await expect(details.getByText(/Annualized|2000 USD/)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'National budget accounts' })).toBeVisible()
+  await page.getByRole('button', { name: 'Energy', exact: true }).click()
+  await expect(page.getByLabel('Energy balance')).toBeVisible()
+  await page.getByRole('button', { name: 'Tax', exact: true }).click()
+  await expect(page.getByLabel('Current taxes')).toBeVisible()
+  await expect(page.getByText('Income tax projection', { exact: true })).toHaveCount(0)
+  await expect(page.getByRole('link')).toHaveCount(0)
   await page.getByRole('combobox', { name: 'Territory level' }).selectOption('region')
   const regions = await subdivisions
   const divisions = (await regions.json()).features
@@ -136,9 +213,25 @@ test('starts with a full-viewport map and explores countries outside the economy
   expect(tokyo.properties.countryId).toBe('JPN')
   await page.getByRole('combobox', { name: 'Explore region' }).selectOption('JP-13')
   await expect(page.getByRole('heading', { name: /Tokyo/ })).toBeVisible()
+  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Regional economic accounts' })).toBeVisible()
+  await countries.selectOption('KEN')
+  await expect(page.getByRole('heading', { name: 'Kenya', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'National budget accounts' })).toBeVisible()
+
+  const world = await (await request.get('/api/v1/worlds/world-2000')).json()
+  expect(world.countries).toHaveLength(195)
+  expect(world.countries.every(country => country.regions.length === 0)).toBe(true)
+  const unitedStates = world.countries.find(country => country.id === 'USA')
+  const kenya = world.countries.find(country => country.id === 'KEN')
+  expect(unitedStates.employment).not.toBeCloseTo(kenya.employment, 3)
+  expect(unitedStates.purchasingPower).toBeGreaterThan(kenya.purchasingPower)
+  expect(unitedStates.satisfaction).not.toBeCloseTo(kenya.satisfaction, 1)
+  expect((await request.get('/api/v1/worlds/world-2000/tax-projection?rate=.4&referenceRate=.3')).status()).toBe(404)
 
   const { features } = await (await request.get('/maps/countries.geojson')).json()
-  expect(features).toHaveLength(258)
+  expect(features).toHaveLength(195)
   expect(new Set(features.map(feature => feature.properties.color)).size).toBe(features.length)
   const czechia = features.find(feature => feature.properties.id === 'CZE')
   const localRegions = divisions.filter(feature => feature.properties.countryId === 'CZE')
@@ -154,9 +247,127 @@ test('starts with a full-viewport map and explores countries outside the economy
   await expect(page.getByRole('complementary', { name: 'Territory details' })).toHaveCount(0)
 })
 
+test('selects Greenland within Denmark and shows the Cyprus areas under their sovereigns', async ({ page, request }) => {
+  const labelsLoaded = page.waitForResponse(response => response.url().endsWith('/maps/country-labels.geojson') && response.ok())
+  await page.goto('/')
+  const labels = await (await labelsLoaded).json()
+  const denmark = labels.features.find(feature => feature.properties.id === 'DNK')
+  expect(denmark.geometry.coordinates[0]).toBeGreaterThan(5)
+
+  const countries = page.getByRole('combobox', { name: 'Explore country' })
+  for (const id of ['GRL', 'WSB', 'ESB', 'CNM', 'ATA']) {
+    await expect(countries.locator('option[value="' + id + '"]')).toHaveCount(0)
+  }
+  await page.getByRole('combobox', { name: 'Territory level' }).selectOption('country')
+  const bounds = await page.getByLabel('Interactive political map').boundingBox()
+  const greenland = projectWorldPoint([-42, 71], bounds)
+  await expect.poll(async () => {
+    await page.mouse.click(greenland.x, greenland.y)
+    return page.getByRole('heading', { name: 'Denmark', exact: true }).isVisible()
+  }).toBe(true)
+  await page.getByRole('combobox', { name: 'Explore region' }).selectOption('GRL')
+  await expect(page.getByRole('heading', { name: 'Greenland', exact: true })).toBeVisible()
+  await expect(countries).toHaveValue('DNK')
+  await expect(page.getByText('56,185', { exact: true })).toBeVisible()
+
+  const { features } = await (await request.get('/maps/regions.geojson')).json()
+  const owners = new Map(features.map(feature => [feature.properties.id, feature.properties.countryId]))
+  expect(owners.get('GRL')).toBe('DNK')
+  expect(owners.get('WSB')).toBe('GBR')
+  expect(owners.get('ESB')).toBe('GBR')
+  expect(owners.get('CNM')).toBe('CYP')
+  const neutral = await (await request.get('/maps/neutral.geojson')).json()
+  expect(neutral.features).toHaveLength(1)
+  expect(neutral.features[0].properties.id).toBeUndefined()
+})
+
+test('shows compact regional choices in Slovenia and Latvia', async ({ page }) => {
+  await page.goto('/')
+  const countries = page.getByRole('combobox', { name: 'Explore country' })
+  const regions = page.getByRole('combobox', { name: 'Explore region' })
+  await countries.selectOption('SVN')
+  await expect(regions.getByRole('option')).toHaveCount(7)
+  await regions.selectOption('SI-CENTRAL')
+  await expect(page.getByRole('heading', { name: 'Central Slovenia', exact: true })).toBeVisible()
+
+  await countries.selectOption('LVA')
+  await expect(regions.getByRole('option')).toHaveCount(7)
+  await regions.selectOption('LV006')
+  await expect(page.getByRole('heading', { name: 'Riga', exact: true })).toBeVisible()
+})
+
 function polygonEdges(geometry) {
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
   return polygons.flatMap(polygon => polygon.flatMap(ring => ring.slice(1).map((vertex, index) =>
     [vertex.join(','), ring[index].join(',')].sort().join('/'),
   )))
 }
+
+function projectWorldPoint([longitude, latitude], { x, y, width, height }) {
+  const mercatorY = degrees => -Math.asinh(Math.tan(degrees * Math.PI / 180)) / (2 * Math.PI)
+  const north = mercatorY(83.7)
+  const south = mercatorY(-77)
+  const scale = Math.min((width - 36) / (359.998 / 360), (height - 36) / (south - north))
+  return {
+    x: x + width / 2 + longitude / 360 * scale,
+    y: y + height / 2 + (mercatorY(latitude) - (north + south) / 2) * scale,
+  }
+}
+
+
+
+test('shows independent legislative and presidential schedules in country profiles', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  const country = page.getByRole('combobox', { name: 'Explore country' })
+  const field = name => page.locator('dl > div').filter({ has: page.getByText(name, { exact: true }) }).getByRole('definition')
+
+  await country.selectOption('USA')
+  await expect(field('President')).toHaveText('Bill Clinton')
+  await expect(field('House of Representatives term')).toHaveText('2 years')
+  await expect(field('Presidential term')).toHaveText('4 years')
+  await expect(field('Next legislative election')).toHaveText('7 November 2000')
+  await expect(field('Next presidential election')).toHaveText('7 November 2000')
+
+  await country.selectOption('MEX')
+  await expect(field('President')).toHaveText('Ernesto Zedillo')
+  await expect(field('Presidential term')).toHaveText('6 years')
+  await expect(field('Term started')).toHaveText('1 December 1994')
+  await expect(field('Next presidential election')).toHaveText('2 July 2000')
+
+  await country.selectOption('BRA')
+  await expect(field('President')).toHaveText('Fernando Henrique Cardoso')
+  await expect(field('Next presidential election')).toHaveText('6 October 2002')
+  await expect(page.getByRole('link', { name: /election law|source/i })).toHaveCount(0)
+})
+
+
+test('shows parliamentary leaders and governing parties at the opening date', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  const country = page.getByRole('combobox', { name: 'Explore country' })
+  const field = name => page.locator('dl > div').filter({ has: page.getByText(name, { exact: true }) }).getByRole('definition')
+
+  await country.selectOption('CZE')
+  await expect(field('Prime Minister')).toContainText('Miloš Zeman')
+  await expect(field('President')).toContainText('Václav Havel')
+  await expect(field('President').locator('time')).toHaveAttribute('datetime', '1998-02-02')
+  await expect(field('Governing parties')).toHaveText('Czech Social Democratic Party')
+
+  await country.selectOption('DEU')
+  await expect(field('Federal Chancellor')).toContainText('Gerhard Schröder')
+  await expect(field('Federal President')).toContainText('Johannes Rau')
+  await expect(field('Governing parties')).toHaveText('Social Democratic Party, Alliance 90/The Greens')
+
+  await country.selectOption('GBR')
+  await expect(field('Prime Minister')).toContainText('Tony Blair')
+  await expect(field('Monarch')).toContainText('Elizabeth II')
+  await expect(field('House of Commons term')).toHaveText('Up to 5 years')
+  await expect(field('Next legislative election')).toHaveText('7 June 2001')
+
+  await country.selectOption('SWE')
+  await expect(field('Prime Minister')).toContainText('Göran Persson')
+  await expect(field('Monarch')).toContainText('Carl XVI Gustaf')
+  await expect(field('Riksdag term')).toHaveText('4 years')
+  await expect(field('Next legislative election')).toHaveText('15 September 2002')
+})

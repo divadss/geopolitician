@@ -126,15 +126,15 @@ public sealed class FoodMarketTests : IDisposable
                 runner.Execute(new(Guid.NewGuid(), "month", null));
             }
             causeId = Food(runner.Current.World, "LYD-02").CauseId!;
-            runner.Execute(new(Guid.NewGuid(), "month", null));
         }
         using var reopened = Store();
         var restored = new WorldRunner(scenario, reopened, TimeProvider.System);
-        var archived = restored.Checkpoint(SettlementDate)!.World;
-        var route = archived.FoodMarket!.Flows.Single(flow => flow.ToRegionId == "LYD-02");
+        var world = restored.Current.World;
+        Assert.Equal(SettlementDate, world.Date);
+        var route = world.FoodMarket!.Flows.Single(flow => flow.ToRegionId == "LYD-02");
         Assert.Equal("ARV-02", route.FromRegionId);
         CloseEnough(0.25, route.Delivered);
-        Assert.Equal(causeId, Food(archived, "LYD-02").CauseId);
+        Assert.Equal(causeId, Food(world, "LYD-02").CauseId);
         var local = restored.Event(causeId)!;
         Assert.Equal("LYD-02", local.RegionId);
         Assert.Equal("ARV-02", restored.Event(local.CauseId!)!.RegionId);

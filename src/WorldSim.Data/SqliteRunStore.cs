@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
@@ -23,15 +24,17 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
             using var connection = Open();
             using var version = Create(connection, "PRAGMA user_version;");
             var schema = (long)version.ExecuteScalar()!;
-            if (schema is not (0 or 1))
+            if (schema is not (0 or 1 or 2))
             {
                 throw new InvalidDataException($"Unsupported database version {schema}.");
             }
 
             using var wal = Create(connection, "PRAGMA journal_mode=WAL;");
             wal.ExecuteNonQuery();
-            using var migration = Create(connection, """
-                BEGIN IMMEDIATE;
+            if (schema == 2) return;
+
+            using var transaction = connection.BeginTransaction();
+            using var migration = Create(connection, schema == 0 ? """
                 CREATE TABLE IF NOT EXISTS runs (
                     scenario TEXT PRIMARY KEY, payload BLOB NOT NULL, digest BLOB NOT NULL
                 );
@@ -48,10 +51,11 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
                     branch TEXT NOT NULL, id TEXT NOT NULL, request BLOB NOT NULL, result BLOB NOT NULL,
                     PRIMARY KEY (branch, id)
                 );
-                PRAGMA user_version=1;
-                COMMIT;
-                """);
+                """ : "DELETE FROM checkpoints;", transaction);
             migration.ExecuteNonQuery();
+            using var upgraded = Create(connection, "PRAGMA user_version=2;", transaction);
+            upgraded.ExecuteNonQuery();
+            transaction.Commit();
         }
         catch
         {
@@ -60,12 +64,24 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         }
     }
 
-    public RunState? Load(string scenarioId)
+    public LoadedRun Load(string scenarioId, int saveGeneration)
     {
         using var connection = Open();
         using var query = Create(connection, "SELECT payload, digest FROM runs WHERE scenario = $scenario;");
         query.Parameters.AddWithValue("$scenario", scenarioId);
-        return ReadState(query);
+        if (ReadPayload(query) is not { } payload) return default;
+
+        // The envelope can be read even when the previous generation used a different world schema.
+        using var document = JsonDocument.Parse(payload);
+        var root = document.RootElement;
+        var storedGeneration = root.TryGetProperty("saveGeneration", out var value) ? value.GetInt32() : 0;
+        if (storedGeneration > saveGeneration)
+        {
+            throw new InvalidDataException("The saved world belongs to a newer scenario generation.");
+        }
+        return storedGeneration < saveGeneration
+            ? new(null, root.GetProperty("branchId").GetGuid())
+            : new(Deserialize<RunState>(payload), null);
     }
 
     public RunState? Checkpoint(Guid branchId, DateOnly checkpointDate)
@@ -74,7 +90,7 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         using var query = BranchQuery(connection,
             "SELECT payload, digest FROM checkpoints WHERE branch = $branch AND day = $day;", branchId);
         query.Parameters.AddWithValue("$day", checkpointDate.DayNumber);
-        return ReadState(query);
+        return ReadPayload(query) is { } payload ? Deserialize<RunState>(payload) : null;
     }
 
     public IReadOnlyList<DateOnly> CheckpointDates(Guid branchId)
@@ -130,16 +146,29 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
     }
 
     public void Commit(RunState stateToCommit, IReadOnlyList<RunState> checkpoints, IReadOnlyList<WorldEvent> events,
-        WorldCommand? command = null)
+        WorldCommand? command = null, Guid? discardedBranch = null)
     {
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
+        if (discardedBranch is { } branch)
+        {
+            using var discard = BranchQuery(connection, """
+                DELETE FROM checkpoints WHERE branch = $branch;
+                DELETE FROM events WHERE branch = $branch;
+                DELETE FROM commands WHERE branch = $branch;
+                """, branch, transaction);
+            discard.ExecuteNonQuery();
+        }
+
         using var run = Create(connection, """
             INSERT INTO runs VALUES ($scenario, $payload, $digest)
             ON CONFLICT(scenario) DO UPDATE SET payload=excluded.payload, digest=excluded.digest;
             """, transaction);
         run.Parameters.AddWithValue("$scenario", stateToCommit.ScenarioId);
-        SetState(run, stateToCommit);
+        var current = SerializeState(stateToCommit);
+        var currentDigest = SHA256.HashData(current);
+        run.Parameters.AddWithValue("$payload", current);
+        run.Parameters.AddWithValue("$digest", currentDigest);
         run.ExecuteNonQuery();
 
         using var checkpoint = BranchQuery(connection, """
@@ -151,10 +180,10 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         var checkpointDigest = checkpoint.Parameters.Add("$digest", SqliteType.Blob);
         foreach (var state in checkpoints)
         {
-            var payload = Serialize(state);
+            var payload = ReferenceEquals(state, stateToCommit) ? current : SerializeState(state);
             checkpointDay.Value = state.World.Date.DayNumber;
             checkpointPayload.Value = payload;
-            checkpointDigest.Value = SHA256.HashData(payload);
+            checkpointDigest.Value = ReferenceEquals(payload, current) ? currentDigest : SHA256.HashData(payload);
             checkpoint.ExecuteNonQuery();
         }
 
@@ -198,7 +227,7 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         }
     }
 
-    private static RunState? ReadState(SqliteCommand query)
+    private static byte[]? ReadPayload(SqliteCommand query)
     {
         using var reader = query.ExecuteReader();
         if (!reader.Read())
@@ -210,14 +239,25 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         {
             throw new InvalidDataException("A stored world snapshot failed its integrity check.");
         }
-        return Deserialize<RunState>(payload);
+        if (payload.Length < 2 || payload[0] != 0x1f || payload[1] != 0x8b) return payload;
+
+        using var compressed = new MemoryStream(payload);
+        using var gzip = new GZipStream(compressed, CompressionMode.Decompress);
+        using var json = new MemoryStream();
+        gzip.CopyTo(json);
+        return json.ToArray();
     }
 
-    private static void SetState(SqliteCommand command, RunState state)
+    private static byte[] SerializeState(RunState state)
     {
-        var payload = Serialize(state);
-        command.Parameters.AddWithValue("$payload", payload);
-        command.Parameters.AddWithValue("$digest", SHA256.HashData(payload));
+        if (state.World.Regions.Length < 500) return Serialize(state);
+
+        using var buffer = new MemoryStream();
+        using (var gzip = new GZipStream(buffer, CompressionLevel.Fastest, leaveOpen: true))
+        {
+            JsonSerializer.Serialize(gzip, state, ScenarioLoader.JsonOptions);
+        }
+        return buffer.ToArray();
     }
 
     private static SqliteCommand Create(SqliteConnection connection, string sql, SqliteTransaction? transaction = null) =>

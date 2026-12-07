@@ -18,7 +18,7 @@ public static class ScenarioLoader
 
     private static void Validate(Scenario scenario)
     {
-        if (scenario.Version != 1 || scenario.Countries.IsDefaultOrEmpty || scenario.Currencies.IsDefaultOrEmpty
+        if (scenario.Version != 1 || scenario.SaveGeneration < 0 || scenario.Countries.IsDefaultOrEmpty || scenario.Currencies.IsDefaultOrEmpty
             || scenario.EnergyLinks.IsDefault || scenario.Start.Day != 1 || scenario.Start.Year >= 9999)
         {
             throw new InvalidDataException("The scenario version, dates or required collections are invalid.");
@@ -42,9 +42,21 @@ public static class ScenarioLoader
 
         foreach (var country in scenario.Countries)
         {
+            if (country.Opening is { } opening)
+            {
+                ValidateOpening(opening);
+            }
             if (country.ElectionLaw is { } law)
             {
                 ValidateElectionLaw(law, scenario.Start);
+            }
+            if (country.ExecutiveElectionLaw is { } executive)
+            {
+                ValidateExecutiveElectionLaw(executive, scenario.Start);
+            }
+            if (country.ParliamentaryProfile is { } profile)
+            {
+                ValidateParliamentaryProfile(country, profile, scenario.Start);
             }
         }
 
@@ -56,6 +68,14 @@ public static class ScenarioLoader
             || region.IndustrialEnergy < 0))
         {
             throw new InvalidDataException("Regional calibration values are out of range.");
+        }
+
+        foreach (var region in regions.Values)
+        {
+            if (region.Opening is { } opening)
+            {
+                ValidateOpening(opening);
+            }
         }
 
         if (scenario.EnergyLinks.Any(link => link.FromRegionId == link.ToRegionId || link.MonthlyUnits <= 0
@@ -94,11 +114,25 @@ public static class ScenarioLoader
         }
     }
 
+    private static void ValidateOpening(OpeningStatistics opening)
+    {
+        if (!Nonnegative(opening.Employment) || opening.Employment is <= 0 or > 1 ||
+            !Nonnegative(opening.LaborForceShare) || opening.LaborForceShare is <= 0 or > 1 ||
+            !Nonnegative(opening.PurchasingPower) || opening.PurchasingPower == 0 ||
+            !Nonnegative(opening.Satisfaction) || opening.Satisfaction > 100 ||
+            !Nonnegative(opening.EducationCoverage) || opening.EducationCoverage > 1 ||
+            !Nonnegative(opening.HealthCoverage) || opening.HealthCoverage > 1 ||
+            !Nonnegative(opening.GovernmentSupport) || opening.GovernmentSupport > 100)
+        {
+            throw new InvalidDataException("Opening statistics are out of range.");
+        }
+    }
+
     private static void ValidateElectionLaw(ElectionLaw law, DateOnly start)
     {
         if (string.IsNullOrWhiteSpace(law.Chamber) || law.TermYears is < 1 or > 12 ||
             law.PreviousElection >= start || law.FirstElection <= start || law.FirstElection.Year >= 9999 ||
-            !Enum.IsDefined(law.PollingWeekday) || law.PollingWeek is < 1 or > 4 ||
+            law.PollingMonth is < 1 or > 12 || !ValidPollingRule(law.PollingWeekday, law.PollingWeek, law.PollingStartDay) ||
             !IsHistoricalSource(law.LawSource) || !IsHistoricalSource(law.ElectionSource))
         {
             throw new InvalidDataException("A historical election law requires a sourced date, term and polling schedule.");
@@ -115,7 +149,64 @@ public static class ScenarioLoader
         }
     }
 
-    private static bool IsHistoricalSource(string source) =>
+    private static void ValidateParliamentaryProfile(CountryDefinition country, ParliamentaryProfile profile, DateOnly start)
+    {
+        if (country.ElectionLaw is not { FormsGovernment: true } || country.ExecutiveElectionLaw is not null ||
+            !ValidOpeningOffice(profile.HeadOfGovernment, start) || !ValidOpeningOffice(profile.HeadOfState, start) ||
+            profile.HeadOfStateTermYears is < 1 or > 12 || !IsHistoricalSource(profile.CabinetSource) ||
+            profile.OpeningGoverningParties is not { Count: > 0 } parties || parties.Any(string.IsNullOrWhiteSpace) ||
+            parties.Distinct(StringComparer.OrdinalIgnoreCase).Count() != parties.Count)
+        {
+            throw new InvalidDataException("A parliamentary profile requires a cabinet-forming legislature and sourced opening officeholders.");
+        }
+        if (profile.HeadOfStateTermYears is { } years &&
+            (!IsHistoricalSource(profile.HeadOfStateTermSource) || profile.HeadOfState.InOfficeSince.Year > 9999 - years ||
+                profile.HeadOfState.InOfficeSince.AddYears(years) <= start))
+        {
+            throw new InvalidDataException("A fixed head-of-state term requires a source and an incumbent with an active term.");
+        }
+    }
+
+    private static bool ValidOpeningOffice(OpeningOffice? office, DateOnly start) =>
+        office is not null && !string.IsNullOrWhiteSpace(office.Title) && !string.IsNullOrWhiteSpace(office.Holder) &&
+        office.InOfficeSince != default && office.InOfficeSince <= start && IsHistoricalSource(office.Source);
+
+    private static void ValidateExecutiveElectionLaw(ExecutiveElectionLaw law, DateOnly start)
+    {
+        if (string.IsNullOrWhiteSpace(law.Office) || law.TermYears is < 1 or > 12 || law.MaximumConsecutiveTerms < 1 ||
+            law.OpeningOfficeholder is not { } opening || string.IsNullOrWhiteSpace(opening.Name) ||
+            opening.ConsecutiveTerms < 1 || opening.ConsecutiveTerms > law.MaximumConsecutiveTerms ||
+            law.PreviousElection == default || law.PreviousElection >= start ||
+            opening.TermStarted <= law.PreviousElection || opening.TermStarted > start ||
+            law.FirstElection <= start || law.FirstElection.Year >= 9999 || law.FirstInauguration <= law.FirstElection ||
+            law.FirstInauguration.Year > law.FirstElection.Year + 1 ||
+            (law.FirstInauguration.Month == 2 && law.FirstInauguration.Day == 29) ||
+            !ValidPollingRule(law.PollingWeekday, law.PollingWeek, law.PollingStartDay) ||
+            !IsHistoricalSource(law.LawSource) || !IsHistoricalSource(law.PollingSource) ||
+            !IsHistoricalSource(law.ElectionSource) || !IsHistoricalSource(law.OfficeholderSource))
+        {
+            throw new InvalidDataException("A historical executive schedule requires sourced polling dates, terms and an opening officeholder.");
+        }
+
+        // Check the whole recurring window so a calendar shift cannot move inauguration ahead of polling.
+        var pollingStart = law.PollingStartDay + (law.PollingWeek - 1) * 7;
+        var pollingMonth = law.FirstElection.Month;
+        var latestPollingDay = pollingStart + 6;
+        if (latestPollingDay > DateTime.DaysInMonth(2001, pollingMonth) ||
+            law.FirstElection.Day < pollingStart || law.FirstElection.Day > latestPollingDay ||
+            law.FirstElection.DayOfWeek != law.PollingWeekday ||
+            (law.FirstInauguration.Year == law.FirstElection.Year &&
+                law.FirstInauguration <= new DateOnly(law.FirstElection.Year, pollingMonth, latestPollingDay)) ||
+            (law.TermYears == 1 && law.FirstInauguration >= new DateOnly(law.FirstElection.Year + 1, pollingMonth, pollingStart)))
+        {
+            throw new InvalidDataException("The executive inauguration must fall between ordinary polling dates.");
+        }
+    }
+
+    private static bool ValidPollingRule(DayOfWeek weekday, int week, int startDay) =>
+        Enum.IsDefined(weekday) && week is >= 1 and <= 4 && startDay is >= 1 and <= 7 && startDay + week * 7 - 1 <= 28;
+
+    private static bool IsHistoricalSource(string? source) =>
         Uri.TryCreate(source, UriKind.Absolute, out var url) && url.Scheme == Uri.UriSchemeHttps;
 
     private static void ValidateCivilTransport(CivilTransportDefinition transport, Scenario scenario,

@@ -22,13 +22,16 @@ public sealed class WorldRunner
         _store = store;
         _clock = clock;
         _engine = new WorldEngine(scenario);
-        var existing = store.Load(scenario.Id);
-        _current = existing is null
-            ? new(Guid.NewGuid(), Guid.NewGuid(), scenario.Id, true, _engine.Create(), 1, true, 0)
-            : RestoreElections(existing);
-        if (existing is null)
+        var (existing, discardedBranch) = store.Load(scenario.Id, scenario.SaveGeneration);
+        if (existing is not null && _engine.CanRestore(existing.World))
         {
-            _store.Commit(_current, [_current], []);
+            _current = RestoreElections(existing);
+        }
+        else
+        {
+            _current = new(Guid.NewGuid(), Guid.NewGuid(), scenario.Id, true, _engine.Create(), 1, true, 0, scenario.SaveGeneration);
+            _store.Commit(_current, IsAnnualCheckpoint(scenario.Start) ? [_current] : [], [],
+                discardedBranch: discardedBranch ?? existing?.BranchId);
         }
         ResetClock();
     }
@@ -57,7 +60,10 @@ public sealed class WorldRunner
     public RunState? Checkpoint(DateOnly date) =>
         _store.Checkpoint(Current.BranchId, date) is { } stored ? RestoreElections(stored) : null;
 
-    private RunState RestoreElections(RunState run) => run with { World = _engine.RestoreElections(run.World) };
+    private RunState RestoreElections(RunState run) => run with
+    {
+        World = _engine.RestoreElections(run.World, eventId => _store.ReadEvent(run.BranchId, eventId)),
+    };
 
     public IReadOnlyList<DateOnly> Checkpoints() => _store.CheckpointDates(Current.BranchId);
     public IReadOnlyList<WorldEvent> Events(DateOnly through) => _store.ReadEvents(Current.BranchId, through, 50);
@@ -66,7 +72,7 @@ public sealed class WorldRunner
     public static bool IsValid(WorldCommand command) => command.Id != Guid.Empty && command.Kind switch
     {
         "speed" => command.Speed is { } speed && SimulationClock.IsValidSpeed(speed),
-        "play" or "pause" or "step" or "month" or "save" => command.Speed is null,
+        "play" or "pause" or "step" or "month" => command.Speed is null,
         _ => false
     };
 
@@ -219,7 +225,7 @@ public sealed class WorldRunner
         {
             next = next with { World = _engine.Advance(next.World, next.ShockEnabled) };
             events.AddRange(next.World.Events);
-            if (next.World.Date.Day == 1)
+            if (IsAnnualCheckpoint(next.World.Date))
             {
                 checkpoints.Add(next);
             }
@@ -229,13 +235,11 @@ public sealed class WorldRunner
         {
             next = next with { Paused = true };
         }
-        if (command?.Kind == "save")
-        {
-            checkpoints.Add(next);
-        }
         _store.Commit(next, checkpoints, events, command);
         _current = next;
     }
+
+    private static bool IsAnnualCheckpoint(DateOnly date) => date is { Month: 1, Day: 1 };
 
     private void ResetClock()
     {

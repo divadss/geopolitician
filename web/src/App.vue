@@ -8,7 +8,7 @@ import TourismPanel from './TourismPanel.vue'
 import ServicesPanel from './ServicesPanel.vue'
 import TerminalPanel from './TerminalPanel.vue'
 import { infrastructureLabels, request } from './api'
-import type { AtlasCountry, AtlasDirectory, AtlasRegion, Command, EnergyMonth, FoodComparisonMonth, HistoricalInfrastructure, InfrastructureKind, Scenario, ServiceComparison, TaxEstimate, TerminalComparisonMonth, TourismComparisonMonth, World, WorldEvent } from './api'
+import type { AtlasCountry, AtlasDirectory, AtlasRegion, Command, HistoricalInfrastructure, InfrastructureKind, Scenario, World, WorldEvent } from './api'
 import { metrics, palette } from './map-metrics'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
 
@@ -16,7 +16,6 @@ const scenarios = ref<Scenario[]>([])
 const scenario = ref<Scenario>()
 const world = shallowRef<World>()
 const atlas = shallowRef<AtlasDirectory>()
-const previous = shallowRef<World>()
 const date = ref('')
 const savedDates = ref<string[]>([])
 const selected = ref('')
@@ -34,11 +33,6 @@ const busy = ref(false)
 const loadedAt = ref(0)
 const now = ref(0)
 const cause = shallowRef<WorldEvent>()
-const compare = shallowRef<EnergyMonth[]>([])
-const foodComparison = shallowRef<FoodComparisonMonth[]>([])
-const tourismComparison = shallowRef<TourismComparisonMonth[]>([])
-const serviceComparison = shallowRef<ServiceComparison | null>(null)
-const terminalComparison = shallowRef<TerminalComparisonMonth[]>([])
 const terminals = ref(false)
 const selectedTerminal = ref('')
 const infrastructure = shallowRef<HistoricalInfrastructure>()
@@ -46,8 +40,6 @@ const showInfrastructure = ref(false)
 const loadingInfrastructure = ref(false)
 const selectedInfrastructureId = ref('')
 const infrastructureKinds = Object.keys(infrastructureLabels) as InfrastructureKind[]
-const estimates = shallowRef<TaxEstimate[]>([])
-const taxRate = ref(40)
 const detailsOpen = ref(false)
 const historyOpen = ref(false)
 let refreshPending = false
@@ -59,14 +51,12 @@ let stopped = false
 const hub = new HubConnectionBuilder().withUrl('/live').withAutomaticReconnect().build()
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
-const shortDates = new Intl.DateTimeFormat('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' })
 const speeds = [[1, '1 day / min'], [6, '1 day / 10 s'], [60, '1 day / s'], [420, '7 days / s'],
   [1800, '30 days / s'], [5400, '90 days / s']] as const
 
 const country = computed(() => world.value?.countries.find(item =>
   item.id === selected.value || item.regions.some(region => region.id === selected.value)))
 const region = computed(() => country.value?.regions.find(item => item.id === selected.value && item.id !== country.value?.id))
-const territory = computed(() => region.value ?? country.value)
 const atlasIndex = computed(() => {
   const entries = new Map<string, { country: AtlasCountry; region?: AtlasRegion }>()
   for (const country of atlas.value?.countries ?? []) {
@@ -76,12 +66,8 @@ const atlasIndex = computed(() => {
   return entries
 })
 const atlasEntry = computed(() => atlasIndex.value.get(selected.value))
-const referenceProfile = computed(() => {
-  const entry = atlasEntry.value
-  if (!entry || entry.region) return null
-  const { country } = entry
-  return country.population !== null || country.areaKm2 !== null || country.gdpPerCapita !== null ? country : null
-})
+const territory = computed(() => atlasEntry.value?.region ? region.value : region.value ?? country.value)
+const regionalMetrics = computed(() => metric.value !== 'none' && metric.value !== 'regime')
 const infrastructureSites = computed(() => showInfrastructure.value ? infrastructure.value?.sites ?? [] : [])
 const infrastructureGroups = computed(() => infrastructureKinds.map(kind => ({
   kind,
@@ -89,24 +75,13 @@ const infrastructureGroups = computed(() => infrastructureKinds.map(kind => ({
 })))
 const selectedInfrastructure = computed(() =>
   infrastructureSites.value.find(site => site.id === selectedInfrastructureId.value))
-const comparisonRegion = computed(() => region.value?.id ??
-  (country.value?.id === 'CZE' ? 'CZ-20' : country.value?.id === 'LYD' ? 'LYD-01' : country.value?.regions[0]?.id))
-const comparisonRows = computed(() => compare.value.flatMap(row => {
-  const match = row.regions.find(item => item.id === comparisonRegion.value)
-  return match ? [{ date: row.date, ...match }] : []
-}))
-const previousTerritory = computed(() => {
-  const previousCountry = previous.value?.countries.find(item => item.id === country.value?.id)
-  return region.value ? previousCountry?.regions.find(item => item.id === region.value?.id) : previousCountry
-})
 const stats = computed(() => {
   const item = territory.value
   if (!item) return []
-  const old = previousTerritory.value
   return [
-    { name: 'Employment', value: percent(item.employment), change: old ? signed((item.employment - old.employment) * 100, ' pp') : '' },
-    { name: 'Purchasing power', value: numbers.format(item.purchasingPower), change: old ? signed(item.purchasingPower - old.purchasingPower, ' pts') : '' },
-    { name: 'Satisfaction', value: numbers.format(item.satisfaction) + ' / 100', change: old ? signed(item.satisfaction - old.satisfaction, ' pts') : '' },
+    { name: 'Employment', value: percent(item.employment) },
+    { name: 'Purchasing power', value: numbers.format(item.purchasingPower) },
+    { name: 'Satisfaction', value: numbers.format(item.satisfaction) + ' / 100' },
   ]
 })
 const progress = computed(() => {
@@ -122,15 +97,15 @@ const territoryRoutes = computed(() => world.value?.energyRoutes.filter(route =>
     (item.id === route.from.id || item.id === route.to.id))) ?? [])
 
 function percent(num: number) { return numbers.format(num * 100) + '%' }
-function signed(num: number, unit: string) { return (num > 0.0001 ? '+' : '') + numbers.format(num) + unit }
 function displayDate(value: string) { return dates.format(new Date(value + 'T00:00:00Z')) }
-function displayMonth(value: string) { return shortDates.format(new Date(value + 'T00:00:00Z')) }
 function path(id: string) { return '/' + encodeURIComponent(id) }
 function report(reason: unknown) { error.value = reason instanceof Error ? reason.message : String(reason) }
 
 async function refresh(force = false) {
   const id = scenario.value?.id
   const at = date.value
+  const territoryId = selected.value
+  const includeRegionalMetrics = regionalMetrics.value
   if (!id || stopped) return
   if (refreshPending) {
     refreshQueued ||= force
@@ -138,22 +113,20 @@ async function refresh(force = false) {
   }
   refreshPending = true
   try {
-    const next = await request<World>(path(id) + (at ? '?date=' + encodeURIComponent(at) : ''))
-    if (stopped || id !== scenario.value?.id || at !== date.value) return
-    const month = next.date.slice(0, 7)
-    const refreshHistory = !world.value || world.value.date.slice(0, 7) !== month || force
+    const parameters = new URLSearchParams()
+    if (at) parameters.set('date', at)
+    if (territoryId) parameters.set('territory', territoryId)
+    if (includeRegionalMetrics) parameters.set('regionalMetrics', 'true')
+    const next = await request<World>(path(id) + '?' + parameters.toString())
+    if (stopped || id !== scenario.value?.id || at !== date.value ||
+        territoryId !== selected.value || includeRegionalMetrics !== regionalMetrics.value) return
+    const refreshHistory = !world.value || world.value.date.slice(0, 4) !== next.date.slice(0, 4) || force
     loadedAt.value = performance.now()
     world.value = next
     if (refreshHistory) {
       const timeline = await request<string[]>(path(id) + '/history')
       if (id !== scenario.value?.id || at !== date.value) return
       savedDates.value = timeline
-      const prior = timeline.find(item => item.slice(0, 7) < month && item.endsWith('-01'))
-      if (!prior) previous.value = undefined
-      else if (previous.value?.date !== prior) {
-        const earlier = await request<World>(path(id) + '?date=' + encodeURIComponent(prior))
-        if (id === scenario.value?.id && at === date.value) previous.value = earlier
-      }
     }
     error.value = ''
   } catch (reason) {
@@ -170,19 +143,18 @@ async function refresh(force = false) {
 function switchScenario(id: string) {
   scenario.value = scenarios.value.find(item => item.id === id)
   world.value = undefined
-  previous.value = undefined
   savedDates.value = []
   date.value = ''
   showInfrastructure.value = false
   if (scenario.value?.map === 'fiction') basemap.value = 'political'
   if (!metricAvailable(metric.value)) metric.value = 'none'
   select('', '')
-  compare.value = []
-  foodComparison.value = []
-  tourismComparison.value = []
-  serviceComparison.value = null
-  terminalComparison.value = []
   void refresh(true)
+}
+
+function chooseBasemap(mode: Basemap) {
+  basemap.value = mode
+  if (mode === 'political') metric.value = 'none'
 }
 
 function metricAvailable(key: Metric) {
@@ -316,37 +288,11 @@ function keyboard(event: KeyboardEvent) {
 
 watch(date, () => {
   cause.value = undefined
-  previous.value = undefined
   void refresh(true)
 })
-watch([tab, scenario, () => country.value?.id, () => country.value?.referenceIncomeTaxRate, taxRate],
-  async ([activeTab, activeScenario, countryId, referenceRate, rate]) => {
-  if (!activeScenario) return
-  try {
-    if (activeTab === 'energy' && compare.value.length === 0) {
-      const result = await request<EnergyMonth[]>(path(activeScenario.id) + '/energy-comparison')
-      if (scenario.value?.id === activeScenario.id) compare.value = result
-    } else if (activeTab === 'food' && activeScenario.hasHarvestComparison && foodComparison.value.length === 0) {
-      const result = await request<FoodComparisonMonth[]>(path(activeScenario.id) + '/food-comparison')
-      if (scenario.value?.id === activeScenario.id) foodComparison.value = result
-    } else if (activeTab === 'tourism' && activeScenario.hasTourismComparison && tourismComparison.value.length === 0) {
-      const result = await request<TourismComparisonMonth[]>(path(activeScenario.id) + '/tourism-comparison')
-      if (scenario.value?.id === activeScenario.id) tourismComparison.value = result
-    } else if (activeTab === 'services' && activeScenario.hasPublicServices && !serviceComparison.value) {
-      const result = await request<ServiceComparison>(path(activeScenario.id) + '/service-comparison')
-      if (scenario.value?.id === activeScenario.id) serviceComparison.value = result
-    } else if (activeTab === 'terminals' && activeScenario.hasTerminalComparison && terminalComparison.value.length === 0) {
-      const result = await request<TerminalComparisonMonth[]>(path(activeScenario.id) + '/terminal-comparison')
-      if (scenario.value?.id === activeScenario.id) terminalComparison.value = result
-    } else if (activeTab === 'tax' && countryId && referenceRate !== undefined) {
-      const result = await request<TaxEstimate[]>(path(activeScenario.id) + '/tax-projection?rate=' +
-        rate / 100 + '&referenceRate=' + referenceRate)
-      if (scenario.value?.id === activeScenario.id && country.value?.id === countryId &&
-        rate === taxRate.value) estimates.value = result
-    }
-  } catch (reason) {
-    report(reason)
-  }
+watch([selected, regionalMetrics], () => { void refresh(true) })
+watch(metric, active => {
+  if (active !== 'none' && basemap.value === 'political' && scenario.value?.map === 'earth') basemap.value = 'combined'
 })
 
 onMounted(async () => {
@@ -355,7 +301,7 @@ onMounted(async () => {
   timer = setInterval(() => { now.value = performance.now() }, 100)
   fallback = setInterval(() => { if (!date.value) void refresh() }, 2500)
   hub.on('updated', (id: string) => {
-    if (id === scenario.value?.id && !date.value) void refresh()
+    if (id === scenario.value?.id && !date.value && performance.now() - loadedAt.value >= 650) void refresh()
   })
   hub.onreconnected(() => { if (!date.value) void refresh(true) })
   try {
@@ -448,7 +394,7 @@ onUnmounted(() => {
               <button
                 v-for="mode in (['political', 'physical', 'combined'] as const)" :key="mode"
                 :aria-pressed="basemap === mode" :disabled="scenario?.map === 'fiction' && mode !== 'political'"
-                @click="basemap = mode"
+                @click="chooseBasemap(mode)"
               >{{ mode.charAt(0).toUpperCase() + mode.slice(1) }}</button>
             </div>
             <select v-model="metric" aria-label="Map indicator">
@@ -491,7 +437,6 @@ onUnmounted(() => {
               <div v-for="(label, index) in metrics[metric].legend" :key="label"><i :style="{ background: palette[index] }" />{{ label }}</div>
               <div><i class="missing" />No model data</div>
             </div>
-            <span>Natural Earth · World Bank</span>
           </div>
         </section>
 
@@ -516,12 +461,6 @@ onUnmounted(() => {
             <p v-if="selectedInfrastructure.containerVesselCalls !== null" class="comparison-note">
               The total covers the entire harbor.
             </p>
-            <h3>Historical sources</h3>
-            <ul class="historical-sources">
-              <li v-for="source in selectedInfrastructure.sources" :key="source.url">
-                <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.name }}</a>
-              </li>
-            </ul>
           </section>
           <div v-else class="inspector-body">
             <label v-if="atlasEntry?.country.regions.length" class="territory-picker">
@@ -535,8 +474,8 @@ onUnmounted(() => {
               </select>
             </label>
             <div class="territory-title">
-              <div v-if="country" class="flag" :class="'flag-' + country.flag" aria-hidden="true">
-                <img v-if="['cz', 'no', 'de'].includes(country.flag)" :src="'/flags/' + country.flag + '.svg'" alt="">
+              <div v-if="country?.flag" class="flag" aria-hidden="true">
+                <svg viewBox="0 0 640 480"><use :href="'/flags/catalog.svg#flag-' + country.flag" /></svg>
               </div>
               <div>
                 <button v-if="atlasEntry?.region" class="text-button breadcrumb" @click="chooseAtlasCountry(atlasEntry.country.id)">
@@ -546,7 +485,7 @@ onUnmounted(() => {
                 <span class="eyebrow">{{ atlasEntry?.region || region ? 'First-level region' : 'Country profile' }}</span>
               </div>
             </div>
-            <p class="coverage">{{ territory ? 'Illustrative simulation data' : 'Reference geography' }}</p>
+            <p v-if="territory && world" class="coverage">{{ displayDate(world.date) }}</p>
             <template v-if="territory && country">
               <div class="tabs" aria-label="Territory view">
                 <button :aria-pressed="tab === 'overview'" @click="tab = 'overview'">Overview</button>
@@ -562,93 +501,96 @@ onUnmounted(() => {
                 <div class="metrics">
                   <div v-for="item in stats" :key="item.name" class="metric-row">
                     <span>{{ item.name }}</span><strong>{{ item.value }}</strong>
-                    <span v-if="item.change" class="change">{{ item.change }}</span>
                   </div>
                 </div>
-                <p v-if="previousTerritory && previous" class="comparison-note">Change since {{ displayDate(previous.date) }}</p>
                 <button v-if="region?.causeId" class="cause-link" @click="openCause(region.causeId)">Why did these indicators change? →</button>
                 <dl>
                   <div><dt>Population</dt><dd>{{ numbers.format(territory.population) }}</dd></div>
-                  <div><dt>GDP per capita <small>Annualized · 2000 USD</small></dt><dd>${{ numbers.format(territory.gdpPerCapita) }}</dd></div>
+                  <div><dt>GDP per capita</dt><dd>${{ numbers.format(territory.gdpPerCapita) }}</dd></div>
                   <div v-if="region"><dt>Industrial energy coverage</dt><dd>{{ percent(region.energyCoverage) }}</dd></div>
                   <div v-if="!region"><dt>Government support</dt><dd>{{ numbers.format(country.governmentSupport) }}%</dd></div>
-                  <div v-if="!region">
-                    <dt>{{ country.election?.projected ? 'Projected election' : 'Next election' }}</dt>
-                    <dd>{{ country.nextElection === '9999-12-31' ? '—' : displayDate(country.nextElection) }}</dd>
-                  </div>
-                  <div v-if="!region && country.election">
-                    <dt>{{ country.election.chamber }} term</dt>
-                    <dd>{{ country.election.termYears }} years</dd>
-                  </div>
+                  <div v-if="!region"><dt>Political regime</dt><dd>{{ country.regime === 'Unspecified' ? '—' : country.regime }}</dd></div>
+                  <template v-if="!region && country.parliamentary">
+                    <div
+                      v-for="office in [country.parliamentary.headOfGovernment, country.parliamentary.headOfState]"
+                      :key="office.title"
+                    >
+                      <dt>{{ office.title }}</dt>
+                      <dd>
+                        {{ office.holder ?? 'Simulated officeholder' }}
+                        <time class="office-date" :datetime="office.inOfficeSince">
+                          {{ office.termYears ? 'Term began' : 'Since' }} {{ displayDate(office.inOfficeSince) }}
+                        </time>
+                      </dd>
+                    </div>
+                    <div v-if="country.parliamentary.governingParties.length">
+                      <dt>Governing parties</dt><dd>{{ country.parliamentary.governingParties.join(', ') }}</dd>
+                    </div>
+                  </template>
+                  <template v-if="!region && country.election">
+                    <div>
+                      <dt>{{ country.election.chamber }} term</dt>
+                      <dd>{{ country.election.termIsMaximum ? 'Up to ' : '' }}{{ country.election.termYears }} years</dd>
+                    </div>
+                    <div v-if="country.election.nextElection">
+                      <dt>{{ country.election.recordedPollingDate ? 'Next' : 'Projected' }} legislative election</dt>
+                      <dd>{{ displayDate(country.election.nextElection) }}</dd>
+                    </div>
+                  </template>
+                  <template v-if="!region && country.executive">
+                    <div><dt>{{ country.executive.office }}</dt><dd>{{ country.executive.incumbent ?? 'Simulated officeholder' }}</dd></div>
+                    <div><dt>Presidential term</dt><dd>{{ country.executive.termYears }} years</dd></div>
+                    <div><dt>Term started</dt><dd>{{ displayDate(country.executive.termStarted) }}</dd></div>
+                    <div v-if="country.executive.nextElection">
+                      <dt>{{ country.executive.recordedPollingDate ? 'Next' : 'Projected' }} presidential election</dt>
+                      <dd>{{ displayDate(country.executive.nextElection) }}</dd>
+                    </div>
+                    <div v-if="country.executive.inauguration">
+                      <dt>Upcoming inauguration</dt><dd>{{ displayDate(country.executive.inauguration) }}</dd>
+                    </div>
+                  </template>
                   <div><dt>Policy rate <small>{{ country.currency }}</small></dt><dd>{{ percent(country.policyRate) }}</dd></div>
                 </dl>
-                <p v-if="!region && country.election" class="election-sources comparison-note">
-                  <a :href="country.election.lawSource" target="_blank" rel="noopener noreferrer">Baseline election law</a>
-                  <a :href="country.election.electionSource" target="_blank" rel="noopener noreferrer">Election record</a>
-                </p>
               </template>
               <EconomicPanel
                 v-else-if="tab === 'economy'" :currency="country.currency"
                 :accounts="region?.accounts ?? null" :budget="country.budget" :regional="!!region"
               />
               <template v-else-if="tab === 'energy'">
+                <dl aria-label="Energy balance">
+                  <div><dt>Industrial energy coverage</dt><dd>{{ percent(region?.energyCoverage ?? country.energy.coverage) }}</dd></div>
+                  <div><dt>Energy stock</dt><dd>{{ numbers.format(region?.energyStock ?? country.energy.stock) }} units</dd></div>
+                  <div><dt>Imports</dt><dd>{{ numbers.format(region?.energyImports ?? country.energy.imports) }} units</dd></div>
+                  <div><dt>Exports</dt><dd>{{ numbers.format(region?.energyExports ?? country.energy.exports) }} units</dd></div>
+                </dl>
                 <dl v-if="territoryRoutes.length">
                   <div v-for="route in territoryRoutes" :key="route.from.id + '/' + route.to.id">
                     <dt>{{ route.from.name }} → {{ route.to.name }}</dt>
                     <dd>{{ route.delivered }} / {{ route.contracted }} units</dd>
                   </div>
                 </dl>
-                <h3>Energy disruption comparison</h3>
-                <p class="comparison-note">Paired replay for {{ region?.name ?? country.regions.find(item => item.id === comparisonRegion)?.name }}.
-                  Output changes compare each sector with normal deliveries at 2000 prices.</p>
-                <table>
-                  <thead><tr><th>Settlement</th><th>Coverage</th><th>Baseline</th><th>Industry Δ</th><th>Services Δ</th></tr></thead>
-                  <tbody>
-                    <tr v-for="entry in comparisonRows" :key="entry.date">
-                      <td>{{ displayMonth(entry.date) }}</td>
-                      <td>{{ percent(entry.energyCoverage) }}</td><td>{{ percent(entry.baselineCoverage) }}</td>
-                      <td>{{ entry.industryOutputChange === null ? '—' : signed(entry.industryOutputChange * 100, '%') }}</td>
-                      <td>{{ entry.serviceOutputChange === null ? '—' : signed(entry.serviceOutputChange * 100, '%') }}</td>
-                    </tr>
-                  </tbody>
-                </table>
               </template>
               <FoodPanel
                 v-else-if="tab === 'food'" :region="region" :market="world?.foodMarket ?? null"
-                :comparison="foodComparison" :currency="country.currency" @cause="openCause"
+                :currency="country.currency" @cause="openCause"
               />
               <TourismPanel
                 v-else-if="tab === 'tourism'" :region="region" :country="country"
-                :routes="world?.passengerRoutes ?? []" :comparison="tourismComparison" @cause="openCause"
+                :routes="world?.passengerRoutes ?? []" @cause="openCause"
               />
               <ServicesPanel
                 v-else-if="tab === 'services'" :region="region" :country="country"
-                :routes="world?.healthcareRoutes ?? []" :comparison="serviceComparison" @cause="openCause"
+                :routes="world?.healthcareRoutes ?? []" @cause="openCause"
               />
               <TerminalPanel
                 v-else-if="tab === 'terminals'" :region="region" :country="country"
-                :transport="world?.civilTransport ?? null" :comparison="terminalComparison" :selected-terminal="selectedTerminal"
+                :transport="world?.civilTransport ?? null" :selected-terminal="selectedTerminal"
                 @terminal="selectedTerminal = $event" @cause="openCause"
               />
               <template v-else>
-                <h3>Income tax projection</h3>
-                <label class="tax-rate">Proposed rate <strong>{{ taxRate }}%</strong>
-                  <input v-model.number="taxRate" type="range" min="0" max="90">
-                </label>
-                <p class="comparison-note">Monthly revenue in millions on a reference base of 1,000. The modeled sensitivity range varies tax-base elasticity.</p>
-                <table>
-                  <thead><tr><th>Horizon</th><th>Receipts</th><th>Base effect</th><th>Range</th></tr></thead>
-                  <tbody>
-                    <tr v-for="entry in estimates" :key="entry.month">
-                      <td>{{ entry.month ? entry.month + ' months' : 'Static' }}</td>
-                      <td>{{ numbers.format(entry.revenue) }}</td>
-                      <td>{{ signed(entry.baseEffect, '') }}</td>
-                      <td>{{ numbers.format(entry.lower) }}–{{ numbers.format(entry.upper) }}</td>
-                    </tr>
-                  </tbody>
-                </table>
-                <dl>
-                  <div v-if="estimates[0]"><dt>Direct rate effect</dt><dd>{{ signed(estimates[0].rateEffect, 'm') }}</dd></div>
+                <h3>National taxes</h3>
+                <dl aria-label="Current taxes">
+                  <div><dt>Current sales tax</dt><dd>{{ percent(country.salesTaxRate) }}</dd></div>
                   <div><dt>Current income tax</dt><dd>{{ percent(country.incomeTaxRate) }}</dd></div>
                   <div><dt>Income tax collected</dt><dd>{{ numbers.format(country.incomeTaxCollected) }}m {{ country.currency }}</dd></div>
                   <div><dt>Sales tax collected</dt><dd>{{ numbers.format(country.salesTaxCollected) }}m {{ country.currency }}</dd></div>
@@ -656,21 +598,7 @@ onUnmounted(() => {
                 </dl>
               </template>
             </template>
-            <section v-if="referenceProfile && (!territory || tab === 'overview')" class="reference-profile" aria-label="Historical statistics">
-              <h3>Historical statistics · {{ atlas?.referenceYear }}</h3>
-              <dl>
-                <div v-if="referenceProfile.population !== null"><dt>Population in 2000</dt><dd>{{ numbers.format(referenceProfile.population) }}</dd></div>
-                <div v-if="referenceProfile.gdpPerCapita !== null"><dt>GDP per capita in 2000</dt><dd>${{ numbers.format(referenceProfile.gdpPerCapita) }}</dd></div>
-                <div v-if="referenceProfile.areaKm2 !== null"><dt>Land area</dt><dd>{{ numbers.format(referenceProfile.areaKm2) }} km²</dd></div>
-              </dl>
-              <a
-                class="comparison-note" href="https://databank.worldbank.org/source/world-development-indicators"
-                target="_blank" rel="noopener noreferrer"
-              >World Bank World Development Indicators</a>
-            </section>
-            <p v-else-if="!territory" class="comparison-note">
-              {{ atlasEntry?.region ? 'Regional statistics are unavailable.' : 'Year-2000 statistics are unavailable for this territory.' }}
-            </p>
+            <p v-else class="comparison-note">Loading simulation data…</p>
             <article v-if="cause" class="cause">
               <span class="eyebrow">{{ displayDate(cause.date) }}</span>
               <h3>{{ cause.title }}</h3>
@@ -691,7 +619,6 @@ onUnmounted(() => {
             </select>
           </label>
           <button v-if="date" @click="date = ''">Back to live</button>
-          <button v-else :disabled="!isLive || busy" @click="command('save')">Save snapshot</button>
         </section>
         <section v-if="historyOpen" class="dispatches" aria-label="World dispatches">
           <div class="dispatch-heading"><span class="eyebrow">World dispatches</span><span>{{ rows.length }}</span></div>

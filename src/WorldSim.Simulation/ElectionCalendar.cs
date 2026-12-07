@@ -5,39 +5,76 @@ namespace WorldSim.Simulation;
 
 internal static class ElectionCalendar
 {
-    public static CountryState Initialize(CountryState state, ElectionLaw? law, DateOnly start) => law is null
-        ? state with { NextElection = AddYears(start, 4) }
-        : state with { NextElection = law.FirstElection, ElectionCycle = new(law.PreviousElection, law.TermYears) };
+    private const string CabinetRetained = "The incumbent cabinet retained office.";
+    private const string CabinetReplaced = "The opposition formed a new cabinet.";
 
-    public static CountryState Restore(CountryState state, CountryDefinition definition, DateOnly date)
+    public static CountryState Initialize(CountryState state, CountryDefinition definition, DateOnly start, bool useFixtureCycle) =>
+        (definition.ElectionLaw is { } law
+            ? ScheduleLegislature(state, law)
+            : state with { NextElection = useFixtureCycle ? AddYears(start, 4) : DateOnly.MaxValue }) with
+        {
+            ExecutiveCycle = ExecutiveCalendar.Initialize(definition.ExecutiveElectionLaw),
+            ParliamentaryOffices = ParliamentaryCalendar.Initialize(definition.ParliamentaryProfile),
+        };
+
+    public static CountryState Restore(CountryState state, CountryDefinition definition, DateOnly date,
+        Func<string, WorldEvent?>? readEvent)
     {
-        if (state.ElectionCycle is not null || definition.ElectionLaw is not { } law)
+        var restored = RestoreLegislature(state, definition, date, readEvent);
+        restored = ParliamentaryCalendar.RestoreHeadOfState(restored, definition, date);
+        var executive = ExecutiveCalendar.Restore(state, definition, date);
+        return ReferenceEquals(executive, restored.ExecutiveCycle) ? restored : restored with { ExecutiveCycle = executive };
+    }
+
+    private static CountryState ScheduleLegislature(CountryState state, ElectionLaw law) =>
+        state with { NextElection = law.FirstElection, ElectionCycle = new(law.PreviousElection, law.TermYears) };
+
+    private static CountryState RestoreLegislature(CountryState state, CountryDefinition definition, DateOnly date,
+        Func<string, WorldEvent?>? readEvent)
+    {
+        var openingOffices = state.ParliamentaryOffices is null ? ParliamentaryCalendar.Initialize(definition.ParliamentaryProfile) : null;
+        if ((state.ElectionCycle is not null && openingOffices is null) || definition.ElectionLaw is not { } law)
         {
             return state;
         }
 
-        var schedule = Initialize(state, law, date);
+        var schedule = ScheduleLegislature(state with { ParliamentaryOffices = openingOffices }, law);
         foreach (var amendment in law.Amendments ?? [])
         {
             if (amendment.EffectiveDate > date) break;
             while (schedule.NextElection < amendment.EffectiveDate)
             {
-                schedule = Advance(schedule, definition, schedule.NextElection);
+                schedule = AdvanceLegislature(schedule, definition, schedule.NextElection, readEvent: readEvent);
             }
-            schedule = Advance(schedule, definition, amendment.EffectiveDate);
+            schedule = AdvanceLegislature(schedule, definition, amendment.EffectiveDate, readEvent: readEvent);
         }
         while (schedule.NextElection <= date && schedule.NextElection < DateOnly.MaxValue)
         {
-            schedule = Advance(schedule, definition, schedule.NextElection);
+            schedule = AdvanceLegislature(schedule, definition, schedule.NextElection, readEvent: readEvent);
         }
-        return state with { NextElection = schedule.NextElection, ElectionCycle = schedule.ElectionCycle };
+        return state with
+        {
+            NextElection = state.ElectionCycle is null ? schedule.NextElection : state.NextElection,
+            ElectionCycle = state.ElectionCycle ?? schedule.ElectionCycle,
+            ParliamentaryOffices = state.ParliamentaryOffices ?? schedule.ParliamentaryOffices,
+        };
     }
 
     public static bool IsDue(CountryState country, CountryDefinition definition, DateOnly date) =>
-        country.NextElection == date || definition.ElectionLaw?.Amendments?.Any(change => change.EffectiveDate == date) == true;
+        ExecutiveCalendar.IsDue(country.ExecutiveCycle, date) || ParliamentaryCalendar.IsDue(country, definition, date) ||
+        (country.NextElection == date && date < DateOnly.MaxValue) ||
+        definition.ElectionLaw?.Amendments?.Any(change => change.EffectiveDate == date) == true;
 
     public static CountryState Advance(CountryState state, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events = null)
+    {
+        var legislature = AdvanceLegislature(state, definition, date, events);
+        var parliamentary = ParliamentaryCalendar.AdvanceHeadOfState(legislature, definition, date, events);
+        return ExecutiveCalendar.Advance(parliamentary, definition, date, events);
+    }
+
+    private static CountryState AdvanceLegislature(CountryState state, CountryDefinition definition, DateOnly date,
+        ImmutableArray<WorldEvent>.Builder? events = null, Func<string, WorldEvent?>? readEvent = null)
     {
         var law = definition.ElectionLaw;
         var cycle = state.ElectionCycle;
@@ -56,32 +93,52 @@ internal static class ElectionCalendar
 
         if (date != next || next == DateOnly.MaxValue) return state;
 
-        var incumbent = state.GovernmentSupport >= 50;
-        events?.Add(new(EventId(date, "general_election", definition.Id), "general_election", date,
-            definition.Id, null, "General election", incumbent ? "The incumbent coalition retained office." :
-                "The opposition formed a new cabinet.", reformId));
+        var formsGovernment = law?.FormsGovernment ?? true;
+        var offices = state.ParliamentaryOffices;
+        var electionId = EventId(date, "general_election", definition.Id);
+        // Earlier saves record the cabinet decision in the election dispatch.
+        var recordedOutcome = offices is not null ? readEvent?.Invoke(electionId)?.Explanation : null;
+        var incumbent = recordedOutcome switch
+        {
+            CabinetRetained or "The incumbent coalition retained office." => true,
+            CabinetReplaced => false,
+            _ => state.GovernmentSupport >= 50,
+        };
+        if (events is not null)
+        {
+            var outcome = law is { FormsGovernment: false }
+                ? $"Voters elected the {law.Chamber}."
+                : incumbent ? CabinetRetained : CabinetReplaced;
+            events.Add(new(electionId, "general_election", date,
+                definition.Id, null, formsGovernment ? "General election" : "Legislative election", outcome, reformId));
+        }
         if (cycle is not null) cycle = cycle with { LastElection = date };
+        if (formsGovernment && !incumbent && offices is not null) offices = offices with { HeadOfGovernment = new(null, date) };
         return state with
         {
             ElectionCycle = cycle,
             NextElection = law is not null && cycle is not null ? Project(law, cycle) : AddYears(date, 4),
-            GovernmentTerm = state.GovernmentTerm + 1,
-            GovernmentSupport = incumbent ? state.GovernmentSupport : 53,
+            ParliamentaryOffices = offices,
+            GovernmentTerm = formsGovernment ? state.GovernmentTerm + 1 : state.GovernmentTerm,
+            GovernmentSupport = formsGovernment && !incumbent ? 53 : state.GovernmentSupport,
         };
     }
 
-    private static DateOnly Project(ElectionLaw law, ElectionCycle cycle)
+    private static DateOnly Project(ElectionLaw law, ElectionCycle cycle) =>
+        ProjectPolling(cycle.LastElection.Year + cycle.TermYears, law.PollingMonth ?? law.FirstElection.Month, law.PollingWeekday,
+            law.PollingWeek, law.PollingStartDay);
+
+    internal static DateOnly ProjectPolling(int year, int month, DayOfWeek weekday, int week, int startDay)
     {
-        var year = cycle.LastElection.Year + cycle.TermYears;
         if (year > DateOnly.MaxValue.Year) return DateOnly.MaxValue;
-        var first = new DateOnly(year, law.FirstElection.Month, 1);
-        var offset = ((int)law.PollingWeekday - (int)first.DayOfWeek + 7) % 7;
-        return first.AddDays(offset + 7 * (law.PollingWeek - 1));
+        var first = new DateOnly(year, month, startDay);
+        var offset = ((int)weekday - (int)first.DayOfWeek + 7) % 7 + 7 * (week - 1);
+        return DateOnly.MaxValue.DayNumber - first.DayNumber < offset ? DateOnly.MaxValue : first.AddDays(offset);
     }
 
-    private static DateOnly AddYears(DateOnly date, int years) =>
+    internal static DateOnly AddYears(DateOnly date, int years) =>
         date.Year > DateOnly.MaxValue.Year - years ? DateOnly.MaxValue : date.AddYears(years);
 
-    private static string EventId(DateOnly date, string type, string countryId) =>
+    internal static string EventId(DateOnly date, string type, string countryId) =>
         FormattableString.Invariant($"{date:yyyy-MM-dd}/{type}/{countryId}");
 }

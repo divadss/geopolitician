@@ -131,21 +131,23 @@ public sealed class PublicServiceTests : IDisposable
         using (var store = Store())
         {
             var runner = new WorldRunner(Scenario(), store, TimeProvider.System);
-            while (runner.Current.World.Date <= RoadSettlement)
+            while (runner.Current.World.Date < RoadSettlement)
             {
                 runner.Execute(new(Guid.NewGuid(), "month", null));
             }
         }
         using var reopened = Store();
         var restored = new WorldRunner(Scenario(), reopened, TimeProvider.System);
-        var historic = restored.Checkpoint(RoadSettlement)!.World;
-        var report = Services(historic, "LYD-01");
+        var world = restored.Current.World;
+        Assert.Equal(RoadSettlement, world.Date);
+        var report = Services(world, "LYD-01");
         Assert.Equal(8800, report.Education!.Admitted);
         Assert.Equal("teacher_shortage", restored.Event(report.Education.CauseId!)!.Type);
-        Assert.Equal(100, Assert.Single(historic.PublicServices!.Referrals).Treated);
+        Assert.Equal(100, Assert.Single(world.PublicServices!.Referrals).Treated);
         var local = restored.Event(report.Healthcare!.CauseId!)!;
         Assert.Equal("healthcare_referrals_lost", local.Type);
         Assert.Equal("healthcare_connection_restricted", restored.Event(local.CauseId!)!.Type);
+        restored.Execute(new(Guid.NewGuid(), "month", null));
         Assert.Equal(400, Assert.Single(restored.Current.World.PublicServices!.Referrals).Treated);
     }
 

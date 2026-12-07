@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { CivilTransport, Country, Region, TerminalComparisonMonth, TerminalTraffic, TerminalVolumes } from './api'
+import type { CivilTransport, Country, Region, TerminalTraffic, TerminalVolumes } from './api'
 
 const props = defineProps<{
   country: Country
   region: Region | undefined
   transport: CivilTransport | null
-  comparison: TerminalComparisonMonth[]
   selectedTerminal: string
 }>()
 const emit = defineEmits<{ cause: [id: string]; terminal: [id: string] }>()
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
-const dates = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const scope = computed(() => new Set(props.region ? [props.region.id] : props.country.regions.map(region => region.id)))
 const terminals = computed(() => props.transport?.terminals.filter(item => scope.value.has(item.terminal.regionId)) ?? [])
 const terminal = computed(() => terminals.value.find(item => item.terminal.id === props.selectedTerminal) ?? terminals.value[0])
@@ -28,11 +26,6 @@ const capacity = computed(() => {
 })
 const routes = computed(() => props.transport?.movements.filter(row =>
   row.fromTerminalId === activeId.value || row.toTerminalId === activeId.value) ?? [])
-const comparisons = computed(() => props.comparison.flatMap(month => month.routes
-  .filter(row => (row.fromTerminalId === activeId.value || row.toTerminalId === activeId.value) &&
-    Math.abs(row.observed - row.baseline) > 1e-10)
-  .map(row => ({ ...row, date: month.date }))))
-
 function routeName(from: string, to: string) {
   return (names.value.get(from) ?? from) + ' → ' + (names.value.get(to) ?? to)
 }
@@ -91,21 +84,6 @@ function label(traffic: TerminalTraffic) {
                 {{ numbers.format(row.delivered) }} / {{ numbers.format(row.requested) }}
                 <button v-if="row.causeId" class="text-button" @click="emit('cause', row.causeId)">Why?</button>
               </td>
-            </tr>
-          </tbody>
-        </table>
-      </template>
-      <template v-if="comparisons.length">
-        <h3>Terminal restriction comparison</h3>
-        <table aria-label="Terminal restriction comparison">
-          <thead><tr><th scope="col">Route and settlement</th><th scope="col">Restricted</th><th scope="col">Normal</th></tr></thead>
-          <tbody>
-            <tr v-for="row in comparisons" :key="row.date + row.traffic + row.fromTerminalId + row.toTerminalId">
-              <th scope="row">
-                {{ routeName(row.fromTerminalId, row.toTerminalId) }}
-                <span class="comparison-note">· {{ dates.format(new Date(row.date + 'T00:00:00Z')) }}</span>
-              </th>
-              <td>{{ numbers.format(row.observed) }}</td><td>{{ numbers.format(row.baseline) }}</td>
             </tr>
           </tbody>
         </table>

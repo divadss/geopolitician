@@ -6,6 +6,8 @@ export type Metric = 'none' | 'density' | 'gdp' | 'unemployment' | 'regime'
 export type Basemap = 'political' | 'physical' | 'combined'
 export type MapLevel = 'auto' | 'country' | 'region'
 
+const regimes = ['Closed autocracy', 'Electoral autocracy', 'Electoral democracy', 'Liberal democracy']
+
 export const metrics: Record<Metric, { label: string; legend: string[]; bounds: number[]; value: (item: Territory) => number | null }> = {
   none: { label: 'No indicator', legend: [], bounds: [], value: () => 0 },
   density: {
@@ -13,14 +15,20 @@ export const metrics: Record<Metric, { label: string; legend: string[]; bounds: 
     bounds: [50, 100, 200, 1000], value: item => item.population / item.areaKm2,
   },
   gdp: {
-    label: 'GDP per capita (2000 USD)', legend: ['< $5k', '$5k–10k', '$10k–20k', '$20k–40k', '$40k+'],
+    label: 'GDP per capita', legend: ['< $5k', '$5k–10k', '$10k–20k', '$20k–40k', '$40k+'],
     bounds: [5000, 10000, 20000, 40000], value: item => item.gdpPerCapita,
   },
   unemployment: {
     label: 'Unemployment', legend: ['< 4%', '4–5.9%', '6–7.9%', '8–11.9%', '12%+'],
     bounds: [0.04, 0.06, 0.08, 0.12], value: item => 1 - item.employment,
   },
-  regime: { label: 'Political regime', legend: ['Parliamentary democracy'], bounds: [], value: () => 0 },
+  regime: {
+    label: 'Political regime', legend: regimes, bounds: [1, 2, 3],
+    value: item => {
+      const index = 'regime' in item ? regimes.indexOf(String(item.regime)) : -1
+      return index >= 0 ? index : null
+    },
+  },
   educationCoverage: {
     label: 'School intake coverage', legend: ['< 75%', '75–84%', '85–94%', '95–99%', '100%'],
     bounds: [0.75, 0.85, 0.95, 1], value: item => item.services?.educationCoverage ?? null,

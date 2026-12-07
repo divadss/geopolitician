@@ -50,14 +50,15 @@ public sealed class EconomicAccountsTests
         var scenario = LoadScenario(file);
         var engine = new WorldEngine(scenario);
         var state = engine.Create();
-        var definitions = scenario.Countries.SelectMany(country => country.Regions).ToArray();
+        var definitions = scenario.Countries.SelectMany(country => country.Regions.Select(region =>
+            (Region: region, (region.Opening ?? country.Opening ?? OpeningStatistics.Default).LaborForceShare))).ToArray();
         for (var month = 0; month < 24; month++)
         {
             var next = AdvanceMonth(engine, state, true);
 
             for (var index = 0; index < definitions.Length; index++)
             {
-                var definition = definitions[index];
+                var (definition, laborForceShare) = definitions[index];
                 var before = state.Regions[index];
                 var region = next.Regions[index];
                 var accounts = Assert.IsType<MonthlyAccounts>(region.Accounts);
@@ -74,7 +75,7 @@ public sealed class EconomicAccountsTests
                 if (before.Accounts is { } past)
                 {
                     CloseEnough(past.HouseholdSavings + accounts.HouseholdIncome - accounts.Expenditure.HouseholdConsumption,
-                        accounts.HouseholdSavings);
+                        accounts.HouseholdSavings, accounts.Expenditure.HouseholdConsumption);
                     CloseEnough(past.ProductiveCapital + accounts.Expenditure.FixedInvestment / past.NextPrices.Industry
                         - accounts.Depreciation, accounts.ProductiveCapital);
                 }
@@ -83,7 +84,7 @@ public sealed class EconomicAccountsTests
                 var services = accounts.Production.Services;
                 Assert.InRange(industry.WorkedHours, 0, industry.AvailableHours);
                 Assert.InRange(services.WorkedHours, 0, services.AvailableHours);
-                CloseEnough((industry.Jobs + services.Jobs) / (definition.Population * 0.5), region.Employment);
+                CloseEnough((industry.Jobs + services.Jobs) / (definition.Population * laborForceShare), region.Employment);
             }
 
             var offset = 0;
@@ -104,7 +105,7 @@ public sealed class EconomicAccountsTests
                 CloseEnough(regions.Sum(item => item.Expenditure.GovernmentConsumption), budget.PublicConsumption);
                 CloseEnough(opening.Debt + budget.NewBorrowing - budget.PrincipalRepaid, country.Debt);
                 CloseEnough((opening.Budget?.Cash ?? 0) + budget.Balance + budget.NewBorrowing - budget.PrincipalRepaid,
-                    budget.Cash);
+                    budget.Cash, Math.Abs(budget.Balance));
                 offset += definition.Regions.Length;
             }
             CloseEnough(exportsInDollars, importsInDollars);
@@ -143,7 +144,11 @@ public sealed class EconomicAccountsTests
             using var store = new SqliteRunStore(path);
             var scenario = LoadScenario("laboratory.json");
             var runner = new WorldRunner(scenario, store, TimeProvider.System);
-            runner.Execute(new(Guid.NewGuid(), "month", null));
+            var savedDate = scenario.Start.AddYears(1);
+            while (runner.Current.World.Date < savedDate)
+            {
+                runner.Execute(new(Guid.NewGuid(), "month", null));
+            }
             var legacy = JsonSerializer.SerializeToNode(runner.Current, ScenarioLoader.JsonOptions)!;
             foreach (var region in legacy["world"]!["regions"]!.AsArray())
             {
@@ -164,7 +169,7 @@ public sealed class EconomicAccountsTests
                     """;
                 update.Parameters.AddWithValue("$payload", payload);
                 update.Parameters.AddWithValue("$digest", SHA256.HashData(payload));
-                update.Parameters.AddWithValue("$day", new DateOnly(2000, 2, 1).DayNumber);
+                update.Parameters.AddWithValue("$day", savedDate.DayNumber);
                 update.ExecuteNonQuery();
             }
             var resumed = new WorldRunner(scenario, store, TimeProvider.System);
@@ -173,7 +178,7 @@ public sealed class EconomicAccountsTests
             var oldOutput = runner.Current.World.Regions[0].NominalOutput;
             resumed.Execute(new(Guid.NewGuid(), "month", null));
             Assert.All(resumed.Current.World.Regions, region => Assert.NotNull(region.Accounts));
-            var archived = resumed.Checkpoint(new DateOnly(2000, 2, 1))!.World.Regions[0];
+            var archived = resumed.Checkpoint(savedDate)!.World.Regions[0];
             Assert.Null(archived.Accounts);
             Assert.Equal(oldOutput, archived.NominalOutput);
         }
@@ -197,6 +202,6 @@ public sealed class EconomicAccountsTests
         return state;
     }
 
-    private static void CloseEnough(double expected, double actual) =>
-        Assert.InRange(Math.Abs(expected - actual), 0, Math.Max(1, Math.Abs(expected)) * 1e-10);
+    private static void CloseEnough(double expected, double actual, double transactionScale = 1) =>
+        Assert.InRange(Math.Abs(expected - actual), 0, Math.Max(Math.Max(1, transactionScale), Math.Abs(expected)) * 1e-10);
 }

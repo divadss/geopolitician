@@ -1,0 +1,219 @@
+{
+  "JPN": {
+    "electionLaw": {
+      "chamber": "House of Representatives",
+      "termYears": 4,
+      "previousElection": "1996-10-20",
+      "firstElection": "2000-06-25",
+      "pollingWeekday": 0,
+      "pollingWeek": 4,
+      "lawSource": "https://www.shugiin.go.jp/internet/itdb_kenpou.nsf/html/kenpou/en/constitution.htm",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2161_00.htm"
+    }
+  },
+  "USA": {
+    "electionLaw": {
+      "chamber": "House of Representatives",
+      "termYears": 2,
+      "previousElection": "1998-11-03",
+      "firstElection": "2000-11-07",
+      "pollingWeekday": 2,
+      "pollingWeek": 1,
+      "lawSource": "https://www.govinfo.gov/content/pkg/USCODE-1996-title2/html/USCODE-1996-title2-chap1.htm",
+      "electionSource": "https://history.house.gov/Institution/Election-Statistics/",
+      "pollingStartDay": 2,
+      "formsGovernment": false
+    },
+    "executiveElectionLaw": {
+      "office": "President",
+      "termYears": 4,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1996-11-05",
+      "firstElection": "2000-11-07",
+      "firstInauguration": "2001-01-20",
+      "pollingWeekday": 2,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Bill Clinton",
+        "termStarted": "1997-01-20",
+        "consecutiveTerms": 2
+      },
+      "lawSource": "https://www.archives.gov/founding-docs/amendments-11-27",
+      "pollingSource": "https://www.govinfo.gov/content/pkg/USCODE-2000-title3/html/USCODE-2000-title3-chap1.htm",
+      "electionSource": "https://www.fec.gov/resources/cms-content/documents/federalelections00.pdf#page=125",
+      "officeholderSource": "https://clintonwhitehouse6.archives.gov/1997/01/1997-01-20-presidents-inaugural-address.html",
+      "pollingStartDay": 2
+    }
+  },
+  "MEX": {
+    "electionLaw": {
+      "chamber": "Chamber of Deputies",
+      "termYears": 3,
+      "previousElection": "1997-07-06",
+      "firstElection": "2000-07-02",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "lawSource": "https://www.asf.gob.mx/Trans/Informes/IR2000i/ir2000/Compila2000/leyes/01cepeum/cpeum00.htm",
+      "electionSource": "https://portalanterior.ine.mx/documentos/PREP/prep/memorias/libroprep2000.pdf#page=23",
+      "formsGovernment": false
+    },
+    "executiveElectionLaw": {
+      "office": "President",
+      "termYears": 6,
+      "maximumConsecutiveTerms": 1,
+      "previousElection": "1994-08-21",
+      "firstElection": "2000-07-02",
+      "firstInauguration": "2000-12-01",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Ernesto Zedillo",
+        "termStarted": "1994-12-01",
+        "consecutiveTerms": 1
+      },
+      "lawSource": "https://www.asf.gob.mx/Trans/Informes/IR2000i/ir2000/Compila2000/leyes/01cepeum/cpeum00.htm",
+      "pollingSource": "https://portalanterior.ine.mx/documentos/TRANSP/docs/consejo-general/acuer-resol/03OCT02/punto7/aop7031002a.htm",
+      "electionSource": "https://portalanterior.ine.mx/documentos/PREP/prep/memorias/libroprep2000.pdf#page=23",
+      "officeholderSource": "https://re.sre.gob.mx/rmpe/index.php/rmpe/article/download/1311/1240/1285#page=1"
+    }
+  },
+  "BRA": {
+    "electionLaw": {
+      "chamber": "Chamber of Deputies",
+      "termYears": 4,
+      "previousElection": "1998-10-04",
+      "firstElection": "2002-10-06",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "lawSource": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm",
+      "electionSource": "https://www.tse.jus.br/legislacao/compilada/res/2002/resolucao-no-20-997-de-26-de-fevereiro-de-2002",
+      "formsGovernment": false
+    },
+    "executiveElectionLaw": {
+      "office": "President",
+      "termYears": 4,
+      "maximumConsecutiveTerms": 2,
+      "previousElection": "1998-10-04",
+      "firstElection": "2002-10-06",
+      "firstInauguration": "2003-01-01",
+      "pollingWeekday": 0,
+      "pollingWeek": 1,
+      "openingOfficeholder": {
+        "name": "Fernando Henrique Cardoso",
+        "termStarted": "1999-01-01",
+        "consecutiveTerms": 2
+      },
+      "lawSource": "https://www.planalto.gov.br/ccivil_03/constituicao/emendas/emc/emc16.htm",
+      "pollingSource": "https://www.planalto.gov.br/ccivil_03/leis/l9504compilado.htm",
+      "electionSource": "https://www.tse.jus.br/legislacao/compilada/res/2002/resolucao-no-20-997-de-26-de-fevereiro-de-2002",
+      "officeholderSource": "https://www.tse.jus.br/servicos-eleitorais/glossario/termos/eleicao-direta"
+    }
+  },
+  "CZE": {
+    "parliamentaryProfile": {
+      "headOfGovernment": {
+        "title": "Prime Minister",
+        "holder": "Miloš Zeman",
+        "inOfficeSince": "1998-07-17",
+        "source": "https://vlada.gov.cz/cz/clenove-vlady/historie-minulych-vlad/prehled-vlad-cr/1993-2010-cr/milos-zeman/milos-zeman-26644/"
+      },
+      "headOfState": {
+        "title": "President",
+        "holder": "Václav Havel",
+        "inOfficeSince": "1998-02-02",
+        "source": "https://www.psp.cz/eknih/1996ps/psse/stenprot/002schuz/s002001.htm"
+      },
+      "openingGoverningParties": [
+        "Czech Social Democratic Party"
+      ],
+      "cabinetSource": "https://vlada.gov.cz/cz/clenove-vlady/historie-minulych-vlad/%21-narodni-program-pro-pripravu-na-clenstvi-v-eu---1--polit--kriteria-2071/",
+      "headOfStateTermYears": 5,
+      "headOfStateTermSource": "https://vlada.gov.cz/cz/clenove-vlady/historie-minulych-vlad/%21-narodni-program-pro-pripravu-na-clenstvi-v-eu---1--polit--kriteria-2071/"
+    }
+  },
+  "DEU": {
+    "parliamentaryProfile": {
+      "headOfGovernment": {
+        "title": "Federal Chancellor",
+        "holder": "Gerhard Schröder",
+        "inOfficeSince": "1998-10-27",
+        "source": "https://www.bundesregierung.de/breg-de/suche/gerhard-schroeder-zum-bundeskanzler-gewaehlt-807042"
+      },
+      "headOfState": {
+        "title": "Federal President",
+        "holder": "Johannes Rau",
+        "inOfficeSince": "1999-07-01",
+        "source": "https://www.bundesregierung.de/breg-de/service/newsletter-und-abos/bulletin/erklaerung-des-praesidenten-des-deutschen-bundestages-wolfgang-thierse-und-eidesleistung-des-bundespraesidenten-dr-h-c-johannes-rau-782438"
+      },
+      "openingGoverningParties": [
+        "Social Democratic Party",
+        "Alliance 90/The Greens"
+      ],
+      "cabinetSource": "https://www.bundesregierung.de/resource/blob/975224/2156704/e19273234c032cf45bb520cd452a6913/2023-01-06-selbstdarstellung-bpa-data.pdf?download=1#page=19",
+      "headOfStateTermYears": 5,
+      "headOfStateTermSource": "https://www.gesetze-im-internet.de/gg/art_54.html"
+    }
+  },
+  "GBR": {
+    "electionLaw": {
+      "chamber": "House of Commons",
+      "termYears": 5,
+      "previousElection": "1997-05-01",
+      "firstElection": "2001-06-07",
+      "pollingWeekday": 4,
+      "pollingWeek": 1,
+      "lawSource": "https://www.legislation.gov.uk/ukpga/Geo5/1-2/13/section/7/enacted",
+      "electionSource": "https://www.parliament.uk/about/how/elections-and-voting/general/previous-general-elections-in-the-uk/",
+      "pollingMonth": 5,
+      "termIsMaximum": true
+    },
+    "parliamentaryProfile": {
+      "headOfGovernment": {
+        "title": "Prime Minister",
+        "holder": "Tony Blair",
+        "inOfficeSince": "1997-05-02",
+        "source": "https://www.gov.uk/government/history/past-prime-ministers/tony-blair"
+      },
+      "headOfState": {
+        "title": "Monarch",
+        "holder": "Elizabeth II",
+        "inOfficeSince": "1952-02-06",
+        "source": "https://www.royal.uk/queen-elizabeth-iis-accession-and-coronation"
+      },
+      "openingGoverningParties": [
+        "Labour Party"
+      ],
+      "cabinetSource": "https://www.gov.uk/government/publications/cabinet-office-records-selection-policy/cabinet-office-records-selection-policy-html"
+    }
+  },
+  "SWE": {
+    "electionLaw": {
+      "chamber": "Riksdag",
+      "termYears": 4,
+      "previousElection": "1998-09-20",
+      "firstElection": "2002-09-15",
+      "pollingWeekday": 0,
+      "pollingWeek": 3,
+      "lawSource": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/vallag-1997157_sfs-1997-157/",
+      "electionSource": "https://www.val.se/valresultat-och-statistik/riksdags--region--och-kommunval/tidigare-valresultat"
+    },
+    "parliamentaryProfile": {
+      "headOfGovernment": {
+        "title": "Prime Minister",
+        "holder": "Göran Persson",
+        "inOfficeSince": "1996-03-22",
+        "source": "https://government.se/how-sweden-is-governed/the-office-of-prime-minister-in-sweden/"
+      },
+      "headOfState": {
+        "title": "Monarch",
+        "holder": "Carl XVI Gustaf",
+        "inOfficeSince": "1973-09-15",
+        "source": "https://www.kungahuset.se/english/royal-house/hm-the-king"
+      },
+      "openingGoverningParties": [
+        "Social Democratic Party"
+      ],
+      "cabinetSource": "https://government.se/how-sweden-is-governed/the-office-of-prime-minister-in-sweden/"
+    }
+  }
+}

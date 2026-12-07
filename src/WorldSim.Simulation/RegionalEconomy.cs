@@ -2,10 +2,9 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal sealed class RegionalEconomy(RegionDefinition region, double referenceExchangeRate)
+internal sealed class RegionalEconomy(RegionDefinition region, double referenceExchangeRate, OpeningStatistics? opening)
 {
     public const double EnergyPriceUsd = 0.025;
-    private const double InitialEmployment = 0.94;
     private const double HoursPerJob = 160;
     private const double InventoryTargetShare = 0.12;
     private const double RetailIndustryShare = 0.80;
@@ -13,7 +12,14 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     private const double CapitalDepreciation = 0.005;
     private readonly double _industry = region.MonthlyOutputMillions * 0.77 * region.IndustrialShare;
     private readonly double _services = region.MonthlyOutputMillions * 0.77 * (1 - region.IndustrialShare);
-    private readonly double _workers = region.Population * 0.50;
+    private readonly OpeningStatistics _opening = opening ?? OpeningStatistics.Default;
+    private readonly double _workers = region.Population * (opening ?? OpeningStatistics.Default).LaborForceShare;
+    private readonly double _satisfactionTarget = opening?.Satisfaction ?? 67;
+
+    public RegionState Create(double foodStock) => new(region.Id, region.OpeningEnergyStock, 1, 0, 0,
+        _opening.Employment, _opening.PurchasingPower, _opening.Satisfaction, 1, region.MonthlyOutputMillions,
+        region.MonthlyOutputMillions, region.MonthlyOutputMillions, 1, foodStock, _opening.EducationCoverage,
+        _opening.HealthCoverage, 0, null);
 
     public EnergyBalance AllocateEnergy(RegionState old, double imports, double exports) =>
         Economy.AllocateEnergy(old.EnergyStock, region.EnergyProduction, imports, exports,
@@ -64,7 +70,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
 
         // Public services are purchased at cost from the monthly appropriation. Transfers remain separate.
         var government = Economy.PublicServiceBudget(resources, old.PriceIndex);
-        var transfers = resources * (0.03 + shortage * 0.025 + Math.Max(0, 64 - old.Satisfaction) * 0.001);
+        var transfers = resources * (0.03 + shortage * 0.025 + Math.Max(0, _opening.Satisfaction - 1 - old.Satisfaction) * 0.001);
         var dividends = past is null ? resources * 0.20 :
             Math.Max(0, past.Production.Industry.ValueAdded + past.Production.Services.ValueAdded
                 - past.Production.Industry.Wages - past.Production.Services.Wages) * 0.63;
@@ -155,9 +161,10 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
 
         var consumerPrices = 0.35 * nextPrices.Industry + 0.40 * nextPrices.Services
             + 0.15 * nextPrices.Food + 0.10 * exchangeRate / referenceExchangeRate;
-        var purchases = 100 * disposableIncome / referenceIncome / consumerPrices;
+        var purchasingPowerRatio = disposableIncome / referenceIncome / consumerPrices;
+        var purchases = _opening.PurchasingPower * purchasingPowerRatio;
         var satisfaction = Economy.Adjust(old.Satisfaction,
-            Math.Clamp(67 + (purchases - 100) * 0.40 - shortage * 11, 0, 100), 0.42);
+            Math.Clamp(_satisfactionTarget + (purchasingPowerRatio - 1) * 40 - shortage * 11, 0, 100), 0.42);
 
         var accounts = new MonthlyAccounts(month, production, expenditure, realGdp, disposableIncome,
             Math.Max(0, householdResources - householdConsumption), incomeTax, transfers, industryInventory,
@@ -172,11 +179,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
 
     private Labor PlanServiceLabor(RegionState old, double shortage) =>
         Hire(_workers * (1 - region.IndustrialShare), old.Accounts?.Production.Services.Jobs, old.Employment,
-            InitialEmployment - shortage * 0.02, 0.26, _services);
+            _opening.Employment - shortage * 0.02, 0.26, _services);
 
     private Labor PlanIndustryLabor(RegionState old, double shortage) =>
         Hire(_workers * region.IndustrialShare, old.Accounts?.Production.Industry.Jobs, old.Employment,
-            InitialEmployment - shortage * 0.26, 0.52, _industry);
+            _opening.Employment - shortage * 0.26, 0.52, _industry);
 
     private double FoodPrice(RegionState old, double exchangeRate, FoodSupply? staple) =>
         staple is { } supplied ? supplied.UnitPriceUsd * exchangeRate
@@ -198,7 +205,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         return price * (1 + Math.Clamp(pressure * 0.20 + costChange * 0.30, -0.15, 0.15));
     }
 
-    private static Labor Hire(double workforce, double? previousJobs, double openingEmployment, double target,
+    private Labor Hire(double workforce, double? previousJobs, double openingEmployment, double target,
         double adjustment, double referenceOutput)
     {
         if (workforce == 0)
@@ -206,8 +213,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             return default;
         }
 
-        var jobs = Economy.Adjust(previousJobs ?? openingEmployment * workforce, target * workforce, adjustment);
-        var utilization = jobs / (workforce * InitialEmployment);
+        var jobs = Economy.Adjust(previousJobs ?? openingEmployment * workforce, Math.Max(0, target) * workforce, adjustment);
+        var utilization = jobs / (workforce * _opening.Employment);
         return new(jobs, jobs * HoursPerJob, utilization, referenceOutput * utilization);
     }
 

@@ -93,23 +93,13 @@ progress::-webkit-progress-value { background: var(--gold); }
 .map-toolbar [aria-pressed="true"], .tabs [aria-pressed="true"] { color: var(--mint); background: #29423f; }
 .map-tools { display: grid; gap: 6px; justify-items: end; position: absolute; right: 10px; bottom: 86px; }
 .opacity { background: #192630; padding: 6px 9px; border-radius: 5px; font-size: 11px; display: grid; gap: 3px; }
-.opacity input, .tax-rate input { accent-color: var(--mint); }
+.opacity input { accent-color: var(--mint); }
 .map-footer { position: absolute; left: 12px; bottom: 61px; display: grid; gap: 6px; color: #d0dbde; font-size: 10px; pointer-events: none; }
 .map-footer > span, .legend { background: #121b25e8; border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; width: fit-content; }
 .legend { display: flex; flex-wrap: wrap; gap: 5px 8px; }
 .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 2px; }
 .legend .missing { background: #39434b; }
 .map-error { position: absolute; top: var(--panel-top); left: 12px; right: 12px; z-index: 1; padding: 13px; background: var(--raised); border-radius: 5px; }
-button.map-label {
-  min-height: 0;
-  white-space: nowrap;
-  font-size: 11px;
-  font-weight: 650;
-  background: #18262ee8;
-  border-color: #50696b;
-  padding: 2px 6px;
-  color: #d5e8e4;
-}
 button.trade-marker {
   min-height: 0;
   line-height: 1;
@@ -147,8 +137,6 @@ button.infrastructure-marker[data-kind="rail"] { background: #352b48; color: #e2
 button.infrastructure-marker[data-kind="canal"] { background: #173740; color: #b6e8f4; border-color: #74bac6; }
 button.infrastructure-marker:focus-visible, button.infrastructure-marker:hover { z-index: 2; }
 .infrastructure-picker { max-width: min(100%, 240px); }
-.historical-sources { margin: 6px 0 14px; padding-left: 18px; font-size: 12px; line-height: 1.5; }
-.historical-sources a { color: var(--mint); }
 .inspector {
   position: fixed;
   z-index: 3;
@@ -165,16 +153,12 @@ button.infrastructure-marker:focus-visible, button.infrastructure-marker:hover {
 .inspector-body { padding: 17px; }
 .panel-close { position: sticky; z-index: 1; float: right; top: 8px; margin: 8px 8px 0 0; min-height: 27px; padding: 0 7px; }
 .inspector .territory-picker { padding-right: 30px; }
-.election-sources { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; }
-.election-sources a, .reference-profile a { color: var(--mint); }
-.reference-profile { margin-top: 16px; }
-.reference-profile dl { margin: 3px 0 7px; }
 .territory-picker { display: grid; gap: 6px; }
 .territory-picker select { width: 100%; font-size: 13px; }
 .territory-title { display: flex; align-items: center; gap: 12px; margin: 18px 0 8px; }
 .territory-title h2 { font: normal 26px/1.05 Georgia, serif; margin: 2px 0 4px; }
 .flag { width: 34px; height: 25px; border-radius: 3px; overflow: hidden; flex: none; }
-.flag img { width: 100%; height: 100%; display: block; }
+.flag img, .flag svg { width: 100%; height: 100%; display: block; }
 .text-button { border: 0; background: transparent; padding: 0 2px; min-height: 22px; color: var(--mint); }
 .breadcrumb { font-size: 11px; }
 .coverage, .comparison-note { color: var(--muted); font-size: 12px; line-height: 1.45; }
@@ -192,13 +176,12 @@ dl > div { display: flex; align-items: baseline; justify-content: space-between;
 dt { color: var(--muted); }
 dt small { margin-left: 3px; font-size: 9px; }
 dd { margin: 0; text-align: right; }
+.office-date { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
 h3 { font-size: 14px; margin-bottom: 6px; }
 table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 11px; font-variant-numeric: tabular-nums; }
 th, td { padding: 6px 3px; text-align: right; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 500; }
 td:first-child, th:first-child { text-align: left; }
-.tax-rate { display: grid; grid-template-columns: 1fr auto; margin: 12px 0 6px; font-size: 12px; }
-.tax-rate input { grid-column: 1 / -1; width: 100%; }
 .cause { margin-top: 12px; padding: 10px; background: var(--raised); border-left: 2px solid var(--gold); border-radius: 3px; }
 .cause h3 { margin-top: 4px; }
 .cause p { font-size: 12px; line-height: 1.45; }

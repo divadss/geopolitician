@@ -3,13 +3,10 @@ export interface Scenario {
   name: string
   map: 'earth' | 'fiction'
   hasFoodMarket: boolean
-  hasHarvestComparison: boolean
   hasTourism: boolean
-  hasTourismComparison: boolean
   hasPublicServices: boolean
   hasHistoricalInfrastructure: boolean
   hasCivilTransport: boolean
-  hasTerminalComparison: boolean
 }
 
 export interface AtlasRegion {
@@ -89,18 +86,6 @@ export interface HealthcareRoute {
   treated: number
 }
 
-interface ServiceComparisonRow {
-  regionId: string
-  month: string
-  observed: number
-  baseline: number
-}
-
-export interface ServiceComparison {
-  staffing: ServiceComparisonRow[]
-  access: ServiceComparisonRow[]
-}
-
 export interface TourismIndicators {
   bedNights: number
   availableBedNights: number
@@ -130,18 +115,6 @@ export interface PassengerRoute {
   }
 }
 
-export interface TourismComparisonMonth {
-  date: string
-  routes: {
-    fromRegionId: string
-    toRegionId: string
-    observed: number
-    baseline: number
-    passengerCapacity: number
-    baselineCapacity: number
-  }[]
-}
-
 export interface SectorAccounts {
   jobs: number
   availableHours: number
@@ -164,11 +137,6 @@ export interface FoodAccounts {
 export interface FoodMarket {
   unitPriceUsd: number
   routes: { from: RouteEndpoint; to: RouteEndpoint; capacity: number; delivered: number }[]
-}
-
-export interface FoodComparisonMonth {
-  date: string
-  regions: { id: string; observed: FoodAccounts; baseline: FoodAccounts; purchasingPowerDifference: number }[]
 }
 
 export interface MonthlyAccounts {
@@ -230,16 +198,44 @@ export interface Region extends Territory {
   publicServices: RegionalPublicServices | null
 }
 
+interface ParliamentaryOffice {
+  title: string
+  holder: string | null
+  inOfficeSince: string
+  termYears: number | null
+}
+
 export interface Country extends Territory {
   flag: string
   currency: string
   policyRate: number
   regime: string
   governmentSupport: number
-  nextElection: string
-  election: { chamber: string; termYears: number; projected: boolean; lawSource: string; electionSource: string } | null
+  governmentTerm: number
+  energy: { coverage: number; stock: number; imports: number; exports: number }
+  election: {
+    chamber: string
+    termYears: number
+    nextElection: string | null
+    recordedPollingDate: boolean
+    termIsMaximum: boolean
+  } | null
+  parliamentary: {
+    headOfGovernment: ParliamentaryOffice
+    headOfState: ParliamentaryOffice
+    governingParties: string[]
+  } | null
+  executive: {
+    office: string
+    incumbent: string | null
+    termStarted: string
+    termYears: number
+    nextElection: string | null
+    recordedPollingDate: boolean
+    inauguration: string | null
+  } | null
   incomeTaxRate: number
-  referenceIncomeTaxRate: number
+  salesTaxRate: number
   incomeTaxCollected: number
   salesTaxCollected: number
   budgetBalance: number
@@ -282,7 +278,6 @@ export interface HistoricalTransportSite {
   longitude: number
   latitude: number
   note: string | null
-  sources: { name: string; url: string }[]
   containerVesselCalls: number | null
 }
 
@@ -329,17 +324,6 @@ export interface CivilTransport {
   movements: TerminalMovement[]
 }
 
-export interface TerminalComparisonMonth {
-  date: string
-  routes: {
-    traffic: TerminalTraffic
-    fromTerminalId: string
-    toTerminalId: string
-    observed: number
-    baseline: number
-  }[]
-}
-
 export interface EnergyRoute {
   from: RouteEndpoint
   to: RouteEndpoint
@@ -364,29 +348,7 @@ export interface World {
   civilTransport: CivilTransport | null
 }
 
-export interface EnergyMonth {
-  date: string
-  regions: {
-    id: string
-    energyCoverage: number
-    baselineCoverage: number
-    employmentDifference: number
-    purchasingPowerDifference: number
-    industryOutputChange: number | null
-    serviceOutputChange: number | null
-  }[]
-}
-
-export interface TaxEstimate {
-  month: number
-  revenue: number
-  lower: number
-  upper: number
-  rateEffect: number
-  baseEffect: number
-}
-
-export type Command = 'play' | 'pause' | 'step' | 'month' | 'speed' | 'save'
+export type Command = 'play' | 'pause' | 'step' | 'month' | 'speed'
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch('/api/v1/worlds' + path, init)

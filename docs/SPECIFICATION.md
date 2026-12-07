@@ -1944,3 +1944,47 @@ The historical catalog is independent of the economic regions and covers sites o
 Made the Earth atlas the sole public scenario and moved the laboratory to test fixtures. The atlas fills the viewport, covers 258 Natural Earth country and territory units, and uses 4,596 subdivisions with exterior edges shared by the national outlines. Each national unit has a unique political color. Country lookup exposes year-2000 World Bank observations where available. The map remains based on modern reference geography.
 
 Czechia, Germany and Norway now start with documented parliamentary terms and polling dates. Elections run on their own daily calendar. A scheduled term amendment changes the projected election at the date the law takes effect. Earlier snapshots retain their electoral state. Live economic and political simulation currently covers the three existing countries.
+
+### 2026-12-07 · Territory labels and incompatible saves
+
+Country and regional names are rendered as map text inside their polygons. Preparation fits both single-line and balanced two-line names, checks country and subdivision boundaries and holes, and prefers readable angles. Labels grow with zoom and smaller names appear once there is room.
+
+Development saves are replaced when their generation or ordered territorial layout no longer matches the scenario. The previous branch history is discarded in the same transaction that writes the new starting snapshot. The Earth scenario starts again on 1 January 2000 after an incompatible change.
+
+### 2026-12-07 · Worldwide live features and current-state panels
+
+Expanded the public scenario to all 258 atlas territories and 4,603 modeled regions. Each uses the existing national and regional economy, tax, employment and energy mechanics. Documented historical observations seed the model where they are available. Estimates fill missing inputs, and electoral calendars require verified rules.
+
+The political atlas uses a distinct color for each country and prioritizes contrast across shared borders. The application displays the current selected date’s values. Data attribution stays in the repository. The public UI and API omit tax projections and counterfactual comparisons.
+
+The new global scenario replaces incompatible local saves and begins on 1 January 2000. Selected financial details and compressed SQLite snapshots keep the wider model practical.
+
+### 2026-12-07 · Continuous map panning
+
+Enabled horizontal world wrapping in the Mercator atlas. Country and region layers repeat across the antimeridian and remain selectable. Map markers follow the visible copy, and transport lines and markers cross the antimeridian along the shorter longitude span.
+
+### 2026-12-07 · Annual snapshots
+
+The archive records one snapshot on 1 January each simulation year. Database migration 2 clears earlier snapshots once and preserves the live run, dispatches and command history. The live run continues to persist as simulation time advances.
+
+### 2026-12-07 · Year-2000 country statistics
+
+Calibrated the opening statistics of all 258 countries and territories from historical indicators and documented estimates. The simulation keeps national employment, purchasing power and satisfaction baselines when settling subsequent months. Generation 2 starts a fresh world and applies these baselines from 1 January 2000. The interface uses the short GDP per capita label.
+
+### 2026-12-07 · Sovereign political atlas
+
+The political atlas and world scenario now share one list of 195 sovereign country profiles. Assigned territories appear as regions, including Greenland under Denmark, the British bases under the United Kingdom and the UN Buffer Zone under Cyprus. Neutral geography remains visible without a country profile. Generation 3 starts on 1 January 2000 with the revised territorial model.
+
+### 2026-12-07 · Consolidated regional geography
+
+Slovenia and Latvia each have six game regions based on statistical geography. Other small countries with dense subdivisions use larger groups joined along shared edges or by proximity across water. The map and scenario use the same crosswalk. National borders, population and additive economic totals carry through the consolidation. Generation 4 starts on 1 January 2000 with 3,743 model regions.
+
+
+### 2026-12-07 · Legislative and presidential calendars
+
+Extended the historical legislative registry to seven countries with the United States and Mexico. Added separate presidential calendars, January 2000 officeholders, term limits and polling-to-inauguration transitions for Brazil, Mexico and the United States. The observer distinguishes the first recorded polling date from later projections and shows the current officeholder. Saved runs derive any missing calendars in place. The data catalog and data notes document the laws and opening observations.
+
+
+### 2026-12-07 · Parliamentary governments and leadership
+
+Extended the historical legislative registry to nine countries with Sweden and the United Kingdom. Added the January 2000 heads of government, heads of state and governing parties of Czechia, Germany, Sweden and the United Kingdom. Lower-house elections can change the government. Czech and German heads of state have a separate term calendar. Current officeholders appear in country details and saved snapshots. Legacy runs recover missing cabinet history from recorded election dispatches.

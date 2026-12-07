@@ -1,7 +1,10 @@
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { colorizeCountries } from './political-colors.mjs'
+import { validateBoundary } from './atlas-topology.mjs'
 
 const [input, output, mapshaper, scenarioPath = 'data/scenarios/00-world.json'] = process.argv.slice(2)
 if (!input || !output || !mapshaper) throw new Error('Provide input and output directories and the Mapshaper CLI path.')
@@ -25,68 +28,6 @@ function observations(name) {
   }
   return new Map(entries.filter(row => row.countryiso3code && Number.isFinite(row.value))
     .map(row => [row.countryiso3code, row.value]))
-}
-
-function arcIds(arcs) {
-  return arcs.flat(Infinity).map(index => index < 0 ? ~index : index)
-}
-
-function politicalColors(countryShapes) {
-  const owners = new Map()
-  const neighbors = new Map(countryShapes.map(shape => [shape.properties.countryId, new Set()]))
-  for (const shape of countryShapes) {
-    const id = shape.properties.countryId
-    for (const arc of new Set(arcIds(shape.arcs))) {
-      const other = owners.get(arc)
-      if (other) {
-        neighbors.get(id).add(other)
-        neighbors.get(other).add(id)
-      } else {
-        owners.set(arc, id)
-      }
-    }
-  }
-
-  const colors = new Map()
-  const shades = [46, 54, 61]
-  const saturations = [43, 53]
-  const choices = shades.flatMap(light => saturations.flatMap(saturation =>
-    Array.from({ length: 60 }, (_, index) => ({ hue: index * 6, light, saturation }))))
-  const ids = [...neighbors.keys()].sort((a, b) => neighbors.get(b).size - neighbors.get(a).size || a.localeCompare(b))
-  for (const [position, id] of ids.entries()) {
-    const nearby = [...neighbors.get(id)].map(neighbor => colors.get(neighbor)).filter(Boolean)
-    const preferred = (position * 137.508) % 360
-    const score = color => Math.min(180, ...nearby.map(other => hueDistance(color.hue, other.hue))) -
-      hueDistance(color.hue, preferred) * 0.02
-    let best = 0
-    for (let index = 1; index < choices.length; index++) {
-      if (score(choices[index]) > score(choices[best])) best = index
-    }
-    colors.set(id, choices.splice(best, 1)[0])
-  }
-  return new Map([...colors].map(([id, color]) => [id, 'hsl(' + color.hue + ',' + color.saturation + '%,' + color.light + '%)']))
-}
-
-function hueDistance(a, b) {
-  const difference = Math.abs(a - b)
-  return Math.min(difference, 360 - difference)
-}
-
-function validateBoundary(countryShapes, units) {
-  const arcCounts = new Map(countryShapes.map(shape => [shape.properties.countryId, new Map()]))
-  for (const unit of units) {
-    const counts = arcCounts.get(unit.properties.countryId)
-    for (const arc of arcIds(unit.arcs)) counts.set(arc, (counts.get(arc) ?? 0) + 1)
-  }
-
-  for (const shape of countryShapes) {
-    const counts = arcCounts.get(shape.properties.countryId)
-    const exterior = new Set([...counts].filter(([, count]) => count === 1).map(([arc]) => arc))
-    const outline = new Set(arcIds(shape.arcs))
-    if (outline.size !== exterior.size || [...outline].some(arc => !exterior.has(arc))) {
-      throw new Error('Subdivision edges do not match the outline of ' + shape.properties.countryId)
-    }
-  }
 }
 
 const temp = mkdtempSync(path.join(tmpdir(), 'worldsim-atlas-'))
@@ -146,7 +87,6 @@ try {
     throw new Error('Map simplification dropped an atlas feature.')
   }
   validateBoundary(countryShapes, unitShapes)
-  const colors = politicalColors(countryShapes)
   const population = observations('pop')
   const gdp = observations('gdp')
   const area = observations('area')
@@ -168,7 +108,7 @@ try {
   const byId = new Map(catalog.map(country => [country.id, country]))
   for (const shape of countryShapes) {
     const id = shape.properties.countryId
-    shape.properties = { id, name: byId.get(id).name, color: colors.get(id) }
+    shape.properties = { id, name: byId.get(id).name }
   }
   atlas.objects.units.geometries = unitShapes.filter(shape => shape.properties.id !== shape.properties.countryId)
   atlas.objects.regions = atlas.objects.units
@@ -177,7 +117,9 @@ try {
   for (const layer of ['countries', 'regions']) {
     run(topology, '-o', 'target=' + layer, 'force', 'format=geojson', path.join(output, layer + '.geojson'))
   }
+  colorizeCountries(path.join(output, 'countries.geojson'))
   write(path.join(output, 'atlas.json'), { referenceYear: 2000, countries: catalog })
+  execFileSync(process.execPath, [fileURLToPath(new URL('./prepare-labels.mjs', import.meta.url)), output], { stdio: 'inherit' })
   console.log('Prepared ' + catalog.length + ' national outlines and ' + atlas.objects.regions.geometries.length + ' subdivisions.')
 } finally {
   rmSync(temp, { recursive: true, force: true })
