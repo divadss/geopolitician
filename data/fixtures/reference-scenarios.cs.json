@@ -1,0 +1,492 @@
+{
+  "schemaVersion": 1,
+  "language": "cs",
+  "purpose": "testFixturesOnly",
+  "notesCs": [
+    "Každý scénář je samostatný test. Vstupem pro výpočet jsou pouze inputs. Hodnoty expected jsou kontrolní výsledky.",
+    "Dny začínají jedničkou. Konce intervalů jsou včetně uvedeného dne. U uzavřené bitvy se v přehledu přenáší poslední hodnota bez dalšího aktivního dne.",
+    "Podíly a pravděpodobnosti jsou v rozmezí 0 až 1. Přípona Pct znamená procenta. Peněžní výsledky zaokrouhli na dvě místa až při porovnání. Pravděpodobnosti porovnej s absolutní tolerancí 1e-10.",
+    "Testy jsou smyšlené. Nejsou zdrojem počátečních hodnot států ani frekvencí pro běžnou hru."
+  ],
+  "scenarios": [
+    {
+      "id": "tax_response",
+      "kind": "taxResponse",
+      "nameCs": "Měsíční inkaso po změně daně",
+      "inputs": {
+        "baseMillions": 1000,
+        "initialRate": 0.3,
+        "newRate": 0.4,
+        "collectionShare": 0.9,
+        "monthlyAdjustment": 0.1,
+        "elasticities": [
+          0,
+          1,
+          2
+        ],
+        "months": [
+          1,
+          12,
+          36
+        ]
+      },
+      "expected": {
+        "initialRevenueMillions": 270,
+        "staticRevenueMillions": 360,
+        "rows": [
+          {
+            "elasticity": 0,
+            "revenueMillions": [
+              360,
+              360,
+              360
+            ],
+            "longRunRevenueMillions": 360
+          },
+          {
+            "elasticity": 1,
+            "revenueMillions": [
+              354.86,
+              323.1,
+              309.73
+            ],
+            "longRunRevenueMillions": 308.57
+          },
+          {
+            "elasticity": 2,
+            "revenueMillions": [
+              350.45,
+              291.46,
+              266.64
+            ],
+            "longRunRevenueMillions": 264.49
+          }
+        ]
+      }
+    },
+    {
+      "id": "two_regions_15_days",
+      "kind": "battleReplay",
+      "nameCs": "Dvě bitvy téže války během patnácti dní",
+      "inputs": {
+        "startDate": "2000-01-01",
+        "days": 15,
+        "sideA": "Arvenie",
+        "sideB": "Lydie",
+        "initialAdministrator": "B",
+        "initialRecognizedState": "B",
+        "initialScore": 0,
+        "noise": 0,
+        "regions": [
+          {
+            "id": "north",
+            "nameCs": "Severní kraj",
+            "periods": [
+              {
+                "fromDay": 1,
+                "throughDay": 3,
+                "mode": "active",
+                "scoreDifference": 32,
+                "availability": 1
+              },
+              {
+                "fromDay": 4,
+                "throughDay": 5,
+                "mode": "active",
+                "scoreDifference": 32,
+                "availability": 0.5
+              },
+              {
+                "fromDay": 6,
+                "throughDay": 7,
+                "mode": "ceasefire",
+                "scoreDifference": null,
+                "availability": null
+              },
+              {
+                "fromDay": 8,
+                "throughDay": 14,
+                "mode": "active",
+                "scoreDifference": -32,
+                "availability": 1
+              },
+              {
+                "fromDay": 15,
+                "throughDay": 15,
+                "mode": "agreement",
+                "scoreDifference": null,
+                "availability": null
+              }
+            ],
+            "events": [
+              {
+                "day": 4,
+                "kind": "flood"
+              },
+              {
+                "day": 6,
+                "kind": "localCeasefire"
+              },
+              {
+                "day": 8,
+                "kind": "resumeAfterCoalitionChange"
+              },
+              {
+                "day": 15,
+                "kind": "bindingSettlement"
+              }
+            ]
+          },
+          {
+            "id": "valley",
+            "nameCs": "Údolí",
+            "periods": [
+              {
+                "fromDay": 1,
+                "throughDay": 15,
+                "mode": "activeUnlessClosed",
+                "scoreDifference": 40,
+                "availability": 1
+              }
+            ],
+            "events": [
+              {
+                "day": 11,
+                "kind": "confirmedAdministrationTransfer",
+                "toSide": "A"
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "regions": [
+          {
+            "id": "north",
+            "closingScores": [
+              8,
+              16,
+              24,
+              28,
+              32,
+              32,
+              32,
+              24,
+              16,
+              8,
+              0,
+              -8,
+              -16,
+              -24,
+              -24
+            ],
+            "activeDays": 12,
+            "pausedDays": 2,
+            "confirmedReversalDay": 13,
+            "closedDay": 15,
+            "outcome": "agreement",
+            "administrator": "B"
+          },
+          {
+            "id": "valley",
+            "closingScores": [
+              10,
+              20,
+              30,
+              40,
+              50,
+              60,
+              70,
+              80,
+              90,
+              100,
+              100,
+              100,
+              100,
+              100,
+              100
+            ],
+            "activeDays": 10,
+            "pausedDays": 0,
+            "confirmedReversalDay": null,
+            "closedDay": 10,
+            "outcome": "sideAWins",
+            "administrator": "A",
+            "administrationChangedDay": 11
+          }
+        ],
+        "recognizedState": "B",
+        "warClosed": false
+      }
+    },
+    {
+      "id": "trust_and_reporting",
+      "kind": "reporting",
+      "nameCs": "Klesající kriminalita a rostoucí evidence",
+      "inputs": {
+        "population": 100000,
+        "months": [
+          {
+            "incidents": 1000,
+            "reportingShare": 0.4,
+            "recordingShare": 0.9,
+            "additionalRecorded": 0
+          },
+          {
+            "incidents": 900,
+            "reportingShare": 0.6,
+            "recordingShare": 0.9,
+            "additionalRecorded": 0
+          }
+        ]
+      },
+      "expected": {
+        "reports": [
+          400,
+          540
+        ],
+        "recorded": [
+          360,
+          486
+        ],
+        "unreported": [
+          600,
+          360
+        ],
+        "reportedButUnrecorded": [
+          40,
+          54
+        ],
+        "incidentsChangePct": -10,
+        "recordedChangePct": 35
+      }
+    },
+    {
+      "id": "police_and_courts",
+      "kind": "caseQueues",
+      "nameCs": "Dvě navazující fronty případů",
+      "inputs": {
+        "openingPolice": 220,
+        "recorded": 486,
+        "caseFte": 30,
+        "monthlyUnitsPerFte": 16,
+        "availability": 0.875,
+        "cleared": 260,
+        "referred": 170,
+        "openingCourt": 90,
+        "otherCourtIntake": 20,
+        "courtCapacity": 150
+      },
+      "expected": {
+        "policeCapacity": 420,
+        "closedByPolice": 420,
+        "closedWithoutClearance": 160,
+        "closingPolice": 286,
+        "closingCourt": 130
+      }
+    },
+    {
+      "id": "old_cases",
+      "kind": "caseQueues",
+      "nameCs": "Dobíhají případy z minulého měsíce",
+      "inputs": {
+        "openingPolice": 160,
+        "recorded": 40,
+        "caseFte": 10,
+        "monthlyUnitsPerFte": 20,
+        "availability": 1,
+        "cleared": 140,
+        "referred": 100,
+        "openingCourt": 0,
+        "otherCourtIntake": 0,
+        "courtCapacity": 100
+      },
+      "expected": {
+        "policeCapacity": 200,
+        "closedByPolice": 200,
+        "closedWithoutClearance": 60,
+        "closingPolice": 0,
+        "closingCourt": 0
+      }
+    },
+    {
+      "id": "comparable_rates",
+      "kind": "regionalRates",
+      "nameCs": "Vážený součet dvou regionů za rok",
+      "inputs": {
+        "regions": [
+          {
+            "averagePopulation": 100000,
+            "recorded": 400
+          },
+          {
+            "averagePopulation": 900000,
+            "recorded": 900
+          }
+        ]
+      },
+      "expected": {
+        "ratesPer100k": [
+          400,
+          100
+        ],
+        "nationalRatePer100k": 130
+      }
+    },
+    {
+      "id": "peaceful_assembly",
+      "kind": "civicEpisode",
+      "nameCs": "Pokojné shromáždění a splněná dohoda",
+      "inputs": {
+        "topicId": "transit",
+        "days": [
+          {
+            "day": 1,
+            "action": "petition"
+          },
+          {
+            "day": 3,
+            "action": "peacefulAssembly",
+            "attendance": 12000
+          },
+          {
+            "day": 4,
+            "action": "talks"
+          },
+          {
+            "day": 6,
+            "action": "agreement",
+            "dueDay": 10
+          },
+          {
+            "day": 10,
+            "action": "fulfilled"
+          }
+        ]
+      },
+      "expected": {
+        "issueCount": 1,
+        "assemblyDays": 1,
+        "unrestDays": 0,
+        "offencesFromAttendance": 0,
+        "openCommitments": 0,
+        "resolvedDay": 10
+      }
+    },
+    {
+      "id": "strike_balance",
+      "kind": "strikeHours",
+      "nameCs": "Stávka bez dvojího odečtu hodin",
+      "inputs": {
+        "plannedHours": 100000,
+        "otherAbsentHours": 6000,
+        "strikeHours": 8000,
+        "overlapHours": 2000
+      },
+      "expected": {
+        "netStrikeHours": 6000,
+        "workedHours": 88000,
+        "unrestDays": 0
+      }
+    },
+    {
+      "id": "independent_incident",
+      "kind": "civicEpisode",
+      "nameCs": "Souběh shromáždění a samostatného incidentu",
+      "inputs": {
+        "topicId": "services",
+        "days": [
+          {
+            "day": 1,
+            "action": "peacefulAssembly",
+            "attendance": 1800
+          },
+          {
+            "day": 1,
+            "action": "confirmedDisorder",
+            "eventId": "evt1",
+            "interruptedHours": 120
+          },
+          {
+            "day": 1,
+            "action": "confirmedDisorder",
+            "eventId": "evt1",
+            "interruptedHours": 120
+          },
+          {
+            "day": 2,
+            "action": "endDisorder"
+          },
+          {
+            "day": 3,
+            "action": "talks"
+          },
+          {
+            "day": 4,
+            "action": "agreement",
+            "dueDay": 7
+          },
+          {
+            "day": 7,
+            "action": "overdue"
+          }
+        ]
+      },
+      "expected": {
+        "issueCount": 1,
+        "assemblyDays": 1,
+        "unrestDays": 1,
+        "offencesFromAttendance": 0,
+        "interruptedHours": 120,
+        "openCommitments": 1,
+        "resolvedDay": null
+      }
+    },
+    {
+      "id": "conditional_occurrence",
+      "kind": "eventChance",
+      "nameCs": "Způsobilost a násobitel rizika",
+      "inputs": {
+        "eventId": "civil_disorder",
+        "periodDays": 91,
+        "riskMultiplier": 2,
+        "eligible": [
+          false,
+          true
+        ]
+      },
+      "expected": {
+        "periodProbability": [
+          0,
+          0.049375
+        ],
+        "eligibleDailyProbability": 0.000556280559
+      }
+    },
+    {
+      "id": "late_revision",
+      "kind": "statisticalCorrection",
+      "nameCs": "Pozdější oprava policejní evidence",
+      "inputs": {
+        "recordedBefore": 480,
+        "referenceMonth": "2000-01",
+        "revisionDay": "2000-03-07",
+        "updates": [
+          {
+            "id": "rev1",
+            "delta": 6
+          },
+          {
+            "id": "rev1",
+            "delta": 6
+          }
+        ]
+      },
+      "expected": {
+        "asKnownInFebruary": 480,
+        "revisedJanuary": 486,
+        "marchNewIncidents": 0
+      }
+    }
+  ]
+}

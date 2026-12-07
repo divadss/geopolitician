@@ -1,0 +1,21 @@
+{
+  "terminals": [
+    { "id": "north-coast-port", "name": "North Coast Port", "mode": "port", "regionId": "ARV-01", "longitude": -34, "latitude": 46.6, "monthlyCapacity": { "passengers": 0, "energy": 76, "food": 0 } },
+    { "id": "north-coast-airport", "name": "North Coast Airport", "mode": "airport", "regionId": "ARV-01", "longitude": -26, "latitude": 44.5, "monthlyCapacity": { "passengers": 800, "energy": 0, "food": 0 } },
+    { "id": "highlands-port", "name": "Highlands Port", "mode": "port", "regionId": "ARV-02", "longitude": -26, "latitude": 32, "monthlyCapacity": { "passengers": 0, "energy": 0, "food": 2 } },
+    { "id": "valley-port", "name": "Industrial Valley Port", "mode": "port", "regionId": "LYD-01", "longitude": 4, "latitude": 49.5, "monthlyCapacity": { "passengers": 0, "energy": 60, "food": 0 } },
+    { "id": "capital-port", "name": "Capital Shore Port", "mode": "port", "regionId": "LYD-02", "longitude": 8, "latitude": 33, "monthlyCapacity": { "passengers": 500, "energy": 0, "food": 1 } },
+    { "id": "capital-airport", "name": "Capital Shore Airport", "mode": "airport", "regionId": "LYD-02", "longitude": 5, "latitude": 36.5, "monthlyCapacity": { "passengers": 900, "energy": 0, "food": 0 } },
+    { "id": "west-bay-port", "name": "West Bay Port", "mode": "port", "regionId": "VES-01", "longitude": 24, "latitude": 46.5, "monthlyCapacity": { "passengers": 500, "energy": 16, "food": 0 } },
+    { "id": "east-cape-port", "name": "East Cape Port", "mode": "port", "regionId": "VES-02", "longitude": 32, "latitude": 31.4, "monthlyCapacity": { "passengers": 0, "energy": 0, "food": 0.6 } }
+  ],
+  "connections": [
+    { "traffic": "energy", "fromTerminalId": "north-coast-port", "toTerminalId": "valley-port" },
+    { "traffic": "energy", "fromTerminalId": "north-coast-port", "toTerminalId": "west-bay-port" },
+    { "traffic": "food", "fromTerminalId": "highlands-port", "toTerminalId": "capital-port" },
+    { "traffic": "food", "fromTerminalId": "highlands-port", "toTerminalId": "east-cape-port" },
+    { "traffic": "passengers", "fromTerminalId": "north-coast-airport", "toTerminalId": "capital-airport" },
+    { "traffic": "passengers", "fromTerminalId": "capital-port", "toTerminalId": "west-bay-port" }
+  ],
+  "disruption": { "terminalId": "north-coast-port", "month": "2000-12-01", "lostShare": 0.5 }
+}

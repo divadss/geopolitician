@@ -1,0 +1,367 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed class WorldEngine
+{
+    private readonly Scenario _scenario;
+    private readonly (int From, int To, double Units, bool ShockSource)[] _energyRoutes;
+    private readonly RegionDefinition[] _regions;
+    private readonly RegionalEconomy[] _economies;
+    private readonly (int Start, int Count)[] _countryRegions;
+    private readonly HashSet<int> _importersExposedToShock;
+    private readonly FoodMarket? _foodMarket;
+    private readonly TourismMarket? _tourism;
+    private readonly PublicServiceModel? _publicServices;
+    private readonly CivilTransportNetwork? _civilTransport;
+    private readonly Dictionary<string, double> _openingFoodStock;
+
+    public WorldEngine(Scenario scenario)
+    {
+        _scenario = scenario;
+        _regions = [.. scenario.Countries.SelectMany(country => country.Regions)];
+        var regionIndex = _regions.Select((region, index) => (region.Id, index)).ToDictionary();
+        var currencies = scenario.Currencies.ToDictionary(currency => currency.Id, StringComparer.Ordinal);
+        _economies = [.. scenario.Countries.SelectMany(country => country.Regions.Select(region =>
+            new RegionalEconomy(region, currencies[country.CurrencyId].UnitsPerDollar)))];
+        _countryRegions = new (int, int)[scenario.Countries.Length];
+        var offset = 0;
+        for (var index = 0; index < _countryRegions.Length; index++)
+        {
+            var count = scenario.Countries[index].Regions.Length;
+            _countryRegions[index] = (offset, count);
+            offset += count;
+        }
+
+        var source = scenario.Countries.FirstOrDefault(country => country.Id == scenario.Shock?.SourceCountryId);
+        var sourceRegions = source?.Regions.Select(region => region.Id).ToHashSet() ?? [];
+        _energyRoutes = [.. scenario.EnergyLinks.Select(link => (
+            regionIndex[link.FromRegionId], regionIndex[link.ToRegionId], link.MonthlyUnits,
+            sourceRegions.Contains(link.FromRegionId)))];
+        _importersExposedToShock = _energyRoutes.Where(route => route.ShockSource).Select(route => route.To).ToHashSet();
+        _foodMarket = scenario.FoodMarket is { } market ? new FoodMarket(market, regionIndex) : null;
+        _tourism = scenario.Tourism is { } tourism ? new TourismMarket(scenario, tourism, regionIndex) : null;
+        _publicServices = scenario.PublicServices is { } services ? new PublicServiceModel(scenario, services, regionIndex) : null;
+        _civilTransport = scenario.CivilTransport is { } transport ? new CivilTransportNetwork(scenario, transport) : null;
+        _openingFoodStock = scenario.FoodMarket?.Regions.ToDictionary(profile => profile.RegionId,
+            profile => profile.OpeningStock, StringComparer.Ordinal) ?? [];
+    }
+
+    public WorldState Create() => new(
+        _scenario.Start, 0,
+        [.. _regions.Select(region => new RegionState(region.Id, region.OpeningEnergyStock, 1, 0, 0,
+            0.94, 100, 65, 1, region.MonthlyOutputMillions, region.MonthlyOutputMillions,
+            region.MonthlyOutputMillions, 1, _openingFoodStock.GetValueOrDefault(region.Id, 1.5), 0.9, 0.93, 0, null))],
+        [.. _scenario.Countries.Select(country => ElectionCalendar.Initialize(new CountryState(country.Id, 58, country.IncomeTaxRate,
+            1, 0, 0, 0, country.OpeningDebtMillions, default, 1), country.ElectionLaw, _scenario.Start))],
+        [.. _scenario.Currencies.Select(currency =>
+            new CurrencyState(currency.Id, currency.ReferenceRate, currency.UnitsPerDollar))],
+        [.. new double[_energyRoutes.Length]],
+        []);
+
+    public WorldState RestoreElections(WorldState state)
+    {
+        ImmutableArray<CountryState>.Builder? countries = null;
+        for (var index = 0; index < _scenario.Countries.Length; index++)
+        {
+            var previous = state.Countries[index];
+            var restored = ElectionCalendar.Restore(previous, _scenario.Countries[index], state.Date);
+            if (!ReferenceEquals(previous, restored))
+            {
+                countries ??= state.Countries.ToBuilder();
+                countries[index] = restored;
+            }
+        }
+        return countries is null ? state : state with { Countries = countries.ToImmutable() };
+    }
+
+    public WorldState Advance(WorldState state, bool shockEnabled, bool harvestShortfallEnabled = true,
+        bool transportRestrictionEnabled = true, bool schoolStaffShortageEnabled = true, bool healthcareRestrictionEnabled = true,
+        bool terminalDisruptionEnabled = true)
+    {
+        var date = state.Date.AddDays(1);
+        if (date.Day != 1)
+        {
+            ImmutableArray<CountryState>.Builder? updated = null;
+            ImmutableArray<WorldEvent>.Builder? electionEvents = null;
+            for (var index = 0; index < _scenario.Countries.Length; index++)
+            {
+                var previous = state.Countries[index];
+                var definition = _scenario.Countries[index];
+                if (!ElectionCalendar.IsDue(previous, definition, date)) continue;
+
+                electionEvents ??= ImmutableArray.CreateBuilder<WorldEvent>();
+                var current = ElectionCalendar.Advance(previous, definition, date, electionEvents);
+                if (!ReferenceEquals(previous, current))
+                {
+                    updated ??= state.Countries.ToBuilder();
+                    updated[index] = current;
+                }
+            }
+            return state with
+            {
+                Date = date,
+                Revision = state.Revision + 1,
+                Countries = updated?.ToImmutable() ?? state.Countries,
+                Events = electionEvents?.ToImmutable() ?? [],
+            };
+        }
+
+        var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var shock = shockEnabled ? _scenario.Shock : null;
+        var shockStarts = shock?.Start == date;
+        var shockEnds = shock?.End == date;
+        var shockId = shock is null ? null : EventId(shock.Start, "energy_supply_cut", shock.SourceCountryId);
+        if (shock is not null && (shockStarts || shockEnds))
+        {
+            const string type = "energy_supply_cut";
+            events.Add(new(EventId(date, type, shock.SourceCountryId), type, date, shock.SourceCountryId,
+                null, shockStarts ? "Energy exports disrupted" : "Energy exports restored",
+                shockStarts ? FormattableString.Invariant($"Contracted deliveries were reduced by {shock.LostShare:P0} through {shock.End.AddDays(-1):dd MMM yyyy}.")
+                    : "Contracted export volumes returned to their usual level.",
+                shockEnds ? shockId : null));
+        }
+
+        // At the first instant of the new month, settle production in the month that just ended.
+        var month = new DateOnly(state.Date.Year, state.Date.Month, 1);
+        var terminals = _civilTransport?.Open(month, terminalDisruptionEnabled);
+        var shockActive = shock is not null && state.Date >= shock.Start && state.Date < shock.End;
+        var imports = new double[_regions.Length];
+        var exports = new double[_regions.Length];
+        var energyFlows = new double[_energyRoutes.Length];
+        for (var index = 0; index < _energyRoutes.Length; index++)
+        {
+            var route = _energyRoutes[index];
+            energyFlows[index] = route.Units * (shockActive && route.ShockSource ? 1 - shock!.LostShare : 1);
+        }
+        energyFlows = terminals?.Settle(TerminalTraffic.Energy, energyFlows) ?? energyFlows;
+        for (var index = 0; index < _energyRoutes.Length; index++)
+        {
+            var route = _energyRoutes[index];
+            var volume = energyFlows[index];
+            imports[route.To] += volume;
+            exports[route.From] += volume;
+        }
+
+        var regions = ImmutableArray.CreateBuilder<RegionState>(_regions.Length);
+        var countries = ImmutableArray.CreateBuilder<CountryState>(_countryRegions.Length);
+        var inflation = new Dictionary<string, (double WeightedChange, long People)>(StringComparer.Ordinal);
+        var serviceSettlement = _publicServices?.Close(state, month, schoolStaffShortageEnabled, healthcareRestrictionEnabled);
+        if (serviceSettlement is { } publishedServices)
+        {
+            events.AddRange(publishedServices.Events);
+        }
+        var food = _foodMarket?.Close(state, month, harvestShortfallEnabled, terminals);
+        var harvest = _scenario.FoodMarket?.Shortfall;
+        var harvestShock = harvestShortfallEnabled && harvest?.Month == month ? harvest : null;
+        var harvestCause = harvestShock is null ? null : EventId(date, "harvest_shortfall", harvestShock.RegionId);
+        var passengerRestriction = _scenario.Tourism?.Restriction;
+        var restriction = transportRestrictionEnabled && passengerRestriction?.Month == month ? passengerRestriction : null;
+        var travelCause = restriction is null ? null : EventId(date, "passenger_route_restriction", restriction.FromRegionId);
+        EnergyBalance[]? allottedEnergy = null;
+        TourismSettlement? tourism = null;
+        TourismSettlement? normalTourism = null;
+        if (_tourism is not null)
+        {
+            allottedEnergy = new EnergyBalance[_regions.Length];
+            var serviceCapacity = new double[_regions.Length];
+            var travelFunding = new double[_regions.Length];
+            for (var countryIndex = 0; countryIndex < _countryRegions.Length; countryIndex++)
+            {
+                var country = _scenario.Countries[countryIndex];
+                var previousCountry = state.Countries[countryIndex];
+                var exchange = state.Currencies.First(item => item.Id == country.CurrencyId).UnitsPerDollar;
+                var ratio = AdjustTaxBase(country, previousCountry);
+                var (start, count) = _countryRegions[countryIndex];
+                for (var index = start; index < start + count; index++)
+                {
+                    var previous = state.Regions[index];
+                    var economy = _economies[index];
+                    allottedEnergy[index] = economy.AllocateEnergy(previous, imports[index], exports[index]);
+                    (serviceCapacity[index], travelFunding[index]) = economy.AssessTravel(previous, allottedEnergy[index],
+                        exchange, previousCountry.IncomeTaxRate, ratio, food?.Supplies[index]);
+                }
+            }
+            tourism = _tourism.Close(state, month, serviceCapacity, travelFunding, transportRestrictionEnabled, terminals);
+            if (restriction is not null)
+            {
+                normalTourism = _tourism.Close(state, month, serviceCapacity, travelFunding, restrictionEnabled: false,
+                    terminals, recordTerminals: false);
+            }
+        }
+        if (terminals is not null)
+        {
+            events.AddRange(terminals.Events);
+        }
+        for (var index = 0; index < _countryRegions.Length; index++)
+        {
+            var definition = _scenario.Countries[index];
+            var previous = state.Countries[index];
+            var currency = state.Currencies.First(item => item.Id == definition.CurrencyId);
+            var referenceRate = _scenario.Currencies.First(item => item.Id == definition.CurrencyId).ReferenceRate;
+            var ratio = AdjustTaxBase(definition, previous);
+            var (start, count) = _countryRegions[index];
+            double nominal = 0, incomeTax = 0, salesTax = 0, publicServices = 0, transfers = 0;
+            double weightedSatisfaction = 0, disruptionTransfers = 0, priceChange = 0;
+            long people = 0;
+            for (var regionIndex = start; regionIndex < start + count; regionIndex++)
+            {
+                var old = state.Regions[regionIndex];
+                var region = _regions[regionIndex];
+                var staple = food?.Supplies[regionIndex];
+                var next = _economies[regionIndex].Close(old, month, imports[regionIndex], exports[regionIndex],
+                    currency.UnitsPerDollar, currency.PolicyRate, referenceRate, previous.IncomeTaxRate,
+                    definition.IncomeTaxRate, ratio, definition.SalesTaxRate, staple, allottedEnergy?[regionIndex],
+                    tourism?.Regions[regionIndex]);
+                var accounts = next.Accounts!;
+                if (shockActive && next.EnergyCoverage < 1 && _importersExposedToShock.Contains(regionIndex))
+                {
+                    var id = EventId(date, "regional_energy_shortage", region.Id);
+                    next = next with { CauseId = id };
+                    events.Add(new(id, "regional_energy_shortage", date, definition.Id, region.Id,
+                        "Industry constrained by energy supplies",
+                        FormattableString.Invariant($"Available energy covered {next.EnergyCoverage:P1} of industrial demand. Employment changed by {(next.Employment - old.Employment) * 100:+0.00;-0.00;0.00} percentage points."),
+                        shockId));
+                    disruptionTransfers += (1 - next.EnergyCoverage) * region.MonthlyOutputMillions * 0.025;
+                }
+                else if (old.EnergyCoverage < 1 && next.EnergyCoverage >= 1)
+                {
+                    var id = EventId(date, "regional_energy_recovery", region.Id);
+                    next = next with { CauseId = id };
+                    events.Add(new(id, "regional_energy_recovery", date, definition.Id, region.Id,
+                        "Industrial energy demand met", "Deliveries covered production needs. Employment recovers gradually.",
+                        old.CauseId));
+                }
+                if (harvestCause is not null && accounts.Food is { } foodAccounts)
+                {
+                    if (region.Id == harvestShock!.RegionId)
+                    {
+                        events.Add(new(harvestCause, "harvest_shortfall", date, definition.Id, region.Id,
+                            "Staple harvest falls short",
+                            FormattableString.Invariant($"The harvest was {harvestShock.LostShare:P0} below normal. Domestic staple demand had priority over exports."),
+                            null));
+                        next = next with { Accounts = accounts with { Food = foodAccounts with { CauseId = harvestCause } } };
+                    }
+                    else if (staple is { ExposedToShortfall: true } && foodAccounts.UnmetDemand > 1e-10)
+                    {
+                        var id = EventId(date, "food_import_shortage", region.Id);
+                        events.Add(new(id, "food_import_shortage", date, definition.Id, region.Id, "Staple imports run short",
+                            FormattableString.Invariant($"Purchases covered {foodAccounts.Consumed / foodAccounts.Demand:P1} of staple demand after imports."),
+                            harvestCause));
+                        next = next with { Accounts = accounts with { Food = foodAccounts with { CauseId = id } } };
+                    }
+                }
+                if (restriction is not null && travelCause is not null && next.Accounts?.Tourism is { } observedTravel)
+                {
+                    if (region.Id == restriction.FromRegionId)
+                    {
+                        events.Add(new(travelCause, "passenger_route_restriction", date, definition.Id, region.Id,
+                            "Passenger connection restricted",
+                            FormattableString.Invariant($"The affected connection lost {restriction.LostShare:P0} of its passenger capacity this month."),
+                            null));
+                        next = next with { Accounts = next.Accounts with { Tourism = observedTravel with { CauseId = travelCause } } };
+                    }
+                    else if (region.Id == restriction.ToRegionId && normalTourism?.Regions[regionIndex] is { } normal)
+                    {
+                        var lostTrips = normal.Accounts.OvernightTrips + normal.Accounts.DayTrips
+                            - observedTravel.OvernightTrips - observedTravel.DayTrips;
+                        if (lostTrips > 0)
+                        {
+                            var id = EventId(date, "visitor_arrivals_reduced", region.Id);
+                            events.Add(new(id, "visitor_arrivals_reduced", date, definition.Id, region.Id,
+                                "Passenger limits reduce arrivals",
+                                FormattableString.Invariant($"The destination received {lostTrips:N0} fewer overnight and day visitors than with the usual connection."),
+                                travelCause));
+                            next = next with { Accounts = next.Accounts with { Tourism = observedTravel with { CauseId = id } } };
+                        }
+                    }
+                }
+                if (serviceSettlement?.Reports[regionIndex] is { } serviceReport)
+                {
+                    next = next with
+                    {
+                        PublicServices = serviceReport,
+                        EducationCoverage = serviceReport.Education?.Coverage ?? next.EducationCoverage,
+                        HealthCoverage = serviceReport.Healthcare?.Coverage ?? next.HealthCoverage
+                    };
+                }
+                regions.Add(next);
+                people += region.Population;
+                nominal += next.NominalOutput;
+                incomeTax += accounts.IncomeTax;
+                salesTax += accounts.Production.ProductTaxes;
+                publicServices += accounts.Expenditure.GovernmentConsumption;
+                transfers += accounts.Transfers;
+                weightedSatisfaction += next.Satisfaction * region.Population;
+                priceChange += (next.PriceIndex / old.PriceIndex - 1) * region.Population;
+            }
+
+            var satisfaction = weightedSatisfaction / people;
+            var approval = Economy.Adjust(previous.GovernmentSupport, satisfaction - 8, 0.35);
+            var interest = previous.Debt * (Math.Pow(1 + currency.PolicyRate, 1.0 / 12) - 1);
+            var budget = Economy.SettleBudget(incomeTax + salesTax, publicServices, transfers, interest,
+                previous.Debt, previous.Budget?.Cash ?? 0);
+            var elected = ElectionCalendar.Advance(previous with { GovernmentSupport = approval }, definition, date, events);
+            var closed = CloseCountry(elected, date, nominal, ratio, incomeTax, salesTax, budget);
+            if (disruptionTransfers > 0)
+            {
+                events.Add(new(EventId(date, "government_energy_response", definition.Id), "government_energy_response",
+                    date, definition.Id, null, "Government responds to industrial losses",
+                    FormattableString.Invariant($"The monthly budget includes {disruptionTransfers:F1} million {definition.CurrencyId} in regional transfers tied to the energy shortage. Government support is {closed.GovernmentSupport:F1}%."),
+                    shockId));
+            }
+            if (closed.IncomeTaxRate != previous.IncomeTaxRate)
+            {
+                events.Add(new(EventId(date, "income_tax_reform", definition.Id), "income_tax_reform", date,
+                    definition.Id, null, "Income tax reform",
+                    FormattableString.Invariant($"The government changed the income tax rate from {previous.IncomeTaxRate:P0} to {closed.IncomeTaxRate:P0}. The new rate applies to the next monthly settlement."),
+                    null));
+            }
+            countries.Add(closed);
+            var prior = inflation.GetValueOrDefault(definition.CurrencyId);
+            inflation[definition.CurrencyId] = (prior.WeightedChange + priceChange, prior.People + people);
+        }
+
+        return new(date, state.Revision + 1, regions.MoveToImmutable(), countries.MoveToImmutable(),
+            [.. state.Currencies.Select(currency =>
+            {
+                var (change, people) = inflation[currency.Id];
+                var annualInflation = Math.Pow(1 + change / people, 12) - 1;
+                return currency with
+                {
+                    PolicyRate = Math.Clamp(currency.PolicyRate + (annualInflation - 0.02) * 0.05, 0, 0.18),
+                    UnitsPerDollar = currency.UnitsPerDollar * Math.Clamp(1 + change / people - 0.02 / 12, 0.98, 1.02)
+                };
+            })],
+            [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, terminals?.Finish());
+    }
+
+    private static CountryState CloseCountry(CountryState previous, DateOnly date, double output,
+        double ratio, double incomeTax, double salesTax, BudgetAccounts budget)
+    {
+        var activeRate = previous.IncomeTaxRate;
+        if (date.Month == 1 && previous.Debt > output * 8 && previous.GovernmentSupport >= 45)
+        {
+            activeRate = Math.Min(0.45, activeRate + 0.01);
+        }
+
+        return previous with
+        {
+            IncomeTaxRate = activeRate,
+            IncomeBaseRatio = ratio,
+            IncomeTaxCollected = incomeTax,
+            SalesTaxCollected = salesTax,
+            BudgetBalance = budget.Balance,
+            Debt = previous.Debt + budget.NewBorrowing - budget.PrincipalRepaid,
+            Budget = budget
+        };
+    }
+
+    private static double AdjustTaxBase(CountryDefinition country, CountryState previous) =>
+        Economy.Adjust(previous.IncomeBaseRatio,
+            Economy.TaxTargetRatio(country.IncomeTaxRate, previous.IncomeTaxRate, Economy.IncomeElasticity), Economy.BaseAdjustment);
+
+    private static string EventId(DateOnly date, string type, string subject) =>
+        FormattableString.Invariant($"{date:yyyy-MM-dd}/{type}/{subject}");
+}

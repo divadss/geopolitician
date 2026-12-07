@@ -1,0 +1,200 @@
+using Microsoft.AspNetCore.SignalR;
+using WorldSim.Application;
+using WorldSim.Core;
+
+namespace WorldSim.Server;
+
+internal sealed class Worlds(IEnumerable<WorldRunner> runners)
+{
+    private readonly Dictionary<string, WorldRunner> _runners = runners.ToDictionary(r => r.Scenario.Id, StringComparer.Ordinal);
+
+    public IEnumerable<WorldRunner> All => _runners.Values;
+    public WorldRunner? Find(string id) => _runners.GetValueOrDefault(id);
+}
+
+internal sealed class WorldHub : Hub;
+
+internal sealed class SimulationWorker(Worlds worlds, IHubContext<WorldHub> hub, ILogger<SimulationWorker> logger)
+    : BackgroundService
+{
+    private static readonly Action<ILogger, string, Exception?> TickFailed =
+        LoggerMessage.Define<string>(LogLevel.Error, new EventId(1, "TickFailed"), "Could not advance scenario {ScenarioId}");
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
+        try
+        {
+            while (await timer.WaitForNextTickAsync(stoppingToken))
+            {
+                foreach (var runner in worlds.All)
+                {
+                    bool advanced;
+                    try
+                    {
+                        advanced = runner.Tick();
+                    }
+                    catch (Exception exception) when (exception is not OperationCanceledException)
+                    {
+                        TickFailed(logger, runner.Scenario.Id, exception);
+                        continue;
+                    }
+                    if (advanced)
+                    {
+                        await hub.Clients.All.SendAsync("updated", runner.Scenario.Id, stoppingToken);
+                    }
+                }
+            }
+        }
+        finally
+        {
+            foreach (var runner in worlds.All)
+            {
+                runner.Flush();
+            }
+        }
+    }
+}
+
+internal sealed record RegionView(string Id, string Name, long Population, double AreaKm2, double Longitude,
+    double Latitude, double Employment, double PurchasingPower, double Satisfaction, double GdpPerCapita,
+    double EnergyCoverage, double EnergyStock, double EnergyImports, double EnergyExports, double RealOutput,
+    double NominalOutput, double FoodStock, double Technology, double EducationCoverage, double HealthCoverage,
+    double TourismOutput, string? CauseId, MonthlyAccounts? Accounts, TourismIndicators? Tourism,
+    RegionalPublicServices? PublicServices, ServiceIndicators? Services);
+
+internal sealed record CountryView(string Id, string Name, string Currency, double PolicyRate, string Flag, string Regime,
+    double AreaKm2, long Population, double GovernmentSupport, double Employment, double PurchasingPower,
+    double Satisfaction, double GdpPerCapita, double IncomeTaxRate, double ReferenceIncomeTaxRate, double IncomeTaxCollected,
+    double SalesTaxCollected, double BudgetBalance, double Debt, DateOnly NextElection, int GovernmentTerm,
+    IReadOnlyList<RegionView> Regions, BudgetAccounts? Budget, TourismIndicators? Tourism, ServiceIndicators? Services,
+    ElectionView? Election);
+
+internal sealed record ElectionView(string Chamber, int TermYears, bool Projected, string LawSource, string ElectionSource);
+
+internal sealed record TourismIndicators(long BedNights, long AvailableBedNights, double ForeignReceiptsUsd,
+    double VisitorValueAdded, double GrossValueAdded);
+internal sealed record ServiceIndicators(double? EducationCoverage, double? HealthcareCoverage);
+
+internal sealed record RouteEndpoint(string Id, string Name, double Longitude, double Latitude);
+internal sealed record EnergyRouteView(RouteEndpoint From, RouteEndpoint To, double Contracted, double Delivered);
+internal sealed record FoodRouteView(RouteEndpoint From, RouteEndpoint To, double Capacity, double Delivered);
+internal sealed record FoodMarketView(double UnitPriceUsd, IReadOnlyList<FoodRouteView> Routes);
+internal sealed record PassengerRouteView(RouteEndpoint From, RouteEndpoint To, VisitorFlow Flow);
+internal sealed record HealthcareRouteView(RouteEndpoint Residence, RouteEndpoint Provider, int Capacity, int TravelMinutes, long Treated);
+internal sealed record CivilTerminalView(CivilTerminal Terminal, TerminalActivity? Activity);
+internal sealed record CivilTransportView(IReadOnlyList<CivilTerminalView> Terminals, IReadOnlyList<TerminalMovement> Movements);
+
+internal sealed record WorldView(
+    Guid RunId, Guid BranchId, DateOnly Date, long Revision, bool Historical, bool Paused, int Speed,
+    double DayProgress, double AchievedSpeed, IReadOnlyList<CountryView> Countries, IReadOnlyList<WorldEvent> Events,
+    IReadOnlyList<EnergyRouteView> EnergyRoutes, FoodMarketView? FoodMarket, IReadOnlyList<PassengerRouteView> PassengerRoutes,
+    IReadOnlyList<HealthcareRouteView> HealthcareRoutes, CivilTransportView? CivilTransport);
+
+internal static class WorldViews
+{
+    public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved)
+    {
+        var world = run.World;
+        var scenario = runner.Scenario;
+        var foreignReceipts = world.Tourism?.Flows.Where(flow => flow.CrossBorder)
+            .GroupBy(flow => flow.ToRegionId, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.Sum(flow => flow.SpendingUsd), StringComparer.Ordinal);
+        var stateIndex = 0;
+        var countries = new List<CountryView>(scenario.Countries.Length);
+        for (var index = 0; index < scenario.Countries.Length; index++)
+        {
+            var definition = scenario.Countries[index];
+            var state = world.Countries[index];
+            var currency = world.Currencies.First(item => item.Id == definition.CurrencyId);
+            var referenceExchangeRate = scenario.Currencies.First(item => item.Id == definition.CurrencyId).UnitsPerDollar;
+            var regions = new List<RegionView>(definition.Regions.Length);
+            foreach (var region in definition.Regions)
+            {
+                var value = world.Regions[stateIndex++];
+                var tourism = value.Accounts?.Tourism is { } visitors
+                    ? new TourismIndicators(visitors.BedNights, visitors.AvailableBedNights,
+                        foreignReceipts?.GetValueOrDefault(value.Id) ?? 0, visitors.VisitorValueAdded,
+                        value.NominalOutput - value.Accounts.Production.ProductTaxes)
+                    : null;
+                regions.Add(new(region.Id, region.Name, region.Population, region.AreaKm2, region.Longitude, region.Latitude,
+                    value.Employment, value.PurchasingPower, value.Satisfaction,
+                    value.RealOutput * 12_000_000 / referenceExchangeRate / region.Population,
+                    value.EnergyCoverage, value.EnergyStock, value.EnergyImports, value.EnergyExports,
+                    value.RealOutput, value.NominalOutput, value.FoodStock, value.Technology,
+                    value.EducationCoverage, value.HealthCoverage, value.TourismOutput, value.CauseId, value.Accounts, tourism,
+                    value.PublicServices, value.PublicServices is { } services
+                        ? new ServiceIndicators(services.Education?.Coverage, services.Healthcare?.Coverage) : null));
+            }
+
+            var people = regions.Sum(region => region.Population);
+            var report = regions.Where(region => region.Tourism is not null).Select(region => region.Tourism!).ToArray();
+            var nationalTourism = report.Length == 0 ? null : new TourismIndicators(report.Sum(item => item.BedNights),
+                report.Sum(item => item.AvailableBedNights), report.Sum(item => item.ForeignReceiptsUsd),
+                report.Sum(item => item.VisitorValueAdded), regions.Sum(region => region.NominalOutput -
+                    (region.Accounts?.Production.ProductTaxes ?? 0)));
+            var schoolDemand = regions.Sum(region => (long)(region.PublicServices?.Education?.Capacity.Demand ?? 0));
+            var careDemand = regions.Sum(region => (long)(region.PublicServices?.Healthcare?.Capacity.Demand ?? 0));
+            var nationalServices = schoolDemand == 0 && careDemand == 0 ? null : new ServiceIndicators(
+                schoolDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Education?.Admitted ?? 0) / schoolDemand : null,
+                careDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Healthcare?.ResidentTreatments ?? 0) / careDemand : null);
+            countries.Add(new(state.Id, definition.Name, currency.Id, currency.PolicyRate, definition.Flag, definition.Regime,
+                regions.Sum(r => r.AreaKm2), people, state.GovernmentSupport,
+                regions.Sum(r => r.Employment * r.Population) / people,
+                regions.Sum(r => r.PurchasingPower * r.Population) / people,
+                regions.Sum(r => r.Satisfaction * r.Population) / people,
+                regions.Sum(r => r.GdpPerCapita * r.Population) / people,
+                state.IncomeTaxRate, definition.IncomeTaxRate, state.IncomeTaxCollected, state.SalesTaxCollected,
+                state.BudgetBalance, state.Debt, state.NextElection, state.GovernmentTerm, regions, state.Budget, nationalTourism,
+                nationalServices,
+                definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle
+                    ? new ElectionView(law.Chamber, cycle.TermYears, state.NextElection != law.FirstElection,
+                        law.LawSource, law.ElectionSource)
+                    : null));
+        }
+
+        var territories = countries.SelectMany(country => country.Regions).ToDictionary(region => region.Id,
+            region => new RouteEndpoint(region.Id, region.Name, region.Longitude, region.Latitude), StringComparer.Ordinal);
+        var terminals = scenario.CivilTransport?.Terminals.ToDictionary(terminal => terminal.Id, StringComparer.Ordinal);
+        var terminalRoutes = scenario.CivilTransport?.Connections.ToDictionary(connection =>
+                (connection.Traffic, terminals![connection.FromTerminalId].RegionId, terminals[connection.ToTerminalId].RegionId),
+            connection => (From: terminals![connection.FromTerminalId], To: terminals[connection.ToTerminalId]));
+        var routes = scenario.EnergyLinks.Select((link, index) =>
+        {
+            var (from, to) = Endpoints("energy", link.FromRegionId, link.ToRegionId);
+            return new EnergyRouteView(from, to, link.MonthlyUnits, world.EnergyFlows[index]);
+        }).ToArray();
+        var foodMarket = world.FoodMarket is { } market
+            ? new FoodMarketView(market.UnitPriceUsd, market.Flows.Select(flow => new FoodRouteView(
+                territories[flow.FromRegionId], territories[flow.ToRegionId], flow.Capacity, flow.Delivered)).ToArray())
+            : null;
+        var passengerRoutes = world.Tourism?.Flows.Select(flow =>
+        {
+            var (from, to) = Endpoints("passengers", flow.FromRegionId, flow.ToRegionId);
+            return new PassengerRouteView(from, to, flow);
+        }).ToArray() ?? [];
+        var healthcareRoutes = world.PublicServices?.Referrals.Select(referral => new HealthcareRouteView(
+            territories[referral.ResidenceRegionId], territories[referral.ProviderRegionId], referral.Capacity,
+            referral.TravelMinutes, referral.Treated)).ToArray() ?? [];
+        var activity = world.CivilTransport?.Terminals.ToDictionary(terminal => terminal.TerminalId, StringComparer.Ordinal);
+        var civilTransport = scenario.CivilTransport is { } definitions
+            ? new CivilTransportView([.. definitions.Terminals.Select(terminal => new CivilTerminalView(terminal,
+                activity?.GetValueOrDefault(terminal.Id)))], world.CivilTransport?.Movements ?? [])
+            : null;
+        return new(run.RunId, run.BranchId, world.Date, world.Revision, historical, run.Paused, run.Speed,
+            (double)run.ClockRemainder / SimulationClock.Day, achieved, countries, runner.Events(world.Date), routes, foodMarket,
+            passengerRoutes, healthcareRoutes, civilTransport);
+
+        (RouteEndpoint From, RouteEndpoint To) Endpoints(string traffic, string source, string destination)
+        {
+            var origin = territories[source];
+            var arrival = territories[destination];
+            if (terminalRoutes?.TryGetValue((traffic, source, destination), out var terminalsForRoute) == true)
+            {
+                origin = origin with { Longitude = terminalsForRoute.From.Longitude, Latitude = terminalsForRoute.From.Latitude };
+                arrival = arrival with { Longitude = terminalsForRoute.To.Longitude, Latitude = terminalsForRoute.To.Latitude };
+            }
+            return (origin, arrival);
+        }
+    }
+}

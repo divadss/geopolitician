@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../WorldSim.Core/WorldSim.Core.csproj" />
+    <ProjectReference Include="../WorldSim.Application/WorldSim.Application.csproj" />
+    <ProjectReference Include="../WorldSim.Data/WorldSim.Data.csproj" />
+  </ItemGroup>
+</Project>

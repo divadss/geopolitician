@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../WorldSim.Core/WorldSim.Core.csproj" />
+    <ProjectReference Include="../WorldSim.Simulation/WorldSim.Simulation.csproj" />
+  </ItemGroup>
+</Project>

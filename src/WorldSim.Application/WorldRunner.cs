@@ -1,0 +1,248 @@
+using WorldSim.Core;
+using WorldSim.Simulation;
+
+namespace WorldSim.Application;
+
+public sealed class WorldRunner
+{
+    private readonly Lock _gate = new();
+    private readonly IRunStore _store;
+    private readonly WorldEngine _engine;
+    private readonly TimeProvider _clock;
+    private RunState _current;
+    private long _origin;
+    private long _lastElapsedTicks;
+    private double _achievedSpeed;
+    private long _speedSampleTimestamp;
+    private long _speedSampleRevision;
+
+    public WorldRunner(Scenario scenario, IRunStore store, TimeProvider clock)
+    {
+        Scenario = scenario;
+        _store = store;
+        _clock = clock;
+        _engine = new WorldEngine(scenario);
+        var existing = store.Load(scenario.Id);
+        _current = existing is null
+            ? new(Guid.NewGuid(), Guid.NewGuid(), scenario.Id, true, _engine.Create(), 1, true, 0)
+            : RestoreElections(existing);
+        if (existing is null)
+        {
+            _store.Commit(_current, [_current], []);
+        }
+        ResetClock();
+    }
+
+    public Scenario Scenario { get; }
+
+    public RunState Current
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _current;
+            }
+        }
+    }
+
+    public (RunState State, double AchievedSpeed) Observe()
+    {
+        lock (_gate)
+        {
+            return (_current, _achievedSpeed);
+        }
+    }
+
+    public RunState? Checkpoint(DateOnly date) =>
+        _store.Checkpoint(Current.BranchId, date) is { } stored ? RestoreElections(stored) : null;
+
+    private RunState RestoreElections(RunState run) => run with { World = _engine.RestoreElections(run.World) };
+
+    public IReadOnlyList<DateOnly> Checkpoints() => _store.CheckpointDates(Current.BranchId);
+    public IReadOnlyList<WorldEvent> Events(DateOnly through) => _store.ReadEvents(Current.BranchId, through, 50);
+    public WorldEvent? Event(string id) => _store.ReadEvent(Current.BranchId, id);
+
+    public static bool IsValid(WorldCommand command) => command.Id != Guid.Empty && command.Kind switch
+    {
+        "speed" => command.Speed is { } speed && SimulationClock.IsValidSpeed(speed),
+        "play" or "pause" or "step" or "month" or "save" => command.Speed is null,
+        _ => false
+    };
+
+    public CommandResult Execute(WorldCommand command)
+    {
+        if (!IsValid(command))
+        {
+            throw new ArgumentException("Invalid world command.", nameof(command));
+        }
+
+        lock (_gate)
+        {
+            var stored = _store.ReadCommand(_current.BranchId, command.Id);
+            if (stored is { } entry)
+            {
+                if (entry.Command != command)
+                {
+                    throw new InvalidOperationException("The command identifier is already in use.");
+                }
+                return entry.Result;
+            }
+
+            if (!_current.Paused && command.Kind is "step" or "month")
+            {
+                throw new InvalidOperationException("Pause the world before stepping.");
+            }
+
+            UpdateClock();
+            // The phase is measured using the original speed before applying a control command.
+            var result = command.Kind switch
+            {
+                "speed" => _current with { Speed = command.Speed!.Value },
+                "play" => _current with { Paused = _current.World.Date == DateOnly.MaxValue },
+                "pause" => _current with { Paused = true },
+                _ => _current
+            };
+            var days = command.Kind switch
+            {
+                "step" => 1,
+                "month" when result.World.Date.Year < 9999 || result.World.Date.Month < 12 =>
+                    DateTime.DaysInMonth(result.World.Date.Year, result.World.Date.Month) - result.World.Date.Day + 1,
+                _ => 0
+            };
+            Advance(result, days, command);
+            ResetClock();
+            return new(command.Id, _current.World.Revision, _current.World.Date);
+        }
+    }
+
+    public bool Tick()
+    {
+        lock (_gate)
+        {
+            return UpdateClock();
+        }
+    }
+
+    public void Flush()
+    {
+        lock (_gate)
+        {
+            UpdateClock();
+            _store.Commit(_current, [], []);
+        }
+    }
+
+    public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareEnergy() =>
+        Compare(Scenario.Start, (Scenario.Shock?.End ?? Scenario.Start.AddMonths(3)).AddMonths(1),
+            state => _engine.Advance(state, shockEnabled: false));
+
+    public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareHarvest() =>
+        Scenario.FoodMarket?.Shortfall is { } shortfall
+            ? Compare(shortfall.Month, shortfall.Month.AddMonths(3),
+                state => _engine.Advance(state, shockEnabled: true, harvestShortfallEnabled: false)) : [];
+
+    public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareTourism() =>
+        Scenario.Tourism?.Restriction is { } restriction
+            ? Compare(restriction.Month, restriction.Month.AddMonths(2),
+                state => _engine.Advance(state, shockEnabled: true, transportRestrictionEnabled: false)) : [];
+
+    public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareSchoolStaffing() =>
+        Scenario.PublicServices?.SchoolStaffShortage is { } shortage
+            ? Compare(shortage.Month.AddMonths(1), shortage.Month.AddMonths(1),
+                state => _engine.Advance(state, shockEnabled: true, schoolStaffShortageEnabled: false)) : [];
+
+    public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareHealthcareAccess() =>
+        Scenario.PublicServices?.HealthcareRestriction is { } restriction
+            ? Compare(restriction.Month.AddMonths(1), restriction.Month.AddMonths(1),
+                state => _engine.Advance(state, shockEnabled: true, healthcareRestrictionEnabled: false)) : [];
+
+    public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareTerminals() =>
+        Scenario.CivilTransport?.Disruption is { } disruption
+            ? Compare(disruption.Month.AddMonths(1), disruption.Month.AddMonths(1),
+                state => _engine.Advance(state, shockEnabled: true, terminalDisruptionEnabled: false)) : [];
+
+    private List<(WorldState Observed, WorldState Baseline)> Compare(DateOnly first, DateOnly last,
+        Func<WorldState, WorldState> advanceBaseline)
+    {
+        var observed = _engine.Create();
+        var baseline = observed;
+        var rows = new List<(WorldState, WorldState)>();
+        while (observed.Date < last)
+        {
+            observed = _engine.Advance(observed, true);
+            baseline = advanceBaseline(baseline);
+            if (observed.Date.Day == 1 && observed.Date >= first)
+            {
+                rows.Add((observed, baseline));
+            }
+        }
+
+        return rows;
+    }
+
+    private bool UpdateClock()
+    {
+        if (_current.Paused)
+        {
+            return false;
+        }
+
+        var elapsed = _clock.GetElapsedTime(_origin);
+        var remainder = SimulationClock.Accumulate(_current.ClockRemainder, elapsed.Ticks - _lastElapsedTicks, _current.Speed);
+        var days = (int)(remainder / SimulationClock.Day);
+        var next = _current with { ClockRemainder = remainder - days * SimulationClock.Day };
+        if (days > 0)
+        {
+            Advance(next, days);
+            var sampled = _clock.GetElapsedTime(_speedSampleTimestamp);
+            if (sampled >= TimeSpan.FromSeconds(1))
+            {
+                _achievedSpeed = (_current.World.Revision - _speedSampleRevision) / sampled.TotalMinutes;
+                _speedSampleTimestamp = _clock.GetTimestamp();
+                _speedSampleRevision = _current.World.Revision;
+            }
+        }
+        else
+        {
+            _current = next;
+        }
+        _lastElapsedTicks = elapsed.Ticks;
+        return days > 0;
+    }
+
+    private void Advance(RunState next, int days, WorldCommand? command = null)
+    {
+        var checkpoints = new List<RunState>();
+        var events = new List<WorldEvent>();
+        for (var index = 0; index < days && next.World.Date < DateOnly.MaxValue; index++)
+        {
+            next = next with { World = _engine.Advance(next.World, next.ShockEnabled) };
+            events.AddRange(next.World.Events);
+            if (next.World.Date.Day == 1)
+            {
+                checkpoints.Add(next);
+            }
+        }
+
+        if (next.World.Date == DateOnly.MaxValue)
+        {
+            next = next with { Paused = true };
+        }
+        if (command?.Kind == "save")
+        {
+            checkpoints.Add(next);
+        }
+        _store.Commit(next, checkpoints, events, command);
+        _current = next;
+    }
+
+    private void ResetClock()
+    {
+        _origin = _clock.GetTimestamp();
+        _lastElapsedTicks = 0;
+        _speedSampleTimestamp = _origin;
+        _speedSampleRevision = _current.World.Revision;
+        _achievedSpeed = 0;
+    }
+}

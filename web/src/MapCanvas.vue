@@ -1,0 +1,461 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
+import type { ExpressionSpecification, GeoJSONSource, GeoJSONSourceSpecification } from 'maplibre-gl'
+import type { FeatureCollection, LineString } from 'geojson'
+import 'maplibre-gl/dist/maplibre-gl.css'
+import type { AtlasCountry, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, InfrastructureKind, PassengerRoute, Region, RouteEndpoint, Scenario } from './api'
+import { metrics, palette } from './map-metrics'
+import type { Basemap, MapLevel, Metric } from './map-metrics'
+
+const props = defineProps<{
+  scenario: Scenario
+  countries: Country[]
+  atlasCountries: AtlasCountry[]
+  selected: string
+  basemap: Basemap
+  metric: Metric
+  level: MapLevel
+  opacity: number
+  routes: EnergyRoute[]
+  trade: boolean
+  passengerRoutes: PassengerRoute[]
+  showPassengers: boolean
+  civilTransport: CivilTransport | null
+  showTerminals: boolean
+  infrastructureSites: HistoricalTransportSite[]
+  focusedInfrastructure: HistoricalTransportSite | undefined
+  animateTraffic: boolean
+}>()
+const emit = defineEmits<{
+  select: [id: string, name: string]
+  passenger: [id: string, name: string]
+  terminal: [id: string, regionId: string]
+  infrastructure: [id: string]
+}>()
+const container = ref<HTMLDivElement>()
+const error = ref('')
+const zoom = ref(2)
+let map: MapLibreMap | undefined
+let ready = false
+let regionMarkers: Marker[] = []
+let countryMarkers: Marker[] = []
+type Position = Pick<RouteEndpoint, 'longitude' | 'latitude'>
+interface TrafficMarker { marker: Marker; from: Position; to: Position; moves: boolean }
+let tradeMarkers: TrafficMarker[] = []
+let passengerMarkers: TrafficMarker[] = []
+let foodMarkers: TrafficMarker[] = []
+let terminalMarkers: Marker[] = []
+let infrastructureMarkers: Marker[] = []
+const infrastructureSymbols: Record<InfrastructureKind, string> = {
+  port: '⚓',
+  airport: '✈',
+  rail: 'R',
+  canal: '≈',
+}
+let tradeFrame = 0
+const politicalColor: ExpressionSpecification = ['to-color', ['get', 'color'], '#41565c']
+let regionsRequested = false
+const missingColor = '#39434b'
+
+function colors(items: (Country | Region)[], national: boolean): ExpressionSpecification {
+  const selectedMetric = metrics[props.metric]
+  const values = new Map(items.map(item => [item.id, selectedMetric.value(item)]))
+  if (national) {
+    for (const country of props.atlasCountries) {
+      if (values.has(country.id)) continue
+      if (props.metric === 'gdp') values.set(country.id, country.gdpPerCapita)
+      if (props.metric === 'density' && country.population !== null && country.areaKm2 && country.areaKm2 > 0) {
+        values.set(country.id, country.population / country.areaKm2)
+      }
+    }
+  }
+  const choices: string[] = []
+  for (const [id, value] of values) {
+    if (value === null) continue
+    const bin = selectedMetric.bounds.filter(bound => value >= bound - 1e-10).length
+    choices.push(id, palette[bin]!)
+  }
+  const fallback = national ? missingColor : 'rgba(0,0,0,0)'
+  const [firstId, firstColor, ...rest] = choices
+  return firstId && firstColor ? ['match', ['get', 'id'], firstId, firstColor, ...rest, fallback] : ['literal', fallback]
+}
+
+function styleMap() {
+  if (!map || !ready) return
+  const regionVisible = props.level === 'region' || (props.level === 'auto' && zoom.value >= 4.5)
+  if (regionVisible && !regionsRequested) {
+    regionsRequested = true
+    map.getSource<GeoJSONSource>('regions')?.setData('/maps/regions.geojson')
+  }
+  const colorVisible = props.basemap !== 'physical' || props.metric !== 'none'
+  const alpha = props.basemap === 'political' ? 1 : props.basemap === 'combined' ? props.opacity : 0.72
+  const regions = props.metric === 'regime' ? [] : props.countries.flatMap(country => country.regions)
+  map.setPaintProperty('countries-fill', 'fill-color', props.metric === 'none' ? politicalColor : colors(props.countries, true))
+  map.setPaintProperty('regions-fill', 'fill-color', props.metric === 'none' ? 'rgba(0,0,0,0)' : colors(regions, false))
+  map.setPaintProperty('countries-fill', 'fill-opacity', colorVisible ? alpha : 0)
+  map.setPaintProperty('regions-fill', 'fill-opacity', colorVisible ? alpha : 0)
+  map.setPaintProperty('countries-border', 'line-opacity', props.basemap === 'physical' ? 0.52 : 0.95)
+  map.setPaintProperty('relief', 'raster-opacity', props.basemap === 'political' || props.scenario.map !== 'earth' ? 0 : 0.84)
+  map.setLayoutProperty('regions-fill', 'visibility', regionVisible ? 'visible' : 'none')
+  map.setLayoutProperty('regions-border', 'visibility', regionVisible ? 'visible' : 'none')
+  for (const level of ['countries', 'regions']) {
+    map.setFilter(level + '-selected', ['==', ['get', 'id'], props.selected])
+  }
+  for (const marker of regionMarkers) marker.getElement().hidden = !regionVisible || zoom.value < 5
+  for (const marker of countryMarkers) marker.getElement().hidden = (regionVisible && zoom.value >= 5)
+}
+
+function choose(id: string, name: string) {
+  emit('select', id, name)
+}
+
+function marker(name: string, id: string, coordinates: [number, number], group: Marker[]) {
+  if (!map) return
+  const label = document.createElement('button')
+  label.type = 'button'
+  label.className = 'map-label'
+  label.textContent = name
+  label.setAttribute('aria-label', name)
+  label.addEventListener('click', event => {
+    event.stopPropagation()
+    choose(id, name)
+    if (group === countryMarkers) focus(id)
+  })
+  // Keep the neighboring labels separately clickable on the world overview.
+  const offset: [number, number] = id === 'DEU' ? [-24, -10] : id === 'CZE' ? [22, 10] : [0, 0]
+  const marker = new Marker({ element: label, offset }).setLngLat(coordinates).addTo(map)
+  marker.getElement().setAttribute('aria-label', name)
+  group.push(marker)
+}
+
+function drawTrade() {
+  if (!map || !ready) return
+  tradeMarkers.forEach(item => item.marker.remove())
+  tradeMarkers = []
+  const coordinates = (route: EnergyRoute): [number, number][] => [
+    [route.from.longitude, route.from.latitude], [route.to.longitude, route.to.latitude],
+  ]
+  const routes = props.trade ? props.routes : []
+  const lines: FeatureCollection<LineString> = {
+    type: 'FeatureCollection',
+    features: routes.map(route => ({
+      type: 'Feature', properties: { delivered: route.delivered, contracted: route.contracted },
+      geometry: { type: 'LineString', coordinates: coordinates(route) },
+    })),
+  }
+  map.getSource<GeoJSONSource>('trade')?.setData(lines)
+  for (const route of routes.filter(item => item.delivered > 0)) {
+    const label = document.createElement('button')
+    label.type = 'button'
+    label.className = 'trade-marker'
+    label.textContent = '⛴'
+    label.title = route.from.name + ' → ' + route.to.name + ': ' + route.delivered + ' / ' + route.contracted + ' energy units'
+    label.addEventListener('click', event => {
+      event.stopPropagation()
+      choose(route.to.id, route.to.name)
+    })
+    const marker = new Marker({ element: label }).setLngLat([route.from.longitude, route.from.latitude]).addTo(map)
+    marker.getElement().setAttribute('aria-label', label.title)
+    tradeMarkers.push({ marker, from: route.from, to: route.to, moves: true })
+  }
+  restartMotion()
+}
+
+function drawPassengers() {
+  if (!map || !ready) return
+  passengerMarkers.forEach(item => item.marker.remove())
+  passengerMarkers = []
+  const routes = props.showPassengers ? props.passengerRoutes : []
+  const lines: FeatureCollection<LineString> = {
+    type: 'FeatureCollection',
+    features: routes.map(route => ({
+      type: 'Feature',
+      properties: { id: route.to.id, name: route.to.name, mode: route.flow.mode },
+      geometry: {
+        type: 'LineString',
+        coordinates: [[route.from.longitude, route.from.latitude], [route.to.longitude, route.to.latitude]],
+      },
+    })),
+  }
+  map.getSource<GeoJSONSource>('passengers')?.setData(lines)
+  for (const route of routes.filter(item => item.flow.overnightTrips + item.flow.dayTrips > 0)) {
+    const label = document.createElement('button')
+    label.type = 'button'
+    label.className = 'passenger-marker'
+    label.textContent = route.flow.mode === 'air' ? '✈' : route.flow.mode === 'sea' ? '⚓' : '⇢'
+    const description = route.from.name + ' to ' + route.to.name + ': ' +
+      (route.flow.overnightTrips + route.flow.dayTrips) + ' of ' + route.flow.passengerCapacity + ' passenger seats'
+    label.title = description
+    label.addEventListener('click', event => {
+      event.stopPropagation()
+      emit('passenger', route.to.id, route.to.name)
+    })
+    const marker = new Marker({ element: label }).setLngLat([
+      route.from.longitude + (route.to.longitude - route.from.longitude) * 0.6,
+      route.from.latitude + (route.to.latitude - route.from.latitude) * 0.6,
+    ]).addTo(map)
+    marker.getElement().setAttribute('aria-label', description)
+    passengerMarkers.push({ marker, from: route.from, to: route.to, moves: route.flow.mode !== 'road' })
+  }
+  restartMotion()
+}
+
+function drawTerminals() {
+  if (!map || !ready) return
+  terminalMarkers.forEach(marker => marker.remove())
+  foodMarkers.forEach(item => item.marker.remove())
+  terminalMarkers = []
+  foodMarkers = []
+  const transport = props.showTerminals ? props.civilTransport : null
+  if (transport) {
+    const lookup = new Map(transport.terminals.map(item => [item.terminal.id, item.terminal] as const))
+    for (const { terminal, activity } of transport.terminals) {
+      const label = document.createElement('button')
+      label.type = 'button'
+      label.className = 'terminal-marker' + (activity?.causeId ? ' restricted' : '')
+      label.textContent = terminal.mode === 'airport' ? '✈' : '⚓'
+      label.title = terminal.name
+      label.addEventListener('click', event => {
+        event.stopPropagation()
+        emit('terminal', terminal.id, terminal.regionId)
+      })
+      const marker = new Marker({ element: label }).setLngLat([terminal.longitude, terminal.latitude]).addTo(map)
+      marker.getElement().setAttribute('aria-label', terminal.name)
+      terminalMarkers.push(marker)
+    }
+    for (const movement of transport.movements) {
+      if (movement.traffic !== 'food' || movement.delivered <= 0) continue
+      const from = lookup.get(movement.fromTerminalId)
+      const to = lookup.get(movement.toTerminalId)
+      if (!from || !to) continue
+      const label = document.createElement('button')
+      label.type = 'button'
+      label.className = 'trade-marker'
+      label.textContent = '⛴'
+      label.title = from.name + ' to ' + to.name + ': ' + movement.delivered + ' staple-food units'
+      label.addEventListener('click', event => {
+        event.stopPropagation()
+        emit('terminal', to.id, to.regionId)
+      })
+      const marker = new Marker({ element: label }).setLngLat([from.longitude, from.latitude]).addTo(map)
+      marker.getElement().setAttribute('aria-label', label.title)
+      foodMarkers.push({ marker, from, to, moves: true })
+    }
+  }
+  restartMotion()
+}
+
+function drawInfrastructure() {
+  const view = map
+  if (!view || !ready) return
+  infrastructureMarkers.forEach(marker => marker.remove())
+  infrastructureMarkers = props.infrastructureSites.map(site => {
+    const label = document.createElement('button')
+    label.type = 'button'
+    label.className = 'terminal-marker infrastructure-marker'
+    label.dataset.kind = site.kind
+    label.textContent = infrastructureSymbols[site.kind]
+    label.title = site.name
+    label.setAttribute('aria-label', site.name)
+    label.addEventListener('click', event => {
+      event.stopPropagation()
+      emit('infrastructure', site.id)
+    })
+    return new Marker({ element: label }).setLngLat([site.longitude, site.latitude]).addTo(view)
+  })
+}
+
+function restartMotion() {
+  cancelAnimationFrame(tradeFrame)
+  animateTrade(performance.now())
+}
+
+function animateTrade(time: number) {
+  const moving = props.animateTraffic && !motionPreference?.matches
+  let canMove = false
+  for (const group of [tradeMarkers, passengerMarkers, foodMarkers]) {
+    for (const { marker, from, to, moves } of group) {
+      const animated = moving && moves
+      canMove ||= animated
+      const fraction = animated ? (time % 8000) / 8000 : 0.55
+      marker.setLngLat([
+        from.longitude + fraction * (to.longitude - from.longitude),
+        from.latitude + fraction * (to.latitude - from.latitude),
+      ])
+    }
+  }
+  if (canMove) {
+    tradeFrame = requestAnimationFrame(animateTrade)
+  }
+}
+
+function createMarkers() {
+  regionMarkers.forEach(item => item.remove())
+  countryMarkers.forEach(item => item.remove())
+  regionMarkers = []
+  countryMarkers = []
+  for (const country of props.countries) {
+    const first = country.regions[0]
+    if (!first) continue
+    const coordinates: [number, number] = country.id === 'CZE' ? [15.25, 49.8] : [first.longitude, first.latitude]
+    marker(country.name, country.id, coordinates, countryMarkers)
+    for (const region of country.regions) {
+      if (region.id !== country.id) marker(region.name, region.id, [region.longitude, region.latitude], regionMarkers)
+    }
+  }
+  styleMap()
+}
+
+function focus(id: string) {
+  if (!map) return
+  for (const country of props.atlasCountries) {
+    if (country.id === id) {
+      const area = country.areaKm2 ?? 100_000
+      const zoom = Math.min(9, Math.max(2, 5.6 - Math.log2(Math.max(area, 1) / 80_000) / 2))
+      map.easeTo({ center: [country.longitude, Math.max(-82, Math.min(82, country.latitude))], zoom, duration: 450 })
+      return
+    }
+    const region = country.regions.find(item => item.id === id)
+    if (region) {
+      map.easeTo({ center: [region.longitude, region.latitude], zoom: Math.max(map.getZoom(), 6), duration: 450 })
+      return
+    }
+  }
+}
+
+function home(duration = 400) {
+  if (!map) return
+  const bounds = map.cameraForBounds([[-179.999, -77], [179.999, 83.7]], { padding: 18 })
+  if (bounds?.center && bounds.zoom !== undefined) map.easeTo({ center: bounds.center, zoom: bounds.zoom, duration })
+}
+
+function focusInfrastructure() {
+  const site = props.focusedInfrastructure
+  if (!map || !ready || !site) return
+  map.easeTo({ center: [site.longitude, site.latitude], zoom: Math.max(map.getZoom(), 8), duration: 450 })
+}
+
+defineExpose({ focus, home })
+
+let motionPreference: MediaQueryList | undefined
+
+onMounted(() => {
+  motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
+  motionPreference.addEventListener('change', restartMotion)
+  if (!container.value) return
+  const source = (name: string, tolerance = 0.5): GeoJSONSourceSpecification => ({
+    type: 'geojson',
+    data: '/maps/' + name + '.geojson',
+    tolerance,
+  })
+  try {
+    map = new MapLibreMap({
+      container: container.value,
+      center: [0, 17],
+      zoom: 0,
+      minZoom: -2,
+      maxZoom: 10,
+      renderWorldCopies: false,
+      attributionControl: false,
+      style: {
+        version: 8,
+        sources: {
+          countries: source('countries', 0),
+          regions: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, tolerance: 0 },
+          rivers: source('rivers'),
+          lakes: source('lakes'),
+          trade: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          passengers: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          relief: { type: 'image', url: '/maps/relief.jpg',
+            coordinates: [[-179.99, 85.051], [179.99, 85.051], [179.99, -85.051], [-179.99, -85.051]] },
+        },
+        layers: [
+          { id: 'ocean', type: 'background', paint: { 'background-color': '#15232e' } },
+          { id: 'relief', type: 'raster', source: 'relief', paint: { 'raster-opacity': 0 } },
+          { id: 'countries-fill', type: 'fill', source: 'countries', paint: { 'fill-color': politicalColor } },
+          { id: 'regions-fill', type: 'fill', source: 'regions', layout: { visibility: 'none' }, paint: { 'fill-color': 'rgba(0,0,0,0)' } },
+          { id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': '#284755', 'fill-opacity': 0.76 } },
+          { id: 'rivers', type: 'line', source: 'rivers', minzoom: 2.5,
+            paint: { 'line-color': '#437787', 'line-width': 1, 'line-opacity': 0.65 } },
+          { id: 'regions-border', type: 'line', source: 'regions', layout: { visibility: 'none' },
+            paint: { 'line-color': '#dbe5e1', 'line-width': 0.65, 'line-opacity': 0.55 } },
+          { id: 'countries-border', type: 'line', source: 'countries',
+            paint: { 'line-color': '#263841', 'line-width': ['interpolate', ['linear'], ['zoom'], 0, 0.45, 7, 1.5] } },
+          { id: 'trade-links', type: 'line', source: 'trade',
+            paint: { 'line-color': '#e9c078', 'line-width': 2, 'line-dasharray': [2, 2] } },
+          { id: 'passenger-links', type: 'line', source: 'passengers', paint: {
+            'line-color': ['match', ['get', 'mode'], 'air', '#94d5ff', 'sea', '#70bcdb', '#b9a7f2'],
+            'line-width': 3, 'line-opacity': 0.85,
+          } },
+          { id: 'countries-selected', type: 'line', source: 'countries',
+            filter: ['==', ['get', 'id'], props.selected], paint: { 'line-color': '#f4c77c', 'line-width': 2 } },
+          { id: 'regions-selected', type: 'line', source: 'regions',
+            filter: ['==', ['get', 'id'], props.selected], paint: { 'line-color': '#f4c77c', 'line-width': 2 } },
+        ],
+      },
+    })
+    home(0)
+    map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right')
+    map.on('load', () => {
+      ready = true
+      zoom.value = map?.getZoom() ?? 2
+      createMarkers()
+      drawTrade()
+      drawPassengers()
+      drawTerminals()
+      drawInfrastructure()
+      focusInfrastructure()
+    })
+    map.on('zoomend', () => {
+      zoom.value = map?.getZoom() ?? 2
+      styleMap()
+    })
+    map.on('click', event => {
+      if (!ready) return
+      const item = map?.queryRenderedFeatures(event.point, { layers: ['passenger-links', 'regions-fill', 'countries-fill'] })[0]
+      if (item?.properties?.id) {
+        const id = String(item.properties.id)
+        const name = String(item.properties.name)
+        if (item.layer.id === 'passenger-links') emit('passenger', id, name)
+        else choose(id, name)
+      }
+    })
+    map.on('mousemove', event => {
+      if (map && ready) map.getCanvas().style.cursor =
+        map.queryRenderedFeatures(event.point, { layers: ['passenger-links', 'regions-fill', 'countries-fill'] }).length ? 'pointer' : ''
+    })
+    map.on('error', event => {
+      if (!ready) error.value = event.error.message
+    })
+  } catch {
+    error.value = 'WebGL is unavailable. Use the territory list to explore the simulation.'
+  }
+})
+
+watch(() => props.countries.map(country => country.id).join(','), () => { if (ready) createMarkers() })
+watch([
+  () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity,
+  () => props.metric === 'none' ? props.countries.length : props.countries.flatMap(country => [country, ...country.regions])
+    .map(item => metrics[props.metric].value(item)).join(','),
+], styleMap)
+watch([() => props.trade, () => props.routes.map(route => route.delivered).join(',')], drawTrade)
+watch([() => props.showPassengers, () => props.passengerRoutes.map(route =>
+  [route.from.id, route.to.id, route.flow.overnightTrips, route.flow.dayTrips, route.flow.passengerCapacity].join('/')).join(',')], drawPassengers)
+watch([() => props.showTerminals, () => props.civilTransport?.terminals.map(item =>
+  item.terminal.id + '/' + (item.activity?.causeId ?? '')).join(','), () => props.civilTransport?.movements
+  .filter(item => item.traffic === 'food').map(item => item.delivered).join(',')], drawTerminals)
+watch(() => props.infrastructureSites, drawInfrastructure)
+watch(() => props.focusedInfrastructure, focusInfrastructure)
+watch(() => props.animateTraffic, restartMotion)
+onBeforeUnmount(() => {
+  cancelAnimationFrame(tradeFrame)
+  motionPreference?.removeEventListener('change', restartMotion)
+  map?.remove()
+})
+</script>
+
+<template>
+  <div ref="container" class="map-canvas" aria-label="Interactive political map" />
+  <p v-if="error" class="map-error" role="status">{{ error }}</p>
+</template>

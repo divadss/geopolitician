@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "catalogVersion": "1.0.0",
+  "status": "proposed",
+  "enabledByDefault": false,
+  "wallet": {
+    "scope": "account",
+    "mode": "dailyReset",
+    "creditsPerDay": 100,
+    "timeZone": "Europe/Prague",
+    "resetLocalTime": "00:00",
+    "carryOver": false,
+    "reservationTtlRealSeconds": 300
+  },
+  "policy": {
+    "target": "country",
+    "applyAt": "nextOpenSimulationDay",
+    "requiresRunningWorld": true,
+    "maxPendingPerAccount": 1,
+    "maxAppliedPerAccountCountryRealDay": 2,
+    "maxAppliedPerCountryRealDay": 5,
+    "maxDisastersPerCountryRealDay": 1,
+    "cooldownScope": "runBranchCountryGroup",
+    "maxChangePerBudgetActionBasisPoints": 50
+  },
+  "actions": [
+    {
+      "id": "budget_aid",
+      "nameCs": "Mimořádná rozpočtová pomoc",
+      "priceCredits": 20,
+      "group": "budget",
+      "cooldownSimulationDays": 30,
+      "effect": {
+        "kind": "externalFiscalTransfer",
+        "basis": "lastClosedYearOrdinaryRevenue",
+        "basisPoints": 50
+      }
+    },
+    {
+      "id": "budget_loss",
+      "nameCs": "Mimořádný rozpočtový výdaj",
+      "priceCredits": 20,
+      "group": "budget",
+      "cooldownSimulationDays": 30,
+      "effect": {
+        "kind": "externalFiscalTransfer",
+        "basis": "lastClosedYearOrdinaryRevenue",
+        "basisPoints": -50
+      }
+    },
+    {
+      "id": "readiness_bonus",
+      "nameCs": "Dočasné zvýšení připravenosti armády",
+      "priceCredits": 30,
+      "group": "readiness",
+      "cooldownSimulationDays": 90,
+      "effect": {
+        "kind": "temporaryIndexBonus",
+        "metric": "militaryReadiness",
+        "points": 2,
+        "maximum": 100,
+        "durationSimulationDays": 90,
+        "stackable": false
+      }
+    },
+    {
+      "id": "trigger_flood",
+      "nameCs": "Přivolat povodeň",
+      "priceCredits": 60,
+      "group": "disaster",
+      "cooldownSimulationDays": 180,
+      "effect": {
+        "kind": "triggerEligibleEvent",
+        "eventId": "river_flood"
+      }
+    },
+    {
+      "id": "trigger_drought",
+      "nameCs": "Přivolat sucho",
+      "priceCredits": 60,
+      "group": "disaster",
+      "cooldownSimulationDays": 180,
+      "effect": {
+        "kind": "triggerEligibleEvent",
+        "eventId": "basin_drought"
+      }
+    },
+    {
+      "id": "trigger_quake",
+      "nameCs": "Přivolat zemětřesení",
+      "priceCredits": 60,
+      "group": "disaster",
+      "cooldownSimulationDays": 180,
+      "effect": {
+        "kind": "triggerEligibleEvent",
+        "eventId": "major_quake"
+      }
+    }
+  ]
+}

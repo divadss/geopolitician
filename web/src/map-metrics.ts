@@ -1,0 +1,53 @@
+import type { Territory } from './api'
+
+export type Metric = 'none' | 'density' | 'gdp' | 'unemployment' | 'regime'
+  | 'tourismNights' | 'tourismOccupancy' | 'tourismReceipts' | 'tourismShare'
+  | 'educationCoverage' | 'healthcareCoverage'
+export type Basemap = 'political' | 'physical' | 'combined'
+export type MapLevel = 'auto' | 'country' | 'region'
+
+export const metrics: Record<Metric, { label: string; legend: string[]; bounds: number[]; value: (item: Territory) => number | null }> = {
+  none: { label: 'No indicator', legend: [], bounds: [], value: () => 0 },
+  density: {
+    label: 'Population density', legend: ['< 50', '50–99', '100–199', '200–999', '1,000+'],
+    bounds: [50, 100, 200, 1000], value: item => item.population / item.areaKm2,
+  },
+  gdp: {
+    label: 'GDP per capita (2000 USD)', legend: ['< $5k', '$5k–10k', '$10k–20k', '$20k–40k', '$40k+'],
+    bounds: [5000, 10000, 20000, 40000], value: item => item.gdpPerCapita,
+  },
+  unemployment: {
+    label: 'Unemployment', legend: ['< 4%', '4–5.9%', '6–7.9%', '8–11.9%', '12%+'],
+    bounds: [0.04, 0.06, 0.08, 0.12], value: item => 1 - item.employment,
+  },
+  regime: { label: 'Political regime', legend: ['Parliamentary democracy'], bounds: [], value: () => 0 },
+  educationCoverage: {
+    label: 'School intake coverage', legend: ['< 75%', '75–84%', '85–94%', '95–99%', '100%'],
+    bounds: [0.75, 0.85, 0.95, 1], value: item => item.services?.educationCoverage ?? null,
+  },
+  healthcareCoverage: {
+    label: 'Resident healthcare coverage', legend: ['< 75%', '75–84%', '85–94%', '95–99%', '100%'],
+    bounds: [0.75, 0.85, 0.95, 1], value: item => item.services?.healthcareCoverage ?? null,
+  },
+  tourismNights: {
+    label: 'Tourism nights per 1,000 residents', legend: ['< 0.5', '0.5–1', '1–2', '2–4', '4+'],
+    bounds: [0.5, 1, 2, 4], value: item => item.tourism ? item.tourism.bedNights * 1000 / item.population : null,
+  },
+  tourismOccupancy: {
+    label: 'Bed occupancy', legend: ['< 25%', '25–49%', '50–74%', '75–89%', '90%+'],
+    bounds: [0.25, 0.5, 0.75, 0.9],
+    value: item => item.tourism?.availableBedNights ? item.tourism.bedNights / item.tourism.availableBedNights : null,
+  },
+  tourismReceipts: {
+    label: 'International tourism receipts per resident', legend: ['< $0.02', '$0.02–0.05', '$0.05–0.10', '$0.10–0.25', '$0.25+'],
+    bounds: [0.02, 0.05, 0.10, 0.25],
+    value: item => item.tourism ? item.tourism.foreignReceiptsUsd * 1_000_000 / item.population : null,
+  },
+  tourismShare: {
+    label: 'Tourism share of value added', legend: ['< 0.002%', '0.002–0.005%', '0.005–0.01%', '0.01–0.02%', '0.02%+'],
+    bounds: [0.00002, 0.00005, 0.0001, 0.0002],
+    value: item => item.tourism?.grossValueAdded ? item.tourism.visitorValueAdded / item.tourism.grossValueAdded : null,
+  },
+}
+
+export const palette = ['#335862', '#447b80', '#68a49a', '#9acaaf', '#d2e8ad']

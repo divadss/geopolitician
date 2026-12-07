@@ -1,0 +1,103 @@
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal readonly record struct FoodSupply(double Demand, double Harvest, double Imports, double Exports,
+    double UnitPriceUsd, double ReferencePriceUsd, bool ExposedToShortfall);
+
+internal sealed record FoodSettlement(FoodSupply?[] Supplies, FoodMarketState Market);
+
+internal sealed class FoodMarket
+{
+
+    private readonly FoodMarketDefinition _definition;
+    private readonly (int Index, StapleRegion Profile)[] _profiles;
+    private readonly CapacitatedLink[] _routes;
+    private readonly int _shortfallIndex;
+
+    public FoodMarket(FoodMarketDefinition definition, IReadOnlyDictionary<string, int> regionIndex)
+    {
+        _definition = definition;
+        _profiles = [.. definition.Regions.Select(profile => (regionIndex[profile.RegionId], profile))];
+        _routes = [.. definition.Links.Select(link =>
+            new CapacitatedLink(regionIndex[link.FromRegionId], regionIndex[link.ToRegionId], link.MonthlyCapacity))];
+        _shortfallIndex = definition.Shortfall is { } shortfall ? regionIndex[shortfall.RegionId] : -1;
+    }
+
+    public FoodSettlement Close(WorldState world, DateOnly month, bool shortfallEnabled,
+        CivilTransportNetwork.TerminalMonth? terminals = null)
+    {
+        var count = world.Regions.Length;
+        var harvests = new double[count];
+        var offers = new double[count];
+        var needs = new double[count];
+        var imports = new double[count];
+        var exports = new double[count];
+
+        var shortfall = shortfallEnabled && _definition.Shortfall?.Month == month ? _definition.Shortfall : null;
+        double totalDemand = 0;
+        foreach (var (index, profile) in _profiles)
+        {
+            var harvest = month.Month == profile.HarvestMonth ? profile.AnnualHarvest : 0;
+            if (shortfall is not null && index == _shortfallIndex)
+            {
+                harvest *= 1 - shortfall.LostShare;
+            }
+
+            harvests[index] = harvest;
+            var available = world.Regions[index].FoodStock + harvest;
+            // Keep the full domestic staple requirement at the origin before making export offers.
+            offers[index] = Math.Max(0, available - profile.MonthlyDemand);
+            needs[index] = Math.Max(0, profile.MonthlyDemand - available);
+            totalDemand += profile.MonthlyDemand;
+        }
+
+        double[]? normalImports = null;
+        if (shortfall is not null)
+        {
+            var profile = _profiles.First(item => item.Index == _shortfallIndex).Profile;
+            var normalOffers = (double[])offers.Clone();
+            var normalNeeds = (double[])needs.Clone();
+            var normalBalance = world.Regions[_shortfallIndex].FoodStock + profile.AnnualHarvest - profile.MonthlyDemand;
+            normalOffers[_shortfallIndex] = Math.Max(0, normalBalance);
+            normalNeeds[_shortfallIndex] = Math.Max(0, -normalBalance);
+            normalImports = new double[count];
+            Allocate(normalOffers, normalNeeds, normalImports, new double[count], terminals, record: false);
+        }
+
+        var flows = Allocate(offers, needs, imports, exports, terminals, record: true);
+        var scarcity = needs.Sum() / totalDemand;
+        var price = _definition.ReferencePriceUsd * (1 + 0.6 * scarcity);
+        var supplies = new FoodSupply?[count];
+        foreach (var (index, profile) in _profiles)
+        {
+            supplies[index] = new(profile.MonthlyDemand, harvests[index], imports[index], exports[index],
+                price, _definition.ReferencePriceUsd,
+                normalImports is not null && normalImports[index] - imports[index] > CapacityAllocator.QuantityTolerance);
+        }
+        var shipments = _definition.Links.Select((link, index) =>
+            new FoodTradeFlow(link.FromRegionId, link.ToRegionId, link.MonthlyCapacity, flows[index]));
+        return new(supplies, new(price, [.. shipments]));
+    }
+
+    private double[] Allocate(double[] offers, double[] needs, double[] imports, double[] exports,
+        CivilTransportNetwork.TerminalMonth? terminals, bool record)
+    {
+        var intended = CapacityAllocator.Allocate(_routes, offers, needs, imports, exports);
+        if (terminals is null)
+        {
+            return intended;
+        }
+
+        var delivered = terminals.Settle(TerminalTraffic.Food, intended, record);
+        for (var index = 0; index < _routes.Length; index++)
+        {
+            var undelivered = intended[index] - delivered[index];
+            var route = _routes[index];
+            imports[route.To] -= undelivered;
+            exports[route.From] -= undelivered;
+            needs[route.To] += undelivered;
+        }
+        return delivered;
+    }
+}

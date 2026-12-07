@@ -1,0 +1,357 @@
+{
+  "referenceYear": 2000,
+  "sites": [
+    {
+      "id": "port-hamburg",
+      "kind": "port",
+      "name": "Port of Hamburg",
+      "location": "Hamburg, Germany",
+      "longitude": 9.917,
+      "latitude": 53.539,
+      "note": "The marker is at Burchardkai, where Hamburg handled its first fully containerized ship in 1968.",
+      "sources": [
+        {
+          "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+          "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+        },
+        {
+          "name": "HHLA, history of Container Terminal Burchardkai",
+          "url": "https://hhla.de/en/the-power-of-networks/automation/ctb-hamburg-container-terminal-burchardkai"
+        }
+      ],
+      "containerVesselCalls": 1745
+    },
+    {
+      "id": "port-singapore",
+      "kind": "port",
+      "name": "Port of Singapore",
+      "location": "Singapore",
+      "longitude": 103.85,
+      "latitude": 1.267,
+      "note": "The marker is at Tanjong Pagar, which received Singapore's first container ship in 1972.",
+      "sources": [
+        {
+          "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+          "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+        },
+        {
+          "name": "Maritime and Port Authority of Singapore, 50 years of container shipping",
+          "url": "https://www.mpa.gov.sg/media-centre/details/exhibition-for-youths-to-commemorate-50-years-of-singapore-s-container-shipping-journey"
+        }
+      ],
+      "containerVesselCalls": 11286
+    },
+    {
+      "id": "port-antwerp",
+      "kind": "port",
+      "name": "Port of Antwerp",
+      "location": "Antwerp, Belgium",
+      "longitude": 4.322,
+      "latitude": 51.326,
+      "sources": [
+        {
+          "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+          "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+        }
+      ],
+      "containerVesselCalls": 2111
+    },
+    {
+      "id": "port-busan",
+      "kind": "port",
+      "name": "Port of Busan",
+      "location": "Busan, South Korea",
+      "longitude": 129.055,
+      "latitude": 35.106,
+      "note": "The marker represents Busan's older harbor near the city center.",
+      "sources": [
+        {
+          "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+          "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+        }
+      ],
+      "containerVesselCalls": 5217
+    },
+    {
+      "id": "port-durban",
+      "kind": "port",
+      "name": "Port of Durban",
+      "location": "Durban, South Africa",
+      "longitude": 31.028,
+      "latitude": -29.883,
+      "sources": [
+        {
+          "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+          "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+        }
+      ],
+      "containerVesselCalls": 1043
+    },
+    {
+      "id": "port-hong-kong",
+      "kind": "port",
+      "name": "Port of Hong Kong",
+      "location": "Hong Kong, China",
+      "longitude": 114.129,
+      "latitude": 22.335,
+      "note": "The marker represents the eight container terminals at Kwai Chung in 2000.",
+      "sources": [
+        {
+          "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+          "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+        },
+        {
+          "name": "Hong Kong Yearbook 2000, port infrastructure",
+          "url": "https://www.yearbook.gov.hk/2000/eng/14/c14-16_content.htm"
+        }
+      ],
+      "containerVesselCalls": 12462
+    },
+    {
+      "id": "port-rotterdam",
+      "kind": "port",
+      "name": "Port of Rotterdam",
+      "location": "Rotterdam, Netherlands",
+      "longitude": 4.037,
+      "latitude": 51.951,
+      "note": "The marker is in the original Maasvlakte port area, where the Delta Terminal opened in 1985.",
+      "sources": [
+        {
+          "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+          "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+        },
+        {
+          "name": "Port of Rotterdam, container terminal history",
+          "url": "https://www.portofrotterdam.com/sites/default/files/2021-09/havenkrant-30.pdf#page=7"
+        }
+      ],
+      "containerVesselCalls": 2528
+    },
+    {
+      "id": "port-santos",
+      "kind": "port",
+      "name": "Port of Santos",
+      "location": "Santos, Brazil",
+      "longitude": -46.305,
+      "latitude": -23.95,
+      "sources": [
+        {
+          "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+          "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+        }
+      ],
+      "containerVesselCalls": 1547
+    },
+    {
+      "id": "port-shanghai",
+      "kind": "port",
+      "name": "Port of Shanghai",
+      "location": "Shanghai, China",
+      "longitude": 121.54,
+      "latitude": 31.366,
+      "note": "The marker represents the Shanghai harbor area.",
+      "sources": [
+        {
+          "name": "U.S. Bureau of Transportation Statistics, world container vessel calls in 2000",
+          "url": "https://www.bts.gov/archive/publications/us_international_trade_and_freight_transportation_trends/2003/table_14"
+        }
+      ],
+      "containerVesselCalls": 1763
+    },
+    {
+      "id": "airport-prague-ruzyne",
+      "kind": "airport",
+      "name": "Prague-Ruzyně Airport",
+      "location": "Prague, Czechia",
+      "longitude": 14.257,
+      "latitude": 50.101,
+      "note": "The international airport at Ruzyně served Prague under that name in 2000. It was renamed in 2012.",
+      "sources": [
+        {
+          "name": "Prague Airport, airport history and renaming",
+          "url": "https://www.prg.aero/en/history-vaclav-havel-airport-prague"
+        }
+      ]
+    },
+    {
+      "id": "airport-frankfurt",
+      "kind": "airport",
+      "name": "Frankfurt Airport",
+      "location": "Frankfurt, Germany",
+      "longitude": 8.572,
+      "latitude": 50.05,
+      "note": "Terminal 2 had already opened in 1994.",
+      "sources": [
+        {
+          "name": "Fraport, 25th anniversary of Terminal 2",
+          "url": "https://www.fraport.com/en/newsroom/press-releases/2019/q4-2019/frankfurt-airport-celebrates-25th-anniversary-of-terminal-2.html"
+        }
+      ]
+    },
+    {
+      "id": "airport-hamburg-fuhlsbuettel",
+      "kind": "airport",
+      "name": "Hamburg-Fuhlsbüttel Airport",
+      "location": "Hamburg, Germany",
+      "longitude": 9.992,
+      "latitude": 53.631,
+      "note": "The Fuhlsbüttel site has served civil aviation since the early twentieth century.",
+      "sources": [
+        {
+          "name": "Hamburg Airport, 109 years of airport history",
+          "url": "https://www.hamburg-airport.de/de/unternehmen/presse/pressemitteilungen/109-jahre-hamburg-airport-1206"
+        }
+      ]
+    },
+    {
+      "id": "airport-hong-kong-chek-lap-kok",
+      "kind": "airport",
+      "name": "Hong Kong International Airport",
+      "location": "Chek Lap Kok, Hong Kong, China",
+      "longitude": 113.918,
+      "latitude": 22.308,
+      "note": "Commercial operations moved from Kai Tak to Chek Lap Kok on 6 July 1998.",
+      "sources": [
+        {
+          "name": "Airport Authority Hong Kong, airport history",
+          "url": "https://www.hongkongairport.com/en/about-us/?section=future"
+        }
+      ]
+    },
+    {
+      "id": "airport-london-heathrow",
+      "kind": "airport",
+      "name": "London Heathrow Airport",
+      "location": "London, United Kingdom",
+      "longitude": -0.454,
+      "latitude": 51.47,
+      "note": "Terminal 4 opened in 1986 and was in use in 2000.",
+      "sources": [
+        {
+          "name": "Heathrow, history of the terminals and airfield",
+          "url": "https://www.heathrow.com/company/about-heathrow/our-history/terminals-and-airfield"
+        }
+      ]
+    },
+    {
+      "id": "airport-los-angeles",
+      "kind": "airport",
+      "name": "Los Angeles International Airport",
+      "location": "Los Angeles, United States",
+      "longitude": -118.409,
+      "latitude": 33.942,
+      "note": "Los Angeles World Airports recorded 67,303,182 passengers in 2000.",
+      "sources": [
+        {
+          "name": "Los Angeles World Airports, historical passenger record",
+          "url": "https://www.lawa.org/news-releases/2015/news-release-116"
+        }
+      ]
+    },
+    {
+      "id": "airport-oslo-gardermoen",
+      "kind": "airport",
+      "name": "Oslo Airport, Gardermoen",
+      "location": "Gardermoen, Norway",
+      "longitude": 11.1,
+      "latitude": 60.194,
+      "note": "The new Oslo Airport at Gardermoen began operating in October 1998.",
+      "sources": [
+        {
+          "name": "Avinor, airport history in the 2022 annual report",
+          "url": "https://om.avinor.no/siteassets/om-avinor/finansielle-rapporter/arkiv-engelsk/avinor-annual-and-sustainability-report-2022.pdf#page=7"
+        }
+      ]
+    },
+    {
+      "id": "airport-singapore-changi",
+      "kind": "airport",
+      "name": "Singapore Changi Airport",
+      "location": "Singapore",
+      "longitude": 103.989,
+      "latitude": 1.356,
+      "note": "Changi began commercial operations in July 1981. Terminal 2 opened in 1990.",
+      "sources": [
+        {
+          "name": "Changi Airport Group, 30 years at Changi",
+          "url": "https://www.changiairport.com/content/dam/cacorp/publications/Annual%20Reports/2011/CAG-AR2010-11-ALL.pdf#page=18"
+        }
+      ]
+    },
+    {
+      "id": "rail-hamburg-central",
+      "kind": "rail",
+      "name": "Hamburg Central Station",
+      "location": "Hamburg, Germany",
+      "longitude": 10.006,
+      "latitude": 53.553,
+      "note": "Hamburg Hauptbahnhof opened in December 1906.",
+      "sources": [
+        {
+          "name": "Deutsche Bahn, history of Hamburg Hauptbahnhof",
+          "url": "https://www.deutschebahn.com/de/presse/presse-regional/pr-hamburg-de/DB-im-Norden-1/Hamburg-Hauptbahnhof-8857550"
+        }
+      ]
+    },
+    {
+      "id": "rail-prague-main",
+      "kind": "rail",
+      "name": "Prague Main Railway Station",
+      "location": "Prague, Czechia",
+      "longitude": 14.436,
+      "latitude": 50.083,
+      "note": "The station was rebuilt between 1901 and 1909 while it remained in operation.",
+      "sources": [
+        {
+          "name": "Prague City Tourism, history of the main railway station",
+          "url": "https://prague.eu/en/objevujte/prague-main-railway-station-praha-hlavni-nadrazi/"
+        }
+      ]
+    },
+    {
+      "id": "rail-channel-tunnel",
+      "kind": "rail",
+      "name": "Channel Tunnel",
+      "location": "Coquelles, France / Folkestone, United Kingdom",
+      "longitude": 1.788,
+      "latitude": 50.936,
+      "note": "Passenger and freight rail services began in 1994. The marker is at the French terminal in Coquelles.",
+      "sources": [
+        {
+          "name": "Getlink, Channel Tunnel opening and start of commercial services",
+          "url": "https://www.getlinkgroup.com/en/our-group/history/"
+        }
+      ]
+    },
+    {
+      "id": "canal-panama",
+      "kind": "canal",
+      "name": "Panama Canal",
+      "location": "Panama",
+      "longitude": -79.652,
+      "latitude": 9.117,
+      "note": "Panama assumed full operation of the canal on 31 December 1999. The marker represents the waterway.",
+      "sources": [
+        {
+          "name": "Panama Canal Authority, legal foundations and transfer",
+          "url": "https://pancanal.com/en/legal-foundations/"
+        }
+      ]
+    },
+    {
+      "id": "canal-suez",
+      "kind": "canal",
+      "name": "Suez Canal",
+      "location": "Egypt",
+      "longitude": 32.319,
+      "latitude": 30.591,
+      "note": "The canal reopened in June 1975. The marker represents the waterway near Ismailia.",
+      "sources": [
+        {
+          "name": "Suez Canal Authority, canal history",
+          "url": "https://www.suezcanal.gov.eg/English/About/SuezCanal/Pages/CanalHistory.aspx"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1021 @@
+{
+  "schemaVersion": 2,
+  "language": "cs",
+  "calibrationStatus": "illustrative",
+  "probabilityUnit": "fraction_per_eligible_scope_per_period",
+  "scopeLabelsCs": {
+    "country": "stát",
+    "region": "region první úrovně",
+    "pair": "dvojice států",
+    "regionPair": "dvojice regionů",
+    "world": "celý svět"
+  },
+  "periodLabelsCs": {
+    "year": "rok",
+    "quarter": "čtvrtletí",
+    "season": "sezona",
+    "election": "jedny volby",
+    "schoolYear": "školní rok"
+  },
+  "notesCs": [
+    "Veškeré dopady se účtují pouze státům nebo jejich regionům první správní úrovně. Dvojice představuje vazbu. Světová událost se losuje jednou pro celý svět.",
+    "Četnosti jsou výchozí herní návrhy k ověření. Pravděpodobnost platí pro jednu způsobilou jednotku za uvedené období. Při rozložení do kratších kroků nedávej další pokus na konci období.",
+    "Dvojici vyhodnoť jednou bez ohledu na pořadí. Směr dopadu určuje událost. Událost zasahující více regionů má společné ID a regionální podíly. U přeshraničního jevu nelosuj opakovaně stejnou příčinu.",
+    "Odstup a prodleva se počítají od vzniku v simulovaných měsících. Před změnou ověř podmínky a nezdvojuj aktivní účinek.",
+    "ID je stabilní technický klíč typu události. Některá ID odkazují na původní příčinu, například plant_closure. Nemají vlastní objekt pod úrovní regionu. Pravidla v C# mění agregáty, měřené ukazatele se odvozují z výsledného stavu."
+  ],
+  "events": [
+    {
+      "id": "coalition_dispute",
+      "category": "Politika a společnost",
+      "name": "Spor uvnitř koalice",
+      "scope": "country",
+      "period": "quarter",
+      "baseProbability": 0.06,
+      "eligibilityCs": "Koalice jedná o sporné reformě",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Otevři jednání o pozměňovacím návrhu",
+      "metricsToObserve": [
+        "cabinetSupport",
+        "legislativeDelay"
+      ]
+    },
+    {
+      "id": "procurement_scandal",
+      "category": "Politika a společnost",
+      "name": "Odhalení nesrovnalostí ve veřejných výdajích",
+      "scope": "country",
+      "period": "year",
+      "baseProbability": 0.03,
+      "eligibilityCs": "Kontrola zjistila nevyjasněné výdaje státu",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zveřejni rozsah nálezu a dočasně omez čerpání dotčené části rozpočtu",
+      "metricsToObserve": [
+        "institutionalTrust",
+        "publicInvestment"
+      ]
+    },
+    {
+      "id": "minister_resigns",
+      "category": "Politika a společnost",
+      "name": "Nečekaná rezignace ministra",
+      "scope": "country",
+      "period": "year",
+      "baseProbability": 0.04,
+      "eligibilityCs": "Kabinet má obsazená ministerstva",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zapiš změnu složení vlády a spusť nástupnictví ve funkci",
+      "metricsToObserve": [
+        "vacantOffices",
+        "cabinetSupport"
+      ]
+    },
+    {
+      "id": "local_petition",
+      "category": "Politika a společnost",
+      "name": "Regionální petice",
+      "scope": "region",
+      "period": "quarter",
+      "baseProbability": 0.08,
+      "eligibilityCs": "V kraji dlouhodobě klesá dostupnost veřejných služeb",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zvyš politickou váhu tématu v regionu",
+      "metricsToObserve": [
+        "civicParticipation",
+        "issuePriority"
+      ]
+    },
+    {
+      "id": "unexpected_turnout",
+      "category": "Politika a společnost",
+      "name": "Neobvykle vysoký zájem o volby",
+      "scope": "country",
+      "period": "election",
+      "baseProbability": 0.12,
+      "eligibilityCs": "Probíhá soutěžní volba před uzavřením účasti",
+      "cooldownMonths": 0,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Uprav očekávanou účast v regionech do výše oprávněných voličů",
+      "metricsToObserve": [
+        "turnout",
+        "votesCast"
+      ]
+    },
+    {
+      "id": "reform_compromise",
+      "category": "Politika a společnost",
+      "name": "Překvapivý kompromis opozice a vlády",
+      "scope": "country",
+      "period": "quarter",
+      "baseProbability": 0.07,
+      "eligibilityCs": "Vláda a opozice vyjednávají o stejné reformě",
+      "cooldownMonths": 3,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Předlož kompromis k hlasování",
+      "metricsToObserve": [
+        "billSupport",
+        "governmentApproval"
+      ]
+    },
+    {
+      "id": "plant_closure",
+      "category": "Hospodářství a trh práce",
+      "name": "Propad průmyslové zaměstnanosti",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.02,
+      "eligibilityCs": "Klesá průmyslová výroba a využití kapacit v regionu",
+      "cooldownMonths": 24,
+      "onsetDelayMonths": 1,
+      "firstEffectCs": "Sniž souhrnnou kapacitu průmyslu a přepočti počet pracovních míst",
+      "metricsToObserve": [
+        "employment",
+        "unemploymentRate",
+        "payrollTax"
+      ]
+    },
+    {
+      "id": "investment_bid",
+      "category": "Hospodářství a trh práce",
+      "name": "Příliv zahraničních investic",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.05,
+      "eligibilityCs": "Region má využitelnou kapacitu a pracovní sílu",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zvyš objem dojednaných investic s postupným čerpáním",
+      "metricsToObserve": [
+        "investmentPipeline",
+        "employment"
+      ]
+    },
+    {
+      "id": "tourism_boom",
+      "category": "Hospodářství a trh práce",
+      "name": "Nečekaně úspěšná turistická sezona",
+      "scope": "region",
+      "period": "season",
+      "baseProbability": 0.1,
+      "eligibilityCs": "Začíná turistická sezona a existují volná lůžka",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zvyš příchozí poptávku do výše dostupné kapacity",
+      "metricsToObserve": [
+        "overnightStays",
+        "serviceRevenue"
+      ]
+    },
+    {
+      "id": "credit_squeeze",
+      "category": "Hospodářství a trh práce",
+      "name": "Zpřísnění úvěrových podmínek",
+      "scope": "country",
+      "period": "quarter",
+      "baseProbability": 0.04,
+      "eligibilityCs": "Roste podíl nesplácených úvěrů",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Změň nabídku nových úvěrů na omezenou dobu",
+      "metricsToObserve": [
+        "newCredit",
+        "investment"
+      ]
+    },
+    {
+      "id": "labour_agreement",
+      "category": "Hospodářství a trh práce",
+      "name": "Dohoda o mzdách v odvětví",
+      "scope": "country",
+      "period": "quarter",
+      "baseProbability": 0.15,
+      "eligibilityCs": "Celostátní mzdová jednání v odvětví umožňují dohodu",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 1,
+      "firstEffectCs": "Uprav dohodnuté tempo růstu mezd v daném odvětví",
+      "metricsToObserve": [
+        "realWage",
+        "labourCost",
+        "payrollTax"
+      ]
+    },
+    {
+      "id": "bank_failure",
+      "category": "Hospodářství a trh práce",
+      "name": "Bankovní krize",
+      "scope": "country",
+      "period": "year",
+      "baseProbability": 0.005,
+      "eligibilityCs": "Vysoký podíl nesplácených úvěrů a slabý kapitál bankovního sektoru",
+      "cooldownMonths": 24,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zhorši celostátní dostupnost úvěrů a eviduj případné náklady finanční stabilizace",
+      "metricsToObserve": [
+        "creditAvailability",
+        "financialStability",
+        "newCredit"
+      ]
+    },
+    {
+      "id": "diplomatic_thaw",
+      "category": "Diplomacie a mezinárodní obchod",
+      "name": "Nabídka obnovení diplomatických vztahů",
+      "scope": "pair",
+      "period": "quarter",
+      "baseProbability": 0.04,
+      "eligibilityCs": "Přerušené vztahy a existující prostředník",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Doruč protistraně návrh setkání",
+      "metricsToObserve": [
+        "pendingTalks",
+        "diplomaticStatus"
+      ]
+    },
+    {
+      "id": "water_offer",
+      "category": "Diplomacie a mezinárodní obchod",
+      "name": "Nabídka dohody o sdílení vody",
+      "scope": "pair",
+      "period": "year",
+      "baseProbability": 0.08,
+      "eligibilityCs": "Společné povodí bez platné dohody",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Předlož návrh rozdělení vody",
+      "metricsToObserve": [
+        "pendingTreaties",
+        "waterAllocation"
+      ]
+    },
+    {
+      "id": "border_delay",
+      "category": "Diplomacie a mezinárodní obchod",
+      "name": "Dočasné zdržení na hranici",
+      "scope": "pair",
+      "period": "quarter",
+      "baseProbability": 0.03,
+      "eligibilityCs": "Existují aktivní přeshraniční přepravy",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Odlož část přeshraničního toku zboží do dalšího období",
+      "metricsToObserve": [
+        "deliveryDelay",
+        "goodsInTransit"
+      ]
+    },
+    {
+      "id": "scholarship_offer",
+      "category": "Diplomacie a mezinárodní obchod",
+      "name": "Společný stipendijní program",
+      "scope": "pair",
+      "period": "year",
+      "baseProbability": 0.06,
+      "eligibilityCs": "Existuje akademická spolupráce a prostředky",
+      "cooldownMonths": 24,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Nabídni financování studentské výměny",
+      "metricsToObserve": [
+        "scholarshipOffers",
+        "studentMobility"
+      ]
+    },
+    {
+      "id": "mediation_offer",
+      "category": "Diplomacie a mezinárodní obchod",
+      "name": "Nabídka nezávislého prostředníka",
+      "scope": "pair",
+      "period": "quarter",
+      "baseProbability": 0.1,
+      "eligibilityCs": "Dva státy vedou spor bez prostředníka a existuje vhodný třetí aktér",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Nabídni zprostředkování všem stranám",
+      "metricsToObserve": [
+        "mediationOffers",
+        "negotiationStatus"
+      ]
+    },
+    {
+      "id": "debt_relief",
+      "category": "Diplomacie a mezinárodní obchod",
+      "name": "Nabídka částečného odpuštění dluhu",
+      "scope": "pair",
+      "period": "year",
+      "baseProbability": 0.02,
+      "eligibilityCs": "Existuje nesplacený mezivládní úvěr a dlužník v tísni",
+      "cooldownMonths": 24,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Předlož variantu restrukturalizace věřiteli a dlužníkovi",
+      "metricsToObserve": [
+        "debtOffers",
+        "debtService"
+      ]
+    },
+    {
+      "id": "return_interest",
+      "category": "Demografie, bydlení a služby",
+      "name": "Zvýšený zájem vystěhovalců o návrat",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.06,
+      "eligibilityCs": "Region má diasporu a obnovuje se zaměstnanost",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 1,
+      "firstEffectCs": "Zvyš předpokládaný zpětný migrační tok do regionu",
+      "metricsToObserve": [
+        "returnMigration",
+        "housingDemand"
+      ]
+    },
+    {
+      "id": "student_inflow",
+      "category": "Demografie, bydlení a služby",
+      "name": "Nečekaný zájem o studium",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.1,
+      "eligibilityCs": "Region má volnou studijní kapacitu",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zvyš souhrnnou poptávku po vzdělání v regionu",
+      "metricsToObserve": [
+        "applications",
+        "enrolment",
+        "studentMigration"
+      ]
+    },
+    {
+      "id": "housing_delay",
+      "category": "Demografie, bydlení a služby",
+      "name": "Zpoždění nové bytové výstavby",
+      "scope": "region",
+      "period": "quarter",
+      "baseProbability": 0.07,
+      "eligibilityCs": "Výstavbu v regionu omezuje nedostatek vstupů",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Přesuň část očekávané nové bytové kapacity do dalšího období",
+      "metricsToObserve": [
+        "housingCompletions",
+        "rentIndex"
+      ]
+    },
+    {
+      "id": "commuter_link",
+      "category": "Demografie, bydlení a služby",
+      "name": "Rychlejší zlepšení spojení mezi regiony",
+      "scope": "regionPair",
+      "period": "year",
+      "baseProbability": 0.05,
+      "eligibilityCs": "Mezi regiony probíhá financované rozšíření dopravní kapacity",
+      "cooldownMonths": 0,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Posuň termín zlepšení dostupnosti obou regionů",
+      "metricsToObserve": [
+        "commuteTime",
+        "jobAccess"
+      ]
+    },
+    {
+      "id": "childcare_places",
+      "category": "Demografie, bydlení a služby",
+      "name": "Dodatečná místa ve školkách",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.08,
+      "eligibilityCs": "Region má neuspokojenou poptávku a dost prostředků i personálu",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 1,
+      "firstEffectCs": "Zvyš využitelnou krajskou kapacitu předškolního vzdělávání",
+      "metricsToObserve": [
+        "childcareCoverage",
+        "labourParticipation"
+      ]
+    },
+    {
+      "id": "rent_shock",
+      "category": "Demografie, bydlení a služby",
+      "name": "Náhlý příliv poptávky po nájmech",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.04,
+      "eligibilityCs": "Nízký podíl volných bytů a kladné migrační saldo",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zvyš regionální poptávku po nájemním bydlení",
+      "metricsToObserve": [
+        "housingDemand",
+        "rentIndex",
+        "netMigration"
+      ]
+    },
+    {
+      "id": "bumper_harvest",
+      "category": "Příroda a zemědělství",
+      "name": "Mimořádně příznivý vývoj úrody",
+      "scope": "region",
+      "period": "season",
+      "baseProbability": 0.08,
+      "eligibilityCs": "V regionu je příznivá půdní vláha před sklizní",
+      "cooldownMonths": 0,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zvyš odhad výnosu dotčených plodin v rámci regionu",
+      "metricsToObserve": [
+        "yieldForecast",
+        "harvestTonnes"
+      ]
+    },
+    {
+      "id": "late_frost",
+      "category": "Příroda a zemědělství",
+      "name": "Pozdní mráz",
+      "scope": "region",
+      "period": "season",
+      "baseProbability": 0.03,
+      "eligibilityCs": "Riziko jarních mrazů v období růstu plodin",
+      "cooldownMonths": 3,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zaznamenej společnou odchylku pro zasažené regiony",
+      "metricsToObserve": [
+        "cropExposure",
+        "yieldForecast"
+      ]
+    },
+    {
+      "id": "basin_drought",
+      "category": "Příroda a zemědělství",
+      "name": "Dlouhé sucho v povodí",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.04,
+      "eligibilityCs": "Dlouhodobý deficit srážek v regionu",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Propoj dopad sucha na zásoby vody v regionech téhož povodí",
+      "metricsToObserve": [
+        "waterStorage",
+        "irrigationCoverage",
+        "foodPrice"
+      ]
+    },
+    {
+      "id": "river_flood",
+      "category": "Příroda a zemědělství",
+      "name": "Významná povodeň",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.015,
+      "eligibilityCs": "Vysoký odtok a zranitelnost regionu vůči záplavám",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Pod společným ID odhadni škody ve všech zasažených regionech",
+      "metricsToObserve": [
+        "damagedHousing",
+        "displacedPopulation"
+      ]
+    },
+    {
+      "id": "major_quake",
+      "category": "Příroda a zemědělství",
+      "name": "Silné zemětřesení",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.0015,
+      "eligibilityCs": "Region má zvýšené seismické riziko",
+      "cooldownMonths": 0,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zohledni podíl zasažených obyvatel a souhrnné škody na majetku",
+      "metricsToObserve": [
+        "damagedAssets",
+        "temporaryHousing"
+      ]
+    },
+    {
+      "id": "orchard_recovery",
+      "category": "Příroda a zemědělství",
+      "name": "Rychlejší obnova sadů",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.05,
+      "eligibilityCs": "Probíhá obnova po škodě a jsou dostupné vstupy",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 3,
+      "firstEffectCs": "Zkrať odhadovanou dobu obnovy produkce ovoce v regionu",
+      "metricsToObserve": [
+        "productiveArea",
+        "fruitOutput"
+      ]
+    },
+    {
+      "id": "research_breakthrough",
+      "category": "Technologie a světové události",
+      "name": "Výzkumný průlom v energetice",
+      "scope": "country",
+      "period": "year",
+      "baseProbability": 0.01,
+      "eligibilityCs": "Existuje dlouhodobě financovaný výzkumný program",
+      "cooldownMonths": 36,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zpřístupni novou možnost investice do technologie",
+      "metricsToObserve": [
+        "technologyAvailability",
+        "adoptionRate"
+      ]
+    },
+    {
+      "id": "resource_discovery",
+      "category": "Technologie a světové události",
+      "name": "Potvrzení nového ložiska",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.02,
+      "eligibilityCs": "Region má vhodné geologické podmínky a výdaje na průzkum",
+      "cooldownMonths": 60,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Aktualizuj údaje o doložených zásobách bez okamžité těžby",
+      "metricsToObserve": [
+        "provenReserves",
+        "investmentPipeline"
+      ]
+    },
+    {
+      "id": "connectivity_grant",
+      "category": "Technologie a světové události",
+      "name": "Grant na připojení odlehlé oblasti",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.05,
+      "eligibilityCs": "Region má nízké pokrytí a přístup k financovanému programu",
+      "cooldownMonths": 24,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Rezervuj rozpočtové prostředky pro zvýšení regionálního pokrytí internetem",
+      "metricsToObserve": [
+        "committedGrants",
+        "internetCoverage"
+      ]
+    },
+    {
+      "id": "global_oil_shock",
+      "category": "Technologie a světové události",
+      "name": "Nečekaný pokles světové nabídky ropy",
+      "scope": "world",
+      "period": "year",
+      "baseProbability": 0.03,
+      "eligibilityCs": "Světový trh s ropou má aktivní producenty",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Dočasně sniž část nabídky vybraných producentských zemí",
+      "metricsToObserve": [
+        "oilSupply",
+        "oilPrice",
+        "importBill"
+      ]
+    },
+    {
+      "id": "global_credit_boom",
+      "category": "Technologie a světové události",
+      "name": "Vlna dostupného zahraničního kapitálu",
+      "scope": "world",
+      "period": "year",
+      "baseProbability": 0.04,
+      "eligibilityCs": "Funguje mezinárodní úvěrový trh s volnými prostředky",
+      "cooldownMonths": 24,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zvyš ochotu věřitelů nabízet financování v mezích jejich zdrojů",
+      "metricsToObserve": [
+        "capitalOffers",
+        "borrowingCost"
+      ]
+    },
+    {
+      "id": "global_shipping_delay",
+      "category": "Technologie a světové události",
+      "name": "Rozsáhlé zpoždění námořní přepravy",
+      "scope": "world",
+      "period": "year",
+      "baseProbability": 0.015,
+      "eligibilityCs": "Probíhá námořní obchod",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Odlož část objemu námořního dovozu pod společným ID do příštího období",
+      "metricsToObserve": [
+        "goodsInTransit",
+        "deliveryDelay",
+        "stockCoverage"
+      ]
+    },
+    {
+      "id": "teacher_shortfall",
+      "category": "Vzdělání a kvalifikace",
+      "name": "Neobsazená učitelská místa",
+      "scope": "region",
+      "period": "schoolYear",
+      "baseProbability": 0.05,
+      "eligibilityCs": "Začíná školní rok a část úvazků nemá zajištěnou náhradu",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Sniž využitelnou regionální kapacitu výuky podle chybějících úvazků",
+      "metricsToObserve": [
+        "teachingFte",
+        "schoolCapacity",
+        "unplacedStudents"
+      ]
+    },
+    {
+      "id": "apprenticeship_partnership",
+      "category": "Vzdělání a kvalifikace",
+      "name": "Nabídka odborné praxe od firem",
+      "scope": "region",
+      "period": "schoolYear",
+      "baseProbability": 0.08,
+      "eligibilityCs": "V regionu je poptávka po odborném vzdělání a volná školitelská kapacita",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zvyš nabídku praxe v regionálním vzdělávacím programu",
+      "metricsToObserve": [
+        "placementOffers",
+        "completedTraining",
+        "graduateEmployment"
+      ]
+    },
+    {
+      "id": "adult_retraining",
+      "category": "Vzdělání a kvalifikace",
+      "name": "Mimořádný zájem o rekvalifikaci",
+      "scope": "region",
+      "period": "quarter",
+      "baseProbability": 0.04,
+      "eligibilityCs": "V regionu klesá zaměstnanost a existuje rekvalifikační program",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zvyš regionální poptávku po rekvalifikaci",
+      "metricsToObserve": [
+        "retrainingApplications",
+        "trainingWaitlist",
+        "graduateEmployment"
+      ]
+    },
+    {
+      "id": "university_grant",
+      "category": "Vzdělání a kvalifikace",
+      "name": "Společný výzkumný grant univerzit",
+      "scope": "pair",
+      "period": "year",
+      "baseProbability": 0.03,
+      "eligibilityCs": "Oba státy spolupracují ve výzkumu a mají volné prostředky",
+      "cooldownMonths": 24,
+      "onsetDelayMonths": 1,
+      "firstEffectCs": "Rezervuj objem společného financování výzkumu",
+      "metricsToObserve": [
+        "researchCommitments",
+        "researchFte",
+        "technologyAvailability"
+      ]
+    },
+    {
+      "id": "bridge_restriction",
+      "category": "Doprava a dostupnost",
+      "name": "Omezení dopravní kapacity mezi regiony",
+      "scope": "regionPair",
+      "period": "year",
+      "baseProbability": 0.015,
+      "eligibilityCs": "Meziregionální dopravní spojení má nízkou spolehlivost",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Dočasně sniž souhrnnou kapacitu spojení",
+      "metricsToObserve": [
+        "travelTime",
+        "unservedTrips",
+        "careAccess"
+      ]
+    },
+    {
+      "id": "train_capacity",
+      "category": "Doprava a dostupnost",
+      "name": "Rozšíření železniční dopravy",
+      "scope": "regionPair",
+      "period": "quarter",
+      "baseProbability": 0.06,
+      "eligibilityCs": "Vysoké využití železnice mezi regiony a dostupné financování",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 1,
+      "firstEffectCs": "Zvyš souhrnnou meziregionální přepravní kapacitu",
+      "metricsToObserve": [
+        "passengerCapacity",
+        "accessibleJobs",
+        "schoolAttendance"
+      ]
+    },
+    {
+      "id": "port_congestion",
+      "category": "Doprava a dostupnost",
+      "name": "Přetížení námořní dopravy",
+      "scope": "region",
+      "period": "quarter",
+      "baseProbability": 0.04,
+      "eligibilityCs": "Pobřežní region překračuje běžnou kapacitu odbavení",
+      "cooldownMonths": 3,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Prodluž průměrnou dobu odbavení námořních toků",
+      "metricsToObserve": [
+        "portDelay",
+        "goodsInTransit",
+        "deliveryDelay"
+      ]
+    },
+    {
+      "id": "fare_agreement",
+      "category": "Doprava a dostupnost",
+      "name": "Dohoda o společném jízdném",
+      "scope": "regionPair",
+      "period": "year",
+      "baseProbability": 0.07,
+      "eligibilityCs": "Regiony dohodly financování integrovaného tarifu",
+      "cooldownMonths": 24,
+      "onsetDelayMonths": 2,
+      "firstEffectCs": "Uprav průměrné jízdné mezi regiony",
+      "metricsToObserve": [
+        "travelCost",
+        "passengerFlow",
+        "publicTransportShare"
+      ]
+    },
+    {
+      "id": "clinic_staff_gap",
+      "category": "Zdravotnictví a péče",
+      "name": "Nedostatek zdravotnického personálu",
+      "scope": "region",
+      "period": "quarter",
+      "baseProbability": 0.03,
+      "eligibilityCs": "Region má nízkou personální rezervu a vysoké využití péče",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Dočasně sniž souhrnnou dostupnou kapacitu péče",
+      "metricsToObserve": [
+        "careCapacity",
+        "unmetCare",
+        "waitingTimeIndex"
+      ]
+    },
+    {
+      "id": "specialist_return",
+      "category": "Zdravotnictví a péče",
+      "name": "Návrat odborníků po studiu v zahraničí",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.05,
+      "eligibilityCs": "V regionu je poptávka po kvalifikovaných pracovnících ve zdravotnictví",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 1,
+      "firstEffectCs": "Zvyš očekávaný návrat kvalifikovaných pracovníků podle regionálních podmínek",
+      "metricsToObserve": [
+        "returnMigration",
+        "clinicalFte",
+        "careCapacity"
+      ]
+    },
+    {
+      "id": "care_contract",
+      "category": "Zdravotnictví a péče",
+      "name": "Dohoda o meziregionální zdravotní péči",
+      "scope": "regionPair",
+      "period": "year",
+      "baseProbability": 0.08,
+      "eligibilityCs": "Jeden region má převis poptávky a druhý volnou kapacitu",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 1,
+      "firstEffectCs": "Zvyš dostupný objem péče přes hranici regionů",
+      "metricsToObserve": [
+        "crossRegionCare",
+        "unmetCare",
+        "travelTime"
+      ]
+    },
+    {
+      "id": "long_term_care_fund",
+      "category": "Zdravotnictví a péče",
+      "name": "Dodatečné financování dlouhodobé péče",
+      "scope": "country",
+      "period": "year",
+      "baseProbability": 0.04,
+      "eligibilityCs": "Existuje rozpočtová rezerva, neuspokojená potřeba a dostupný personál",
+      "cooldownMonths": 18,
+      "onsetDelayMonths": 2,
+      "firstEffectCs": "Zvyš financovanou kapacitu péče v regionech podle potřeby",
+      "metricsToObserve": [
+        "fundedCareCapacity",
+        "unmetCare",
+        "labourParticipation"
+      ]
+    },
+    {
+      "id": "fraud_wave",
+      "category": "Kriminalita, policie a veřejný život",
+      "name": "Vlna podvodů",
+      "scope": "region",
+      "period": "quarter",
+      "baseProbability": 0.03,
+      "eligibilityCs": "Existuje doložená série souvisejících hospodářských škod a mimořádná vlna ještě neprobíhá",
+      "cooldownMonths": 9,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Na dva měsíce zvyš očekávaný výskyt nových podvodů nad běžný stav",
+      "metricsToObserve": [
+        "estimatedFraud",
+        "reportedOffences",
+        "directLoss"
+      ]
+    },
+    {
+      "id": "reporting_reform",
+      "category": "Kriminalita, policie a veřejný život",
+      "name": "Snazší podávání oznámení",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.12,
+      "eligibilityCs": "Schválená a financovaná změna čeká na zavedení ve službách regionu",
+      "cooldownMonths": 24,
+      "onsetDelayMonths": 1,
+      "firstEffectCs": "Uveď změnu v účinnost a zvyš dostupnost oznamování",
+      "metricsToObserve": [
+        "reportingShare",
+        "reportedOffences",
+        "caseBacklog"
+      ]
+    },
+    {
+      "id": "victim_survey",
+      "category": "Kriminalita, policie a veřejný život",
+      "name": "Zveřejnění průzkumu zkušeností s kriminalitou",
+      "scope": "country",
+      "period": "year",
+      "baseProbability": 0.25,
+      "eligibilityCs": "Průzkum má hotový sběr a publikace nemá pevný termín",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zveřejni výsledky včetně období a nejistoty a přepočti odhad neoznámené kriminality",
+      "metricsToObserve": [
+        "surveyCoverage",
+        "estimatedUnreported",
+        "perceivedSafety"
+      ]
+    },
+    {
+      "id": "crime_series_break",
+      "category": "Kriminalita, policie a veřejný život",
+      "name": "Změna metodiky evidence",
+      "scope": "country",
+      "period": "year",
+      "baseProbability": 0.04,
+      "eligibilityCs": "Probíhá schválená revize klasifikace bez pevného data účinnosti",
+      "cooldownMonths": 36,
+      "onsetDelayMonths": 1,
+      "firstEffectCs": "Přepni verzi evidence na začátku následujícího celého období a označ zlom v řadě",
+      "metricsToObserve": [
+        "recordingShare",
+        "recordedOffences",
+        "seriesBreak"
+      ]
+    },
+    {
+      "id": "police_attrition",
+      "category": "Kriminalita, policie a veřejný život",
+      "name": "Mimořádná vlna odchodů od policie",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.05,
+      "eligibilityCs": "Nejméně tři uzávěrky trvá neobsazenost a přetížení, existují obsazená místa",
+      "cooldownMonths": 18,
+      "onsetDelayMonths": 1,
+      "firstEffectCs": "Zvyš souhrn mimořádných odchodů do výše skutečného stavu",
+      "metricsToObserve": [
+        "policeFte",
+        "caseCapacity",
+        "caseBacklog"
+      ]
+    },
+    {
+      "id": "complaints_review",
+      "category": "Kriminalita, policie a veřejný život",
+      "name": "Nezávislý přezkum stížností",
+      "scope": "country",
+      "period": "quarter",
+      "baseProbability": 0.1,
+      "eligibilityCs": "Oprávněný nezávislý orgán může přezkoumat nevyřízené stížnosti a řízení dosud neběží",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Otevři přezkum s termínem a rozsahem bez předjímání výsledku",
+      "metricsToObserve": [
+        "pendingComplaints",
+        "reviewStatus",
+        "policeTrust"
+      ]
+    },
+    {
+      "id": "justice_capacity",
+      "category": "Kriminalita, policie a veřejný život",
+      "name": "Dočasné posílení soudní administrativy",
+      "scope": "region",
+      "period": "year",
+      "baseProbability": 0.1,
+      "eligibilityCs": "Roste zásoba neuzavřených věcí a existují schválené peníze i dostupní pracovníci",
+      "cooldownMonths": 12,
+      "onsetDelayMonths": 2,
+      "firstEffectCs": "Na tři měsíce uveď do provozu skutečně obsazenou dodatečnou kapacitu soudů",
+      "metricsToObserve": [
+        "courtCapacity",
+        "courtBacklog",
+        "justiceSpending"
+      ]
+    },
+    {
+      "id": "public_assembly",
+      "category": "Kriminalita, policie a veřejný život",
+      "name": "Pokojné veřejné shromáždění",
+      "scope": "region",
+      "period": "quarter",
+      "baseProbability": 0.12,
+      "eligibilityCs": "Existuje neuzavřený místní požadavek bez oznámené akce na stejné téma",
+      "cooldownMonths": 3,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Založ pokojnou fázi nebo ji připoj ke stávajícímu požadavku",
+      "metricsToObserve": [
+        "assemblyDays",
+        "publicResponse",
+        "issueSalience"
+      ]
+    },
+    {
+      "id": "work_stoppage",
+      "category": "Kriminalita, policie a veřejný život",
+      "name": "Časově omezená stávka",
+      "scope": "region",
+      "period": "quarter",
+      "baseProbability": 0.06,
+      "eligibilityCs": "Pracovní spor trvá po skončení jednání, existují dotčené pracovní hodiny a stávka nemá určený termín",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zapiš skutečně neodpracované hodiny v dotčeném odvětví a termín přezkumu",
+      "metricsToObserve": [
+        "strikeHours",
+        "workedHours",
+        "serviceAvailability"
+      ]
+    },
+    {
+      "id": "civil_disorder",
+      "category": "Kriminalita, policie a veřejný život",
+      "name": "Nová epizoda nepokojů",
+      "scope": "region",
+      "period": "quarter",
+      "baseProbability": 0.025,
+      "eligibilityCs": "Je doložen samostatný závažný místní incident, přetrvává nevyřešené napětí a nejde o již evidované nepokoje",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Založ epizodu nepokojů a otevři záznam o rozsahu dopadů",
+      "metricsToObserve": [
+        "unrestDays",
+        "serviceAvailability",
+        "publicTrust"
+      ]
+    },
+    {
+      "id": "civic_mediation",
+      "category": "Kriminalita, policie a veřejný život",
+      "name": "Nabídka občanského zprostředkování",
+      "scope": "region",
+      "period": "quarter",
+      "baseProbability": 0.18,
+      "eligibilityCs": "Existuje otevřený spor, dostupný prostředník a dosud se nejedná jeho prostřednictvím",
+      "cooldownMonths": 3,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Předlož stranám nabídku jednání a stanov termín odpovědi",
+      "metricsToObserve": [
+        "mediationStatus",
+        "unresolvedIssues",
+        "institutionalTrust"
+      ]
+    },
+    {
+      "id": "local_settlement",
+      "category": "Kriminalita, policie a veřejný život",
+      "name": "Dohoda o řešení místního sporu",
+      "scope": "region",
+      "period": "quarter",
+      "baseProbability": 0.15,
+      "eligibilityCs": "Strany již jednají, návrh má potvrzené krytí a termín přijetí není určen",
+      "cooldownMonths": 6,
+      "onsetDelayMonths": 0,
+      "firstEffectCs": "Zaznamenej přijaté závazky, odpovědnost a lhůtu pro kontrolu jejich splnění",
+      "metricsToObserve": [
+        "openCommitments",
+        "unresolvedIssues",
+        "institutionalTrust"
+      ]
+    }
+  ]
+}

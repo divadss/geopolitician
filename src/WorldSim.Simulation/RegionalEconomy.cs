@@ -1,0 +1,218 @@
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed class RegionalEconomy(RegionDefinition region, double referenceExchangeRate)
+{
+    public const double EnergyPriceUsd = 0.025;
+    private const double InitialEmployment = 0.94;
+    private const double HoursPerJob = 160;
+    private const double InventoryTargetShare = 0.12;
+    private const double RetailIndustryShare = 0.80;
+    private const double HarvestPrice = 0.001;
+    private const double CapitalDepreciation = 0.005;
+    private readonly double _industry = region.MonthlyOutputMillions * 0.77 * region.IndustrialShare;
+    private readonly double _services = region.MonthlyOutputMillions * 0.77 * (1 - region.IndustrialShare);
+    private readonly double _workers = region.Population * 0.50;
+
+    public EnergyBalance AllocateEnergy(RegionState old, double imports, double exports) =>
+        Economy.AllocateEnergy(old.EnergyStock, region.EnergyProduction, imports, exports,
+            region.EssentialEnergy, region.IndustrialEnergy);
+
+    public (double Services, double Funding) AssessTravel(RegionState old, EnergyBalance energy,
+        double exchangeRate, double incomeTaxRate, double taxBaseRatio, FoodSupply? staple)
+    {
+        var shortage = 1 - energy.IndustrialCoverage(region.IndustrialEnergy);
+        var industry = PlanIndustryLabor(old, shortage);
+        var services = PlanServiceLabor(old, shortage);
+        var payroll = (industry.WageBase + services.WageBase) * WageScale(old);
+        var incomeTax = IncomeTax(payroll, incomeTaxRate, taxBaseRatio);
+        var savings = old.Accounts?.HouseholdSavings ?? region.MonthlyOutputMillions * 0.5;
+        // The lower bound excludes uncertain dividends and protects the full staple requirement.
+        var available = savings + payroll - incomeTax + region.MonthlyOutputMillions * 0.03
+            - energy.HouseholdUse * EnergyPriceUsd * exchangeRate
+            - (staple?.Demand ?? 1) * FoodPrice(old, exchangeRate, staple);
+        return (ServiceCapacity(old, services, shortage), Math.Max(0, available));
+    }
+
+    public RegionState Close(RegionState old, DateOnly month, double imports, double exports,
+        double exchangeRate, double policyRate, double referenceRate,
+        double incomeTaxRate, double referenceIncomeTaxRate, double taxBaseRatio, double salesTaxRate, FoodSupply? staple,
+        EnergyBalance? allottedEnergy, TourismAllocation? visitors)
+    {
+        var energyPrice = EnergyPriceUsd * exchangeRate;
+        var foodBasePrice = staple is { } traded ? traded.ReferencePriceUsd * referenceExchangeRate
+            : region.MonthlyOutputMillions * HarvestPrice;
+        var energy = allottedEnergy ?? AllocateEnergy(old, imports, exports);
+        var coverage = energy.IndustrialCoverage(region.IndustrialEnergy);
+        var shortage = 1 - coverage;
+        var past = old.Accounts;
+        var prices = past?.NextPrices ?? new GoodsPrices(old.PriceIndex, old.PriceIndex, old.PriceIndex);
+        var openingInventory = past?.IndustryInventory ?? _industry * InventoryTargetShare;
+        var referenceCapital = _industry * (1 - RetailIndustryShare) / CapitalDepreciation;
+        var openingCapital = past?.ProductiveCapital ?? referenceCapital;
+        var resources = region.MonthlyOutputMillions;
+
+        var industry = PlanIndustryLabor(old, shortage);
+        var services = PlanServiceLabor(old, shortage);
+
+        var wageScale = WageScale(old);
+        var industryWages = industry.WageBase * wageScale;
+        var serviceWages = services.WageBase * wageScale;
+        var payroll = industryWages + serviceWages;
+        var incomeTax = IncomeTax(payroll, incomeTaxRate, taxBaseRatio);
+
+        // Public services are purchased at cost from the monthly appropriation. Transfers remain separate.
+        var government = Economy.PublicServiceBudget(resources, old.PriceIndex);
+        var transfers = resources * (0.03 + shortage * 0.025 + Math.Max(0, 64 - old.Satisfaction) * 0.001);
+        var dividends = past is null ? resources * 0.20 :
+            Math.Max(0, past.Production.Industry.ValueAdded + past.Production.Services.ValueAdded
+                - past.Production.Industry.Wages - past.Production.Services.Wages) * 0.63;
+        var travelSpending = visitors?.Accounts.TravelSpending ?? 0;
+        var openingSavings = past?.HouseholdSavings ?? resources * 0.5;
+        var householdEnergyBill = energy.HouseholdUse * energyPrice;
+        var disposableIncome = payroll + dividends + transfers - incomeTax;
+        var energyAssistance = Math.Max(0, householdEnergyBill - openingSavings - disposableIncome);
+        transfers += energyAssistance;
+        disposableIncome += energyAssistance;
+        var householdResources = openingSavings + disposableIncome;
+        var referenceIncome = Economy.ReferenceHouseholdIncome(resources, referenceIncomeTaxRate);
+        var demand = Math.Clamp((past?.HouseholdIncome ?? referenceIncome) / referenceIncome, 0.1, 2);
+        var effectiveSalesTax = salesTaxRate * Economy.TaxCollection;
+
+        // Energy and the staple crop have first claim on the household budget.
+        var harvest = staple?.Harvest ?? (month.Month == 8 ? 12.2 : 0);
+        var foodDemand = staple?.Demand ?? 1;
+        var foodImports = staple?.Imports ?? 0;
+        var foodExports = staple?.Exports ?? 0;
+        var foodAvailable = old.FoodStock + harvest + foodImports - foodExports;
+        var foodPrice = FoodPrice(old, exchangeRate, staple);
+        var foodPurchased = Math.Min(Math.Min(foodAvailable, foodDemand),
+            Math.Max(0, householdResources - householdEnergyBill) / foodPrice);
+        var foodBill = foodPurchased * foodPrice;
+
+        var seasonalTravel = month.Month is >= 6 and <= 8 ? 0.041 : 0.026;
+        var goodsOrders = _industry * RetailIndustryShare * demand / prices.Industry;
+        var serviceOrders = _services * demand / prices.Services;
+        var plannedRetailBill = (goodsOrders * prices.Industry + serviceOrders * prices.Services) * (1 + effectiveSalesTax);
+        var affordableShare = plannedRetailBill > 0 ?
+            Math.Clamp((householdResources - householdEnergyBill - foodBill - travelSpending) / plannedRetailBill, 0, 1) : 0;
+        goodsOrders *= affordableShare;
+        serviceOrders *= affordableShare;
+
+        var investmentOrders = _industry * (1 - RetailIndustryShare)
+            * Math.Clamp(1 - (policyRate - referenceRate) * 3 - (1 - old.EnergyCoverage) * 0.25, 0.2, 1.3);
+        var industryCapacity = referenceCapital > 0 ?
+            _industry * old.Technology * Math.Clamp(openingCapital / referenceCapital, 0, 1.5) : 0;
+        var industryLaborCapacity = _industry * old.Technology * industry.AvailableShare;
+        var energyCapacity = _industry * old.Technology * coverage;
+        var industryPlan = Math.Max(0, goodsOrders + investmentOrders + _industry * InventoryTargetShare - openingInventory);
+        var manufactured = Math.Min(Math.Min(industryPlan, industryCapacity), Math.Min(industryLaborCapacity, energyCapacity));
+        var industrialEnergy = energyCapacity > 0 ? energy.IndustrialUse * (manufactured / energyCapacity) : 0;
+        var closingEnergy = energy.ClosingStock + (energy.IndustrialUse - industrialEnergy);
+        var industryAvailable = openingInventory + manufactured;
+        var retailGoods = Math.Min(goodsOrders, industryAvailable);
+        var capitalGoods = Math.Min(investmentOrders, Math.Max(0, industryAvailable - retailGoods));
+        var industryInventory = industryAvailable - retailGoods - capitalGoods;
+
+        var serviceCapacity = ServiceCapacity(old, services, shortage);
+        var visitorServices = visitors?.VisitorServiceUnits ?? 0;
+        var residentServices = Math.Min(serviceOrders, Math.Max(0, serviceCapacity - visitorServices));
+        var providedServices = residentServices + visitorServices;
+        var tourism = visitors?.Accounts.VisitorValueAdded ?? providedServices * seasonalTravel * prices.Services;
+        var visitorTaxes = visitors?.Accounts.VisitorTaxes ?? 0;
+        var visitorReceipts = (visitors?.Accounts.VisitorValueAdded ?? 0) + visitorTaxes;
+        var retailRevenue = retailGoods * prices.Industry + residentServices * prices.Services;
+        var residentTaxes = retailRevenue * effectiveSalesTax;
+        var productTaxes = residentTaxes + visitorTaxes;
+
+        var manufacturing = new SectorAccounts(industry.Jobs, industry.AvailableHours,
+            industry.WorkedHours(manufactured, industryLaborCapacity), manufactured * prices.Industry,
+            industrialEnergy * energyPrice, industryWages, manufactured);
+        var privateServices = new SectorAccounts(services.Jobs, services.AvailableHours,
+            services.WorkedHours(providedServices, serviceCapacity), providedServices * prices.Services, 0, serviceWages,
+            providedServices);
+        var production = new ProductionAccounts(manufacturing, privateServices, harvest * foodPrice,
+            region.EnergyProduction * energyPrice, government, productTaxes);
+
+        var foodStock = foodAvailable - foodPurchased;
+        var localHouseholdConsumption = retailRevenue + residentTaxes + householdEnergyBill + foodBill;
+        var householdConsumption = localHouseholdConsumption + travelSpending;
+        var inventoryValueChange = (industryInventory - openingInventory) * prices.Industry
+            + (foodStock - old.FoodStock) * foodPrice + (closingEnergy - old.EnergyStock) * energyPrice;
+        var expenditure = new ExpenditureAccounts(householdConsumption, government, capitalGoods * prices.Industry,
+            inventoryValueChange, exports * energyPrice + foodExports * foodPrice + visitorReceipts,
+            imports * energyPrice + foodImports * foodPrice + travelSpending);
+        var baseEnergyPrice = EnergyPriceUsd * referenceExchangeRate;
+        var realGdp = manufactured + providedServices + harvest * foodBasePrice
+            + (region.EnergyProduction - industrialEnergy) * baseEnergyPrice + resources * 0.20
+            + (retailGoods + providedServices) * effectiveSalesTax;
+        var depreciation = openingCapital * CapitalDepreciation;
+        var nextPrices = new GoodsPrices(
+            NextPrice(prices.Industry, goodsOrders + investmentOrders, industryAvailable, shortage * 0.02),
+            NextPrice(prices.Services, serviceOrders + visitorServices, serviceCapacity, shortage * 0.01),
+            staple.HasValue ? foodPrice / foodBasePrice : NextPrice(prices.Food, foodDemand, Math.Min(foodDemand, foodAvailable), 0));
+
+        var consumerPrices = 0.35 * nextPrices.Industry + 0.40 * nextPrices.Services
+            + 0.15 * nextPrices.Food + 0.10 * exchangeRate / referenceExchangeRate;
+        var purchases = 100 * disposableIncome / referenceIncome / consumerPrices;
+        var satisfaction = Economy.Adjust(old.Satisfaction,
+            Math.Clamp(67 + (purchases - 100) * 0.40 - shortage * 11, 0, 100), 0.42);
+
+        var accounts = new MonthlyAccounts(month, production, expenditure, realGdp, disposableIncome,
+            Math.Max(0, householdResources - householdConsumption), incomeTax, transfers, industryInventory,
+            openingCapital + capitalGoods - depreciation, depreciation, energy.HouseholdUse, industrialEnergy, nextPrices,
+            staple.HasValue ? new FoodAccounts(foodDemand, harvest, foodImports, foodExports, foodPurchased, foodStock, foodPrice, null) : null,
+            visitors?.Accounts);
+
+        return new(old.Id, closingEnergy, coverage, imports, exports, (industry.Jobs + services.Jobs) / _workers,
+            purchases, satisfaction, consumerPrices, production.Gdp, realGdp, expenditure.Gdp,
+            old.Technology * 1.0012, foodStock, old.EducationCoverage, old.HealthCoverage, tourism, null, accounts);
+    }
+
+    private Labor PlanServiceLabor(RegionState old, double shortage) =>
+        Hire(_workers * (1 - region.IndustrialShare), old.Accounts?.Production.Services.Jobs, old.Employment,
+            InitialEmployment - shortage * 0.02, 0.26, _services);
+
+    private Labor PlanIndustryLabor(RegionState old, double shortage) =>
+        Hire(_workers * region.IndustrialShare, old.Accounts?.Production.Industry.Jobs, old.Employment,
+            InitialEmployment - shortage * 0.26, 0.52, _industry);
+
+    private double FoodPrice(RegionState old, double exchangeRate, FoodSupply? staple) =>
+        staple is { } supplied ? supplied.UnitPriceUsd * exchangeRate
+            : region.MonthlyOutputMillions * HarvestPrice * (old.Accounts?.NextPrices.Food ?? old.PriceIndex);
+
+    private static double WageScale(RegionState old) =>
+        Math.Sqrt(old.Technology) * Math.Pow(old.PriceIndex, 0.4) * 0.71;
+
+    private static double IncomeTax(double payroll, double rate, double taxBaseRatio) =>
+        payroll * taxBaseRatio * rate * Economy.TaxCollection;
+
+    private double ServiceCapacity(RegionState old, Labor services, double shortage) =>
+        _services * old.Technology * services.AvailableShare * (1 - shortage * 0.04);
+
+    private static double NextPrice(double price, double demand, double supply, double costChange)
+    {
+        var volume = Math.Max(demand, supply);
+        var pressure = volume > 0 ? (demand - supply) / volume : 0;
+        return price * (1 + Math.Clamp(pressure * 0.20 + costChange * 0.30, -0.15, 0.15));
+    }
+
+    private static Labor Hire(double workforce, double? previousJobs, double openingEmployment, double target,
+        double adjustment, double referenceOutput)
+    {
+        if (workforce == 0)
+        {
+            return default;
+        }
+
+        var jobs = Economy.Adjust(previousJobs ?? openingEmployment * workforce, target * workforce, adjustment);
+        var utilization = jobs / (workforce * InitialEmployment);
+        return new(jobs, jobs * HoursPerJob, utilization, referenceOutput * utilization);
+    }
+
+    private readonly record struct Labor(double Jobs, double AvailableHours, double AvailableShare, double WageBase)
+    {
+        public double WorkedHours(double output, double capacity) => capacity > 0 ? AvailableHours * (output / capacity) : 0;
+    }
+}

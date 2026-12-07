@@ -1,0 +1,180 @@
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
+using WorldSim.Application;
+using WorldSim.Core;
+using WorldSim.Data;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed class FoodMarketTests : IDisposable
+{
+    private static readonly DateOnly SettlementDate = new(2000, 9, 1);
+    private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("worldsim-food-");
+
+    [Fact]
+    public void ShortfallServesDomesticDemandBeforeDividingScarceExports()
+    {
+        using var store = Store();
+        var runner = new WorldRunner(Scenario(), store, TimeProvider.System);
+        var original = runner.Current;
+        var (observed, baseline) = runner.CompareHarvest().Single(row => row.Observed.Date == SettlementDate);
+        Assert.Same(original, runner.Current);
+
+        var producer = Food(observed, "ARV-02");
+        var lydia = Food(observed, "LYD-02");
+        var vesper = Food(observed, "VES-02");
+        CloseEnough(1.4, producer.Harvest);
+        CloseEnough(1, producer.Consumed);
+        CloseEnough(0.4, producer.Exports);
+        CloseEnough(0.25, lydia.Imports);
+        CloseEnough(0.15, vesper.Imports);
+        CloseEnough(0, producer.ClosingStock);
+        CloseEnough(0.75, lydia.UnmetDemand);
+        CloseEnough(0.85, vesper.UnmetDemand);
+
+        CloseEnough(1, Food(baseline, "LYD-02").Consumed);
+        CloseEnough(0.6, Food(baseline, "VES-02").Consumed);
+        CloseEnough(0.4, Food(baseline, "VES-02").UnmetDemand);
+        Assert.True(observed.FoodMarket!.UnitPriceUsd > baseline.FoodMarket!.UnitPriceUsd);
+        Assert.True(Region(observed, "LYD-02").PurchasingPower < Region(baseline, "LYD-02").PurchasingPower);
+        Assert.True(producer.UnitPrice > lydia.UnitPrice);
+    }
+
+    [Fact]
+    public void ReversingRoutesKeepsRegionalAllocationsAndPrice()
+    {
+        var scenario = Scenario();
+        var market = scenario.FoodMarket!;
+        var reversed = scenario with { FoodMarket = market with { Links = [.. market.Links.Reverse()] } };
+        var first = Advance(new WorldEngine(scenario), SettlementDate);
+        var second = Advance(new WorldEngine(reversed), SettlementDate);
+        foreach (var profile in market.Regions)
+        {
+            CloseEnough(Food(first, profile.RegionId).Imports, Food(second, profile.RegionId).Imports);
+            CloseEnough(Food(first, profile.RegionId).Exports, Food(second, profile.RegionId).Exports);
+        }
+        CloseEnough(first.FoodMarket!.UnitPriceUsd, second.FoodMarket!.UnitPriceUsd);
+        Assert.Equal(first.FoodMarket.Flows.Length, second.FoodMarket.Flows.Length);
+        CloseEnough(first.FoodMarket.Flows[0].Delivered, second.FoodMarket.Flows[1].Delivered);
+    }
+
+    [Fact]
+    public void DoesNotAttributeAnUnchangedRouteBottleneckToTheHarvest()
+    {
+        var scenario = Scenario();
+        var market = scenario.FoodMarket!;
+        var shortfall = market.Shortfall! with { LostShare = 0.1 };
+        var engine = new WorldEngine(scenario with { FoodMarket = market with { Shortfall = shortfall } });
+        var settled = Advance(engine, SettlementDate);
+        var vesper = Food(settled, "VES-02");
+        CloseEnough(0.6, vesper.Imports);
+        CloseEnough(0.4, vesper.UnmetDemand);
+        Assert.Null(vesper.CauseId);
+        Assert.DoesNotContain(settled.Events, item => item.Type == "food_import_shortage");
+    }
+
+    [Fact]
+    public void BalancesStocksAndBooksTheSameValueAtBothEndsOfEachTrade()
+    {
+        var scenario = Scenario();
+        var engine = new WorldEngine(scenario);
+        var current = engine.Create();
+        var market = scenario.FoodMarket!;
+        var exchangeByRegion = scenario.Countries.SelectMany(country => country.Regions.Select(region =>
+            (region.Id, country.CurrencyId))).ToDictionary(item => item.Id, item => item.CurrencyId, StringComparer.Ordinal);
+        for (var month = 0; month < 24; month++)
+        {
+            var next = current;
+            do next = engine.Advance(next, true);
+            while (next.Date.Day != 1);
+
+            double importsInDollars = 0, exportsInDollars = 0;
+            foreach (var profile in market.Regions)
+            {
+                var region = Region(next, profile.RegionId);
+                var food = region.Accounts!.Food!;
+                CloseEnough(Region(current, profile.RegionId).FoodStock + food.Harvest + food.Imports,
+                    food.Consumed + food.Exports + food.ClosingStock);
+                CloseEnough(food.ClosingStock, region.FoodStock);
+                CloseEnough(region.NominalOutput, region.OutputExpenditure);
+                var exchange = current.Currencies.Single(currency => currency.Id == exchangeByRegion[profile.RegionId]).UnitsPerDollar;
+                CloseEnough(next.FoodMarket!.UnitPriceUsd, food.UnitPrice / exchange);
+                importsInDollars += food.Imports * food.UnitPrice / exchange;
+                exportsInDollars += food.Exports * food.UnitPrice / exchange;
+            }
+            CloseEnough(importsInDollars, exportsInDollars);
+            CloseEnough(next.FoodMarket!.Flows.Sum(flow => flow.Delivered) * next.FoodMarket.UnitPriceUsd, exportsInDollars);
+            foreach (var flow in next.FoodMarket.Flows)
+            {
+                Assert.InRange(flow.Delivered, 0, flow.Capacity);
+            }
+            current = next;
+        }
+    }
+
+    [Fact]
+    public void SavedFoodAccountsRetainRouteVolumesAndTheOriginalForeignCause()
+    {
+        var scenario = Scenario();
+        string causeId;
+        using (var store = Store())
+        {
+            var runner = new WorldRunner(scenario, store, TimeProvider.System);
+            while (runner.Current.World.Date < SettlementDate)
+            {
+                runner.Execute(new(Guid.NewGuid(), "month", null));
+            }
+            causeId = Food(runner.Current.World, "LYD-02").CauseId!;
+            runner.Execute(new(Guid.NewGuid(), "month", null));
+        }
+        using var reopened = Store();
+        var restored = new WorldRunner(scenario, reopened, TimeProvider.System);
+        var archived = restored.Checkpoint(SettlementDate)!.World;
+        var route = archived.FoodMarket!.Flows.Single(flow => flow.ToRegionId == "LYD-02");
+        Assert.Equal("ARV-02", route.FromRegionId);
+        CloseEnough(0.25, route.Delivered);
+        Assert.Equal(causeId, Food(archived, "LYD-02").CauseId);
+        var local = restored.Event(causeId)!;
+        Assert.Equal("LYD-02", local.RegionId);
+        Assert.Equal("ARV-02", restored.Event(local.CauseId!)!.RegionId);
+    }
+
+    [Fact]
+    public void RejectsDuplicateFoodRoutesAtImport()
+    {
+        var scenario = Scenario();
+        var market = scenario.FoodMarket!;
+        var path = Path.Combine(_directory.FullName, "invalid.json");
+        using (var stream = File.Create(path))
+        {
+            JsonSerializer.Serialize(stream, scenario with { FoodMarket = market with { Links = market.Links.Add(market.Links[0]) } },
+                ScenarioLoader.JsonOptions);
+        }
+        Assert.Throws<InvalidDataException>(() => ScenarioLoader.Load(path));
+    }
+
+    private SqliteRunStore Store() => new(Path.Combine(_directory.FullName, "food.db"));
+    private static Scenario Scenario() =>
+        ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"));
+
+    private static WorldState Advance(WorldEngine engine, DateOnly end)
+    {
+        var state = engine.Create();
+        while (state.Date < end) state = engine.Advance(state, true);
+        return state;
+    }
+
+    private static RegionState Region(WorldState state, string id) => state.Regions.Single(region => region.Id == id);
+    private static FoodAccounts Food(WorldState state, string id) => Region(state, id).Accounts!.Food!;
+
+    private static void CloseEnough(double expected, double actual) =>
+        Assert.InRange(Math.Abs(expected - actual), 0, Math.Max(1, Math.Abs(expected)) * 1e-10);
+
+    public void Dispose()
+    {
+        SqliteConnection.ClearAllPools();
+        foreach (var file in _directory.EnumerateFiles()) file.Delete();
+        _directory.Delete();
+    }
+}

@@ -1,0 +1,55 @@
+using System.Collections.Immutable;
+
+namespace WorldSim.Core;
+
+public sealed record RegionDefinition(
+    string Id, string Name, long Population, double AreaKm2, double IndustrialShare,
+    double MonthlyOutputMillions, double EnergyProduction, double EssentialEnergy,
+    double IndustrialEnergy, double OpeningEnergyStock, double Longitude, double Latitude);
+
+public sealed record CountryDefinition(
+    string Id, string Name, string CurrencyId, string Flag, string Regime,
+    double IncomeTaxRate, double SalesTaxRate, double OpeningDebtMillions,
+    ImmutableArray<RegionDefinition> Regions, ElectionLaw? ElectionLaw = null);
+
+public sealed record CurrencyDefinition(string Id, string Name, double ReferenceRate, double UnitsPerDollar);
+public sealed record EnergyLink(string FromRegionId, string ToRegionId, double MonthlyUnits);
+public sealed record EnergyShock(string SourceCountryId, DateOnly Start, DateOnly End, double LostShare);
+public sealed record Scenario(
+    int Version, string Id, string Name, string Map, DateOnly Start,
+    ImmutableArray<CountryDefinition> Countries, ImmutableArray<CurrencyDefinition> Currencies,
+    ImmutableArray<EnergyLink> EnergyLinks, EnergyShock? Shock, FoodMarketDefinition? FoodMarket = null,
+    TourismDefinition? Tourism = null, PublicServicesDefinition? PublicServices = null,
+    CivilTransportDefinition? CivilTransport = null);
+
+public sealed record RegionState(
+    string Id, double EnergyStock, double EnergyCoverage, double EnergyImports, double EnergyExports,
+    double Employment, double PurchasingPower, double Satisfaction, double PriceIndex,
+    double NominalOutput, double RealOutput, double OutputExpenditure, double Technology,
+    double FoodStock, double EducationCoverage, double HealthCoverage, double TourismOutput,
+    string? CauseId, MonthlyAccounts? Accounts = null, RegionalPublicServices? PublicServices = null);
+
+public sealed record CountryState(
+    string Id, double GovernmentSupport, double IncomeTaxRate, double IncomeBaseRatio,
+    double IncomeTaxCollected, double SalesTaxCollected, double BudgetBalance, double Debt,
+    DateOnly NextElection, int GovernmentTerm, BudgetAccounts? Budget = null,
+    ElectionCycle? ElectionCycle = null);
+
+public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar);
+
+public sealed record WorldEvent(
+    string Id, string Type, DateOnly Date, string CountryId, string? RegionId,
+    string Title, string Explanation, string? CauseId);
+
+public sealed record WorldState(
+    DateOnly Date, long Revision, ImmutableArray<RegionState> Regions,
+    ImmutableArray<CountryState> Countries, ImmutableArray<CurrencyState> Currencies, ImmutableArray<double> EnergyFlows,
+    ImmutableArray<WorldEvent> Events, FoodMarketState? FoodMarket = null, TourismState? Tourism = null,
+    PublicServicesState? PublicServices = null, CivilTransportState? CivilTransport = null);
+
+public sealed record RunState(
+    Guid RunId, Guid BranchId, string ScenarioId, bool ShockEnabled, WorldState World,
+    int Speed, bool Paused, long ClockRemainder);
+
+public sealed record WorldCommand(Guid Id, string Kind, int? Speed);
+public sealed record CommandResult(Guid Id, long Revision, DateOnly Date);

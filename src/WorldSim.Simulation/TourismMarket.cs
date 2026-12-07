@@ -1,0 +1,196 @@
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal readonly record struct TourismAllocation(TourismAccounts Accounts, double VisitorServiceUnits);
+internal sealed record TourismSettlement(TourismAllocation?[] Regions, TourismState State);
+
+internal sealed class TourismMarket
+{
+    private const double PerMillion = 1_000_000;
+    private readonly TourismDefinition _definition;
+    private readonly (int Index, TourismDestination Settings)[] _destinations;
+    private readonly Route[] _routes;
+    private readonly TourismCalibration[] _regions;
+
+    public TourismMarket(Scenario scenario, TourismDefinition definition, IReadOnlyDictionary<string, int> regionIndex)
+    {
+        _definition = definition;
+        var currencies = scenario.Currencies.Select((currency, index) => (currency.Id, index)).ToDictionary();
+        _regions = [.. scenario.Countries.SelectMany(country =>
+        {
+            var currency = currencies[country.CurrencyId];
+            return country.Regions.Select(region => new TourismCalibration(country.Id, currency,
+                scenario.Currencies[currency].UnitsPerDollar, region.MonthlyOutputMillions,
+                country.IncomeTaxRate, country.SalesTaxRate * Economy.TaxCollection));
+        })];
+        var destinations = definition.Destinations.ToDictionary(item => item.RegionId, StringComparer.Ordinal);
+        _destinations = [.. definition.Destinations.Select(item => (regionIndex[item.RegionId], item))];
+        _routes = [.. definition.Links.Select(link =>
+        {
+            var from = regionIndex[link.FromRegionId];
+            var to = regionIndex[link.ToRegionId];
+            return new Route(link, from, to, destinations[link.ToRegionId], _regions[from].CountryId != _regions[to].CountryId);
+        })];
+    }
+
+    public TourismSettlement Close(WorldState world, DateOnly month, ReadOnlySpan<double> serviceCapacity,
+        ReadOnlySpan<double> availableFunding, bool restrictionEnabled, CivilTransportNetwork.TerminalMonth? terminals = null,
+        bool recordTerminals = true)
+    {
+        var restriction = restrictionEnabled && _definition.Restriction?.Month == month ? _definition.Restriction : null;
+        var regionCount = _regions.Length;
+        var budgets = new double[regionCount];
+        var bedCapacity = new long[regionCount];
+        var plannedBedNights = new double[regionCount];
+        var plannedServices = new double[regionCount];
+        var plannedSpending = new double[regionCount];
+        var results = new TourismTotals[regionCount];
+        var days = DateTime.DaysInMonth(month.Year, month.Month);
+
+        foreach (var (index, settings) in _destinations)
+        {
+            bedCapacity[index] = (long)settings.Beds * days;
+            results[index].Participates = true;
+        }
+
+        for (var index = 0; index < regionCount; index++)
+        {
+            var income = PreviousIncome(world.Regions[index], _regions[index]);
+            budgets[index] = Math.Min(availableFunding[index], income * 0.06) / Exchange(world, index);
+        }
+
+        var requests = new Booking[_routes.Length];
+        for (var index = 0; index < requests.Length; index++)
+        {
+            var route = _routes[index];
+            var link = route.Link;
+            var price = ServicePrice(world.Regions[route.To]);
+            var localPriceToUsd = price * _regions[route.To].ReferenceExchangeRate / Exchange(world, route.To);
+            var nightPriceUsd = route.Destination.OvernightSpendUsd * localPriceToUsd;
+            var dayPriceUsd = route.Destination.DaySpendUsd * localPriceToUsd;
+            var incomeRatio = PreviousIncome(world.Regions[route.From], _regions[route.From]) / ReferenceIncome(_regions[route.From]);
+            var originPriceRatio = localPriceToUsd * Exchange(world, route.From) / _regions[route.From].ReferenceExchangeRate;
+            var demandFactor = Math.Clamp(incomeRatio / originPriceRatio, 0, 3) * route.Destination.SeasonWeights[month.Month - 1];
+
+            var overnight = link.AnnualOvernightDemand * demandFactor;
+            var sameDay = link.AnnualDayDemand * demandFactor;
+            var requested = overnight + sameDay;
+            var limit = restriction?.FromRegionId == link.FromRegionId && restriction.ToRegionId == link.ToRegionId
+                ? (int)Math.Floor(link.MonthlyCapacity * (1 - restriction.LostShare)) : link.MonthlyCapacity;
+            var capacityRatio = Fit(limit, requested);
+            requests[index] = new(overnight * capacityRatio, sameDay * capacityRatio, requested, limit, nightPriceUsd, dayPriceUsd);
+            plannedBedNights[route.To] += requests[index].Overnight * link.NightsPerStay;
+            results[route.From].Participates = true;
+        }
+
+        for (var index = 0; index < requests.Length; index++)
+        {
+            var route = _routes[index];
+            ref var booking = ref requests[index];
+            booking = booking with
+            {
+                Overnight = booking.Overnight * Fit(bedCapacity[route.To], plannedBedNights[route.To])
+            };
+            plannedServices[route.To] += NetSpending(route, booking) * ServiceUnitsPerUsd(world, route.To);
+        }
+
+        for (var index = 0; index < requests.Length; index++)
+        {
+            var route = _routes[index];
+            ref var booking = ref requests[index];
+            var share = Fit(serviceCapacity[route.To] * route.Destination.VisitorServiceShare, plannedServices[route.To]);
+            booking = booking with { Overnight = booking.Overnight * share, SameDay = booking.SameDay * share };
+            plannedSpending[route.From] += NetSpending(route, booking) * (1 + _regions[route.To].SalesTax);
+        }
+
+        for (var index = 0; index < requests.Length; index++)
+        {
+            var route = _routes[index];
+            ref var booking = ref requests[index];
+            var originShare = Fit(budgets[route.From], plannedSpending[route.From]);
+            booking = booking with
+            {
+                Overnight = Math.Floor(Math.BitIncrement(booking.Overnight * originShare)),
+                SameDay = Math.Floor(Math.BitIncrement(booking.SameDay * originShare))
+            };
+        }
+        var terminalSeats = terminals?.Settle(TerminalTraffic.Passengers,
+            [.. requests.Select(booking => booking.Overnight + booking.SameDay)], recordTerminals);
+        var flows = System.Collections.Immutable.ImmutableArray.CreateBuilder<VisitorFlow>(_routes.Length);
+        for (var index = 0; index < requests.Length; index++)
+        {
+            var route = _routes[index];
+            var booking = requests[index];
+            var overnight = (long)booking.Overnight;
+            var sameDay = (long)booking.SameDay;
+            if (terminalSeats is not null && terminalSeats[index] < overnight + sameDay)
+            {
+                var accepted = (long)terminalSeats[index];
+                var overnightShare = booking.Overnight / (booking.Overnight + booking.SameDay);
+                sameDay = Math.Min(sameDay, accepted - (long)Math.Floor(accepted * overnightShare));
+                overnight = accepted - sameDay;
+            }
+            var nights = overnight * route.Link.NightsPerStay;
+            var net = nights * booking.NightPriceUsd / PerMillion + sameDay * booking.DayPriceUsd / PerMillion;
+            var tax = net * _regions[route.To].SalesTax;
+            var gross = net + tax;
+            var to = Exchange(world, route.To);
+            var from = Exchange(world, route.From);
+
+            results[route.From].TravelSpending += gross * from;
+            results[route.To].Overnight += overnight;
+            results[route.To].SameDay += sameDay;
+            results[route.To].Nights += nights;
+            results[route.To].VisitorTaxes += tax * to;
+            results[route.To].VisitorValueAdded += net * to;
+            results[route.To].ServiceUnits += net * ServiceUnitsPerUsd(world, route.To);
+            if (route.CrossBorder)
+            {
+                results[route.To].ForeignReceipts += gross * to;
+                results[route.From].ForeignSpending += gross * from;
+            }
+
+            var link = route.Link;
+            flows.Add(new(link.FromRegionId, link.ToRegionId, link.Mode, route.CrossBorder, booking.Limit,
+                booking.Requested, overnight, sameDay, nights, gross, tax));
+        }
+
+        var allocations = new TourismAllocation?[regionCount];
+        for (var index = 0; index < allocations.Length; index++)
+        {
+            var item = results[index];
+            if (item.Participates)
+            {
+                allocations[index] = new(new TourismAccounts(item.Overnight, item.SameDay, item.Nights, bedCapacity[index],
+                    item.VisitorValueAdded, item.VisitorTaxes, item.TravelSpending, item.ForeignReceipts,
+                    item.ForeignSpending, null), item.ServiceUnits);
+            }
+        }
+        return new(allocations, new(flows.MoveToImmutable()));
+    }
+
+    private double Exchange(WorldState world, int index) => world.Currencies[_regions[index].CurrencyIndex].UnitsPerDollar;
+    private double ServiceUnitsPerUsd(WorldState world, int index) => Exchange(world, index) / ServicePrice(world.Regions[index]);
+    private static double ServicePrice(RegionState region) => region.Accounts?.NextPrices.Services ?? region.PriceIndex;
+    private static double Fit(double capacity, double demand) => demand > 0 ? Math.Min(1, capacity / demand) : 1;
+    private static double NetSpending(Route route, Booking booking) =>
+        (booking.Overnight * route.Link.NightsPerStay * booking.NightPriceUsd + booking.SameDay * booking.DayPriceUsd) / PerMillion;
+    private static double PreviousIncome(RegionState region, TourismCalibration calibration) =>
+        region.Accounts?.HouseholdIncome ?? ReferenceIncome(calibration);
+    private static double ReferenceIncome(TourismCalibration region) =>
+        Economy.ReferenceHouseholdIncome(region.MonthlyOutput, region.IncomeTax);
+
+    private sealed record Route(PassengerLink Link, int From, int To, TourismDestination Destination, bool CrossBorder);
+    private readonly record struct TourismCalibration(string CountryId, int CurrencyIndex, double ReferenceExchangeRate,
+        double MonthlyOutput, double IncomeTax, double SalesTax);
+    private readonly record struct Booking(double Overnight, double SameDay, double Requested, int Limit,
+        double NightPriceUsd, double DayPriceUsd);
+
+    private struct TourismTotals
+    {
+        public bool Participates;
+        public long Overnight, SameDay, Nights;
+        public double VisitorValueAdded, VisitorTaxes, TravelSpending, ForeignReceipts, ForeignSpending, ServiceUnits;
+    }
+}

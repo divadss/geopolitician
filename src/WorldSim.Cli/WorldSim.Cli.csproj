@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../WorldSim.Core/WorldSim.Core.csproj" />
+    <ProjectReference Include="../WorldSim.Simulation/WorldSim.Simulation.csproj" />
+    <ProjectReference Include="../WorldSim.Application/WorldSim.Application.csproj" />
+    <ProjectReference Include="../WorldSim.Data/WorldSim.Data.csproj" />
+  </ItemGroup>
+</Project>

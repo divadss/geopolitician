@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "start": "2000-01-01",
+  "id": "demo",
+  "name": "Three-country laboratory",
+  "map": "fiction",
+  "countries": [
+    {
+      "id": "ARV",
+      "name": "Arvenia",
+      "currencyId": "SOL",
+      "flag": "arvenia",
+      "regime": "Parliamentary democracy",
+      "incomeTaxRate": 0.3,
+      "salesTaxRate": 0.17,
+      "openingDebtMillions": 27000,
+      "regions": [
+        {
+          "id": "ARV-01",
+          "name": "North Coast",
+          "population": 4500000,
+          "areaKm2": 122000,
+          "industrialShare": 0.41,
+          "monthlyOutputMillions": 3700,
+          "energyProduction": 143,
+          "essentialEnergy": 25,
+          "industrialEnergy": 42,
+          "openingEnergyStock": 0,
+          "longitude": -28,
+          "latitude": 43
+        },
+        {
+          "id": "ARV-02",
+          "name": "Highlands",
+          "population": 900000,
+          "areaKm2": 56000,
+          "industrialShare": 0.22,
+          "monthlyOutputMillions": 720,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": -22,
+          "latitude": 35
+        }
+      ]
+    },
+    {
+      "id": "LYD",
+      "name": "Lydia",
+      "currencyId": "CROWN",
+      "flag": "lydia",
+      "regime": "Parliamentary democracy",
+      "incomeTaxRate": 0.3,
+      "salesTaxRate": 0.17,
+      "openingDebtMillions": 42000,
+      "regions": [
+        {
+          "id": "LYD-01",
+          "name": "Industrial Valley",
+          "population": 2200000,
+          "areaKm2": 84000,
+          "industrialShare": 0.57,
+          "monthlyOutputMillions": 2500,
+          "energyProduction": 40,
+          "essentialEnergy": 40,
+          "industrialEnergy": 60,
+          "openingEnergyStock": 20,
+          "longitude": 0,
+          "latitude": 43
+        },
+        {
+          "id": "LYD-02",
+          "name": "Capital Shore",
+          "population": 1800000,
+          "areaKm2": 26000,
+          "industrialShare": 0.12,
+          "monthlyOutputMillions": 3200,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 7,
+          "latitude": 37
+        }
+      ]
+    },
+    {
+      "id": "VES",
+      "name": "Vesper",
+      "currencyId": "CROWN",
+      "flag": "vesper",
+      "regime": "Parliamentary democracy",
+      "incomeTaxRate": 0.3,
+      "salesTaxRate": 0.17,
+      "openingDebtMillions": 13000,
+      "regions": [
+        {
+          "id": "VES-01",
+          "name": "West Bay",
+          "population": 990000,
+          "areaKm2": 62000,
+          "industrialShare": 0.25,
+          "monthlyOutputMillions": 1300,
+          "energyProduction": 24,
+          "essentialEnergy": 20,
+          "industrialEnergy": 20,
+          "openingEnergyStock": 5,
+          "longitude": 26,
+          "latitude": 41
+        },
+        {
+          "id": "VES-02",
+          "name": "East Cape",
+          "population": 750000,
+          "areaKm2": 44000,
+          "industrialShare": 0.32,
+          "monthlyOutputMillions": 1020,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": 33,
+          "latitude": 34
+        }
+      ]
+    }
+  ],
+  "currencies": [
+    {
+      "id": "SOL",
+      "name": "Sol",
+      "referenceRate": 0.05,
+      "unitsPerDollar": 2
+    },
+    {
+      "id": "CROWN",
+      "name": "Union crown",
+      "referenceRate": 0.035,
+      "unitsPerDollar": 1.3
+    }
+  ],
+  "energyLinks": [
+    {
+      "fromRegionId": "ARV-01",
+      "toRegionId": "LYD-01",
+      "monthlyUnits": 60
+    },
+    {
+      "fromRegionId": "ARV-01",
+      "toRegionId": "VES-01",
+      "monthlyUnits": 16
+    }
+  ],
+  "publicServices": {
+    "admissionMonth": 9,
+    "regions": [
+      {
+        "regionId": "LYD-01",
+        "education": { "demand": 10000, "fundedUnits": 10000, "physicalUnits": 9500, "staffFte": 100, "unitsPerFte": 100, "publicBudgetShare": 0.25 },
+        "healthcare": { "demand": 10000, "fundedUnits": 9700, "physicalUnits": 9500, "staffFte": 90, "unitsPerFte": 100, "publicBudgetShare": 0.35 }
+      },
+      {
+        "regionId": "LYD-02",
+        "education": { "demand": 6000, "fundedUnits": 6500, "physicalUnits": 5800, "staffFte": 60, "unitsPerFte": 100, "publicBudgetShare": 0.28 },
+        "healthcare": { "demand": 9400, "fundedUnits": 10000, "physicalUnits": 10200, "staffFte": 100, "unitsPerFte": 100, "publicBudgetShare": 0.37 }
+      }
+    ],
+    "healthcareLinks": [
+      { "residenceRegionId": "LYD-01", "providerRegionId": "LYD-02", "monthlyCapacity": 400, "travelMinutes": 45 }
+    ],
+    "schoolStaffShortage": { "regionId": "LYD-01", "month": "2000-09-01", "unavailableFte": 12 },
+    "healthcareRestriction": { "residenceRegionId": "LYD-01", "providerRegionId": "LYD-02", "month": "2000-10-01", "lostShare": 0.75 }
+  },
+  "tourism": {
+    "destinations": [
+      {
+        "regionId": "LYD-02", "beds": 100, "overnightSpendUsd": 100, "daySpendUsd": 40,
+        "visitorServiceShare": 0.18,
+        "seasonWeights": [0.04, 0.04, 0.05, 0.06, 0.08, 0.13, 0.16, 0.16, 0.10, 0.07, 0.06, 0.05]
+      },
+      {
+        "regionId": "VES-01", "beds": 60, "overnightSpendUsd": 80, "daySpendUsd": 35,
+        "visitorServiceShare": 0.15,
+        "seasonWeights": [0.12, 0.11, 0.08, 0.06, 0.05, 0.05, 0.06, 0.07, 0.07, 0.08, 0.11, 0.14]
+      }
+    ],
+    "links": [
+      { "fromRegionId": "ARV-01", "toRegionId": "LYD-02", "mode": "air", "monthlyCapacity": 800, "annualOvernightDemand": 9000, "annualDayDemand": 0, "nightsPerStay": 3 },
+      { "fromRegionId": "LYD-01", "toRegionId": "LYD-02", "mode": "road", "monthlyCapacity": 900, "annualOvernightDemand": 4800, "annualDayDemand": 1500, "nightsPerStay": 3 },
+      { "fromRegionId": "LYD-02", "toRegionId": "VES-01", "mode": "sea", "monthlyCapacity": 500, "annualOvernightDemand": 1800, "annualDayDemand": 1000, "nightsPerStay": 2 }
+    ],
+    "restriction": { "fromRegionId": "ARV-01", "toRegionId": "LYD-02", "month": "2000-07-01", "lostShare": 0.75 }
+  },
+  "foodMarket": {
+    "referencePriceUsd": 1.8,
+    "regions": [
+      { "regionId": "ARV-02", "monthlyDemand": 1, "annualHarvest": 14, "harvestMonth": 8, "openingStock": 7 },
+      { "regionId": "LYD-02", "monthlyDemand": 1, "annualHarvest": 0, "harvestMonth": 8, "openingStock": 7 },
+      { "regionId": "VES-02", "monthlyDemand": 1, "annualHarvest": 0, "harvestMonth": 8, "openingStock": 7 }
+    ],
+    "links": [
+      { "fromRegionId": "ARV-02", "toRegionId": "LYD-02", "monthlyCapacity": 1 },
+      { "fromRegionId": "ARV-02", "toRegionId": "VES-02", "monthlyCapacity": 0.6 }
+    ],
+    "shortfall": { "regionId": "ARV-02", "month": "2000-08-01", "lostShare": 0.9 }
+  },
+  "shock": {
+    "sourceCountryId": "ARV",
+    "start": "2000-02-01",
+    "end": "2000-05-01",
+    "lostShare": 0.5
+  }
+}

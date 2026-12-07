@@ -1,0 +1,13 @@
+import { defineConfig } from '@playwright/test'
+
+export default defineConfig({
+  testDir: './tests',
+  workers: 1,
+  use: {
+    baseURL: 'http://127.0.0.1:5071',
+    actionTimeout: 8000,
+    channel: process.env.WORLDSIM_BROWSER_CHANNEL || undefined,
+    launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] },
+  },
+  globalSetup: './tests/start-server.mjs',
+})

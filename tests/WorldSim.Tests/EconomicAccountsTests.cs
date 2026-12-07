@@ -1,0 +1,202 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
+using WorldSim.Application;
+using WorldSim.Core;
+using WorldSim.Data;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed class EconomicAccountsTests
+{
+    [Fact]
+    public void ProductionAndSpendingSubtractIntermediateInputsAndCountInventoryOnce()
+    {
+        var inputProducer = new SectorAccounts(0, 0, 0, 40, 0, 0);
+        var processor = new SectorAccounts(0, 0, 0, 100, 40, 0);
+        Assert.Equal(110, new ProductionAccounts(processor, inputProducer, 0, 0, 0, 10).Gdp);
+        Assert.Equal(110, new ExpenditureAccounts(110, 0, 0, 0, 0, 0).Gdp);
+
+        var importedInput = processor with { IntermediateInputs = 30 };
+        var idle = inputProducer with { GrossOutput = 0 };
+        Assert.Equal(70, new ProductionAccounts(importedInput, idle, 0, 0, 0, 0).Gdp);
+        Assert.Equal(70, new ExpenditureAccounts(80, 0, 0, 20, 0, 30).Gdp);
+        Assert.Equal(0, new ExpenditureAccounts(20, 0, 0, -20, 0, 0).Gdp);
+    }
+
+    [Fact]
+    public void BudgetCarriesCashAndDrawsItBeforeIssuingDebt()
+    {
+        var surplus = Economy.SettleBudget(120, 100, 8, 2, openingDebt: 4, openingCash: 0);
+        Assert.Equal(12, surplus.PrimaryBalance);
+        Assert.Equal(10, surplus.Balance);
+        Assert.Equal(4, surplus.PrincipalRepaid);
+        Assert.Equal(6, surplus.Cash);
+
+        var deficit = Economy.SettleBudget(100, 104, 4, 4, openingDebt: 200, openingCash: surplus.Cash);
+        Assert.Equal(-8, deficit.PrimaryBalance);
+        Assert.Equal(-12, deficit.Balance);
+        Assert.Equal(6, deficit.NewBorrowing);
+        Assert.Equal(0, deficit.PrincipalRepaid);
+        Assert.Equal(0, deficit.Cash);
+    }
+
+    [Theory]
+    [InlineData("00-world.json")]
+    [InlineData("laboratory.json")]
+    public void ReconcilesTwentyFourMonthsOfProductionSpendingAndAssetBalances(string file)
+    {
+        var scenario = LoadScenario(file);
+        var engine = new WorldEngine(scenario);
+        var state = engine.Create();
+        var definitions = scenario.Countries.SelectMany(country => country.Regions).ToArray();
+        for (var month = 0; month < 24; month++)
+        {
+            var next = AdvanceMonth(engine, state, true);
+
+            for (var index = 0; index < definitions.Length; index++)
+            {
+                var definition = definitions[index];
+                var before = state.Regions[index];
+                var region = next.Regions[index];
+                var accounts = Assert.IsType<MonthlyAccounts>(region.Accounts);
+                Assert.Equal(new DateOnly(state.Date.Year, state.Date.Month, 1), accounts.Month);
+                CloseEnough(accounts.Production.Gdp, accounts.Expenditure.Gdp);
+                CloseEnough(accounts.Production.Gdp, region.NominalOutput);
+                CloseEnough(accounts.RealGdp, region.RealOutput);
+                CloseEnough(before.EnergyStock + definition.EnergyProduction + region.EnergyImports,
+                    accounts.EnergyIndustrialUse + accounts.EnergyHouseholdUse + region.EnergyExports + region.EnergyStock);
+                Assert.True(accounts.HouseholdSavings >= 0);
+                Assert.True(accounts.IndustryInventory >= 0);
+                Assert.True(accounts.ProductiveCapital >= 0);
+                Assert.True(accounts.Depreciation >= 0);
+                if (before.Accounts is { } past)
+                {
+                    CloseEnough(past.HouseholdSavings + accounts.HouseholdIncome - accounts.Expenditure.HouseholdConsumption,
+                        accounts.HouseholdSavings);
+                    CloseEnough(past.ProductiveCapital + accounts.Expenditure.FixedInvestment / past.NextPrices.Industry
+                        - accounts.Depreciation, accounts.ProductiveCapital);
+                }
+
+                var industry = accounts.Production.Industry;
+                var services = accounts.Production.Services;
+                Assert.InRange(industry.WorkedHours, 0, industry.AvailableHours);
+                Assert.InRange(services.WorkedHours, 0, services.AvailableHours);
+                CloseEnough((industry.Jobs + services.Jobs) / (definition.Population * 0.5), region.Employment);
+            }
+
+            var offset = 0;
+            double exportsInDollars = 0, importsInDollars = 0;
+            for (var index = 0; index < scenario.Countries.Length; index++)
+            {
+                var definition = scenario.Countries[index];
+                var regions = next.Regions.Skip(offset).Take(definition.Regions.Length).Select(region => region.Accounts!);
+                var country = next.Countries[index];
+                var opening = state.Countries[index];
+                var budget = Assert.IsType<BudgetAccounts>(country.Budget);
+                var exchangeRate = state.Currencies.Single(currency => currency.Id == definition.CurrencyId).UnitsPerDollar;
+                exportsInDollars += regions.Sum(item => item.Expenditure.Exports) / exchangeRate;
+                importsInDollars += regions.Sum(item => item.Expenditure.Imports) / exchangeRate;
+                CloseEnough(regions.Sum(item => item.Production.ProductTaxes), country.SalesTaxCollected);
+                CloseEnough(regions.Sum(item => item.IncomeTax), country.IncomeTaxCollected);
+                CloseEnough(regions.Sum(item => item.Transfers), budget.Transfers);
+                CloseEnough(regions.Sum(item => item.Expenditure.GovernmentConsumption), budget.PublicConsumption);
+                CloseEnough(opening.Debt + budget.NewBorrowing - budget.PrincipalRepaid, country.Debt);
+                CloseEnough((opening.Budget?.Cash ?? 0) + budget.Balance + budget.NewBorrowing - budget.PrincipalRepaid,
+                    budget.Cash);
+                offset += definition.Regions.Length;
+            }
+            CloseEnough(exportsInDollars, importsInDollars);
+            state = next;
+        }
+    }
+
+    [Fact]
+    public void IndustryLosesMoreOutputAndJobsThanPrivateServicesDuringTheEnergyShock()
+    {
+        var engine = new WorldEngine(LoadScenario("laboratory.json"));
+        var observed = engine.Create();
+        var control = observed;
+        for (var month = 0; month < 3; month++)
+        {
+            observed = AdvanceMonth(engine, observed, true);
+            control = AdvanceMonth(engine, control, false);
+        }
+
+        var observedValley = observed.Regions.Single(region => region.Id == "LYD-01").Accounts!.Production;
+        var controlValley = control.Regions.Single(region => region.Id == "LYD-01").Accounts!.Production;
+        Assert.True(observedValley.Industry.GrossOutput < controlValley.Industry.GrossOutput);
+        Assert.True(observedValley.Industry.Jobs / controlValley.Industry.Jobs <
+            observedValley.Services.Jobs / controlValley.Services.Jobs);
+        Assert.True(observedValley.Industry.GrossOutput / controlValley.Industry.GrossOutput <
+            observedValley.Services.GrossOutput / controlValley.Services.GrossOutput);
+    }
+
+    [Fact]
+    public void LegacySnapshotKeepsItsHistoryAndCanCloseANewMonth()
+    {
+        var directory = Directory.CreateTempSubdirectory("worldsim-legacy-");
+        try
+        {
+            var path = Path.Combine(directory.FullName, "worlds.db");
+            using var store = new SqliteRunStore(path);
+            var scenario = LoadScenario("laboratory.json");
+            var runner = new WorldRunner(scenario, store, TimeProvider.System);
+            runner.Execute(new(Guid.NewGuid(), "month", null));
+            var legacy = JsonSerializer.SerializeToNode(runner.Current, ScenarioLoader.JsonOptions)!;
+            foreach (var region in legacy["world"]!["regions"]!.AsArray())
+            {
+                region!.AsObject().Remove("accounts");
+            }
+            foreach (var country in legacy["world"]!["countries"]!.AsArray())
+            {
+                country!.AsObject().Remove("budget");
+            }
+            var payload = JsonSerializer.SerializeToUtf8Bytes(legacy);
+            using (var connection = new SqliteConnection("Data Source=" + path))
+            {
+                connection.Open();
+                using var update = connection.CreateCommand();
+                update.CommandText = """
+                    UPDATE runs SET payload = $payload, digest = $digest;
+                    UPDATE checkpoints SET payload = $payload, digest = $digest WHERE day = $day;
+                    """;
+                update.Parameters.AddWithValue("$payload", payload);
+                update.Parameters.AddWithValue("$digest", SHA256.HashData(payload));
+                update.Parameters.AddWithValue("$day", new DateOnly(2000, 2, 1).DayNumber);
+                update.ExecuteNonQuery();
+            }
+            var resumed = new WorldRunner(scenario, store, TimeProvider.System);
+            Assert.Equal(runner.Current.BranchId, resumed.Current.BranchId);
+            Assert.All(resumed.Current.World.Regions, region => Assert.Null(region.Accounts));
+            var oldOutput = runner.Current.World.Regions[0].NominalOutput;
+            resumed.Execute(new(Guid.NewGuid(), "month", null));
+            Assert.All(resumed.Current.World.Regions, region => Assert.NotNull(region.Accounts));
+            var archived = resumed.Checkpoint(new DateOnly(2000, 2, 1))!.World.Regions[0];
+            Assert.Null(archived.Accounts);
+            Assert.Equal(oldOutput, archived.NominalOutput);
+        }
+        finally
+        {
+            SqliteConnection.ClearAllPools();
+            foreach (var file in directory.EnumerateFiles()) file.Delete();
+            directory.Delete();
+        }
+    }
+
+    private static Scenario LoadScenario(string name) =>
+        ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", name == "laboratory.json" ? "fixtures" : "scenarios", name));
+
+    private static WorldState AdvanceMonth(WorldEngine engine, WorldState state, bool shock)
+    {
+        do
+        {
+            state = engine.Advance(state, shock);
+        } while (state.Date.Day != 1);
+        return state;
+    }
+
+    private static void CloseEnough(double expected, double actual) =>
+        Assert.InRange(Math.Abs(expected - actual), 0, Math.Max(1, Math.Abs(expected)) * 1e-10);
+}

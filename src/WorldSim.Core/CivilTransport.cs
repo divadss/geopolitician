@@ -1,0 +1,19 @@
+using System.Collections.Immutable;
+
+namespace WorldSim.Core;
+
+public sealed record TerminalVolumes(double Passengers, double Energy, double Food);
+
+public sealed record CivilTerminal(string Id, string Name, string Mode, string RegionId, double Longitude, double Latitude,
+    TerminalVolumes MonthlyCapacity);
+
+public sealed record TerminalConnection(string Traffic, string FromTerminalId, string ToTerminalId);
+public sealed record TerminalDisruption(string TerminalId, DateOnly Month, double LostShare);
+
+public sealed record CivilTransportDefinition(ImmutableArray<CivilTerminal> Terminals,
+    ImmutableArray<TerminalConnection> Connections, TerminalDisruption? Disruption);
+
+public sealed record TerminalActivity(string TerminalId, TerminalVolumes Available, TerminalVolumes Handled, string? CauseId);
+public sealed record TerminalMovement(string Traffic, string FromTerminalId, string ToTerminalId,
+    double Requested, double Delivered, string? CauseId);
+public sealed record CivilTransportState(ImmutableArray<TerminalActivity> Terminals, ImmutableArray<TerminalMovement> Movements);

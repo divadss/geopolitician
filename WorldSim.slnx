@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WorldSim.Application/WorldSim.Application.csproj" />
+    <Project Path="src/WorldSim.Cli/WorldSim.Cli.csproj" />
+    <Project Path="src/WorldSim.Core/WorldSim.Core.csproj" />
+    <Project Path="src/WorldSim.Data/WorldSim.Data.csproj" />
+    <Project Path="src/WorldSim.Server/WorldSim.Server.csproj" />
+    <Project Path="src/WorldSim.Simulation/WorldSim.Simulation.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WorldSim.Tests/WorldSim.Tests.csproj" />
+  </Folder>
+</Solution>
