@@ -115,6 +115,10 @@ For legacy runs and archives, the runner looks up cabinet decisions by branch an
 
 ## Global observer projections
 
+The public safety state is part of each enabled country snapshot. Monthly settlement maintains four mutually exclusive incidence and reporting series, oldest-first police intake cohorts, a court backlog and referrals waiting for the next month. It stores the latest twelve published reports and folds older police work into a single backlog. A deterministic seed for each territory, month and category keeps incidence independent of how many reports a recording policy produces. Courts, police and public confidence use separate balances. The national map reads only the coverage length, rate and number of open issues.
+
+Civic issues hold a regional timeline, a review date, status and a commitment within the modeled safety allocation of public consumption. The daily engine processes due reviews and scenario inputs. The monthly ledger supplies funding and publishes counts. Recorded episode types include petitions, assemblies, strikes, verified disorder, negotiations and commitments. Peaceful participation creates no offence or interruption. A verified disorder input requires a distinct cause. Strike hours account for documented overlaps. The issue and its dispatches persist together through the existing run store. The inspection endpoints read the selected checkpoint or the live run.
+
 The default world response contains the country summaries, clock, recent events and active routes. A selection requests its country’s region rows and the selected financial detail. Regional thematic indicators can request global region metrics without global detailed accounts. The browser throttles background refreshes during playback and reloads a selection when it changes.
 
 Large run and checkpoint payloads are compressed in SQLite before their checksums are recorded. The store can read both the compressed payload and the earlier JSON encoding. The worldwide model has a new save generation because the region and currency layouts changed.

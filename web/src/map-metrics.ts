@@ -2,7 +2,7 @@ import type { Territory } from './api'
 
 export type Metric = 'none' | 'density' | 'gdp' | 'unemployment' | 'regime'
   | 'tourismNights' | 'tourismOccupancy' | 'tourismReceipts' | 'tourismShare'
-  | 'educationCoverage' | 'healthcareCoverage'
+  | 'educationCoverage' | 'healthcareCoverage' | 'crimeRate'
 export type Basemap = 'political' | 'physical' | 'combined'
 export type MapLevel = 'auto' | 'country' | 'region'
 
@@ -28,6 +28,11 @@ export const metrics: Record<Metric, { label: string; legend: string[]; bounds: 
       const index = 'regime' in item ? regimes.indexOf(String(item.regime)) : -1
       return index >= 0 ? index : null
     },
+  },
+  crimeRate: {
+    label: 'Recorded offences per 100,000', legend: ['< 500', '500–999', '1,000–1,999', '2,000–2,999', '3,000+'],
+    bounds: [500, 1000, 2000, 3000],
+    value: item => item.safetySummary?.recordedPer100k ?? null,
   },
   educationCoverage: {
     label: 'School intake coverage', legend: ['< 75%', '75–84%', '85–94%', '95–99%', '100%'],

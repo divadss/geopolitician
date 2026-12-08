@@ -482,3 +482,37 @@ test('shows a scheduled assembly in the opening archive and seats once it conven
   expect(response.ok()).toBe(true)
   expect(await response.json()).toMatchObject({ title: 'Legislature convenes', countryId: 'SOM', date: '2000-08-13' })
 })
+
+test('reads public safety counts, court queues and a civic issue from the live world', async ({ page, request }) => {
+  test.setTimeout(60_000)
+  await page.goto('/')
+  const world = '/api/v1/worlds/world-2000'
+  const archive = page.getByLabel('Saved snapshot')
+  await archive.selectOption('2000-01-01')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await page.getByRole('button', { name: 'Public safety', exact: true }).click()
+  await expect(page.getByText('The first report is published after the monthly close.')).toBeVisible()
+
+  let { date } = await (await request.get(world)).json()
+  while (date < '2000-05-01') {
+    const response = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    expect(response.ok()).toBe(true)
+    date = (await response.json()).date
+  }
+  await page.getByRole('button', { name: 'Back to live' }).click()
+  await expect(page.getByRole('table', { name: 'Crime reporting and estimates' })).toBeVisible()
+  await expect(page.getByRole('rowheader', { name: 'Property', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Police and courts', exact: true }).click()
+  await expect(page.getByLabel('Police and court monthly balance').getByText('Open court cases', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Civic life', exact: true }).click()
+  const issue = page.locator('summary').filter({ hasText: 'Residents request a review of industrial disruption assistance.' }).first()
+  await issue.click()
+  await expect(page.getByText('Residents gather peacefully to present their request.', { exact: true }).first()).toBeVisible()
+
+  const archived = await request.get(world + '/public-safety?territory=CZE&date=2000-01-01')
+  const live = await request.get(world + '/public-safety?territory=CZE')
+  expect((await archived.json()).months).toEqual([])
+  const report = await live.json()
+  expect(report.months.at(-1).crime).toHaveLength(4)
+  expect(report.issues[0].timeline.find(item => item.kind === 'Assembly').interruptedHours).toBe(0)
+})

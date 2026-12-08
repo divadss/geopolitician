@@ -56,7 +56,9 @@ api.MapGet("/worlds", (Worlds worlds) => worlds.All.Select(runner => new
     HasTourism = runner.Scenario.Tourism is not null,
     HasPublicServices = runner.Scenario.PublicServices is not null,
     HasHistoricalInfrastructure = runner.Scenario.Id == historicalScenarioId,
-    HasCivilTransport = runner.Scenario.CivilTransport is not null
+    HasCivilTransport = runner.Scenario.CivilTransport is not null,
+    HasPublicSafety = runner.Scenario.Map == "earth" || runner.Scenario.Countries.Any(country => country.Safety is not null) ||
+        runner.Scenario.CivicInputs is { Count: > 0 }
 }));
 
 var world = api.MapGroup("/worlds/{id}");
@@ -92,6 +94,13 @@ world.MapGet("/history", (string id, Worlds worlds) =>
 world.MapGet("/event", (string id, string eventId, Worlds worlds) =>
     worlds.Find(id) is { } runner && runner.Event(eventId) is { } item
         ? Results.Ok(WorldViews.DescribeEvent(runner.Scenario, item)) : Results.NotFound());
+world.MapGet("/public-safety", (string id, string territory, DateOnly? date, Worlds worlds) =>
+    worlds.Find(id) is { } runner && SafetyViews.Find(runner, territory, date) is { } detail
+        ? Results.Ok(detail) : Results.NotFound());
+world.MapGet("/civic-issues/{**issueId}", (string id, string issueId, string territory, DateOnly? date, Worlds worlds) =>
+    worlds.Find(id) is { } runner && SafetyViews.Find(runner, territory, date) is { } detail &&
+    detail.Issues.FirstOrDefault(issue => issue.Id == Uri.UnescapeDataString(issueId)) is { } issue
+        ? Results.Ok(issue) : Results.NotFound());
 world.MapPost("/commands", async (string id, WorldCommand command, Worlds worlds,
     IHubContext<WorldHub> hub, CancellationToken cancellationToken) =>
 {

@@ -123,7 +123,7 @@ function styleMap() {
   }
   const colorVisible = props.basemap !== 'physical' || props.metric !== 'none'
   const alpha = props.basemap === 'political' ? 1 : props.basemap === 'combined' ? props.opacity : 0.72
-  const regions = props.metric === 'regime' ? [] : props.countries.flatMap(country => country.regions)
+  const regions = props.metric === 'regime' || props.metric === 'crimeRate' ? [] : props.countries.flatMap(country => country.regions)
   map.setPaintProperty('countries-fill', 'fill-color', props.metric === 'none' ? politicalColor : colors(props.countries, true))
   map.setPaintProperty('regions-fill', 'fill-color', props.metric === 'none' ? 'rgba(0,0,0,0)' : colors(regions, false))
   map.setPaintProperty('neutral-land', 'fill-opacity', props.basemap === 'physical' ? 0 : alpha)

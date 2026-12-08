@@ -7,6 +7,7 @@ import FoodPanel from './FoodPanel.vue'
 import TourismPanel from './TourismPanel.vue'
 import ServicesPanel from './ServicesPanel.vue'
 import TerminalPanel from './TerminalPanel.vue'
+import PublicSafetyPanel from './PublicSafetyPanel.vue'
 import { infrastructureLabels, request } from './api'
 import type { AtlasCountry, AtlasDirectory, AtlasRegion, Command, HistoricalInfrastructure, InfrastructureKind, Scenario, World, WorldEvent } from './api'
 import { metrics, palette } from './map-metrics'
@@ -26,7 +27,7 @@ const metric = ref<Metric>('none')
 const opacity = ref(0.58)
 const trade = ref(false)
 const passengers = ref(false)
-const tab = ref<'overview' | 'economy' | 'tax' | 'energy' | 'food' | 'tourism' | 'services' | 'terminals'>('overview')
+const tab = ref<'overview' | 'economy' | 'tax' | 'energy' | 'food' | 'tourism' | 'services' | 'terminals' | 'safety'>('overview')
 const map = ref<InstanceType<typeof MapCanvas>>()
 const error = ref('')
 const busy = ref(false)
@@ -67,7 +68,7 @@ const atlasIndex = computed(() => {
 })
 const atlasEntry = computed(() => atlasIndex.value.get(selected.value))
 const territory = computed(() => atlasEntry.value?.region ? region.value : region.value ?? country.value)
-const regionalMetrics = computed(() => metric.value !== 'none' && metric.value !== 'regime')
+const regionalMetrics = computed(() => metric.value !== 'none' && metric.value !== 'regime' && metric.value !== 'crimeRate')
 const infrastructureSites = computed(() => showInfrastructure.value ? infrastructure.value?.sites ?? [] : [])
 const infrastructureGroups = computed(() => infrastructureKinds.map(kind => ({
   kind,
@@ -158,6 +159,7 @@ function chooseBasemap(mode: Basemap) {
 }
 
 function metricAvailable(key: Metric) {
+  if (key === 'crimeRate') return !!scenario.value?.hasPublicSafety
   if (key.startsWith('tourism')) return !!scenario.value?.hasTourism
   if (key === 'educationCoverage' || key === 'healthcareCoverage') return !!scenario.value?.hasPublicServices
   return true
@@ -497,6 +499,7 @@ onUnmounted(() => {
                 <button v-if="scenario?.hasTourism" :aria-pressed="tab === 'tourism'" @click="tab = 'tourism'">Tourism</button>
                 <button v-if="scenario?.hasPublicServices" :aria-pressed="tab === 'services'" @click="tab = 'services'">Services</button>
                 <button v-if="scenario?.hasCivilTransport" :aria-pressed="tab === 'terminals'" @click="tab = 'terminals'">Terminals</button>
+                <button v-if="country.safety" :aria-pressed="tab === 'safety'" @click="tab = 'safety'">Public safety</button>
                 <button :aria-pressed="tab === 'tax'" @click="tab = 'tax'">Tax</button>
               </div>
               <template v-if="tab === 'overview'">
@@ -653,6 +656,10 @@ onUnmounted(() => {
                 v-else-if="tab === 'terminals'" :region="region" :country="country"
                 :transport="world?.civilTransport ?? null" :selected-terminal="selectedTerminal"
                 @terminal="selectedTerminal = $event" @cause="openCause"
+              />
+              <PublicSafetyPanel
+                v-else-if="tab === 'safety' && country.safety" :report="country.safety"
+                :currency="country.currency" :regional="!!region" @cause="openCause"
               />
               <template v-else>
                 <h3>National taxes</h3>

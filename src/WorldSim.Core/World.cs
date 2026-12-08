@@ -13,7 +13,7 @@ public sealed record CountryDefinition(
     ImmutableArray<RegionDefinition> Regions, ElectionLaw? ElectionLaw = null, OpeningStatistics? Opening = null,
     ExecutiveElectionLaw? ExecutiveElectionLaw = null, ParliamentaryProfile? ParliamentaryProfile = null,
     CompetitiveElections? CompetitiveElections = null, LeadershipProfile? Leadership = null, AssemblyDefinition? Assembly = null,
-    PoliticalAffiliations? Affiliations = null);
+    PoliticalAffiliations? Affiliations = null, SafetyCalibration? Safety = null);
 
 public sealed record OpeningStatistics(double Employment, double LaborForceShare, double PurchasingPower,
     double Satisfaction, double EducationCoverage, double HealthCoverage, double GovernmentSupport)
@@ -29,7 +29,8 @@ public sealed record Scenario(
     ImmutableArray<CountryDefinition> Countries, ImmutableArray<CurrencyDefinition> Currencies,
     ImmutableArray<EnergyLink> EnergyLinks, EnergyShock? Shock, FoodMarketDefinition? FoodMarket = null,
     TourismDefinition? Tourism = null, PublicServicesDefinition? PublicServices = null,
-    CivilTransportDefinition? CivilTransport = null, int SaveGeneration = 0, string? ElectionCatalog = null);
+    CivilTransportDefinition? CivilTransport = null, int SaveGeneration = 0, string? ElectionCatalog = null,
+    IReadOnlyList<CivicInput>? CivicInputs = null);
 
 public sealed record RegionState(
     string Id, double EnergyStock, double EnergyCoverage, double EnergyImports, double EnergyExports,
@@ -44,7 +45,7 @@ public sealed record CountryState(
     DateOnly NextElection, int GovernmentTerm, BudgetAccounts? Budget = null,
     ElectionCycle? ElectionCycle = null, ExecutiveCycle? ExecutiveCycle = null,
     ParliamentaryOffices? ParliamentaryOffices = null, ElectionCandidate? LegislativeWinner = null, ParliamentaryOfficeholder? NationalOffice = null,
-    AssemblyState? Assembly = null);
+    AssemblyState? Assembly = null, SafetyState? Safety = null);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar);
 

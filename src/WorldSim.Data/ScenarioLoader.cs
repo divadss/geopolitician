@@ -43,6 +43,14 @@ public static class ScenarioLoader
 
         foreach (var country in scenario.Countries)
         {
+            if (country.Safety is { } safety &&
+                (!Nonnegative(safety.Property) || !Nonnegative(safety.Violence) || !Nonnegative(safety.Fraud) ||
+                 !Nonnegative(safety.Corruption) || !Nonnegative(safety.Reporting) || safety.Reporting > 1 ||
+                 !Nonnegative(safety.Recording) || safety.Recording > 1 || !Nonnegative(safety.PoliceFtePer100k) ||
+                 !Nonnegative(safety.CourtCasesPer100k)))
+            {
+                throw new InvalidDataException($"Invalid public safety calibration for {country.Id}.");
+            }
             if (country.Opening is { } opening)
             {
                 ValidateOpening(opening);
@@ -74,6 +82,20 @@ public static class ScenarioLoader
 
         var regions = scenario.Countries.SelectMany(country => country.Regions)
             .ToDictionary(region => region.Id, StringComparer.Ordinal);
+        if (scenario.CivicInputs is { } inputs &&
+            (inputs.Any(input => string.IsNullOrWhiteSpace(input.Id) || string.IsNullOrWhiteSpace(input.Topic) ||
+                !regions.ContainsKey(input.RegionId) || input.Date <= scenario.Start || input.Date.Year >= 9999 ||
+                input.Kind is not ("strike" or "confirmedDisorder" or "reportingReform") ||
+                input.Kind == "confirmedDisorder" && string.IsNullOrWhiteSpace(input.ConfirmedCause) ||
+                input.PlannedHours < 0 || input.InterruptedHours < 0 || input.OtherAbsences < 0 || input.Overlap < 0 ||
+                input.Kind == "strike" && (input.InterruptedHours > input.PlannedHours ||
+                    input.OtherAbsences > input.PlannedHours || input.Overlap > Math.Min(input.InterruptedHours, input.OtherAbsences))) ||
+             inputs.Select(input => input.Id).Distinct(StringComparer.Ordinal).Count() != inputs.Count ||
+             inputs.Where(input => input.Kind == "confirmedDisorder").GroupBy(input =>
+                (input.RegionId, input.Date, input.ConfirmedCause)).Any(cause => cause.Count() != 1)))
+        {
+            throw new InvalidDataException("A civic input requires a unique id, valid date and regional evidence.");
+        }
         if (regions.Values.Any(region => region.Population <= 0 || region.AreaKm2 <= 0
             || region.MonthlyOutputMillions <= 0 || region.IndustrialShare is < 0 or > 0.97
             || region.OpeningEnergyStock < 0 || region.EnergyProduction < 0 || region.EssentialEnergy < 0

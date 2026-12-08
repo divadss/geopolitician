@@ -1,0 +1,94 @@
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Data;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed class PublicSafetyTests
+{
+    [Fact]
+    public void MonthlyCasesBalanceAndAnAdoptedReportingReformPreservesIncidence()
+    {
+        var fixture = LoadScenario();
+        var first = fixture.Countries[0];
+        var reform = new CivicInput("case-reporting", first.Regions[0].Id, new(2000, 1, 15), "reportingReform", "A new reporting channel opens.");
+        var baseline = new WorldEngine(fixture);
+        var policy = new WorldEngine(fixture with { CivicInputs = [reform] });
+
+        var baseMonth = AdvanceTo(baseline, new(2000, 2, 1)).Countries[0].Safety!.Months[0];
+        var state = AdvanceTo(policy, new(2000, 2, 1));
+        var altered = state.Countries[0].Safety!.Months[0];
+        Assert.True(altered.Reporting > baseMonth.Reporting);
+        Assert.Equal(baseMonth.Crime.Select(category => category.Incidents), altered.Crime.Select(category => category.Incidents));
+        Assert.All(altered.Crime, category => Assert.InRange(category.Recorded, 0, category.Reports));
+        Assert.Equal(altered.Crime.Sum(category => category.Recorded), altered.PoliceClosed + altered.PoliceOpen);
+        Assert.Equal(altered.CourtOtherIntake, altered.CourtClosed + altered.CourtOpen);
+
+        var restored = JsonSerializer.Deserialize<WorldState>(JsonSerializer.Serialize(state))!;
+        var march = AdvanceTo(policy, new(2000, 3, 1), restored).Countries[0].Safety!.Months[^1];
+        Assert.Equal(altered.CourtReferred, march.CourtAcceptedReferrals);
+        Assert.Equal(altered.CourtOpen + march.CourtAcceptedReferrals + march.CourtOtherIntake, march.CourtOpen + march.CourtClosed);
+        Assert.Equal(altered.PoliceOpen + march.Crime.Sum(category => category.Recorded), march.PoliceOpen + march.PoliceClosed);
+    }
+
+    [Fact]
+    public void VerifiedDisruptionAndNetStrikeHoursKeepIndependentCaseHistories()
+    {
+        var fixture = LoadScenario();
+        var region = fixture.Countries[0].Regions[0].Id;
+        var engine = new WorldEngine(fixture with
+        {
+            CivicInputs =
+            [
+                new("shift", region, new(2000, 1, 13), "strike", "Workers request mediation.",
+                    PlannedHours: 240, OtherAbsences: 30, InterruptedHours: 60, Overlap: 12),
+                new("incident", region, new(2000, 1, 15), "confirmedDisorder", "A service interruption was verified.",
+                    ConfirmedCause: "documented-incident", InterruptedHours: 10),
+            ],
+        });
+        var after = AdvanceTo(engine, new(2000, 1, 17)).Countries[0].Safety!;
+        var strike = Assert.Single(after.Issues, issue => issue.Id == "shift");
+        var disorder = Assert.Single(after.Issues, issue => issue.Id == "incident");
+        Assert.Equal(48, strike.Timeline[0].InterruptedHours);
+        Assert.Equal("Strike", strike.Timeline[0].Kind);
+        Assert.Equal("documented-incident", disorder.Timeline[0].CauseId);
+        Assert.Equal("Review", disorder.Timeline[^1].Kind);
+        Assert.Equal("In negotiation", disorder.Status);
+    }
+
+    [Fact]
+    public void APeacefulAssemblyKeepsItsCaseAndMakesNoAdditionalLoss()
+    {
+        var scenario = LoadScenario();
+        var engine = new WorldEngine(scenario);
+        var before = AdvanceTo(engine, new(2000, 2, 1));
+        var end = AdvanceTo(engine, new(2000, 6, 1), before);
+        var safety = end.Countries.Single(item => item.Id == "LYD").Safety!;
+        var issue = Assert.Single(safety.Issues);
+        var gathering = Assert.Single(issue.Timeline, entry => entry.Kind == "Assembly");
+        Assert.Equal(0, gathering.InterruptedHours);
+        Assert.DoesNotContain(issue.Timeline, entry => entry.Kind == "Verified disorder");
+        Assert.Equal("Resolved", issue.Status);
+        Assert.Equal(issue.CommittedFunding, issue.FulfilledFunding);
+    }
+
+    private static Scenario LoadScenario()
+    {
+        var fixture = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"));
+        return fixture with
+        {
+            Countries = [.. fixture.Countries.Select(country => country with
+            {
+                Safety = new(2500, 300, 180, 90, 0.4, 0.9, 85, 180),
+            })],
+        };
+    }
+
+    private static WorldState AdvanceTo(WorldEngine engine, DateOnly date, WorldState? start = null)
+    {
+        var state = start ?? engine.Create();
+        while (state.Date < date) state = engine.Advance(state, true);
+        return state;
+    }
+}

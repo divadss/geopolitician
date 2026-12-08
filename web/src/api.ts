@@ -7,6 +7,7 @@ export interface Scenario {
   hasPublicServices: boolean
   hasHistoricalInfrastructure: boolean
   hasCivilTransport: boolean
+  hasPublicSafety: boolean
 }
 
 export interface AtlasRegion {
@@ -39,6 +40,7 @@ export interface Territory {
   satisfaction: number
   tourism: TourismIndicators | null
   services: ServiceIndicators | null
+  safetySummary?: SafetySummary | null
 }
 
 export interface ServiceIndicators {
@@ -240,6 +242,7 @@ export interface Country extends Territory {
     proposedParties: string[] | null
   } | null
   assemblyOpening: { chamber: string; date: string } | null
+  safety: PublicSafety | null
   leader: ParliamentaryOffice | null
   parliamentary: {
     headOfGovernment: ParliamentaryOffice
@@ -268,6 +271,67 @@ export interface Country extends Territory {
   debt: number
   regions: Region[]
   budget: BudgetAccounts | null
+}
+
+export interface SafetySummary {
+  recordedPer100k: number | null
+  coveredMonths: number
+  openIssues: number
+}
+
+export interface SafetyMonth {
+  month: string
+  published: string
+  crime: { category: string; incidents: number; reports: number; recorded: number; risk: number }[]
+  policeFte: number
+  policeCapacity: number
+  policeClosed: number
+  policeCleared: number
+  policeOpen: number
+  courtReferred: number
+  courtClosed: number
+  courtOpen: number
+  policeTrust: number
+  courtTrust: number
+  senseOfSafety: number
+  reporting: number
+  recording: number
+  cohortIntake: number | null
+  cohortCleared: number | null
+  funding: number
+  courtOtherIntake: number
+  courtCapacity: number
+  courtConvictions: number
+  courtAcceptedReferrals: number
+}
+
+export interface CivicIssue {
+  id: string
+  regionId: string
+  request: string
+  authority: string
+  status: string
+  reviewOn: string
+  committedFunding: number
+  fulfilledFunding: number
+  timeline: {
+    date: string
+    kind: string
+    detail: string
+    causeId: string | null
+    interruptedHours: number
+    lowAttendance: number | null
+    highAttendance: number | null
+  }[]
+}
+
+export interface PublicSafety {
+  territory: string
+  population: number
+  asOf: string
+  summary: SafetySummary
+  months: SafetyMonth[]
+  issues: CivicIssue[]
 }
 
 export interface WorldEvent {

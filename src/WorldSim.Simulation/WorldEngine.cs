@@ -16,6 +16,7 @@ public sealed class WorldEngine
     private readonly TourismMarket? _tourism;
     private readonly PublicServiceModel? _publicServices;
     private readonly CivilTransportNetwork? _civilTransport;
+    private readonly PublicSafetyModel?[] _safety;
     private readonly Dictionary<string, double> _openingFoodStock;
 
     public WorldEngine(Scenario scenario)
@@ -52,6 +53,13 @@ public sealed class WorldEngine
         _tourism = scenario.Tourism is { } tourism ? new TourismMarket(scenario, tourism, regionIndex) : null;
         _publicServices = scenario.PublicServices is { } services ? new PublicServiceModel(scenario, services, regionIndex) : null;
         _civilTransport = scenario.CivilTransport is { } transport ? new CivilTransportNetwork(scenario, transport) : null;
+        var civicByRegion = (scenario.CivicInputs ?? []).ToLookup(input => input.RegionId, StringComparer.Ordinal);
+        _safety = [.. scenario.Countries.Select(country =>
+        {
+            var inputs = country.Regions.SelectMany(region => civicByRegion[region.Id]).ToArray();
+            return scenario.Map == "earth" || country.Safety is not null || inputs.Length > 0
+                ? new PublicSafetyModel(country, inputs) : null;
+        })];
         _openingFoodStock = scenario.FoodMarket?.Regions.ToDictionary(profile => profile.RegionId,
             profile => profile.OpeningStock, StringComparer.Ordinal) ?? [];
     }
@@ -59,9 +67,10 @@ public sealed class WorldEngine
     public WorldState Create() => new(
         _scenario.Start, 0,
         [.. _economies.Select((economy, index) => economy.Create(_openingFoodStock.GetValueOrDefault(_regions[index].Id, 1.5)))],
-        [.. _scenario.Countries.Select(country => ElectionCalendar.Initialize(new CountryState(country.Id,
+        [.. _scenario.Countries.Select((country, index) => ElectionCalendar.Initialize(new CountryState(country.Id,
             (country.Opening ?? OpeningStatistics.Default).GovernmentSupport, country.IncomeTaxRate,
-            1, 0, 0, 0, country.OpeningDebtMillions, default, 1), country, _scenario.Start, _scenario.Map != "earth"))],
+            1, 0, 0, 0, country.OpeningDebtMillions, default, 1, Safety: _safety[index]?.Create()),
+            country, _scenario.Start, _scenario.Map != "earth"))],
         [.. _scenario.Currencies.Select(currency =>
             new CurrencyState(currency.Id, currency.ReferenceRate, currency.UnitsPerDollar))],
         [.. new double[_energyRoutes.Length]],
@@ -83,6 +92,7 @@ public sealed class WorldEngine
         {
             var previous = state.Countries[index];
             var restored = ElectionCalendar.Restore(previous, _scenario.Countries[index], state.Date, readEvent);
+            if (restored.Safety is null && _safety[index] is { } model) restored = restored with { Safety = model.Create() };
             if (!ReferenceEquals(previous, restored))
             {
                 countries ??= state.Countries.ToBuilder();
@@ -105,10 +115,14 @@ public sealed class WorldEngine
             {
                 var previous = state.Countries[index];
                 var definition = _scenario.Countries[index];
-                if (!ElectionCalendar.IsDue(previous, definition, date)) continue;
+                var electionDue = ElectionCalendar.IsDue(previous, definition, date);
+                var safety = _safety[index];
+                var civicDue = safety?.IsDue(previous.Safety, date) == true;
+                if (!electionDue && !civicDue) continue;
 
                 electionEvents ??= ImmutableArray.CreateBuilder<WorldEvent>();
-                var current = ElectionCalendar.Advance(previous, definition, date, electionEvents);
+                var current = electionDue ? ElectionCalendar.Advance(previous, definition, date, electionEvents) : previous;
+                if (civicDue) current = current with { Safety = safety!.Advance(previous.Safety!, date, electionEvents) };
                 if (!ReferenceEquals(previous, current))
                 {
                     updated ??= state.Countries.ToBuilder();
@@ -219,7 +233,8 @@ public sealed class WorldEngine
             var ratio = AdjustTaxBase(definition, previous);
             var (start, count, openingSatisfaction) = _countryRegions[index];
             double nominal = 0, incomeTax = 0, salesTax = 0, publicServices = 0, transfers = 0;
-            double weightedSatisfaction = 0, disruptionTransfers = 0, priceChange = 0;
+            double weightedSatisfaction = 0, purchasingPower = 0, disruptionTransfers = 0, priceChange = 0;
+            WorldEvent? civicCause = null;
             long people = 0;
             for (var regionIndex = start; regionIndex < start + count; regionIndex++)
             {
@@ -235,10 +250,12 @@ public sealed class WorldEngine
                 {
                     var id = EventId(date, "regional_energy_shortage", region.Id);
                     next = next with { CauseId = id };
-                    events.Add(new(id, "regional_energy_shortage", date, definition.Id, region.Id,
+                    var disruption = new WorldEvent(id, "regional_energy_shortage", date, definition.Id, region.Id,
                         "Industry constrained by energy supplies",
                         FormattableString.Invariant($"Available energy covered {next.EnergyCoverage:P1} of industrial demand. Employment changed by {(next.Employment - old.Employment) * 100:+0.00;-0.00;0.00} percentage points."),
-                        shockId));
+                        shockId);
+                    events.Add(disruption);
+                    if (old.EnergyCoverage >= 1) civicCause ??= disruption;
                     disruptionTransfers += (1 - next.EnergyCoverage) * region.MonthlyOutputMillions * 0.025;
                 }
                 else if (old.EnergyCoverage < 1 && next.EnergyCoverage >= 1)
@@ -310,6 +327,7 @@ public sealed class WorldEngine
                 publicServices += accounts.Expenditure.GovernmentConsumption;
                 transfers += accounts.Transfers;
                 weightedSatisfaction += next.Satisfaction * region.Population;
+                purchasingPower += next.PurchasingPower * region.Population;
                 priceChange += (next.PriceIndex / old.PriceIndex - 1) * region.Population;
             }
 
@@ -323,6 +341,11 @@ public sealed class WorldEngine
                 previous.Debt, previous.Budget?.Cash ?? 0);
             var elected = ElectionCalendar.Advance(previous with { GovernmentSupport = approval }, definition, date, events);
             var closed = CloseCountry(elected, date, nominal, ratio, incomeTax, salesTax, budget);
+            if (_safety[index] is { } civic && previous.Safety is { } safetyState)
+            {
+                var reviewed = civic.IsDue(safetyState, date) ? civic.Advance(safetyState, date, events) : safetyState;
+                closed = closed with { Safety = civic.Settle(reviewed, month, purchasingPower / people, publicServices, civicCause, events) };
+            }
             if (disruptionTransfers > 0)
             {
                 events.Add(new(EventId(date, "government_energy_response", definition.Id), "government_energy_response",

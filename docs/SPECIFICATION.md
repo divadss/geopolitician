@@ -2016,3 +2016,7 @@ Added 114 opening chambers and 151 further election references. The observer dis
 ### 2026-12-08 · Historical legislative openings
 
 Eight legislatures now convene on their historical dates and receive the documented opening composition. Pakistan and the Comoros continue into sourced legislative election cycles. The observer shows scheduled sittings, current seats and the convening dispatch. Older saves reconstruct active chambers without replaying political events.
+
+### 2026-12-08 · Public safety and civic life in the live world
+
+The observer now shows monthly national incidence estimates, reports, recorded offences, police and court queues, confidence and civic issue timelines. Regional energy disruptions can lead to petitions, peaceful participation and funded commitments. Scenario inputs support reporting reform and verified episodes, including strike overlap accounting. The implementation status retains the remaining M2 political and calibration work.

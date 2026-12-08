@@ -69,7 +69,7 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     double SalesTaxCollected, double BudgetBalance, double Debt, int GovernmentTerm, EnergyView Energy,
     IReadOnlyList<RegionView> Regions, BudgetAccounts? Budget, TourismIndicators? Tourism, ServiceIndicators? Services,
     ElectionView? Election, ExecutiveView? Executive, ParliamentaryView? Parliamentary, OfficeView? Leader, AssemblyView? Assembly,
-    AssemblyOpeningView? AssemblyOpening);
+    AssemblyOpeningView? AssemblyOpening, SafetySummary? SafetySummary, SafetyDetail? Safety);
 
 internal sealed record ElectionView(string Chamber, int TermYears, DateOnly? NextElection, bool RecordedPollingDate,
     bool TermIsMaximum, bool TermIsEstimated, bool RenewsInParts, bool FormsGovernment, CandidateView? Winner,
@@ -272,6 +272,7 @@ internal static class WorldViews
             var nationalServices = schoolDemand == 0 && careDemand == 0 ? null : new ServiceIndicators(
                 schoolDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Education?.Admitted ?? 0) / schoolDemand : null,
                 careDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Healthcare?.ResidentTreatments ?? 0) / careDemand : null);
+            var safety = SafetyViews.Summary(state.Safety, people);
             countries.Add(new(state.Id, definition.Name, currency.Id, currency.PolicyRate, definition.Flag, definition.Regime,
                 regions.Sum(r => r.AreaKm2), people, state.GovernmentSupport,
                 employment / laborForce,
@@ -298,7 +299,8 @@ internal static class WorldViews
                     ? DescribeParliamentary(definition, state, profile, offices)
                     : null, DescribeLeader(definition, state), selected ? DescribeAssembly(definition, state.Assembly) : null,
                 selected && opens is { } scheduled && scheduled > world.Date
-                    ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw!.Chamber, scheduled) : null));
+                    ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw!.Chamber, scheduled) : null,
+                safety, selected ? SafetyViews.Detail(state.Safety, people, definition.Name, world.Date, safety) : null));
         }
 
         var territories = scenario.Countries.SelectMany(country => country.Regions).ToDictionary(region => region.Id,
