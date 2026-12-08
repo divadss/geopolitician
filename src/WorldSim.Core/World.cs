@@ -12,7 +12,8 @@ public sealed record CountryDefinition(
     double IncomeTaxRate, double SalesTaxRate, double OpeningDebtMillions,
     ImmutableArray<RegionDefinition> Regions, ElectionLaw? ElectionLaw = null, OpeningStatistics? Opening = null,
     ExecutiveElectionLaw? ExecutiveElectionLaw = null, ParliamentaryProfile? ParliamentaryProfile = null,
-    CompetitiveElections? CompetitiveElections = null, LeadershipProfile? Leadership = null);
+    CompetitiveElections? CompetitiveElections = null, LeadershipProfile? Leadership = null, AssemblyDefinition? Assembly = null,
+    PoliticalAffiliations? Affiliations = null);
 
 public sealed record OpeningStatistics(double Employment, double LaborForceShare, double PurchasingPower,
     double Satisfaction, double EducationCoverage, double HealthCoverage, double GovernmentSupport)
@@ -42,7 +43,8 @@ public sealed record CountryState(
     double IncomeTaxCollected, double SalesTaxCollected, double BudgetBalance, double Debt,
     DateOnly NextElection, int GovernmentTerm, BudgetAccounts? Budget = null,
     ElectionCycle? ElectionCycle = null, ExecutiveCycle? ExecutiveCycle = null,
-    ParliamentaryOffices? ParliamentaryOffices = null, ElectionCandidate? LegislativeWinner = null, ParliamentaryOfficeholder? NationalOffice = null);
+    ParliamentaryOffices? ParliamentaryOffices = null, ElectionCandidate? LegislativeWinner = null, ParliamentaryOfficeholder? NationalOffice = null,
+    AssemblyState? Assembly = null);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar);
 

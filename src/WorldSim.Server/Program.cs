@@ -90,7 +90,8 @@ world.MapGet("/infrastructure", (string id) =>
 world.MapGet("/history", (string id, Worlds worlds) =>
     worlds.Find(id) is { } runner ? Results.Ok(runner.Checkpoints()) : Results.NotFound());
 world.MapGet("/event", (string id, string eventId, Worlds worlds) =>
-    worlds.Find(id)?.Event(eventId) is { } item ? Results.Ok(item) : Results.NotFound());
+    worlds.Find(id) is { } runner && runner.Event(eventId) is { } item
+        ? Results.Ok(WorldViews.DescribeEvent(runner.Scenario, item)) : Results.NotFound());
 world.MapPost("/commands", async (string id, WorldCommand command, Worlds worlds,
     IHubContext<WorldHub> hub, CancellationToken cancellationToken) =>
 {

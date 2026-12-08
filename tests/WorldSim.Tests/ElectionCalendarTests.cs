@@ -386,9 +386,10 @@ public sealed class ElectionCalendarTests
     public void EveryElectoralRegimeHasAnElectionCalendarAndEquivalentRulesAreShared()
     {
         var scenario = Scenario(includeCandidates: true);
-        Assert.All(scenario.Countries.Where(country => country.Regime is "Liberal democracy" or "Electoral democracy" or "Electoral autocracy"),
+        Assert.All(scenario.Countries.Where(country => country.Id != "SDS" &&
+            country.Regime is "Liberal democracy" or "Electoral democracy" or "Electoral autocracy"),
             country => Assert.NotNull(country.ElectionLaw));
-        Assert.Equal(157, scenario.Countries.Count(country => country.ElectionLaw is not null));
+        Assert.Equal(158, scenario.Countries.Count(country => country.ElectionLaw is not null));
         Assert.Equal(23, scenario.Countries.Count(country => country.ExecutiveElectionLaw is not null));
         var canada = scenario.Countries.Single(country => country.Id == "CAN").ElectionLaw!;
         var india = scenario.Countries.Single(country => country.Id == "IND").ElectionLaw!;
@@ -396,6 +397,7 @@ public sealed class ElectionCalendarTests
         Assert.Equal(new DateOnly(2000, 11, 27), canada.FirstElection);
         Assert.Equal(new DateOnly(2004, 4, 20), india.FirstElection);
         Assert.Null(scenario.Countries.Single(country => country.Id == "PRK").ElectionLaw);
+        Assert.Null(scenario.Countries.Single(country => country.Id == "SDS").ElectionLaw);
     }
 
     [Fact]
@@ -413,8 +415,10 @@ public sealed class ElectionCalendarTests
             var catalog = System.Text.Json.Nodes.JsonNode.Parse(source)!.AsObject();
             catalog["legislatures"]!.AsObject().Remove("BFA");
             catalog["legislatures"]!.AsObject().Remove("CAN");
+            catalog.Remove("assembliesFile");
+            catalog.Remove("affiliationsFile");
             File.WriteAllText(Path.Combine(catalogs.FullName, "competitive-calendars.json"), catalog.ToJsonString());
-            foreach (var file in new[] { "competitive-ballots.json", "leadership-2000.json" })
+            foreach (var file in new[] { "competitive-ballots.json", "leadership-2000.json", "assemblies-2000-supplement.json" })
             {
                 File.Copy(Path.Combine(Path.GetDirectoryName(catalogPath)!, file), Path.Combine(catalogs.FullName, file));
             }
@@ -563,8 +567,8 @@ public sealed class ElectionCalendarTests
         var definition = scenario.Countries.Single(country => country.Id == "CZE");
         var engine = new WorldEngine(scenario with
         {
-            Countries = [.. scenario.Countries.Select(country => country.Id == "CZE"
-                ? country with { CompetitiveElections = null } : country)],
+            Countries = [.. scenario.Countries.Select(country => country.Id is "CZE" or "NOR"
+                ? country with { CompetitiveElections = null, Assembly = null } : country)],
         });
         var opening = engine.Create();
         var czechia = Country(opening, "CZE");
@@ -603,9 +607,10 @@ public sealed class ElectionCalendarTests
     private static Scenario Scenario(bool includeCandidates = false)
     {
         var scenario = ScenarioLoader.Load(ScenarioPath());
-        return includeCandidates ? scenario : scenario with
+        return scenario with
         {
-            Countries = [.. scenario.Countries.Select(country => country with { CompetitiveElections = null, Leadership = null })],
+            Countries = [.. scenario.Countries.Select(country => includeCandidates ? country with { Assembly = null } :
+                country with { CompetitiveElections = null, Leadership = null, Assembly = null })],
         };
     }
 

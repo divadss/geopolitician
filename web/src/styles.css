@@ -131,8 +131,21 @@ button.terminal-marker.restricted {
   border-color: #f0ad77;
   color: #f7c392;
 }
-button.infrastructure-marker { width: 23px; height: 23px; padding: 0; border-radius: 50%; border: 1px solid #c0d0d388; background: #182b36; box-shadow: 0 1px 3px #0008; z-index: 1; }
-button.infrastructure-marker canvas { display: block; width: 21px; height: 21px; pointer-events: none; }
+button.infrastructure-marker {
+  --marker-size: 24px;
+  display: grid;
+  place-items: center;
+  width: var(--marker-size);
+  height: var(--marker-size);
+  min-height: var(--marker-size);
+  padding: 0;
+  border: 1px solid #c0d0d388;
+  border-radius: 50%;
+  background: #182b36;
+  box-shadow: 0 1px 3px #0008;
+  z-index: 1;
+}
+button.infrastructure-marker canvas { display: block; width: 20px; height: 20px; pointer-events: none; }
 button.infrastructure-marker:focus-visible, button.infrastructure-marker:hover { z-index: 2; background: #354e5c; border-color: #edf5f2; }
 .map-layers { position: relative; }
 .map-layers summary { cursor: pointer; white-space: nowrap; padding: 6px 9px; border-radius: 5px; background: #253742; }
@@ -185,6 +198,9 @@ dd { margin: 0; text-align: right; }
 .ballot ul { list-style: none; padding: 0; margin: 0; }
 .ballot li { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--line); }
 .ballot strong { text-align: right; }
+.assembly-summary { margin: 4px 0; color: var(--muted); }
+.assembly th[scope="row"] { font-weight: 400; }
+.assembly th small { display: block; color: var(--mint); }
 .office-date { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
 h3 { font-size: 14px; margin-bottom: 6px; }
 table { border-collapse: collapse; width: 100%; margin-top: 10px; font-size: 11px; font-variant-numeric: tabular-nums; }

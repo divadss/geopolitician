@@ -88,7 +88,7 @@ internal static class ExecutiveCalendar
         var reelected = winner is null
             ? canRun && incumbentFavored
             : winner.Name is not null && winner.Name == cycle.Officeholder.Name;
-        var explanation = winner is not null ? $"{CandidateSelection.Describe(winner)} won the presidency." :
+        var explanation = winner is not null ? $"{winner.Party} won the presidency." :
             reelected ? "The incumbent won a new term." : canRun ? "A challenger won the presidency." :
             "A successor won the election after the incumbent reached the term limit.";
         events?.Add(new(ElectionCalendar.EventId(date, "executive_election", definition.Id), "executive_election", date,
@@ -129,7 +129,7 @@ internal static class ExecutiveCalendar
         }
         events?.Add(new(ElectionCalendar.EventId(date, "executive_inauguration", definition.Id), "executive_inauguration",
             date, definition.Id, null, "Presidential inauguration", transition.Winner is { } winner
-                ? $"{CandidateSelection.Describe(winner)} took office."
+                ? $"{winner.Party} took office."
                 : transition.IncumbentReelected ? "The incumbent began a new term." : "A new president took office.",
             ElectionCalendar.EventId(cycle.LastElection, "executive_election", definition.Id), transition.Winner));
         return cycle with

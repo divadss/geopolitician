@@ -93,13 +93,23 @@ The Earth scenario names its electoral catalog and loads it once with the world 
 
 The model keeps the current parliamentary result and any pending presidential winner in the world state. Earlier presidential terms are recorded only for offices that use a lifetime limit. Saved snapshots carry political state, and the static catalog remains a scenario asset. The API includes upcoming ballots only for the selected country. The simulation uses party support and deterministic weighted selection to resolve the ballot, with the old cabinet or executive rules as a fallback for missing years.
 
+### Chamber composition and cabinet formation
+
+The static assembly catalog stores party identities once per country alongside the opening chamber and contest reference results. A snapshot holds current seat counts, governing party IDs and a pending appointment when applicable. It keeps the outgoing cabinet during formation. The election dispatch records the seat plurality. The appointment dispatch links to the election and updates the government term and officeholder. Only the inspected country receives a seat table in the world view.
+
+Existing saves recover the opening chamber or derive the latest seat distribution from the election date and saved winner where present. Recorded officeholders, government terms and election dispatches remain intact. Newly stored pending appointments resume from the saved cabinet selection and date.
+
+The supplemental assembly catalog uses the same schema and transitions as the original catalog. An optional convening date activates a chamber with its initial seat composition. Daily advancement publishes a legislature dispatch on that date. A saved world past that date can reconstruct the chamber and its regular election cycle, and an earlier archive continues to show the scheduled convening date. Only the inspected country receives the full chamber projection. Appointed, indirect and transitional chambers can have a seat table without a regular election cycle.
+
 ### National leadership
 
 Earth country definitions include an opening leader and a country-specific pool of fictional names. The dedicated presidency and parliamentary profiles supply their own opening offices. Generic cabinet-forming profiles store the current leader when the modeled office is part of the cabinet. Other profiles expose the opening authority. Iran exposes its Supreme Leader alongside the elected presidency. When a result has no verified nominee, the simulation picks a stable name using the accession date and office title and stores that name with the incoming officeholder. Restored snapshots retain existing names and fill missing officeholders through the electoral replay.
 
+Public office and ballot view models carry affiliation labels. Historical and live events use the same event projection, which takes the winning affiliation from the structured result and rewrites older election copy where it contains a person. Candidate identities in the simulation preserve eligibility rules and replay.
+
 ### Parliamentary officeholders
 
-Opening profiles carry the two offices and the governing parties. Parliamentary snapshots store each current officeholder and the date their tenure or term began. The cabinet decision updates the head of government when the winning nominee takes office. The view displays verified governing parties while those cabinets govern. In republics with fixed head-of-state terms the daily calendar starts a successor term independently of lower-house elections. Head-of-state changes have their own dispatch.
+Opening profiles carry the two offices and the governing parties. Parliamentary snapshots store each current officeholder and the date their tenure or term began. The cabinet decision updates the head of government when the incoming nominee takes office. The view displays verified governing parties while those cabinets govern. In republics with fixed head-of-state terms the daily calendar starts a successor term independently of lower-house elections. Head-of-state changes have their own dispatch.
 
 For legacy runs and archives, the runner looks up cabinet decisions by branch and election dispatch ID when reconstructing missing offices. When a replayed election has no dispatch, the reconstruction starts from the saved government support score. The restored offices carry forward into subsequent snapshots.
 

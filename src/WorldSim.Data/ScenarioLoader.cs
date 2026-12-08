@@ -49,7 +49,7 @@ public static class ScenarioLoader
             }
             if (country.ElectionLaw is { } law)
             {
-                ValidateElectionLaw(law, scenario.Start);
+                ValidateElectionLaw(law, scenario.Start, country.Assembly?.ConvenesOn);
             }
             if (country.ExecutiveElectionLaw is { } executive)
             {
@@ -61,6 +61,10 @@ public static class ScenarioLoader
                  names.Distinct(StringComparer.Ordinal).Count() != names.Count))
             {
                 throw new InvalidDataException($"Invalid leadership profile for {country.Id}.");
+            }
+            if (country.Assembly is { } assembly)
+            {
+                ValidateAssembly(country, assembly, scenario.Start);
             }
             if (country.ParliamentaryProfile is { } profile)
             {
@@ -136,10 +140,14 @@ public static class ScenarioLoader
         }
     }
 
-    private static void ValidateElectionLaw(ElectionLaw law, DateOnly start)
+    private static void ValidateElectionLaw(ElectionLaw law, DateOnly start, DateOnly? convening)
     {
+        var activeFrom = convening ?? start;
+        var validPreviousPoll = convening.HasValue
+            ? law.PreviousElection >= start && law.PreviousElection <= activeFrom
+            : law.PreviousElection < start;
         if (string.IsNullOrWhiteSpace(law.Chamber) || law.TermYears is < 1 or > 12 ||
-            law.PreviousElection >= start || law.FirstElection <= start || law.FirstElection.Year >= 9999 ||
+            !validPreviousPoll || law.FirstElection <= activeFrom || law.FirstElection.Year >= 9999 ||
             law.PollingMonth is < 1 or > 12 || !ValidPollingRule(law.PollingWeekday, law.PollingWeek, law.PollingStartDay) ||
             (law.SharedSchedule?.TermIsEstimated != true && !IsHistoricalSource(law.LawSource)) ||
             (law.HasObservedFirstPoll && !IsHistoricalSource(law.ElectionSource)))
@@ -147,7 +155,7 @@ public static class ScenarioLoader
             throw new InvalidDataException("A historical election law requires a sourced date, term and polling schedule.");
         }
 
-        var previous = start;
+        var previous = activeFrom;
         foreach (var amendment in law.Amendments ?? [])
         {
             if (amendment.EffectiveDate <= previous || amendment.EffectiveDate == DateOnly.MaxValue ||
@@ -160,6 +168,34 @@ public static class ScenarioLoader
             previous = amendment.EffectiveDate;
         }
     }
+
+    private static void ValidateAssembly(CountryDefinition country, AssemblyDefinition assembly, DateOnly start)
+    {
+        var convening = assembly.ConvenesOn;
+        var validOpeningDate = assembly.Opening is { } baseline && (convening is { } date
+            ? date > start && date.Year < 9999 && baseline.Date >= start && baseline.Date <= date &&
+                IsHistoricalSource(assembly.ConveningSource)
+            : baseline.Date < start && assembly.ConveningSource is null);
+        if ((country.ElectionLaw is null && (string.IsNullOrWhiteSpace(assembly.Chamber) || assembly.Results is { Count: > 0 })) ||
+            assembly.Parties is not { Count: > 0 } ||
+            assembly.Parties.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || string.IsNullOrWhiteSpace(pair.Value?.Name)) ||
+            !validOpeningDate || !ValidAssemblyBaseline(assembly.Opening, assembly.Parties) ||
+            assembly.Results is null || assembly.Results.Any(pair => pair.Value is not { } result ||
+                pair.Key != result.Date.Year || result.Date < start || result.Date <= convening ||
+                !ValidAssemblyBaseline(result, assembly.Parties)))
+        {
+            throw new InvalidDataException($"Invalid assembly data for {country.Id}.");
+        }
+    }
+
+    private static bool ValidAssemblyBaseline(AssemblyBaseline baseline, IReadOnlyDictionary<string, AssemblyParty> parties) =>
+        baseline.Date != default && baseline.Size is >= 2 and <= 10000 && baseline.Seats is { Count: > 0 } seats &&
+        seats.All(pair => pair.Value > 0 && pair.Value <= baseline.Size && parties.ContainsKey(pair.Key)) &&
+        seats.Sum(pair => (long)pair.Value) == baseline.Size &&
+        (baseline.Appointed is not { } appointed || (baseline.Cabinet is not null &&
+            appointed >= baseline.Date && appointed.DayNumber - baseline.Date.DayNumber <= 180)) &&
+        (baseline.Cabinet is null || (baseline.Cabinet.Count > 0 && baseline.Cabinet.Distinct(StringComparer.Ordinal).Count() == baseline.Cabinet.Count &&
+            baseline.Cabinet.All(id => seats.ContainsKey(id) && !parties[id].Unaffiliated)));
 
     private static void ValidateParliamentaryProfile(CountryDefinition country, ParliamentaryProfile profile, DateOnly start)
     {

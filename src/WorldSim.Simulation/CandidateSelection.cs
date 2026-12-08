@@ -30,7 +30,4 @@ internal static class CandidateSelection
         }
         return null;
     }
-
-    public static string Describe(ElectionCandidate winner) =>
-        winner.Name is { } name ? $"{name} ({winner.Party})" : winner.Party;
 }

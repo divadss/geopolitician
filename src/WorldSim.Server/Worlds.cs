@@ -68,19 +68,23 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     double Satisfaction, double GdpPerCapita, double IncomeTaxRate, double SalesTaxRate, double IncomeTaxCollected,
     double SalesTaxCollected, double BudgetBalance, double Debt, int GovernmentTerm, EnergyView Energy,
     IReadOnlyList<RegionView> Regions, BudgetAccounts? Budget, TourismIndicators? Tourism, ServiceIndicators? Services,
-    ElectionView? Election, ExecutiveView? Executive, ParliamentaryView? Parliamentary, OfficeView? Leader);
+    ElectionView? Election, ExecutiveView? Executive, ParliamentaryView? Parliamentary, OfficeView? Leader, AssemblyView? Assembly,
+    AssemblyOpeningView? AssemblyOpening);
 
 internal sealed record ElectionView(string Chamber, int TermYears, DateOnly? NextElection, bool RecordedPollingDate,
     bool TermIsMaximum, bool TermIsEstimated, bool RenewsInParts, bool FormsGovernment, CandidateView? Winner,
     IReadOnlyList<CandidateView>? Candidates);
-internal sealed record CandidateView(string? Name, string Party)
-{
-    public static CandidateView From(ElectionCandidate candidate) => new(candidate.Name, candidate.Party);
-}
+internal sealed record AssemblyView(string Chamber, DateOnly Formed, int Seats, int Majority, int? GovernmentSeats,
+    IReadOnlyList<AssemblyGroupView> Groups, DateOnly? Appointment, IReadOnlyList<string>? ProposedParties);
+internal sealed record AssemblyGroupView(string Id, string Name, int Seats, bool Governing);
+internal sealed record AssemblyOpeningView(string Chamber, DateOnly Date);
+internal sealed record CandidateView(string Affiliation);
+internal sealed record EventView(string Id, string Type, DateOnly Date, string CountryId, string? RegionId,
+    string Title, string Explanation, string? CauseId);
 internal sealed record ParliamentaryView(OfficeView HeadOfGovernment, OfficeView HeadOfState, IReadOnlyList<string> GoverningParties);
-internal sealed record OfficeView(string Title, string? Holder, DateOnly InOfficeSince, int? TermYears = null);
-internal sealed record ExecutiveView(string Office, string? Incumbent, DateOnly TermStarted, int TermYears,
-    DateOnly? NextElection, bool RecordedPollingDate, DateOnly? Inauguration, string? Party, CandidateView? PresidentElect,
+internal sealed record OfficeView(string Title, string Affiliation, DateOnly InOfficeSince, int? TermYears = null);
+internal sealed record ExecutiveView(string Office, string Affiliation, DateOnly TermStarted, int TermYears,
+    DateOnly? NextElection, bool RecordedPollingDate, DateOnly? Inauguration, CandidateView? PresidentElect,
     IReadOnlyList<CandidateView>? Candidates, int? NextTermYears, int? MaximumTerms, bool LifetimeLimit);
 internal sealed record EnergyView(double Coverage, double Stock, double Imports, double Exports);
 
@@ -99,12 +103,39 @@ internal sealed record CivilTransportView(IReadOnlyList<CivilTerminalView> Termi
 
 internal sealed record WorldView(
     Guid RunId, Guid BranchId, DateOnly Date, long Revision, bool Historical, bool Paused, int Speed,
-    double DayProgress, double AchievedSpeed, IReadOnlyList<CountryView> Countries, IReadOnlyList<WorldEvent> Events,
+    double DayProgress, double AchievedSpeed, IReadOnlyList<CountryView> Countries, IReadOnlyList<EventView> Events,
     IReadOnlyList<EnergyRouteView> EnergyRoutes, FoodMarketView? FoodMarket, IReadOnlyList<PassengerRouteView> PassengerRoutes,
     IReadOnlyList<HealthcareRouteView> HealthcareRoutes, CivilTransportView? CivilTransport);
 
 internal static class WorldViews
 {
+    private static AssemblyView? DescribeAssembly(CountryDefinition definition, AssemblyState? state)
+    {
+        if (definition.Assembly is not { } profile || state is null) return null;
+
+        var seats = state.Seats.Values.Sum();
+        var groups = state.Seats.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal)
+            .Select(pair => new AssemblyGroupView(pair.Key, PoliticalViews.PartyLabel(profile.Parties[pair.Key].Name), pair.Value,
+                state.Cabinet?.Contains(pair.Key, StringComparer.Ordinal) == true)).ToArray();
+        var formed = state.Election == profile.Opening.Date ? profile.ConvenesOn ?? state.Election : state.Election;
+        return new(profile.Chamber ?? definition.ElectionLaw!.Chamber, formed, seats, seats / 2 + 1,
+            state.Cabinet is null ? null : groups.Where(group => group.Governing).Sum(group => group.Seats),
+            groups, state.Pending?.Date, state.Pending?.Parties.Select(id => PoliticalViews.PartyLabel(profile.Parties[id].Name)).ToArray());
+    }
+
+    private static IReadOnlyList<string> GoverningParties(CountryDefinition definition, CountryState state,
+        ParliamentaryProfile profile, ParliamentaryOffices offices)
+    {
+        if (definition.Assembly is { } assembly && state.Assembly is { } chamber)
+        {
+            if (chamber.Election == assembly.Opening.Date) return profile.OpeningGoverningParties;
+            if (chamber.Cabinet is { } parties) return parties.Select(id => PoliticalViews.PartyLabel(assembly.Parties[id].Name)).ToArray();
+        }
+
+        return offices.HeadOfGovernment.Name == profile.HeadOfGovernment.Holder ? profile.OpeningGoverningParties :
+            state.LegislativeWinner is { } winner ? [PoliticalViews.Candidate(definition, winner).Affiliation] : [];
+    }
+
     private static OfficeView? DescribeLeader(CountryDefinition definition, CountryState state)
     {
         if (definition.Leadership is not { } leadership ||
@@ -114,7 +145,45 @@ internal static class WorldViews
         }
 
         var opening = leadership.Opening;
-        return new(opening.Title, state.NationalOffice?.Name ?? opening.Holder, state.NationalOffice?.InOfficeSince ?? opening.InOfficeSince);
+        var office = state.NationalOffice;
+        var affiliation = office is null || office.InOfficeSince == opening.InOfficeSince
+            ? OpeningLeader(definition)
+            : GovernmentAffiliation(definition, state);
+        return new(opening.Title, affiliation, office?.InOfficeSince ?? opening.InOfficeSince);
+    }
+
+    private static string OpeningLeader(CountryDefinition definition)
+    {
+        var party = definition.CompetitiveElections?.Legislature?.OpeningParty;
+        if (party is null && definition.Assembly is { Opening.Cabinet.Count: > 0 } chamber)
+        {
+            party = chamber.Parties[chamber.Opening.Cabinet[0]].Name;
+        }
+        return definition.Affiliations?.Leader ?? PoliticalViews.Affiliation(definition, party);
+    }
+
+    private static string GovernmentAffiliation(CountryDefinition definition, CountryState state)
+    {
+        if (definition.Assembly is { } assembly && state.Assembly?.Cabinet is { Count: > 0 } cabinet)
+        {
+            return PoliticalViews.Affiliation(definition, assembly.Parties[cabinet[0]].Name, cabinet[0]);
+        }
+        return PoliticalViews.Affiliation(definition, state.LegislativeWinner?.Party, state.LegislativeWinner?.PartyId);
+    }
+
+    private static ParliamentaryView DescribeParliamentary(CountryDefinition definition, CountryState state,
+        ParliamentaryProfile profile, ParliamentaryOffices offices)
+    {
+        var government = offices.HeadOfGovernment;
+        var headOfState = offices.HeadOfState;
+        return new(new(profile.HeadOfGovernment.Title,
+                government.InOfficeSince == profile.HeadOfGovernment.InOfficeSince
+                    ? definition.Affiliations?.Leader ?? PoliticalViews.PartyLabel(profile.OpeningGoverningParties[0])
+                    : GovernmentAffiliation(definition, state), government.InOfficeSince),
+            new(profile.HeadOfState.Title, headOfState.InOfficeSince == profile.HeadOfState.InOfficeSince
+                ? definition.Affiliations?.HeadOfState ?? PoliticalViews.Nonpartisan
+                : PoliticalViews.Nonpartisan, headOfState.InOfficeSince, profile.HeadOfStateTermYears),
+            GoverningParties(definition, state, profile, offices));
     }
 
     private static ExecutiveView? DescribeExecutive(CountryDefinition definition, CountryState state, DateOnly date, bool selected)
@@ -125,22 +194,25 @@ internal static class WorldViews
         var pending = cycle.PendingTransition;
         var rules = law.RulesFor(date, cycle.NextElection);
         var nextTermYears = pending?.TermYears ?? rules.TermYears;
-        return new(law.Office, cycle.Officeholder.Name, cycle.Officeholder.TermStarted, termYears,
+        var holder = cycle.Officeholder;
+        var openingAffiliation = holder.Name == law.OpeningOfficeholder.Name ? definition.Affiliations?.Executive : null;
+        return new(law.Office, PoliticalViews.Affiliation(definition, holder.Party, holder.PartyId, openingAffiliation), holder.TermStarted, termYears,
             cycle.NextElection == DateOnly.MaxValue ? null : cycle.NextElection, cycle.NextElection == law.FirstElection,
-            pending?.Inauguration, cycle.Officeholder.Party,
-            pending?.Winner is { } winner ? CandidateView.From(winner) : null,
+            pending?.Inauguration,
+            pending?.Winner is { } winner ? PoliticalViews.Candidate(definition, winner) : null,
             selected && pending is null
-                ? DisplayCandidates(definition.CompetitiveElections?.Presidency, cycle.NextElection,
+                ? DisplayCandidates(definition, definition.CompetitiveElections?.Presidency, cycle.NextElection,
                     candidate => rules.CanStand(cycle, candidate.Name)) : null,
             nextTermYears == termYears ? null : nextTermYears,
             rules.MaximumTerms == int.MaxValue ? null : rules.MaximumTerms, rules.LifetimeLimit);
     }
 
-    private static CandidateView[]? DisplayCandidates(ElectionRoster? roster, DateOnly date, Predicate<ElectionCandidate>? eligible = null)
+    private static CandidateView[]? DisplayCandidates(CountryDefinition definition, ElectionRoster? roster, DateOnly date,
+        Predicate<ElectionCandidate>? eligible = null)
     {
         if (date == DateOnly.MaxValue || roster is null || roster.Candidates(date.Year) is not { Length: > 0 } candidates) return null;
-        return eligible is null ? Array.ConvertAll(candidates, CandidateView.From) :
-            [.. candidates.Where(candidate => eligible(candidate)).Select(CandidateView.From)];
+        return candidates.Where(candidate => eligible?.Invoke(candidate) != false)
+            .Select(candidate => PoliticalViews.Candidate(definition, candidate)).Distinct().ToArray();
     }
 
     public static WorldView Create(WorldRunner runner, RunState run, bool historical, double achieved,
@@ -162,6 +234,7 @@ internal static class WorldViews
             var currency = currencies[definition.CurrencyId];
             var referenceExchangeRate = referenceRates[definition.CurrencyId];
             var selected = territoryId is not null && (definition.Id == territoryId || definition.Regions.Any(region => region.Id == territoryId));
+            var opens = definition.Assembly?.ConvenesOn;
             var industrialDemand = definition.Regions.Sum(region => region.IndustrialEnergy);
             double suppliedIndustry = 0, employment = 0, laborForce = 0;
             var opening = definition.Opening ?? OpeningStatistics.Default;
@@ -212,22 +285,20 @@ internal static class WorldViews
                     regions.Sum(region => region.EnergyExports)),
                 regionalMetrics || selected ? regions : [], selected ? state.Budget : null, nationalTourism,
                 nationalServices,
-                definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle
-                    ? new ElectionView(law.Chamber, cycle.TermYears,
+                definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle && !(opens > world.Date)
+                    ? new ElectionView(definition.Assembly?.Chamber ?? law.Chamber, cycle.TermYears,
                         state.NextElection == DateOnly.MaxValue ? null : state.NextElection,
                         law.HasObservedFirstPoll && state.NextElection == law.FirstElection, law.TermIsMaximum,
                         law.SharedSchedule?.TermIsEstimated == true, law.SharedSchedule?.RenewsInParts == true, law.FormsGovernment,
-                        state.LegislativeWinner is { } winner ? CandidateView.From(winner) : null,
-                        selected ? DisplayCandidates(definition.CompetitiveElections?.Legislature, state.NextElection) : null)
+                        state.LegislativeWinner is { } winner ? PoliticalViews.Candidate(definition, winner) : null,
+                        selected ? DisplayCandidates(definition, definition.CompetitiveElections?.Legislature, state.NextElection) : null)
                     : null,
                 DescribeExecutive(definition, state, world.Date, selected),
                 definition.ParliamentaryProfile is { } profile && state.ParliamentaryOffices is { } offices
-                    ? new ParliamentaryView(new(profile.HeadOfGovernment.Title,
-                        offices.HeadOfGovernment.Name, offices.HeadOfGovernment.InOfficeSince),
-                        new(profile.HeadOfState.Title, offices.HeadOfState.Name, offices.HeadOfState.InOfficeSince, profile.HeadOfStateTermYears),
-                        offices.HeadOfGovernment.Name == profile.HeadOfGovernment.Holder ? profile.OpeningGoverningParties :
-                            state.LegislativeWinner is { } cabinet ? [cabinet.Party] : [])
-                    : null, DescribeLeader(definition, state)));
+                    ? DescribeParliamentary(definition, state, profile, offices)
+                    : null, DescribeLeader(definition, state), selected ? DescribeAssembly(definition, state.Assembly) : null,
+                selected && opens is { } scheduled && scheduled > world.Date
+                    ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw!.Chamber, scheduled) : null));
         }
 
         var territories = scenario.Countries.SelectMany(country => country.Regions).ToDictionary(region => region.Id,
@@ -259,7 +330,8 @@ internal static class WorldViews
                 activity?.GetValueOrDefault(terminal.Id)))], world.CivilTransport?.Movements ?? [])
             : null;
         return new(run.RunId, run.BranchId, world.Date, world.Revision, historical, run.Paused, run.Speed,
-            (double)run.ClockRemainder / SimulationClock.Day, achieved, countries, runner.Events(world.Date), routes, foodMarket,
+            (double)run.ClockRemainder / SimulationClock.Day, achieved, countries,
+            runner.Events(world.Date).Select(item => DescribeEvent(scenario, item)).ToArray(), routes, foodMarket,
             passengerRoutes, healthcareRoutes, civilTransport);
 
         (RouteEndpoint From, RouteEndpoint To) Endpoints(string traffic, string source, string destination)
@@ -274,4 +346,7 @@ internal static class WorldViews
             return (origin, arrival);
         }
     }
+
+    public static EventView DescribeEvent(Scenario scenario, WorldEvent item) =>
+        PoliticalViews.Event(item, item.ElectionWinner is null ? null : scenario.Countries.FirstOrDefault(country => country.Id == item.CountryId));
 }

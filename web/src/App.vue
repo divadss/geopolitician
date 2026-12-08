@@ -513,7 +513,7 @@ onUnmounted(() => {
                   <div v-if="!region"><dt>Government support</dt><dd>{{ numbers.format(country.governmentSupport) }}%</dd></div>
                   <div v-if="!region"><dt>Political regime</dt><dd>{{ country.regime === 'Unspecified' ? '—' : country.regime }}</dd></div>
                   <div v-if="!region && country.leader">
-                    <dt>{{ country.leader.title }}</dt><dd>{{ country.leader.holder }}</dd>
+                    <dt>{{ country.leader.title }}</dt><dd>{{ country.leader.affiliation }}</dd>
                   </div>
                   <template v-if="!region && country.parliamentary">
                     <div
@@ -522,7 +522,7 @@ onUnmounted(() => {
                     >
                       <dt>{{ office.title }}</dt>
                       <dd>
-                        {{ office.holder }}
+                        {{ office.affiliation }}
                         <time class="office-date" :datetime="office.inOfficeSince">
                           {{ office.termYears ? 'Term began' : 'Since' }} {{ displayDate(office.inOfficeSince) }}
                         </time>
@@ -532,6 +532,10 @@ onUnmounted(() => {
                       <dt>Governing parties</dt><dd>{{ country.parliamentary.governingParties.join(', ') }}</dd>
                     </div>
                   </template>
+                  <div v-if="!region && country.assemblyOpening">
+                    <dt>{{ country.assemblyOpening.chamber }} convenes</dt>
+                    <dd>{{ displayDate(country.assemblyOpening.date) }}</dd>
+                  </div>
                   <template v-if="!region && country.election">
                     <div>
                       <dt>{{ country.election.chamber }} {{ country.election.renewsInParts ? 'election interval' : 'term' }}</dt>
@@ -541,16 +545,18 @@ onUnmounted(() => {
                       <dt>{{ country.election.recordedPollingDate ? 'Next' : 'Projected' }} legislative election</dt>
                       <dd>{{ displayDate(country.election.nextElection) }}</dd>
                     </div>
-                    <div v-if="country.election.winner && (!country.election.formsGovernment || !country.parliamentary)">
-                      <dt>Elected party</dt><dd>{{ country.election.winner.party }}</dd>
+                    <div v-if="country.election.winner">
+                      <dt>{{ country.assembly ? 'Largest group' : 'Elected party' }}</dt><dd>{{ country.election.winner.affiliation }}</dd>
                     </div>
-                    <div v-if="!country.parliamentary && !country.leader && country.election.formsGovernment && country.election.winner?.name">
-                      <dt>Head of government</dt><dd>{{ country.election.winner.name }}</dd>
+                    <div v-if="country.assembly?.appointment">
+                      <dt>Government takes office</dt><dd>{{ displayDate(country.assembly.appointment) }}</dd>
+                    </div>
+                    <div v-if="!country.parliamentary && !country.leader && !country.executive && !country.assembly && country.election.formsGovernment && country.election.winner">
+                      <dt>Head of government</dt><dd>{{ country.election.winner.affiliation }}</dd>
                     </div>
                   </template>
                   <template v-if="!region && country.executive">
-                    <div><dt>{{ country.executive.office }}</dt><dd>{{ country.executive.incumbent }}</dd></div>
-                    <div v-if="country.executive.party"><dt>President's party</dt><dd>{{ country.executive.party }}</dd></div>
+                    <div><dt>{{ country.executive.office }}</dt><dd>{{ country.executive.affiliation }}</dd></div>
                     <div><dt>Presidential term</dt><dd>{{ country.executive.termYears }} years</dd></div>
                     <div v-if="country.executive.nextTermYears != null">
                       <dt>Next presidential term</dt><dd>{{ country.executive.nextTermYears }} years</dd>
@@ -561,7 +567,7 @@ onUnmounted(() => {
                     </div>
                     <div v-if="country.executive.presidentElect">
                       <dt>President-elect</dt>
-                      <dd>{{ country.executive.presidentElect.name ?? country.executive.presidentElect.party }}</dd>
+                      <dd>{{ country.executive.presidentElect.affiliation }}</dd>
                     </div>
                     <div><dt>Term started</dt><dd>{{ displayDate(country.executive.termStarted) }}</dd></div>
                     <div v-if="country.executive.nextElection">
@@ -575,20 +581,40 @@ onUnmounted(() => {
                   <div><dt>Policy rate <small>{{ country.currency }}</small></dt><dd>{{ percent(country.policyRate) }}</dd></div>
                 </dl>
                 <template v-if="!region">
+                  <details v-if="country.assembly" class="ballot assembly">
+                    <summary>{{ country.assembly.chamber }} seats</summary>
+                    <p class="assembly-summary">
+                      {{ country.assembly.seats }} seats · {{ country.assembly.majority }} for a majority
+                    </p>
+                    <p v-if="country.assembly.governmentSeats != null" class="assembly-summary">
+                      Government seats {{ country.assembly.governmentSeats }}
+                    </p>
+                    <p v-if="country.assembly.proposedParties?.length" class="assembly-summary">
+                      Incoming government · {{ country.assembly.proposedParties.join(', ') }}
+                    </p>
+                    <table aria-label="Seat allocation">
+                      <thead><tr><th scope="col">Group</th><th scope="col">Seats</th></tr></thead>
+                      <tbody>
+                        <tr v-for="group in country.assembly.groups" :key="group.id">
+                          <th scope="row">
+                            {{ group.name }}
+                            <small v-if="group.governing">Government</small>
+                          </th>
+                          <td>{{ group.seats }}</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </details>
                   <details v-if="country.election?.candidates?.length" class="ballot">
                     <summary>Legislative ballot</summary>
                     <ul>
-                      <li v-for="candidate in country.election.candidates" :key="candidate.party + '/' + candidate.name">
-                        <span>{{ candidate.party }}</span><strong v-if="candidate.name">{{ candidate.name }}</strong>
-                      </li>
+                      <li v-for="candidate in country.election.candidates" :key="candidate.affiliation">{{ candidate.affiliation }}</li>
                     </ul>
                   </details>
                   <details v-if="country.executive?.candidates?.length" class="ballot">
                     <summary>Presidential ballot</summary>
                     <ul>
-                      <li v-for="candidate in country.executive.candidates" :key="candidate.party + '/' + candidate.name">
-                        <span>{{ candidate.party }}</span><strong v-if="candidate.name">{{ candidate.name }}</strong>
-                      </li>
+                      <li v-for="candidate in country.executive.candidates" :key="candidate.affiliation">{{ candidate.affiliation }}</li>
                     </ul>
                   </details>
                 </template>

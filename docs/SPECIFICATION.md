@@ -2003,3 +2003,16 @@ The simulation applies executive amendments from their effective dates, preserve
 ### 2026-12-07 · Electoral autocracies, leaders and global infrastructure
 
 Added legislative calendars for all 57 opening electoral autocracies and separate presidential elections in Russia, Belarus, Iran and Ukraine. Added opening leadership to all 195 countries and persistent country-specific fictional successors when a named candidate is unavailable. Expanded the atlas to 500 airports, 500 ports, 500 rail sites and 96 canals with historical input records. Energy and transport layers are available in a single map disclosure. Infrastructure markers appear at regional zoom and preserve the map view at world scale. The observer displays site names, locations and available call counts. Saved games keep their established run and archive.
+
+
+### 2026-12-08 · Lower-house seats and cabinet formation
+
+Added recorded opening seat distributions for 73 countries and calibrated the simulation with 500 later election records. Legislative results allocate the full chamber, while a cabinet election can lead to single-party, coalition or minority government. Appointments take place after the poll and carry across saves. The observer displays seat counts, the majority threshold, current government seats and pending appointments. Older saves recover a chamber without changing their recorded officeholders.
+
+### 2026-12-08 · Global chambers and public political affiliations
+
+Added 114 opening chambers and 151 further election references. The observer displays seat counts for appointed and indirect bodies, political affiliations for officeholders and ballots, and round infrastructure markers. Saved election reports use the same affiliation labels as new reports. The party and candidate identities used for eligibility remain in the simulation.
+
+### 2026-12-08 · Historical legislative openings
+
+Eight legislatures now convene on their historical dates and receive the documented opening composition. Pakistan and the Comoros continue into sourced legislative election cycles. The observer shows scheduled sittings, current seats and the convening dispatch. Older saves reconstruct active chambers without replaying political events.

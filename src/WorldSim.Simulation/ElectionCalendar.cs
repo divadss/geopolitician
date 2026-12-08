@@ -16,6 +16,7 @@ internal static class ElectionCalendar
             ExecutiveCycle = ExecutiveCalendar.Initialize(definition),
             ParliamentaryOffices = ParliamentaryCalendar.Initialize(definition.ParliamentaryProfile),
             NationalOffice = OpeningCabinet(definition),
+            Assembly = AssemblyCalendar.Initialize(definition.Assembly, start),
         };
 
     public static CountryState Restore(CountryState state, CountryDefinition definition, DateOnly date,
@@ -24,7 +25,9 @@ internal static class ElectionCalendar
         var restored = RestoreLegislature(state, definition, date, readEvent);
         restored = ParliamentaryCalendar.RestoreHeadOfState(restored, definition, date);
         var executive = ExecutiveCalendar.Restore(state, definition, date);
-        return ReferenceEquals(executive, restored.ExecutiveCycle) ? restored : restored with { ExecutiveCycle = executive };
+        var assembly = AssemblyCalendar.Restore(restored, definition, date);
+        return ReferenceEquals(executive, restored.ExecutiveCycle) && ReferenceEquals(assembly, restored.Assembly)
+            ? restored : restored with { ExecutiveCycle = executive, Assembly = assembly };
     }
 
     private static ParliamentaryOfficeholder? OpeningCabinet(CountryDefinition definition) =>
@@ -41,9 +44,14 @@ internal static class ElectionCalendar
     private static CountryState RestoreLegislature(CountryState state, CountryDefinition definition, DateOnly date,
         Func<string, WorldEvent?>? readEvent)
     {
+        if (definition.ElectionLaw is not { } law)
+        {
+            return state.ElectionCycle is null ? state : state with { NextElection = DateOnly.MaxValue, ElectionCycle = null };
+        }
+
         var openingOffices = state.ParliamentaryOffices is null ? ParliamentaryCalendar.Initialize(definition.ParliamentaryProfile) : null;
         var openingCabinet = state.NationalOffice is null ? OpeningCabinet(definition) : null;
-        if ((state.ElectionCycle is not null && openingOffices is null && openingCabinet is null) || definition.ElectionLaw is not { } law)
+        if (state.ElectionCycle is not null && openingOffices is null && openingCabinet is null)
         {
             return state;
         }
@@ -54,13 +62,13 @@ internal static class ElectionCalendar
             if (amendment.EffectiveDate > date) break;
             while (schedule.NextElection < amendment.EffectiveDate)
             {
-                schedule = AdvanceLegislature(schedule, definition, schedule.NextElection, readEvent: readEvent);
+                schedule = AdvanceLegislature(schedule, definition, schedule.NextElection, readEvent: readEvent, restoring: true);
             }
-            schedule = AdvanceLegislature(schedule, definition, amendment.EffectiveDate, readEvent: readEvent);
+            schedule = AdvanceLegislature(schedule, definition, amendment.EffectiveDate, readEvent: readEvent, restoring: true);
         }
         while (schedule.NextElection <= date && schedule.NextElection < DateOnly.MaxValue)
         {
-            schedule = AdvanceLegislature(schedule, definition, schedule.NextElection, readEvent: readEvent);
+            schedule = AdvanceLegislature(schedule, definition, schedule.NextElection, readEvent: readEvent, restoring: true);
         }
         return state with
         {
@@ -74,19 +82,22 @@ internal static class ElectionCalendar
 
     public static bool IsDue(CountryState country, CountryDefinition definition, DateOnly date) =>
         ExecutiveCalendar.IsDue(country.ExecutiveCycle, definition.ExecutiveElectionLaw, date) || ParliamentaryCalendar.IsDue(country, definition, date) ||
+        AssemblyCalendar.IsDue(country, definition, date) ||
         (country.NextElection == date && date < DateOnly.MaxValue) ||
         definition.ElectionLaw?.Amendments?.Any(change => change.EffectiveDate == date) == true;
 
     public static CountryState Advance(CountryState state, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events = null)
     {
-        var legislature = AdvanceLegislature(state, definition, date, events);
+        var convened = AssemblyCalendar.Convene(state, definition, date, events);
+        var cabinet = AssemblyCalendar.Appoint(convened, definition, date, events);
+        var legislature = AdvanceLegislature(cabinet, definition, date, events);
         var parliamentary = ParliamentaryCalendar.AdvanceHeadOfState(legislature, definition, date, events);
         return ExecutiveCalendar.Advance(parliamentary, definition, date, events);
     }
 
     private static CountryState AdvanceLegislature(CountryState state, CountryDefinition definition, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder? events = null, Func<string, WorldEvent?>? readEvent = null)
+        ImmutableArray<WorldEvent>.Builder? events = null, Func<string, WorldEvent?>? readEvent = null, bool restoring = false)
     {
         var law = definition.ElectionLaw;
         var cycle = state.ElectionCycle;
@@ -114,6 +125,21 @@ internal static class ElectionCalendar
 
         if (date != next || next == DateOnly.MaxValue) return state;
 
+        if (cycle is not null)
+        {
+            var term = law?.Amendments?.LastOrDefault(change => change.EffectiveDate <= date);
+            cycle = cycle with { LastElection = date, TermYears = term?.TermYears ?? cycle.TermYears };
+        }
+        state = state with
+        {
+            ElectionCycle = cycle,
+            NextElection = law is not null && cycle is not null ? Project(law, cycle, date) : AddYears(date, 4),
+        };
+        if (!restoring && definition.Assembly is not null)
+        {
+            return AssemblyCalendar.Elect(state, definition, date, reformId, events);
+        }
+
         var formsGovernment = law?.FormsGovernment ?? true;
         var offices = state.ParliamentaryOffices;
         var electionId = EventId(date, "general_election", definition.Id);
@@ -138,33 +164,17 @@ internal static class ElectionCalendar
                 : incumbent ? CabinetRetained : CabinetReplaced;
             if (winner is not null)
             {
-                outcome = $"{CandidateSelection.Describe(winner)} won the election.";
+                outcome = $"{winner.Party} won the election.";
             }
             events.Add(new(electionId, "general_election", date,
                 definition.Id, null, formsGovernment ? "General election" : "Legislative election", outcome, reformId, winner));
         }
-        if (cycle is not null)
+        if (formsGovernment)
         {
-            var term = law?.Amendments?.LastOrDefault(change => change.EffectiveDate <= date);
-            cycle = cycle with { LastElection = date, TermYears = term?.TermYears ?? cycle.TermYears };
-        }
-
-        var nationalOffice = state.NationalOffice;
-        var outgoing = offices?.HeadOfGovernment ?? nationalOffice;
-        if (formsGovernment && outgoing is not null && (!incumbent || (winner?.Name is { } nominee && nominee != outgoing.Name)))
-        {
-            var title = definition.ParliamentaryProfile?.HeadOfGovernment.Title ?? definition.Leadership?.Opening.Title;
-            var incoming = new ParliamentaryOfficeholder(
-                winner?.Name ?? definition.Leadership?.NameFor(date, title ?? "Head of government", outgoing.Name), date);
-            if (offices is not null) offices = offices with { HeadOfGovernment = incoming };
-            else nationalOffice = incoming;
+            state = ParliamentaryCalendar.AppointHeadOfGovernment(state, definition, date, winner?.Name, incumbent);
         }
         return state with
         {
-            ElectionCycle = cycle,
-            NextElection = law is not null && cycle is not null ? Project(law, cycle, date) : AddYears(date, 4),
-            ParliamentaryOffices = offices,
-            NationalOffice = nationalOffice,
             LegislativeWinner = winner ?? (incumbent ? state.LegislativeWinner : null),
             GovernmentTerm = formsGovernment ? state.GovernmentTerm + 1 : state.GovernmentTerm,
             GovernmentSupport = formsGovernment && !incumbent ? 53 : state.GovernmentSupport,

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 
 test('explores a Czech region, follows a cross-border shock and reads a saved date', async ({ page }) => {
   test.setTimeout(60_000)
@@ -106,6 +107,10 @@ test('explores historical transport infrastructure from the live atlas and the a
   await expect(panel.getByText(/Burchardkai/)).toHaveCount(0)
   await expect(panel.getByRole('link')).toHaveCount(0)
   const hamburgMarker = page.getByRole('button', { name: 'Port of Hamburg', exact: true })
+  await expect(hamburgMarker).toHaveCSS('min-height', '24px')
+  await expect(hamburgMarker).toHaveCSS('width', '24px')
+  await expect(hamburgMarker).toHaveCSS('height', '24px')
+  await expect(hamburgMarker).toHaveCSS('border-radius', '50%')
   await hamburgMarker.hover()
   await panel.getByRole('button', { name: 'Territory details' }).click()
   await hamburgMarker.click()
@@ -329,41 +334,44 @@ test('shows independent legislative and presidential schedules in country profil
   const field = name => page.locator('dl > div').filter({ has: page.getByText(name, { exact: true }) }).getByRole('definition')
 
   await country.selectOption('USA')
-  await expect(field('President')).toHaveText('Bill Clinton')
+  await expect(field('President')).toHaveText('Democratic Party')
   await expect(field('House of Representatives term')).toHaveText('2 years')
   await expect(field('Presidential term')).toHaveText('4 years')
   await expect(field('Next legislative election')).toHaveText('7 November 2000')
   await expect(field('Next presidential election')).toHaveText('7 November 2000')
 
   await country.selectOption('MEX')
-  await expect(field('President')).toHaveText('Ernesto Zedillo')
+  await expect(field('President')).toHaveText('Institutional Revolutionary Party')
   await expect(field('Presidential term')).toHaveText('6 years')
   await expect(field('Term started')).toHaveText('1 December 1994')
   await expect(field('Next presidential election')).toHaveText('2 July 2000')
 
   await country.selectOption('BRA')
-  await expect(field('President')).toHaveText('Fernando Henrique Cardoso')
+  await expect(field('President')).toHaveText('Brazilian Social Democratic Party')
   await expect(field('Next presidential election')).toHaveText('6 October 2002')
 
   await country.selectOption('FRA')
-  await expect(field('President')).toHaveText('Jacques Chirac')
+  await expect(field('President')).toHaveText('Rally for the Republic')
   await expect(field('Presidential term')).toHaveText('7 years')
   await expect(field('Next presidential election')).toHaveText('21 April 2002')
   await expect(field('Next presidential term')).toHaveCount(0)
 
   await country.selectOption('ROU')
-  await expect(field('President')).toHaveText('Emil Constantinescu')
+  await expect(field('President')).toHaveText('Democratic Convention of Romania')
   await expect(field('Presidential term')).toHaveText('4 years')
   await expect(field('Next presidential election')).toHaveText('26 November 2000')
 
   await country.selectOption('RUS')
   await expect(field('Political regime')).toHaveText('Electoral autocracy')
-  await expect(field('President')).toHaveText('Vladimir Putin')
+  await expect(field('President')).toHaveText('Independent (national-conservative)')
   await expect(field('Next presidential election')).toHaveText('26 March 2000')
   await expect(field('Next legislative election')).toHaveText('7 December 2003')
 
   await country.selectOption('CHN')
-  await expect(field('President')).toHaveText('Jiang Zemin')
+  await expect(field('President')).toHaveText('Communist Party of China')
+  await page.getByText("National People's Congress seats", { exact: true }).click()
+  await expect(page.getByRole('table', { name: 'Seat allocation' }).getByRole('row', { name: /Communist Party of China 2130/ })).toBeVisible()
+  await expect(field('Next legislative election')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /election law|source/i })).toHaveCount(0)
 })
 
@@ -375,31 +383,39 @@ test('shows parliamentary leaders and governing parties at the opening date', as
   const field = name => page.locator('dl > div').filter({ has: page.getByText(name, { exact: true }) }).getByRole('definition')
 
   await country.selectOption('CZE')
-  await expect(field('Prime Minister')).toContainText('Miloš Zeman')
-  await expect(field('President')).toContainText('Václav Havel')
+  await expect(field('Prime Minister')).toContainText('Czech Social Democratic Party')
+  await expect(field('President')).toContainText('Independent (liberal)')
   await expect(field('President').locator('time')).toHaveAttribute('datetime', '1998-02-02')
   await expect(field('Governing parties')).toHaveText('Czech Social Democratic Party')
+  await page.locator('summary').filter({ hasText: 'Chamber of Deputies seats' }).click()
+  const seats = page.getByRole('table', { name: 'Seat allocation' })
+  await expect(seats.getByRole('row', { name: /Czech Social Democratic Party Government 74/ })).toBeVisible()
+  await expect(page.getByText('200 seats · 101 for a majority', { exact: true })).toBeVisible()
 
   await country.selectOption('DEU')
-  await expect(field('Federal Chancellor')).toContainText('Gerhard Schröder')
-  await expect(field('Federal President')).toContainText('Johannes Rau')
+  await expect(field('Federal Chancellor')).toContainText('Social Democratic Party of Germany')
+  await expect(field('Federal President')).toContainText('Social Democratic Party of Germany')
   await expect(field('Governing parties')).toHaveText('Social Democratic Party, Alliance 90/The Greens')
+  const bundestag = page.locator('details').filter({ has: page.locator('summary').getByText('Bundestag seats', { exact: true }) })
+  await expect(bundestag).toBeVisible()
+  if (await bundestag.getAttribute('open') === null) await bundestag.locator('summary').click()
+  await expect(seats.getByRole('row', { name: /Social Democratic Party of Germany Government 298/ })).toBeVisible()
 
   await country.selectOption('GBR')
-  await expect(field('Prime Minister')).toContainText('Tony Blair')
-  await expect(field('Monarch')).toContainText('Elizabeth II')
+  await expect(field('Prime Minister')).toContainText('Labour Party')
+  await expect(field('Monarch')).toContainText('Independent (nonpartisan)')
   await expect(field('House of Commons term')).toHaveText('Up to 5 years')
   await expect(field('Next legislative election')).toHaveText('7 June 2001')
 
   await country.selectOption('SWE')
-  await expect(field('Prime Minister')).toContainText('Göran Persson')
-  await expect(field('Monarch')).toContainText('Carl XVI Gustaf')
+  await expect(field('Prime Minister')).toContainText('Social Democratic Party')
+  await expect(field('Monarch')).toContainText('Independent (nonpartisan)')
   await expect(field('Riksdag term')).toHaveText('4 years')
   await expect(field('Next legislative election')).toHaveText('15 September 2002')
 })
 
 
-test('shows country ballots for the selected election year', async ({ page }) => {
+test('shows ballot affiliations for the selected year without personal names', async ({ page, request }) => {
   await page.goto('/')
   await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
   const country = page.getByRole('combobox', { name: 'Explore country' })
@@ -411,12 +427,58 @@ test('shows country ballots for the selected election year', async ({ page }) =>
 
   await country.selectOption('USA')
   await page.getByText('Presidential ballot', { exact: true }).click()
-  await expect(page.getByText('Al Gore', { exact: true })).toBeVisible()
-  await expect(page.getByText('George W. Bush', { exact: true })).toBeVisible()
-  await expect(page.getByText('Kamala Harris', { exact: true })).toHaveCount(0)
+  const ballot = page.locator('details').filter({ has: page.getByText('Presidential ballot', { exact: true }) })
+  await expect(ballot.getByText('Democratic Party', { exact: true })).toBeVisible()
+  await expect(ballot.getByText('Republican Party', { exact: true })).toBeVisible()
+  await expect(ballot.getByText('Green Party', { exact: true })).toBeVisible()
+  await expect(page.getByText('George W. Bush', { exact: true })).toHaveCount(0)
+
+  const response = await request.get('/api/v1/worlds/world-2000?date=2000-01-01&territory=USA')
+  expect(response.ok()).toBe(true)
+  const { countries } = await response.json()
+  const { executive } = countries.find(item => item.id === 'USA')
+  expect(executive.candidates).toContainEqual({ affiliation: 'Republican Party' })
+  expect(JSON.stringify(executive)).not.toMatch(/Bill Clinton|George W\. Bush|Al Gore/)
+
+  await country.selectOption('RUS')
+  if (await ballot.getAttribute('open') === null) await page.getByText('Presidential ballot', { exact: true }).click()
+  await expect(ballot.getByText('Independent (liberal)', { exact: true })).toBeVisible()
 
   await country.selectOption('CZE')
-  await page.getByText('Legislative ballot', { exact: true }).click()
-  await expect(page.getByText('Václav Klaus', { exact: true })).toBeVisible()
-  await expect(page.getByText('Petr Fiala', { exact: true })).toHaveCount(0)
+  const legislature = page.locator('details').filter({ has: page.getByText('Legislative ballot', { exact: true }) })
+  await legislature.locator('summary').click()
+  await expect(legislature.getByText('Civic Democratic Party', { exact: true })).toBeVisible()
+  await expect(page.getByText('Václav Klaus', { exact: true })).toHaveCount(0)
+})
+
+test('shows a scheduled assembly in the opening archive and seats once it convenes', async ({ page, request }) => {
+  test.setTimeout(60_000)
+  await page.goto('/')
+  const archive = page.getByLabel('Saved snapshot')
+  await archive.selectOption('2000-01-01')
+  const country = page.getByRole('combobox', { name: 'Explore country' })
+  await country.selectOption('PAK')
+  await expect(page.getByText('National Assembly convenes', { exact: true })).toBeVisible()
+  await expect(page.getByText('16 November 2002', { exact: true })).toBeVisible()
+  await expect(page.getByText('Next legislative election', { exact: true })).toHaveCount(0)
+  await country.selectOption('SOM')
+  await expect(page.getByText('Transitional National Assembly convenes', { exact: true })).toBeVisible()
+  await expect(page.getByText('13 August 2000', { exact: true })).toBeVisible()
+  await expect(page.getByText('Transitional National Assembly seats', { exact: true })).toHaveCount(0)
+
+  const world = '/api/v1/worlds/world-2000'
+  let { date } = await (await request.get(world)).json()
+  while (date < '2000-08-13') {
+    const response = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    expect(response.ok()).toBe(true)
+    date = (await response.json()).date
+  }
+  await page.getByRole('button', { name: 'Back to live' }).click()
+  await page.getByText('Transitional National Assembly seats', { exact: true }).click()
+  await expect(page.getByRole('table', { name: 'Seat allocation' }).getByRole('row', { name: /Transitional conference delegates 245/ })).toBeVisible()
+  await expect(page.getByText('Transitional National Assembly convenes', { exact: true })).toHaveCount(0)
+
+  const response = await request.get(world + '/event?eventId=' + encodeURIComponent('2000-08-13/legislature_convened/SOM'))
+  expect(response.ok()).toBe(true)
+  expect(await response.json()).toMatchObject({ title: 'Legislature convenes', countryId: 'SOM', date: '2000-08-13' })
 })

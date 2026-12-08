@@ -199,13 +199,12 @@ export interface Region extends Territory {
 }
 
 interface ElectionCandidate {
-  name: string | null
-  party: string
+  affiliation: string
 }
 
 interface ParliamentaryOffice {
   title: string
-  holder: string | null
+  affiliation: string
   inOfficeSince: string
   termYears: number | null
 }
@@ -230,6 +229,17 @@ export interface Country extends Territory {
     winner: ElectionCandidate | null
     candidates: ElectionCandidate[] | null
   } | null
+  assembly: {
+    chamber: string
+    formed: string
+    seats: number
+    majority: number
+    governmentSeats: number | null
+    groups: { id: string; name: string; seats: number; governing: boolean }[]
+    appointment: string | null
+    proposedParties: string[] | null
+  } | null
+  assemblyOpening: { chamber: string; date: string } | null
   leader: ParliamentaryOffice | null
   parliamentary: {
     headOfGovernment: ParliamentaryOffice
@@ -238,7 +248,7 @@ export interface Country extends Territory {
   } | null
   executive: {
     office: string
-    incumbent: string | null
+    affiliation: string
     termStarted: string
     termYears: number
     nextTermYears: number | null
@@ -247,7 +257,6 @@ export interface Country extends Territory {
     nextElection: string | null
     recordedPollingDate: boolean
     inauguration: string | null
-    party: string | null
     presidentElect: ElectionCandidate | null
     candidates: ElectionCandidate[] | null
   } | null

@@ -1,0 +1,567 @@
+{
+  "AFG": {
+    "leader": "Taliban"
+  },
+  "AGO": {
+    "leader": "Popular Movement for the Liberation of Angola"
+  },
+  "AND": {
+    "leader": "Liberal Union"
+  },
+  "ARE": {
+    "leader": "Independent (monarchist)"
+  },
+  "ARG": {
+    "leader": "Radical Civic Union"
+  },
+  "ARM": {
+    "leader": "Independent (national-conservative)"
+  },
+  "ATG": {
+    "leader": "Antigua Labour Party"
+  },
+  "AUT": {
+    "executive": "Independent (conservative)",
+    "independentCandidates": {
+      "AT998-thomas-klestil": "conservative",
+      "AT998-irmgard-griss": "liberal",
+      "AT998-tassilo-wallentin": "right-wing populist",
+      "AT998-gerald-grosz": "right-wing populist",
+      "AT998-heinrich-staudinger": "environmentalist"
+    }
+  },
+  "BDI": {
+    "leader": "Union for National Progress"
+  },
+  "BEN": {
+    "leader": "Independent (pragmatist)"
+  },
+  "BFA": {
+    "leader": "Congress for Democracy and Progress"
+  },
+  "BGD": {
+    "leader": "Awami League"
+  },
+  "BGR": {
+    "independentCandidates": {
+      "BG998-petar-stoyanov": "conservative",
+      "BG998-rumen-radev": "social democrat",
+      "BG998-plamen-oresharski": "technocratic",
+      "BG998-lozan-panov": "liberal"
+    }
+  },
+  "BHR": {
+    "leader": "Independent (monarchist)"
+  },
+  "BIH": {
+    "leader": "Croatian Democratic Union of Bosnia and Herzegovina"
+  },
+  "BLR": {
+    "leader": "Independent (authoritarian populist)",
+    "executive": "Independent (authoritarian populist)",
+    "independentCandidates": {
+      "BY-LUKASHENKO": "authoritarian populist",
+      "BY-GONCHARIK": "trade unionist"
+    }
+  },
+  "BLZ": {
+    "leader": "People's United Party"
+  },
+  "BRN": {
+    "leader": "Independent (monarchist)"
+  },
+  "BTN": {
+    "leader": "Independent (monarchist)"
+  },
+  "BWA": {
+    "leader": "Botswana Democratic Party"
+  },
+  "CAF": {
+    "leader": "Movement for the Liberation of the Central African People"
+  },
+  "CIV": {
+    "leader": "Independent (military)"
+  },
+  "CMR": {
+    "leader": "Cameroon People's Democratic Movement"
+  },
+  "COD": {
+    "leader": "Alliance of Democratic Forces for the Liberation of Congo"
+  },
+  "COG": {
+    "leader": "Congolese Labour Party"
+  },
+  "COM": {
+    "leader": "Independent (military)"
+  },
+  "CPV": {
+    "leader": "Movement for Democracy"
+  },
+  "CUB": {
+    "leader": "Communist Party of Cuba"
+  },
+  "CYP": {
+    "independentCandidates": {
+      "CY998-alecos-markides": "conservative",
+      "CY998-nikos-christodoulides": "centrist",
+      "CY998-andreas-mavroyiannis": "progressive",
+      "CY998-achilleas-demetriades": "liberal"
+    }
+  },
+  "CZE": {
+    "headOfState": "Independent (liberal)"
+  },
+  "DEU": {
+    "leader": "Social Democratic Party of Germany",
+    "headOfState": "Social Democratic Party of Germany"
+  },
+  "DJI": {
+    "leader": "People's Rally for Progress"
+  },
+  "DMA": {
+    "leader": "United Workers' Party"
+  },
+  "DZA": {
+    "leader": "Independent (nationalist)"
+  },
+  "ECU": {
+    "leader": "Popular Democracy"
+  },
+  "EGY": {
+    "leader": "National Democratic Party"
+  },
+  "ERI": {
+    "leader": "People's Front for Democracy and Justice"
+  },
+  "ETH": {
+    "leader": "Ethiopian People's Revolutionary Democratic Front"
+  },
+  "FIN": {
+    "independentCandidates": {
+      "FI998-sauli-niinistö": "liberal conservative",
+      "FI998-paavo-väyrynen": "agrarian centrist",
+      "FI998-pekka-haavisto": "environmentalist",
+      "FI998-olli-rehn": "agrarian centrist"
+    }
+  },
+  "FJI": {
+    "leader": "Fiji Labour Party"
+  },
+  "FRA": {
+    "independentCandidates": {
+      "FR998-jose-bove": "environmentalist",
+      "FR998-jean-lassalle": "agrarian centrist"
+    }
+  },
+  "FSM": {
+    "leader": "Independent (nonpartisan)"
+  },
+  "GAB": {
+    "leader": "Gabonese Democratic Party"
+  },
+  "GBR": {
+    "headOfState": "Independent (nonpartisan)"
+  },
+  "GIN": {
+    "leader": "Party of Unity and Progress"
+  },
+  "GMB": {
+    "leader": "Alliance for Patriotic Reorientation and Construction"
+  },
+  "GNB": {
+    "leader": "African Party for the Independence of Guinea and Cape Verde"
+  },
+  "GNQ": {
+    "leader": "Democratic Party of Equatorial Guinea"
+  },
+  "GRD": {
+    "leader": "New National Party"
+  },
+  "GTM": {
+    "leader": "National Advancement Party"
+  },
+  "GUY": {
+    "leader": "People's Progressive Party"
+  },
+  "HRV": {
+    "leader": "Croatian Democratic Union"
+  },
+  "HTI": {
+    "leader": "Lavalas Family"
+  },
+  "CHE": {
+    "leader": "Swiss People's Party"
+  },
+  "CHN": {
+    "leader": "Communist Party of China"
+  },
+  "IDN": {
+    "leader": "National Awakening Party"
+  },
+  "IRN": {
+    "leader": "Independent (Islamist conservative)",
+    "executive": "Association of Combatant Clerics"
+  },
+  "IRQ": {
+    "leader": "Arab Socialist Ba'ath Party"
+  },
+  "JOR": {
+    "leader": "Independent (monarchist)"
+  },
+  "KAZ": {
+    "leader": "Otan"
+  },
+  "KEN": {
+    "leader": "Kenya African National Union"
+  },
+  "KGZ": {
+    "leader": "Independent (reformist)"
+  },
+  "KHM": {
+    "leader": "Cambodian People's Party"
+  },
+  "KIR": {
+    "leader": "Independent (nonpartisan)"
+  },
+  "KNA": {
+    "leader": "Saint Kitts and Nevis Labour Party"
+  },
+  "KOR": {
+    "independentCandidates": {
+      "KR998-hoi-chang-lee": "conservative",
+      "KR998-soon-ja-kim": "labour left"
+    }
+  },
+  "KWT": {
+    "leader": "Independent (monarchist)"
+  },
+  "LAO": {
+    "leader": "Lao People's Revolutionary Party"
+  },
+  "LBN": {
+    "leader": "Independent (reformist)"
+  },
+  "LBR": {
+    "leader": "National Patriotic Party"
+  },
+  "LBY": {
+    "leader": "Independent (Arab nationalist)"
+  },
+  "LCA": {
+    "leader": "Saint Lucia Labour Party"
+  },
+  "LIE": {
+    "leader": "Independent (monarchist)"
+  },
+  "LKA": {
+    "leader": "Sri Lanka Freedom Party"
+  },
+  "LSO": {
+    "leader": "Lesotho Congress for Democracy"
+  },
+  "LTU": {
+    "executive": "Independent (liberal)",
+    "independentCandidates": {
+      "LT998-valdas-adamkus": "liberal",
+      "LT998-petras-austrevicius": "liberal",
+      "LT998-dalia-grybauskaitė": "centrist",
+      "LT998-ingrida-šimonytė": "liberal conservative",
+      "LT998-gitanas-nausėda": "centrist",
+      "LT998-saulius-skvernelis": "centrist",
+      "LT998-arvydas-juozaitis": "national conservative",
+      "LT998-dainius-žalimas": "liberal"
+    }
+  },
+  "MAR": {
+    "leader": "Independent (monarchist)"
+  },
+  "MCO": {
+    "leader": "Independent (monarchist)"
+  },
+  "MDA": {
+    "leader": "Independent (centrist)"
+  },
+  "MDG": {
+    "leader": "Association for the Rebirth of Madagascar"
+  },
+  "MDV": {
+    "leader": "Independent (conservative)"
+  },
+  "MEX": {
+    "independentCandidates": {
+      "MX998-jaime-rodríguez-calderón": "populist",
+      "MX998-margarita-zavala": "conservative"
+    }
+  },
+  "MHL": {
+    "leader": "Independent (nonpartisan)"
+  },
+  "MLI": {
+    "leader": "Alliance for Democracy in Mali"
+  },
+  "MMR": {
+    "leader": "Independent (military)"
+  },
+  "MNG": {
+    "leader": "Mongolian People's Revolutionary Party"
+  },
+  "MOZ": {
+    "leader": "Mozambique Liberation Front"
+  },
+  "MRT": {
+    "leader": "Democratic and Social Republican Party"
+  },
+  "MWI": {
+    "leader": "United Democratic Front"
+  },
+  "MYS": {
+    "leader": "United Malays National Organisation"
+  },
+  "NAM": {
+    "leader": "South West Africa People's Organisation"
+  },
+  "NER": {
+    "leader": "National Movement for the Development of Society"
+  },
+  "NGA": {
+    "leader": "People's Democratic Party"
+  },
+  "NIC": {
+    "leader": "Constitutionalist Liberal Party"
+  },
+  "NPL": {
+    "leader": "Nepali Congress"
+  },
+  "NRU": {
+    "leader": "Independent (nonpartisan)"
+  },
+  "OMN": {
+    "leader": "Independent (monarchist)"
+  },
+  "PAK": {
+    "leader": "Independent (military)"
+  },
+  "PAN": {
+    "leader": "Arnulfista Party"
+  },
+  "PHL": {
+    "leader": "Struggle of the Filipino Masses"
+  },
+  "PLW": {
+    "leader": "Independent (nonpartisan)"
+  },
+  "PNG": {
+    "leader": "People's Democratic Movement"
+  },
+  "POL": {
+    "independentCandidates": {
+      "PL998-andrzej-marian-olechowski": "liberal",
+      "PL998-janusz-ryszard-korwin-mikke": "right-libertarian",
+      "PL998-pawel-piotr-kukiz": "anti-establishment",
+      "PL998-gregorz-michal-braun": "national conservative",
+      "PL998-andrzej-sebastian-duda": "national conservative",
+      "PL998-szymon-franciszek-hołownia": "centrist",
+      "PL998-karol-nawrocki": "national conservative",
+      "PL998-magdalena-biejat": "social democrat",
+      "PL998-joanna-senyszyn": "social democrat"
+    }
+  },
+  "PRK": {
+    "leader": "Workers' Party of Korea"
+  },
+  "PRT": {
+    "independentCandidates": {
+      "PT998-manuel-alegre-duarte": "socialist",
+      "PT998-antónio-sampaio-da-nóvoa": "progressive",
+      "PT998-maria-de-belém": "social democrat",
+      "PT998-vitorino-silva": "populist",
+      "PT998-ana-gomes": "socialist"
+    }
+  },
+  "PSX": {
+    "leader": "Fatah"
+  },
+  "QAT": {
+    "leader": "Independent (monarchist)"
+  },
+  "ROU": {
+    "leader": "Independent (technocratic)",
+    "independentCandidates": {
+      "RO998-constantin-mugurel-isarescu": "technocratic",
+      "RO998-sorin-mircea-oprescu": "social democrat",
+      "RO998-călin-popescu-tariceanu": "liberal",
+      "RO998-monica-macovei": "liberal reformist",
+      "RO-IND-GEORGESCU": "ultranationalist",
+      "RO-IND-GEOANA": "social democrat",
+      "RO998-nicușor-dan": "liberal",
+      "RO-IND-DAN": "liberal",
+      "RO998-victor-ponta": "social democrat",
+      "RO-IND-PONTA": "social democrat"
+    }
+  },
+  "RUS": {
+    "executive": "Independent (national-conservative)",
+    "independentCandidates": {
+      "RU998-boris-yeltsin": "liberal reformist",
+      "RU998-vladimir-putin": "national-conservative",
+      "RU998-konstantin-titov": "liberal",
+      "RU998-stanislav-govorukhin": "national conservative",
+      "RU998-sergei-glazier": "left nationalist",
+      "RU998-irina-mutsuavna-khakamada": "liberal",
+      "RU998-mikhail-prokhorov": "liberal"
+    }
+  },
+  "RWA": {
+    "leader": "Rwandan Patriotic Front"
+  },
+  "SAU": {
+    "leader": "Independent (monarchist)"
+  },
+  "SDN": {
+    "leader": "National Congress Party"
+  },
+  "SDS": {
+    "leader": "Sudan People's Liberation Movement"
+  },
+  "SEN": {
+    "leader": "Socialist Party of Senegal"
+  },
+  "SGP": {
+    "leader": "People's Action Party"
+  },
+  "SLB": {
+    "leader": "Solomon Islands Liberal Party"
+  },
+  "SLE": {
+    "leader": "Sierra Leone People's Party"
+  },
+  "SMR": {
+    "leader": "Sammarinese Socialist Party / Sammarinese Christian Democratic Party"
+  },
+  "SOM": {
+    "leader": "Somali National Alliance"
+  },
+  "STP": {
+    "leader": "Independent Democratic Action"
+  },
+  "SUR": {
+    "leader": "National Democratic Party"
+  },
+  "SVK": {
+    "independentCandidates": {
+      "SK998-rudolf-schuster": "centrist",
+      "SK998-andrej-kiska": "liberal",
+      "SK998-radoslav-procházka": "conservative",
+      "SK998-ján-čarnogurský": "Christian democrat",
+      "SK998-štefan-harabin": "national conservative",
+      "SK998-eduard-chmelár": "democratic socialist",
+      "SK998-ivan-korčok": "liberal"
+    }
+  },
+  "SVN": {
+    "executive": "Independent (social democrat)",
+    "independentCandidates": {
+      "SI998-danilo-türk": "centre-left",
+      "SI998-borut-pahor": "social democrat",
+      "SI998-nataša-pirc-musar": "liberal",
+      "SI998-vladimir-prebilič": "environmentalist"
+    }
+  },
+  "SWE": {
+    "headOfState": "Independent (nonpartisan)"
+  },
+  "SWZ": {
+    "leader": "Independent (monarchist)"
+  },
+  "SYC": {
+    "leader": "Seychelles People's Progressive Front"
+  },
+  "SYR": {
+    "leader": "Arab Socialist Ba'ath Party"
+  },
+  "TCD": {
+    "leader": "Patriotic Salvation Movement"
+  },
+  "TGO": {
+    "leader": "Rally of the Togolese People"
+  },
+  "THA": {
+    "leader": "Democrat Party"
+  },
+  "TJK": {
+    "leader": "People's Democratic Party of Tajikistan"
+  },
+  "TKM": {
+    "leader": "Democratic Party of Turkmenistan"
+  },
+  "TLS": {
+    "leader": "Independent (nonpartisan)"
+  },
+  "TON": {
+    "leader": "Independent (monarchist)"
+  },
+  "TUN": {
+    "leader": "Democratic Constitutional Rally"
+  },
+  "TUV": {
+    "leader": "Independent (nonpartisan)"
+  },
+  "TZA": {
+    "leader": "Party of the Revolution"
+  },
+  "UGA": {
+    "leader": "National Resistance Movement"
+  },
+  "UKR": {
+    "executive": "Independent (centrist)",
+    "independentCandidates": {
+      "UA998-leonid-kuchma": "centrist",
+      "UA998-anatoliy-kinakh": "centrist",
+      "UA998-serhiy-tihipko": "centre-right",
+      "UA998-arseniy-yatsenyuk": "liberal",
+      "UA998-viktor-yushchenko": "national democrat",
+      "UA998-anatoliy-hrytsenko": "liberal reformist",
+      "UA998-petro-poroshenko": "liberal conservative",
+      "UA998-yuriy-boyko": "Russophile"
+    }
+  },
+  "URY": {
+    "leader": "Colorado Party"
+  },
+  "USA": {
+    "independentCandidates": {
+      "US998-ralph-nader": "progressive",
+      "US998-evan-mcmullin": "conservative"
+    }
+  },
+  "UZB": {
+    "leader": "Fidokorlar National Democratic Party"
+  },
+  "VAT": {
+    "leader": "Independent (Catholic social conservatism)"
+  },
+  "VCT": {
+    "leader": "New Democratic Party"
+  },
+  "VEN": {
+    "leader": "Fifth Republic Movement"
+  },
+  "VNM": {
+    "leader": "Communist Party of Vietnam"
+  },
+  "VUT": {
+    "leader": "Melanesian Progressive Party"
+  },
+  "WSM": {
+    "leader": "Human Rights Protection Party"
+  },
+  "YEM": {
+    "leader": "General People's Congress"
+  },
+  "ZMB": {
+    "leader": "Movement for Multiparty Democracy"
+  },
+  "ZWE": {
+    "leader": "Zimbabwe African National Union – Patriotic Front"
+  }
+}

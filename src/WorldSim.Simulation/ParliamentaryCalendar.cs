@@ -9,6 +9,18 @@ internal static class ParliamentaryCalendar
         profile is null ? null : new(new(profile.HeadOfGovernment.Holder, profile.HeadOfGovernment.InOfficeSince),
             new(profile.HeadOfState.Holder, profile.HeadOfState.InOfficeSince));
 
+    public static CountryState AppointHeadOfGovernment(CountryState state, CountryDefinition definition, DateOnly date,
+        string? nominee, bool retained)
+    {
+        var offices = state.ParliamentaryOffices;
+        var outgoing = offices?.HeadOfGovernment ?? state.NationalOffice;
+        if (outgoing is null || (retained && (nominee is null || nominee == outgoing.Name))) return state;
+
+        var title = definition.ParliamentaryProfile?.HeadOfGovernment.Title ?? definition.Leadership?.Opening.Title ?? "Head of government";
+        var incoming = new ParliamentaryOfficeholder(nominee ?? definition.Leadership?.NameFor(date, title, outgoing.Name), date);
+        return offices is null ? state with { NationalOffice = incoming } : state with { ParliamentaryOffices = offices with { HeadOfGovernment = incoming } };
+    }
+
     public static bool IsDue(CountryState state, CountryDefinition definition, DateOnly date) =>
         state.ParliamentaryOffices is { } offices && date < DateOnly.MaxValue &&
         date == NextHeadOfStateTerm(offices, definition.ParliamentaryProfile);

@@ -1,5 +1,9 @@
 {
   "ballotsFile": "competitive-ballots.json",
+  "assembliesFile": "assemblies-2000.json",
+  "additionalAssembliesFile": "assemblies-2000-supplement.json",
+  "affiliationsFile": "political-affiliations-2000.json",
+  "noOpeningLegislatures": ["AFG", "BRN", "COM", "COD", "MMR", "PAK", "SOM", "SDS"],
   "schedules": {
     "cabinet-3-estimate": {
       "termYears": 3,
@@ -321,6 +325,14 @@
       "firstPoll": "2002-03-10",
       "termSource": "https://www.cancilleria.gov.co/sites/default/files/Normograma/docs/constitucion_politica_1991.htm",
       "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
+    },
+    "COM": {
+      "schedule": "legislative-5",
+      "chamber": "Assembly of the Union",
+      "previousPoll": "2004-04-25",
+      "firstPoll": "2009-12-06",
+      "termSource": "https://www.elibrary.imf.org/view/journals/002/2004/233/article-A002-en.xml",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2069_09.htm"
     },
     "CPV": {
       "schedule": "cabinet-5-estimate",
@@ -941,6 +953,14 @@
       "termSource": "https://www.legislation.govt.nz/act/public/1986/114/en/latest/sections/DLM94241/",
       "electionSource": "https://doi.org/10.7910/DVN/5OAH7P"
     },
+    "PAK": {
+      "schedule": "cabinet-5-maximum",
+      "chamber": "National Assembly",
+      "previousPoll": "2002-10-10",
+      "firstPoll": "2008-02-18",
+      "termSource": "https://na.gov.pk/uploads/documents/640b00c9009d8_878.pdf#page=38",
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2241_08.htm"
+    },
     "PAN": {
       "schedule": "legislative-5-estimate",
       "chamber": "Legislative Assembly",
@@ -1046,7 +1066,7 @@
     "SEN": {
       "schedule": "cabinet-5-estimate",
       "chamber": "National Assembly",
-      "previousPoll": "1999-01-24",
+      "previousPoll": "1998-05-24",
       "firstPoll": "2001-04-29",
       "termSource": "https://data.ipu.org/parliament/SN/SN-LC01/",
       "electionSource": "https://data.ipu.org/election-summary/HTML/2277_01.htm"
@@ -1061,10 +1081,10 @@
     },
     "SLB": {
       "schedule": "cabinet-4-estimate",
-      "chamber": "Legislature",
-      "previousPoll": "1984-10-24",
+      "chamber": "National Parliament",
+      "previousPoll": "1997-08-06",
       "firstPoll": "2001-12-05",
-      "electionSource": "https://nelda.co/"
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2289_97.htm"
     },
     "SLV": {
       "schedule": "legislative-3-estimate",
@@ -1124,10 +1144,10 @@
     },
     "SYC": {
       "schedule": "legislative-4-estimate",
-      "chamber": "Legislature",
-      "previousPoll": "1987-12-06",
+      "chamber": "National Assembly",
+      "previousPoll": "1998-03-20",
       "firstPoll": "2002-12-06",
-      "electionSource": "https://nelda.co/"
+      "electionSource": "https://data.ipu.org/election-summary/HTML/2279_98.htm"
     },
     "SYR": {
       "schedule": "legislative-4",
