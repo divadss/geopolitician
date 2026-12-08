@@ -1,14 +1,24 @@
 import type { Territory } from './api'
+import { politicalAxes } from './political-axes'
+import type { PoliticalAxis } from './political-axes'
 
 export type Metric = 'none' | 'density' | 'gdp' | 'unemployment' | 'regime'
   | 'tourismNights' | 'tourismOccupancy' | 'tourismReceipts' | 'tourismShare'
-  | 'educationCoverage' | 'healthcareCoverage' | 'crimeRate'
+  | 'educationCoverage' | 'healthcareCoverage' | 'crimeRate' | `politics-${PoliticalAxis}`
 export type Basemap = 'political' | 'physical' | 'combined'
 export type MapLevel = 'auto' | 'country' | 'region'
 
-const regimes = ['Closed autocracy', 'Electoral autocracy', 'Electoral democracy', 'Liberal democracy', 'Special administration']
+const regimes = ['Closed autocracy', 'Electoral autocracy', 'Electoral democracy', 'Liberal democracy', 'Special administration', 'Stateless administration']
+type AxisMetric = { label: string; legend: string[]; bounds: number[]; value: (item: Territory) => number | null }
+const axisMetrics = Object.fromEntries(politicalAxes.map(([key, label], index) => [`politics-${key}`, {
+  label,
+  legend: ['0–19', '20–39', '40–59', '60–79', '80–100'],
+  bounds: [20, 40, 60, 80],
+  value: (item: Territory) => 'politicalAxes' in item && Array.isArray(item.politicalAxes)
+    ? item.politicalAxes[index] ?? null : null,
+}])) as Record<`politics-${PoliticalAxis}`, AxisMetric>
 
-export const metrics: Record<Metric, { label: string; legend: string[]; bounds: number[]; value: (item: Territory) => number | null }> = {
+export const metrics: Record<Metric, AxisMetric> = {
   none: { label: 'No indicator', legend: [], bounds: [], value: () => 0 },
   density: {
     label: 'Population density', legend: ['< 50', '50–99', '100–199', '200–999', '1,000+'],
@@ -23,12 +33,13 @@ export const metrics: Record<Metric, { label: string; legend: string[]; bounds: 
     bounds: [0.04, 0.06, 0.08, 0.12], value: item => 1 - item.employment,
   },
   regime: {
-    label: 'Political regime', legend: regimes, bounds: [1, 2, 3, 4],
+    label: 'Political regime', legend: regimes, bounds: [1, 2, 3, 4, 5],
     value: item => {
       if (!('regime' in item)) return null
       const regime = String(item.regime)
-      const index = regimes.indexOf(regime === 'International administration' || regime === 'Disputed administration'
-        ? 'Special administration' : regime)
+      const label = regime.startsWith('Anarcho-') ? 'Stateless administration' :
+        regime === 'International administration' || regime === 'Disputed administration' ? 'Special administration' : regime
+      const index = regimes.indexOf(label)
       return index >= 0 ? index : null
     },
   },
@@ -64,6 +75,9 @@ export const metrics: Record<Metric, { label: string; legend: string[]; bounds: 
     bounds: [0.00002, 0.00005, 0.0001, 0.0002],
     value: item => item.tourism?.grossValueAdded ? item.tourism.visitorValueAdded / item.tourism.grossValueAdded : null,
   },
+  ...axisMetrics,
 }
 
-export const palette = ['#335862', '#447b80', '#68a49a', '#9acaaf', '#d2e8ad']
+export const nationalMetric = (metric: Metric) => metric === 'regime' || metric === 'crimeRate' || metric.startsWith('politics-')
+
+export const palette = ['#335862', '#447b80', '#68a49a', '#9acaaf', '#d2e8ad', '#e3b674']

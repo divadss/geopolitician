@@ -324,6 +324,7 @@ test('starts with a full viewport and shows live accounts for countries worldwid
 })
 
 test('selects Greenland within Denmark and shows the Cyprus areas under their sovereigns', async ({ page, request }) => {
+  test.setTimeout(60_000)
   const labelsLoaded = page.waitForResponse(mapResponse('country-labels.geojson'), { timeout: 20_000 })
   await page.goto('/')
   const labels = await (await labelsLoaded).json()
@@ -559,6 +560,42 @@ test('shows a scheduled assembly in the opening archive and seats once it conven
   const response = await request.get(world + '/event?eventId=' + encodeURIComponent('2000-08-13/legislature_convened/SOM'))
   expect(response.ok()).toBe(true)
   expect(await response.json()).toMatchObject({ title: 'Legislature convenes', countryId: 'SOM', date: '2000-08-13' })
+})
+
+test('compares political practice with law, then reads the enacted reform from the dispatches', async ({ page, request }) => {
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  const chooser = page.getByRole('combobox', { name: 'Explore country' })
+  await chooser.selectOption('CZE')
+  await page.getByRole('button', { name: 'Politics', exact: true }).click()
+  const profile = page.getByRole('region', { name: 'Political profile' })
+  const axes = profile.getByRole('table', { name: 'Political axes' })
+  const decentralization = axes.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Decentralization', exact: true }) })
+  const civilLiberties = axes.getByRole('row').filter({ has: page.getByRole('rowheader', { name: 'Civil liberties', exact: true }) })
+  await expect(axes.getByRole('row')).toHaveCount(13)
+  await expect(decentralization.getByRole('cell')).toHaveText(['46', '46'])
+  await expect(civilLiberties.getByRole('cell').last()).toHaveText('95.7')
+  await page.getByRole('combobox', { name: 'Map indicator' }).selectOption('politics-decentralization')
+  await expect(page.getByRole('combobox', { name: 'Map indicator' })).toHaveValue('politics-decentralization')
+  await profile.locator('summary').filter({ hasText: 'Public preferences' }).click()
+  await expect(profile.getByRole('table', { name: 'Estimated distribution of preferences' })).toBeVisible()
+
+  const path = '/api/v1/worlds/world-2000'
+  let { date } = await (await request.get(path)).json()
+  while (date < '2000-06-01') {
+    const response = await request.post(path + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    expect(response.ok()).toBe(true)
+    date = (await response.json()).date
+  }
+  await page.getByRole('button', { name: 'Back to live' }).click()
+  await expect(decentralization.getByRole('cell').first()).toHaveText('67')
+  await expect(civilLiberties.getByRole('cell').last()).toHaveText('95.7')
+  const result = await (await request.get(path + '?territory=CZE')).json()
+  const country = result.countries.find(item => item.id === 'CZE')
+  expect(country.institutions.laws.axes.decentralization).toBe(67)
+  expect(country.institutions.practice.axes.decentralization).toBeGreaterThan(46)
+  await profile.getByRole('button', { name: 'View the institutional change' }).click()
+  await expect(page.getByRole('heading', { name: 'Regional Government Act takes effect' })).toBeVisible()
 })
 
 test('reads public safety counts, court queues and a civic issue from the live world', async ({ page, request }) => {

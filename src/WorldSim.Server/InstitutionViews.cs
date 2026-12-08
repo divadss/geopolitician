@@ -1,0 +1,85 @@
+using WorldSim.Core;
+
+namespace WorldSim.Server;
+
+internal sealed record InstitutionView(string Form, string Succession, string Legislature, string Executive,
+    bool Estimated, double Capacity, InstitutionRules Laws, InstitutionRules Practice, DateOnly Since, string? Arrangement,
+    PoliticalPreferences Preferences, PoliticalProgramView[] Programs, DateOnly? EffectiveOn, double? TransitionProgress,
+    string? CauseId, PartyPlatform? CoalitionProgramme, bool HasHistoricalEvidence);
+
+internal sealed record PoliticalProgramView(string Affiliation, double EconomicFreedom, double SocialProgress);
+
+internal sealed record RegionalBallotView(long Eligible, long Turnout, string Allocation, IReadOnlyList<RegionalVoteView> Groups);
+
+internal sealed record RegionalVoteView(string Affiliation, long Votes, int? Seats);
+
+internal static class InstitutionViews
+{
+    public static double[] Scores(PoliticalAxes axes) =>
+    [
+        axes.Competition, axes.ExecutiveChecks, axes.CivilLiberties, axes.Economic.Index, axes.SocialProgress,
+        axes.Decentralization, axes.DirectParticipation, axes.Secularity, axes.MarketCoordination, axes.Redistribution,
+        axes.CivilianControl, axes.InternationalOpenness,
+    ];
+
+    public static string Regime(CountryDefinition country, InstitutionState? state)
+    {
+        if (state is null) return country.Regime;
+        if (!state.HasState) return state.Arrangement ?? "Stateless administration";
+        if (country.Regime is "International administration" or "Disputed administration") return country.Regime;
+        var axes = state.Practice.Axes;
+        if (country.InstitutionEvidence is not null)
+        {
+            var opening = InstitutionProfiles.Opening(country).Practice.Axes;
+            if (axes.Competition == opening.Competition && axes.ExecutiveChecks == opening.ExecutiveChecks &&
+                axes.CivilLiberties == opening.CivilLiberties)
+                return country.Regime;
+        }
+        if (axes.Competition >= 80 && axes.ExecutiveChecks >= 75 && axes.CivilLiberties >= 75) return "Liberal democracy";
+        if (axes.Competition >= 60) return "Electoral democracy";
+        if (axes.Competition >= 32 && country.Regime != "Unspecified") return "Electoral autocracy";
+        return axes.Competition < 32 ? "Closed autocracy" : country.Regime;
+    }
+
+    public static InstitutionView Describe(CountryDefinition country, CountryState state, InstitutionalProfile opening,
+        InstitutionState? current)
+    {
+        var government = state.Assembly?.Cabinet ?? [];
+        var groups = country.Assembly?.Parties;
+        var parties = groups is null ? [] : government.Where(groups.ContainsKey).Select(id =>
+        {
+            var group = groups[id];
+            var (market, social) = PartyPlatform.ForFamily(group.Family);
+            return new PoliticalProgramView(PoliticalViews.PartyLabel(group.Name), market, social);
+        }).ToArray();
+        var total = government.Sum(id => state.Assembly?.Seats.GetValueOrDefault(id) ?? 0);
+        PartyPlatform? compromise = null;
+        if (government.Count > 1 && groups is not null && total > 0)
+        {
+            var goals = government.Select(id => (Seats: state.Assembly!.Seats.GetValueOrDefault(id),
+                Platform: PartyPlatform.ForFamily(groups[id].Family))).ToArray();
+            compromise = new(goals.Sum(goal => goal.Seats * goal.Platform.EconomicFreedom) / total,
+                goals.Sum(goal => goal.Seats * goal.Platform.SocialProgress) / total);
+        }
+        return new(opening.Form, opening.Succession, opening.Legislature, opening.Executive, true, opening.Capacity,
+            current?.Laws ?? opening.Laws, current?.Practice ?? opening.Practice,
+            current?.Since ?? default, current?.Arrangement, opening.Preferences, parties,
+            current?.Transition?.EffectiveOn, current?.Transition?.Progress, current?.LastChangeId, compromise,
+            country.InstitutionEvidence is not null);
+    }
+
+    public static RegionalBallotView? Ballot(CountryDefinition country, RegionalBallot? ballot)
+    {
+        if (ballot is null || country.Assembly is not { } chamber) return null;
+        var allocation = chamber.Constituencies?.Allocation switch
+        {
+            "plurality" => "Regional plurality approximation",
+            "regionalProportional" => "Regional proportional approximation",
+            _ => "National allocation from regional votes",
+        };
+        var groups = ballot.Votes.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal)
+            .Select(pair => new RegionalVoteView(PoliticalViews.PartyLabel(chamber.Parties[pair.Key].Name), pair.Value,
+                ballot.Seats is null ? null : ballot.Seats.GetValueOrDefault(pair.Key))).ToArray();
+        return new(ballot.Eligible, ballot.Turnout, allocation, groups);
+    }
+}

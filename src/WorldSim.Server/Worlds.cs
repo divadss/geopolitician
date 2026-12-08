@@ -61,7 +61,8 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     double EnergyCoverage, double EnergyStock, double EnergyImports, double EnergyExports, double RealOutput,
     double NominalOutput, double FoodStock, double Technology, double EducationCoverage, double HealthCoverage,
     double TourismOutput, string? CauseId, MonthlyAccounts? Accounts, TourismIndicators? Tourism,
-    RegionalPublicServices? PublicServices, ServiceIndicators? Services);
+    RegionalPublicServices? PublicServices, ServiceIndicators? Services, PoliticalPreferences? Preferences,
+    RegionalBallotView? Ballot, double? StapleCoverage);
 
 internal sealed record CountryView(string Id, string Name, string Currency, double PolicyRate, string Flag, string Regime,
     double AreaKm2, long Population, double GovernmentSupport, double Employment, double PurchasingPower,
@@ -69,14 +70,15 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     double SalesTaxCollected, double BudgetBalance, double Debt, int GovernmentTerm, EnergyView Energy,
     IReadOnlyList<RegionView> Regions, BudgetAccounts? Budget, TourismIndicators? Tourism, ServiceIndicators? Services,
     ElectionView? Election, ExecutiveView? Executive, ParliamentaryView? Parliamentary, OfficeView? Leader, AssemblyView? Assembly,
-    AssemblyOpeningView? AssemblyOpening, SafetySummary? SafetySummary, SafetyDetail? Safety);
+    AssemblyOpeningView? AssemblyOpening, SafetySummary? SafetySummary, SafetyDetail? Safety,
+    double[] PoliticalAxes, InstitutionView? Institutions, bool IsState, bool UsesMoney);
 
-internal sealed record ElectionView(string Chamber, int TermYears, DateOnly? NextElection, bool RecordedPollingDate,
+internal sealed record ElectionView(string Chamber, int TermYears, DateOnly? NextElection, bool RecordedPollingDate, bool EarlyElection,
     bool TermIsMaximum, bool TermIsEstimated, bool RenewsInParts, bool FormsGovernment, CandidateView? Winner,
-    IReadOnlyList<CandidateView>? Candidates);
+    IReadOnlyList<CandidateView>? Candidates, bool Rerun);
 internal sealed record AssemblyView(string Chamber, DateOnly Formed, int Seats, int Majority, int? GovernmentSeats,
     IReadOnlyList<AssemblyGroupView> Groups, DateOnly? Appointment, IReadOnlyList<string>? ProposedParties,
-    ConfidenceAgreementView? Confidence);
+    ConfidenceAgreementView? Confidence, bool Caretaker, DateOnly? ConfidenceLostOn, bool Provisional);
 internal sealed record AssemblyGroupView(string Id, string Name, int Seats, bool Governing, bool SupportsGovernment);
 internal sealed record ConfidenceAgreementView(IReadOnlyList<string> Parties, bool Active, DateOnly? EffectiveOn,
     int SeatsWithSupport);
@@ -88,7 +90,7 @@ internal sealed record ParliamentaryView(OfficeView HeadOfGovernment, OfficeView
 internal sealed record OfficeView(string Title, string Affiliation, DateOnly InOfficeSince, int? TermYears = null);
 internal sealed record ExecutiveView(string Office, string Affiliation, DateOnly TermStarted, int TermYears,
     DateOnly? NextElection, bool RecordedPollingDate, DateOnly? Inauguration, CandidateView? PresidentElect,
-    IReadOnlyList<CandidateView>? Candidates, int? NextTermYears, int? MaximumTerms, bool LifetimeLimit);
+    IReadOnlyList<CandidateView>? Candidates, int? NextTermYears, int? MaximumTerms, bool LifetimeLimit, bool Runoff);
 internal sealed record EnergyView(double Coverage, double Stock, double Imports, double Exports);
 
 internal sealed record TourismIndicators(long BedNights, long AvailableBedNights, double ForeignReceiptsUsd,
@@ -96,6 +98,7 @@ internal sealed record TourismIndicators(long BedNights, long AvailableBedNights
 internal sealed record ServiceIndicators(double? EducationCoverage, double? HealthcareCoverage);
 
 internal sealed record RouteEndpoint(string Id, string Name, double Longitude, double Latitude);
+internal sealed record CivicMarkerView(string Id, RouteEndpoint Territory, string Kind, string Status);
 internal sealed record EnergyRouteView(RouteEndpoint From, RouteEndpoint To, double Contracted, double Delivered);
 internal sealed record FoodRouteView(RouteEndpoint From, RouteEndpoint To, double Capacity, double Delivered);
 internal sealed record FoodMarketView(double UnitPriceUsd, IReadOnlyList<FoodRouteView> Routes);
@@ -108,7 +111,7 @@ internal sealed record WorldView(
     Guid RunId, Guid BranchId, DateOnly Date, long Revision, bool Historical, bool Paused, int Speed,
     double DayProgress, double AchievedSpeed, IReadOnlyList<CountryView> Countries, IReadOnlyList<EventView> Events,
     IReadOnlyList<EnergyRouteView> EnergyRoutes, FoodMarketView? FoodMarket, IReadOnlyList<PassengerRouteView> PassengerRoutes,
-    IReadOnlyList<HealthcareRouteView> HealthcareRoutes, CivilTransportView? CivilTransport);
+    IReadOnlyList<HealthcareRouteView> HealthcareRoutes, CivilTransportView? CivilTransport, IReadOnlyList<CivicMarkerView> CivicMarkers);
 
 internal static class WorldViews
 {
@@ -132,10 +135,11 @@ internal static class WorldViews
                 state.Cabinet?.Contains(pair.Key, StringComparer.Ordinal) == true,
                 active && agreement!.Parties.Contains(pair.Key, StringComparer.Ordinal))).ToArray();
         var formed = state.Election == profile.Opening.Date ? profile.ConvenesOn ?? state.Election : state.Election;
-        return new(profile.Chamber ?? definition.ElectionLaw!.Chamber, formed, seats, seats / 2 + 1,
+        return new(state.Chamber ?? profile.Chamber ?? definition.ElectionLaw!.Chamber, formed, seats, seats / 2 + 1,
             state.Cabinet is null ? null : groups.Where(group => group.Governing).Sum(group => group.Seats),
-            groups, state.Pending?.Date, state.Pending?.Parties.Select(id => PoliticalViews.PartyLabel(profile.Parties[id].Name)).ToArray(),
-            confidence);
+            groups, state.Pending?.Date, state.Pending?.Caretaker == true ? ["Independent (technocratic)"] :
+                state.Pending?.Parties.Select(id => PoliticalViews.PartyLabel(profile.Parties[id].Name)).ToArray(),
+            confidence, state.Caretaker, state.ConfidenceLostOn, state.Provisional);
     }
 
     private static IReadOnlyList<string> GoverningParties(CountryDefinition definition, CountryState state,
@@ -143,6 +147,7 @@ internal static class WorldViews
     {
         if (definition.Assembly is { } assembly && state.Assembly is { } chamber)
         {
+            if (chamber.Caretaker) return [];
             if (chamber.Election == assembly.Opening.Date) return profile.OpeningGoverningParties;
             if (chamber.Cabinet is { } parties) return parties.Select(id => PoliticalViews.PartyLabel(assembly.Parties[id].Name)).ToArray();
         }
@@ -163,7 +168,7 @@ internal static class WorldViews
         var office = state.NationalOffice;
         var affiliation = office is null || office.InOfficeSince == opening.InOfficeSince
             ? OpeningLeader(definition)
-            : GovernmentAffiliation(definition, state);
+            : office.Affiliation ?? GovernmentAffiliation(definition, state);
         return new(opening.Title, affiliation, office?.InOfficeSince ?? opening.InOfficeSince);
     }
 
@@ -179,6 +184,7 @@ internal static class WorldViews
 
     private static string GovernmentAffiliation(CountryDefinition definition, CountryState state)
     {
+        if (state.Assembly?.Caretaker == true) return "Independent (technocratic)";
         if (definition.Assembly is { } assembly && state.Assembly?.Cabinet is { Count: > 0 } cabinet)
         {
             return PoliticalViews.Affiliation(definition, assembly.Parties[cabinet[0]].Name, cabinet[0]);
@@ -215,11 +221,13 @@ internal static class WorldViews
             cycle.NextElection == DateOnly.MaxValue ? null : cycle.NextElection, cycle.NextElection == law.FirstElection,
             pending?.Inauguration,
             pending?.Winner is { } winner ? PoliticalViews.Candidate(definition, winner) : null,
+            selected && cycle.Runoff is { } runoff
+                ? [PoliticalViews.Candidate(definition, runoff.First), PoliticalViews.Candidate(definition, runoff.Second)] :
             selected && pending is null
                 ? DisplayCandidates(definition, definition.CompetitiveElections?.Presidency, cycle.NextElection,
                     candidate => rules.CanStand(cycle, candidate.Name)) : null,
             nextTermYears == termYears ? null : nextTermYears,
-            rules.MaximumTerms == int.MaxValue ? null : rules.MaximumTerms, rules.LifetimeLimit);
+            rules.MaximumTerms == int.MaxValue ? null : rules.MaximumTerms, rules.LifetimeLimit, cycle.Runoff is not null);
     }
 
     private static CandidateView[]? DisplayCandidates(CountryDefinition definition, ElectionRoster? roster, DateOnly date,
@@ -250,6 +258,11 @@ internal static class WorldViews
             var referenceExchangeRate = referenceRates[definition.CurrencyId];
             var selected = territoryId is not null && (definition.Id == territoryId || definition.Regions.Any(region => region.Id == territoryId));
             var opens = definition.Assembly?.ConvenesOn;
+            var institutions = InstitutionProfiles.Opening(definition);
+            var government = state.Institutions;
+            var isState = government?.HasState != false;
+            var usesMoney = government?.UsesMoney != false;
+            var chamberReopening = definition.Assembly?.ChamberTransitions?.FirstOrDefault(change => change.SuspendedOn <= world.Date && world.Date < change.ConvenesOn);
             var industrialDemand = definition.Regions.Sum(region => region.IndustrialEnergy);
             double suppliedIndustry = 0, employment = 0, laborForce = 0;
             var opening = definition.Opening ?? OpeningStatistics.Default;
@@ -273,7 +286,10 @@ internal static class WorldViews
                     value.RealOutput, value.NominalOutput, value.FoodStock, value.Technology,
                     value.EducationCoverage, value.HealthCoverage, value.TourismOutput, value.CauseId, region.Id == territoryId || world.Tourism is not null ? value.Accounts : null, tourism,
                     value.PublicServices, value.PublicServices is { } services
-                        ? new ServiceIndicators(services.Education?.Coverage, services.Healthcare?.Coverage) : null));
+                        ? new ServiceIndicators(services.Education?.Coverage, services.Healthcare?.Coverage) : null,
+                    region.Id == territoryId ? InstitutionProfiles.Region(institutions.Preferences, definition, region) : null,
+                    region.Id == territoryId ? InstitutionViews.Ballot(definition, state.Assembly?.Ballots?.FirstOrDefault(ballot => ballot.RegionId == region.Id)) : null,
+                    value.Accounts?.Food is { Demand: > 0 } food ? food.Consumed / food.Demand : value.Accounts?.StapleCoverage));
             }
 
             var people = regions.Sum(region => region.Population);
@@ -288,7 +304,7 @@ internal static class WorldViews
                 schoolDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Education?.Admitted ?? 0) / schoolDemand : null,
                 careDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Healthcare?.ResidentTreatments ?? 0) / careDemand : null);
             var safety = SafetyViews.Summary(state.Safety, people);
-            countries.Add(new(state.Id, definition.Name, currency.Id, currency.PolicyRate, definition.Flag, definition.Regime,
+            countries.Add(new(state.Id, definition.Name, currency.Id, currency.PolicyRate, definition.Flag, InstitutionViews.Regime(definition, government),
                 regions.Sum(r => r.AreaKm2), people, state.GovernmentSupport,
                 employment / laborForce,
                 regions.Sum(r => r.PurchasingPower * r.Population) / people,
@@ -299,23 +315,27 @@ internal static class WorldViews
                 new EnergyView(industrialDemand > 0 ? suppliedIndustry / industrialDemand : 1,
                     regions.Sum(region => region.EnergyStock), regions.Sum(region => region.EnergyImports),
                     regions.Sum(region => region.EnergyExports)),
-                regionalMetrics || selected ? regions : [], selected ? state.Budget : null, nationalTourism,
+                regionalMetrics || selected ? regions : [], selected && isState ? state.Budget : null, nationalTourism,
                 nationalServices,
-                definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle && !(opens > world.Date)
+                isState && chamberReopening is null && definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle && !(opens > world.Date)
                     ? new ElectionView(definition.Assembly?.Chamber ?? law.Chamber, cycle.TermYears,
                         state.NextElection == DateOnly.MaxValue ? null : state.NextElection,
-                        law.HasObservedFirstPoll && state.NextElection == law.FirstElection, law.TermIsMaximum,
+                        law.IsObservedPoll(cycle.LastElection, state.NextElection), cycle.EarlyElectionCalledOn.HasValue, law.TermIsMaximum,
                         law.SharedSchedule?.TermIsEstimated == true, law.SharedSchedule?.RenewsInParts == true, law.FormsGovernment,
                         state.LegislativeWinner is { } winner ? PoliticalViews.Candidate(definition, winner) : null,
-                        selected ? DisplayCandidates(definition, definition.CompetitiveElections?.Legislature, state.NextElection) : null)
+                        selected ? DisplayCandidates(definition, definition.CompetitiveElections?.Legislature, state.NextElection) : null,
+                        cycle.RerunOrderedOn.HasValue)
                     : null,
-                DescribeExecutive(definition, state, world.Date, selected),
-                definition.ParliamentaryProfile is { } profile && state.ParliamentaryOffices is { } offices
+                isState ? DescribeExecutive(definition, state, world.Date, selected) : null,
+                isState && definition.ParliamentaryProfile is { } profile && state.ParliamentaryOffices is { } offices
                     ? DescribeParliamentary(definition, state, profile, offices)
-                    : null, DescribeLeader(definition, state), selected ? DescribeAssembly(definition, state.Assembly, world.Date) : null,
-                selected && opens is { } scheduled && scheduled > world.Date
+                    : null, isState ? DescribeLeader(definition, state) : null, selected && isState ? DescribeAssembly(definition, state.Assembly, world.Date) : null,
+                selected && chamberReopening is not null ? new(chamberReopening.ReplacementChamber, chamberReopening.ConvenesOn) :
+                selected && isState && opens is { } scheduled && scheduled > world.Date
                     ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw!.Chamber, scheduled) : null,
-                safety, selected ? SafetyViews.Detail(state.Safety, people, definition.Name, world.Date, safety) : null));
+                safety, selected ? SafetyViews.Detail(state.Safety, people, definition.Name, world.Date, safety) : null,
+                InstitutionViews.Scores(government?.Practice.Axes ?? institutions.Practice.Axes),
+                selected ? InstitutionViews.Describe(definition, state, institutions, government) : null, isState, usesMoney));
         }
 
         var territories = scenario.Countries.SelectMany(country => country.Regions).ToDictionary(region => region.Id,
@@ -346,10 +366,15 @@ internal static class WorldViews
             ? new CivilTransportView([.. definitions.Terminals.Select(terminal => new CivilTerminalView(terminal,
                 activity?.GetValueOrDefault(terminal.Id)))], world.CivilTransport?.Movements ?? [])
             : null;
+        var civicMarkers = world.Countries.SelectMany(country => country.Safety?.Issues ?? [])
+            .Where(issue => issue.Status != "Resolved" && !issue.Timeline.IsEmpty && territories.ContainsKey(issue.RegionId))
+            .GroupBy(issue => issue.RegionId, StringComparer.Ordinal)
+            .Select(group => group.OrderByDescending(issue => issue.Timeline[^1].Date).ThenBy(issue => issue.Id, StringComparer.Ordinal).First())
+            .Select(issue => new CivicMarkerView(issue.Id, territories[issue.RegionId], issue.Timeline[^1].Kind, issue.Status)).ToArray();
         return new(run.RunId, run.BranchId, world.Date, world.Revision, historical, run.Paused, run.Speed,
             (double)run.ClockRemainder / SimulationClock.Day, achieved, countries,
             runner.Events(world.Date).Select(item => DescribeEvent(scenario, item)).ToArray(), routes, foodMarket,
-            passengerRoutes, healthcareRoutes, civilTransport);
+            passengerRoutes, healthcareRoutes, civilTransport, civicMarkers);
 
         (RouteEndpoint From, RouteEndpoint To) Endpoints(string traffic, string source, string destination)
         {

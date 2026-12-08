@@ -21,9 +21,19 @@ internal static class ParliamentaryCalendar
         return offices is null ? state with { NationalOffice = incoming } : state with { ParliamentaryOffices = offices with { HeadOfGovernment = incoming } };
     }
 
-    public static bool IsDue(CountryState state, CountryDefinition definition, DateOnly date) =>
-        state.ParliamentaryOffices is { } offices && date < DateOnly.MaxValue &&
-        date == NextHeadOfStateTerm(offices, definition.ParliamentaryProfile);
+    public static bool IsDue(CountryState state, CountryDefinition definition, DateOnly date)
+    {
+        if (date == DateOnly.MaxValue) return false;
+        if (definition.Leadership?.Appointments is { } appointments)
+            foreach (var appointment in appointments)
+                if (appointment.Date == date) return true;
+        if (state.ParliamentaryOffices is not { } offices) return false;
+        if (date == NextHeadOfStateTerm(offices, definition.ParliamentaryProfile)) return true;
+        if (definition.ParliamentaryProfile?.Successions is { } successions)
+            foreach (var succession in successions)
+                if (succession.Date == date) return true;
+        return false;
+    }
 
     public static CountryState RestoreHeadOfState(CountryState state, CountryDefinition definition, DateOnly date)
     {
@@ -63,15 +73,33 @@ internal static class ParliamentaryCalendar
     public static CountryState AdvanceHeadOfState(CountryState state, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events)
     {
+        if (definition.Leadership is { Appointments: { } appointments } leadership)
+        {
+            foreach (var appointment in appointments)
+            {
+                if (appointment.Date != date) continue;
+                const string appointed = "executive_appointed";
+                events?.Add(new(ElectionCalendar.EventId(date, appointed, definition.Id), appointed, date, definition.Id, null,
+                    "Executive takes office", $"The {appointment.Authority} selected a new {leadership.Opening.Title}.", null));
+                return state with
+                {
+                    NationalOffice = new(leadership.NameFor(date, leadership.Opening.Title, state.NationalOffice?.Name), date, appointment.Affiliation),
+                };
+            }
+        }
+
         if (state.ParliamentaryOffices is not { } offices || definition.ParliamentaryProfile is not { } profile ||
             !IsDue(state, definition, date))
         {
             return state;
         }
 
-        const string type = "head_of_state_term_started";
+        var succession = profile.Successions?.FirstOrDefault(candidate => candidate.Date == date);
+        var type = succession is null ? "head_of_state_term_started" : "head_of_state_succeeded";
         events?.Add(new(ElectionCalendar.EventId(date, type, definition.Id), type, date, definition.Id, null,
-            "New head of state term", $"A new term began for the office of {profile.HeadOfState.Title}.", null));
+            succession is null ? "New head of state term" : "Head of state succeeds to office",
+            succession is null ? $"A new term began for the office of {profile.HeadOfState.Title}." :
+                $"{profile.HeadOfState.Title} changed through {succession.Procedure}.", null));
         return state with { ParliamentaryOffices = BeginHeadOfStateTerm(offices, definition, date) };
     }
 

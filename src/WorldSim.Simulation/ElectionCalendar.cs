@@ -8,6 +8,20 @@ internal static class ElectionCalendar
     private const string CabinetRetained = "The incumbent cabinet retained office.";
     private const string CabinetReplaced = "The opposition formed a new cabinet.";
 
+    public static CountryState Resume(CountryState country, DateOnly restored)
+    {
+        var next = AddYears(restored, 1);
+        return country with
+        {
+            NextElection = country.NextElection <= restored ? next : country.NextElection,
+            ElectionCycle = country.ElectionCycle is { } cycle ? cycle with { EarlyElectionCalledOn = null } : null,
+            ExecutiveCycle = country.ExecutiveCycle is { } executive && executive.NextElection <= restored
+                ? executive with { NextElection = next, PendingTransition = null, Runoff = null } : country.ExecutiveCycle,
+            Assembly = country.Assembly is { Pending: { } pending } assembly && pending.Date <= restored
+                ? assembly with { Pending = null } : country.Assembly,
+        };
+    }
+
     public static CountryState Initialize(CountryState state, CountryDefinition definition, DateOnly start, bool useFixtureCycle) =>
         (definition.ElectionLaw is { } law
             ? ScheduleLegislature(state, law)
@@ -53,7 +67,7 @@ internal static class ElectionCalendar
         var openingCabinet = state.NationalOffice is null ? OpeningCabinet(definition) : null;
         if (state.ElectionCycle is not null && openingOffices is null && openingCabinet is null)
         {
-            return state;
+            return RestoreNextPoll(state, law, date);
         }
 
         var schedule = ScheduleLegislature(state with { ParliamentaryOffices = openingOffices, NationalOffice = openingCabinet, LegislativeWinner = null }, law);
@@ -70,29 +84,51 @@ internal static class ElectionCalendar
         {
             schedule = AdvanceLegislature(schedule, definition, schedule.NextElection, readEvent: readEvent, restoring: true);
         }
-        return state with
+        return RestoreNextPoll(state with
         {
             NextElection = state.ElectionCycle is null ? schedule.NextElection : state.NextElection,
             ElectionCycle = state.ElectionCycle ?? schedule.ElectionCycle,
             ParliamentaryOffices = state.ParliamentaryOffices ?? schedule.ParliamentaryOffices,
             NationalOffice = state.NationalOffice ?? schedule.NationalOffice,
             LegislativeWinner = state.LegislativeWinner ?? schedule.LegislativeWinner,
-        };
+        }, law, date);
     }
 
-    public static bool IsDue(CountryState country, CountryDefinition definition, DateOnly date) =>
-        ExecutiveCalendar.IsDue(country.ExecutiveCycle, definition.ExecutiveElectionLaw, date) || ParliamentaryCalendar.IsDue(country, definition, date) ||
-        AssemblyCalendar.IsDue(country, definition, date) ||
-        (country.NextElection == date && date < DateOnly.MaxValue) ||
-        definition.ElectionLaw?.Amendments?.Any(change => change.EffectiveDate == date) == true;
+    private static CountryState RestoreNextPoll(CountryState state, ElectionLaw law, DateOnly date)
+    {
+        // Upgrade legacy projections while leaving elections already held in the saved timeline intact.
+        return state.ElectionCycle is { EarlyElectionCalledOn: null } cycle &&
+            RecordedProjection(law, cycle, date) is { } observed && observed > date &&
+            state.NextElection == ProjectRegularPoll(law, cycle, date)
+            ? state with { NextElection = observed } : state;
+    }
+
+    public static bool IsDue(CountryState country, CountryDefinition definition, DateOnly date)
+    {
+        if (country.NextElection == date && date < DateOnly.MaxValue ||
+            ExecutiveCalendar.IsDue(country.ExecutiveCycle, definition.ExecutiveElectionLaw, date) ||
+            ParliamentaryCalendar.IsDue(country, definition, date) ||
+            AssemblyCalendar.IsDue(country, definition, date) || ExtraordinaryCalendar.IsDue(definition.Assembly, date))
+            return true;
+        if (definition.ElectionLaw?.Amendments is { } amendments)
+            foreach (var amendment in amendments)
+                if (amendment.EffectiveDate == date) return true;
+        if (definition.Assembly?.EarlyElectionMotions is { } motions)
+            foreach (var motion in motions)
+                if (motion.VoteOn == date) return true;
+        return false;
+    }
 
     public static CountryState Advance(CountryState state, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events = null)
     {
         var convened = AssemblyCalendar.Convene(state, definition, date, events);
-        var cabinet = AssemblyCalendar.Appoint(convened, definition, date, events);
+        var reviewed = ExtraordinaryCalendar.IsDue(definition.Assembly, date)
+            ? ExtraordinaryCalendar.Advance(convened, definition, date, events) : convened;
+        var cabinet = AssemblyCalendar.Appoint(reviewed, definition, date, events);
         AssemblyCalendar.AnnounceConfidence(cabinet, definition, date, events);
-        var legislature = AdvanceLegislature(cabinet, definition, date, events);
+        var legislature = definition.Assembly?.ChamberTransitions?.Any(change => change.SuspendedOn <= date && date < change.ConvenesOn) == true
+            ? cabinet : AdvanceLegislature(cabinet, definition, date, events);
         var parliamentary = ParliamentaryCalendar.AdvanceHeadOfState(legislature, definition, date, events);
         return ExecutiveCalendar.Advance(parliamentary, definition, date, events);
     }
@@ -112,8 +148,12 @@ internal static class ElectionCalendar
             }
             if (amendment.AppliesToSittingTerm || amendment.PollingMonth.HasValue)
             {
-                next = Project(law, cycle, date);
-                if (next < date) next = date;
+                var regularPoll = Project(law, cycle, date);
+                if (cycle.EarlyElectionCalledOn is null || regularPoll <= next)
+                {
+                    next = regularPoll < date ? date : regularPoll;
+                    cycle = cycle with { EarlyElectionCalledOn = null };
+                }
             }
             reformId = EventId(date, "election_law_changed", definition.Id);
             events?.Add(new(reformId, "election_law_changed", date, definition.Id, null, "Election law changed",
@@ -124,12 +164,21 @@ internal static class ElectionCalendar
             state = state with { ElectionCycle = cycle, NextElection = next };
         }
 
+        if (!restoring && cycle is not null && law is not null &&
+            definition.Assembly?.EarlyElectionMotions?.FirstOrDefault(motion => motion.VoteOn == date) is { } motion &&
+            VoteOnEarlyElection(state, definition, law, cycle, motion, events))
+        {
+            return state with { ElectionCycle = cycle with { EarlyElectionCalledOn = date }, NextElection = motion.PollOn };
+        }
+
         if (date != next || next == DateOnly.MaxValue) return state;
+        var causeId = cycle?.RerunOrderedOn is { } annulled ? EventId(annulled, "poll_annulled", definition.Id) :
+            cycle?.EarlyElectionCalledOn is { } called ? EventId(called, "early_election_called", definition.Id) : reformId;
 
         if (cycle is not null)
         {
             var term = law?.Amendments?.LastOrDefault(change => change.EffectiveDate <= date);
-            cycle = cycle with { LastElection = date, TermYears = term?.TermYears ?? cycle.TermYears };
+            cycle = new(date, term?.TermYears ?? cycle.TermYears);
         }
         state = state with
         {
@@ -138,7 +187,7 @@ internal static class ElectionCalendar
         };
         if (!restoring && definition.Assembly is not null)
         {
-            return AssemblyCalendar.Elect(state, definition, date, reformId, events);
+            return AssemblyCalendar.Elect(state, definition, date, causeId, events);
         }
 
         var formsGovernment = law?.FormsGovernment ?? true;
@@ -168,7 +217,7 @@ internal static class ElectionCalendar
                 outcome = $"{winner.Party} won the election.";
             }
             events.Add(new(electionId, "general_election", date,
-                definition.Id, null, formsGovernment ? "General election" : "Legislative election", outcome, reformId, winner));
+                definition.Id, null, formsGovernment ? "General election" : "Legislative election", outcome, causeId, winner));
         }
         if (formsGovernment)
         {
@@ -182,7 +231,41 @@ internal static class ElectionCalendar
         };
     }
 
-    private static DateOnly Project(ElectionLaw law, ElectionCycle cycle, DateOnly knownOn)
+    private static bool VoteOnEarlyElection(CountryState state, CountryDefinition definition, ElectionLaw law,
+        ElectionCycle cycle, EarlyElectionMotion motion, ImmutableArray<WorldEvent>.Builder? events)
+    {
+        if (cycle.EarlyElectionCalledOn is not null || cycle.LastElection != motion.AssemblyElectedOn ||
+            motion.PollOn >= state.NextElection ||
+            state.Assembly is not { Cabinet: { Count: > 0 } cabinet, Pending: null, Provisional: false } assembly ||
+            assembly.Election != motion.AssemblyElectedOn || cabinet[0] != motion.Sponsor ||
+            law.Amendments?.Any(change => change.EffectiveDate > cycle.LastElection && change.EffectiveDate <= motion.VoteOn) == true)
+        {
+            return false;
+        }
+
+        var seats = assembly.Seats.Values.Sum();
+        var votes = motion.SupportingParties.Sum(id => assembly.Seats.GetValueOrDefault(id));
+        var threshold = (int)(((long)seats * motion.SupportNumerator + motion.SupportDenominator - 1) / motion.SupportDenominator);
+        var approved = votes >= threshold;
+        var type = approved ? "early_election_called" : "early_election_motion_rejected";
+        var title = approved ? "Early election called" : "Early election motion fails";
+        var explanation = approved
+            ? FormattableString.Invariant($"The motion received {votes} votes of the {threshold} required. Polling is set for {motion.PollOn:dd MMM yyyy}.")
+            : FormattableString.Invariant($"The motion received {votes} votes of the {threshold} required. The regular polling date remains in effect.");
+        events?.Add(new(EventId(motion.VoteOn, type, definition.Id), type, motion.VoteOn, definition.Id, null,
+            title, explanation, EventId(assembly.Election, "general_election", definition.Id)));
+        return approved;
+    }
+
+    private static DateOnly Project(ElectionLaw law, ElectionCycle cycle, DateOnly knownOn) =>
+        RecordedProjection(law, cycle, knownOn) ?? ProjectRegularPoll(law, cycle, knownOn);
+
+    private static DateOnly? RecordedProjection(ElectionLaw law, ElectionCycle cycle, DateOnly knownOn) =>
+        law.ObservedFollowingPolls is not null && law.Amendments?.Any(change => change.EffectiveDate <= knownOn &&
+            (change.AppliesToSittingTerm || change.PollingMonth.HasValue || change.EffectiveDate <= cycle.LastElection)) != true
+            ? law.NextObservedPoll(cycle.LastElection) : null;
+
+    private static DateOnly ProjectRegularPoll(ElectionLaw law, ElectionCycle cycle, DateOnly knownOn)
     {
         var reform = law.Amendments?.LastOrDefault(change => change.EffectiveDate <= knownOn && change.PollingMonth.HasValue);
         var month = reform?.PollingMonth ?? law.PollingMonth;

@@ -1,6 +1,7 @@
 namespace WorldSim.Core;
 
-public sealed record LeadershipProfile(OpeningOffice Opening, IReadOnlyList<string> FictionalNames, bool SeparateOffice = false, bool ChangesWithCabinet = false)
+public sealed record LeadershipProfile(OpeningOffice Opening, IReadOnlyList<string> FictionalNames, bool SeparateOffice = false,
+    bool ChangesWithCabinet = false, IReadOnlyList<LeadershipAppointment>? Appointments = null)
 {
     public string NameFor(DateOnly accession, string office, string? predecessor = null)
     {
@@ -10,3 +11,5 @@ public sealed record LeadershipProfile(OpeningOffice Opening, IReadOnlyList<stri
         return FictionalNames[index] == predecessor ? FictionalNames[(index + 1) % FictionalNames.Count] : FictionalNames[index];
     }
 }
+
+public sealed record LeadershipAppointment(DateOnly Date, string Authority, string Affiliation, string Source);

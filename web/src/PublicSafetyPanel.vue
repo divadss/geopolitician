@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { PublicSafety, SafetyMonth } from './api'
 
-const props = defineProps<{ report: PublicSafety; currency: string; regional: boolean }>()
+const props = defineProps<{ report: PublicSafety; currency: string; regional: boolean; focusedIssue?: string }>()
 const emit = defineEmits<{ cause: [id: string] }>()
 const view = ref<'crime' | 'justice' | 'civic'>('crime')
+watch(() => props.focusedIssue, id => { if (id) view.value = 'civic' }, { immediate: true })
 const selectedMonth = ref('')
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 const signed = new Intl.NumberFormat('en', { signDisplay: 'always' })
@@ -60,7 +61,7 @@ function month(value: string) { return monthFormat.format(new Date(value + 'T00:
 
     <template v-if="view === 'civic'">
       <p v-if="!report.issues.length" class="comparison-note">No civic issues have been recorded.</p>
-      <details v-for="issue in report.issues" :key="issue.id" class="ballot">
+      <details v-for="issue in report.issues" :key="issue.id" class="ballot" :open="issue.id === focusedIssue || undefined">
         <summary>{{ issue.status }} · {{ issue.request }}</summary>
         <dl aria-label="Civic response">
           <div><dt>Responsible authority</dt><dd>{{ issue.authority }}</dd></div>
@@ -123,7 +124,7 @@ function month(value: string) { return monthFormat.format(new Date(value + 'T00:
           <table aria-label="Monthly safety trends">
             <thead><tr><th scope="col">Month</th><th scope="col">Estimated</th><th scope="col">Recorded</th><th scope="col">Police trust</th></tr></thead>
             <tbody><tr v-for="point in trends" :key="point.month">
-              <th scope="row">{{ shortMonth.format(new Date(point.month + 'T00:00:00Z')) }}</th>
+              <th scope="row"><button class="text-button" :aria-pressed="point.month === latest.month" @click="selectedMonth = point.month">{{ shortMonth.format(new Date(point.month + 'T00:00:00Z')) }}</button></th>
               <td><meter :max="peak" :value="point.incidents">{{ point.incidents }}</meter>{{ number.format(point.incidents) }}</td>
               <td><meter :max="peak" :value="point.recorded">{{ point.recorded }}</meter>{{ number.format(point.recorded) }}</td>
               <td><meter max="100" :value="point.trust">{{ point.trust }}</meter>{{ number.format(point.trust) }} / 100</td>

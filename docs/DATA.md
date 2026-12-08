@@ -29,6 +29,28 @@ The worldwide safety model uses four illustrative annual incidence priors per 10
 
 ## Political attribution
 
+### Historical institutional practice
+
+The opening world uses the last complete pre-scenario year, 1999, for four national axes of institutional practice. The data are retrospective V-Dem estimates. The game rescales the published 0–1 indices to 0–100. The opening constitutional rules and the regime categories retain their existing inputs. Country-year values can describe a period that included a change of government or administration. [V-Dem Country-Year Core v16](https://doi.org/10.23696/vdemds26) · [V-Dem codebook](https://v-dem.net/documents/70/codebook_v16.pdf)
+
+| Practice axis | V-Dem input | Governments with evidence |
+| --- | --- | ---: |
+| Political competition | Electoral democracy index `v2x_polyarchy` | 173 of 200 |
+| Executive checks | Mean of `v2x_jucon` and `v2xlg_legcon` | 167 of 200 |
+| Civil liberties | Civil liberties index `v2x_civlib` | 173 of 200 |
+| Direct participation | Direct popular vote index `v2xdd_dd` | 173 of 200 |
+
+Government codes are matched directly, with V-Dem's `XKX` mapped to the atlas ID `KOS`. The Palestinian profile spans a different territory from the V-Dem West Bank series and uses model defaults. Twenty-seven governments have no matched records. Six more have only one component of executive checks. The model uses its fallback for a missing axis and treats a published zero as valid evidence. The report retains the published endpoints where available and reports the two executive-checks components separately. The game averages their point estimates and does not infer a composite interval. [V-Dem codebook](https://v-dem.net/documents/70/codebook_v16.pdf)
+
+The bundled catalog contains a 1999 extract from Coppedge et al. (2026), *V-Dem Country-Year Dataset v16*, Varieties of Democracy Project. The extract uses the source data's Creative Commons Attribution-ShareAlike 4.0 license. It includes the selected series and published interval endpoints where provided, filtered and matched to the atlas. [Original dataset](https://doi.org/10.23696/vdemds26) · [Dataset license and download](https://www.v-dem.net/data/the-v-dem-dataset/) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+
+To reproduce the extract, download the Country-Year Core v16 CSV archive from V-Dem, verify archive SHA-256 `9055455c4adacd1ad9e78f1a7f3ac0768bdf26992e7651c0602a43ca7bdd4506` and extract its CSV. The game loads the compact JSON locally. The CLI reports per-government coverage, loaded values and available uncertainty ranges.
+
+```text
+node scripts/prepare-institution-evidence.mjs V-Dem-CY-Core-v16.csv
+dotnet run -c Release --project src/WorldSim.Cli -- institution-coverage data/scenarios/00-world.json
+```
+
 The first atlas pass groups the 258 source units into 195 baseline countries, 50 dependent regions and 13 territory polygons for review. The country-list convention uses the modern UN membership and permanent observer list. The territorial administration pass uses effective government at the opening date to assign selected polygons and simulation records. [Sovereignty crosswalk](../data/catalogs/sovereignty.json) · [UN members](https://www.un.org/en/about-us/member-states) · [UN observers](https://www.un.org/en/about-us/non-member-states)
 
 | Region | Country profile |

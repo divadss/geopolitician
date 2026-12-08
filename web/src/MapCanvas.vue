@@ -4,8 +4,8 @@ import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
 import type { ExpressionSpecification, GeoJSONSource, GeoJSONSourceSpecification, LineLayerSpecification, SymbolLayerSpecification } from 'maplibre-gl'
 import type { FeatureCollection, LineString, MultiLineString } from 'geojson'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import type { AtlasCountry, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, PassengerRoute, Region, RouteEndpoint, Scenario } from './api'
-import { metrics, palette } from './map-metrics'
+import type { AtlasCountry, CivicMarker, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, PassengerRoute, Region, RouteEndpoint, Scenario } from './api'
+import { metrics, nationalMetric, palette } from './map-metrics'
 import { mapAsset } from './map-assets'
 import { infrastructureIcon } from './infrastructure-icons'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
@@ -26,6 +26,8 @@ const props = defineProps<{
   showPassengers: boolean
   civilTransport: CivilTransport | null
   showTerminals: boolean
+  civicMarkers: CivicMarker[]
+  showCivic: boolean
   infrastructureSites: HistoricalTransportSite[]
   focusedInfrastructure: HistoricalTransportSite | undefined
   animateTraffic: boolean
@@ -35,6 +37,7 @@ const emit = defineEmits<{
   passenger: [id: string, name: string]
   terminal: [id: string, regionId: string]
   infrastructure: [id: string]
+  civic: [id: string, regionId: string, name: string]
 }>()
 const container = ref<HTMLDivElement>()
 const error = ref('')
@@ -47,6 +50,7 @@ let tradeMarkers: TrafficMarker[] = []
 let passengerMarkers: TrafficMarker[] = []
 let foodMarkers: TrafficMarker[] = []
 let terminalMarkers: Marker[] = []
+let civicMapMarkers: Marker[] = []
 const infrastructureMarkers = new Map<string, Marker>()
 const infrastructureZoom = 5
 let tradeFrame = 0
@@ -139,7 +143,7 @@ function styleMap() {
   }
   const colorVisible = props.basemap !== 'physical' || props.metric !== 'none'
   const alpha = props.basemap === 'political' ? 1 : props.basemap === 'combined' ? props.opacity : 0.72
-  const regions = props.metric === 'regime' || props.metric === 'crimeRate' ? [] : props.countries.flatMap(country => country.regions)
+  const regions = nationalMetric(props.metric) ? [] : props.countries.flatMap(country => country.regions)
   map.setPaintProperty('countries-fill', 'fill-color', props.metric === 'none' ? politicalColor : colors(props.countries, true))
   map.setPaintProperty('regions-fill', 'fill-color', props.metric === 'none' ? 'rgba(0,0,0,0)' : colors(regions, false))
   map.setPaintProperty('neutral-land', 'fill-opacity', props.basemap === 'physical' ? 0 : alpha)
@@ -249,6 +253,31 @@ function drawPassengers() {
     passengerMarkers.push({ marker, from: route.from, to: route.to, moves: route.flow.mode !== 'road' })
   }
   restartMotion()
+}
+
+function drawCivic() {
+  for (const marker of civicMapMarkers) marker.remove()
+  civicMapMarkers = []
+  if (!map || !ready || !props.showCivic) return
+  for (const item of props.civicMarkers) {
+    const { territory } = item
+    const badge = document.createElement('button')
+    badge.type = 'button'
+    badge.className = 'civic-marker'
+    const [label, symbol, color] = item.kind === 'Petition' ? ['Petition', 'P', '#b6dadd'] :
+      item.kind === 'Assembly' ? ['Peaceful assembly', 'A', '#a8d59e'] :
+        item.kind === 'Strike' ? ['Strike', 'S', '#f4d18c'] :
+          item.kind === 'Verified disorder' ? ['Verified disorder', 'D', '#f09c89'] : [item.kind, 'N', '#c4b8ef']
+    badge.textContent = symbol
+    badge.style.setProperty('--civic-color', color)
+    badge.setAttribute('aria-label', label + ' in ' + territory.name + ' · ' + item.status)
+    badge.title = label + ' · ' + item.status
+    badge.addEventListener('click', event => {
+      event.stopPropagation()
+      emit('civic', item.id, territory.id, territory.name)
+    })
+    civicMapMarkers.push(new Marker({ element: badge }).setLngLat([territory.longitude, territory.latitude]).addTo(map))
+  }
 }
 
 function drawTerminals() {
@@ -474,6 +503,7 @@ onMounted(() => {
       drawTrade()
       drawPassengers()
       drawTerminals()
+      drawCivic()
       drawInfrastructure()
       focusInfrastructure()
     })
@@ -519,9 +549,11 @@ watch([() => props.showTerminals, () => props.civilTransport?.terminals.map(item
   item.terminal.id + '/' + (item.activity?.causeId ?? '')).join(','), () => props.civilTransport?.movements
   .filter(item => item.traffic === 'food').map(item => item.delivered).join(',')], drawTerminals)
 watch(() => props.infrastructureSites, drawInfrastructure)
+watch([() => props.showCivic, () => props.civicMarkers.map(item => [item.id, item.kind, item.status].join('/')).join(',')], drawCivic)
 watch(() => props.focusedInfrastructure, focusInfrastructure)
 watch(() => props.animateTraffic, restartMotion)
 onBeforeUnmount(() => {
+  for (const marker of civicMapMarkers) marker.remove()
   cancelAnimationFrame(tradeFrame)
   motionPreference?.removeEventListener('change', restartMotion)
   infrastructureMarkers.clear()

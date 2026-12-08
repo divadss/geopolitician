@@ -1,0 +1,460 @@
+{
+  "version": 1,
+  "start": "2000-01-01",
+  "id": "m2-institutions",
+  "name": "Institutional transitions",
+  "map": "fiction",
+  "currencies": [
+    {
+      "id": "SOL",
+      "name": "Sol",
+      "referenceRate": 0.05,
+      "unitsPerDollar": 2
+    }
+  ],
+  "energyLinks": [],
+  "countries": [
+    {
+      "id": "ARV",
+      "name": "Arvenia",
+      "currencyId": "SOL",
+      "flag": "arvenia",
+      "regime": "Parliamentary democracy",
+      "incomeTaxRate": 0.3,
+      "salesTaxRate": 0.17,
+      "openingDebtMillions": 27000,
+      "regions": [
+        {
+          "id": "ARV-01",
+          "name": "North Coast",
+          "population": 4500000,
+          "areaKm2": 122000,
+          "industrialShare": 0.41,
+          "monthlyOutputMillions": 3700,
+          "energyProduction": 143,
+          "essentialEnergy": 25,
+          "industrialEnergy": 42,
+          "openingEnergyStock": 0,
+          "longitude": -28,
+          "latitude": 43
+        },
+        {
+          "id": "ARV-02",
+          "name": "Highlands",
+          "population": 900000,
+          "areaKm2": 56000,
+          "industrialShare": 0.22,
+          "monthlyOutputMillions": 720,
+          "energyProduction": 50,
+          "essentialEnergy": 20,
+          "industrialEnergy": 30,
+          "openingEnergyStock": 0,
+          "longitude": -22,
+          "latitude": 35
+        }
+      ],
+      "electionLaw": {
+        "chamber": "Assembly",
+        "termYears": 2,
+        "previousElection": "1998-06-01",
+        "firstElection": "2000-09-10",
+        "pollingWeekday": 0,
+        "pollingWeek": 2,
+        "lawSource": "https://example.org/fixture/constitution",
+        "electionSource": "https://example.org/fixture/elections"
+      },
+      "assembly": {
+        "parties": {
+          "Civic": {
+            "name": "Civic Party",
+            "family": 40
+          },
+          "Labour": {
+            "name": "Labour Alliance",
+            "family": 30
+          },
+          "Local": {
+            "name": "Local League",
+            "family": 90
+          }
+        },
+        "opening": {
+          "date": "1998-06-01",
+          "size": 120,
+          "seats": {
+            "Civic": 52,
+            "Labour": 56,
+            "Local": 12
+          },
+          "cabinet": [
+            "Civic"
+          ],
+          "confidence": {
+            "parties": [
+              "Local"
+            ],
+            "source": "https://example.org/fixture/assembly"
+          }
+        },
+        "results": {},
+        "constituencies": {
+          "allocation": "regionalProportional",
+          "threshold": 0.03
+        },
+        "confidenceWithdrawals": [
+          {
+            "assemblyElectedOn": "1998-06-01",
+            "date": "2000-02-02",
+            "parties": [
+              "Local"
+            ]
+          }
+        ],
+        "pollReviews": [
+          {
+            "pollOn": "2000-09-10",
+            "decisionOn": "2000-09-15",
+            "rerunOn": "2000-10-08",
+            "reason": "The electoral authority invalidated a contested count."
+          }
+        ],
+        "chamberTransitions": [
+          {
+            "suspendedOn": "2001-02-01",
+            "convenesOn": "2001-03-01",
+            "replacementChamber": "Constitutional Assembly",
+            "seats": {
+              "Civic": 55,
+              "Labour": 38,
+              "Local": 7
+            },
+            "cabinet": [
+              "Civic"
+            ]
+          }
+        ]
+      },
+      "institutions": {
+        "form": "Parliamentary republic",
+        "succession": "Legislative cabinet appointment",
+        "legislature": "Assembly",
+        "executive": "Prime minister",
+        "capacity": 1,
+        "laws": {
+          "authority": "state",
+          "axes": {
+            "competition": 77,
+            "executiveChecks": 72,
+            "civilLiberties": 83,
+            "socialProgress": 55,
+            "decentralization": 44,
+            "directParticipation": 32,
+            "secularity": 70,
+            "marketCoordination": 60,
+            "redistribution": 54,
+            "civilianControl": 85,
+            "internationalOpenness": 65,
+            "economic": {
+              "businessEntry": 80,
+              "contracts": 70,
+              "trade": 90,
+              "propertyRights": 60,
+              "choice": 50
+            }
+          },
+          "ownership": {
+            "industry": {
+              "private": 0.55,
+              "public": 0.3,
+              "cooperative": 0.1,
+              "common": 0.05
+            },
+            "services": {
+              "private": 0.55,
+              "public": 0.3,
+              "cooperative": 0.1,
+              "common": 0.05
+            }
+          },
+          "financing": {
+            "tax": 0.6,
+            "fees": 0.28,
+            "voluntary": 0.08,
+            "common": 0.04
+          },
+          "providerChoice": 40
+        },
+        "practice": {
+          "authority": "state",
+          "axes": {
+            "competition": 77,
+            "executiveChecks": 72,
+            "civilLiberties": 83,
+            "socialProgress": 55,
+            "decentralization": 44,
+            "directParticipation": 32,
+            "secularity": 70,
+            "marketCoordination": 60,
+            "redistribution": 54,
+            "civilianControl": 85,
+            "internationalOpenness": 65,
+            "economic": {
+              "businessEntry": 80,
+              "contracts": 70,
+              "trade": 90,
+              "propertyRights": 60,
+              "choice": 50
+            }
+          },
+          "ownership": {
+            "industry": {
+              "private": 0.55,
+              "public": 0.3,
+              "cooperative": 0.1,
+              "common": 0.05
+            },
+            "services": {
+              "private": 0.55,
+              "public": 0.3,
+              "cooperative": 0.1,
+              "common": 0.05
+            }
+          },
+          "financing": {
+            "tax": 0.6,
+            "fees": 0.28,
+            "voluntary": 0.08,
+            "common": 0.04
+          },
+          "providerChoice": 40
+        },
+        "preferences": {
+          "economicFreedom": 66,
+          "familyChoices": 55,
+          "genderRoles": 64,
+          "personalChoices": 57,
+          "socialChange": 44,
+          "disagreement": 31
+        }
+      }
+    }
+  ],
+  "institutionalReforms": [
+    {
+      "id": "community-charter",
+      "countryId": "ARV",
+      "voteOn": "2001-04-04",
+      "effectiveOn": "2001-05-01",
+      "transitionMonths": 2,
+      "requiredSupport": 0,
+      "minimumCapacity": 0.8,
+      "requiredFunding": 0,
+      "target": {
+        "authority": "community",
+        "axes": {
+          "competition": 77,
+          "executiveChecks": 72,
+          "civilLiberties": 83,
+          "socialProgress": 55,
+          "decentralization": 91,
+          "directParticipation": 86,
+          "secularity": 70,
+          "marketCoordination": 24,
+          "redistribution": 54,
+          "civilianControl": 85,
+          "internationalOpenness": 65,
+          "economic": {
+            "businessEntry": 80,
+            "contracts": 70,
+            "trade": 90,
+            "propertyRights": 60,
+            "choice": 50
+          }
+        },
+        "ownership": {
+          "industry": {
+            "private": 0.04,
+            "public": 0,
+            "cooperative": 0.14,
+            "common": 0.82
+          },
+          "services": {
+            "private": 0.04,
+            "public": 0,
+            "cooperative": 0.14,
+            "common": 0.82
+          }
+        },
+        "financing": {
+          "tax": 0,
+          "fees": 0,
+          "voluntary": 0.17,
+          "common": 0.83
+        },
+        "providerChoice": 62
+      }
+    },
+    {
+      "id": "contract-charter",
+      "countryId": "ARV",
+      "voteOn": "2001-08-03",
+      "effectiveOn": "2001-09-01",
+      "transitionMonths": 2,
+      "requiredSupport": 0,
+      "minimumCapacity": 0.8,
+      "requiredFunding": 0,
+      "target": {
+        "authority": "contract",
+        "axes": {
+          "competition": 77,
+          "executiveChecks": 72,
+          "civilLiberties": 83,
+          "socialProgress": 55,
+          "decentralization": 77,
+          "directParticipation": 32,
+          "secularity": 70,
+          "marketCoordination": 94,
+          "redistribution": 54,
+          "civilianControl": 85,
+          "internationalOpenness": 65,
+          "economic": {
+            "businessEntry": 80,
+            "contracts": 70,
+            "trade": 90,
+            "propertyRights": 60,
+            "choice": 50
+          }
+        },
+        "ownership": {
+          "industry": {
+            "private": 0.89,
+            "public": 0,
+            "cooperative": 0.08,
+            "common": 0.03
+          },
+          "services": {
+            "private": 0.89,
+            "public": 0,
+            "cooperative": 0.08,
+            "common": 0.03
+          }
+        },
+        "financing": {
+          "tax": 0,
+          "fees": 0.72,
+          "voluntary": 0.27,
+          "common": 0.01
+        },
+        "providerChoice": 92
+      }
+    },
+    {
+      "id": "state-restoration",
+      "countryId": "ARV",
+      "voteOn": "2002-01-03",
+      "effectiveOn": "2002-02-01",
+      "transitionMonths": 2,
+      "requiredSupport": 0,
+      "minimumCapacity": 0.8,
+      "requiredFunding": 0,
+      "target": {
+        "authority": "state",
+        "axes": {
+          "competition": 77,
+          "executiveChecks": 72,
+          "civilLiberties": 83,
+          "socialProgress": 55,
+          "decentralization": 44,
+          "directParticipation": 32,
+          "secularity": 70,
+          "marketCoordination": 60,
+          "redistribution": 54,
+          "civilianControl": 85,
+          "internationalOpenness": 65,
+          "economic": {
+            "businessEntry": 80,
+            "contracts": 70,
+            "trade": 90,
+            "propertyRights": 60,
+            "choice": 50
+          }
+        },
+        "ownership": {
+          "industry": {
+            "private": 0.55,
+            "public": 0.3,
+            "cooperative": 0.1,
+            "common": 0.05
+          },
+          "services": {
+            "private": 0.55,
+            "public": 0.3,
+            "cooperative": 0.1,
+            "common": 0.05
+          }
+        },
+        "financing": {
+          "tax": 0.6,
+          "fees": 0.28,
+          "voluntary": 0.08,
+          "common": 0.04
+        },
+        "providerChoice": 40
+      }
+    },
+    {
+      "id": "insufficient-mandate",
+      "countryId": "ARV",
+      "voteOn": "2002-05-04",
+      "effectiveOn": "2002-06-01",
+      "transitionMonths": 2,
+      "requiredSupport": 100,
+      "minimumCapacity": 0.8,
+      "requiredFunding": 0,
+      "target": {
+        "authority": "community",
+        "axes": {
+          "competition": 77,
+          "executiveChecks": 72,
+          "civilLiberties": 83,
+          "socialProgress": 55,
+          "decentralization": 91,
+          "directParticipation": 86,
+          "secularity": 70,
+          "marketCoordination": 24,
+          "redistribution": 54,
+          "civilianControl": 85,
+          "internationalOpenness": 65,
+          "economic": {
+            "businessEntry": 80,
+            "contracts": 70,
+            "trade": 90,
+            "propertyRights": 60,
+            "choice": 50
+          }
+        },
+        "ownership": {
+          "industry": {
+            "private": 0.04,
+            "public": 0,
+            "cooperative": 0.14,
+            "common": 0.82
+          },
+          "services": {
+            "private": 0.04,
+            "public": 0,
+            "cooperative": 0.14,
+            "common": 0.82
+          }
+        },
+        "financing": {
+          "tax": 0,
+          "fees": 0,
+          "voluntary": 0.17,
+          "common": 0.83
+        },
+        "providerChoice": 62
+      }
+    }
+  ]
+}

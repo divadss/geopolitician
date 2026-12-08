@@ -2,7 +2,10 @@ namespace WorldSim.Core;
 
 public sealed record AssemblyDefinition(IReadOnlyDictionary<string, AssemblyParty> Parties, AssemblyBaseline Opening,
     IReadOnlyDictionary<int, AssemblyBaseline> Results, string? Chamber = null, DateOnly? ConvenesOn = null,
-    string? ConveningSource = null);
+    string? ConveningSource = null, IReadOnlyList<EarlyElectionMotion>? EarlyElectionMotions = null,
+    IReadOnlyList<NoConfidenceMotion>? NoConfidenceMotions = null, IReadOnlyList<PollReview>? PollReviews = null,
+    IReadOnlyList<ChamberTransition>? ChamberTransitions = null, ConstituencyRule? Constituencies = null,
+    IReadOnlyList<ConfidenceWithdrawal>? ConfidenceWithdrawals = null);
 
 public sealed record AssemblyParty(string Name, int? Family = null, bool Unaffiliated = false);
 
@@ -12,8 +15,28 @@ public sealed record AssemblyBaseline(DateOnly Date, int Size, IReadOnlyDictiona
 
 public sealed record ConfidenceAgreement(IReadOnlyList<string> Parties, string Source, DateOnly? EffectiveOn = null);
 
+public sealed record EarlyElectionMotion(DateOnly AssemblyElectedOn, DateOnly VoteOn, DateOnly PollOn,
+    string Sponsor, IReadOnlyList<string> SupportingParties, int SupportNumerator, int SupportDenominator, string Source);
+
+public sealed record NoConfidenceMotion(DateOnly AssemblyElectedOn, DateOnly VoteOn, DateOnly AppointmentOn,
+    string GoverningParty, IReadOnlyDictionary<string, int?> VotesByParty, string Source);
+
+public sealed record ConfidenceWithdrawal(DateOnly AssemblyElectedOn, DateOnly Date, IReadOnlyList<string> Parties);
+
+public sealed record PollReview(DateOnly PollOn, DateOnly DecisionOn, DateOnly RerunOn, string Reason);
+
+public sealed record ChamberTransition(DateOnly SuspendedOn, DateOnly ConvenesOn, string ReplacementChamber,
+    IReadOnlyDictionary<string, int> Seats, IReadOnlyList<string>? Cabinet = null);
+
+public sealed record ConstituencyRule(string Allocation, double Threshold = 0, int MinimumSeats = 1);
+
+public sealed record RegionalBallot(string RegionId, long Eligible, long Turnout, IReadOnlyDictionary<string, long> Votes,
+    IReadOnlyDictionary<string, int>? Seats = null);
+
 public sealed record AssemblyState(DateOnly Election, IReadOnlyDictionary<string, int> Seats,
-    IReadOnlyList<string>? Cabinet = null, CabinetAppointment? Pending = null, ConfidenceAgreement? Confidence = null);
+    IReadOnlyList<string>? Cabinet = null, CabinetAppointment? Pending = null, ConfidenceAgreement? Confidence = null,
+    DateOnly? ConfidenceLostOn = null, bool Caretaker = false, IReadOnlyList<RegionalBallot>? Ballots = null,
+    bool Provisional = false, string? Chamber = null, DateOnly? LastConfidenceWithdrawal = null);
 
 public sealed record CabinetAppointment(DateOnly Date, IReadOnlyList<string> Parties, ElectionCandidate Nominee,
-    ConfidenceAgreement? Confidence = null);
+    ConfidenceAgreement? Confidence = null, string? CauseId = null, bool Caretaker = false);

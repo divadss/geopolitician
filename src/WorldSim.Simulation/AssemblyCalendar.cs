@@ -35,11 +35,15 @@ internal static class AssemblyCalendar
 
         if (state.Assembly is { } existing)
         {
-            return existing.Confidence is null && existing.Election == profile.Opening.Date &&
+            return existing.Confidence is null && existing.LastConfidenceWithdrawal is null && existing.ConfidenceLostOn is null &&
+                existing.Election == profile.Opening.Date &&
                 profile.Opening is { Confidence: { } confidence, Cabinet: { } startingCabinet } &&
                 existing.Cabinet?.SequenceEqual(startingCabinet, StringComparer.Ordinal) == true
                 ? existing with { Confidence = confidence } : existing;
         }
+
+        if (profile.ChamberTransitions?.Any(change => change.SuspendedOn <= date && date < change.ConvenesOn) == true)
+            return null;
 
         if (profile.ConvenesOn > date || definition.ElectionLaw is not { } law || state.ElectionCycle is not { } cycle ||
             cycle.LastElection <= law.PreviousElection)
@@ -48,7 +52,7 @@ internal static class AssemblyCalendar
         }
 
         var winner = state.LegislativeWinner?.PartyId;
-        var seats = Allocate(profile, state, cycle.LastElection, law.SharedSchedule?.RenewsInParts == true, winner);
+        var (seats, _) = Allocate(definition, profile, state, cycle.LastElection, law.SharedSchedule?.RenewsInParts == true, winner);
         // Old snapshots already contain the appointed officeholder. Keep that cabinet decision.
         IReadOnlyList<string>? cabinet = null;
         if (law.FormsGovernment)
@@ -75,12 +79,15 @@ internal static class AssemblyCalendar
     {
         var profile = definition.Assembly!;
         var law = definition.ElectionLaw!;
-        var seats = Allocate(profile, state, poll, law.SharedSchedule?.RenewsInParts == true);
+        var (seats, ballots) = Allocate(definition, profile, state, poll, law.SharedSchedule?.RenewsInParts == true);
         var available = seats.Where(pair => !profile.Parties[pair.Key].Unaffiliated)
             .OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key).ToArray();
         var winner = available.Length == 0 ? null : Nominee(definition, available[0], poll);
-        var assembly = new AssemblyState(poll, seats, state.Assembly?.Cabinet);
-        if (winner is not null && law.FormsGovernment)
+        var provisional = profile.PollReviews?.Any(review => review.PollOn == poll) == true;
+        var assembly = new AssemblyState(poll, seats, state.Assembly?.Cabinet, Confidence: provisional ? state.Assembly?.Confidence : null,
+            ConfidenceLostOn: state.Assembly?.ConfidenceLostOn, Caretaker: state.Assembly?.Caretaker == true,
+            Ballots: ballots, Provisional: provisional, Chamber: state.Assembly?.Chamber);
+        if (winner is not null && law.FormsGovernment && !provisional)
         {
             var majority = seats.Values.Sum() / 2 + 1;
             var historical = profile.Results.GetValueOrDefault(poll.Year);
@@ -105,7 +112,8 @@ internal static class AssemblyCalendar
             ? $"Voters elected the {chamber}."
             : FormattableString.Invariant($"{winner.Party} won the most seats in the {chamber} with {seats[winner.PartyId]}.");
         events?.Add(new(ElectionCalendar.EventId(poll, type, definition.Id), type, poll, definition.Id, null,
-            law.FormsGovernment ? "General election" : "Legislative election", explanation, causeId, winner));
+            provisional ? "Provisional legislative result" : law.FormsGovernment ? "General election" : "Legislative election",
+            explanation, causeId, winner));
 
         return state with { Assembly = assembly, LegislativeWinner = winner };
     }
@@ -119,16 +127,24 @@ internal static class AssemblyCalendar
         var sameParty = assembly.Cabinet is { Count: > 0 } current && nominee.PartyId == current[0];
         state = ParliamentaryCalendar.AppointHeadOfGovernment(state, definition, date, nominee.Name, sameParty);
 
-        var explanation = appointment.Parties.Count == 1
+        var explanation = appointment.Caretaker ? "An independent technocratic cabinet took office." : appointment.Parties.Count == 1
             ? $"{nominee.Party} formed a government."
             : $"{nominee.Party} formed a coalition government.";
         const string type = "cabinet_formed";
         events?.Add(new(ElectionCalendar.EventId(date, type, definition.Id), type, date, definition.Id, null,
-            "Government takes office", explanation, ElectionCalendar.EventId(assembly.Election, "general_election", definition.Id), nominee));
+            appointment.Caretaker ? "Caretaker government takes office" : "Government takes office", explanation,
+            appointment.CauseId ?? ElectionCalendar.EventId(assembly.Election, "general_election", definition.Id), nominee));
 
         return state with
         {
-            Assembly = assembly with { Cabinet = appointment.Parties, Pending = null, Confidence = appointment.Confidence },
+            Assembly = assembly with
+            {
+                Cabinet = appointment.Parties,
+                Pending = null,
+                Confidence = appointment.Confidence,
+                Caretaker = appointment.Caretaker,
+                ConfidenceLostOn = appointment.Caretaker ? assembly.ConfidenceLostOn : null
+            },
             GovernmentTerm = state.GovernmentTerm + 1,
             GovernmentSupport = sameParty ? state.GovernmentSupport : 53,
         };
@@ -154,7 +170,8 @@ internal static class AssemblyCalendar
         return new(name, id, definition.Assembly!.Parties[id].Name);
     }
 
-    private static FrozenDictionary<string, int> Allocate(AssemblyDefinition profile, CountryState state, DateOnly date,
+    private static (FrozenDictionary<string, int> Seats, IReadOnlyList<RegionalBallot> Ballots) Allocate(
+        CountryDefinition country, AssemblyDefinition profile, CountryState state, DateOnly date,
         bool partialRenewal, string? recordedWinner = null)
     {
         var reference = profile.Results.GetValueOrDefault(date.Year)?.Seats ?? state.Assembly?.Seats ?? profile.Opening.Seats;
@@ -169,36 +186,17 @@ internal static class AssemblyCalendar
 
         // Government support shifts seats between the incumbent bloc and its opponents.
         var swing = incumbent.Count == 0 ? 0 : (Math.Clamp(state.GovernmentSupport, 0, 100) - 50) * (partialRenewal ? 0.006 : 0.012);
-        var seats = new Dictionary<string, int>(StringComparer.Ordinal);
         var pool = new Dictionary<string, double>(StringComparer.Ordinal);
         foreach (var (id, count) in reference)
         {
-            if (profile.Parties[id].Unaffiliated) seats.Add(id, count);
-            else pool.Add(id, count * (incumbent.Contains(id) ? 1 + swing : 1 - swing));
+            if (!profile.Parties[id].Unaffiliated) pool.Add(id, count * (incumbent.Contains(id) ? 1 + swing : 1 - swing));
         }
-        if (pool.Count == 0) return seats.ToFrozenDictionary(StringComparer.Ordinal);
-        if (recordedWinner is not null && profile.Parties.TryGetValue(recordedWinner, out var savedParty) && !savedParty.Unaffiliated)
+        if (pool.Count > 0 && recordedWinner is not null && profile.Parties.TryGetValue(recordedWinner, out var savedParty) && !savedParty.Unaffiliated)
         {
             pool[recordedWinner] = Math.Max(pool.GetValueOrDefault(recordedWinner), pool.Values.Max() + 1);
         }
 
-        var available = reference.Values.Sum() - seats.Values.Sum();
-        var weight = pool.Values.Sum();
-        var remainders = new List<(string Id, double Fraction)>(pool.Count);
-        foreach (var (id, score) in pool)
-        {
-            var quota = available * score / weight;
-            var whole = (int)Math.Floor(quota);
-            if (whole > 0) seats.Add(id, whole);
-            remainders.Add((id, quota - whole));
-        }
-        var remainder = reference.Values.Sum() - seats.Values.Sum();
-        foreach (var (id, _) in remainders.OrderByDescending(item => item.Fraction).ThenBy(item => item.Id, StringComparer.Ordinal)
-            .Take(remainder))
-        {
-            seats[id] = seats.GetValueOrDefault(id) + 1;
-        }
-        return seats.ToFrozenDictionary(StringComparer.Ordinal);
+        return RegionalVoting.Count(country, reference, pool);
     }
 
     private static ConfidenceAgreement? HistoricalConfidence(AssemblyState assembly, AssemblyBaseline? reference,
@@ -236,10 +234,12 @@ internal static class AssemblyCalendar
             return historical.ToArray();
         }
 
-        var family = profile.Parties[lead].Family;
+        var leadPlatform = PartyPlatform.ForFamily(profile.Parties[lead].Family);
         var seatCount = assembly.Seats[lead];
         List<string> cabinet = [lead];
-        foreach (var partner in ranked.Skip(1).OrderByDescending(id => family.HasValue && profile.Parties[id].Family == family))
+        foreach (var partner in ranked.Skip(1)
+            .OrderBy(id => leadPlatform.DistanceFrom(PartyPlatform.ForFamily(profile.Parties[id].Family))
+                - (assembly.Cabinet?.Contains(id, StringComparer.Ordinal) == true ? 8 : 0)))
         {
             cabinet.Add(partner);
             seatCount += assembly.Seats[partner];

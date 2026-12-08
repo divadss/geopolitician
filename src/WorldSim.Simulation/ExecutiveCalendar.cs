@@ -44,9 +44,15 @@ internal static class ExecutiveCalendar
         }
     }
 
-    public static bool IsDue(ExecutiveCycle? cycle, ExecutiveElectionLaw? law, DateOnly date) =>
-        cycle is not null && date < DateOnly.MaxValue &&
-        (NextChange(cycle) == date || law?.Amendments?.Any(amendment => amendment.EffectiveDate == date) == true);
+    public static bool IsDue(ExecutiveCycle? cycle, ExecutiveElectionLaw? law, DateOnly date)
+    {
+        if (cycle is null || date == DateOnly.MaxValue) return false;
+        if (NextChange(cycle) == date) return true;
+        if (law?.Amendments is { } amendments)
+            foreach (var amendment in amendments)
+                if (amendment.EffectiveDate == date) return true;
+        return false;
+    }
 
     public static CountryState Advance(CountryState state, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events = null)
@@ -62,7 +68,7 @@ internal static class ExecutiveCalendar
             reformId = ElectionCalendar.EventId(date, "executive_election_law_changed", definition.Id);
             events?.Add(new(reformId, "executive_election_law_changed", date, definition.Id, null,
                 "Presidential election law changed", amendment.Description, null));
-            if (amendment.AppliesToSittingTerm && amendment.TermYears is { } years && cycle.PendingTransition is null)
+            if (amendment.AppliesToSittingTerm && amendment.TermYears is { } years && cycle.PendingTransition is null && cycle.Runoff is null)
             {
                 var poll = ProjectElection(law, cycle.LastElection, years);
                 cycle = cycle with { CurrentTermYears = years, NextElection = poll < date ? date : poll };
@@ -83,8 +89,47 @@ internal static class ExecutiveCalendar
         var canRun = rules.CanStand(cycle, cycle.Officeholder.Name);
         var incumbentFavored = state.GovernmentSupport >= 50;
         var roster = definition.CompetitiveElections?.Presidency;
-        var winner = CandidateSelection.Choose(roster, date, definition.Id, cycle.Officeholder.PartyId, incumbentFavored,
-            candidate => rules.CanStand(cycle, candidate.Name));
+        ElectionCandidate? winner;
+        if (cycle.Runoff is { } runoff)
+        {
+            double Score(ElectionCandidate candidate, double share) =>
+                share + (candidate.PartyId == cycle.Officeholder.PartyId ? (state.GovernmentSupport - 50) / 5 : 0);
+            winner = Score(runoff.First, runoff.FirstShare) >= Score(runoff.Second, runoff.SecondShare) ? runoff.First : runoff.Second;
+            reformId ??= ElectionCalendar.EventId(runoff.FirstRound, "executive_first_round", definition.Id);
+        }
+        else if (law.RunoffDelayDays is { } delay && roster is not null &&
+            roster.Candidates(date.Year).Where(candidate => rules.CanStand(cycle, candidate.Name))
+                .GroupBy(candidate => candidate.PartyId, StringComparer.Ordinal).Select(group => group.First())
+                .Select(candidate => (Candidate: candidate, Votes: candidate.Weight *
+                    (candidate.PartyId == cycle.Officeholder.PartyId ? (50 + state.GovernmentSupport) / 100 : 1)))
+                .OrderByDescending(item => item.Votes).ThenBy(item => item.Candidate.PartyId, StringComparer.Ordinal).ToArray() is { Length: > 0 } ranked)
+        {
+            var total = ranked.Sum(item => item.Votes);
+            winner = ranked[0].Candidate;
+            if (ranked.Length > 1 && ranked[0].Votes * 2 <= total && DateOnly.MaxValue.DayNumber - date.DayNumber > delay)
+            {
+                var secondRound = date.AddDays(delay);
+                var first = ranked[0].Votes / total * 100;
+                var second = ranked[1].Votes / total * 100;
+                const string type = "executive_first_round";
+                events?.Add(new(ElectionCalendar.EventId(date, type, definition.Id), type, date, definition.Id, null,
+                    "Presidential first round", FormattableString.Invariant($"The two leading affiliations advance to a runoff on {secondRound:dd MMM yyyy}."),
+                    reformId));
+                return state with
+                {
+                    ExecutiveCycle = cycle with
+                    {
+                        NextElection = secondRound,
+                        Runoff = new(secondRound, date, winner, ranked[1].Candidate, first, second)
+                    }
+                };
+            }
+        }
+        else
+        {
+            winner = CandidateSelection.Choose(roster, date, definition.Id, cycle.Officeholder.PartyId, incumbentFavored,
+                candidate => rules.CanStand(cycle, candidate.Name));
+        }
         var reelected = winner is null
             ? canRun && incumbentFavored
             : winner.Name is not null && winner.Name == cycle.Officeholder.Name;
@@ -93,8 +138,10 @@ internal static class ExecutiveCalendar
             "A successor won the election after the incumbent reached the term limit.";
         events?.Add(new(ElectionCalendar.EventId(date, "executive_election", definition.Id), "executive_election", date,
             definition.Id, null, "Presidential election", explanation, reformId, winner));
-        var inauguration = ProjectInauguration(law, rules.Inauguration, date);
-        var nextElection = ProjectElection(law, date, rules.TermYears);
+        var firstPoll = cycle.Runoff?.FirstRound ?? date;
+        var inauguration = ProjectInauguration(law, rules.Inauguration, firstPoll);
+        if (inauguration <= date) inauguration = FollowingDay(date);
+        var nextElection = ProjectElection(law, firstPoll, rules.TermYears);
         return state with
         {
             ExecutiveCycle = cycle with
@@ -102,6 +149,7 @@ internal static class ExecutiveCalendar
                 LastElection = date,
                 NextElection = nextElection <= inauguration ? FollowingDay(inauguration) : nextElection,
                 PendingTransition = new(inauguration, reelected, winner, rules.TermYears),
+                Runoff = null,
             },
         };
     }

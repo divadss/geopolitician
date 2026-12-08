@@ -17,7 +17,38 @@ const displayNames = {
   DE36: 'CDU/CSU',
   SE5: 'Social Democratic Party',
 }
+const earlyElectionMotions = {
+  GBR: [{
+    assemblyElectedOn: '2015-05-07',
+    voteOn: '2017-04-19',
+    pollOn: '2017-06-08',
+    sponsor: 'GB1',
+    supportingParties: ['GB1', 'GB6'],
+    supportNumerator: 2,
+    supportDenominator: 3,
+    source: 'https://www.parliament.uk/business/news/news-by-year/2017/april/mps-to-vote-on-an-early-general-election/',
+  }],
+}
+
+const noConfidenceMotions = {
+  CZE: [{
+    assemblyElectedOn: '2006-06-03',
+    voteOn: '2009-03-24',
+    appointmentOn: '2009-05-08',
+    governingParty: 'CZ5',
+    votesByParty: { CZ2: 71, CZ1: null, CZ5: 2, CZ8: 2 },
+    source: 'https://psp.cz/sqw/text/hl.sqw?o=5&s=53',
+  }],
+}
+
 const confidenceRecords = {
+  'GBR/2017-06-08': {
+    confidence: {
+      parties: ['GB24'],
+      source: 'https://www.gov.uk/government/publications/conservative-and-dup-agreement-and-uk-government-financial-support-for-northern-ireland',
+      effectiveOn: '2017-06-26',
+    },
+  },
   'NZL/1999-11-27': {
     confidence: {
       parties: ['NZ17'],
@@ -119,7 +150,8 @@ for (const country of world.countries) {
   }
 
   if (id === 'CZE' && parties.CZ680) parties.CZ680.name = 'KDU-ČSL and Freedom Union Coalition'
-  result[id] = { parties, opening: saveBaseline(id, opening, government), results }
+  result[id] = { parties, opening: saveBaseline(id, opening, government), results,
+    earlyElectionMotions: earlyElectionMotions[id], noConfidenceMotions: noConfidenceMotions[id] }
 }
 
 const profiles = Object.entries(result).map(([id, profile]) => '  ' + JSON.stringify(id) + ': ' + JSON.stringify(profile))

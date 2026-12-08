@@ -1,4 +1,14 @@
 {
+  "appointments": {
+    "CHN": [
+      {
+        "date": "2003-03-15",
+        "authority": "National People's Congress",
+        "affiliation": "Communist Party of China",
+        "source": "https://in.china-embassy.gov.cn/eng/zggk/201110/t20111012_2234774.htm"
+      }
+    ]
+  },
   "wikiNames": {
     "BHS": "The Bahamas",
     "BRN": "Brunei",

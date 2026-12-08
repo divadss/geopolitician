@@ -80,3 +80,16 @@ The new monthly work applies capacity at both terminals, posts handled volumes a
 The uncompressed country outline layer is 2.93 MB and the lookup directory is 0.38 MB. The 8.06 MB subdivision layer is fetched on entering the regional view. The server compresses map JSON when the client supports it. The generator preserves shared exterior arcs while simplifying both views.
 
 The daily election check allocates event storage on a scheduled polling or law effective date. It leaves the monthly economic settlement cadence in place.
+
+## M2 institutions and political calendars
+
+The preceding source and the M2 engine were rebuilt locally in Release and run back to back with five measured samples after warm-up. The laboratory uses the same three-country fixture and 36,524 simulated days for both builds. The Earth runs use 200 governments, 3,470 regions and 366 simulated days. This is a headless engine measurement with monthly settlement. The Earth comparisons also include the scenario's transport accounts and public safety. The political API, SQLite storage and map rendering are outside this timing.
+
+| Fixture and engine | Median days/s | Range, days/s | Allocated bytes/day |
+| --- | ---: | ---: | ---: |
+| Laboratory, preceding engine | 513,210 | 371,545–699,278 | 690.0 |
+| Laboratory, M2 | 427,532 | 330,351–603,447 | 563.4 |
+| Earth, preceding engine | 2,219 | 1,578–2,916 | 116,157.8 |
+| Earth, M2 | 2,302 | 1,912–2,506 | 113,412.9 |
+
+The laboratory median fell and Earth throughput was within the overlapping sample ranges. Allocations fell in both cases after replacing date predicates on ordinary days with direct calendar checks. District ballots allocate on election days. Institutional practice settles on monthly boundaries while an active transition is in progress.

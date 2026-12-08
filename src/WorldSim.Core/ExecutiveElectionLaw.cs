@@ -4,7 +4,8 @@ public sealed record ExecutiveElectionLaw(string Office, int TermYears, int Maxi
     DateOnly PreviousElection, DateOnly FirstElection, DateOnly FirstInauguration,
     DayOfWeek PollingWeekday, int PollingWeek, ExecutiveOfficeholder OpeningOfficeholder,
     string LawSource, string PollingSource, string ElectionSource, string OfficeholderSource, int PollingStartDay = 1,
-    bool ProjectByAnniversary = false, bool LifetimeLimit = false, IReadOnlyList<ExecutiveElectionAmendment>? Amendments = null)
+    bool ProjectByAnniversary = false, bool LifetimeLimit = false, IReadOnlyList<ExecutiveElectionAmendment>? Amendments = null,
+    int? RunoffDelayDays = null)
 {
     public ExecutiveElectionRules RulesFor(DateOnly knownOn, DateOnly election)
     {
@@ -46,7 +47,10 @@ public sealed record ExecutiveOfficeholder(string? Name, DateOnly TermStarted, i
 
 public sealed record ExecutiveCycle(ExecutiveOfficeholder Officeholder, DateOnly LastElection,
     DateOnly NextElection, ExecutiveTransition? PendingTransition = null,
-    IReadOnlyDictionary<string, int>? EarlierTerms = null, int? CurrentTermYears = null);
+    IReadOnlyDictionary<string, int>? EarlierTerms = null, int? CurrentTermYears = null, ExecutiveRunoff? Runoff = null);
+
+public sealed record ExecutiveRunoff(DateOnly Poll, DateOnly FirstRound, ElectionCandidate First, ElectionCandidate Second,
+    double FirstShare, double SecondShare);
 
 public sealed record ExecutiveTransition(DateOnly Inauguration, bool IncumbentReelected, ElectionCandidate? Winner = null,
     int? TermYears = null);

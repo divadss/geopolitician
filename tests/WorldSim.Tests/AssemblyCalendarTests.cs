@@ -302,6 +302,80 @@ public sealed class AssemblyCalendarTests
         Assert.Null(restored.Assembly.Pending);
     }
 
+    [Fact]
+    public void AnApprovedEarlyPollFormsTheNextCabinetAndStartsARegularTerm()
+    {
+        var scenario = LoadScenario();
+        var definition = scenario.Countries.Single(country => country.Id == "GBR");
+        var law = definition.ElectionLaw!;
+        var motion = Assert.Single(definition.Assembly!.EarlyElectionMotions!);
+        var engine = new WorldEngine(scenario);
+        var state = engine.Create();
+        foreach (var date in new[] { law.FirstElection, new(2005, 5, 5), new(2010, 5, 6), motion.AssemblyElectedOn })
+        {
+            var before = GetCountry(state, "GBR") with { GovernmentSupport = 50 };
+            Assert.Equal(date, before.NextElection);
+            state = engine.Advance(WithCountry(state, before, date.AddDays(-1)), true);
+            var elected = GetCountry(state, "GBR");
+            state = engine.Advance(WithCountry(state, elected, elected.Assembly!.Pending!.Date.AddDays(-1)), true);
+        }
+
+        var regular = GetCountry(state, "GBR");
+        Assert.Equal(new DateOnly(2020, 5, 7), regular.NextElection);
+        var approved = engine.Advance(state with { Date = motion.VoteOn.AddDays(-1) }, true);
+        var call = Assert.Single(approved.Events, item => item.Type == "early_election_called");
+        var britain = GetCountry(approved, "GBR");
+        Assert.Equal(motion.PollOn, britain.NextElection);
+        Assert.Equal(motion.VoteOn, britain.ElectionCycle!.EarlyElectionCalledOn);
+        Assert.Equal(regular.GovernmentTerm, britain.GovernmentTerm);
+        Assert.Equal(regular.Assembly, britain.Assembly);
+
+        var saved = JsonSerializer.Deserialize<CountryState>(JsonSerializer.Serialize(britain))!;
+        var restored = engine.RestoreElections(WithCountry(approved, saved, motion.PollOn.AddDays(-1)));
+        var result = engine.Advance(restored, true);
+        var poll = Assert.Single(result.Events, item => item.CountryId == "GBR" && item.Type == "general_election");
+        Assert.Equal(call.Id, poll.CauseId);
+        var electedBritain = GetCountry(result, "GBR");
+        Assert.Equal(new DateOnly(2022, 5, 5), electedBritain.NextElection);
+        Assert.Null(electedBritain.ElectionCycle!.EarlyElectionCalledOn);
+
+        var appointed = engine.Advance(result with { Date = new(2017, 6, 10) }, true);
+        var cabinet = GetCountry(appointed, "GBR").Assembly!;
+        Assert.NotNull(cabinet.Cabinet);
+        Assert.Equal(["GB1"], cabinet.Cabinet);
+        Assert.Equal(317, cabinet.Seats["GB1"]);
+        Assert.Equal(["GB24"], cabinet.Confidence!.Parties);
+        Assert.Equal(327, cabinet.Cabinet.Concat(cabinet.Confidence.Parties).Sum(id => cabinet.Seats[id]));
+        var agreement = engine.Advance(appointed with { Date = new(2017, 6, 25) }, true);
+        Assert.Contains(agreement.Events, item => item.Type == "confidence_agreement" && item.CauseId == poll.Id);
+    }
+
+    [Theory]
+    [InlineData(133, true, false)]
+    [InlineData(134, true, true)]
+    [InlineData(134, false, false)]
+    public void AnEarlyElectionNeedsItsSponsorAndTheRequiredChamberVotes(int oppositionSeats, bool sponsorGoverns, bool approved)
+    {
+        var scenario = LoadScenario();
+        var definition = scenario.Countries.Single(country => country.Id == "GBR");
+        var motion = Assert.Single(definition.Assembly!.EarlyElectionMotions!);
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var regularPoll = new DateOnly(2020, 5, 7);
+        var country = GetCountry(opening, "GBR") with
+        {
+            NextElection = regularPoll,
+            ElectionCycle = new(motion.AssemblyElectedOn, 5),
+            Assembly = new(motion.AssemblyElectedOn,
+                new Dictionary<string, int> { ["GB1"] = 300, ["GB6"] = oppositionSeats, ["GB11"] = 350 - oppositionSeats },
+                sponsorGoverns ? ["GB1"] : ["GB6"]),
+        };
+        var result = engine.Advance(WithCountry(opening, country, motion.VoteOn.AddDays(-1)), true);
+        Assert.Equal(approved ? motion.PollOn : regularPoll, GetCountry(result, "GBR").NextElection);
+        Assert.Equal(approved, result.Events.Any(item => item.Type == "early_election_called"));
+        Assert.Equal(sponsorGoverns && !approved, result.Events.Any(item => item.Type == "early_election_motion_rejected"));
+    }
+
     private static CountryState GetCountry(WorldState state, string id) => state.Countries.Single(country => country.Id == id);
 
     private static WorldState WithCountry(WorldState state, CountryState country, DateOnly date) => state with

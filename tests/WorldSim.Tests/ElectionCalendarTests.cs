@@ -32,8 +32,34 @@ public sealed class ElectionCalendarTests
             ("SWE", new DateOnly(2002, 9, 15)), ("DEU", new DateOnly(2002, 9, 22)),
         }, elections.Select(item => (item.CountryId, item.Date)));
         Assert.Equal(new DateOnly(2005, 9, 12), Country(state, "NOR").NextElection);
-        Assert.Equal(new DateOnly(2006, 5, 4), Country(state, "GBR").NextElection);
+        Assert.Equal(new DateOnly(2005, 5, 5), Country(state, "GBR").NextElection);
         Assert.Equal(new DateOnly(2006, 9, 17), Country(state, "SWE").NextElection);
+    }
+
+    [Theory]
+    [InlineData(2004, true)]
+    [InlineData(2005, false)]
+    public void RestoringTheBritishCalendarUpdatesOnlyFuturePolls(int year, bool recorded)
+    {
+        var scenario = Scenario();
+        var law = scenario.Countries.Single(country => country.Id == "GBR").ElectionLaw!;
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var legacy = opening with
+        {
+            Date = new(year, 6, 1),
+            Countries = [.. opening.Countries.Select(country => country.Id == "GBR" ? country with
+            {
+                ElectionCycle = new(law.FirstElection, 5),
+                NextElection = new(2006, 5, 4),
+            } : country)],
+        };
+        var restored = engine.RestoreElections(legacy);
+        var britain = Country(restored, "GBR");
+        Assert.Equal(recorded ? new DateOnly(2005, 5, 5) : new DateOnly(2006, 5, 4), britain.NextElection);
+        Assert.Equal(recorded, law.IsObservedPoll(britain.ElectionCycle!.LastElection, britain.NextElection));
+        Assert.Equal(Country(legacy, "GBR").GovernmentTerm, britain.GovernmentTerm);
+        Assert.Empty(restored.Events);
     }
 
     [Theory]
@@ -417,6 +443,7 @@ public sealed class ElectionCalendarTests
             catalog["legislatures"]!.AsObject().Remove("CAN");
             catalog.Remove("assembliesFile");
             catalog.Remove("affiliationsFile");
+            catalog.Remove("institutionEvidenceFile");
             File.WriteAllText(Path.Combine(catalogs.FullName, "competitive-calendars.json"), catalog.ToJsonString());
             foreach (var file in new[] { "competitive-ballots.json", "leadership-2000.json", "assemblies-2000-supplement.json" })
             {

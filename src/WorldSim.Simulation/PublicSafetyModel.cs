@@ -17,7 +17,7 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
         _startingTrust, _startingTrust, _startingTrust, _calibration.Reporting, 0, 0, 0, [], [], []);
 
     public SafetyState Settle(SafetyState state, DateOnly month, double purchasingPower, double publicSpending,
-        WorldEvent? cause, ImmutableArray<WorldEvent>.Builder events)
+        WorldEvent? cause, ImmutableArray<WorldEvent>.Builder events, string authority = "National government")
     {
         var closedOn = month.AddMonths(1);
         var initialPower = (country.Opening ?? OpeningStatistics.Default).PurchasingPower;
@@ -96,7 +96,7 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
             if (!issues.Any(issue => issue.Id == id))
             {
                 var petition = new CivicEpisode(closedOn, "Petition", "Residents request a review of industrial disruption assistance.", cause.Id);
-                var issue = new CivicIssue(id, region, petition.Detail, "National government", "Open",
+                var issue = new CivicIssue(id, region, petition.Detail, authority, "Open",
                     Offset(closedOn, 7), [petition]);
                 issues = issues.Add(issue);
                 Dispatch(issue, petition, events);
@@ -132,12 +132,12 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
             var transition = issue.Status switch
             {
                 "Open" => ("Assembly", "Residents gather peacefully to present their request.", "Awaiting response", 7),
-                "Awaiting response" => ("Negotiation", "The government opens a review with the affected region.", "In negotiation", 7),
-                "In negotiation" => ("Agreement", "The government agrees to publish a regional assistance review.", "Commitment", 21),
-                "Disruption" => ("Review", "The documented disruption has ended. The government opens a follow-up review.", "In negotiation", 7),
+                "Awaiting response" => ("Negotiation", "The responsible authority opens a review with the affected region.", "In negotiation", 7),
+                "In negotiation" => ("Agreement", "The responsible authority agrees to publish a regional assistance review.", "Commitment", 21),
+                "Disruption" => ("Review", "The documented disruption has ended. The responsible authority opens a follow-up review.", "In negotiation", 7),
                 "Commitment" when available >= issue.CommittedFunding =>
                     ("Fulfillment", "The assistance review is delivered and the allocated funding is used.", "Resolved", 0),
-                _ => ("Review", "The government revisits the funding for the outstanding review.", "Commitment", 30),
+                _ => ("Review", "The responsible authority revisits the funding for the outstanding review.", "Commitment", 30),
             };
             var (kind, detail, status, interval) = transition;
             var regionPopulation = country.Regions.First(item => item.Id == issue.RegionId).Population;

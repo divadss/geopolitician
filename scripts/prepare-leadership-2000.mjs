@@ -174,6 +174,7 @@ for (const country of scenario.countries) {
     incomplete++
   }
   leadership[country.id] = { opening, fictionalNames: names }
+  if (catalog.appointments?.[country.id]) leadership[country.id].appointments = catalog.appointments[country.id]
   if (catalog.separateOffices.includes(country.id)) leadership[country.id].separateOffice = true
   if (/prime minister|chancellor|premier|taoiseach/i.test(opening.title)) leadership[country.id].changesWithCabinet = true
 }

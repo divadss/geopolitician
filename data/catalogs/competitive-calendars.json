@@ -3,6 +3,7 @@
   "assembliesFile": "assemblies-2000.json",
   "additionalAssembliesFile": "assemblies-2000-supplement.json",
   "affiliationsFile": "political-affiliations-2000.json",
+  "institutionEvidenceFile": "institution-evidence-1999.json",
   "noOpeningLegislatures": ["AFG", "BRN", "COM", "COD", "MMR", "PAK", "SOM", "SDS"],
   "schedules": {
     "cabinet-3-estimate": {
@@ -1525,6 +1526,7 @@
       "electionSource": "https://doi.org/10.7910/DVN/5OAH7P",
       "officeholderSource": "https://www.elysee.fr/la-presidence/l-investiture-de-jacques-chirac",
       "pollingStartDay": 21,
+      "runoffDelayDays": 14,
       "amendments": [
         {
           "effectiveDate": "2000-10-03",

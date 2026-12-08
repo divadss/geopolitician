@@ -1,12 +1,56 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text.Json;
+using WorldSim.Cli;
 using WorldSim.Data;
 using WorldSim.Simulation;
+
+if (args.Length > 0 && args[0] == "verify-scenarios")
+{
+    if (args.Length is not (3 or 5) || args[1] != "--file" || args.Length == 5 && args[3] != "--id")
+    {
+        Console.Error.WriteLine("Usage: WorldSim.Cli verify-scenarios --file <scenarios.json> [--id <id>]");
+        return 2;
+    }
+
+    try
+    {
+        var results = ReferenceScenarioVerifier.Verify(args[2], args.Length == 5 ? args[4] : null);
+        foreach (var result in results)
+        {
+            Console.WriteLine($"{result.Id} {(result.FirstDifference is null ? "PASS" : "FAIL")}");
+            Console.WriteLine($"  Expected {result.Expected.GetRawText()}");
+            Console.WriteLine($"  Actual   {result.Actual.GetRawText()}");
+            if (result.FirstDifference is { } path) Console.WriteLine($"  First difference {path}");
+        }
+        return results.Any(result => result.FirstDifference is not null) ? 1 : 0;
+    }
+    catch (Exception error) when (error is IOException or InvalidDataException or InvalidOperationException or JsonException or KeyNotFoundException)
+    {
+        Console.Error.WriteLine(error.Message);
+        return 2;
+    }
+}
+
+if (args is ["institution-coverage", var scenarioPath])
+{
+    try
+    {
+        InstitutionCoverage.Write(ScenarioLoader.Load(scenarioPath), Console.Out);
+        return 0;
+    }
+    catch (Exception error) when (error is IOException or InvalidDataException or JsonException)
+    {
+        Console.Error.WriteLine(error.Message);
+        return 2;
+    }
+}
 
 if (args.Length != 3 || args[0] is not ("run" or "benchmark")
     || !int.TryParse(args[2], CultureInfo.InvariantCulture, out var days) || days < 1)
 {
     Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark] <scenario.json> <days>");
+    Console.Error.WriteLine("       WorldSim.Cli institution-coverage <scenario.json>");
     return 2;
 }
 

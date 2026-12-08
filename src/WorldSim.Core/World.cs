@@ -5,7 +5,8 @@ namespace WorldSim.Core;
 public sealed record RegionDefinition(
     string Id, string Name, long Population, double AreaKm2, double IndustrialShare,
     double MonthlyOutputMillions, double EnergyProduction, double EssentialEnergy,
-    double IndustrialEnergy, double OpeningEnergyStock, double Longitude, double Latitude, OpeningStatistics? Opening = null);
+    double IndustrialEnergy, double OpeningEnergyStock, double Longitude, double Latitude, OpeningStatistics? Opening = null,
+    PoliticalPreferences? Preferences = null);
 
 public sealed record CountryDefinition(
     string Id, string Name, string CurrencyId, string Flag, string Regime,
@@ -13,7 +14,8 @@ public sealed record CountryDefinition(
     ImmutableArray<RegionDefinition> Regions, ElectionLaw? ElectionLaw = null, OpeningStatistics? Opening = null,
     ExecutiveElectionLaw? ExecutiveElectionLaw = null, ParliamentaryProfile? ParliamentaryProfile = null,
     CompetitiveElections? CompetitiveElections = null, LeadershipProfile? Leadership = null, AssemblyDefinition? Assembly = null,
-    PoliticalAffiliations? Affiliations = null, SafetyCalibration? Safety = null);
+    PoliticalAffiliations? Affiliations = null, SafetyCalibration? Safety = null, InstitutionalProfile? Institutions = null,
+    InstitutionEvidence? InstitutionEvidence = null);
 
 public sealed record OpeningStatistics(double Employment, double LaborForceShare, double PurchasingPower,
     double Satisfaction, double EducationCoverage, double HealthCoverage, double GovernmentSupport)
@@ -30,7 +32,7 @@ public sealed record Scenario(
     ImmutableArray<EnergyLink> EnergyLinks, EnergyShock? Shock, FoodMarketDefinition? FoodMarket = null,
     TourismDefinition? Tourism = null, PublicServicesDefinition? PublicServices = null,
     CivilTransportDefinition? CivilTransport = null, int SaveGeneration = 0, string? ElectionCatalog = null,
-    IReadOnlyList<CivicInput>? CivicInputs = null);
+    IReadOnlyList<CivicInput>? CivicInputs = null, IReadOnlyList<InstitutionalReform>? InstitutionalReforms = null);
 
 public sealed record RegionState(
     string Id, double EnergyStock, double EnergyCoverage, double EnergyImports, double EnergyExports,
@@ -45,7 +47,7 @@ public sealed record CountryState(
     DateOnly NextElection, int GovernmentTerm, BudgetAccounts? Budget = null,
     ElectionCycle? ElectionCycle = null, ExecutiveCycle? ExecutiveCycle = null,
     ParliamentaryOffices? ParliamentaryOffices = null, ElectionCandidate? LegislativeWinner = null, ParliamentaryOfficeholder? NationalOffice = null,
-    AssemblyState? Assembly = null, SafetyState? Safety = null);
+    AssemblyState? Assembly = null, SafetyState? Safety = null, InstitutionState? Institutions = null);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar);
 

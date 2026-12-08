@@ -200,6 +200,47 @@ export interface Region extends Territory {
   causeId: string | null
   accounts: MonthlyAccounts | null
   publicServices: RegionalPublicServices | null
+  preferences: PoliticalPreferences | null
+  ballot: { eligible: number; turnout: number; allocation: string; groups: { affiliation: string; votes: number; seats: number | null }[] } | null
+  stapleCoverage: number | null
+}
+
+export interface PoliticalPreferences {
+  economicFreedom: number
+  familyChoices: number
+  genderRoles: number
+  personalChoices: number
+  socialChange: number
+  socialProgress: number
+  disagreement: number
+}
+
+export interface PoliticalRules {
+  authority: 'state' | 'community' | 'contract'
+  axes: Record<string, number | Record<string, number>> & { economic: Record<string, number> }
+  ownership: Record<'industry' | 'services', Record<'private' | 'public' | 'cooperative' | 'common', number>>
+  financing: Record<'tax' | 'fees' | 'voluntary' | 'common', number>
+  providerChoice: number
+}
+
+export interface InstitutionProfile {
+  form: string
+  succession: string
+  legislature: string
+  executive: string
+  estimated: boolean
+  hasHistoricalEvidence: boolean
+  capacity: number
+  laws: PoliticalRules
+  practice: PoliticalRules
+  since: string
+  arrangement: string | null
+  preferences: PoliticalPreferences
+  programs: { affiliation: string; economicFreedom: number; socialProgress: number }[]
+  coalitionProgramme: { economicFreedom: number; socialProgress: number } | null
+  effectiveOn: string | null
+  transitionProgress: number | null
+  causeId: string | null
 }
 
 interface ElectionCandidate {
@@ -218,6 +259,10 @@ export interface Country extends Territory {
   currency: string
   policyRate: number
   regime: string
+  politicalAxes: number[]
+  institutions: InstitutionProfile | null
+  isState: boolean
+  usesMoney: boolean
   governmentSupport: number
   governmentTerm: number
   energy: { coverage: number; stock: number; imports: number; exports: number }
@@ -226,6 +271,8 @@ export interface Country extends Territory {
     termYears: number
     nextElection: string | null
     recordedPollingDate: boolean
+    earlyElection: boolean
+    rerun: boolean
     termIsMaximum: boolean
     termIsEstimated: boolean
     renewsInParts: boolean
@@ -243,6 +290,9 @@ export interface Country extends Territory {
     appointment: string | null
     proposedParties: string[] | null
     confidence: { parties: string[]; active: boolean; effectiveOn: string | null; seatsWithSupport: number } | null
+    caretaker: boolean
+    confidenceLostOn: string | null
+    provisional: boolean
   } | null
   assemblyOpening: { chamber: string; date: string } | null
   safety: PublicSafety | null
@@ -260,6 +310,7 @@ export interface Country extends Territory {
     nextTermYears: number | null
     maximumTerms: number | null
     lifetimeLimit: boolean
+    runoff: boolean
     nextElection: string | null
     recordedPollingDate: boolean
     inauguration: string | null
@@ -423,7 +474,15 @@ export interface EnergyRoute {
   delivered: number
 }
 
+export interface CivicMarker {
+  id: string
+  territory: RouteEndpoint
+  kind: string
+  status: string
+}
+
 export interface World {
+  civicMarkers: CivicMarker[]
   date: string
   revision: number
   historical: boolean

@@ -14,7 +14,11 @@ public static class ScenarioLoader
             ?? throw new InvalidDataException("A scenario is required.");
         scenario = PoliticalCatalogLoader.Apply(scenario, path);
         Validate(scenario);
-        return scenario;
+        InstitutionalData.Validate(scenario);
+        return scenario with
+        {
+            Countries = [.. scenario.Countries.Select(country => country with { Institutions = InstitutionProfiles.Opening(country) })],
+        };
     }
 
     private static void Validate(Scenario scenario)
@@ -73,6 +77,19 @@ public static class ScenarioLoader
             if (country.Assembly is { } assembly)
             {
                 ValidateAssembly(country, assembly, scenario.Start);
+            }
+            if (country.Leadership?.Appointments is { } appointments)
+            {
+                var previousAppointment = scenario.Start;
+                foreach (var appointment in appointments)
+                {
+                    if (country.ExecutiveElectionLaw is not null || country.ParliamentaryProfile is not null ||
+                        country.Leadership.ChangesWithCabinet || appointment.Date <= previousAppointment ||
+                        appointment.Date.Year >= 9999 || string.IsNullOrWhiteSpace(appointment.Authority) ||
+                        string.IsNullOrWhiteSpace(appointment.Affiliation) || !IsHistoricalSource(appointment.Source))
+                        throw new InvalidDataException($"Invalid executive appointment for {country.Id}.");
+                    previousAppointment = appointment.Date;
+                }
             }
             if (country.ParliamentaryProfile is { } profile)
             {
@@ -189,6 +206,22 @@ public static class ScenarioLoader
             }
             previous = amendment.EffectiveDate;
         }
+
+        if (law.ObservedFollowingPolls is not { Count: > 0 } followingPolls) return;
+        if (!law.HasObservedFirstPoll)
+        {
+            throw new InvalidDataException("Legislative poll history requires sourced dates following an observed first poll.");
+        }
+
+        previous = law.FirstElection;
+        foreach (var poll in followingPolls)
+        {
+            if (poll <= previous || poll.Year >= 9999)
+            {
+                throw new InvalidDataException("Historical legislative polling dates must be in chronological order.");
+            }
+            previous = poll;
+        }
     }
 
     private static void ValidateAssembly(CountryDefinition country, AssemblyDefinition assembly, DateOnly start)
@@ -207,6 +240,29 @@ public static class ScenarioLoader
                 !ValidAssemblyBaseline(result, assembly.Parties)))
         {
             throw new InvalidDataException($"Invalid assembly data for {country.Id}.");
+        }
+        ValidateEarlyElectionMotions(country, assembly, start);
+        ParliamentaryEventsData.Validate(country, assembly, start);
+    }
+
+    private static void ValidateEarlyElectionMotions(CountryDefinition country, AssemblyDefinition assembly, DateOnly start)
+    {
+        var previousVote = start;
+        foreach (var motion in assembly.EarlyElectionMotions ?? [])
+        {
+            if (motion is null || country.ElectionLaw is not { FormsGovernment: true } || motion.VoteOn <= previousVote ||
+                motion.AssemblyElectedOn < assembly.Opening.Date || motion.AssemblyElectedOn >= motion.VoteOn ||
+                motion.VoteOn >= motion.PollOn || motion.PollOn.Year >= 9999 ||
+                motion.SupportNumerator <= 0 || motion.SupportDenominator <= motion.SupportNumerator ||
+                motion.SupportingParties is not { Count: > 0 } supporters || string.IsNullOrWhiteSpace(motion.Sponsor) ||
+                !supporters.Contains(motion.Sponsor, StringComparer.Ordinal) ||
+                supporters.Distinct(StringComparer.Ordinal).Count() != supporters.Count ||
+                supporters.Any(id => string.IsNullOrWhiteSpace(id) || !assembly.Parties.TryGetValue(id, out var party) || party.Unaffiliated) ||
+                !IsHistoricalSource(motion.Source))
+            {
+                throw new InvalidDataException($"Invalid early election motion for {country.Id}.");
+            }
+            previousVote = motion.VoteOn;
         }
     }
 
@@ -229,6 +285,15 @@ public static class ScenarioLoader
 
     private static void ValidateParliamentaryProfile(CountryDefinition country, ParliamentaryProfile profile, DateOnly start)
     {
+        var last = start;
+        foreach (var succession in profile.Successions ?? [])
+        {
+            if (succession.Date <= last || succession.Date.Year >= 9999 ||
+                succession.Procedure is not ("dynastic succession" or "constitutional appointment") || !IsHistoricalSource(succession.Source))
+                throw new InvalidDataException($"Invalid head-of-state succession in {country.Id}.");
+            last = succession.Date;
+        }
+
         if (country.ElectionLaw is not { FormsGovernment: true } || country.ExecutiveElectionLaw is not null ||
             !ValidOpeningOffice(profile.HeadOfGovernment, start) || !ValidOpeningOffice(profile.HeadOfState, start) ||
             profile.HeadOfStateTermYears is < 1 or > 12 || !IsHistoricalSource(profile.CabinetSource) ||
@@ -260,7 +325,7 @@ public static class ScenarioLoader
             law.FirstInauguration.Year > law.FirstElection.Year + 1 ||
             (law.FirstInauguration.Month == 2 && law.FirstInauguration.Day == 29) ||
             (!law.ProjectByAnniversary && !ValidPollingRule(law.PollingWeekday, law.PollingWeek, law.PollingStartDay)) ||
-            !IsHistoricalSource(law.LawSource) || !IsHistoricalSource(law.PollingSource) ||
+            law.RunoffDelayDays is < 1 or > 90 || !IsHistoricalSource(law.LawSource) || !IsHistoricalSource(law.PollingSource) ||
             !IsHistoricalSource(law.ElectionSource) || !IsHistoricalSource(law.OfficeholderSource))
         {
             throw new InvalidDataException("A historical executive schedule requires sourced polling dates, terms and an opening officeholder.");

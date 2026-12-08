@@ -8,9 +8,10 @@ import TourismPanel from './TourismPanel.vue'
 import ServicesPanel from './ServicesPanel.vue'
 import TerminalPanel from './TerminalPanel.vue'
 import PublicSafetyPanel from './PublicSafetyPanel.vue'
+import PoliticsPanel from './PoliticsPanel.vue'
 import { infrastructureLabels, request } from './api'
 import type { AtlasCountry, AtlasDirectory, AtlasRegion, Command, HistoricalInfrastructure, InfrastructureKind, Scenario, World, WorldEvent } from './api'
-import { metrics, palette } from './map-metrics'
+import { metrics, nationalMetric, palette } from './map-metrics'
 import { mapAsset } from './map-assets'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
 
@@ -29,7 +30,7 @@ const opacity = ref(0.58)
 const trade = ref(false)
 const rivers = ref(true)
 const passengers = ref(false)
-const tab = ref<'overview' | 'economy' | 'tax' | 'energy' | 'food' | 'tourism' | 'services' | 'terminals' | 'safety'>('overview')
+const tab = ref<'overview' | 'politics' | 'economy' | 'tax' | 'energy' | 'food' | 'tourism' | 'services' | 'terminals' | 'safety'>('overview')
 const map = ref<InstanceType<typeof MapCanvas>>()
 const error = ref('')
 const busy = ref(false)
@@ -40,6 +41,8 @@ const terminals = ref(false)
 const selectedTerminal = ref('')
 const infrastructure = shallowRef<HistoricalInfrastructure>()
 const showInfrastructure = ref(false)
+const showCivic = ref(false)
+const focusedCivicIssue = ref('')
 const loadingInfrastructure = ref(false)
 const selectedInfrastructureId = ref('')
 const infrastructureKinds = Object.keys(infrastructureLabels) as InfrastructureKind[]
@@ -71,7 +74,7 @@ const atlasIndex = computed(() => {
 const atlasEntry = computed(() => atlasIndex.value.get(selected.value))
 const otherTerritory = computed(() => atlas.value?.territories.find(item => item.id === selected.value))
 const territory = computed(() => atlasEntry.value?.region ? region.value : region.value ?? country.value)
-const regionalMetrics = computed(() => metric.value !== 'none' && metric.value !== 'regime' && metric.value !== 'crimeRate')
+const regionalMetrics = computed(() => metric.value !== 'none' && !nationalMetric(metric.value))
 const infrastructureSites = computed(() => showInfrastructure.value ? infrastructure.value?.sites ?? [] : [])
 const infrastructureGroups = computed(() => infrastructureKinds.map(kind => ({
   kind,
@@ -84,7 +87,7 @@ const stats = computed(() => {
   if (!item) return []
   return [
     { name: 'Employment', value: percent(item.employment) },
-    { name: 'Purchasing power', value: numbers.format(item.purchasingPower) },
+    ...(country.value?.usesMoney === false ? [] : [{ name: 'Purchasing power', value: numbers.format(item.purchasingPower) }]),
     { name: 'Satisfaction', value: numbers.format(item.satisfaction) + ' / 100' },
   ]
 })
@@ -173,6 +176,12 @@ function selectPassengerDestination(id: string, name: string) {
   tab.value = 'tourism'
 }
 
+function selectCivicIssue(id: string, regionId: string, name: string) {
+  select(regionId, name)
+  focusedCivicIssue.value = id
+  tab.value = 'safety'
+}
+
 function selectTerminal(id: string, regionId: string) {
   const target = world.value?.countries.flatMap(item => item.regions).find(item => item.id === regionId)
   if (!target) return
@@ -210,6 +219,7 @@ function selectInfrastructure(id: string) {
 }
 
 function select(id: string, name: string, focus = false) {
+  focusedCivicIssue.value = ''
   selected.value = id
   selectedTerminal.value = ''
   selectedInfrastructureId.value = ''
@@ -394,8 +404,9 @@ onUnmounted(() => {
             :selected="selected" :opacity="opacity" :routes="world?.energyRoutes ?? []" :trade="trade" :passenger-routes="world?.passengerRoutes ?? []"
             :show-passengers="passengers" :civil-transport="world?.civilTransport ?? null" :show-terminals="terminals"
             :infrastructure-sites="infrastructureSites" :focused-infrastructure="selectedInfrastructure"
-            :rivers="rivers" :animate-traffic="isLive && !!world && !world.paused" @select="select"
-            @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure"
+            :rivers="rivers" :animate-traffic="isLive && !!world && !world.paused"
+            :civic-markers="world?.civicMarkers ?? []" :show-civic="showCivic" @select="select"
+            @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure" @civic="selectCivicIssue"
           />
           <div class="map-toolbar">
             <div class="segmented" aria-label="Map basemap">
@@ -419,6 +430,7 @@ onUnmounted(() => {
               <div class="map-layer-options">
                 <label v-if="scenario?.map === 'earth'"><input v-model="rivers" type="checkbox"> Rivers</label>
                 <label><input v-model="trade" type="checkbox"> Energy links</label>
+                <label v-if="scenario?.hasPublicSafety"><input v-model="showCivic" type="checkbox"> Civic life</label>
                 <label v-if="scenario?.hasTourism"><input v-model="passengers" type="checkbox"> Passenger links</label>
                 <label v-if="scenario?.hasCivilTransport"><input v-model="terminals" type="checkbox"> Civil terminals</label>
                 <label v-if="scenario?.hasHistoricalInfrastructure">
@@ -501,6 +513,7 @@ onUnmounted(() => {
             <template v-if="territory && country">
               <div class="tabs" aria-label="Territory view">
                 <button :aria-pressed="tab === 'overview'" @click="tab = 'overview'">Overview</button>
+                <button v-if="country.institutions" :aria-pressed="tab === 'politics'" @click="tab = 'politics'">Politics</button>
                 <button :aria-pressed="tab === 'economy'" @click="tab = 'economy'">Economy</button>
                 <button :aria-pressed="tab === 'energy'" @click="tab = 'energy'">Energy</button>
                 <button v-if="scenario?.hasFoodMarket" :aria-pressed="tab === 'food'" @click="tab = 'food'">Food</button>
@@ -519,7 +532,8 @@ onUnmounted(() => {
                 <button v-if="region?.causeId" class="cause-link" @click="openCause(region.causeId)">Why did these indicators change? →</button>
                 <dl>
                   <div><dt>Population</dt><dd>{{ numbers.format(territory.population) }}</dd></div>
-                  <div><dt>GDP per capita</dt><dd>${{ numbers.format(territory.gdpPerCapita) }}</dd></div>
+                  <div v-if="country.usesMoney"><dt>GDP per capita</dt><dd>${{ numbers.format(territory.gdpPerCapita) }}</dd></div>
+                  <div v-else-if="region?.stapleCoverage != null"><dt>Staple needs covered</dt><dd>{{ percent(region.stapleCoverage) }}</dd></div>
                   <div v-if="region"><dt>Industrial energy coverage</dt><dd>{{ percent(region.energyCoverage) }}</dd></div>
                   <div v-if="!region"><dt>Government support</dt><dd>{{ numbers.format(country.governmentSupport) }}%</dd></div>
                   <div v-if="!region"><dt>Political regime</dt><dd>{{ country.regime === 'Unspecified' ? '—' : country.regime }}</dd></div>
@@ -553,7 +567,7 @@ onUnmounted(() => {
                       <dd>{{ country.election.termIsMaximum ? 'Up to ' : '' }}{{ country.election.termYears }} years{{ country.election.termIsEstimated ? ' (estimated)' : '' }}</dd>
                     </div>
                     <div v-if="country.election.nextElection">
-                      <dt>{{ country.election.recordedPollingDate ? 'Next' : 'Projected' }} legislative election</dt>
+                      <dt>{{ country.election.rerun ? 'Legislative election rerun' : (country.election.earlyElection ? 'Early' : country.election.recordedPollingDate ? 'Next' : 'Projected') + ' legislative election' }}</dt>
                       <dd>{{ displayDate(country.election.nextElection) }}</dd>
                     </div>
                     <div v-if="country.election.winner">
@@ -582,14 +596,14 @@ onUnmounted(() => {
                     </div>
                     <div><dt>Term started</dt><dd>{{ displayDate(country.executive.termStarted) }}</dd></div>
                     <div v-if="country.executive.nextElection">
-                      <dt>{{ country.executive.recordedPollingDate ? 'Next' : 'Projected' }} presidential election</dt>
+                      <dt>{{ country.executive.runoff ? 'Presidential runoff' : (country.executive.recordedPollingDate ? 'Next' : 'Projected') + ' presidential election' }}</dt>
                       <dd>{{ displayDate(country.executive.nextElection) }}</dd>
                     </div>
                     <div v-if="country.executive.inauguration">
                       <dt>Upcoming inauguration</dt><dd>{{ displayDate(country.executive.inauguration) }}</dd>
                     </div>
                   </template>
-                  <div><dt>Policy rate <small>{{ country.currency }}</small></dt><dd>{{ percent(country.policyRate) }}</dd></div>
+                  <div v-if="country.usesMoney && country.isState"><dt>Policy rate <small>{{ country.currency }}</small></dt><dd>{{ percent(country.policyRate) }}</dd></div>
                 </dl>
                 <template v-if="!region">
                   <details v-if="country.assembly" class="ballot assembly">
@@ -597,6 +611,9 @@ onUnmounted(() => {
                     <p class="assembly-summary">
                       {{ country.assembly.seats }} seats · {{ country.assembly.majority }} for a majority
                     </p>
+                    <p v-if="country.assembly.provisional" class="assembly-summary">Provisional election result under review</p>
+                    <p v-else-if="country.assembly.caretaker" class="assembly-summary">Independent caretaker government</p>
+                    <p v-else-if="country.assembly.confidenceLostOn" class="assembly-summary">Government lost confidence on {{ displayDate(country.assembly.confidenceLostOn) }}</p>
                     <p v-if="country.assembly.governmentSeats != null" class="assembly-summary">
                       Government seats {{ country.assembly.governmentSeats }}
                     </p>
@@ -643,6 +660,11 @@ onUnmounted(() => {
                   </details>
                 </template>
               </template>
+              <PoliticsPanel
+                v-else-if="tab === 'politics' && country.institutions" :profile="country.institutions" :country="country"
+                :region="region" @cause="openCause"
+              />
+              <p v-else-if="tab === 'economy' && !country.usesMoney">This economy tracks staples and energy in physical units.</p>
               <EconomicPanel
                 v-else-if="tab === 'economy'" :currency="country.currency"
                 :accounts="region?.accounts ?? null" :budget="country.budget" :regional="!!region"
@@ -680,11 +702,12 @@ onUnmounted(() => {
               />
               <PublicSafetyPanel
                 v-else-if="tab === 'safety' && country.safety" :report="country.safety"
-                :currency="country.currency" :regional="!!region" @cause="openCause"
+                :currency="country.currency" :regional="!!region" :focused-issue="focusedCivicIssue" @cause="openCause"
               />
               <template v-else>
                 <h3>National taxes</h3>
-                <dl aria-label="Current taxes">
+                <p v-if="!country.isState">State taxes do not apply.</p>
+                <dl v-else aria-label="Current taxes">
                   <div><dt>Current sales tax</dt><dd>{{ percent(country.salesTaxRate) }}</dd></div>
                   <div><dt>Current income tax</dt><dd>{{ percent(country.incomeTaxRate) }}</dd></div>
                   <div><dt>Income tax collected</dt><dd>{{ numbers.format(country.incomeTaxCollected) }}m {{ country.currency }}</dd></div>

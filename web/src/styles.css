@@ -247,3 +247,33 @@ td:first-child, th:first-child { text-align: left; }
   .timeline button, .timeline select { min-height: 25px; padding: 3px 6px; }
   .timeline label span { display: none; }
 }
+.civic-marker {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  min-height: 23px;
+  padding: 0;
+  border: 2px solid #22323c;
+  border-radius: 50%;
+  background: var(--civic-color);
+  color: #17272e;
+  font: 700 11px system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.politics-profile table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.politics-profile td,
+.politics-profile th {
+  padding: 5px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.politics-profile small {
+  color: var(--muted);
+}

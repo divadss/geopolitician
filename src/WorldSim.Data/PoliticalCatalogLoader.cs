@@ -25,6 +25,8 @@ internal static class PoliticalCatalogLoader
         var affiliations = catalog.AffiliationsFile is { } affiliationsFile
             ? Read<Dictionary<string, PoliticalAffiliations>>(directory, affiliationsFile) : null;
         var ids = scenario.Countries.Select(country => country.Id).ToHashSet(StringComparer.Ordinal);
+        var institutionEvidence = catalog.InstitutionEvidenceFile is { } evidenceFile
+            ? Read<InstitutionEvidenceCatalog>(directory, evidenceFile).Validate(scenario.Start, ids) : null;
         if (catalog.Legislatures.Keys.Concat(catalog.Presidencies.Keys).Concat(ballots.Keys).Concat(leadership is null ? [] : leadership.Keys)
             .Concat(assemblies is null ? [] : assemblies.Keys).Concat(additionalAssemblies is null ? [] : additionalAssemblies.Keys)
             .Concat(affiliations is null ? [] : affiliations.Keys).Concat(catalog.NoOpeningLegislatures ?? [])
@@ -46,6 +48,8 @@ internal static class PoliticalCatalogLoader
                 Leadership = leadership?.GetValueOrDefault(country.Id) ?? country.Leadership,
                 Assembly = assemblies?.GetValueOrDefault(country.Id) ?? additionalAssemblies?.GetValueOrDefault(country.Id) ?? country.Assembly,
                 Affiliations = affiliations?.GetValueOrDefault(country.Id) ?? country.Affiliations,
+                InstitutionEvidence = country.Institutions is null
+                    ? institutionEvidence?.GetValueOrDefault(country.Id) ?? country.InstitutionEvidence : null,
                 CompetitiveElections = candidates is null ? country.CompetitiveElections : new(
                     legislature is null ? null : CreateRoster(candidates, candidates.Legislature),
                     presidency is null ? null : CreateRoster(candidates, candidates.Presidency)),
@@ -132,7 +136,7 @@ internal static class PoliticalCatalogLoader
     private sealed record Catalog(string BallotsFile, Dictionary<string, ElectionSchedule> Schedules,
         Dictionary<string, Legislature> Legislatures, Dictionary<string, ExecutiveElectionLaw> Presidencies, string? LeadershipFile = null,
         string? AssembliesFile = null, string? AffiliationsFile = null, string? AdditionalAssembliesFile = null,
-        string[]? NoOpeningLegislatures = null);
+        string[]? NoOpeningLegislatures = null, string? InstitutionEvidenceFile = null);
     private sealed record Legislature(string Schedule, string Chamber, DateOnly PreviousPoll, DateOnly FirstPoll,
         string? TermSource, string? ElectionSource, bool HasObservedFirstPoll = true, IReadOnlyList<ElectionLawAmendment>? Amendments = null);
     private sealed record CountryBallots(Dictionary<string, string> Parties, Roster? Legislature, Roster? Presidency);

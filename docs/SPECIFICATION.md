@@ -2036,3 +2036,15 @@ The atlas directory, political polygons, regional boundaries and labels share a 
 ### 2026-12-08 · Confidence and supply
 
 The simulation records outside parties that provide parliamentary confidence and supply. The observer shows cabinet seats, the combined support total and any agreement planned for a new government. New Zealand starts with Green support for the Labour–Alliance government. The 2002 election can lead to the documented Labour–Progressive cabinet and United Future agreement when the simulated seats sustain it. Agreement dates and status are kept in saves.
+
+### 2026-12-08 · Exceptional early elections
+
+A parliamentary motion may bring an election forward when the current government proposes it and enough seats support it. The 2017 United Kingdom motion is the first modeled exception. The approved poll appears separately in the observer, survives a restart and can lead to the June 2017 confidence and supply agreement. If the motion fails or its sponsor is out of office, the regular election schedule continues.
+
+### 2026-12-08 · Political profiles, institutional transitions and electoral continuity
+
+The observer has political profiles, twelve map axes, regional preferences and ballot counts, coalition priorities, sector ownership and service financing. The engine executes dated reforms, including two stateless arrangements and state restoration in the headless fixture. Cabinet confidence can be withdrawn or lost by a parliamentary vote. Exceptional events include a caretaker appointment, an annulled poll and rerun, chamber replacement, a presidential runoff and dynastic succession. The public safety view links mapped civic episodes to their reports. The reference scenarios can now run directly in the CLI. Historical calibration and expanded scenario coverage follow the milestone boundaries described in the original specification.
+
+### 2026-12-08 · Historical institutional practice
+
+The opening simulation applies 1999 V-Dem estimates to political competition, civil liberties, direct popular voting and executive checks where the source has matching data. The extract covers 173 of 200 governments and supports the executive-checks composite for 167. Local coverage reporting lists the inputs and published uncertainty ranges. Unreformed saves can adopt the new practice baseline. A narrow regional reform changes decentralization without overwriting the other calibrated axes. [V-Dem Country-Year Core v16](https://doi.org/10.23696/vdemds26)
