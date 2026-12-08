@@ -6,7 +6,7 @@ export type Metric = 'none' | 'density' | 'gdp' | 'unemployment' | 'regime'
 export type Basemap = 'political' | 'physical' | 'combined'
 export type MapLevel = 'auto' | 'country' | 'region'
 
-const regimes = ['Closed autocracy', 'Electoral autocracy', 'Electoral democracy', 'Liberal democracy']
+const regimes = ['Closed autocracy', 'Electoral autocracy', 'Electoral democracy', 'Liberal democracy', 'Special administration']
 
 export const metrics: Record<Metric, { label: string; legend: string[]; bounds: number[]; value: (item: Territory) => number | null }> = {
   none: { label: 'No indicator', legend: [], bounds: [], value: () => 0 },
@@ -23,9 +23,12 @@ export const metrics: Record<Metric, { label: string; legend: string[]; bounds: 
     bounds: [0.04, 0.06, 0.08, 0.12], value: item => 1 - item.employment,
   },
   regime: {
-    label: 'Political regime', legend: regimes, bounds: [1, 2, 3],
+    label: 'Political regime', legend: regimes, bounds: [1, 2, 3, 4],
     value: item => {
-      const index = 'regime' in item ? regimes.indexOf(String(item.regime)) : -1
+      if (!('regime' in item)) return null
+      const regime = String(item.regime)
+      const index = regimes.indexOf(regime === 'International administration' || regime === 'Disputed administration'
+        ? 'Special administration' : regime)
       return index >= 0 ? index : null
     },
   },

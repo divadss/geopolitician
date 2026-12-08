@@ -81,8 +81,11 @@ try {
 
   const neutral = countryShapes.find(shape => shape.properties.countryId === neutralId)
   if (!neutral) throw new Error('The atlas has no neutral land layer.')
-  neutral.properties = { category: 'neutral' }
-  atlas.objects.neutral = { type: 'GeometryCollection', geometries: [neutral] }
+  atlas.objects.neutral = { type: 'GeometryCollection',
+    geometries: unitShapes.filter(shape => shape.properties.countryId === neutralId).map(shape => ({
+      ...shape, properties: { id: shape.properties.id, name: shape.properties.name },
+    })),
+  }
   atlas.objects.countries.geometries = countryShapes.filter(shape => shape !== neutral)
   for (const shape of atlas.objects.countries.geometries) {
     const id = shape.properties.countryId
@@ -97,7 +100,11 @@ try {
     run(topology, '-o', 'target=' + layer, 'force', 'format=geojson', path.join(output, layer + '.geojson'))
   }
   colorizeCountries(path.join(output, 'countries.geojson'))
-  write(path.join(output, 'atlas.json'), { referenceYear: baseAtlas.referenceYear, countries: catalog })
+  const territories = policy.neutral.map(id => {
+    const { name, longitude, latitude } = territoryById.get(id)
+    return { id, name, longitude, latitude }
+  }).sort((a, b) => a.name.localeCompare(b.name, 'en'))
+  write(path.join(output, 'atlas.json'), { referenceYear: baseAtlas.referenceYear, countries: catalog, territories })
   execFileSync(process.execPath, [fileURLToPath(new URL('./prepare-labels.mjs', import.meta.url)), output, input],
     { stdio: 'inherit' })
 

@@ -91,6 +91,7 @@ internal static class ElectionCalendar
     {
         var convened = AssemblyCalendar.Convene(state, definition, date, events);
         var cabinet = AssemblyCalendar.Appoint(convened, definition, date, events);
+        AssemblyCalendar.AnnounceConfidence(cabinet, definition, date, events);
         var legislature = AdvanceLegislature(cabinet, definition, date, events);
         var parliamentary = ParliamentaryCalendar.AdvanceHeadOfState(legislature, definition, date, events);
         return ExecutiveCalendar.Advance(parliamentary, definition, date, events);

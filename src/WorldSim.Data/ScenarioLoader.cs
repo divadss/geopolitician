@@ -217,7 +217,15 @@ public static class ScenarioLoader
         (baseline.Appointed is not { } appointed || (baseline.Cabinet is not null &&
             appointed >= baseline.Date && appointed.DayNumber - baseline.Date.DayNumber <= 180)) &&
         (baseline.Cabinet is null || (baseline.Cabinet.Count > 0 && baseline.Cabinet.Distinct(StringComparer.Ordinal).Count() == baseline.Cabinet.Count &&
-            baseline.Cabinet.All(id => seats.ContainsKey(id) && !parties[id].Unaffiliated)));
+            baseline.Cabinet.All(id => seats.ContainsKey(id) && !parties[id].Unaffiliated))) &&
+        (baseline.Confidence is null || (baseline.Cabinet is { } cabinet &&
+            baseline.Confidence.Parties is { Count: > 0 } supporters &&
+            supporters.Distinct(StringComparer.Ordinal).Count() == supporters.Count &&
+            supporters.All(id => !string.IsNullOrWhiteSpace(id) && seats.ContainsKey(id) &&
+                !parties[id].Unaffiliated && !cabinet.Contains(id, StringComparer.Ordinal)) &&
+            IsHistoricalSource(baseline.Confidence.Source) &&
+            (baseline.Confidence.EffectiveOn is not { } effective ||
+                (effective >= (baseline.Appointed ?? baseline.Date) && effective < DateOnly.MaxValue))));
 
     private static void ValidateParliamentaryProfile(CountryDefinition country, ParliamentaryProfile profile, DateOnly start)
     {

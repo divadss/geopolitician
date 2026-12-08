@@ -1,6 +1,6 @@
 # World 2000
 
-World 2000 is a browser-based observer simulation. It opens on 1 January 2000 with a full-screen political atlas and a live economy in 195 countries and their 3,743 model regions.
+World 2000 is a browser-based observer simulation. It opens on 1 January 2000 with a full-screen political atlas and live economies for 200 governments across 3,470 model regions.
 
 ## Run locally
 

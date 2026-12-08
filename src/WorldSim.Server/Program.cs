@@ -44,7 +44,18 @@ using var webFiles = new PhysicalFileProvider(web);
 app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = webFiles });
 var contentTypes = new FileExtensionContentTypeProvider();
 contentTypes.Mappings[".geojson"] = "application/geo+json";
-app.UseStaticFiles(new StaticFileOptions { FileProvider = webFiles, ContentTypeProvider = contentTypes });
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = webFiles,
+    ContentTypeProvider = contentTypes,
+    OnPrepareResponse = context =>
+    {
+        if (context.File.Name == "index.html")
+        {
+            context.Context.Response.Headers.CacheControl = "no-cache";
+        }
+    }
+});
 
 var api = app.MapGroup("/api/v1");
 api.MapGet("/worlds", (Worlds worlds) => worlds.All.Select(runner => new

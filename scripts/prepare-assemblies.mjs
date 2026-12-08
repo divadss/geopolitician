@@ -17,6 +17,21 @@ const displayNames = {
   DE36: 'CDU/CSU',
   SE5: 'Social Democratic Party',
 }
+const confidenceRecords = {
+  'NZL/1999-11-27': {
+    confidence: {
+      parties: ['NZ17'],
+      source: 'https://www3.parliament.nz/media/9963/rp2021-04-2020-general-election-and-referendums.pdf#page=9',
+    },
+  },
+  'NZL/2002-07-27': {
+    appointed: '2002-08-15',
+    confidence: {
+      parties: ['NZ29'],
+      source: 'https://www.beehive.govt.nz/release/statement-formation-government',
+    },
+  },
+}
 
 function seatsAt(rows, parties, countryId) {
   const size = Number(rows[0].total_seats) + Number(rows[0].total_seats_2ndtier)
@@ -60,8 +75,12 @@ function cabinetAt(baseline, rows, day) {
   return groups.length && groups.every(id => baseline.seats[id]) ? groups : undefined
 }
 
-function saveBaseline({ date, size, seats }, cabinet, appointed) {
-  return { date, size, seats, ...(cabinet ? { cabinet, appointed } : {}) }
+function saveBaseline(id, { date, size, seats }, cabinet, appointed) {
+  const record = confidenceRecords[id + '/' + date]
+  if (record && (!cabinet?.length || record.confidence.parties.some(party => !seats[party] || cabinet.includes(party)))) {
+    throw new Error('Confidence partners do not match the recorded assembly for ' + id + ' on ' + date)
+  }
+  return { date, size, seats, ...(cabinet ? { cabinet, appointed } : {}), ...record }
 }
 
 const result = {}
@@ -96,11 +115,11 @@ for (const country of world.countries) {
       (Date.parse(row.idate) - Date.parse(date)) / 86_400_000 <= 180) : []
     const appointment = window.map(row => row.idate).sort()[0]
     const cabinet = appointment ? cabinetAt(baseline, window, appointment) : undefined
-    results[year] = saveBaseline(baseline, cabinet, appointment)
+    results[year] = saveBaseline(id, baseline, cabinet, appointment)
   }
 
   if (id === 'CZE' && parties.CZ680) parties.CZ680.name = 'KDU-ČSL and Freedom Union Coalition'
-  result[id] = { parties, opening: saveBaseline(opening, government), results }
+  result[id] = { parties, opening: saveBaseline(id, opening, government), results }
 }
 
 const profiles = Object.entries(result).map(([id, profile]) => '  ' + JSON.stringify(id) + ': ' + JSON.stringify(profile))

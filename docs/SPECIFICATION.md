@@ -2020,3 +2020,19 @@ Eight legislatures now convene on their historical dates and receive the documen
 ### 2026-12-08 · Public safety and civic life in the live world
 
 The observer now shows monthly national incidence estimates, reports, recorded offences, police and court queues, confidence and civic issue timelines. Regional energy disruptions can lead to petitions, peaceful participation and funded commitments. Scenario inputs support reporting reform and verified episodes, including strike overlap accounting. The implementation status retains the remaining M2 political and calibration work.
+
+### 2026-12-08 · Atlas selection, compact regions and rivers
+
+Political map selection preserves the camera. Country names use their fitted interior placements. Kosovo, Western Sahara and eleven other territories have map and directory profiles. Greater London is one game region, the Dominican Republic has five, and Uganda has four. Other dense clusters merge across shared borders. The Earth atlas now has 3,465 model regions and 500 rivers with five levels of zoom detail. Save generation 5 opens a compatible world on 1 January 2000.
+
+### 2026-12-08 · Territorial governments
+
+The simulation runs territorial governments and budgets for Kosovo under UNMIK, Taiwan, the Cook Islands, Niue and Western Sahara under the Sahrawi administration. Kosovo has a dated provisional assembly, Taiwan elects its president separately, and the Cook Islands and Niue keep their own legislatures and share New Zealand's currency. The Siachen glacier and two Caribbean banks use the existing regional profiles that administer them. Five unpopulated or treaty-governed geographic areas remain selectable and use a contrasting land fill. Save generation 6 starts on 1 January 2000 with 200 governments and 3,470 model regions.
+
+### 2026-12-08 · Consistent map asset caching
+
+The atlas directory, political polygons, regional boundaries and labels share a content-derived revision in their request URLs. The app document is revalidated on navigation. A browser with cached country polygons from an older atlas loads the matching country and region layers on the next visit.
+
+### 2026-12-08 · Confidence and supply
+
+The simulation records outside parties that provide parliamentary confidence and supply. The observer shows cabinet seats, the combined support total and any agreement planned for a new government. New Zealand starts with Green support for the Labour–Alliance government. The 2002 election can lead to the documented Labour–Progressive cabinet and United Future agreement when the simulated seats sustain it. Agreement dates and status are kept in saves.

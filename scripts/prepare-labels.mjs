@@ -203,13 +203,20 @@ function label({ properties, geometry }, national) {
   }
 }
 
-for (const [input, output, national] of [['countries', 'country-labels', true], ['regions', 'region-labels', false]]) {
+const layers = [['countries', 'country-labels', true], ['regions', 'region-labels', false]]
+const neutral = await readFile(path.join(directory, 'neutral.geojson'), 'utf8').catch(error => {
+  if (error.code !== 'ENOENT') throw error
+})
+if (neutral && JSON.parse(neutral).features.every(feature => feature.properties.id)) {
+  layers.push(['neutral', 'territory-labels', false])
+}
+for (const [input, output, national] of layers) {
   const { features } = JSON.parse(await readFile(path.join(directory, input + '.geojson'), 'utf8'))
-  const ids = new Set(features.map(feature => feature.properties.id))
-  const labels = national && baseDirectory
-    ? JSON.parse(await readFile(path.join(baseDirectory, output + '.geojson'), 'utf8')).features.filter(feature => ids.has(feature.properties.id))
-    : features.map(feature => label(feature, national))
-  if (labels.length !== features.length) throw new Error('Missing labels for a political layer')
+  const cached = national && baseDirectory
+    ? JSON.parse(await readFile(path.join(baseDirectory, output + '.geojson'), 'utf8')).features
+    : []
+  const byId = new Map(cached.map(feature => [feature.properties.id, feature]))
+  const labels = features.map(feature => byId.get(feature.properties.id) ?? label(feature, national))
   const collection = { type: 'FeatureCollection', features: labels }
   await writeFile(path.join(directory, output + '.geojson'), JSON.stringify(collection) + '\n')
   console.log('Placed ' + features.length + ' ' + output + ' inside their boundaries.')

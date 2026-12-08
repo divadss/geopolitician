@@ -18,6 +18,7 @@ export interface AtlasRegion {
 }
 
 export interface AtlasCountry extends AtlasRegion {
+  administration?: string
   population: number | null
   areaKm2: number | null
   gdpPerCapita: number | null
@@ -27,6 +28,7 @@ export interface AtlasCountry extends AtlasRegion {
 export interface AtlasDirectory {
   referenceYear: number
   countries: AtlasCountry[]
+  territories: AtlasRegion[]
 }
 
 export interface Territory {
@@ -237,9 +239,10 @@ export interface Country extends Territory {
     seats: number
     majority: number
     governmentSeats: number | null
-    groups: { id: string; name: string; seats: number; governing: boolean }[]
+    groups: { id: string; name: string; seats: number; governing: boolean; supportsGovernment: boolean }[]
     appointment: string | null
     proposedParties: string[] | null
+    confidence: { parties: string[]; active: boolean; effectiveOn: string | null; seatsWithSupport: number } | null
   } | null
   assemblyOpening: { chamber: string; date: string } | null
   safety: PublicSafety | null

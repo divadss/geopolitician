@@ -75,8 +75,11 @@ internal sealed record ElectionView(string Chamber, int TermYears, DateOnly? Nex
     bool TermIsMaximum, bool TermIsEstimated, bool RenewsInParts, bool FormsGovernment, CandidateView? Winner,
     IReadOnlyList<CandidateView>? Candidates);
 internal sealed record AssemblyView(string Chamber, DateOnly Formed, int Seats, int Majority, int? GovernmentSeats,
-    IReadOnlyList<AssemblyGroupView> Groups, DateOnly? Appointment, IReadOnlyList<string>? ProposedParties);
-internal sealed record AssemblyGroupView(string Id, string Name, int Seats, bool Governing);
+    IReadOnlyList<AssemblyGroupView> Groups, DateOnly? Appointment, IReadOnlyList<string>? ProposedParties,
+    ConfidenceAgreementView? Confidence);
+internal sealed record AssemblyGroupView(string Id, string Name, int Seats, bool Governing, bool SupportsGovernment);
+internal sealed record ConfidenceAgreementView(IReadOnlyList<string> Parties, bool Active, DateOnly? EffectiveOn,
+    int SeatsWithSupport);
 internal sealed record AssemblyOpeningView(string Chamber, DateOnly Date);
 internal sealed record CandidateView(string Affiliation);
 internal sealed record EventView(string Id, string Type, DateOnly Date, string CountryId, string? RegionId,
@@ -109,18 +112,30 @@ internal sealed record WorldView(
 
 internal static class WorldViews
 {
-    private static AssemblyView? DescribeAssembly(CountryDefinition definition, AssemblyState? state)
+    private static AssemblyView? DescribeAssembly(CountryDefinition definition, AssemblyState? state, DateOnly date)
     {
         if (definition.Assembly is not { } profile || state is null) return null;
 
         var seats = state.Seats.Values.Sum();
+        var agreement = state.Confidence ?? state.Pending?.Confidence;
+        var active = state.Confidence is { } current && !(current.EffectiveOn > date);
+        ConfidenceAgreementView? confidence = null;
+        if (agreement is not null)
+        {
+            var cabinet = state.Confidence is not null ? state.Cabinet! : state.Pending!.Parties;
+            var supportedSeats = cabinet.Concat(agreement.Parties).Sum(id => state.Seats.GetValueOrDefault(id));
+            confidence = new(agreement.Parties.Select(id => PoliticalViews.PartyLabel(profile.Parties[id].Name)).ToArray(),
+                active, agreement.EffectiveOn, supportedSeats);
+        }
         var groups = state.Seats.OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal)
             .Select(pair => new AssemblyGroupView(pair.Key, PoliticalViews.PartyLabel(profile.Parties[pair.Key].Name), pair.Value,
-                state.Cabinet?.Contains(pair.Key, StringComparer.Ordinal) == true)).ToArray();
+                state.Cabinet?.Contains(pair.Key, StringComparer.Ordinal) == true,
+                active && agreement!.Parties.Contains(pair.Key, StringComparer.Ordinal))).ToArray();
         var formed = state.Election == profile.Opening.Date ? profile.ConvenesOn ?? state.Election : state.Election;
         return new(profile.Chamber ?? definition.ElectionLaw!.Chamber, formed, seats, seats / 2 + 1,
             state.Cabinet is null ? null : groups.Where(group => group.Governing).Sum(group => group.Seats),
-            groups, state.Pending?.Date, state.Pending?.Parties.Select(id => PoliticalViews.PartyLabel(profile.Parties[id].Name)).ToArray());
+            groups, state.Pending?.Date, state.Pending?.Parties.Select(id => PoliticalViews.PartyLabel(profile.Parties[id].Name)).ToArray(),
+            confidence);
     }
 
     private static IReadOnlyList<string> GoverningParties(CountryDefinition definition, CountryState state,
@@ -297,7 +312,7 @@ internal static class WorldViews
                 DescribeExecutive(definition, state, world.Date, selected),
                 definition.ParliamentaryProfile is { } profile && state.ParliamentaryOffices is { } offices
                     ? DescribeParliamentary(definition, state, profile, offices)
-                    : null, DescribeLeader(definition, state), selected ? DescribeAssembly(definition, state.Assembly) : null,
+                    : null, DescribeLeader(definition, state), selected ? DescribeAssembly(definition, state.Assembly, world.Date) : null,
                 selected && opens is { } scheduled && scheduled > world.Date
                     ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw!.Chamber, scheduled) : null,
                 safety, selected ? SafetyViews.Detail(state.Safety, people, definition.Name, world.Date, safety) : null));

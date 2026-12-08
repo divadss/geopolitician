@@ -11,6 +11,7 @@ import PublicSafetyPanel from './PublicSafetyPanel.vue'
 import { infrastructureLabels, request } from './api'
 import type { AtlasCountry, AtlasDirectory, AtlasRegion, Command, HistoricalInfrastructure, InfrastructureKind, Scenario, World, WorldEvent } from './api'
 import { metrics, palette } from './map-metrics'
+import { mapAsset } from './map-assets'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
 
 const scenarios = ref<Scenario[]>([])
@@ -26,6 +27,7 @@ const level = ref<MapLevel>('auto')
 const metric = ref<Metric>('none')
 const opacity = ref(0.58)
 const trade = ref(false)
+const rivers = ref(true)
 const passengers = ref(false)
 const tab = ref<'overview' | 'economy' | 'tax' | 'energy' | 'food' | 'tourism' | 'services' | 'terminals' | 'safety'>('overview')
 const map = ref<InstanceType<typeof MapCanvas>>()
@@ -67,6 +69,7 @@ const atlasIndex = computed(() => {
   return entries
 })
 const atlasEntry = computed(() => atlasIndex.value.get(selected.value))
+const otherTerritory = computed(() => atlas.value?.territories.find(item => item.id === selected.value))
 const territory = computed(() => atlasEntry.value?.region ? region.value : region.value ?? country.value)
 const regionalMetrics = computed(() => metric.value !== 'none' && metric.value !== 'regime' && metric.value !== 'crimeRate')
 const infrastructureSites = computed(() => showInfrastructure.value ? infrastructure.value?.sites ?? [] : [])
@@ -218,14 +221,14 @@ function select(id: string, name: string, focus = false) {
 }
 
 function chooseAtlasCountry(id: string) {
-  const item = atlasIndex.value.get(id)
-  if (item) select(item.country.id, item.country.name, true)
+  const item = atlasIndex.value.get(id)?.country ?? atlas.value?.territories.find(entry => entry.id === id)
+  if (item) select(item.id, item.name)
   else select('', '')
 }
 
 function chooseAtlasRegion(id: string) {
   const item = atlasIndex.value.get(id)
-  if (item?.region) select(item.region.id, item.region.name, true)
+  if (item?.region) select(item.region.id, item.region.name)
   else if (atlasEntry.value) chooseAtlasCountry(atlasEntry.value.country.id)
 }
 
@@ -236,7 +239,7 @@ function resetAtlas() {
 
 async function loadAtlas() {
   try {
-    const response = await fetch('/maps/atlas.json')
+    const response = await fetch(mapAsset('atlas.json'))
     if (!response.ok) throw new Error('The atlas directory could not be loaded.')
     atlas.value = await response.json() as AtlasDirectory
   } catch (reason) {
@@ -341,11 +344,14 @@ onUnmounted(() => {
         </select>
       </label>
       <select
-        v-if="atlas" class="country-picker" aria-label="Explore country" :value="atlasEntry?.country.id ?? ''"
+        v-if="atlas" class="country-picker" aria-label="Explore country" :value="atlasEntry?.country.id ?? otherTerritory?.id ?? ''"
         @change="chooseAtlasCountry(($event.target as HTMLSelectElement).value)"
       >
-        <option value="">Find a country</option>
+        <option value="">Find a territory</option>
         <option v-for="item in atlas.countries" :key="item.id" :value="item.id">{{ item.name }}</option>
+        <optgroup v-if="atlas.territories.length" label="Geographic areas">
+          <option v-for="item in atlas.territories" :key="item.id" :value="item.id">{{ item.name }}</option>
+        </optgroup>
       </select>
     </header>
 
@@ -388,7 +394,7 @@ onUnmounted(() => {
             :selected="selected" :opacity="opacity" :routes="world?.energyRoutes ?? []" :trade="trade" :passenger-routes="world?.passengerRoutes ?? []"
             :show-passengers="passengers" :civil-transport="world?.civilTransport ?? null" :show-terminals="terminals"
             :infrastructure-sites="infrastructureSites" :focused-infrastructure="selectedInfrastructure"
-            :animate-traffic="isLive && !!world && !world.paused" @select="select"
+            :rivers="rivers" :animate-traffic="isLive && !!world && !world.paused" @select="select"
             @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure"
           />
           <div class="map-toolbar">
@@ -411,6 +417,7 @@ onUnmounted(() => {
             <details class="map-layers">
               <summary>Map layers</summary>
               <div class="map-layer-options">
+                <label v-if="scenario?.map === 'earth'"><input v-model="rivers" type="checkbox"> Rivers</label>
                 <label><input v-model="trade" type="checkbox"> Energy links</label>
                 <label v-if="scenario?.hasTourism"><input v-model="passengers" type="checkbox"> Passenger links</label>
                 <label v-if="scenario?.hasCivilTransport"><input v-model="terminals" type="checkbox"> Civil terminals</label>
@@ -485,8 +492,9 @@ onUnmounted(() => {
                 <button v-if="atlasEntry?.region" class="text-button breadcrumb" @click="chooseAtlasCountry(atlasEntry.country.id)">
                   ← {{ atlasEntry.country.name }}
                 </button>
-                <h2>{{ territory?.name ?? atlasEntry?.region?.name ?? atlasEntry?.country.name ?? selectedName }}</h2>
-                <span class="eyebrow">{{ atlasEntry?.region || region ? 'First-level region' : 'Country profile' }}</span>
+                <h2>{{ territory?.name ?? atlasEntry?.region?.name ?? atlasEntry?.country.name ?? otherTerritory?.name ?? selectedName }}</h2>
+                <span v-if="otherTerritory" class="eyebrow">Geographic area</span>
+                <span v-else class="eyebrow">{{ atlasEntry?.region || region ? 'First-level region' : atlasEntry?.country.administration ?? 'Country profile' }}</span>
               </div>
             </div>
             <p v-if="territory && world" class="coverage">{{ displayDate(world.date) }}</p>
@@ -595,6 +603,18 @@ onUnmounted(() => {
                     <p v-if="country.assembly.proposedParties?.length" class="assembly-summary">
                       Incoming government · {{ country.assembly.proposedParties.join(', ') }}
                     </p>
+                    <template v-if="country.assembly.confidence">
+                      <p class="assembly-summary">
+                        {{ country.assembly.confidence.active ? 'Government and support seats' : 'Proposed government and support seats' }}
+                        {{ country.assembly.confidence.seatsWithSupport }}
+                      </p>
+                      <p v-if="!country.assembly.confidence.active" class="assembly-summary">
+                        Confidence and supply · {{ country.assembly.confidence.parties.join(', ') }}
+                        <template v-if="country.assembly.confidence.effectiveOn">
+                          · {{ displayDate(country.assembly.confidence.effectiveOn) }}
+                        </template>
+                      </p>
+                    </template>
                     <table aria-label="Seat allocation">
                       <thead><tr><th scope="col">Group</th><th scope="col">Seats</th></tr></thead>
                       <tbody>
@@ -602,6 +622,7 @@ onUnmounted(() => {
                           <th scope="row">
                             {{ group.name }}
                             <small v-if="group.governing">Government</small>
+                            <small v-else-if="group.supportsGovernment">Confidence support</small>
                           </th>
                           <td>{{ group.seats }}</td>
                         </tr>
@@ -672,7 +693,7 @@ onUnmounted(() => {
                 </dl>
               </template>
             </template>
-            <p v-else class="comparison-note">Loading simulation data…</p>
+            <p v-else-if="!otherTerritory" class="comparison-note">Loading simulation data…</p>
             <article v-if="cause" class="cause">
               <span class="eyebrow">{{ displayDate(cause.date) }}</span>
               <h3>{{ cause.title }}</h3>

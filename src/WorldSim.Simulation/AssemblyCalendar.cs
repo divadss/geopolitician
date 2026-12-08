@@ -8,10 +8,11 @@ internal static class AssemblyCalendar
 {
     public static AssemblyState? Initialize(AssemblyDefinition? definition, DateOnly date) =>
         definition is { Opening: { } opening } && !(definition.ConvenesOn > date)
-            ? new(opening.Date, opening.Seats, opening.Cabinet) : null;
+            ? new(opening.Date, opening.Seats, opening.Cabinet, Confidence: opening.Confidence) : null;
 
     public static bool IsDue(CountryState state, CountryDefinition definition, DateOnly date) =>
-        state.Assembly?.Pending?.Date == date || (state.Assembly is null && definition.Assembly?.ConvenesOn == date);
+        state.Assembly?.Pending?.Date == date || state.Assembly?.Confidence?.EffectiveOn == date ||
+        (state.Assembly is null && definition.Assembly?.ConvenesOn == date);
 
     public static CountryState Convene(CountryState state, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events)
@@ -27,9 +28,17 @@ internal static class AssemblyCalendar
 
     public static AssemblyState? Restore(CountryState state, CountryDefinition definition, DateOnly date)
     {
-        if (state.Assembly is not null || definition.Assembly is not { } profile)
+        if (definition.Assembly is not { } profile)
         {
             return state.Assembly;
+        }
+
+        if (state.Assembly is { } existing)
+        {
+            return existing.Confidence is null && existing.Election == profile.Opening.Date &&
+                profile.Opening is { Confidence: { } confidence, Cabinet: { } startingCabinet } &&
+                existing.Cabinet?.SequenceEqual(startingCabinet, StringComparer.Ordinal) == true
+                ? existing with { Confidence = confidence } : existing;
         }
 
         if (profile.ConvenesOn > date || definition.ElectionLaw is not { } law || state.ElectionCycle is not { } cycle ||
@@ -74,14 +83,20 @@ internal static class AssemblyCalendar
         if (winner is not null && law.FormsGovernment)
         {
             var majority = seats.Values.Sum() / 2 + 1;
-            var cabinet = FormCabinet(profile, assembly, available, majority);
-            var delay = cabinet.Length == 1 && seats[cabinet[0]] >= majority ? 1 : 14;
             var historical = profile.Results.GetValueOrDefault(poll.Year);
+            var confidence = HistoricalConfidence(assembly, historical, available[0], majority);
+            var cabinet = confidence is not null ? historical!.Cabinet!.ToArray() :
+                FormCabinet(profile, assembly, available, majority, historical?.Confidence is null ? historical?.Cabinet : null);
+            var delay = cabinet.Length == 1 && seats[cabinet[0]] >= majority ? 1 : 14;
             var takesOffice = historical is { Appointed: { } appointed, Cabinet: { } previousCabinet } &&
                 appointed > poll && Math.Abs(poll.DayNumber - historical.Date.DayNumber) <= 7 && cabinet.SequenceEqual(previousCabinet)
                 ? appointed
                 : poll.AddDays(Math.Min(delay, DateOnly.MaxValue.DayNumber - poll.DayNumber));
-            assembly = assembly with { Pending = new(takesOffice, cabinet, Nominee(definition, cabinet[0], poll)) };
+            if (confidence is not null && (confidence.EffectiveOn is not { } effective || effective < takesOffice))
+            {
+                confidence = confidence with { EffectiveOn = takesOffice };
+            }
+            assembly = assembly with { Pending = new(takesOffice, cabinet, Nominee(definition, cabinet[0], poll), confidence) };
         }
 
         const string type = "general_election";
@@ -113,10 +128,23 @@ internal static class AssemblyCalendar
 
         return state with
         {
-            Assembly = assembly with { Cabinet = appointment.Parties, Pending = null },
+            Assembly = assembly with { Cabinet = appointment.Parties, Pending = null, Confidence = appointment.Confidence },
             GovernmentTerm = state.GovernmentTerm + 1,
             GovernmentSupport = sameParty ? state.GovernmentSupport : 53,
         };
+    }
+
+    public static void AnnounceConfidence(CountryState state, CountryDefinition definition, DateOnly date,
+        ImmutableArray<WorldEvent>.Builder? events)
+    {
+        if (events is null || state.Assembly is not { Confidence: { } agreement } assembly || agreement.EffectiveOn != date) return;
+
+        const string type = "confidence_agreement";
+        var parties = agreement.Parties.Select(id => definition.Assembly!.Parties[id].Name);
+        events.Add(new(ElectionCalendar.EventId(date, type, definition.Id), type, date, definition.Id, null,
+            "Confidence and supply agreement takes effect",
+            $"{string.Join(", ", parties)} agreed to support the government on confidence and supply.",
+            ElectionCalendar.EventId(assembly.Election, "general_election", definition.Id)));
     }
 
     private static ElectionCandidate Nominee(CountryDefinition definition, string id, DateOnly poll)
@@ -173,10 +201,26 @@ internal static class AssemblyCalendar
         return seats.ToFrozenDictionary(StringComparer.Ordinal);
     }
 
-    private static string[] FormCabinet(AssemblyDefinition profile, AssemblyState assembly, string[] ranked, int majority)
+    private static ConfidenceAgreement? HistoricalConfidence(AssemblyState assembly, AssemblyBaseline? reference,
+        string largestParty, int majority)
+    {
+        if (reference is not { Cabinet: { } cabinet, Confidence: { } agreement } ||
+            Math.Abs(reference.Date.DayNumber - assembly.Election.DayNumber) > 7 ||
+            assembly.Seats[largestParty] >= majority ||
+            !cabinet.All(assembly.Seats.ContainsKey) || !agreement.Parties.All(assembly.Seats.ContainsKey))
+        {
+            return null;
+        }
+
+        var cabinetSeats = cabinet.Sum(id => assembly.Seats[id]);
+        return cabinetSeats < majority && cabinetSeats + agreement.Parties.Sum(id => assembly.Seats[id]) >= majority
+            ? agreement : null;
+    }
+
+    private static string[] FormCabinet(AssemblyDefinition profile, AssemblyState assembly, string[] ranked, int majority,
+        IReadOnlyList<string>? recorded)
     {
         var lead = ranked[0];
-        var recorded = profile.Results.GetValueOrDefault(assembly.Election.Year)?.Cabinet;
         var historical = recorded?.All(assembly.Seats.ContainsKey) == true ? recorded : null;
         if (historical is not null && historical[0] == lead) return historical.ToArray();
 

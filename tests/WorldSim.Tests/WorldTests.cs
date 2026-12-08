@@ -339,6 +339,41 @@ public sealed class WorldTests : IDisposable
         Assert.Equal(2_367_550, latvia.Sum(region => region.Population));
         Assert.Equal(374_047.2078737, slovenia.Sum(region => region.MonthlyOutputMillions), 6);
         Assert.Equal(392.2666421886, latvia.Sum(region => region.MonthlyOutputMillions), 6);
+        Assert.Single(countries["GBR"].Regions, region => region.Name == "Greater London");
+        Assert.Equal(5, countries["DOM"].Regions.Length);
+        Assert.Equal(4, countries["UGA"].Regions.Length);
+        Assert.Equal(8_584_190, countries["DOM"].Regions.Sum(region => region.Population));
+        Assert.Equal(24_000_150, countries["UGA"].Regions.Sum(region => region.Population));
+    }
+
+    [Fact]
+    public void SeparateTerritorialAdministrationsUseTheNationalSimulation()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var definitions = scenario.Countries.ToDictionary(country => country.Id, StringComparer.Ordinal);
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        foreach (var id in new[] { "KOS", "SAH", "TWN", "COK", "NIU" })
+        {
+            var definition = definitions[id];
+            Assert.NotNull(definition.Leadership);
+            Assert.Equal(id, Assert.Single(definition.Regions).Id);
+            Assert.Single(opening.Countries, country => country.Id == id);
+        }
+
+        var kosovo = Assert.Single(opening.Countries, country => country.Id == "KOS");
+        Assert.Equal("UNMIK", definitions["KOS"].Leadership?.Opening.Holder);
+        Assert.Null(kosovo.Assembly);
+        var convening = engine.Advance(opening with { Date = new DateOnly(2001, 12, 9) }, false);
+        var assembly = Assert.Single(convening.Countries, country => country.Id == "KOS").Assembly;
+        Assert.NotNull(assembly);
+        Assert.Equal(120, assembly.Seats.Values.Sum());
+        Assert.Equal(51, Assert.Single(opening.Countries, country => country.Id == "SAH").Assembly?.Seats.Values.Sum());
+        Assert.Equal(new DateOnly(2000, 3, 18), definitions["TWN"].ExecutiveElectionLaw?.FirstElection);
+        Assert.Contains(definitions["TWN"].CompetitiveElections!.Presidency!.Ballots[2000], candidate => candidate.PartyId == "dpp");
+        Assert.False(definitions.ContainsKey("KAS"));
+        Assert.False(definitions.ContainsKey("BJN"));
+        Assert.False(definitions.ContainsKey("SER"));
     }
 
     [Fact]
@@ -357,8 +392,8 @@ public sealed class WorldTests : IDisposable
         var current = new WorldRunner(scenario, reopened, new ManualClock()).Current;
         Assert.Equal(branch, current.BranchId);
         Assert.Equal(new DateOnly(2000, 2, 1), current.World.Date);
-        Assert.Equal(195, current.World.Countries.Length);
-        Assert.Equal(3743, current.World.Regions.Length);
+        Assert.Equal(200, current.World.Countries.Length);
+        Assert.Equal(3470, current.World.Regions.Length);
         Assert.All(current.World.Countries, country => Assert.NotNull(country.Budget));
         Assert.All(current.World.Regions, region => Assert.NotNull(region.Accounts));
         Assert.Equal([scenario.Start], reopened.CheckpointDates(branch));

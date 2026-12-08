@@ -2,11 +2,11 @@
 
 | Dataset | Coverage | Status |
 | --- | --- | --- |
-| Earth countries | 195 sovereign country profiles derived from 258 Natural Earth units | Modern reference geography |
-| Earth subdivisions | 3,743 regional polygons, including compact game regions and overseas and autonomous regions | Modern reference geometry |
-| Earth surface | Global shaded relief plus coarse rivers and lakes | Modern reference geometry |
+| Earth governments | 195 baseline country profiles and five separate territorial administrations derived from 258 Natural Earth units | Modern reference geography with year-2000 administrative assignments |
+| Earth subdivisions | 3,470 regional polygons, including compact game regions and overseas and autonomous regions | Modern reference geometry |
+| Earth surface | Global shaded relief, 500 rivers and coarse lakes | Modern reference geometry |
 | National year-2000 statistics | Population, land area, GDP, labor, purchasing power, satisfaction, public services, taxes, debt and monetary rates | Historical observations and documented estimates |
-| Earth calibration | 195 country economies and 3,743 modeled regions | Historical national anchors and modeled allocations |
+| Earth calibration | 200 government economies and 3,470 modeled regions | Historical national anchors and modeled allocations |
 | Earth flags | Local symbols for mapped territories with matching ISO flag assets | Modern cartographic reference assets |
 | Earth transport infrastructure | 9 ports, 8 airports, 3 rail sites and 2 canals | Verified reference sites for 2000 |
 | Laboratory fixture | Three fictional countries, six regions, two currencies, staple trade, tourism and Lydia service profiles | Isolated test data |
@@ -15,9 +15,9 @@
 | Reference scenarios | 11 supplied examples in schema 1 | Isolated test data |
 | Interventions | Six proposed entries in schema 1 | Inactive source data |
 
-The atlas covers modern administrative geometry. Some borders, territory labels, capital locations and shapes differ from January 2000. The simulation advances the sovereign countries and their assigned regions. Neutral geography is visible on the map. Czechia’s original regional example remains in the scenario. Germany and Norway now have first-level regions, and the historical energy disruption originates in the Norwegian model region of Rogaland.
+The atlas covers modern administrative geometry. Some borders, territory labels, capital locations and shapes differ from January 2000. The simulation advances the baseline countries and separately modeled territorial administrations. The map and territory picker also open five unpopulated or treaty-governed geographic areas. Czechia’s original regional example remains in the scenario. Germany and Norway now have first-level regions, and the historical energy disruption originates in the Norwegian model region of Rogaland.
 
-- The 1:10m ADM0 and ADM1 inputs come from Natural Earth v5.1.1. Region polygons were cleaned and simplified together, then dissolved by country to produce the outer borders. Seven ADM0 polygons supply units absent from ADM1. Country and subdivision layers share their exterior edges. Czech subdivision identifiers are mapped to the existing ISO codes used by the simulation. Rivers and lakes remain Natural Earth v5.1.2 at 1:110m. [Natural Earth cultural vectors](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/) · [Terms of use](https://www.naturalearthdata.com/about/terms-of-use/)
+- The 1:10m ADM0 and ADM1 inputs come from Natural Earth v5.1.1. Region polygons were cleaned and simplified together, then dissolved by country to produce the outer borders. Seven ADM0 polygons supply units absent from ADM1. Country and subdivision layers share their exterior edges. Czech subdivision identifiers are mapped to the existing ISO codes used by the simulation. Lakes use Natural Earth v5.1.2 at 1:110m. [Natural Earth cultural vectors](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/) · [Terms of use](https://www.naturalearthdata.com/about/terms-of-use/)
 - Country observations use World Bank indicators SP.POP.TOTL, AG.LND.TOTL.K2 and NY.GDP.MKTP.CD for 2000. GDP per capita is annual GDP divided by the recorded population. Null values indicate an unavailable observation. These figures are retrospective series using World Bank country definitions. [World Development Indicators](https://databank.worldbank.org/source/world-development-indicators)
 - Natural Earth Shaded Relief Basic 1:50m v3.2.0 was downsampled and reprojected to Web Mercator for the bundled display image. [Shaded relief](https://www.naturalearthdata.com/downloads/50m-raster-data/50m-shaded-relief/)
 - The local flag sprite combines 4:3 assets from Flag Icons v7.5.0. These describe the map’s modern reference geography. A territory without a matching symbol can appear without a flag. [Flag Icons](https://github.com/lipis/flag-icons/tree/v7.5.0) · [License](https://github.com/lipis/flag-icons/blob/v7.5.0/LICENSE)
@@ -29,7 +29,7 @@ The worldwide safety model uses four illustrative annual incidence priors per 10
 
 ## Political attribution
 
-The [sovereignty catalog](../data/catalogs/sovereignty.json) accounts for all 258 source units. It uses the 193 UN member countries and the two permanent observer states for the modern reference layer. The simulation still starts in 2000. It groups 50 dependent and special units under existing countries and displays 13 other units as neutral terrain. The neutral convention covers Antarctica, disputed units such as Taiwan, Kosovo and Western Sahara, and the self-governing states in free association with New Zealand. It expresses the game’s country-list convention. [UN members](https://www.un.org/en/about-us/member-states) · [UN observers](https://www.un.org/en/about-us/non-member-states) · [New Zealand Ministry of Foreign Affairs and Trade](https://www.mfat.govt.nz/en/countries-and-regions/australia-and-pacific/cook-islands)
+The first atlas pass groups the 258 source units into 195 baseline countries, 50 dependent regions and 13 territory polygons for review. The country-list convention uses the modern UN membership and permanent observer list. The territorial administration pass uses effective government at the opening date to assign selected polygons and simulation records. [Sovereignty crosswalk](../data/catalogs/sovereignty.json) · [UN members](https://www.un.org/en/about-us/member-states) · [UN observers](https://www.un.org/en/about-us/non-member-states)
 
 | Region | Country profile |
 | --- | --- |
@@ -44,13 +44,35 @@ The setup uses Greenland’s position in the Danish Realm and the United Kingdom
 
 Each assigned territory is one first-level game region. Its population, production, energy and starting indicators carry over from its source profile. The consolidated economy converts nominal values to the sovereign country’s currency and remaps energy shipments to the new region IDs.
 
+### Territorial administrations
+
+Kosovo opens under the UN Interim Administration Mission, with its own budget and modeled economy. Its provisional Assembly convenes on 10 December 2001 with the 120 seats from the November election. The simulation uses the shared German mark currency record already in the scenario. Opening output and resident population are anchored to the early World Bank assessment. [UNMIK mandate](https://peacekeeping.un.org/en/factsheet/unmik) · [UNMIK inaugural session](https://unmik.unmissions.org/en/press-releases/kosovo-provisional-self-government-formed) · [World Bank economic estimates](https://documents1.worldbank.org/curated/en/209881468766778423/pdf/multi0page.pdf#page=18)
+
+Taiwan opens as a self-governing administration with the New Taiwan dollar, the Legislative Yuan and a separately elected president. The opening assembly and the 2000 presidential ballot use the published election records. The population, national output and exchange-rate anchors use the same calibration as the base world generator. [Legislative Yuan](https://www.ly.gov.tw/EngPages/List.aspx?nodeid=338) · [Taiwan Central Election Commission](https://web.cec.gov.tw/english/article/21788) · [Taiwan national accounts](https://ws.ndc.gov.tw/Download.ashx?icon=..pdf&n=MjAwNS4wM0AyMjYwNjQuNDY5MzU4NTA0NDNALnBkZg%3D%3D&u=LzAwMS9hZG1pbmlzdHJhdG9yLzExL3JlbGZpbGUvNTgxNy83MDc5LzAwMDI4NTNfMy5wZGY%3D)
+
+The Cook Islands and Niue have their own parliaments, executives and fiscal accounts. Both remain in free association with New Zealand and share the New Zealand dollar. Cook Islands output uses the UN's 2000 GDP per capita. Niue's opening population is estimated from the nearby census. [New Zealand Ministry of Foreign Affairs and Trade](https://www.mfat.govt.nz/assets/OIA/OIA-2023/OIA-28505-US-recognition-of-Cook-Islands-and-Niue-30-March-2023.pdf#page=18) · [Cook Islands Parliament](https://parliament.gov.ck/our-people/members/) · [UN national accounts](https://data.un.org/Data.aspx?d=SNAAMA&f=grID%3A101%3BcurrID%3AUSD%3BpcFlag%3A1%3Byr%3A2000) · [Niue Statistics Office](https://niuestatistics.nu/population/population/)
+
+Western Sahara’s separate profile models the Sahrawi administration under the Polisario Front and the 51-seat Sahrawi National Council. The atlas approximates the division along the berm using its existing polygons and assigns the Moroccan-administered areas already in the atlas to Morocco. Opening population and output for the separate profile are estimates for its mapped area. USD is its accounting unit. [MINURSO historical background](https://minurso.unmissions.org/en/background) · [Western Sahara report for 2000](https://2009-2017.state.gov/j/drl/rls/hrrpt/2001/nea/8281.htm) · [Sahrawi Constitution, 1999](https://www.crteducazione.org/wp-content/uploads/2025/03/ESH_Constitution_1999_ES.pdf#page=9)
+
+The Siachen Glacier polygon joins the Jammu and Kashmir model region. Bajo Nuevo Bank and Serranilla Bank join Colombia’s existing San Andrés archipelago region. These geographic attachments use the parent government's accounts and preserve existing model population and production. Antarctica, Bir Tawil, Brazilian Island, the Southern Patagonian Ice Field and Scarborough Shoal remain geographic areas. The opening calibration estimates economic and service values where period observations are missing. [Territorial administration catalog](../data/catalogs/territorial-administrations-2000.json) · [Antarctic Treaty](https://www.ats.aq/e/antarctictreaty.html) · [Siachen historical assessment](https://www.sandia.gov/app/uploads/sites/148/2021/07/sand20075670-2.pdf#page=16) · [ICJ territorial and maritime dispute](https://api.icj-cij.org/sites/default/files/case-related/124/124-20121119-JUD-01-00-EN.pdf#page=42)
+
 ## Regional consolidation
 
 Slovenia uses six game regions formed by pairing adjacent statistical regions. Central Slovenia combines Osrednjeslovenska and Zasavska. Northwest Slovenia combines Gorenjska and Goriška. Coast and Karst combines Obalno-kraška and Primorsko-notranjska. Southeast Slovenia combines Jugovzhodna Slovenija and Posavska. Savinja and Carinthia combines Savinjska and Koroška. Drava and Mura combines Podravska and Pomurska. Latvia uses Riga, Pierīga, Kurzeme, Latgale, Vidzeme and Zemgale, the six statistical regions in use before 2024. The [regional crosswalk](../data/catalogs/region-groups.json) assigns the original atlas units using their largest polygon overlap with Eurostat NUTS 2021 boundaries. Each of the resulting groups is checked for shared-edge connectivity. [Statistics Slovenia, SURS](https://stat.si/obcine/en) · [Central Statistical Bureau of Latvia](https://stat.gov.lv/en/statistics-themes/environment/nature-resources/publications-and-infographics/21408-statistical) · [Eurostat GISCO NUTS 2021](https://gisco-services.ec.europa.eu/distribution/v1/nuts-2021.html)
 
 The automatic rule applies to countries with more than six domestic subdivisions, up to 70,000 km² of domestic land and an average subdivision area of at most 1,250 km². The target is six groups, with five up to 10,000 km², four up to 3,000 km² and three up to 200 km². The smallest groups merge first. The algorithm prefers shared borders and uses distance and resulting size to choose a nearby group. Islands and separated areas can join their closest group across water. Each group uses a name from its original areas. Regions with separately calibrated opening values, such as overseas territories, retain their own profiles.
 
+Greater London combines all 32 boroughs and the City of London. The Dominican Republic has five game regions based on its statistical macroregions, with Cibao split into east and west and Ozama retained on its own. Uganda uses Central, Eastern, Northern and Western. Elsewhere, countries with more than six domestic regions can consolidate clusters of at least four subdivisions of up to 750 km² that share edges. Those clusters are divided into groups targeting an average of up to 3,000 km². The crosswalk uses the atlas reference polygons. [Greater London Authority](https://www.london.gov.uk/programmes-strategies/planning/london-plan/the-london-plan-2021-online/annex-3-london-plan-glossary) · [Dominican National Statistics Office](https://www.one.gob.do/media/nu1dnkfi/informe-viviendas-y-hogar-xcnpv-digital.pdf#page=13) · [Uganda Bureau of Statistics](https://www.ubos.org/glossary/?a=r)
+
 The generator uses the same assignment for map polygons and simulation records. It verifies the original exterior edges, sums population and additive economic values, and reroutes energy shipments to the merged regions.
+
+## Rivers
+
+The atlas shows the 500 longest named rivers in the Natural Earth 1:10m source by great-circle length along the mapped centerlines. The generator groups named reaches of major stems such as the Nile and Yangtze. Centerlines through lakes count toward the ranking. The display geometry is simplified and follows river reaches. Five zoom tiers progressively reveal ranks 1–25, 26–90, 91–190, 191–320 and 321–500. [Natural Earth rivers and lake centerlines](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/) · [USGS on river length measurement](https://www.usgs.gov/water-science-school/science/rivers-world-worlds-longest-rivers)
+
+Download the [Natural Earth v5.1.2 river GeoJSON](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_rivers_lake_centerlines.geojson) and regenerate the river layer from the repository root.
+
+    node scripts/prepare-rivers.mjs <river-source.geojson>
 
 ## Historical transport infrastructure
 
@@ -73,19 +95,20 @@ Add sites with a reference confirming operation in 2000 and a point for the site
 
 Use the Natural Earth v5.1.1 shapefiles with their DBF, SHX, PRJ and encoding sidecars. Place the year-2000 World Bank API responses in the same directory as **pop.json**, **area.json** and **gdp.json**. The generator validates the reference year and the shared outer edges. It uses Mapshaper 0.6.121 as a build-time tool.
 
-Install the preparation tool outside the web dependencies. Create `.local/base-atlas` and `.local/sovereign-atlas`, then prepare the base polygons from the repository root.
+Install the preparation tool outside the web dependencies. Create `.local/base-atlas`, `.local/sovereign-atlas` and `.local/compact-atlas`, then prepare the base polygons from the repository root.
 
     npm install --prefix .local/atlas-tools --ignore-scripts mapshaper@0.6.121
     node scripts/prepare-maps.mjs <input-dir> .local/base-atlas .local/atlas-tools/node_modules/mapshaper/bin/mapshaper
 
-After preparing the calibrated base world below, prepare the sovereign atlas and publish the compact regional atlas together with its scenario.
+After preparing the calibrated base world below, build the sovereign and compact atlases and publish the territorial administrations with the final scenario.
 
     node scripts/prepare-sovereign-atlas.mjs .local/base-atlas .local/base-world.json .local/atlas-tools/node_modules/mapshaper/bin/mapshaper .local/sovereign-atlas .local/sovereign-world.json
-    node scripts/prepare-compact-atlas.mjs .local/sovereign-atlas .local/sovereign-world.json .local/atlas-tools/node_modules/mapshaper/bin/mapshaper
+    node scripts/prepare-compact-atlas.mjs .local/sovereign-atlas .local/sovereign-world.json .local/atlas-tools/node_modules/mapshaper/bin/mapshaper .local/compact-atlas .local/compact-world.json
+    node scripts/prepare-atlas-administrations.mjs .local/compact-atlas .local/compact-world.json .local/atlas-tools/node_modules/mapshaper/bin/mapshaper
 
 Use the [World Bank API](https://datahelpdesk.worldbank.org/knowledgebase/articles/898581-api-basic-call-structures) with date=2000, per_page=350 and format=json. Request each indicator separately.
 
-Country and regional labels are derived from the published polygons in Web Mercator. The preparation script fits horizontal or tilted text inside each territory, accounting for separate land areas and polygon holes. Long names can use two lines, and familiar short country names are used where they improve legibility. The atlas build generates both offline label layers.
+Country, regional and other territory labels are derived from the published polygons in Web Mercator. The preparation script fits horizontal or tilted text inside each territory, accounting for separate land areas and polygon holes. Long names can use two lines, and familiar short country names are used where they improve legibility. The renderer uses the fitted national positions at country zoom and applies collision placement to the region and other territory labels.
 
 To refresh only the labels after updating the published polygons, run:
 
@@ -93,7 +116,7 @@ To refresh only the labels after updating the published polygons, run:
 
 ## Election rules at the start of 2000
 
-The Earth scenario schedules legislative elections in 157 countries, including all 83 opening democracies and 57 electoral autocracies. It has 23 separate presidential calendars. The catalog shares 23 legislative schedule definitions. Of the electoral autocracies, 56 have observed first votes. South Sudan uses an estimated schedule for its modern map territory. Observed contests retain their January 2000 regime classification. [ETAD](https://doi.org/10.1016/j.electstud.2025.102964) · [NELDA](https://nelda.co/) · [REIGN](https://oefdatascience.github.io/REIGN.github.io/)
+The Earth scenario has 162 legislative calendars and 24 separate presidential calendars. The catalog shares 23 legislative schedule definitions. Of the 57 opening electoral autocracies, 56 have observed first votes. South Sudan uses an estimated schedule for its modern map territory. Observed contests retain their January 2000 regime classification. [ETAD](https://doi.org/10.1016/j.electstud.2025.102964) · [NELDA](https://nelda.co/) · [REIGN](https://oefdatascience.github.io/REIGN.github.io/)
 
 The table below gives the original nine calendar anchors.
 
@@ -155,7 +178,7 @@ Simulated contests start from the same-year national seat weights when present. 
 
 The calendar uses the historical coalition when its leading party wins the most seats and the partners have seats in the chamber. It also checks for a single-party majority, a surviving majority cabinet and a viable historical majority before building a coalition from the largest group. A minority cabinet can take office when eligible partners cannot reach a majority. If the modeled cabinet matches the recorded parties near a historical election date, the model can use the recorded appointment date. The default interval is one day for a single-party majority and fourteen days for coalition or minority formation. [Czech government's 2002 coalition agreement](https://vlada.gov.cz/en/za-premierem-a-vladou/coalition-agreement-2600/) · [Czech cabinet dates](https://vlada.gov.cz/cz/clenove-vlady/historie-minulych-vlad/prehled-vlad-cr/1993-2007-cr/vladimir-spidla/prehled-ministru-24636/)
 
-Run `node scripts/prepare-assemblies.mjs <input-dir>` with `ppeg-parl.csv` and `ppeg-gov.csv` from PPEG 2025v1. The script reuses the election calendar and ballot catalog party labels.
+Run `node scripts/prepare-assemblies.mjs <input-dir>` with `ppeg-parl.csv` and `ppeg-gov.csv` from PPEG 2025v1. The script reuses the election calendar and ballot catalog party labels and adds sourced confidence and supply records to the corresponding polls. [Confidence and supply notes](M2.md#confidence-and-supply)
 
 ### Opening leaders and electoral autocracies
 

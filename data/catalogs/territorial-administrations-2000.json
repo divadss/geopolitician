@@ -1,0 +1,238 @@
+{
+  "regionalAttachments": {
+    "BJN": "CO-SAP",
+    "KAS": "IN-JK",
+    "SER": "CO-SAP"
+  },
+  "currencies": [
+    { "id": "TWD", "name": "New Taiwan dollar", "referenceRate": 0.0475, "unitsPerDollar": 31.23 }
+  ],
+  "administrations": {
+    "KOS": {
+      "status": "UN interim administration",
+      "population": 1900000,
+      "areaKm2": 10908,
+      "gdpUsd": 1400000000,
+      "industrialShare": 0.23,
+      "monthlyEnergy": 410,
+      "country": {
+        "currencyId": "DEM", "flag": "", "regime": "International administration",
+        "incomeTaxRate": 0.05, "salesTaxRate": 0.05, "openingDebtMillions": 0,
+        "opening": {
+          "employment": 0.52, "laborForceShare": 0.39, "purchasingPower": 36,
+          "satisfaction": 42, "educationCoverage": 0.75, "healthCoverage": 0.57, "governmentSupport": 54
+        },
+        "leadership": {
+          "opening": {
+            "title": "Civil administrator", "holder": "UNMIK", "inOfficeSince": "1999-06-10",
+            "source": "https://peacekeeping.un.org/en/factsheet/unmik"
+          },
+          "fictionalNames": ["UN civil administration", "UN special representative"], "separateOffice": true
+        },
+        "affiliations": { "leader": "United Nations Interim Administration Mission (UNMIK)" },
+        "electionLaw": {
+          "chamber": "Kosovo Assembly", "termYears": 3, "previousElection": "2001-11-17", "firstElection": "2004-10-23",
+          "pollingWeekday": 6, "pollingWeek": 4,
+          "lawSource": "https://2009-2017.state.gov/outofdate/bgn/serbiaandmontenegro/47550.htm",
+          "electionSource": "https://omik.osce.org/kosovo/56904"
+        },
+        "assembly": {
+          "chamber": "Kosovo Assembly", "convenesOn": "2001-12-10",
+          "conveningSource": "https://unmik.unmissions.org/en/press-releases/kosovo-provisional-self-government-formed",
+          "parties": {
+            "ldk": { "name": "Democratic League of Kosovo" },
+            "pdk": { "name": "Democratic Party of Kosovo" },
+            "povratak": { "name": "Return Coalition" },
+            "aak": { "name": "Alliance for the Future of Kosovo" },
+            "other": { "name": "Other lists", "unaffiliated": true }
+          },
+          "opening": {
+            "date": "2001-11-17", "size": 120, "seats": { "ldk": 47, "pdk": 26, "povratak": 22, "aak": 8, "other": 17 },
+            "source": "https://documents1.worldbank.org/curated/en/870731468772485804/pdf/multi0page.pdf#page=24"
+          },
+          "results": {}
+        }
+      }
+    },
+    "SAH": {
+      "status": "Sahrawi administration",
+      "population": 25000,
+      "areaKm2": 90703,
+      "gdpUsd": 25000000,
+      "industrialShare": 0.09,
+      "monthlyEnergy": 4,
+      "country": {
+        "currencyId": "USD", "flag": "eh", "regime": "Disputed administration",
+        "incomeTaxRate": 0.05, "salesTaxRate": 0.04, "openingDebtMillions": 0,
+        "opening": {
+          "employment": 0.58, "laborForceShare": 0.36, "purchasingPower": 30,
+          "satisfaction": 41, "educationCoverage": 0.52, "healthCoverage": 0.42, "governmentSupport": 55
+        },
+        "leadership": {
+          "opening": {
+            "title": "Governing authority", "holder": "Polisario Front", "inOfficeSince": "1976-02-27",
+            "source": "https://2009-2017.state.gov/j/drl/rls/hrrpt/2001/nea/8281.htm"
+          },
+          "fictionalNames": ["Polisario interim council", "Sahrawi executive council"]
+        },
+        "affiliations": { "leader": "Polisario Front" },
+        "assembly": {
+          "chamber": "Sahrawi National Council",
+          "parties": { "polisario": { "name": "Polisario Front" } },
+          "opening": {
+            "date": "1999-10-20", "size": 51, "seats": { "polisario": 51 }, "estimated": true,
+            "source": "https://www.crteducazione.org/wp-content/uploads/2025/03/ESH_Constitution_1999_ES.pdf#page=9"
+          },
+          "results": {}
+        }
+      }
+    },
+    "TWN": {
+      "status": "Self-governing administration",
+      "population": 22277000,
+      "areaKm2": 36197,
+      "gdpUsd": 330725000000,
+      "industrialShare": 0.31,
+      "monthlyEnergy": 7850,
+      "country": {
+        "currencyId": "TWD", "flag": "tw", "regime": "Electoral democracy",
+        "incomeTaxRate": 0.13, "salesTaxRate": 0.05, "openingDebtMillions": 2065654.6,
+        "opening": {
+          "employment": 0.9701, "laborForceShare": 0.4392, "purchasingPower": 162,
+          "satisfaction": 65, "educationCoverage": 0.96, "healthCoverage": 0.96, "governmentSupport": 56
+        },
+        "leadership": {
+          "opening": {
+            "title": "President", "holder": "Opening Kuomintang president", "inOfficeSince": "1996-05-20",
+            "source": "https://english.president.gov.tw/Page/86"
+          },
+          "fictionalNames": ["Presidential nominee", "Executive nominee"]
+        },
+        "electionLaw": {
+          "chamber": "Legislative Yuan", "termYears": 3, "previousElection": "1998-12-05", "firstElection": "2001-12-01",
+          "pollingWeekday": 6, "pollingWeek": 1, "formsGovernment": false,
+          "lawSource": "https://english.president.gov.tw/Page/93",
+          "electionSource": "https://www.ly.gov.tw/EngPages/List.aspx?nodeid=338"
+        },
+        "executiveElectionLaw": {
+          "office": "President", "termYears": 4, "maximumConsecutiveTerms": 2,
+          "previousElection": "1996-03-23", "firstElection": "2000-03-18", "firstInauguration": "2000-05-20",
+          "pollingWeekday": 6, "pollingWeek": 3,
+          "openingOfficeholder": {
+            "name": "Opening Kuomintang president", "termStarted": "1996-05-20", "consecutiveTerms": 1,
+            "partyId": "kmt", "party": "Kuomintang"
+          },
+          "lawSource": "https://english.president.gov.tw/Page/93", "pollingSource": "https://web.cec.gov.tw/central/article/24",
+          "electionSource": "https://web.cec.gov.tw/english/article/21788", "officeholderSource": "https://english.president.gov.tw/Page/86"
+        },
+        "competitiveElections": {
+          "presidency": {
+            "openingPartyId": "kmt", "openingParty": "Kuomintang",
+            "ballots": {
+              "2000": [
+                { "partyId": "dpp", "party": "Democratic Progressive Party", "weight": 3930 },
+                { "partyId": "independent", "party": "Independent (centrist)", "weight": 3684 },
+                { "partyId": "kmt", "party": "Kuomintang", "weight": 2310 },
+                { "partyId": "independent", "party": "Independent (conservative)", "weight": 63 },
+                { "partyId": "new", "party": "New Party", "weight": 13 }
+              ]
+            }
+          }
+        },
+        "assembly": {
+          "parties": {
+            "kmt": { "name": "Kuomintang" }, "dpp": { "name": "Democratic Progressive Party" },
+            "new": { "name": "New Party" }, "other": { "name": "Other parties and independents", "unaffiliated": true }
+          },
+          "opening": {
+            "date": "1998-12-05", "size": 225, "seats": { "kmt": 123, "dpp": 70, "new": 11, "other": 21 },
+            "source": "https://vote.nccu.edu.tw/cec/B1998006.PDF"
+          },
+          "results": {}
+        }
+      }
+    },
+    "COK": {
+      "status": "Free association with New Zealand",
+      "population": 18000,
+      "areaKm2": 236,
+      "gdpUsd": 113526000,
+      "industrialShare": 0.14,
+      "monthlyEnergy": 5,
+      "country": {
+        "currencyId": "NZD", "flag": "ck", "regime": "Electoral democracy",
+        "incomeTaxRate": 0.15, "salesTaxRate": 0.125, "openingDebtMillions": 78,
+        "opening": {
+          "employment": 0.91, "laborForceShare": 0.51, "purchasingPower": 100,
+          "satisfaction": 69, "educationCoverage": 0.91, "healthCoverage": 0.86, "governmentSupport": 55
+        },
+        "leadership": {
+          "opening": {
+            "title": "Prime minister", "holder": "Democratic Alliance Party", "inOfficeSince": "1999-11-18",
+            "source": "https://parliament.gov.ck/our-people/members/"
+          },
+          "fictionalNames": ["Democratic Alliance nominee", "Cook Islands Party nominee"], "changesWithCabinet": true
+        },
+        "affiliations": { "leader": "Democratic Alliance Party" },
+        "electionLaw": {
+          "chamber": "Parliament", "termYears": 5, "termIsMaximum": true,
+          "previousElection": "1999-06-16", "firstElection": "2004-09-07", "pollingWeekday": 2, "pollingWeek": 1,
+          "lawSource": "https://parliament.gov.ck/wp-content/uploads/2018/05/Constitution.pdf",
+          "electionSource": "https://parliament.gov.ck/our-people/members/",
+          "amendments": [{ "effectiveDate": "2004-12-21", "termYears": 4, "appliesToSittingTerm": true }]
+        },
+        "assembly": {
+          "parties": {
+            "cip": { "name": "Cook Islands Party" }, "dap": { "name": "Democratic Alliance Party" },
+            "nap": { "name": "New Alliance Party" }
+          },
+          "opening": {
+            "date": "1999-06-16", "size": 25, "seats": { "cip": 11, "dap": 10, "nap": 4 }, "cabinet": ["dap", "nap"],
+            "source": "https://parliament.gov.ck/our-people/members/"
+          },
+          "results": {}
+        }
+      }
+    },
+    "NIU": {
+      "status": "Free association with New Zealand",
+      "population": 1900,
+      "areaKm2": 259,
+      "gdpUsd": 7600000,
+      "industrialShare": 0.12,
+      "monthlyEnergy": 0.7,
+      "country": {
+        "currencyId": "NZD", "flag": "nu", "regime": "Electoral democracy",
+        "incomeTaxRate": 0.12, "salesTaxRate": 0.06, "openingDebtMillions": 3,
+        "opening": {
+          "employment": 0.9, "laborForceShare": 0.46, "purchasingPower": 78,
+          "satisfaction": 65, "educationCoverage": 0.9, "healthCoverage": 0.82, "governmentSupport": 57
+        },
+        "leadership": {
+          "opening": {
+            "title": "Premier", "holder": "Niue People's Party", "inOfficeSince": "1999-03-26",
+            "source": "https://www.beehive.govt.nz/release/premier-niue-visit-new-zealand"
+          },
+          "fictionalNames": ["Niue People's Party nominee", "Community nominee"], "changesWithCabinet": true
+        },
+        "affiliations": { "leader": "Niue People's Party" },
+        "electionLaw": {
+          "chamber": "Niue Assembly", "termYears": 3, "termIsMaximum": true,
+          "previousElection": "1999-03-19", "firstElection": "2002-04-20", "pollingWeekday": 6, "pollingWeek": 3,
+          "lawSource": "https://www.legislation.govt.nz/act/public/1974/0042/latest/DLM412778.html",
+          "electionSource": "https://www.mail-archive.com/newton%40newton.digitalspace.net/msg00294.html"
+        },
+        "assembly": {
+          "parties": {
+            "npp": { "name": "Niue People's Party" }, "independent": { "name": "Independents", "unaffiliated": true }
+          },
+          "opening": {
+            "date": "1999-03-19", "size": 20, "seats": { "npp": 9, "independent": 11 }, "cabinet": ["npp"],
+            "source": "https://www.thefactbook.org/fields/legislative-branch/2001"
+          },
+          "results": {}
+        }
+      }
+    }
+  }
+}

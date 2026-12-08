@@ -1,4 +1,57 @@
 {
+  "DOM": [
+    {
+      "id": "DO-CIBAO-W",
+      "name": "Western Cibao",
+      "members": [
+        "DO-05", "DO-09", "DO-15", "DO-18", "DO-25", "DO-26", "DO-27"
+      ]
+    },
+    {
+      "id": "DO-CIBAO-E",
+      "name": "Eastern Cibao",
+      "members": [
+        "DO-06", "DO-13", "DO-14", "DO-19", "DO-20", "DO-24", "DO-28"
+      ]
+    },
+    {
+      "id": "DO-SOUTHWEST",
+      "name": "Southwest",
+      "members": [
+        "DO-02", "DO-03", "DO-04", "DO-07", "DO-10", "DO-16", "DO-17", "DO-21", "DO-22",
+        "DO-31"
+      ]
+    },
+    {
+      "id": "DO-OZAMA",
+      "name": "Ozama",
+      "members": [
+        "DO-01", "DO-32"
+      ]
+    },
+    {
+      "id": "DO-EAST",
+      "name": "Eastern Dominican Republic",
+      "members": [
+        "DO-08", "DO-11", "DO-12", "DO-23", "DO-29", "DO-30"
+      ]
+    }
+  ],
+  "GBR": {
+    "partial": true,
+    "groups": [
+      {
+        "id": "GB-LONDON",
+        "name": "Greater London",
+        "members": [
+          "GB-BDG", "GB-BNE", "GB-BEX", "GB-BEN", "GB-BRY", "GB-CMD", "GB-CRY", "GB-EAL", "GB-ENF",
+          "GB-GRE", "GB-HCK", "GB-HMF", "GB-HRY", "GB-HRW", "GB-HAV", "GB-HIL", "GB-HNS", "GB-ISL",
+          "GB-KEC", "GB-KTT", "GB-LBH", "GB-LEW", "GB-LND", "GB-MRT", "GB-NWM", "GB-RDB", "GB-RIC",
+          "GB-SWK", "GB-STN", "GB-TWH", "GB-WFT", "GB-WND", "GB-WSM"
+        ]
+      }
+    ]
+  },
   "LVA": [
     {
       "id": "LV006",
@@ -114,6 +167,46 @@
         "SI-143", "SI-148", "SI-152", "SI-153", "SI-156", "SI-158", "SI-159", "SI-160", "SI-161",
         "SI-166", "SI-167", "SI-168", "SI-169", "SI-171", "SI-172", "SI-176", "SI-178", "SI-181",
         "SI-182", "SI-185", "SI-187", "SI-188", "SI-191", "SI-195"
+      ]
+    }
+  ],
+  "UGA": [
+    {
+      "id": "UG-CENTRAL",
+      "name": "Central Uganda",
+      "members": [
+        "UG-101", "UG-102", "UG-103", "UG-104", "UG-105", "UG-106", "UG-107", "UG-108", "UG-109",
+        "UG-110", "UG-111", "UG-112", "UG-113", "UG-114", "UG-115", "UG-116", "UG-117", "UG-118",
+        "UG-119", "UG-120", "UG-121", "UG-122", "UG-123", "UG-124"
+      ]
+    },
+    {
+      "id": "UG-EASTERN",
+      "name": "Eastern Uganda",
+      "members": [
+        "UG-201", "UG-202", "UG-203", "UG-204", "UG-205", "UG-206", "UG-207", "UG-208", "UG-209",
+        "UG-210", "UG-211", "UG-212", "UG-213", "UG-214", "UG-215", "UG-216", "UG-217", "UG-218",
+        "UG-219", "UG-220", "UG-221", "UG-222", "UG-223", "UG-224", "UG-225", "UG-226", "UG-227",
+        "UG-228", "UG-229", "UG-230", "UG-231", "UG-232"
+      ]
+    },
+    {
+      "id": "UG-NORTHERN",
+      "name": "Northern Uganda",
+      "members": [
+        "UG-301", "UG-302", "UG-303", "UG-304", "UG-305", "UG-306", "UG-307", "UG-308", "UG-309",
+        "UG-310", "UG-311", "UG-312", "UG-313", "UG-314", "UG-315", "UG-316", "UG-317", "UG-318",
+        "UG-319", "UG-320", "UG-321", "UG-322", "UG-323", "UG-324", "UG-326", "UG-327", "UG-328",
+        "UG-329", "UG-330", "UG-331"
+      ]
+    },
+    {
+      "id": "UG-WESTERN",
+      "name": "Western Uganda",
+      "members": [
+        "UG-325", "UG-401", "UG-402", "UG-403", "UG-404", "UG-405", "UG-406", "UG-407", "UG-408",
+        "UG-409", "UG-411", "UG-412", "UG-413", "UG-414", "UG-415", "UG-416", "UG-417", "UG-419",
+        "UG-420", "UG-421", "UG-422", "UG-423", "UG-424", "UG-425", "UGA-3371", "UGA-3374"
       ]
     }
   ]

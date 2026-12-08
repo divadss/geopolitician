@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
-import type { ExpressionSpecification, GeoJSONSource, GeoJSONSourceSpecification, SymbolLayerSpecification } from 'maplibre-gl'
+import type { ExpressionSpecification, GeoJSONSource, GeoJSONSourceSpecification, LineLayerSpecification, SymbolLayerSpecification } from 'maplibre-gl'
 import type { FeatureCollection, LineString, MultiLineString } from 'geojson'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { AtlasCountry, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, PassengerRoute, Region, RouteEndpoint, Scenario } from './api'
 import { metrics, palette } from './map-metrics'
+import { mapAsset } from './map-assets'
 import { infrastructureIcon } from './infrastructure-icons'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
 
@@ -20,6 +21,7 @@ const props = defineProps<{
   opacity: number
   routes: EnergyRoute[]
   trade: boolean
+  rivers: boolean
   passengerRoutes: PassengerRoute[]
   showPassengers: boolean
   civilTransport: CivilTransport | null
@@ -51,7 +53,18 @@ let tradeFrame = 0
 const politicalColor: ExpressionSpecification = ['to-color', ['get', 'color'], '#41565c']
 let regionsRequested = false
 const missingColor = '#39434b'
-const hitLayers = ['passenger-links', 'region-labels', 'country-labels', 'regions-fill', 'countries-fill']
+const geographicLandColor = '#887d69'
+const hitLayers = ['passenger-links', 'region-labels', 'country-labels', 'territory-labels', 'regions-fill', 'countries-fill', 'neutral-land']
+const riverTiers = [[1, 25, 0], [26, 90, 2.8], [91, 190, 3.8], [191, 320, 4.8], [321, 500, 5.8]] as const
+const riverLayers: LineLayerSpecification[] = riverTiers.map(([first, last, minzoom], index) => ({
+  id: 'rivers-' + index, type: 'line', source: 'rivers', minzoom,
+  filter: ['all', ['>=', ['get', 'rank'], first], ['<=', ['get', 'rank'], last]],
+  layout: { 'line-cap': 'round', 'line-join': 'round' },
+  paint: {
+    'line-color': '#5b9ab2', 'line-opacity': 0.68,
+    'line-width': ['interpolate', ['linear'], ['zoom'], 0, 0.55, 2, 0.75, 6, 1.15, 10, 2.4],
+  },
+}))
 
 function territoryLabels(id: string, country: boolean): SymbolLayerSpecification {
   const largest = country ? 48 : 32
@@ -78,8 +91,11 @@ function territoryLabels(id: string, country: boolean): SymbolLayerSpecification
       'text-rotation-alignment': 'map',
       'text-pitch-alignment': 'map',
       'text-padding': country ? 3 : 1,
+      // The national placements already fit inside their respective outlines.
+      'text-allow-overlap': country,
+      'text-ignore-placement': country,
       'symbol-sort-key': ['-', ['number', ['get', 'size']]],
-      visibility: country ? 'visible' : 'none',
+      visibility: id === 'region-labels' ? 'none' : 'visible',
     },
     paint: {
       'text-color': country ? '#fff2d6' : '#f5f5ee',
@@ -118,8 +134,8 @@ function styleMap() {
   const regionVisible = props.level === 'region' || (props.level === 'auto' && zoom.value >= 4.5)
   if (regionVisible && !regionsRequested) {
     regionsRequested = true
-    map.getSource<GeoJSONSource>('regions')?.setData('/maps/regions.geojson')
-    map.getSource<GeoJSONSource>('region-labels')?.setData('/maps/region-labels.geojson')
+    map.getSource<GeoJSONSource>('regions')?.setData(mapAsset('regions.geojson'))
+    map.getSource<GeoJSONSource>('region-labels')?.setData(mapAsset('region-labels.geojson'))
   }
   const colorVisible = props.basemap !== 'physical' || props.metric !== 'none'
   const alpha = props.basemap === 'political' ? 1 : props.basemap === 'combined' ? props.opacity : 0.72
@@ -133,14 +149,18 @@ function styleMap() {
   map.setPaintProperty('relief', 'raster-opacity', props.basemap === 'political' || props.scenario.map !== 'earth' ? 0 : 0.84)
   map.setLayoutProperty('regions-fill', 'visibility', regionVisible ? 'visible' : 'none')
   map.setLayoutProperty('regions-border', 'visibility', regionVisible ? 'visible' : 'none')
-  for (const level of ['countries', 'regions']) {
+  for (const level of ['countries', 'regions', 'neutral']) {
     map.setFilter(level + '-selected', ['==', ['get', 'id'], props.selected])
+  }
+  for (const layer of riverLayers) {
+    map.setLayoutProperty(layer.id, 'visibility', props.rivers ? 'visible' : 'none')
   }
   map.setLayoutProperty('country-labels', 'visibility', regionVisible ? 'none' : 'visible')
   map.setLayoutProperty('region-labels', 'visibility', regionVisible ? 'visible' : 'none')
   const pixelsPerWorldPixel = 2 ** zoom.value
   map.setFilter('country-labels', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel])
   map.setFilter('region-labels', ['>=', ['get', 'size'], 9.2 / pixelsPerWorldPixel])
+  map.setFilter('territory-labels', ['>=', ['get', 'size'], 8.5 / pixelsPerWorldPixel])
 }
 
 function choose(id: string, name: string) {
@@ -380,7 +400,7 @@ onMounted(() => {
   if (!container.value) return
   const source = (name: string, tolerance = 0.5): GeoJSONSourceSpecification => ({
     type: 'geojson',
-    data: '/maps/' + name + '.geojson',
+    data: mapAsset(name + '.geojson'),
     tolerance,
   })
   try {
@@ -399,24 +419,26 @@ onMounted(() => {
           neutral: props.scenario.map === 'earth' ? source('neutral', 0) :
             { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'country-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          'territory-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'region-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           regions: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, tolerance: 0 },
-          rivers: source('rivers'),
+          rivers: props.scenario.map === 'earth' ? source('rivers') :
+            { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           lakes: source('lakes'),
           trade: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           passengers: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
-          relief: { type: 'image', url: '/maps/relief.jpg',
+          relief: { type: 'image', url: mapAsset('relief.jpg'),
             coordinates: [[-179.99, 85.051], [179.99, 85.051], [179.99, -85.051], [-179.99, -85.051]] },
         },
         layers: [
           { id: 'ocean', type: 'background', paint: { 'background-color': '#15232e' } },
           { id: 'relief', type: 'raster', source: 'relief', paint: { 'raster-opacity': 0 } },
-          { id: 'neutral-land', type: 'fill', source: 'neutral', paint: { 'fill-color': missingColor } },
+          { id: 'neutral-land', type: 'fill', source: 'neutral',
+            paint: { 'fill-color': geographicLandColor, 'fill-outline-color': '#5d5547' } },
           { id: 'countries-fill', type: 'fill', source: 'countries', paint: { 'fill-color': politicalColor } },
           { id: 'regions-fill', type: 'fill', source: 'regions', layout: { visibility: 'none' }, paint: { 'fill-color': 'rgba(0,0,0,0)' } },
           { id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': '#284755', 'fill-opacity': 0.76 } },
-          { id: 'rivers', type: 'line', source: 'rivers', minzoom: 2.5,
-            paint: { 'line-color': '#437787', 'line-width': 1, 'line-opacity': 0.65 } },
+          ...riverLayers,
           { id: 'regions-border', type: 'line', source: 'regions', layout: { visibility: 'none' },
             paint: { 'line-color': '#dbe5e1', 'line-width': 0.65, 'line-opacity': 0.55 } },
           { id: 'countries-border', type: 'line', source: 'countries',
@@ -431,8 +453,11 @@ onMounted(() => {
             filter: ['==', ['get', 'id'], props.selected], paint: { 'line-color': '#f4c77c', 'line-width': 2 } },
           { id: 'regions-selected', type: 'line', source: 'regions',
             filter: ['==', ['get', 'id'], props.selected], paint: { 'line-color': '#f4c77c', 'line-width': 2 } },
+          { id: 'neutral-selected', type: 'line', source: 'neutral',
+            filter: ['==', ['get', 'id'], props.selected], paint: { 'line-color': '#f4c77c', 'line-width': 2 } },
           territoryLabels('country-labels', true),
           territoryLabels('region-labels', false),
+          territoryLabels('territory-labels', false),
         ],
       },
     })
@@ -441,7 +466,10 @@ onMounted(() => {
     map.on('load', () => {
       ready = true
       zoom.value = map?.getZoom() ?? 2
-      map?.getSource<GeoJSONSource>('country-labels')?.setData('/maps/country-labels.geojson')
+      map?.getSource<GeoJSONSource>('country-labels')?.setData(mapAsset('country-labels.geojson'))
+      if (props.scenario.map === 'earth') {
+        map?.getSource<GeoJSONSource>('territory-labels')?.setData(mapAsset('territory-labels.geojson'))
+      }
       styleMap()
       drawTrade()
       drawPassengers()
@@ -464,10 +492,7 @@ onMounted(() => {
         const id = String(item.properties.id)
         const name = String(item.properties.name)
         if (item.layer.id === 'passenger-links') emit('passenger', id, name)
-        else {
-          choose(id, name)
-          if (item.layer.id === 'country-labels') focus(id)
-        }
+        else choose(id, name)
       }
     })
     map.on('mousemove', event => {
@@ -483,7 +508,7 @@ onMounted(() => {
 })
 
 watch([
-  () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity,
+  () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity, () => props.rivers,
   () => props.metric === 'none' ? props.countries.length : props.countries.flatMap(country => [country, ...country.regions])
     .map(item => metrics[props.metric].value(item)).join(','),
 ], styleMap)

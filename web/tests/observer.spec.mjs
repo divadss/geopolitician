@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
 
+const mapResponse = name => response => response.ok() && new URL(response.url()).pathname === '/maps/' + name
+
 test('explores a Czech region, follows a cross-border shock and reads a saved date', async ({ page }) => {
   test.setTimeout(60_000)
   const consoleErrors = []
@@ -139,10 +141,19 @@ test('explores historical transport infrastructure from the live atlas and the a
 
 test('places map names inside territories and keeps the text selectable', async ({ page }) => {
   test.setTimeout(60_000)
-  const namesLoaded = page.waitForResponse(response => response.url().endsWith('/maps/country-labels.geojson') && response.ok(), { timeout: 15_000 })
-  await page.goto('/')
-  const countries = await (await namesLoaded).json()
-  expect(countries.features).toHaveLength(195)
+  const namesLoaded = page.waitForResponse(mapResponse('country-labels.geojson'), { timeout: 20_000 })
+  const polygonsLoaded = page.waitForResponse(mapResponse('countries.geojson'), { timeout: 20_000 })
+  const directoryLoaded = page.waitForResponse(mapResponse('atlas.json'), { timeout: 20_000 })
+  const document = await page.goto('/')
+  expect(document?.headers()['cache-control']).toBe('no-cache')
+  const [names, polygons, directory] = await Promise.all([namesLoaded, polygonsLoaded, directoryLoaded])
+  const revision = response => new URL(response.url()).searchParams.get('v')
+  const atlasRevision = revision(polygons)
+  expect(atlasRevision).toMatch(/^[a-f0-9]{16}$/)
+  expect(revision(names)).toBe(atlasRevision)
+  expect(revision(directory)).toBe(atlasRevision)
+  const countries = await names.json()
+  expect(countries.features).toHaveLength(200)
   const brazil = countries.features.find(feature => feature.properties.id === 'BRA')
   const chile = countries.features.find(feature => feature.properties.id === 'CHL')
   expect(brazil.properties.size).toBeGreaterThan(chile.properties.size)
@@ -155,15 +166,68 @@ test('places map names inside territories and keeps the text selectable', async 
     return page.getByRole('heading', { name: 'Brazil', exact: true }).isVisible()
   }).toBe(true)
   await expect(page.getByRole('button', { name: 'Brazil', exact: true })).toHaveCount(0)
-  const subdivisionsLoaded = page.waitForResponse(response => response.url().endsWith('/maps/region-labels.geojson') && response.ok(), { timeout: 15_000 })
+  await page.waitForTimeout(500)
+  const argentina = projectWorldPoint([-64, -35], bounds)
+  await page.mouse.click(argentina.x, argentina.y)
+  await expect(page.getByRole('heading', { name: 'Argentina', exact: true })).toBeVisible()
+
+  const subdivisionsLoaded = page.waitForResponse(mapResponse('region-labels.geojson'), { timeout: 20_000 })
+  const regionPolygonsLoaded = page.waitForResponse(mapResponse('regions.geojson'), { timeout: 20_000 })
   await page.getByRole('combobox', { name: 'Territory level' }).selectOption('region')
-  const subdivisions = await (await subdivisionsLoaded).json()
-  expect(subdivisions.features).toHaveLength(3743)
+  const [subdivisionLabels, regionPolygons] = await Promise.all([subdivisionsLoaded, regionPolygonsLoaded])
+  expect(revision(subdivisionLabels)).toBe(atlasRevision)
+  expect(revision(regionPolygons)).toBe(atlasRevision)
+  const subdivisions = await subdivisionLabels.json()
+  expect(subdivisions.features).toHaveLength(3470)
   expect(subdivisions.features.find(feature => feature.properties.id === 'CZ-10').properties.text).toBe('Prague')
+  expect(subdivisions.features.find(feature => feature.properties.id === 'GB-LONDON').properties.name).toBe('Greater London')
+})
+
+test('opens territorial governments and live accounts from the territory list', async ({ page, request }) => {
+  await page.goto('/')
+  const neutral = await (await request.get('/maps/neutral.geojson')).json()
+  expect(neutral.features).toHaveLength(5)
+  expect(neutral.features.some(feature => ['KOS', 'SAH', 'TWN', 'COK', 'NIU'].includes(feature.properties.id))).toBe(false)
+  const world = await (await request.get('/api/v1/worlds/world-2000')).json()
+  if (world.date < '2000-02-01') {
+    await page.getByRole('button', { name: 'Next month' }).click()
+    await expect(page.getByTestId('simulation-date')).toHaveText('1 February 2000', { timeout: 15_000 })
+  }
+  const territories = page.getByRole('combobox', { name: 'Explore country' })
+  await territories.selectOption('SAH')
+  const details = page.getByRole('complementary', { name: 'Territory details' })
+  await expect(details.getByRole('heading', { name: 'Western Sahara', exact: true })).toBeVisible()
+  await expect(details.getByText('Polisario Front', { exact: true }).first()).toBeVisible()
+  await details.getByRole('button', { name: 'Economy', exact: true }).click()
+  await expect(details.getByRole('region', { name: 'National budget accounts' })).toBeVisible()
+
+  await territories.selectOption('KOS')
+  await expect(details.getByRole('heading', { name: 'Kosovo', exact: true })).toBeVisible()
+  await expect(details.getByText('United Nations Interim Administration Mission (UNMIK)', { exact: true })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Map indicator' }).selectOption('regime')
+  await expect(page.getByText('Special administration', { exact: true })).toBeVisible()
+  await territories.selectOption('TWN')
+  await expect(details.getByRole('heading', { name: 'Taiwan', exact: true })).toBeVisible()
+  await expect(details.getByText('Kuomintang', { exact: true }).first()).toBeVisible()
+})
+
+test('loads 500 rivers in descending length order and can hide the layer', async ({ page }) => {
+  const riversLoaded = page.waitForResponse(mapResponse('rivers.geojson'), { timeout: 20_000 })
+  await page.goto('/')
+  const { features } = await (await riversLoaded).json()
+  expect(features).toHaveLength(500)
+  expect(features.map(feature => feature.properties.rank)).toEqual(Array.from({ length: 500 }, (_, index) => index + 1))
+  const lengths = features.map(feature => feature.properties.lengthKm)
+  expect(lengths).toEqual(lengths.toSorted((a, b) => b - a))
+  await page.locator('summary').filter({ hasText: 'Map layers' }).click()
+  const rivers = page.getByRole('checkbox', { name: 'Rivers', exact: true })
+  await expect(rivers).toBeChecked()
+  await rivers.uncheck()
+  await expect(rivers).not.toBeChecked()
 })
 
 test('wraps horizontal drags and keeps countries aligned', async ({ page }) => {
-  const namesLoaded = page.waitForResponse(response => response.url().endsWith('/maps/country-labels.geojson') && response.ok(), { timeout: 20_000 })
+  const namesLoaded = page.waitForResponse(mapResponse('country-labels.geojson'), { timeout: 20_000 })
   await page.goto('/')
   await namesLoaded
   const bounds = await page.getByLabel('Interactive political map').boundingBox()
@@ -201,8 +265,8 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   expect(bounds).toMatchObject({ x: 0, y: 0, ...page.viewportSize() })
   await expect(page.getByRole('complementary', { name: 'Territory details' })).toHaveCount(0)
   const countries = page.getByRole('combobox', { name: 'Explore country' })
-  await expect(countries.getByRole('option')).toHaveCount(196)
-  const subdivisions = page.waitForResponse(response => response.url().endsWith('/maps/regions.geojson') && response.ok())
+  await expect(countries.locator(':scope > option')).toHaveCount(201)
+  await expect(countries.locator('optgroup option')).toHaveCount(5)
   await countries.selectOption('JPN')
   await expect(page.getByRole('heading', { name: 'Japan', exact: true })).toBeVisible()
   await expect(page.getByText('Population', { exact: true })).toBeVisible()
@@ -217,6 +281,7 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   await expect(page.getByLabel('Current taxes')).toBeVisible()
   await expect(page.getByText('Income tax projection', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('link')).toHaveCount(0)
+  const subdivisions = page.waitForResponse(mapResponse('regions.geojson'), { timeout: 20_000 })
   await page.getByRole('combobox', { name: 'Territory level' }).selectOption('region')
   const regions = await subdivisions
   const divisions = (await regions.json()).features
@@ -232,7 +297,7 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   await expect(page.getByRole('region', { name: 'National budget accounts' })).toBeVisible({ timeout: 15_000 })
 
   const world = await (await request.get('/api/v1/worlds/world-2000')).json()
-  expect(world.countries).toHaveLength(195)
+  expect(world.countries).toHaveLength(200)
   expect(world.countries.every(country => country.regions.length === 0)).toBe(true)
   const unitedStates = world.countries.find(country => country.id === 'USA')
   const kenya = world.countries.find(country => country.id === 'KEN')
@@ -242,7 +307,7 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   expect((await request.get('/api/v1/worlds/world-2000/tax-projection?rate=.4&referenceRate=.3')).status()).toBe(404)
 
   const { features } = await (await request.get('/maps/countries.geojson')).json()
-  expect(features).toHaveLength(195)
+  expect(features).toHaveLength(200)
   expect(new Set(features.map(feature => feature.properties.color)).size).toBe(features.length)
   const czechia = features.find(feature => feature.properties.id === 'CZE')
   const localRegions = divisions.filter(feature => feature.properties.countryId === 'CZE')
@@ -259,7 +324,7 @@ test('starts with a full viewport and shows live accounts for countries worldwid
 })
 
 test('selects Greenland within Denmark and shows the Cyprus areas under their sovereigns', async ({ page, request }) => {
-  const labelsLoaded = page.waitForResponse(response => response.url().endsWith('/maps/country-labels.geojson') && response.ok(), { timeout: 20_000 })
+  const labelsLoaded = page.waitForResponse(mapResponse('country-labels.geojson'), { timeout: 20_000 })
   await page.goto('/')
   const labels = await (await labelsLoaded).json()
   const denmark = labels.features.find(feature => feature.properties.id === 'DNK')
@@ -267,7 +332,7 @@ test('selects Greenland within Denmark and shows the Cyprus areas under their so
 
   const countries = page.getByRole('combobox', { name: 'Explore country' })
   for (const id of ['GRL', 'WSB', 'ESB', 'CNM', 'ATA']) {
-    await expect(countries.locator('option[value="' + id + '"]')).toHaveCount(0)
+    await expect(countries.locator(':scope > option[value="' + id + '"]')).toHaveCount(0)
   }
   await page.getByRole('combobox', { name: 'Territory level' }).selectOption('country')
   const bounds = await page.getByLabel('Interactive political map').boundingBox()
@@ -288,8 +353,8 @@ test('selects Greenland within Denmark and shows the Cyprus areas under their so
   expect(owners.get('ESB')).toBe('GBR')
   expect(owners.get('CNM')).toBe('CYP')
   const neutral = await (await request.get('/maps/neutral.geojson')).json()
-  expect(neutral.features).toHaveLength(1)
-  expect(neutral.features[0].properties.id).toBeUndefined()
+  expect(neutral.features.some(feature => feature.properties.id === 'ATA')).toBe(true)
+  expect(neutral.features.every(feature => !owners.has(feature.properties.id))).toBe(true)
 })
 
 test('shows compact regional choices in Slovenia and Latvia', async ({ page }) => {
@@ -414,6 +479,19 @@ test('shows parliamentary leaders and governing parties at the opening date', as
   await expect(field('Next legislative election')).toHaveText('15 September 2002')
 })
 
+
+test('shows confidence support separately from government seats', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('NZL')
+  const chamber = page.locator('details.assembly').filter({ hasText: 'House of Representatives seats' })
+  await chamber.locator('summary').click()
+  await expect(chamber.getByText('Government seats 59', { exact: true })).toBeVisible()
+  await expect(chamber.getByText('Government and support seats 66', { exact: true })).toBeVisible()
+  const greens = chamber.getByRole('row').filter({ hasText: 'Green Party of Aotearoa' })
+  await expect(greens.getByText('Confidence support', { exact: true })).toBeVisible()
+  await expect(greens.getByText('Government', { exact: true })).toHaveCount(0)
+})
 
 test('shows ballot affiliations for the selected year without personal names', async ({ page, request }) => {
   await page.goto('/')

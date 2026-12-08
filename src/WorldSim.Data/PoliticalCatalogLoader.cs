@@ -46,7 +46,7 @@ internal static class PoliticalCatalogLoader
                 Leadership = leadership?.GetValueOrDefault(country.Id) ?? country.Leadership,
                 Assembly = assemblies?.GetValueOrDefault(country.Id) ?? additionalAssemblies?.GetValueOrDefault(country.Id) ?? country.Assembly,
                 Affiliations = affiliations?.GetValueOrDefault(country.Id) ?? country.Affiliations,
-                CompetitiveElections = candidates is null ? null : new(
+                CompetitiveElections = candidates is null ? country.CompetitiveElections : new(
                     legislature is null ? null : CreateRoster(candidates, candidates.Legislature),
                     presidency is null ? null : CreateRoster(candidates, candidates.Presidency)),
             };

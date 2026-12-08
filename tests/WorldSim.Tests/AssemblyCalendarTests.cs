@@ -30,7 +30,7 @@ public sealed class AssemblyCalendarTests
         var scenario = LoadScenario();
         var engine = new WorldEngine(scenario);
         var world = engine.Create();
-        Assert.Equal(["AFG", "BRN", "COD", "COM", "MMR", "PAK", "SDS", "SOM"],
+        Assert.Equal(["AFG", "BRN", "COD", "COM", "KOS", "MMR", "PAK", "SDS", "SOM"],
             world.Countries.Where(country => country.Assembly is null).Select(country => country.Id).Order(StringComparer.Ordinal));
         Assert.All(scenario.Countries, country => Assert.NotNull(country.Assembly));
 
@@ -142,6 +142,82 @@ public sealed class AssemblyCalendarTests
         var election = Assert.Single(elected.Events, item => item.CountryId == "CZE" && item.Type == "general_election");
         var formation = Assert.Single(appointed.Events, item => item.CountryId == "CZE" && item.Type == "cabinet_formed");
         Assert.Equal(election.Id, formation.CauseId);
+    }
+
+    [Fact]
+    public void TheOpeningConfidenceAgreementRecoversInAnOlderSave()
+    {
+        var engine = new WorldEngine(LoadScenario());
+        var opening = engine.Create();
+        var newZealand = GetCountry(opening, "NZL");
+        var chamber = newZealand.Assembly!;
+        Assert.NotNull(chamber.Cabinet);
+        Assert.NotNull(chamber.Confidence);
+        Assert.Equal(["NZ3", "NZ600"], chamber.Cabinet);
+        Assert.Equal(["NZ17"], chamber.Confidence.Parties);
+        Assert.Equal(59, chamber.Cabinet.Sum(id => chamber.Seats[id]));
+        Assert.Equal(66, chamber.Cabinet.Concat(chamber.Confidence.Parties).Sum(id => chamber.Seats[id]));
+
+        var legacy = WithCountry(opening, newZealand with { Assembly = chamber with { Confidence = null } }, opening.Date);
+        var restored = GetCountry(engine.RestoreElections(legacy), "NZL");
+        Assert.Equal(chamber, restored.Assembly);
+        Assert.Equal(newZealand.NationalOffice, restored.NationalOffice);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    public void ConfidenceSupportAccompaniesTheCabinetAndTakesEffectOnItsDate(int delay)
+    {
+        var engine = new WorldEngine(LoadScenario());
+        var opening = engine.Create();
+        var newZealand = GetCountry(opening, "NZL") with { GovernmentSupport = 50 };
+        var elected = engine.Advance(WithCountry(opening, newZealand, newZealand.NextElection.AddDays(-1)), true);
+        var electedCountry = GetCountry(elected, "NZL");
+        var chamber = electedCountry.Assembly!;
+        var appointment = Assert.IsType<CabinetAppointment>(chamber.Pending);
+        Assert.Null(chamber.Confidence);
+        Assert.Equal(["NZ3", "NZ30"], appointment.Parties);
+        Assert.Equal(["NZ29"], appointment.Confidence!.Parties);
+        Assert.Equal(new DateOnly(2002, 8, 15), appointment.Date);
+        Assert.Equal(appointment.Date, appointment.Confidence.EffectiveOn);
+        Assert.Equal(54, appointment.Parties.Sum(id => chamber.Seats[id]));
+        Assert.Equal(62, appointment.Parties.Concat(appointment.Confidence.Parties).Sum(id => chamber.Seats[id]));
+
+        var effective = appointment.Date.AddDays(delay);
+        var delayed = appointment with { Confidence = appointment.Confidence with { EffectiveOn = effective } };
+        var saved = electedCountry with { Assembly = chamber with { Pending = delayed } };
+        var restored = JsonSerializer.Deserialize<CountryState>(JsonSerializer.Serialize(saved))!;
+        var appointed = engine.Advance(WithCountry(elected, restored, appointment.Date.AddDays(-1)), true);
+        var government = GetCountry(appointed, "NZL");
+        Assert.Equal(appointment.Parties, government.Assembly!.Cabinet);
+        Assert.Equal(effective, government.Assembly.Confidence!.EffectiveOn);
+
+        var announced = appointed;
+        if (delay > 0)
+        {
+            Assert.DoesNotContain(appointed.Events, item => item.CountryId == "NZL" && item.Type == "confidence_agreement");
+            announced = engine.Advance(appointed with { Date = effective.AddDays(-1) }, true);
+        }
+
+        var dispatch = Assert.Single(announced.Events, item => item.CountryId == "NZL" && item.Type == "confidence_agreement");
+        Assert.Equal(effective, dispatch.Date);
+        Assert.Contains("United Future New Zealand", dispatch.Explanation);
+        Assert.Equal(Assert.Single(elected.Events, item => item.CountryId == "NZL" && item.Type == "general_election").Id, dispatch.CauseId);
+        Assert.DoesNotContain(engine.Advance(announced, true).Events, item => item.Id == dispatch.Id);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(100)]
+    public void AChangedSeatBalanceCanRuleOutTheHistoricalAgreement(double support)
+    {
+        var engine = new WorldEngine(LoadScenario());
+        var opening = engine.Create();
+        var newZealand = GetCountry(opening, "NZL") with { GovernmentSupport = support };
+        var elected = engine.Advance(WithCountry(opening, newZealand, newZealand.NextElection.AddDays(-1)), true);
+        var appointment = Assert.IsType<CabinetAppointment>(GetCountry(elected, "NZL").Assembly!.Pending);
+        Assert.Null(appointment.Confidence);
     }
 
     [Fact]
