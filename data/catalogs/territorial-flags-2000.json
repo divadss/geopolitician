@@ -1,0 +1,230 @@
+{
+  "artworkLicense": "Public domain",
+  "flags": {
+    "AU-ACT": {
+      "file": "Flag of the Australian Capital Territory.svg",
+      "verifiedYear": 1993,
+      "from": "1993-03-25",
+      "evidence": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags"
+    },
+    "AUS-2654": {
+      "file": "Flag of New South Wales.svg",
+      "verifiedYear": 1876,
+      "from": "1876-02-18",
+      "evidence": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags"
+    },
+    "AU-NT": {
+      "file": "Flag of the Northern Territory.svg",
+      "verifiedYear": 1978,
+      "from": "1978-07-01",
+      "evidence": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags"
+    },
+    "AU-QLD": {
+      "file": "Flag of Queensland.svg",
+      "verifiedYear": 2000,
+      "evidence": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags"
+    },
+    "AU-SA": {
+      "file": "Flag of South Australia.svg",
+      "verifiedYear": 1904,
+      "from": "1904-01-13",
+      "evidence": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags"
+    },
+    "AU-TAS": {
+      "file": "Flag of Tasmania.svg",
+      "verifiedYear": 1975,
+      "from": "1975-12-03",
+      "evidence": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags"
+    },
+    "AU-VIC": {
+      "file": "Flag of Victoria (Australia).svg",
+      "verifiedYear": 2000,
+      "evidence": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags"
+    },
+    "AU-WA": {
+      "file": "Flag of Western Australia.svg",
+      "verifiedYear": 1953,
+      "evidence": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags"
+    },
+    "NFK": {
+      "file": "Flag of Norfolk Island.svg",
+      "artworkLicense": "CC0",
+      "verifiedYear": 1980,
+      "from": "1980-01-11",
+      "evidence": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags"
+    },
+    "CA-AB": {
+      "file": "Flag of Alberta.svg",
+      "verifiedYear": 1968,
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/alberta.html"
+    },
+    "CA-BC": {
+      "file": "Flag of British Columbia.svg",
+      "verifiedYear": 1960,
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/british-columbia.html"
+    },
+    "CA-MB": {
+      "file": "Flag of Manitoba.svg",
+      "verifiedYear": 1966,
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/manitoba.html"
+    },
+    "CA-NB": {
+      "file": "Flag of New Brunswick.svg",
+      "verifiedYear": 1965,
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/new-brunswick.html"
+    },
+    "CA-NL": {
+      "file": "Flag of Newfoundland and Labrador.svg",
+      "verifiedYear": 1980,
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/newfoundland-labrador.html"
+    },
+    "CA-NT": {
+      "file": "Flag of the Northwest Territories.svg",
+      "verifiedYear": 1969,
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/northwest-territories.html"
+    },
+    "CA-NS": {
+      "file": "Flag of Nova Scotia.svg",
+      "verifiedYear": 1858,
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/nova-scotia.html"
+    },
+    "CA-NU": {
+      "file": "Flag of Nunavut.svg",
+      "verifiedYear": 1999,
+      "from": "1999-04-01",
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/nunavut.html"
+    },
+    "CA-ON": {
+      "file": "Flag of Ontario.svg",
+      "verifiedYear": 1965,
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/ontario.html"
+    },
+    "CA-PE": {
+      "file": "Flag of Prince Edward Island.svg",
+      "verifiedYear": 1964,
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/prince-edward-island.html"
+    },
+    "CA-QC": {
+      "file": "Flag of Quebec.svg",
+      "verifiedYear": 1948,
+      "from": "1948-01-21",
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/quebec.html"
+    },
+    "CA-SK": {
+      "file": "Flag of Saskatchewan.svg",
+      "verifiedYear": 1969,
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/saskatchewan.html"
+    },
+    "CA-YT": {
+      "file": "Flag of Yukon.svg",
+      "verifiedYear": 1968,
+      "evidence": "https://www.canada.ca/en/canadian-heritage/services/provincial-territorial-symbols-canada/yukon.html"
+    },
+    "US-AK": {
+      "file": "Flag of Alaska.svg",
+      "verifiedYear": 1959,
+      "from": "1959-01-03",
+      "evidence": "https://omb.alaska.gov/ombfiles/09_budget/CapBackup/proj49838.pdf#page=5"
+    },
+    "US-AZ": {
+      "file": "Flag of Arizona.svg",
+      "verifiedYear": 1917,
+      "from": "1917-02-27",
+      "evidence": "https://azlibrary.gov/dazl/almanac/azflag"
+    },
+    "US-CA": {
+      "file": "Flag of California.svg",
+      "verifiedYear": 1953,
+      "evidence": "https://capitolmuseum.ca.gov/state-symbols/flag/"
+    },
+    "US-CO": {
+      "file": "Flag of Colorado.svg",
+      "verifiedYear": 1964,
+      "evidence": "https://www.coloradovirtuallibrary.org/resource-sharing/state-pubs-blog/colorados-state-symbols-the-state-flag/"
+    },
+    "US-DC": {
+      "file": "Flag of Washington, D.C.svg",
+      "verifiedYear": 1938,
+      "evidence": "https://os.dc.gov/page/dc-symbols"
+    },
+    "US-GA": {
+      "file": "Flag of the State of Georgia (1956–2001).svg",
+      "verifiedYear": 1956,
+      "from": "1956-02-13",
+      "until": "2001-01-31",
+      "evidence": "https://dlg.usg.edu/record/dlg_ggpd_s-ga-bl411-pr4-bm1-b2000-bf5"
+    },
+    "US-HI": {
+      "file": "Flag of Hawaii.svg",
+      "verifiedYear": 1959,
+      "evidence": "https://digitalarchives-documents.hawaii.gov/documents/1640/32.pdf#page=190"
+    },
+    "US-MN": {
+      "file": "Flag of Minnesota (1983–2024).svg",
+      "verifiedYear": 1983,
+      "until": "2024-05-11",
+      "evidence": "https://www.mnhs.org/mnopedia/search/index/thing/minnesota-state-flag"
+    },
+    "US-MS": {
+      "file": "Flag of Mississippi (1996–2020).svg",
+      "verifiedYear": 2000,
+      "until": "2020-07-01",
+      "status": "Documented flag in use",
+      "evidence": "https://mshistorynow.mdah.ms.gov/issue/flags-over-mississippi"
+    },
+    "US-NM": {
+      "file": "Flag of New Mexico.svg",
+      "verifiedYear": 1925,
+      "evidence": "https://www.sos.nm.gov/about-new-mexico/state-flag/"
+    },
+    "US-TX": {
+      "file": "Flag of Texas.svg",
+      "verifiedYear": 1933,
+      "evidence": "https://www.tsl.texas.gov/ref/abouttx/flagpledge"
+    },
+    "US-UT": {
+      "file": "Flag of Utah (1922–2011).svg",
+      "verifiedYear": 1922,
+      "evidence": "https://onlinelibrary.utah.gov/state-symbol/historic-state-flag/"
+    },
+    "US-WA": {
+      "file": "Flag of Washington.svg",
+      "verifiedYear": 1923,
+      "evidence": "https://www.sos.wa.gov/washington-state-flag"
+    }
+  },
+  "catalogFlags": {
+    "FRO": {
+      "id": "fo",
+      "from": "1948-04-01",
+      "evidence": "https://www.government.fo/en/foreign-relations/the-home-rule-act/"
+    },
+    "GRL": {
+      "id": "gl",
+      "from": "1985-06-21",
+      "evidence": "https://nalunaarutit.gl/groenlandsk-lovgivning/1985/ltl-06-1985?sc_lang=da"
+    },
+    "HKG": {
+      "id": "hk",
+      "from": "1997-07-01",
+      "evidence": "https://www.info.gov.hk/gia/general/202311/24/P2023112400697p.htm"
+    },
+    "MAC": {
+      "id": "mo",
+      "from": "1999-12-20",
+      "evidence": "https://images.bo.dsaj.gov.mo/bo/i/1999/01/avce-5-1999.pdf"
+    },
+    "PRI": {
+      "id": "pr",
+      "from": "1952-07-24",
+      "evidence": "https://bvirtualogp.pr.gov/ogp/Bvirtual/leyesreferencia/PDF/1-1952.pdf"
+    }
+  },
+  "withoutOfficialFlag": {
+    "AUS-1932": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags",
+    "ATC": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags",
+    "CSI": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags",
+    "HMD": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags",
+    "IOA": "https://www.pmc.gov.au/resources/australian-flags-booklet/part-3-other-official-flags-australia/state-and-territory-flags"
+  }
+}

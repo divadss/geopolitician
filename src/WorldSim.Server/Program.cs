@@ -67,6 +67,8 @@ api.MapGet("/worlds", (Worlds worlds) => worlds.All.Select(runner => new
     HasTourism = runner.Scenario.Tourism is not null,
     HasPublicServices = runner.Scenario.PublicServices is not null,
     HasHistoricalInfrastructure = runner.Scenario.Id == historicalScenarioId,
+    HasHistoricalProfile = runner.Scenario.History is not null,
+    HasPhysicalAtlas = runner.Scenario.History?.PhysicalAtlas is not null,
     HasCivilTransport = runner.Scenario.CivilTransport is not null,
     HasPublicSafety = runner.Scenario.Map == "earth" || runner.Scenario.Countries.Any(country => country.Safety is not null) ||
         runner.Scenario.CivicInputs is { Count: > 0 }
@@ -97,11 +99,29 @@ world.MapGet("/infrastructure", (string id) =>
             site.Location,
             site.Longitude,
             site.Latitude,
-            site.ContainerVesselCalls
+            site.ContainerVesselCalls,
+            Traffic = site.Traffic is { } traffic ? new
+            {
+                traffic.Year,
+                traffic.Passengers,
+                traffic.InternationalPassengers,
+                traffic.Movements,
+                traffic.PassengerBoardings,
+                traffic.CommercialMovements
+            } : null,
+            ContainerThroughput = site.ContainerThroughput is { } containers ? new { containers.Year, containers.ContainerTeu } : null,
+            CargoThroughput = site.CargoThroughput is { } cargo ? new { cargo.Year, cargo.CargoTonnes } : null
         })
     }) : Results.NotFound());
 world.MapGet("/history", (string id, Worlds worlds) =>
     worlds.Find(id) is { } runner ? Results.Ok(runner.Checkpoints()) : Results.NotFound());
+world.MapGet("/profile", (string id, string territory, DateOnly? date, Worlds worlds) =>
+{
+    if (worlds.Find(id) is not { } runner) return Results.NotFound();
+    var run = date.HasValue ? runner.Checkpoint(date.Value) : runner.Observe().State;
+    return run is not null && HistoricalViews.Find(runner.Scenario, run.World, territory) is { } profile
+        ? Results.Ok(profile) : Results.NotFound();
+});
 world.MapGet("/event", (string id, string eventId, Worlds worlds) =>
     worlds.Find(id) is { } runner && runner.Event(eventId) is { } item
         ? Results.Ok(WorldViews.DescribeEvent(runner.Scenario, item)) : Results.NotFound());

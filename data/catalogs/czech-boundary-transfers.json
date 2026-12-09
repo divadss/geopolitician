@@ -1,0 +1,46 @@
+{
+  "date": "2005-01-01",
+  "law": "https://e-sbirka.gov.cz/sb/2004/387",
+  "groups": [
+    {
+      "openingRegion": "CZ-63",
+      "receivingRegion": "CZ-64",
+      "municipalities": {
+        "595314": "Borač",
+        "595331": "Borovník",
+        "595446": "Černvír",
+        "595527": "Dolní Loučky",
+        "595551": "Doubravník",
+        "595560": "Drahonín",
+        "595667": "Horní Loučky",
+        "595837": "Kaly",
+        "587907": "Katov",
+        "595934": "Křižínkov",
+        "595985": "Kuřimská Nová Ves",
+        "595993": "Kuřimské Jestřabí",
+        "596078": "Lubné",
+        "596175": "Nedvědice",
+        "596191": "Níhov",
+        "596302": "Olší",
+        "596400": "Pernštejnské Jestřabí",
+        "596582": "Rojetín",
+        "596698": "Řikonín",
+        "591661": "Senorady",
+        "549894": "Skryje",
+        "596892": "Tišnovská Nová Ves",
+        "549908": "Újezd u Tišnova",
+        "597104": "Vratislávka",
+        "597171": "Žďárec"
+      }
+    },
+    {
+      "openingRegion": "CZ-80",
+      "receivingRegion": "CZ-71",
+      "municipalities": {
+        "597414": "Huzová",
+        "597678": "Moravský Beroun",
+        "597686": "Norberčany"
+      }
+    }
+  ]
+}

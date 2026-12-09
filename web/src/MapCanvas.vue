@@ -9,6 +9,8 @@ import { metrics, nationalMetric, palette } from './map-metrics'
 import { mapAsset } from './map-assets'
 import { infrastructureIcon } from './infrastructure-icons'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
+import { physicalLayers } from './physical-layers'
+import type { PhysicalLayer } from './physical-layers'
 
 const props = defineProps<{
   scenario: Scenario
@@ -16,6 +18,7 @@ const props = defineProps<{
   atlasCountries: AtlasCountry[]
   selected: string
   basemap: Basemap
+  physicalLayer: PhysicalLayer | ''
   metric: Metric
   level: MapLevel
   opacity: number
@@ -44,6 +47,7 @@ const error = ref('')
 const zoom = ref(2)
 let map: MapLibreMap | undefined
 let ready = false
+let labelsVisible = true
 type Position = Pick<RouteEndpoint, 'longitude' | 'latitude'>
 interface TrafficMarker { marker: Marker; from: Position; to: Position; moves: boolean }
 let tradeMarkers: TrafficMarker[] = []
@@ -58,7 +62,10 @@ const politicalColor: ExpressionSpecification = ['to-color', ['get', 'color'], '
 let regionsRequested = false
 const missingColor = '#39434b'
 const geographicLandColor = '#887d69'
-const hitLayers = ['passenger-links', 'region-labels', 'country-labels', 'territory-labels', 'regions-fill', 'countries-fill', 'neutral-land']
+const labelLayers = ['region-labels', 'country-labels', 'territory-labels']
+const landLayers = ['regions-fill', 'countries-fill', 'neutral-land']
+const hitLayers = ['passenger-links', ...labelLayers, ...landLayers]
+const hitLayersWithoutLabels = ['passenger-links', ...landLayers]
 const riverTiers = [[1, 25, 0], [26, 90, 2.8], [91, 190, 3.8], [191, 320, 4.8], [321, 500, 5.8]] as const
 const riverLayers: LineLayerSpecification[] = riverTiers.map(([first, last, minzoom], index) => ({
   id: 'rivers-' + index, type: 'line', source: 'rivers', minzoom,
@@ -75,7 +82,8 @@ function territoryLabels(id: string, country: boolean): SymbolLayerSpecification
   const baseTracking = country ? 0.19 : 0.06
   const sizeStops: (number | ExpressionSpecification)[] = []
   const trackingStops: (number | ExpressionSpecification)[] = []
-  for (let level = -2; level <= 13; level++) {
+  // The lowest GeoJSON tile starts at zoom 0. Its size stops must also cover the zoomed-out views below 0.
+  for (const level of [-2, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]) {
     const fitted: ExpressionSpecification = ['*', ['number', ['get', 'size']], 2 ** level]
     const extraTracking: ExpressionSpecification = ['*', 0.32, ['-', ['/', fitted, largest], 1]]
     sizeStops.push(level, ['min', largest, fitted])
@@ -106,6 +114,7 @@ function territoryLabels(id: string, country: boolean): SymbolLayerSpecification
       'text-halo-color': '#18242d',
       'text-halo-width': ['interpolate', ['linear'], ['zoom'], 0, 0.65, 6, country ? 1.35 : 1],
       'text-halo-blur': 0.35,
+      'text-opacity-transition': { duration: 0, delay: 0 },
     },
   }
 }
@@ -151,6 +160,11 @@ function styleMap() {
   map.setPaintProperty('regions-fill', 'fill-opacity', colorVisible ? alpha : 0)
   map.setPaintProperty('countries-border', 'line-opacity', props.basemap === 'physical' ? 0.52 : 0.95)
   map.setPaintProperty('relief', 'raster-opacity', props.basemap === 'political' || props.scenario.map !== 'earth' ? 0 : 0.84)
+  if (props.scenario.hasPhysicalAtlas) {
+    for (const layer of Object.keys(physicalLayers)) {
+      map.setLayoutProperty(layer, 'visibility', props.physicalLayer === layer ? 'visible' : 'none')
+    }
+  }
   map.setLayoutProperty('regions-fill', 'visibility', regionVisible ? 'visible' : 'none')
   map.setLayoutProperty('regions-border', 'visibility', regionVisible ? 'visible' : 'none')
   for (const level of ['countries', 'regions', 'neutral']) {
@@ -165,6 +179,12 @@ function styleMap() {
   map.setFilter('country-labels', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel])
   map.setFilter('region-labels', ['>=', ['get', 'size'], 9.2 / pixelsPerWorldPixel])
   map.setFilter('territory-labels', ['>=', ['get', 'size'], 8.5 / pixelsPerWorldPixel])
+}
+
+function showLabels(visible: boolean) {
+  if (!map || !ready || labelsVisible === visible) return
+  labelsVisible = visible
+  for (const layer of labelLayers) map.setPaintProperty(layer, 'text-opacity', visible ? 1 : 0)
 }
 
 function choose(id: string, name: string) {
@@ -458,10 +478,17 @@ onMounted(() => {
           passengers: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           relief: { type: 'image', url: mapAsset('relief.jpg'),
             coordinates: [[-179.99, 85.051], [179.99, 85.051], [179.99, -85.051], [-179.99, -85.051]] },
+          ...(props.scenario.hasPhysicalAtlas ? Object.fromEntries(Object.keys(physicalLayers).map(id => [id, {
+            type: 'raster', tiles: [location.origin + mapAsset('physical/' + id + '/{z}/{x}/{y}.png')], tileSize: 256, maxzoom: 3,
+          }])) : {}),
         },
         layers: [
           { id: 'ocean', type: 'background', paint: { 'background-color': '#15232e' } },
           { id: 'relief', type: 'raster', source: 'relief', paint: { 'raster-opacity': 0 } },
+          ...(props.scenario.hasPhysicalAtlas ? Object.keys(physicalLayers).map(id => ({
+            id, type: 'raster' as const, source: id, layout: { visibility: 'none' as const },
+            paint: { 'raster-opacity': 0.88, 'raster-fade-duration': 0 },
+          })) : []),
           { id: 'neutral-land', type: 'fill', source: 'neutral',
             paint: { 'fill-color': geographicLandColor, 'fill-outline-color': '#5d5547' } },
           { id: 'countries-fill', type: 'fill', source: 'countries', paint: { 'fill-color': politicalColor } },
@@ -491,6 +518,7 @@ onMounted(() => {
       },
     })
     home(0)
+    let previousZoom = map.getZoom()
     map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right')
     map.on('load', () => {
       ready = true
@@ -509,15 +537,21 @@ onMounted(() => {
     })
     map.on('moveend', drawInfrastructure)
     map.on('zoom', () => {
-      if (map && map.getZoom() < infrastructureZoom && infrastructureMarkers.size > 0) drawInfrastructure()
+      if (!map) return
+      const currentZoom = map.getZoom()
+      // Fading child tiles can still draw text at their minimum zoom after the camera leaves that tile level.
+      if (Math.floor(currentZoom) < Math.floor(previousZoom)) showLabels(false)
+      previousZoom = currentZoom
+      if (currentZoom < infrastructureZoom && infrastructureMarkers.size > 0) drawInfrastructure()
     })
     map.on('zoomend', () => {
       zoom.value = map?.getZoom() ?? 2
       styleMap()
     })
+    map.on('idle', () => showLabels(true))
     map.on('click', event => {
       if (!ready) return
-      const item = map?.queryRenderedFeatures(event.point, { layers: hitLayers })[0]
+      const item = map?.queryRenderedFeatures(event.point, { layers: labelsVisible ? hitLayers : hitLayersWithoutLabels })[0]
       if (item?.properties?.id) {
         const id = String(item.properties.id)
         const name = String(item.properties.name)
@@ -527,7 +561,7 @@ onMounted(() => {
     })
     map.on('mousemove', event => {
       if (map && ready) map.getCanvas().style.cursor =
-        map.queryRenderedFeatures(event.point, { layers: hitLayers }).length ? 'pointer' : ''
+        map.queryRenderedFeatures(event.point, { layers: labelsVisible ? hitLayers : hitLayersWithoutLabels }).length ? 'pointer' : ''
     })
     map.on('error', event => {
       if (!ready) error.value = event.error.message
@@ -539,6 +573,7 @@ onMounted(() => {
 
 watch([
   () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity, () => props.rivers,
+  () => props.physicalLayer,
   () => props.metric === 'none' ? props.countries.length : props.countries.flatMap(country => [country, ...country.regions])
     .map(item => metrics[props.metric].value(item)).join(','),
 ], styleMap)

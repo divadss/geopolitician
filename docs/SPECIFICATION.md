@@ -2048,3 +2048,43 @@ The observer has political profiles, twelve map axes, regional preferences and b
 ### 2026-12-08 · Historical institutional practice
 
 The opening simulation applies 1999 V-Dem estimates to political competition, civil liberties, direct popular voting and executive checks where the source has matching data. The extract covers 173 of 200 governments and supports the executive-checks composite for 167. Local coverage reporting lists the inputs and published uncertainty ranges. Unreformed saves can adopt the new practice baseline. A narrow regional reform changes decentralization without overwriting the other calibrated axes. [V-Dem Country-Year Core v16](https://doi.org/10.23696/vdemds26)
+
+### 2026-12-09 · M3 historical opening world
+
+The opening world now has 198 live governments and 3,470 regions. The federal and regional assignments for Yugoslavia, Southern Sudan, Kosovo and East Timor follow the period setup. The game uses local opening flags, historical currency assignments and an independent authority where the scenario departs from historical foreign tender. Regional terrain and access affect estimated freight capacity. The Profile tab shows national religion, opening organizations and public treaty status. The offline M3 audit checks the atlas, flag assets, monetary areas and first monthly accounts. [M3 implementation, rebuilding and historical verification gaps](M3.md)
+
+### 2026-12-09 · Opening Czech subdivisions and Canadian regional flags
+
+The Czech atlas reverses the 28 municipal transfers enacted for January 2005. The import identifies municipalities by registry code, checks historical ownership and preserves the exact national exterior. Canada has verified opening flags for its ten provinces and three territories. Territory details display these flags. The offline audit reconciles the flag artwork and atlas assignments and records the reconstructed Czech regions. The update uses the existing save generation. [M3 data and reproduction](M3.md)
+
+### 2026-12-09 · Archived Czech cadastral transfers
+
+The Czech atlas reverses all 21 interregional cadastral transfers listed in Section 7 of Act 15/2015. The four December 2015 RÚIAN snapshots supply original shapes for Brdy, Březina, Hradiště and Libavá, including units absent from the current register. The importer checks ownership and exterior topology. The offline report checks the eight revised regional geometries against catalog hashes, and the map regression check exercises all 21 archived reference points. Save generation 7 and the existing opening accounts remain compatible. [Historical map sources and reproduction](M3.md#rebuild)
+
+### 2026-12-09 · Offline physical maps, regional flags and treaty status
+
+The physical map loads offline climate and land-cover tiles. Regional and national profiles show the aggregate categories. The opening climatology uses 1961–1990 observations and the land-cover layer uses the 1999 release. The coverage audit checks 170 tile hashes, sampling quality and missing grid coverage. Public treaty status includes dated CTBT deposits and the three nuclear-free zone treaties in force at opening.
+
+Australia's six states, Australian Capital Territory, Northern Territory and Norfolk Island have verified opening flag assignments. Five existing regional designs have additional legal evidence. The audit includes the documented absence of a separate official flag in five Australian territories and 193 descriptions from the 1999 CIA World Factbook for offline comparison. The milestone still has open historical boundary, flag, transport and institutional verification. [Rebuild instructions and historical verification gaps](M3.md)
+
+The island polygon labeled Wake Island in the South China Sea is Lawak Island under Philippine administration. The atlas and accounts now assign it to the Philippines with disputed status and a stable region ID. The ownership and currency change starts save generation 8. [Lawak's opening administration](M3.md)
+
+The infrastructure catalog uses 1999 ICAO passenger or aircraft movement counts at 39 airports and UNCTAD container throughput at 20 ports. It includes 12 major airports previously missing from the city-level network, including O'Hare, Haneda, Gatwick and Narita, and six additional large ports. Updated names and coordinates use the opening facilities. The revised network recalibrates access in 43 regions. [Civil transport sources](DATA.md#historical-transport-infrastructure)
+
+The offline report compares twelve opening variables against period references for all 198 governments. It records source series, opening values, observed references and quality per variable, including unavailable values and differences from the modeled opening. [Opening statistical comparison](M3.md#rebuild)
+
+The flag audit also compares 193 national game symbols against the archived 2000 CIA World Factbook. The sprite converter preserves inherited fill and stroke attributes. This restores the golden Soyombo on the Mongolian flag. Saint Lucia uses its 1979–2002 flag. [Flag artwork comparison and rebuild](M3.md#rebuild)
+
+The opening population uses the JRC GHS-POP grid for regional shares in 3,316 regions. The offline comparison records samples for 3,466 of 3,470 regions and lists the source and uncertainty of local benchmarks. Australian offshore dependencies, Clipperton and Baikonur no longer inherit the population of their administering country. Five previously unnamed island regions have dated names. The update starts save generation 9. [Regional population method and sources](M3.md#rebuild)
+
+Opening profiles show 180 dated exchange arrangements and 96 documented issuer assignments. The IMF and IBRD rosters record 182 and 181 members, including membership dates, and follow the dates of the boards' decisions on Yugoslav succession. [Opening monetary and institutional sources](M3.md#rebuild)
+
+The offline flag catalog adds twelve U.S. states and the District of Columbia, including the opening variants for Georgia, Minnesota, Mississippi and Utah. [Historical flag sources and artwork](M3.md#rebuild)
+
+National population, land area, economic output and stocks now use the same regional membership in the atlas, historical comparison and simulation. The startup audit reconciles all 198 country records and the browser suite checks live and archived totals. [Aggregation rules](DATA.md#preparing-the-global-scenario)
+
+The period transport catalog now carries published measurements for 169 airports, cargo tonnage for 98 ports and container throughput for 28 ports. Separate measures keep total passengers, passenger boardings and aircraft movements comparable to their published definitions. The map adds ten recorded period locations. Measurement provenance and quality flags remain in the offline audit. [Historical transport inputs](DATA.md#historical-transport-infrastructure)
+
+The institutional opening catalog covers 17 organizations. The UN, WTO, OAS and OECD carry dated opening rosters, and the OSCE and OPEC use period memberships. The game shows documented participation restrictions. The NPT audit now records all 187 entries in the contemporary total and preserves qualified succession and withdrawal positions. [Opening memberships and treaty evidence](M3.md#rebuild)
+
+The opening profile records 197 documented monetary authority situations and 15 separately documented banknote issuers. It distinguishes Singapore’s monetary authority from its note board and records the historical euro alongside period cash in Monaco, San Marino and Vatican City. The opening valuation and existing saves use the same currency definitions. [Opening monetary evidence](M3.md#rebuild)

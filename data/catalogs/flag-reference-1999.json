@@ -1,0 +1,783 @@
+{
+  "source": {
+    "name": "Central Intelligence Agency · The 1999 World Factbook",
+    "url": "https://www.gutenberg.org/ebooks/27676",
+    "version": "1999 edition, Project Gutenberg transcription",
+    "license": "US public domain",
+    "sha256": "3d7dc2f6e320f7f5e552f58731214af5e3b8e032f67ccc686df285caeb10c56b"
+  },
+  "territories": {
+    "AFG": {
+      "title": "Afghanistan",
+      "description": "three equal horizontal bands of green (top),"
+    },
+    "AGO": {
+      "title": "Angola",
+      "description": "two equal horizontal bands of red (top) and"
+    },
+    "ALB": {
+      "title": "Albania",
+      "description": "red with a black two-headed eagle in the center"
+    },
+    "AND": {
+      "title": "Andorra",
+      "description": "three equal vertical bands of blue (hoist"
+    },
+    "ARE": {
+      "title": "United Arab Emirates",
+      "description": "three equal horizontal bands of green (top),"
+    },
+    "ARG": {
+      "title": "Argentina",
+      "description": "three equal horizontal bands of light blue"
+    },
+    "ARM": {
+      "title": "Armenia",
+      "description": "three equal horizontal bands of red (top),"
+    },
+    "ATG": {
+      "title": "Antigua and Barbuda",
+      "description": "red, with an inverted isosceles triangle based"
+    },
+    "AUS": {
+      "title": "Australia",
+      "description": "blue with the flag of the UK in the upper"
+    },
+    "AUT": {
+      "title": "Austria",
+      "description": "three equal horizontal bands of red (top),"
+    },
+    "AZE": {
+      "title": "Azerbaijan",
+      "description": "three equal horizontal bands of blue (top),"
+    },
+    "BDI": {
+      "title": "Burundi",
+      "description": "divided by a white diagonal cross into red"
+    },
+    "BEL": {
+      "title": "Belgium",
+      "description": "three equal vertical bands of black (hoist"
+    },
+    "BEN": {
+      "title": "Benin",
+      "description": "two equal horizontal bands of yellow (top) and"
+    },
+    "BFA": {
+      "title": "Burkina Faso",
+      "description": "two equal horizontal bands of red (top) and"
+    },
+    "BGD": {
+      "title": "Bangladesh",
+      "description": "green with a large red disk slightly to the"
+    },
+    "BGR": {
+      "title": "Bulgaria",
+      "description": "three equal horizontal bands of white (top),"
+    },
+    "BHR": {
+      "title": "Bahrain",
+      "description": "red with a white serrated band (eight white"
+    },
+    "BHS": {
+      "title": "Bahamas, The",
+      "description": "three equal horizontal bands of aquamarine"
+    },
+    "BIH": {
+      "title": "Bosnia and Herzegovina",
+      "description": "a wide medium blue vertical band on the fly"
+    },
+    "BLR": {
+      "title": "Belarus",
+      "description": "red horizontal band (top) and green horizontal"
+    },
+    "BLZ": {
+      "title": "Belize",
+      "description": "blue with a narrow red stripe along the top and"
+    },
+    "BOL": {
+      "title": "Bolivia",
+      "description": "three equal horizontal bands of red (top),"
+    },
+    "BRA": {
+      "title": "Brazil",
+      "description": "green with a large yellow diamond in the center"
+    },
+    "BRB": {
+      "title": "Barbados",
+      "description": "three equal vertical bands of blue (hoist"
+    },
+    "BRN": {
+      "title": "Brunei",
+      "description": "yellow with two diagonal bands of white (top,"
+    },
+    "BTN": {
+      "title": "Bhutan",
+      "description": "divided diagonally from the lower hoist side"
+    },
+    "BWA": {
+      "title": "Botswana",
+      "description": "light blue with a horizontal white-edged black"
+    },
+    "CAF": {
+      "title": "Central African Republic",
+      "description": "four equal horizontal bands of blue (top),"
+    },
+    "CAN": {
+      "title": "Canada",
+      "description": "three vertical bands of red (hoist side), white"
+    },
+    "CIV": {
+      "title": "Cote d'Ivoire",
+      "description": "three equal vertical bands of orange (hoist"
+    },
+    "CMR": {
+      "title": "Cameroon",
+      "description": "three equal vertical bands of green (hoist"
+    },
+    "COD": {
+      "title": "Congo, Democratic Republic of the",
+      "description": "light blue with a large yellow five-pointed"
+    },
+    "COG": {
+      "title": "Congo, Republic of the",
+      "description": "divided diagonally from the lower hoist side by"
+    },
+    "COK": {
+      "title": "Cook Islands",
+      "description": "blue, with the flag of the UK in the upper"
+    },
+    "COL": {
+      "title": "Colombia",
+      "description": "three horizontal bands of yellow (top,"
+    },
+    "COM": {
+      "title": "Comoros",
+      "description": "green with a white crescent in the center of"
+    },
+    "CPV": {
+      "title": "Cape Verde",
+      "description": "three horizontal bands of light blue (top,"
+    },
+    "CRI": {
+      "title": "Costa Rica",
+      "description": "five horizontal bands of blue (top), white, red"
+    },
+    "CUB": {
+      "title": "Cuba",
+      "description": "five equal horizontal bands of blue (top and"
+    },
+    "CYP": {
+      "title": "Cyprus",
+      "description": "white with a copper-colored silhouette of the"
+    },
+    "CZE": {
+      "title": "Czech Republic",
+      "description": "two equal horizontal bands of white (top) and"
+    },
+    "DEU": {
+      "title": "Germany",
+      "description": "three equal horizontal bands of black (top),"
+    },
+    "DJI": {
+      "title": "Djibouti",
+      "description": "two equal horizontal bands of light blue (top)"
+    },
+    "DMA": {
+      "title": "Dominica",
+      "description": "green, with a centered cross of three equal"
+    },
+    "DNK": {
+      "title": "Denmark",
+      "description": "red with a white cross that extends to the"
+    },
+    "DOM": {
+      "title": "Dominican Republic",
+      "description": "a centered white cross that extends to the"
+    },
+    "DZA": {
+      "title": "Algeria",
+      "description": "two equal vertical bands of green (hoist side)"
+    },
+    "ECU": {
+      "title": "Ecuador",
+      "description": "three horizontal bands of yellow (top, double"
+    },
+    "EGY": {
+      "title": "Egypt",
+      "description": "three equal horizontal bands of red (top),"
+    },
+    "ERI": {
+      "title": "Eritrea",
+      "description": "red isosceles triangle (based on the hoist"
+    },
+    "ESP": {
+      "title": "Spain",
+      "description": "three horizontal bands of red (top), yellow"
+    },
+    "EST": {
+      "title": "Estonia",
+      "description": "pre-1940 flag restored by Supreme Soviet in May"
+    },
+    "ETH": {
+      "title": "Ethiopia",
+      "description": "three equal horizontal bands of green (top),"
+    },
+    "FIN": {
+      "title": "Finland",
+      "description": "white with a blue cross that extends to the"
+    },
+    "FJI": {
+      "title": "Fiji",
+      "description": "light blue with the flag of the UK in the upper"
+    },
+    "FRA": {
+      "title": "France",
+      "description": "three equal vertical bands of blue (hoist"
+    },
+    "FSM": {
+      "title": "Micronesia, Federated States of",
+      "description": "light blue with four white five-pointed stars"
+    },
+    "GAB": {
+      "title": "Gabon",
+      "description": "three equal horizontal bands of green (top),"
+    },
+    "GBR": {
+      "title": "United Kingdom",
+      "description": "blue with the red cross of Saint George (patron"
+    },
+    "GEO": {
+      "title": "Georgia",
+      "description": "maroon field with small rectangle in upper"
+    },
+    "GHA": {
+      "title": "Ghana",
+      "description": "three equal horizontal bands of red (top),"
+    },
+    "GIN": {
+      "title": "Guinea",
+      "description": "three equal vertical bands of red (hoist side),"
+    },
+    "GMB": {
+      "title": "Gambia, The",
+      "description": "three equal horizontal bands of red (top), blue"
+    },
+    "GNB": {
+      "title": "Guinea-Bissau",
+      "description": "two equal horizontal bands of yellow (top) and"
+    },
+    "GNQ": {
+      "title": "Equatorial Guinea",
+      "description": "three equal horizontal bands of green (top),"
+    },
+    "GRC": {
+      "title": "Greece",
+      "description": "nine equal horizontal stripes of blue"
+    },
+    "GRD": {
+      "title": "Grenada",
+      "description": "a rectangle divided diagonally into yellow"
+    },
+    "GTM": {
+      "title": "Guatemala",
+      "description": "three equal vertical bands of light blue (hoist"
+    },
+    "GUY": {
+      "title": "Guyana",
+      "description": "green, with a red isosceles triangle (based on"
+    },
+    "HND": {
+      "title": "Honduras",
+      "description": "three equal horizontal bands of blue (top),"
+    },
+    "HRV": {
+      "title": "Croatia",
+      "description": "red, white, and blue horizontal bands with"
+    },
+    "HTI": {
+      "title": "Haiti",
+      "description": "two equal horizontal bands of blue (top) and"
+    },
+    "HUN": {
+      "title": "Hungary",
+      "description": "three equal horizontal bands of red (top),"
+    },
+    "CHE": {
+      "title": "Switzerland",
+      "description": "red square with a bold, equilateral white cross"
+    },
+    "CHL": {
+      "title": "Chile",
+      "description": "two equal horizontal bands of white (top) and"
+    },
+    "CHN": {
+      "title": "China",
+      "description": "red with a large yellow five-pointed star and"
+    },
+    "IDN": {
+      "title": "Indonesia",
+      "description": "two equal horizontal bands of red (top) and"
+    },
+    "IND": {
+      "title": "India",
+      "description": "three equal horizontal bands of orange (top),"
+    },
+    "IRL": {
+      "title": "Ireland",
+      "description": "three equal vertical bands of green (hoist"
+    },
+    "IRN": {
+      "title": "Iran",
+      "description": "three equal horizontal bands of green (top),"
+    },
+    "IRQ": {
+      "title": "Iraq",
+      "description": "three equal horizontal bands of red (top),"
+    },
+    "ISL": {
+      "title": "Iceland",
+      "description": "blue with a red cross outlined in white that"
+    },
+    "ISR": {
+      "title": "Israel",
+      "description": "white with a blue hexagram (six-pointed linear"
+    },
+    "ITA": {
+      "title": "Italy",
+      "description": "three equal vertical bands of green (hoist"
+    },
+    "JAM": {
+      "title": "Jamaica",
+      "description": "diagonal yellow cross divides the flag into"
+    },
+    "JOR": {
+      "title": "Jordan",
+      "description": "three equal horizontal bands of black (top),"
+    },
+    "JPN": {
+      "title": "Japan",
+      "description": "white with a large red disk (representing the"
+    },
+    "KAZ": {
+      "title": "Kazakhstan",
+      "description": "sky blue background representing the endless"
+    },
+    "KEN": {
+      "title": "Kenya",
+      "description": "three equal horizontal bands of black (top),"
+    },
+    "KGZ": {
+      "title": "Kyrgyzstan",
+      "description": "red field with a yellow sun in the center"
+    },
+    "KHM": {
+      "title": "Cambodia",
+      "description": "three horizontal bands of blue (top), red"
+    },
+    "KIR": {
+      "title": "Kiribati",
+      "description": "the upper half is red with a yellow frigate"
+    },
+    "KNA": {
+      "title": "Saint Kitts and Nevis",
+      "description": "divided diagonally from the lower hoist side by"
+    },
+    "KOR": {
+      "title": "Korea, South",
+      "description": "white with a red (top) and blue yin-yang symbol"
+    },
+    "KWT": {
+      "title": "Kuwait",
+      "description": "three equal horizontal bands of green (top),"
+    },
+    "LAO": {
+      "title": "Laos",
+      "description": "three horizontal bands of red (top), blue"
+    },
+    "LBN": {
+      "title": "Lebanon",
+      "description": "three horizontal bands of red (top), white"
+    },
+    "LBR": {
+      "title": "Liberia",
+      "description": "11 equal horizontal stripes of red (top and"
+    },
+    "LBY": {
+      "title": "Libya",
+      "description": "plain green; green is the traditional color of"
+    },
+    "LCA": {
+      "title": "Saint Lucia",
+      "description": "blue, with a gold isosceles triangle below a"
+    },
+    "LIE": {
+      "title": "Liechtenstein",
+      "description": "two equal horizontal bands of blue (top) and"
+    },
+    "LKA": {
+      "title": "Sri Lanka",
+      "description": "yellow with two panels; the smaller hoist-side"
+    },
+    "LSO": {
+      "title": "Lesotho",
+      "description": "divided diagonally from the lower hoist side"
+    },
+    "LTU": {
+      "title": "Lithuania",
+      "description": "three equal horizontal bands of yellow (top),"
+    },
+    "LUX": {
+      "title": "Luxembourg",
+      "description": "three equal horizontal bands of red (top),"
+    },
+    "LVA": {
+      "title": "Latvia",
+      "description": "three horizontal bands of maroon (top), white"
+    },
+    "MAR": {
+      "title": "Morocco",
+      "description": "red with a green pentacle (five-pointed, linear"
+    },
+    "MCO": {
+      "title": "Monaco",
+      "description": "two equal horizontal bands of red (top) and"
+    },
+    "MDA": {
+      "title": "Moldova",
+      "description": "same color scheme as Romania--three equal"
+    },
+    "MDG": {
+      "title": "Madagascar",
+      "description": "two equal horizontal bands of red (top) and"
+    },
+    "MDV": {
+      "title": "Maldives",
+      "description": "red with a large green rectangle in the center"
+    },
+    "MEX": {
+      "title": "Mexico",
+      "description": "three equal vertical bands of green (hoist"
+    },
+    "MHL": {
+      "title": "Marshall Islands",
+      "description": "blue with two stripes radiating from the lower"
+    },
+    "MKD": {
+      "title": "Macedonia, The Former Yugoslav Republic of",
+      "description": "a rising yellow sun with eight rays extending"
+    },
+    "MLI": {
+      "title": "Mali",
+      "description": "three equal vertical bands of green (hoist"
+    },
+    "MLT": {
+      "title": "Malta",
+      "description": "two equal vertical bands of white (hoist side)"
+    },
+    "MMR": {
+      "title": "Burma",
+      "description": "red with a blue rectangle in the upper"
+    },
+    "MNG": {
+      "title": "Mongolia",
+      "description": "three equal, vertical bands of red (hoist"
+    },
+    "MOZ": {
+      "title": "Mozambique",
+      "description": "three equal horizontal bands of green (top),"
+    },
+    "MRT": {
+      "title": "Mauritania",
+      "description": "green with a yellow five-pointed star above a"
+    },
+    "MUS": {
+      "title": "Mauritius",
+      "description": "four equal horizontal bands of red (top), blue,"
+    },
+    "MWI": {
+      "title": "Malawi",
+      "description": "three equal horizontal bands of black (top),"
+    },
+    "MYS": {
+      "title": "Malaysia",
+      "description": "14 equal horizontal stripes of red (top)"
+    },
+    "NAM": {
+      "title": "Namibia",
+      "description": "a large blue triangle with a yellow sunburst"
+    },
+    "NER": {
+      "title": "Niger",
+      "description": "three equal horizontal bands of orange (top),"
+    },
+    "NGA": {
+      "title": "Nigeria",
+      "description": "three equal vertical bands of green (hoist"
+    },
+    "NIC": {
+      "title": "Nicaragua",
+      "description": "three equal horizontal bands of blue (top),"
+    },
+    "NIU": {
+      "title": "Niue",
+      "description": "yellow with the flag of the UK in the upper"
+    },
+    "NLD": {
+      "title": "Netherlands",
+      "description": "three equal horizontal bands of red (top),"
+    },
+    "NOR": {
+      "title": "Norway",
+      "description": "red with a blue cross outlined in white that"
+    },
+    "NPL": {
+      "title": "Nepal",
+      "description": "red with a blue border around the unique shape"
+    },
+    "NRU": {
+      "title": "Nauru",
+      "description": "blue with a narrow, horizontal, yellow stripe"
+    },
+    "NZL": {
+      "title": "New Zealand",
+      "description": "blue with the flag of the UK in the upper"
+    },
+    "OMN": {
+      "title": "Oman",
+      "description": "three horizontal bands of white, red, and green"
+    },
+    "PAK": {
+      "title": "Pakistan",
+      "description": "green with a vertical white band (symbolizing"
+    },
+    "PAN": {
+      "title": "Panama",
+      "description": "divided into four, equal rectangles; the top"
+    },
+    "PER": {
+      "title": "Peru",
+      "description": "three equal, vertical bands of red (hoist"
+    },
+    "PHL": {
+      "title": "Philippines",
+      "description": "two equal horizontal bands of blue (top) and"
+    },
+    "PLW": {
+      "title": "Palau",
+      "description": "light blue with a large yellow disk"
+    },
+    "PNG": {
+      "title": "Papua New Guinea",
+      "description": "divided diagonally from upper hoist-side"
+    },
+    "POL": {
+      "title": "Poland",
+      "description": "two equal horizontal bands of white (top) and"
+    },
+    "PRK": {
+      "title": "Korea, North",
+      "description": "three horizontal bands of blue (top), red"
+    },
+    "PRT": {
+      "title": "Portugal",
+      "description": "two vertical bands of green (hoist side,"
+    },
+    "PRY": {
+      "title": "Paraguay",
+      "description": "three equal, horizontal bands of red (top),"
+    },
+    "QAT": {
+      "title": "Qatar",
+      "description": "maroon with a broad white serrated band (nine"
+    },
+    "ROU": {
+      "title": "Romania",
+      "description": "three equal vertical bands of blue (hoist"
+    },
+    "RUS": {
+      "title": "Russia",
+      "description": "three equal horizontal bands of white (top),"
+    },
+    "RWA": {
+      "title": "Rwanda",
+      "description": "three equal vertical bands of red (hoist side),"
+    },
+    "SAU": {
+      "title": "Saudi Arabia",
+      "description": "green with large white Arabic script (that may"
+    },
+    "SDN": {
+      "title": "Sudan",
+      "description": "three equal horizontal bands of red (top),"
+    },
+    "SEN": {
+      "title": "Senegal",
+      "description": "three equal vertical bands of green (hoist"
+    },
+    "SGP": {
+      "title": "Singapore",
+      "description": "two equal horizontal bands of red (top) and"
+    },
+    "SLB": {
+      "title": "Solomon Islands",
+      "description": "divided diagonally by a thin yellow stripe from"
+    },
+    "SLE": {
+      "title": "Sierra Leone",
+      "description": "three equal horizontal bands of light green"
+    },
+    "SLV": {
+      "title": "El Salvador",
+      "description": "three equal horizontal bands of blue (top),"
+    },
+    "SMR": {
+      "title": "San Marino",
+      "description": "two equal horizontal bands of white (top) and"
+    },
+    "SOM": {
+      "title": "Somalia",
+      "description": "light blue with a large white five-pointed star"
+    },
+    "STP": {
+      "title": "Sao Tome and Principe",
+      "description": "three horizontal bands of green (top), yellow"
+    },
+    "SUR": {
+      "title": "Suriname",
+      "description": "five horizontal bands of green (top, double"
+    },
+    "SVK": {
+      "title": "Slovakia",
+      "description": "three equal horizontal bands of white (top),"
+    },
+    "SVN": {
+      "title": "Slovenia",
+      "description": "three equal horizontal bands of white (top),"
+    },
+    "SWE": {
+      "title": "Sweden",
+      "description": "blue with a yellow cross that extends to the"
+    },
+    "SWZ": {
+      "title": "Swaziland",
+      "description": "three horizontal bands of blue (top), red"
+    },
+    "SYC": {
+      "title": "Seychelles",
+      "description": "five oblique bands of blue (hoist side),"
+    },
+    "SYR": {
+      "title": "Syria",
+      "description": "three equal horizontal bands of red (top),"
+    },
+    "TCD": {
+      "title": "Chad",
+      "description": "three equal vertical bands of blue (hoist"
+    },
+    "TGO": {
+      "title": "Togo",
+      "description": "five equal horizontal bands of green (top and"
+    },
+    "THA": {
+      "title": "Thailand",
+      "description": "five horizontal bands of red (top), white, blue"
+    },
+    "TJK": {
+      "title": "Tajikistan",
+      "description": "three horizontal stripes of red (top), a wider"
+    },
+    "TKM": {
+      "title": "Turkmenistan",
+      "description": "green field with a vertical red stripe near the"
+    },
+    "TON": {
+      "title": "Tonga",
+      "description": "red with a bold red cross on a white rectangle"
+    },
+    "TTO": {
+      "title": "Trinidad and Tobago",
+      "description": "red with a white-edged black diagonal band from"
+    },
+    "TUN": {
+      "title": "Tunisia",
+      "description": "red with a white disk in the center bearing a"
+    },
+    "TUR": {
+      "title": "Turkey",
+      "description": "red with a vertical white crescent (the closed"
+    },
+    "TUV": {
+      "title": "Tuvalu",
+      "description": "light blue with the flag of the UK in the upper"
+    },
+    "TWN": {
+      "title": "Taiwan",
+      "description": "red with a dark blue rectangle in the upper"
+    },
+    "TZA": {
+      "title": "Tanzania",
+      "description": "divided diagonally by a yellow-edged black band"
+    },
+    "UGA": {
+      "title": "Uganda",
+      "description": "six equal horizontal bands of black (top),"
+    },
+    "UKR": {
+      "title": "Ukraine",
+      "description": "two equal horizontal bands of azure (top) and"
+    },
+    "URY": {
+      "title": "Uruguay",
+      "description": "nine equal horizontal stripes of white (top and"
+    },
+    "USA": {
+      "title": "United States",
+      "description": "thirteen equal horizontal stripes of red (top"
+    },
+    "UZB": {
+      "title": "Uzbekistan",
+      "description": "three equal horizontal bands of blue (top),"
+    },
+    "VAT": {
+      "title": "Holy See (Vatican City)",
+      "description": "two vertical bands of yellow (hoist side) and"
+    },
+    "VCT": {
+      "title": "Saint Vincent and the Grenadines",
+      "description": "three vertical bands of blue (hoist side), gold"
+    },
+    "VEN": {
+      "title": "Venezuela",
+      "description": "three equal horizontal bands of yellow (top),"
+    },
+    "VNM": {
+      "title": "Vietnam",
+      "description": "red with a large yellow five-pointed star in"
+    },
+    "VUT": {
+      "title": "Vanuatu",
+      "description": "two equal horizontal bands of red (top) and"
+    },
+    "WSM": {
+      "title": "Samoa",
+      "description": "red with a blue rectangle in the upper"
+    },
+    "YEM": {
+      "title": "Yemen",
+      "description": "three equal horizontal bands of red (top),"
+    },
+    "ZAF": {
+      "title": "South Africa",
+      "description": "two equal width horizontal bands of red (top)"
+    },
+    "ZMB": {
+      "title": "Zambia",
+      "description": "green with a panel of three vertical bands of"
+    },
+    "ZWE": {
+      "title": "Zimbabwe",
+      "description": "seven equal horizontal bands of green, yellow,"
+    }
+  }
+}

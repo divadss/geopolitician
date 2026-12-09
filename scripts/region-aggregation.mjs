@@ -28,6 +28,19 @@ export function remapEnergyLinks(energyLinks, regionIds, handleMissing) {
   return [...links.values()]
 }
 
+export function distributePopulation(population, shares) {
+  const exact = shares.map(share => share * (population - shares.length))
+  const counts = exact.map(value => Math.floor(value) + 1)
+  let remaining = population - counts.reduce((sum, count) => sum + count, 0)
+  const order = exact.map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+    .sort((a, b) => b.fraction - a.fraction)
+  for (const { index } of order) {
+    if (remaining-- === 0) break
+    counts[index]++
+  }
+  return counts
+}
+
 export function formatScenario({ countries, currencies, energyLinks, shock, ...header }) {
   const start = JSON.stringify(header, null, 2).slice(0, -2)
   const rows = countries.map(country => '    ' + JSON.stringify(country)).join(',\n')

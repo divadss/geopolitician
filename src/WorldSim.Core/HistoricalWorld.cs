@@ -1,0 +1,92 @@
+namespace WorldSim.Core;
+
+public sealed record HistoricalWorld(
+    DateOnly Date,
+    IReadOnlyDictionary<string, OpeningCurrency> Currencies,
+    IReadOnlyDictionary<string, TerritoryIdentity> Territories,
+    IReadOnlyList<HistoricalOrganization> Organizations,
+    IReadOnlyList<SecurityAssurance> Assurances,
+    IReadOnlyDictionary<string, NuclearPolicy> NuclearPolicies,
+    IReadOnlyDictionary<string, ReligionProfile> Religions,
+    IReadOnlyDictionary<string, TerrainProfile> Terrain,
+    IReadOnlyDictionary<string, HistoricalSource> Sources,
+    IReadOnlyList<string> AuthoredEnergyRoutes,
+    CtbtOpening? Ctbt = null,
+    PhysicalAtlas? PhysicalAtlas = null,
+    NuclearFreeZoneCatalog? NuclearFreeZones = null,
+    FlagReferenceCatalog? FlagReferences = null);
+
+public sealed record OpeningCurrency(
+    string HistoricalCode, string HistoricalName, string ActiveName, string Authority, string Regime,
+    string Quality, string Source, string? ActiveId = null, double? UnitsPerDollar = null,
+    IReadOnlyList<string>? Cash = null, string? Deviation = null, int? MinorUnits = null, CurrencyPeg? Peg = null, string? PegSource = null,
+    string? AuthoritySource = null, string? HistoricalRegime = null, string? HistoricalRegimeSource = null,
+    OpeningMonetaryInstitution? HistoricalAuthority = null, OpeningMonetaryInstitution? OpeningCashIssuer = null);
+
+public sealed record OpeningMonetaryInstitution(string Name, string Source);
+
+public sealed record TerritoryIdentity(
+    string Status, string? Sovereign, string? Administration, string? Flag, string FlagStatus, string Source,
+    string? Name = null, string? FlagSource = null, string? FlagHash = null, string? FlagValidFrom = null,
+    string? FlagHistoricalUntil = null, string? BoundaryQuality = null, IReadOnlyList<string>? BoundarySources = null,
+    string? BoundaryHash = null,
+    string? FlagSprite = null, string? FlagEvidence = null, int? FlagVerifiedYear = null);
+
+public sealed record FlagReferenceCatalog(HistoricalSource Source, IReadOnlyDictionary<string, FlagReference> Territories);
+
+public sealed record FlagReference(string Title, string Description);
+
+public sealed record HistoricalOrganization(
+    string Id, string Name, DateOnly EffectiveSince, string[] Members, string Source, string? Governance = null,
+    IReadOnlyDictionary<string, DateOnly>? MemberSince = null,
+    IReadOnlyDictionary<string, DateOnly>? OtherMembers = null,
+    IReadOnlyDictionary<string, OrganizationRestriction>? Restrictions = null,
+    string[]? SupportingSources = null)
+{
+    public int MemberCount => Members.Length + (OtherMembers?.Count ?? 0);
+}
+
+public sealed record OrganizationRestriction(string Status, DateOnly Since, string Source);
+
+public sealed record SecurityAssurance(
+    string Name, string Kind, DateOnly Since, string[] Providers, string[] Recipients, string Source);
+
+public sealed record NuclearPolicy(string PublicStatus, string NptStatus, string Confidence, string Source,
+    NptEvidence? NptEvidence = null);
+
+public sealed record NptEvidence(string PublishedName, DateOnly Date, string Source);
+
+public sealed record CtbtOpening(DateOnly Opening, HistoricalSource Source, IReadOnlyDictionary<string, CtbtDeposit> Parties);
+
+public sealed record CtbtDeposit(DateOnly SignatureDate, DateOnly? RatificationDate)
+{
+    public string Status => RatificationDate is null ? "Signed" : "Ratified";
+}
+
+public sealed record NuclearFreeZoneCatalog(DateOnly Opening, IReadOnlyList<NuclearFreeZone> Zones);
+
+public sealed record NuclearFreeZone(string Id, string Name, DateOnly EffectiveSince, IReadOnlyList<HistoricalSource> Sources,
+    IReadOnlyDictionary<string, ZoneParticipation> Parties);
+
+public sealed record ZoneParticipation(DateOnly SignatureDate, DateOnly? RatificationDate, DateOnly? EffectiveDate)
+{
+    public string Status => EffectiveDate is not null ? "In force" : RatificationDate is not null ? "Ratified" : "Signed";
+}
+
+public sealed record ReligionProfile(int Year, string Quality, IReadOnlyDictionary<string, double> Shares, string Source);
+
+public sealed record PhysicalAtlas(DateOnly Opening, IReadOnlyDictionary<string, HistoricalSource> Sources,
+    IReadOnlyDictionary<string, PhysicalRegion> Regions, IReadOnlyDictionary<string, string> Tiles);
+
+public sealed record PhysicalRegion(GridProfile? Climate, GridProfile? LandCover);
+
+public sealed record GridProfile(IReadOnlyDictionary<string, double> Shares, string Quality, int Samples);
+
+public sealed record TerrainProfile(
+    int Samples, double MeanElevation, double HighlandShare, double RuggedShare, double TransportAccess, string Quality,
+    IReadOnlyDictionary<string, double>? LandCover = null)
+{
+    public double SurfaceCapacity => Math.Clamp(1 - HighlandShare * 0.17 - RuggedShare * 0.24 + TransportAccess * 0.06, 0.62, 1);
+}
+
+public sealed record HistoricalSource(string Name, string Url, string Version, string License, string? Sha256 = null);

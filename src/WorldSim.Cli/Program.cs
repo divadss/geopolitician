@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using WorldSim.Cli;
 using WorldSim.Data;
@@ -32,6 +34,35 @@ if (args.Length > 0 && args[0] == "verify-scenarios")
     }
 }
 
+if (args.Length is 3 or 4 && args[0] == "m3-coverage")
+{
+    try
+    {
+        var catalog = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(args[1]))!, "..", "catalogs");
+        var historicalScenario = ScenarioLoader.Load(args[1]);
+        var infrastructure = HistoricalInfrastructure.Load(Path.Combine(catalog, "transport-2000.json"));
+        using var statistics = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(catalog, "opening-statistics-audit-2000.json")));
+        using var artwork = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(catalog, "flag-artwork-audit-2000.json")));
+        var regionalFile = historicalScenario.RegionalCalibration;
+        if (string.IsNullOrWhiteSpace(regionalFile) || regionalFile != Path.GetFileName(regionalFile))
+            throw new InvalidDataException("A regional population comparison is required.");
+        using var regional = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(catalog, regionalFile)));
+        var scenarioText = File.ReadAllText(args[1]).Replace("\r\n", "\n", StringComparison.Ordinal);
+        var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(scenarioText)));
+        if (hash != statistics.RootElement.GetProperty("scenarioSha256").GetString())
+            throw new InvalidDataException("The statistical comparison must be regenerated for this opening scenario.");
+        if (hash != regional.RootElement.GetProperty("scenarioSha256").GetString())
+            throw new InvalidDataException("The regional comparison must be regenerated for this opening scenario.");
+        return HistoricalCoverage.Write(historicalScenario, infrastructure, statistics.RootElement, artwork.RootElement,
+            regional.RootElement, args[2], Console.Out, args.Length == 4 ? args[3] : null) ? 0 : 1;
+    }
+    catch (Exception error) when (error is IOException or InvalidDataException or JsonException)
+    {
+        Console.Error.WriteLine(error.Message);
+        return 2;
+    }
+}
+
 if (args is ["institution-coverage", var scenarioPath])
 {
     try
@@ -51,6 +82,7 @@ if (args.Length != 3 || args[0] is not ("run" or "benchmark")
 {
     Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark] <scenario.json> <days>");
     Console.Error.WriteLine("       WorldSim.Cli institution-coverage <scenario.json>");
+    Console.Error.WriteLine("       WorldSim.Cli m3-coverage <scenario.json> <web/public> [flag-sheet.html]");
     return 2;
 }
 

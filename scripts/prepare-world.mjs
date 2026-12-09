@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { nationalStatistics } from './world-statistics.mjs'
+import { flagSpriteDocument, sanitizeFlag } from './opening-flag-assets.mjs'
+import { distributePopulation } from './region-aggregation.mjs'
 
 const [input, maps = 'web/public/maps', output = 'data/scenarios/00-world.json'] = process.argv.slice(2)
 if (!input) throw new Error('Provide the directory with year-2000 World Bank and CLDR data.')
@@ -39,19 +41,6 @@ function area(geometry) {
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
   return Math.max(0.001, polygons.reduce((sum, [outline, ...holes]) =>
     sum + surface(outline) - holes.reduce((total, hole) => total + surface(hole), 0), 0))
-}
-
-function distributePopulation(population, shares) {
-  const exact = shares.map(share => share * (population - shares.length))
-  const counts = exact.map(value => Math.floor(value) + 1)
-  let remaining = population - counts.reduce((sum, count) => sum + count, 0)
-  const order = exact.map((value, index) => ({ index, fraction: value - Math.floor(value) }))
-    .sort((a, b) => b.fraction - a.fraction)
-  for (const { index } of order) {
-    if (remaining-- === 0) break
-    counts[index]++
-  }
-  return counts
 }
 
 function distance(a, b) {
@@ -269,14 +258,7 @@ if (existsSync(flagDirectory)) {
   for (const flag of [...flags].sort()) {
     const file = path.join(flagDirectory, flag + '.svg')
     if (!existsSync(file)) continue
-    const svg = readFileSync(file, 'utf8').trim()
-    const match = svg.match(/<svg\b([^>]*)>([\s\S]*)<\/svg>/)
-    const viewBox = match?.[1].match(/viewBox="([^"]+)"/)?.[1]
-    if (!viewBox) throw new Error('Unexpected flag format for ' + flag)
-    const content = match[2].replace(/\bid="([^"]+)"/g, 'id="' + flag + '-$1"')
-      .replace(/(url\(#|href="#)([^)\"]+)/g, '$1' + flag + '-$2')
-    symbols.push('<symbol id="flag-' + flag + '" viewBox="' + viewBox + '">' + content + '</symbol>')
+    symbols.push(sanitizeFlag(readFileSync(file, 'utf8'), flag))
   }
-  writeFileSync(path.join(maps, '..', 'flags', 'catalog.svg'),
-    '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">\n' + symbols.join('\n') + '\n</svg>\n')
+  writeFileSync(path.join(maps, '..', 'flags', 'catalog.svg'), flagSpriteDocument(symbols))
 }

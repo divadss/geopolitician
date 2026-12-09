@@ -6,6 +6,8 @@ export interface Scenario {
   hasTourism: boolean
   hasPublicServices: boolean
   hasHistoricalInfrastructure: boolean
+  hasHistoricalProfile: boolean
+  hasPhysicalAtlas: boolean
   hasCivilTransport: boolean
   hasPublicSafety: boolean
 }
@@ -15,10 +17,14 @@ export interface AtlasRegion {
   name: string
   longitude: number
   latitude: number
+  flag?: string | null
+  flagSprite?: 'territorial'
+  aliases?: string[]
 }
 
 export interface AtlasCountry extends AtlasRegion {
   administration?: string
+  flagStatus?: string
   population: number | null
   areaKm2: number | null
   gdpPerCapita: number | null
@@ -31,12 +37,60 @@ export interface AtlasDirectory {
   territories: AtlasRegion[]
 }
 
+export interface TerritoryProfile {
+  identity: { status: string; administration: string | null; flagStatus: string }
+  terrain?: {
+    meanElevation: number; highlandShare: number; ruggedShare: number; transportAccess: number; surfaceCapacity: number
+    landCover: Record<string, number> | null
+    climate: Record<string, number> | null
+  }
+  currency?: {
+    id: string
+    activeName: string
+    authority: string
+    regime: string
+    historicalRegime: string | null
+    historicalCode: string
+    historicalName: string
+    historicalAuthority: string | null
+    openingCashIssuer: string | null
+    cash: string[]
+    deviation: string | null
+    policyRate: number
+    unitsPerDollar: number
+    peg: { anchor: string; ratio: number } | null
+    members: string[]
+  }
+  religion?: Record<string, number> | null
+  nuclearPolicy?: {
+    publicStatus: string
+    nptStatus: string
+    confidence: string
+    ctbtStatus: string | null
+    regionalTreaties: { id: string; name: string; status: string }[] | null
+  }
+  organizations?: {
+    id: string
+    name: string
+    governance: string | null
+    memberCount: number
+    memberSince: string | null
+    participationStatus: string | null
+    participationStatusSince: string | null
+    flag: string | null
+  }[]
+  assurances?: { name: string; kind: string; since: string; provider: boolean; recipient: boolean }[]
+}
+
 export interface Territory {
   id: string
   name: string
   population: number
   areaKm2: number
   gdpPerCapita: number
+  nominalOutput: number
+  realOutput: number
+  foodStock: number
   employment: number
   purchasingPower: number
   satisfaction: number
@@ -190,9 +244,6 @@ export interface Region extends Territory {
   energyStock: number
   energyImports: number
   energyExports: number
-  nominalOutput: number
-  realOutput: number
-  foodStock: number
   educationCoverage: number
   healthCoverage: number
   technology: number
@@ -422,6 +473,16 @@ export interface HistoricalTransportSite {
   longitude: number
   latitude: number
   containerVesselCalls: number | null
+  traffic: {
+    year: number
+    passengers: number | null
+    internationalPassengers: number | null
+    movements: number | null
+    passengerBoardings: number | null
+    commercialMovements: number | null
+  } | null
+  containerThroughput: { year: number; containerTeu: number } | null
+  cargoThroughput: { year: number; cargoTonnes: number } | null
 }
 
 export interface HistoricalInfrastructure {

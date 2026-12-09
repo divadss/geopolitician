@@ -1,0 +1,632 @@
+{
+  "opening": "2000-01-01",
+  "source": {
+    "name": "UN Treaty Collection · Comprehensive Nuclear-Test-Ban Treaty depositary status",
+    "url": "https://treaties.un.org/pages/ViewDetails.aspx?chapter=26&clang=_en&mtdsg_no=XXVI-4&src=TREATY",
+    "version": "Opening status extracted from individually dated depositary entries",
+    "license": "Factual deposit dates",
+    "sha256": "6a81cb6a491b06c4b0e611982082f954a8c5a67ecdc4b3bc1ba8f6fbea746bdc"
+  },
+  "parties": {
+    "AGO": {
+      "signatureDate": "1996-09-27",
+      "ratificationDate": null
+    },
+    "ALB": {
+      "signatureDate": "1996-09-27",
+      "ratificationDate": null
+    },
+    "AND": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "ARE": {
+      "signatureDate": "1996-09-25",
+      "ratificationDate": null
+    },
+    "ARG": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-12-04"
+    },
+    "ARM": {
+      "signatureDate": "1996-10-01",
+      "ratificationDate": null
+    },
+    "ATG": {
+      "signatureDate": "1997-04-16",
+      "ratificationDate": null
+    },
+    "AUS": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-07-09"
+    },
+    "AUT": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-03-13"
+    },
+    "AZE": {
+      "signatureDate": "1997-07-28",
+      "ratificationDate": "1999-02-02"
+    },
+    "BDI": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "BEL": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-06-29"
+    },
+    "BEN": {
+      "signatureDate": "1996-09-27",
+      "ratificationDate": null
+    },
+    "BFA": {
+      "signatureDate": "1996-09-27",
+      "ratificationDate": null
+    },
+    "BGD": {
+      "signatureDate": "1996-10-24",
+      "ratificationDate": null
+    },
+    "BGR": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-09-29"
+    },
+    "BHR": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "BIH": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "BLR": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "BOL": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-10-04"
+    },
+    "BRA": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-07-24"
+    },
+    "BRN": {
+      "signatureDate": "1997-01-22",
+      "ratificationDate": null
+    },
+    "CAN": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-12-18"
+    },
+    "CIV": {
+      "signatureDate": "1996-09-25",
+      "ratificationDate": null
+    },
+    "COD": {
+      "signatureDate": "1996-10-04",
+      "ratificationDate": null
+    },
+    "COG": {
+      "signatureDate": "1997-02-11",
+      "ratificationDate": null
+    },
+    "COK": {
+      "signatureDate": "1997-12-05",
+      "ratificationDate": null
+    },
+    "COL": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "COM": {
+      "signatureDate": "1996-12-12",
+      "ratificationDate": null
+    },
+    "CPV": {
+      "signatureDate": "1996-10-01",
+      "ratificationDate": null
+    },
+    "CRI": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "CYP": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "CZE": {
+      "signatureDate": "1996-11-12",
+      "ratificationDate": "1997-09-11"
+    },
+    "DEU": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-08-20"
+    },
+    "DJI": {
+      "signatureDate": "1996-10-21",
+      "ratificationDate": null
+    },
+    "DNK": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-12-21"
+    },
+    "DOM": {
+      "signatureDate": "1996-10-03",
+      "ratificationDate": null
+    },
+    "DZA": {
+      "signatureDate": "1996-10-15",
+      "ratificationDate": null
+    },
+    "ECU": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "EGY": {
+      "signatureDate": "1996-10-14",
+      "ratificationDate": null
+    },
+    "ESP": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-07-31"
+    },
+    "EST": {
+      "signatureDate": "1996-11-20",
+      "ratificationDate": "1999-08-13"
+    },
+    "ETH": {
+      "signatureDate": "1996-09-25",
+      "ratificationDate": null
+    },
+    "FIN": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-01-15"
+    },
+    "FJI": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1996-10-10"
+    },
+    "FRA": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-04-06"
+    },
+    "FSM": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1997-07-25"
+    },
+    "GAB": {
+      "signatureDate": "1996-10-07",
+      "ratificationDate": null
+    },
+    "GBR": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-04-06"
+    },
+    "GEO": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "GHA": {
+      "signatureDate": "1996-10-03",
+      "ratificationDate": null
+    },
+    "GIN": {
+      "signatureDate": "1996-10-03",
+      "ratificationDate": null
+    },
+    "GNB": {
+      "signatureDate": "1997-04-11",
+      "ratificationDate": null
+    },
+    "GNQ": {
+      "signatureDate": "1996-10-09",
+      "ratificationDate": null
+    },
+    "GRC": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-04-21"
+    },
+    "GRD": {
+      "signatureDate": "1996-10-10",
+      "ratificationDate": "1998-08-19"
+    },
+    "GTM": {
+      "signatureDate": "1999-09-20",
+      "ratificationDate": null
+    },
+    "HND": {
+      "signatureDate": "1996-09-25",
+      "ratificationDate": null
+    },
+    "HRV": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "HTI": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "HUN": {
+      "signatureDate": "1996-09-25",
+      "ratificationDate": "1999-07-13"
+    },
+    "CHE": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-10-01"
+    },
+    "CHL": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "CHN": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "IDN": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "IRL": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-07-15"
+    },
+    "IRN": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "ISL": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "ISR": {
+      "signatureDate": "1996-09-25",
+      "ratificationDate": null
+    },
+    "ITA": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-02-01"
+    },
+    "JAM": {
+      "signatureDate": "1996-11-11",
+      "ratificationDate": null
+    },
+    "JOR": {
+      "signatureDate": "1996-09-26",
+      "ratificationDate": "1998-08-25"
+    },
+    "JPN": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1997-07-08"
+    },
+    "KAZ": {
+      "signatureDate": "1996-09-30",
+      "ratificationDate": null
+    },
+    "KEN": {
+      "signatureDate": "1996-11-14",
+      "ratificationDate": null
+    },
+    "KGZ": {
+      "signatureDate": "1996-10-08",
+      "ratificationDate": null
+    },
+    "KHM": {
+      "signatureDate": "1996-09-26",
+      "ratificationDate": null
+    },
+    "KOR": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-09-24"
+    },
+    "KWT": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "LAO": {
+      "signatureDate": "1997-07-30",
+      "ratificationDate": null
+    },
+    "LBR": {
+      "signatureDate": "1996-10-01",
+      "ratificationDate": null
+    },
+    "LCA": {
+      "signatureDate": "1996-10-04",
+      "ratificationDate": null
+    },
+    "LIE": {
+      "signatureDate": "1996-09-27",
+      "ratificationDate": null
+    },
+    "LKA": {
+      "signatureDate": "1996-10-24",
+      "ratificationDate": null
+    },
+    "LSO": {
+      "signatureDate": "1996-09-30",
+      "ratificationDate": "1999-09-14"
+    },
+    "LTU": {
+      "signatureDate": "1996-10-07",
+      "ratificationDate": null
+    },
+    "LUX": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-05-26"
+    },
+    "LVA": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "MAR": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "MCO": {
+      "signatureDate": "1996-10-01",
+      "ratificationDate": "1998-12-18"
+    },
+    "MDA": {
+      "signatureDate": "1997-09-24",
+      "ratificationDate": null
+    },
+    "MDG": {
+      "signatureDate": "1996-10-09",
+      "ratificationDate": null
+    },
+    "MDV": {
+      "signatureDate": "1997-10-01",
+      "ratificationDate": null
+    },
+    "MEX": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-10-05"
+    },
+    "MHL": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "MKD": {
+      "signatureDate": "1998-10-29",
+      "ratificationDate": null
+    },
+    "MLI": {
+      "signatureDate": "1997-02-18",
+      "ratificationDate": "1999-08-04"
+    },
+    "MLT": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "MMR": {
+      "signatureDate": "1996-11-25",
+      "ratificationDate": null
+    },
+    "MNG": {
+      "signatureDate": "1996-10-01",
+      "ratificationDate": "1997-08-08"
+    },
+    "MOZ": {
+      "signatureDate": "1996-09-26",
+      "ratificationDate": null
+    },
+    "MRT": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "MWI": {
+      "signatureDate": "1996-10-09",
+      "ratificationDate": null
+    },
+    "MYS": {
+      "signatureDate": "1998-07-23",
+      "ratificationDate": null
+    },
+    "NAM": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "NER": {
+      "signatureDate": "1996-10-03",
+      "ratificationDate": null
+    },
+    "NIC": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "NLD": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-03-23"
+    },
+    "NOR": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-07-15"
+    },
+    "NPL": {
+      "signatureDate": "1996-10-08",
+      "ratificationDate": null
+    },
+    "NZL": {
+      "signatureDate": "1996-09-27",
+      "ratificationDate": "1999-03-19"
+    },
+    "OMN": {
+      "signatureDate": "1999-09-23",
+      "ratificationDate": null
+    },
+    "PAN": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-03-23"
+    },
+    "PER": {
+      "signatureDate": "1996-09-25",
+      "ratificationDate": "1997-11-12"
+    },
+    "PHL": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "PNG": {
+      "signatureDate": "1996-09-25",
+      "ratificationDate": null
+    },
+    "POL": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-05-25"
+    },
+    "PRT": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "PRY": {
+      "signatureDate": "1996-09-25",
+      "ratificationDate": null
+    },
+    "QAT": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1997-03-03"
+    },
+    "ROU": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-10-05"
+    },
+    "RUS": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "SEN": {
+      "signatureDate": "1996-09-26",
+      "ratificationDate": "1999-06-09"
+    },
+    "SGP": {
+      "signatureDate": "1999-01-14",
+      "ratificationDate": null
+    },
+    "SLB": {
+      "signatureDate": "1996-10-03",
+      "ratificationDate": null
+    },
+    "SLV": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-09-11"
+    },
+    "SMR": {
+      "signatureDate": "1996-10-07",
+      "ratificationDate": null
+    },
+    "STP": {
+      "signatureDate": "1996-09-26",
+      "ratificationDate": null
+    },
+    "SUR": {
+      "signatureDate": "1997-01-14",
+      "ratificationDate": null
+    },
+    "SVK": {
+      "signatureDate": "1996-09-30",
+      "ratificationDate": "1998-03-03"
+    },
+    "SVN": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-08-31"
+    },
+    "SWE": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-12-02"
+    },
+    "SWZ": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "SYC": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "TCD": {
+      "signatureDate": "1996-10-08",
+      "ratificationDate": null
+    },
+    "TGO": {
+      "signatureDate": "1996-10-02",
+      "ratificationDate": null
+    },
+    "THA": {
+      "signatureDate": "1996-11-12",
+      "ratificationDate": null
+    },
+    "TJK": {
+      "signatureDate": "1996-10-07",
+      "ratificationDate": "1998-06-10"
+    },
+    "TKM": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1998-02-20"
+    },
+    "TUN": {
+      "signatureDate": "1996-10-16",
+      "ratificationDate": null
+    },
+    "TUR": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "UGA": {
+      "signatureDate": "1996-11-07",
+      "ratificationDate": null
+    },
+    "UKR": {
+      "signatureDate": "1996-09-27",
+      "ratificationDate": null
+    },
+    "URY": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "USA": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "UZB": {
+      "signatureDate": "1996-10-03",
+      "ratificationDate": "1997-05-29"
+    },
+    "VAT": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "VEN": {
+      "signatureDate": "1996-10-03",
+      "ratificationDate": null
+    },
+    "VNM": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "VUT": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": null
+    },
+    "WSM": {
+      "signatureDate": "1996-10-09",
+      "ratificationDate": null
+    },
+    "YEM": {
+      "signatureDate": "1996-09-30",
+      "ratificationDate": null
+    },
+    "ZAF": {
+      "signatureDate": "1996-09-24",
+      "ratificationDate": "1999-03-30"
+    },
+    "ZMB": {
+      "signatureDate": "1996-12-03",
+      "ratificationDate": null
+    },
+    "ZWE": {
+      "signatureDate": "1999-10-13",
+      "ratificationDate": null
+    }
+  }
+}

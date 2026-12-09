@@ -1,0 +1,129 @@
+using WorldSim.Core;
+
+namespace WorldSim.Server;
+
+internal static class HistoricalViews
+{
+    public static object? Find(Scenario scenario, WorldState world, string territoryId)
+    {
+        if (scenario.History is not { } history || !history.Territories.TryGetValue(territoryId, out var identity))
+            return null;
+
+        var country = scenario.Countries.FirstOrDefault(candidate => candidate.Id == territoryId ||
+            candidate.Regions.Any(region => region.Id == territoryId));
+        var terrain = history.Terrain.GetValueOrDefault(territoryId);
+        var physical = history.PhysicalAtlas?.Regions.GetValueOrDefault(territoryId);
+        object identityView = new { identity.Status, identity.Administration, identity.FlagStatus };
+        if (country is null) return new { identity = identityView };
+
+        var governmentId = country.Id;
+        var openingCurrency = history.Currencies[governmentId];
+        var activeCurrency = world.Currencies.Single(currency => currency.Id == country.CurrencyId);
+        var memberCountries = scenario.Countries.Where(candidate => candidate.CurrencyId == country.CurrencyId);
+        var religion = territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId) : null;
+        var policy = history.NuclearPolicies[governmentId];
+        var ctbt = history.Ctbt?.Parties.GetValueOrDefault(governmentId);
+        return new
+        {
+            Identity = identityView,
+            Terrain = terrain is null ? NationalTerrain(history, country) : new
+            {
+                terrain.MeanElevation,
+                terrain.HighlandShare,
+                terrain.RuggedShare,
+                terrain.TransportAccess,
+                terrain.SurfaceCapacity,
+                Climate = physical?.Climate?.Shares,
+                LandCover = physical?.LandCover?.Shares ?? terrain.LandCover
+            },
+            Currency = new
+            {
+                activeCurrency.Id,
+                activeCurrency.PolicyRate,
+                activeCurrency.UnitsPerDollar,
+                openingCurrency.ActiveName,
+                openingCurrency.Authority,
+                HistoricalAuthority = openingCurrency.HistoricalAuthority?.Name,
+                OpeningCashIssuer = openingCurrency.OpeningCashIssuer?.Name,
+                openingCurrency.Regime,
+                openingCurrency.HistoricalRegime,
+                openingCurrency.HistoricalCode,
+                openingCurrency.HistoricalName,
+                openingCurrency.Cash,
+                openingCurrency.Deviation,
+                openingCurrency.MinorUnits,
+                openingCurrency.Peg,
+                Members = memberCountries.Select(candidate => candidate.Name).Order(StringComparer.Ordinal)
+            },
+            Religion = religion?.Shares,
+            NuclearPolicy = new
+            {
+                policy.PublicStatus,
+                policy.NptStatus,
+                policy.Confidence,
+                CtbtStatus = history.Ctbt is null ? null : ctbt?.Status ?? "No deposit recorded",
+                RegionalTreaties = history.NuclearFreeZones?.Zones.Where(zone => zone.Parties.ContainsKey(governmentId))
+                    .Select(zone => new { zone.Id, zone.Name, zone.Parties[governmentId].Status })
+            },
+            Organizations = history.Organizations.Select(organization => new
+            {
+                Organization = organization,
+                Restriction = organization.Restrictions?.GetValueOrDefault(governmentId)
+            })
+                .Where(entry => entry.Organization.Members.Contains(governmentId) || entry.Restriction is not null)
+                .Select(entry => new
+                {
+                    entry.Organization.Id,
+                    entry.Organization.Name,
+                    entry.Organization.Governance,
+                    entry.Organization.MemberCount,
+                    MemberSince = entry.Organization.MemberSince is { } dates && dates.TryGetValue(governmentId, out var date)
+                        ? date : (DateOnly?)null,
+                    ParticipationStatus = entry.Restriction?.Status,
+                    ParticipationStatusSince = entry.Restriction?.Since,
+                    Flag = history.Territories.GetValueOrDefault(entry.Organization.Id)?.Flag
+                }),
+            Assurances = history.Assurances.Where(assurance => assurance.Providers.Contains(governmentId) ||
+                    assurance.Recipients.Contains(governmentId))
+                .Select(assurance => new
+                {
+                    assurance.Name,
+                    assurance.Kind,
+                    assurance.Since,
+                    Provider = assurance.Providers.Contains(governmentId),
+                    Recipient = assurance.Recipients.Contains(governmentId)
+                })
+        };
+    }
+
+    private static object NationalTerrain(HistoricalWorld history, CountryDefinition country)
+    {
+        var area = country.Regions.Sum(region => region.AreaKm2);
+        double Average(Func<TerrainProfile, double> metric) =>
+            country.Regions.Sum(region => region.AreaKm2 * metric(history.Terrain[region.Id])) / area;
+        IReadOnlyDictionary<string, double>? Composition(Func<RegionDefinition, IReadOnlyDictionary<string, double>?> shares)
+        {
+            var totals = new Dictionary<string, double>(StringComparer.Ordinal);
+            var sampledArea = 0d;
+            foreach (var region in country.Regions)
+            {
+                if (shares(region) is not { } composition) continue;
+                sampledArea += region.AreaKm2;
+                foreach (var (name, share) in composition)
+                    totals[name] = totals.GetValueOrDefault(name) + share * region.AreaKm2;
+            }
+            return sampledArea > 0 ? totals.ToDictionary(pair => pair.Key, pair => pair.Value / sampledArea, StringComparer.Ordinal) : null;
+        }
+        return new
+        {
+            MeanElevation = Average(terrain => terrain.MeanElevation),
+            HighlandShare = Average(terrain => terrain.HighlandShare),
+            RuggedShare = Average(terrain => terrain.RuggedShare),
+            TransportAccess = Average(terrain => terrain.TransportAccess),
+            SurfaceCapacity = Average(terrain => terrain.SurfaceCapacity),
+            Climate = Composition(region => history.PhysicalAtlas?.Regions.GetValueOrDefault(region.Id)?.Climate?.Shares),
+            LandCover = Composition(region => history.PhysicalAtlas?.Regions.GetValueOrDefault(region.Id)?.LandCover?.Shares ??
+                history.Terrain[region.Id].LandCover)
+        };
+    }
+}

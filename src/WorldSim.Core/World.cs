@@ -23,7 +23,8 @@ public sealed record OpeningStatistics(double Employment, double LaborForceShare
     public static OpeningStatistics Default { get; } = new(0.94, 0.50, 100, 65, 0.90, 0.93, 58);
 }
 
-public sealed record CurrencyDefinition(string Id, string Name, double ReferenceRate, double UnitsPerDollar);
+public sealed record CurrencyDefinition(string Id, string Name, double ReferenceRate, double UnitsPerDollar, CurrencyPeg? Peg = null);
+public sealed record CurrencyPeg(string Anchor, double Ratio);
 public sealed record EnergyLink(string FromRegionId, string ToRegionId, double MonthlyUnits);
 public sealed record EnergyShock(string SourceCountryId, DateOnly Start, DateOnly End, double LostShare);
 public sealed record Scenario(
@@ -32,7 +33,8 @@ public sealed record Scenario(
     ImmutableArray<EnergyLink> EnergyLinks, EnergyShock? Shock, FoodMarketDefinition? FoodMarket = null,
     TourismDefinition? Tourism = null, PublicServicesDefinition? PublicServices = null,
     CivilTransportDefinition? CivilTransport = null, int SaveGeneration = 0, string? ElectionCatalog = null,
-    IReadOnlyList<CivicInput>? CivicInputs = null, IReadOnlyList<InstitutionalReform>? InstitutionalReforms = null);
+    IReadOnlyList<CivicInput>? CivicInputs = null, IReadOnlyList<InstitutionalReform>? InstitutionalReforms = null,
+    string? HistoricalCatalog = null, HistoricalWorld? History = null, string? RegionalCalibration = null);
 
 public sealed record RegionState(
     string Id, double EnergyStock, double EnergyCoverage, double EnergyImports, double EnergyExports,

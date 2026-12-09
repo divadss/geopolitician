@@ -90,10 +90,13 @@ try {
   const population = observations('pop')
   const gdp = observations('gdp')
   const area = observations('area')
+  const { regionsByCountry } = read(new URL('../data/catalogs/sovereignty.json', import.meta.url))
+  const ownerByRegion = new Map(Object.entries(regionsByCountry).flatMap(([owner, ids]) => ids.map(id => [id, owner])))
   const catalog = countries.map(({ properties }) => {
     const id = properties.ADM0_A3
+    const owner = ownerByRegion.get(id)
     const statsCode = [properties.ISO_A3_EH, properties.WB_A3, id].find(code =>
-      population.has(code) || gdp.has(code) || area.has(code))
+      code !== owner && (population.has(code) || gdp.has(code) || area.has(code)))
     const people = population.get(statsCode) ?? null
     const output = gdp.get(statsCode)
     return {

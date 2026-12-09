@@ -1,0 +1,1557 @@
+{
+  "opening": "2000-01-01",
+  "source": {
+    "name": "Central Intelligence Agency · The World Factbook 2000",
+    "url": "https://github.com/MilkMp/CIA-World-Factbooks-Archive-1990-2025/releases/tag/raw-sources-v1",
+    "version": "2000 edition, archived original HTML and JPEG files",
+    "license": "US public domain",
+    "sha256": "b402833576116cb8ad5d64ad8dcaab8f20796ac0f3e6de9bfdf06a142abb7f83"
+  },
+  "methodology": "Country flag artwork compared at equivalent normalized positions against the 2000 CIA Factbook. Composition, color and printing differences contribute to the score. Individual legal dates and variants require separate evidence.",
+  "compared": {
+    "AFG": {
+      "title": "Afghanistan",
+      "historicalImage": "af-flag.jpg",
+      "imageSha256": "f931a5397b7d73baa5debb097641c01a4bd7150f773f79d63fc404f527463c5b",
+      "catalogFlag": "af-2000",
+      "catalogFlagSha256": "71abf8a4b07f06a1c997a9b525b8aba0b5b0d9e04d531e006b532bda4e40962d",
+      "meanRgbDistance": 131.99
+    },
+    "COD": {
+      "title": "Congo, Democratic Republic of the",
+      "historicalImage": "cg-flag.jpg",
+      "imageSha256": "a539d8a5aa40129a07306f3196c93a33cfd34fb2b50152eb50c71cec07409910",
+      "catalogFlag": "cd-2000",
+      "catalogFlagSha256": "701b4110d00cffca2fb24d439143cc4b22f34419daa10e6b1fdd22da4cb390e5",
+      "meanRgbDistance": 122.35
+    },
+    "SLB": {
+      "title": "Solomon Islands",
+      "historicalImage": "bp-flag.jpg",
+      "imageSha256": "6b9073c5ab8f68594e9aa502dbd4f5d612fe207d757dc02b8ca8571aedc33e5a",
+      "catalogFlag": "sb",
+      "catalogFlagSha256": "7130db8fec49ac6378b8a12a0cef13da94c355042109cef72b42eac20ace1a75",
+      "meanRgbDistance": 121.59
+    },
+    "TUV": {
+      "title": "Tuvalu",
+      "historicalImage": "tv-flag.jpg",
+      "imageSha256": "0ef69be9842a55ed6534bb78ef77a1ce304fcb4d781ef1da8c089bb362767fb7",
+      "catalogFlag": "tv",
+      "catalogFlagSha256": "aceaef749a8661f9b820904b9a89bd00ba8c781b6f57721aa953bff5c03de761",
+      "meanRgbDistance": 87.85
+    },
+    "BIH": {
+      "title": "Bosnia and Herzegovina",
+      "historicalImage": "bk-flag.jpg",
+      "imageSha256": "4c3eac2ab4cbd1bab1162b8a894b12ac76b5bc1853e730bcfd50caae3543a1b6",
+      "catalogFlag": "ba",
+      "catalogFlagSha256": "8c0d0233c32830f1f49fb200c4b83040b2745b1734ef8f1d8eb0372e9eeca491",
+      "meanRgbDistance": 85.67
+    },
+    "TZA": {
+      "title": "Tanzania",
+      "historicalImage": "tz-flag.jpg",
+      "imageSha256": "558d3ef2398227304ed2c71967df0d7313e236cecb6bf0f31d69b92757ffc62e",
+      "catalogFlag": "tz",
+      "catalogFlagSha256": "47f63eaee4c66b2c0d80feade5ba9fb70777b009b08125ea81f6049613715f64",
+      "meanRgbDistance": 85.04
+    },
+    "SWE": {
+      "title": "Sweden",
+      "historicalImage": "sw-flag.jpg",
+      "imageSha256": "a9562451521685c1450add1927cb892737bca2a1528e14cf76b12c89964c787b",
+      "catalogFlag": "se",
+      "catalogFlagSha256": "636c9b49b0ad71036da61e067c42bb291f9257e649761636a9567e2d61e68bab",
+      "meanRgbDistance": 84.28
+    },
+    "PAK": {
+      "title": "Pakistan",
+      "historicalImage": "pk-flag.jpg",
+      "imageSha256": "fd32191ad26fb075ce29a389349ce9c0a2175f6a6e52080bdfd940b48a59c148",
+      "catalogFlag": "pk",
+      "catalogFlagSha256": "a2572704dfca55a5fa6d6bbf9e7f1d508e8be2dda25f75d3cb1ac918839073ac",
+      "meanRgbDistance": 80.66
+    },
+    "COK": {
+      "title": "Cook Islands",
+      "historicalImage": "cw-flag.jpg",
+      "imageSha256": "f96cd647703c141722195072272a1f01df839a506424541b55e5dac9d195560d",
+      "catalogFlag": "ck",
+      "catalogFlagSha256": "088052bae09b8b8e2c1852bec1bf888239ac9c152e065f5096c72a58b8ed3eaa",
+      "meanRgbDistance": 79.46
+    },
+    "BLZ": {
+      "title": "Belize",
+      "historicalImage": "bh-flag.jpg",
+      "imageSha256": "1eee27773ced57caa106c06eed75df7dc7c626af5b5f1cd03c5ad00ffea6f749",
+      "catalogFlag": "bz",
+      "catalogFlagSha256": "7bbc73ee68273a9b381cb3ec13042bbeee5a84707e3a09ed058fb707f2b40245",
+      "meanRgbDistance": 75.27
+    },
+    "NRU": {
+      "title": "Nauru",
+      "historicalImage": "nr-flag.jpg",
+      "imageSha256": "41b1c2cfd0aa5f6ba46499c6179b34f46b58528ef007fd8531b25c0136cef176",
+      "catalogFlag": "nr",
+      "catalogFlagSha256": "51ecbfe5fbe9709af7fe98cc43a54f6e65be0ddf103f3f5e8eb65ee53d333a49",
+      "meanRgbDistance": 71.12
+    },
+    "SLE": {
+      "title": "Sierra Leone",
+      "historicalImage": "sl-flag.jpg",
+      "imageSha256": "91c9daef8d5aecfba724d723f21dc4b30002e87cad4a6a27d8097bd275804e79",
+      "catalogFlag": "sl",
+      "catalogFlagSha256": "784ee152b3377d5df3b86cd548275e28c5a975ebe51ca1b851a32a86b68618ee",
+      "meanRgbDistance": 69.57
+    },
+    "SLV": {
+      "title": "El Salvador",
+      "historicalImage": "es-flag.jpg",
+      "imageSha256": "8df21f5c5c58529cf73889d985ed6d08f2b9395d68e43a9497a1166b5af3b7a6",
+      "catalogFlag": "sv",
+      "catalogFlagSha256": "0d21211620ce5d2a27961e90a78e5023fef7aed9a9a04b393e3075a5f513080c",
+      "meanRgbDistance": 68.91
+    },
+    "FIN": {
+      "title": "Finland",
+      "historicalImage": "fi-flag.jpg",
+      "imageSha256": "bf016197766f10e5e23264be90b6f49fd8931b997975c7c37e1c179799779ef1",
+      "catalogFlag": "fi",
+      "catalogFlagSha256": "6348f6af3cedd46afeb6db1f9cba9dcec9a7e30307a85a1111471567549b65d6",
+      "meanRgbDistance": 68.17
+    },
+    "GEO": {
+      "title": "Georgia",
+      "historicalImage": "gg-flag.jpg",
+      "imageSha256": "ec928a0b7870fcc3d5cb7533be1665631287293d4c350bfceae259a641767ca3",
+      "catalogFlag": "ge-2000",
+      "catalogFlagSha256": "5d179748d277a9017a8f6163aaf77fb8a4d63fed47d826cdb04bb88fd32db79a",
+      "meanRgbDistance": 67.84
+    },
+    "AUS": {
+      "title": "Australia",
+      "historicalImage": "as-flag.jpg",
+      "imageSha256": "2960e41dfcff5d32373618bd000f682bd1d426a70b6a307b630e6a7643c78f0f",
+      "catalogFlag": "au",
+      "catalogFlagSha256": "aef1698b754e37eb3b7a728bb0131fa69146f9f6753b7b62669b4db1291aface",
+      "meanRgbDistance": 66.93
+    },
+    "NPL": {
+      "title": "Nepal",
+      "historicalImage": "np-flag.jpg",
+      "imageSha256": "a4b5981c8a5c67e30d12b49e715dbe6a6dc83c2dc4a3983304a661705982170a",
+      "catalogFlag": "np",
+      "catalogFlagSha256": "42a27925a2a88ed64ee2c133ddb92e71ac3b63045164726544eea779fb214745",
+      "meanRgbDistance": 65.64
+    },
+    "MRT": {
+      "title": "Mauritania",
+      "historicalImage": "mr-flag.jpg",
+      "imageSha256": "42616fd17a5fea6c41503c5aa6cbbe1879114e2e438467152ac595aae0683f1d",
+      "catalogFlag": "mr-2000",
+      "catalogFlagSha256": "14cd008fea4890e6d3135817b0c022488e71ade48f2443a8b9704c8124d98f18",
+      "meanRgbDistance": 64.32
+    },
+    "GMB": {
+      "title": "Gambia, The",
+      "historicalImage": "ga-flag.jpg",
+      "imageSha256": "74eb82a43aab2f3e818628fad91b30543b7a79e4295fa4e05f94ca865329ce1a",
+      "catalogFlag": "gm",
+      "catalogFlagSha256": "9879ddc34606867a93b5abbe2d118b33666f6186f249d2d125946a665b9151ce",
+      "meanRgbDistance": 63.65
+    },
+    "BGD": {
+      "title": "Bangladesh",
+      "historicalImage": "bg-flag.jpg",
+      "imageSha256": "c0e6114be20e209b7979db770fb491f6b23197162713308379147bf57e539fd3",
+      "catalogFlag": "bd",
+      "catalogFlagSha256": "fcacb2fc31e1bff3fae16d811850785a6e2d952697d19dc467448403d786eb34",
+      "meanRgbDistance": 62.75
+    },
+    "BWA": {
+      "title": "Botswana",
+      "historicalImage": "bc-flag.jpg",
+      "imageSha256": "730eb504b16590971da31ad06cb0a29645404152420417efaf47b42283b236c5",
+      "catalogFlag": "bw",
+      "catalogFlagSha256": "48eec606abc053f9f071b27f771f1fa99af955c9d5d8761c114097f1f998cb17",
+      "meanRgbDistance": 62.73
+    },
+    "SAU": {
+      "title": "Saudi Arabia",
+      "historicalImage": "sa-flag.jpg",
+      "imageSha256": "b09d10fde09ab221893a6dd30ac4ffcc2124c4dc1cccf80ef2f69acbf1a4b5b4",
+      "catalogFlag": "sa",
+      "catalogFlagSha256": "cb6cdccca0cee9779778fec5f2c7aea2ea4b2f9bc058368fa8911dd003db9a24",
+      "meanRgbDistance": 62.55
+    },
+    "NZL": {
+      "title": "New Zealand",
+      "historicalImage": "nz-flag.jpg",
+      "imageSha256": "ab1ebbde517972265553f132caf062bf97f1c0ecf01e16eaaf6599152d1ce95f",
+      "catalogFlag": "nz",
+      "catalogFlagSha256": "eac526cf4acdc5801ab20aa67cf2206bad1bf2e08715362f26d44bee44622118",
+      "meanRgbDistance": 61.63
+    },
+    "SOM": {
+      "title": "Somalia",
+      "historicalImage": "so-flag.jpg",
+      "imageSha256": "cc045e785f6bfb2e51354c0926ec061629fc64cc736e4018e74387b58698ad95",
+      "catalogFlag": "so",
+      "catalogFlagSha256": "e9e5219860091bdc26c219e1b2fcf1ee0b8bad90d1f7fd479bcc951e4d6b2b49",
+      "meanRgbDistance": 61.26
+    },
+    "MNG": {
+      "title": "Mongolia",
+      "historicalImage": "mg-flag.jpg",
+      "imageSha256": "e40727f368fb7f2dc8674599a3c87a71d09b8ce63d2f1d410634a0b27ce1b974",
+      "catalogFlag": "mn",
+      "catalogFlagSha256": "1926231811ec40e3686c7de82d401c3b4e7aa0f7aea745d14e22a20438d62c89",
+      "meanRgbDistance": 61.14
+    },
+    "NAM": {
+      "title": "Namibia",
+      "historicalImage": "wa-flag.jpg",
+      "imageSha256": "98f65eb0d8e3164abec94b91fe8a976dc6a082e4acf26f828439aeb0198b5df4",
+      "catalogFlag": "na",
+      "catalogFlagSha256": "6312c1c3598fb3a07bd2b96651ca1f1eb334db237e2597904124bbbc2a0a3f2c",
+      "meanRgbDistance": 60.92
+    },
+    "MDA": {
+      "title": "Moldova",
+      "historicalImage": "md-flag.jpg",
+      "imageSha256": "98f2ba71a2272bcc480f7545acdc447b8592d3420c1ef8567bc3d769bcfb2872",
+      "catalogFlag": "md",
+      "catalogFlagSha256": "c5e86c1b94896cab0958cdb4b62a68a7dfd35c73d957a47107563d0150bb798e",
+      "meanRgbDistance": 60.7
+    },
+    "DJI": {
+      "title": "Djibouti",
+      "historicalImage": "dj-flag.jpg",
+      "imageSha256": "b338fd1bc9bef73d35c0de683f69851856e41a1e41be140b0c63f7da768aad22",
+      "catalogFlag": "dj",
+      "catalogFlagSha256": "39bf3285dcd33f3494eea8451a51a264b960bc82ccc182f4f98a96a38dff6a7d",
+      "meanRgbDistance": 60.52
+    },
+    "SWZ": {
+      "title": "Swaziland",
+      "historicalImage": "wz-flag.jpg",
+      "imageSha256": "93630d9c2f4943fce8f0ba3c29c152cb600c9cc2cbdaf0f7b9ee06efc2b29583",
+      "catalogFlag": "sz",
+      "catalogFlagSha256": "3d81fe1e832989520837040c000bc8b00e494d0f346495cfab927460a85c4716",
+      "meanRgbDistance": 59.99
+    },
+    "TKM": {
+      "title": "Turkmenistan",
+      "historicalImage": "tx-flag.jpg",
+      "imageSha256": "17ebc54614290004d22423f1889024b6eaa0b8a922a4170e17c5316d78683178",
+      "catalogFlag": "tm-2000",
+      "catalogFlagSha256": "46c4b6a3d2651a2a14157f259984a6362c2807b9af7e2b002bff80ebf4afb597",
+      "meanRgbDistance": 59.7
+    },
+    "UKR": {
+      "title": "Ukraine",
+      "historicalImage": "up-flag.jpg",
+      "imageSha256": "4ad3a823294ca4f2e107540050475ab09f4c94d14b073a00d63febdb1e16f74a",
+      "catalogFlag": "ua",
+      "catalogFlagSha256": "bf6db60c870466aa1d6c6a7457eb32a112249d6eb47cf60a3dbbb70bd02607e4",
+      "meanRgbDistance": 58.02
+    },
+    "ISL": {
+      "title": "Iceland",
+      "historicalImage": "ic-flag.jpg",
+      "imageSha256": "125358a33951eb9a2d1fdc2335a5d71b6a21ffc4086a1922e13a12fc25ea868f",
+      "catalogFlag": "is",
+      "catalogFlagSha256": "abd31f8d18b03f03b3692ff7aaa25a707b72962973e64f1d4572f4acbd4a98ec",
+      "meanRgbDistance": 57.15
+    },
+    "KAZ": {
+      "title": "Kazakhstan",
+      "historicalImage": "kz-flag.jpg",
+      "imageSha256": "30bd59cd8ef3c0dcb27310919da8bbd6e77971c67b6c55846957a6693c5c9775",
+      "catalogFlag": "kz",
+      "catalogFlagSha256": "95acdf400506e84e610f5b9c118c1dafb51afdb180e378d826abf076f30aad56",
+      "meanRgbDistance": 56.97
+    },
+    "ZWE": {
+      "title": "Zimbabwe",
+      "historicalImage": "zi-flag.jpg",
+      "imageSha256": "b9974cd239a7833360d3df8956ed71039b8c834b918bd29d46a6e1d69aa7e2f6",
+      "catalogFlag": "zw",
+      "catalogFlagSha256": "7fb6f8cee06e42b47e5c881af69b3b51f2c1b7057d73a223749128285fbe0b81",
+      "meanRgbDistance": 56.44
+    },
+    "URY": {
+      "title": "Uruguay",
+      "historicalImage": "uy-flag.jpg",
+      "imageSha256": "4a44d440ae17f71a5e5e6cd24799f9c0acece0083483723a6efed2691b5a76c1",
+      "catalogFlag": "uy",
+      "catalogFlagSha256": "1190589a1a71bf26dc222eff59be9c393375db106120fae47cd720ef0c893006",
+      "meanRgbDistance": 56.32
+    },
+    "KEN": {
+      "title": "Kenya",
+      "historicalImage": "ke-flag.jpg",
+      "imageSha256": "ec2e360b793bc981ac3d23fed53aad6b2966e0367ed50dbb936b7247aed7ebdc",
+      "catalogFlag": "ke",
+      "catalogFlagSha256": "e72c1b065adae2e30064d274e3f8456c5bc7fb257f1a6e222a46b709818d5a76",
+      "meanRgbDistance": 55.93
+    },
+    "GBR": {
+      "title": "United Kingdom",
+      "historicalImage": "uk-flag.jpg",
+      "imageSha256": "56aa07a2d382268f76f2313aa491179cdd8c5cabe9ab6d4d160c698e5f70915f",
+      "catalogFlag": "gb",
+      "catalogFlagSha256": "961f261e7feb47d6886b7f5244bcfec0c2df7132e04aab030b9a030ded02702c",
+      "meanRgbDistance": 55.82
+    },
+    "CPV": {
+      "title": "Cape Verde",
+      "historicalImage": "cv-flag.jpg",
+      "imageSha256": "12d847f56634a881c10fc172e18f1cfc2bb6be1c80dc49b961245a4d0935a0b5",
+      "catalogFlag": "cv",
+      "catalogFlagSha256": "93576c53c53f3742e6b81cb67d7c52b11683c598b4534ffd861831f14aab1782",
+      "meanRgbDistance": 55.65
+    },
+    "NIC": {
+      "title": "Nicaragua",
+      "historicalImage": "nu-flag.jpg",
+      "imageSha256": "7d3c2e76fb90e9f3268113a49de8788a1bc572a82d2e283ed4c6f63f16f189db",
+      "catalogFlag": "ni",
+      "catalogFlagSha256": "5e7245b1f1095cd987ff371ff1f0b9a1a04f668c00dd72a92a7479c9be2408e4",
+      "meanRgbDistance": 55.42
+    },
+    "FJI": {
+      "title": "Fiji",
+      "historicalImage": "fj-flag.jpg",
+      "imageSha256": "2d6c8cddd67e230ed09070dbc640940156df8e90c324fa611044eca659f6e18b",
+      "catalogFlag": "fj",
+      "catalogFlagSha256": "d0a49e4c6d4dec1dc5bd09db3ee0ab837dc7449a91c814fc949766064ff9e73f",
+      "meanRgbDistance": 54.32
+    },
+    "DMA": {
+      "title": "Dominica",
+      "historicalImage": "do-flag.jpg",
+      "imageSha256": "ab0237c8e0dc4c9a7ef6628781b9dd93af0a26117737c9573fd9cfcf612fc14f",
+      "catalogFlag": "dm",
+      "catalogFlagSha256": "7485ba06b8f2da862ff74cb0183b251c4e9e1f9d640f31d9c28ce1b90224db6b",
+      "meanRgbDistance": 53.93
+    },
+    "USA": {
+      "title": "United States",
+      "historicalImage": "us-flag.jpg",
+      "imageSha256": "8f47c2dbb94e03230cf3b96c2f977f302c32febf7f1debd740932e4ef6c06c81",
+      "catalogFlag": "us",
+      "catalogFlagSha256": "993aa2ccbfea9f9606920a30ae60155a69672cd5180ca3512375cd7e420db45d",
+      "meanRgbDistance": 53.5
+    },
+    "NOR": {
+      "title": "Norway",
+      "historicalImage": "no-flag.jpg",
+      "imageSha256": "ac49e977e12f8606b35a870bcc961da9f80934a904a76e5811c339bc5c4f7cb8",
+      "catalogFlag": "no",
+      "catalogFlagSha256": "55a322c45d0ad778a981ea060b203cfc9885dff322534c36aeca5c0a2337092f",
+      "meanRgbDistance": 53.31
+    },
+    "LKA": {
+      "title": "Sri Lanka",
+      "historicalImage": "ce-flag.jpg",
+      "imageSha256": "6f966f889926780b7989eb04b51838a4384336663e467ee46a183592ecb02829",
+      "catalogFlag": "lk",
+      "catalogFlagSha256": "0a577395b039c3a1ca5a04f53ab385c444649e806ef0bba671484bd00651212d",
+      "meanRgbDistance": 53.05
+    },
+    "LBY": {
+      "title": "Libya",
+      "historicalImage": "ly-flag.jpg",
+      "imageSha256": "1b323423cca98e73042c7eab3d88bacc3912c44dd41e7720026b31220a4bc266",
+      "catalogFlag": "ly-2000",
+      "catalogFlagSha256": "0e9f22f97964a610593eaaecacc305106f7ac122d12bd0fb2c1025fcef878a9d",
+      "meanRgbDistance": 52.73
+    },
+    "MDV": {
+      "title": "Maldives",
+      "historicalImage": "mv-flag.jpg",
+      "imageSha256": "4b5e6b8efb54fbf282e06913a5b935f0a0d4b5bec33fcf056fc3a437c72ef9c6",
+      "catalogFlag": "mv",
+      "catalogFlagSha256": "d48ef15ad54e46e1628e8a984691b07382a0cb12db66f6add272fbb3c2ccb411",
+      "meanRgbDistance": 52.33
+    },
+    "ZAF": {
+      "title": "South Africa",
+      "historicalImage": "sf-flag.jpg",
+      "imageSha256": "355b003424a0e2a9533f4efb98875f11ae5c2155b46ac5758d386a1b24f9936a",
+      "catalogFlag": "za",
+      "catalogFlagSha256": "1ff8627df2bcb0701b97504e84acd49f16633e3b614b5aaf428458d4616f9980",
+      "meanRgbDistance": 52.28
+    },
+    "GTM": {
+      "title": "Guatemala",
+      "historicalImage": "gt-flag.jpg",
+      "imageSha256": "bae09780bb96ca14b96eaba64e329cd6cd626a7f050eb1d6ceca056906592570",
+      "catalogFlag": "gt",
+      "catalogFlagSha256": "5db50850912b8fac7b4f69419e5aa088f993c56c0a08db85650b6b8460a94f09",
+      "meanRgbDistance": 51.52
+    },
+    "CUB": {
+      "title": "Cuba",
+      "historicalImage": "cu-flag.jpg",
+      "imageSha256": "8c16bf69224da64d98513a5ecd455f8e916618c3d2aff721aa92cfa77c67faae",
+      "catalogFlag": "cu",
+      "catalogFlagSha256": "4e6b50ef55ca849522195403672990b92bfb1bd599368a6728d46215c739938b",
+      "meanRgbDistance": 50.62
+    },
+    "PHL": {
+      "title": "Philippines",
+      "historicalImage": "rp-flag.jpg",
+      "imageSha256": "132ad94fbaf524146283e126dae6c2fc2ae0604ca6e2ab790f3727028a66958f",
+      "catalogFlag": "ph",
+      "catalogFlagSha256": "03006c08218ddf2401b044f804ada6e7bb89de5900f0cb70ee1e4fcb76b03aa4",
+      "meanRgbDistance": 50.51
+    },
+    "GRC": {
+      "title": "Greece",
+      "historicalImage": "gr-flag.jpg",
+      "imageSha256": "14bed82bd565e9403bc3bbc013ce1ef99a1137ebc6d9ae81f7554e801990cc36",
+      "catalogFlag": "gr",
+      "catalogFlagSha256": "0cca44147e545fdb9368af46c5086bec495569041150c7b91379a8b7eb0dbd06",
+      "meanRgbDistance": 50.43
+    },
+    "ZMB": {
+      "title": "Zambia",
+      "historicalImage": "za-flag.jpg",
+      "imageSha256": "ebc2507e443d780ec8a5b93b8247ba5224ee7814927b06286731dda6acf988dd",
+      "catalogFlag": "zm",
+      "catalogFlagSha256": "98511b89e18ff0a8c00d9a917448025683997bfb775dd0978bb7fd57dbb7e6cb",
+      "meanRgbDistance": 50.06
+    },
+    "STP": {
+      "title": "Sao Tome and Principe",
+      "historicalImage": "tp-flag.jpg",
+      "imageSha256": "776944cf31671b57d7b743bec0cc5644e6e5a7457a519229c3b682d6d05a2cd2",
+      "catalogFlag": "st",
+      "catalogFlagSha256": "97201de278448944b5971c79abc5d763c50012338cc0d0a299d12e016aa4fe75",
+      "meanRgbDistance": 48.58
+    },
+    "SUR": {
+      "title": "Suriname",
+      "historicalImage": "ns-flag.jpg",
+      "imageSha256": "e4b3c60230e9dc9f3ee417e063a5c1cc282d32d3f77e0c20fcbe4fa43fd8ef7c",
+      "catalogFlag": "sr",
+      "catalogFlagSha256": "c9eb90f9e0f9b84de3c3f577b2c5d5af5e770032b20dfb9733ec74539085efdf",
+      "meanRgbDistance": 48.27
+    },
+    "GRD": {
+      "title": "Grenada",
+      "historicalImage": "gj-flag.jpg",
+      "imageSha256": "6c70e02bf1df03459307092168732d49cc3e5c93162c977aceca7449aff96f80",
+      "catalogFlag": "gd",
+      "catalogFlagSha256": "6cca5c40146ccf19ccd3317d33c79cbd331c05e9dca209372b5dc25576ccfef4",
+      "meanRgbDistance": 48.03
+    },
+    "BRA": {
+      "title": "Brazil",
+      "historicalImage": "br-flag.jpg",
+      "imageSha256": "fd0f653f5303ba661fc9b3e27f437abc8dc34206855e46896a12741f6f55b46f",
+      "catalogFlag": "br",
+      "catalogFlagSha256": "7a215b0d515b420365eba35917f02bf7f598de59b662308e1be181ca298aec07",
+      "meanRgbDistance": 47.48
+    },
+    "PRT": {
+      "title": "Portugal",
+      "historicalImage": "po-flag.jpg",
+      "imageSha256": "9936b153cc6e60f64d643d680a785266913ebc2e242cd2a4955708067015c227",
+      "catalogFlag": "pt",
+      "catalogFlagSha256": "9c97c6475c57910b84a67d50e2d29a8f8a99baa0ae8224b7f8fdc53a86e43693",
+      "meanRgbDistance": 46.82
+    },
+    "VCT": {
+      "title": "Saint Vincent and the Grenadines",
+      "historicalImage": "vc-flag.jpg",
+      "imageSha256": "87ff25f262040fbfa9508d4956ef1c3437004b17d4eae1b12a79116d24e5d1c1",
+      "catalogFlag": "vc",
+      "catalogFlagSha256": "860e1ac8b19914e3f09fe68f0e2b9e775551bbbeae84f18648fd9c9622e17410",
+      "meanRgbDistance": 46.05
+    },
+    "MOZ": {
+      "title": "Mozambique",
+      "historicalImage": "mz-flag.jpg",
+      "imageSha256": "9b0f9b5678ac4888ac18458d0527da901726e039cb716787e3b0627504161d80",
+      "catalogFlag": "mz",
+      "catalogFlagSha256": "f9cfc6cd306778617b0631506feb875cc455b755ba581690c4b84c65d4bcd1a8",
+      "meanRgbDistance": 45.51
+    },
+    "KOR": {
+      "title": "Korea, South",
+      "historicalImage": "ks-flag.jpg",
+      "imageSha256": "7b9e5fd1b830e780d16f8804861a732150e287a77da75ae3471999b33b567bf0",
+      "catalogFlag": "kr-2000",
+      "catalogFlagSha256": "243243577d2f43a556402b66adf46cdb01bb5c5be08280aa0ae9088551553af9",
+      "meanRgbDistance": 45.49
+    },
+    "BRB": {
+      "title": "Barbados",
+      "historicalImage": "bb-flag.jpg",
+      "imageSha256": "b6ed5ed963b0de1286926c5f50cc994aeb5ea3b09903337b0d107a65fcb8fb25",
+      "catalogFlag": "bb",
+      "catalogFlagSha256": "7e1d066c2dff269bf1967e33d2deee0e9ee7c09a04f7f8cbc7498e6dd16dc2c4",
+      "meanRgbDistance": 45.31
+    },
+    "THA": {
+      "title": "Thailand",
+      "historicalImage": "th-flag.jpg",
+      "imageSha256": "11cf5fb8496ad6ec313c7f6e96fd9351069e6455ded6db362d4f002d37d23d06",
+      "catalogFlag": "th",
+      "catalogFlagSha256": "ed19e5f730c6a112f3c4f4ea5e3a834e7116ddfffc0b3404890652f4f8952fe9",
+      "meanRgbDistance": 45.23
+    },
+    "LAO": {
+      "title": "Laos",
+      "historicalImage": "la-flag.jpg",
+      "imageSha256": "58e43ca4d59ebcc0025da858a385b89579a380c0e5081ba96dca7be05d7386e1",
+      "catalogFlag": "la",
+      "catalogFlagSha256": "daee8ca2839fda529067bb606dac7220b43cc3d5a8846e4453ef545d449b90e9",
+      "meanRgbDistance": 45
+    },
+    "HTI": {
+      "title": "Haiti",
+      "historicalImage": "ha-flag.jpg",
+      "imageSha256": "dcaa53270e7f157c10ccb9dd19f3887cec222b3e0eedbe76e8054229325d31e7",
+      "catalogFlag": "ht",
+      "catalogFlagSha256": "5a2f3361b6c573b43cc9cbdb495f9ca30b0c38623e574c0554cd18240f6bb52b",
+      "meanRgbDistance": 44.88
+    },
+    "LTU": {
+      "title": "Lithuania",
+      "historicalImage": "lh-flag.jpg",
+      "imageSha256": "b64b0161b03654e558386f1af34fc4e6b6c3af5abdc9e3f1b67a6f1caf076607",
+      "catalogFlag": "lt",
+      "catalogFlagSha256": "1414d316b66fc15e7183b980ea7c43da7924a1010028f62bce649c439f8478c3",
+      "meanRgbDistance": 44.71
+    },
+    "LIE": {
+      "title": "Liechtenstein",
+      "historicalImage": "ls-flag.jpg",
+      "imageSha256": "93ac52d0d3411e84141e6a536a3bdf607aecb65203e5be8845fbbdd4d5ee5304",
+      "catalogFlag": "li",
+      "catalogFlagSha256": "cdd78a4e32e6af83550dfab7bb1241af466df8e837b1f534534bb458eb5e0c34",
+      "meanRgbDistance": 44.65
+    },
+    "BHS": {
+      "title": "Bahamas, The",
+      "historicalImage": "bf-flag.jpg",
+      "imageSha256": "47ffbd8db5badcfc95a1b759a963b2a8a504f6607ff3e52a19054180741fdb71",
+      "catalogFlag": "bs",
+      "catalogFlagSha256": "3017708a48b64f5fa0d5946f5afeef0a6e3fcc2612db235fe5dfd41fc95a88dc",
+      "meanRgbDistance": 44.27
+    },
+    "BLR": {
+      "title": "Belarus",
+      "historicalImage": "bo-flag.jpg",
+      "imageSha256": "dcd1bd3ad9b823381511139cd535f315b06843f4ce75953b8eeabc409246caa2",
+      "catalogFlag": "by-2000",
+      "catalogFlagSha256": "63705c34f919a13449ad68b4d1dd045a64ecf97332b3e60e6ef156967be9d5b6",
+      "meanRgbDistance": 43.8
+    },
+    "LVA": {
+      "title": "Latvia",
+      "historicalImage": "lg-flag.jpg",
+      "imageSha256": "1d511e0c5dd0173e738768781eab3affbca8171ce0b1e68f1003ca230cd8a461",
+      "catalogFlag": "lv",
+      "catalogFlagSha256": "4a7aecc4a55aa35f6af108c01a914974c5bc7b64e73a9d994325bbf00e6d1f11",
+      "meanRgbDistance": 43.67
+    },
+    "GNB": {
+      "title": "Guinea-Bissau",
+      "historicalImage": "pu-flag.jpg",
+      "imageSha256": "8dada81d3260ebfbc611482a7a6ce5caeddcfdd0e140dc47d268a149e30a91fd",
+      "catalogFlag": "gw",
+      "catalogFlagSha256": "bdfc752d680662132893b18d3344004f74ff9f7abcb21890607574ca81b82b16",
+      "meanRgbDistance": 43.24
+    },
+    "BDI": {
+      "title": "Burundi",
+      "historicalImage": "by-flag.jpg",
+      "imageSha256": "d83f8e518f36422f0769bdf5f2dc608ff1bc5f3401f0c2e3bd263b3ffb6a71f2",
+      "catalogFlag": "bi",
+      "catalogFlagSha256": "bd98971f6c5625ca5061621a79c226e17975bc4ae4389e02062320b59f01ce96",
+      "meanRgbDistance": 43.13
+    },
+    "NGA": {
+      "title": "Nigeria",
+      "historicalImage": "ni-flag.jpg",
+      "imageSha256": "a4a92cb647b7b1f6cd176abedc5d533ac5ce3e478e6db65d168a6d4d594789d4",
+      "catalogFlag": "ng",
+      "catalogFlagSha256": "c7f4616552641c77d558c0270fb10c81b09a61495e1960401a36d6666232a3c6",
+      "meanRgbDistance": 42.64
+    },
+    "TGO": {
+      "title": "Togo",
+      "historicalImage": "to-flag.jpg",
+      "imageSha256": "3f041d7b3e5940ad729b8121287b9b20dc680ba25c7886031acc3ed76b4c015e",
+      "catalogFlag": "tg",
+      "catalogFlagSha256": "8b016956b44cd3414604096c60aaf25c310db2871df67de50e332e233a479879",
+      "meanRgbDistance": 42.41
+    },
+    "ECU": {
+      "title": "Ecuador",
+      "historicalImage": "ec-flag.jpg",
+      "imageSha256": "fd19e561bd9f4ab17934f5124c1f9817f6f9e3e897c5286a787c4f90c0ad94f7",
+      "catalogFlag": "ec",
+      "catalogFlagSha256": "3f62be182803a8ee8deb05fc885e3f37842806dfb68a6a28e1d64d69a8f802a9",
+      "meanRgbDistance": 41.92
+    },
+    "GUY": {
+      "title": "Guyana",
+      "historicalImage": "gy-flag.jpg",
+      "imageSha256": "b3d5cf2fe7c631b4f4cf7d1c288c2e960210db9f4d53628ab562922b5e492cca",
+      "catalogFlag": "gy",
+      "catalogFlagSha256": "5293768b8567ad6282e802484d825d48b922a2a4372884011e2f7e18d29813bb",
+      "meanRgbDistance": 41.67
+    },
+    "KIR": {
+      "title": "Kiribati",
+      "historicalImage": "kr-flag.jpg",
+      "imageSha256": "382271d97e143f1b7d168c971c9e9ea551ec274af86adaf016e8525ba623d0f4",
+      "catalogFlag": "ki",
+      "catalogFlagSha256": "0a449b185d25a171344970f61e6f6a98c76ef78a9d2ca170baf13844d0e9c1aa",
+      "meanRgbDistance": 41.32
+    },
+    "UZB": {
+      "title": "Uzbekistan",
+      "historicalImage": "uz-flag.jpg",
+      "imageSha256": "910e8305f334bea239a10b812302e9ae4cb4c3c2bc25cfa2a4e8e5357537a7a8",
+      "catalogFlag": "uz",
+      "catalogFlagSha256": "556b661e8d6640f3255f8fc53b30abef5b5921d86bb568be28fc4edd1dd11534",
+      "meanRgbDistance": 41.3
+    },
+    "JOR": {
+      "title": "Jordan",
+      "historicalImage": "jo-flag.jpg",
+      "imageSha256": "18779914b7f6a9fb8c9462618ef827cd2f5b0ee2dcad48e8f1ea6da849d53192",
+      "catalogFlag": "jo",
+      "catalogFlagSha256": "805d6399e7ed2faa4bf80dc0f05bedf702ca34052ad55c2780ba702cfbcc8ac3",
+      "meanRgbDistance": 41.24
+    },
+    "LCA": {
+      "title": "Saint Lucia",
+      "historicalImage": "st-flag.jpg",
+      "imageSha256": "2abf6333e924a50b2a6d6dca03560cc50291d3dc34ef09510ed5e32f9a5da785",
+      "catalogFlag": "lc-2000",
+      "catalogFlagSha256": "6fc1cffe70a64fe55a8e075f6ff2a29f9c3d1f8d0b6da5f09934b77c3e9cc88c",
+      "meanRgbDistance": 41.1
+    },
+    "SEN": {
+      "title": "Senegal",
+      "historicalImage": "sg-flag1.jpg",
+      "imageSha256": "57f33ff3b65709f86576dda4b36c62ecc6b978878c5bbdfdf2fc4794175542c1",
+      "catalogFlag": "sn",
+      "catalogFlagSha256": "bbc161a19baa72237d1289203d3587b1516da141894db58900c8996351ca2b17",
+      "meanRgbDistance": 41.06
+    },
+    "RWA": {
+      "title": "Rwanda",
+      "historicalImage": "rw-flag.jpg",
+      "imageSha256": "4f502024d23537c404903b527b0f946e03d7121e96b56c2ceee7c0755bfc04c5",
+      "catalogFlag": "rw-2000",
+      "catalogFlagSha256": "ea05b6a92aa4050fe779b7852f869fb3db8233eea369edb99cdc599e09b23d90",
+      "meanRgbDistance": 40.84
+    },
+    "TCD": {
+      "title": "Chad",
+      "historicalImage": "cd-flag.jpg",
+      "imageSha256": "20428450c14b90348bbfa2d7dd1706a4e68bbffc719b57d902689f8053b22cd9",
+      "catalogFlag": "td",
+      "catalogFlagSha256": "240f8fe31fcda4c9ecd5216f20b38d3736b548a18b1026d67821734126b399df",
+      "meanRgbDistance": 40.78
+    },
+    "ESP": {
+      "title": "Spain",
+      "historicalImage": "sp-flag.jpg",
+      "imageSha256": "05e39dab091981c54b0526665d4565707339c1122e943d9ed3c24adf9c22f2fb",
+      "catalogFlag": "es",
+      "catalogFlagSha256": "8d12126ab825f3d71e28631cb243feeda2fd73499c9662d627b4b121ebfd794d",
+      "meanRgbDistance": 40.77
+    },
+    "CMR": {
+      "title": "Cameroon",
+      "historicalImage": "cm-flag.jpg",
+      "imageSha256": "582c0e02a651b4c2fbac3045a48f4cd4d4201ec00f15747a22a8858b7e23a3c6",
+      "catalogFlag": "cm",
+      "catalogFlagSha256": "a7817c2eb9322e2ddb109ac8e5a2fc9d4548bbd74475a67b000231b39bf26fa6",
+      "meanRgbDistance": 40.72
+    },
+    "AND": {
+      "title": "Andorra",
+      "historicalImage": "an-flag.jpg",
+      "imageSha256": "1968c6334cb355a2113508a96e2a99ffe5d77e5dfa027f8bf7046217eca452fe",
+      "catalogFlag": "ad",
+      "catalogFlagSha256": "29813aeae7b3e3a23a9e6b4393edc0ca20efabd4b8c5118c7afac6283bec0171",
+      "meanRgbDistance": 40.56
+    },
+    "ETH": {
+      "title": "Ethiopia",
+      "historicalImage": "et-flag.jpg",
+      "imageSha256": "008a47197240cc331f9efd1721c0c10645b79ebb35833c0776d27b83e529bb4d",
+      "catalogFlag": "et-2000",
+      "catalogFlagSha256": "f739f722731aed0d5fe934241e4b2ce619364c42aaac5d4e3273f5631ac0443e",
+      "meanRgbDistance": 40.56
+    },
+    "DNK": {
+      "title": "Denmark",
+      "historicalImage": "da-flag.jpg",
+      "imageSha256": "520305496c713e1bc0cdf2a7ef2a9b5cc41ae7bf8d3838019b9c3a49370fc882",
+      "catalogFlag": "dk",
+      "catalogFlagSha256": "1431ede0732c2097c7a9025bf7efd03d1c9b8b29ccd1817ab9e95645597476b5",
+      "meanRgbDistance": 40.14
+    },
+    "DOM": {
+      "title": "Dominican Republic",
+      "historicalImage": "dr-flag.jpg",
+      "imageSha256": "bde33f719deda4be949ee44f9103be0402ef5a293ef56d47b85a7e462a7a3349",
+      "catalogFlag": "do",
+      "catalogFlagSha256": "5d83e4b8edfe097cebf1a0604785a99438ac5a4e80aa1c4fecdf87adb2c22bbd",
+      "meanRgbDistance": 40.02
+    },
+    "VUT": {
+      "title": "Vanuatu",
+      "historicalImage": "nh-flag.jpg",
+      "imageSha256": "a3cefe54a620512320913cb54e6d5967d2b7c253bd7e0c3d9fd92ceec3a4e1c2",
+      "catalogFlag": "vu",
+      "catalogFlagSha256": "40d46873fdede31c792e903581b239804d55c54b8609bbc35548ac17b67bd957",
+      "meanRgbDistance": 39.76
+    },
+    "CAF": {
+      "title": "Central African Republic",
+      "historicalImage": "ct-flag.jpg",
+      "imageSha256": "df482db86ca4ca98f76a10ab2809938d8fde8fb77a0c419322d6fbed62de9929",
+      "catalogFlag": "cf",
+      "catalogFlagSha256": "5812e11cfbd62705b9b862dae8a034573b6bd00efbcdcece728fcb2981a4e4cf",
+      "meanRgbDistance": 39.55
+    },
+    "COM": {
+      "title": "Comoros",
+      "historicalImage": "cn-flag.jpg",
+      "imageSha256": "d8cc4b864c9f15f826993706fcb785968f3f5a61f301d8510527004163b56197",
+      "catalogFlag": "km-2000",
+      "catalogFlagSha256": "8c5996b1d895e6cf9c8e2c3a9eeafaef9776698bd346b7761291c96209d0fe58",
+      "meanRgbDistance": 39.41
+    },
+    "PLW": {
+      "title": "Palau",
+      "historicalImage": "ps-flag.jpg",
+      "imageSha256": "ada178bdd3b8fe23653639f2f06a25715674988305cfdd0d233ae0980161d196",
+      "catalogFlag": "pw",
+      "catalogFlagSha256": "108f4783cb85f7e048cc6d176586490e0845399f43c9d39ee643c61ac5e05fe6",
+      "meanRgbDistance": 39.37
+    },
+    "VEN": {
+      "title": "Venezuela",
+      "historicalImage": "ve-flag.jpg",
+      "imageSha256": "8134f890b59efa7deb0d08e77b1b087e1743731ab7a4eba3db3a7f274a39528e",
+      "catalogFlag": "ve-2000",
+      "catalogFlagSha256": "da688801eb6bf39740585f095bbbe202654d9fb64d806ee3f2bf9b9ce1a27021",
+      "meanRgbDistance": 39.35
+    },
+    "TON": {
+      "title": "Tonga",
+      "historicalImage": "tn-flag.jpg",
+      "imageSha256": "3c7e462425ddbf05ccfa623613200c2595bfb456855ca19ed8bd2c62154ae52d",
+      "catalogFlag": "to",
+      "catalogFlagSha256": "a4e8d0f065726d62181d28b43ee305be55ee6c769f41d9580e0fa97a60a3ec11",
+      "meanRgbDistance": 39.22
+    },
+    "CHE": {
+      "title": "Switzerland",
+      "historicalImage": "sz-flag.jpg",
+      "imageSha256": "9efe90eb249a9b37b1ee9bfcdcea7e1b4c9b1c3a04b4c6bcdfac10c30405bf40",
+      "catalogFlag": "ch",
+      "catalogFlagSha256": "126bdb48e3c624f3f5bebfd8d9b53794ba23f96e23c84bd143ab5496fa4a732a",
+      "meanRgbDistance": 39.14
+    },
+    "WSM": {
+      "title": "Samoa",
+      "historicalImage": "ws-flag.jpg",
+      "imageSha256": "b8b4f65fd7f04ee32c49949515c27bc77a368c27aea064e39d64cdbf4c3a8c99",
+      "catalogFlag": "ws",
+      "catalogFlagSha256": "a4e02b1bb5f8eca2b293bc050d69db81ad96ea58824a0fa44b8887049144fc67",
+      "meanRgbDistance": 38.67
+    },
+    "NER": {
+      "title": "Niger",
+      "historicalImage": "ng-flag.jpg",
+      "imageSha256": "ce7f07142d2c0497f1901fa0be60d98fa4a1bfa8bd5e21067a06e95a3a4fc3d6",
+      "catalogFlag": "ne",
+      "catalogFlagSha256": "6e80e9e159fc1ba5453db40b19dfeaffff10bd8bd27daa6dc4defab43bb50a52",
+      "meanRgbDistance": 38.07
+    },
+    "ERI": {
+      "title": "Eritrea",
+      "historicalImage": "er-flag.jpg",
+      "imageSha256": "5a4eac600a57fa1f38d8fd712cd34a7e73c40d86a4664c08b23b57a040dd6cfa",
+      "catalogFlag": "er",
+      "catalogFlagSha256": "6908b33fd4d4c83a8a8debaffd9bcb1a1fc3818da6362645aa1ff5031137fccd",
+      "meanRgbDistance": 38.03
+    },
+    "GHA": {
+      "title": "Ghana",
+      "historicalImage": "gh-flag.jpg",
+      "imageSha256": "53a927231d2209475c77f905e4fa5c1aa12689a3a2523748891b9e5af5d8a178",
+      "catalogFlag": "gh",
+      "catalogFlagSha256": "3197a57edd600e5dce84efd9fe5eb5fd7a6325ab34f17e84d5642322e334a974",
+      "meanRgbDistance": 38.01
+    },
+    "BTN": {
+      "title": "Bhutan",
+      "historicalImage": "bt-flag.jpg",
+      "imageSha256": "9a871843847e09b57ba936b72209a69e9b7e4eb4e1551713c5b32f8450654d4e",
+      "catalogFlag": "bt",
+      "catalogFlagSha256": "eea8ad90bdf11fe814e4640a8397511f94a547fbd2a305a90bec9b94c6ac263b",
+      "meanRgbDistance": 37.98
+    },
+    "LSO": {
+      "title": "Lesotho",
+      "historicalImage": "lt-flag.jpg",
+      "imageSha256": "589e585a61e92c7482fe8fe86ce037ac43a6769a2b12ff9167141dab331ae134",
+      "catalogFlag": "ls-2000",
+      "catalogFlagSha256": "0f923c563dcab6064d44eea33477a495fb25d0ffb29cc99faee01fb51518ac9c",
+      "meanRgbDistance": 37.85
+    },
+    "KHM": {
+      "title": "Cambodia",
+      "historicalImage": "cb-flag.jpg",
+      "imageSha256": "f2e145e36ccbdd06683ebc96ef9f3c450c9a542b8d22c16aaca6aaad0989cb5d",
+      "catalogFlag": "kh",
+      "catalogFlagSha256": "64f2c99aabec84027adcf1daef1d7b644aa7a0ee525b3af07bdd5ea2d5360084",
+      "meanRgbDistance": 37.82
+    },
+    "SYC": {
+      "title": "Seychelles",
+      "historicalImage": "se-flag.jpg",
+      "imageSha256": "8bd76e3bc1009951682d2a0f5f3c115c1c1cb071c35974fa7c7d4389d19f9d92",
+      "catalogFlag": "sc",
+      "catalogFlagSha256": "5e981beb86dc3c8b25a6e8629d6c1be9259a57826df3cac9c02a84e73f2f2f48",
+      "meanRgbDistance": 37.52
+    },
+    "MYS": {
+      "title": "Malaysia",
+      "historicalImage": "my-flag.jpg",
+      "imageSha256": "afab5435d7b33358139ab4e9e90c05c6c6880ea61e9970d6c252052ea5f1bb96",
+      "catalogFlag": "my",
+      "catalogFlagSha256": "01f1d6a0d4acee1a8ff14d0f08e00064c64098f0abe393047caa5cedc79e20c4",
+      "meanRgbDistance": 37.35
+    },
+    "SVN": {
+      "title": "Slovenia",
+      "historicalImage": "si-flag.jpg",
+      "imageSha256": "7cdf8e78d7d3cfd6e4fdf271f7594718ff66f3e078b0180ce8b3038341757858",
+      "catalogFlag": "si",
+      "catalogFlagSha256": "8959c633be7d5b33039add9404d99ebba8861be5bc730715f89d7012cbcead1c",
+      "meanRgbDistance": 36.82
+    },
+    "CRI": {
+      "title": "Costa Rica",
+      "historicalImage": "cs-flag.jpg",
+      "imageSha256": "d7ac34d61c19b5e7d584a8106636690a8113c2179d573df748258c0977244c68",
+      "catalogFlag": "cr",
+      "catalogFlagSha256": "b6697da4771fa14e422f6871922e5b61a57c0ab50f2d0e98e29b76471278cdb7",
+      "meanRgbDistance": 36.4
+    },
+    "SMR": {
+      "title": "San Marino",
+      "historicalImage": "sm-flag.jpg",
+      "imageSha256": "a99a15a8d998e5184b431d3a5345772d4d627856c58747002427938c8a29c594",
+      "catalogFlag": "sm",
+      "catalogFlagSha256": "7349f87b0bc949eed2d99ffeb4300d0716175b69bb07a1e3a3c64b0a253e5d38",
+      "meanRgbDistance": 35.92
+    },
+    "GNQ": {
+      "title": "Equatorial Guinea",
+      "historicalImage": "ek-flag.jpg",
+      "imageSha256": "820b95c79026d898e617b69b9d7a2a39b9490105da5d656175cbaf2ce8b18834",
+      "catalogFlag": "gq",
+      "catalogFlagSha256": "a4967e5fed867194d378db3b433f6e484728bba44e703b79ed13e9a3e2e34a42",
+      "meanRgbDistance": 35.82
+    },
+    "TWN": {
+      "title": "Taiwan",
+      "historicalImage": "tw-flag.jpg",
+      "imageSha256": "41f081092f81f7dd4123e932f0eadccdb0f17c09d13f18522bfd0d0cddba73e8",
+      "catalogFlag": "tw",
+      "catalogFlagSha256": "1623cfbb18e5d6e8750722b97f2d51c4bf1dbf9da05dd7b274178aa512dd9f4c",
+      "meanRgbDistance": 35.59
+    },
+    "HND": {
+      "title": "Honduras",
+      "historicalImage": "ho-flag.jpg",
+      "imageSha256": "da75cc5f2107c7a1eed0c8c2a349dab80bf23f45ecc2700182733f0568f1fe4c",
+      "catalogFlag": "hn",
+      "catalogFlagSha256": "2bb77138a02c1bdcd6eca1264f4741516abd240d15c293da2937fb91e83067e4",
+      "meanRgbDistance": 35.42
+    },
+    "MEX": {
+      "title": "Mexico",
+      "historicalImage": "mx-flag.jpg",
+      "imageSha256": "b80ccaef3a2bf3c2afa2eb809ba0983ca731f4e67b6362d9ab8b902be664b102",
+      "catalogFlag": "mx",
+      "catalogFlagSha256": "ef7046da1e1928cdabbed55bc9aa91d4cac3f5233afcdc7c2952bf4e226ecadf",
+      "meanRgbDistance": 35.33
+    },
+    "MUS": {
+      "title": "Mauritius",
+      "historicalImage": "mp-flag.jpg",
+      "imageSha256": "95d50f434e6a04952ab1805d525e0a53bf2b84c68e14c9cda0ff5cab37cb19c4",
+      "catalogFlag": "mu",
+      "catalogFlagSha256": "25fce46012aa9706fa1f1faa9bd695bfec2da4a66eaa221368137d3842f1a613",
+      "meanRgbDistance": 35.24
+    },
+    "ISR": {
+      "title": "Israel",
+      "historicalImage": "is-flag.jpg",
+      "imageSha256": "a366910f7d7865cf265d7bf9b1914a9755a1f0a57d9110e2ef5eaf40b8a41a73",
+      "catalogFlag": "il",
+      "catalogFlagSha256": "029f96749572305992bc3fbbfa23bf59d3a9b2d12a913f3b5416b91b8aa566cb",
+      "meanRgbDistance": 34.99
+    },
+    "BFA": {
+      "title": "Burkina Faso",
+      "historicalImage": "uv-flag.jpg",
+      "imageSha256": "4caee9ca23803068342b4e9de05afa7b6712e838204f28b119c080e0c9810c5e",
+      "catalogFlag": "bf",
+      "catalogFlagSha256": "b756a747e87d31a7318b1bd0e1a3f9b67b52982aa3b469ab7cd078da9dc0b743",
+      "meanRgbDistance": 34.75
+    },
+    "TUR": {
+      "title": "Turkey",
+      "historicalImage": "tu-flag.jpg",
+      "imageSha256": "d18773f64c6c223dfa5f39620033192a714c590f9f2c88c07759ca1b53a5542e",
+      "catalogFlag": "tr",
+      "catalogFlagSha256": "c2019b68b39f19407960728250adf972d53166be1850aaf50e45744bf216b423",
+      "meanRgbDistance": 34.2
+    },
+    "LBR": {
+      "title": "Liberia",
+      "historicalImage": "li-flag.jpg",
+      "imageSha256": "7c056bf97d8f24dd483362ed6a6c0f77cb5925a4c8567cdf8e031534cedad953",
+      "catalogFlag": "lr",
+      "catalogFlagSha256": "dbfb27a821bc3f659db49dc3f5d886de4ca4631a03a7d22f68ff85ecff04fe46",
+      "meanRgbDistance": 34.06
+    },
+    "DZA": {
+      "title": "Algeria",
+      "historicalImage": "ag-flag.jpg",
+      "imageSha256": "5e6e41283120752da1fbb13c32325bfca692ebef76f31a19673ff8202c2890a3",
+      "catalogFlag": "dz",
+      "catalogFlagSha256": "d42ef131a2afd623f617ac76a567afc91d73f51e5fdc14d0ee6e9a9748616944",
+      "meanRgbDistance": 34.02
+    },
+    "HRV": {
+      "title": "Croatia",
+      "historicalImage": "hr-flag.jpg",
+      "imageSha256": "1d091c6829151bad36932b359322a8833b1824e308cd3040d16294a905175f00",
+      "catalogFlag": "hr",
+      "catalogFlagSha256": "80215b2d2872f727b3aed0a78b6ce9b87ebd69cfda927a5288fb6fd54504e2d1",
+      "meanRgbDistance": 33.78
+    },
+    "MKD": {
+      "title": "Macedonia, The Former Yugoslav Republic of",
+      "historicalImage": "mk-flag.jpg",
+      "imageSha256": "97188e190e6d6eaf42ee359152d57595e67b668ed030656fa35fb53d08972056",
+      "catalogFlag": "mk",
+      "catalogFlagSha256": "f2911a735267bb25e67ef2526c7bedb7e1b1558dcc3779c0cbb27cefbd8cdb00",
+      "meanRgbDistance": 33.71
+    },
+    "TTO": {
+      "title": "Trinidad and Tobago",
+      "historicalImage": "td-flag.jpg",
+      "imageSha256": "6aa8ab182e6e8c35d8357d151ec575b9eb0fc6ff3ba193bbd6f24f6d8ab13d4b",
+      "catalogFlag": "tt",
+      "catalogFlagSha256": "45537aa2e218106bcae5b6077bf9ec71f76fea06a058351ffb0eade7a54959b9",
+      "meanRgbDistance": 33.55
+    },
+    "MDG": {
+      "title": "Madagascar",
+      "historicalImage": "ma-flag.jpg",
+      "imageSha256": "1a48a1a6132be05240024df76dc70187cf8893923b9a42f8702f95be765b225b",
+      "catalogFlag": "mg",
+      "catalogFlagSha256": "050d2351b3f1ab09766269da5af744d0be162be9ae53462511c690df0748b621",
+      "meanRgbDistance": 33.29
+    },
+    "MAR": {
+      "title": "Morocco",
+      "historicalImage": "mo-flag.jpg",
+      "imageSha256": "9ad2c39702bd1fddcf3727bc72738e7b03312a4bc341cdbdf88e45453f11b63c",
+      "catalogFlag": "ma",
+      "catalogFlagSha256": "f9cce14f867e57000e439ed992c262e220ceb0408d851703e89d297f3647096d",
+      "meanRgbDistance": 32.5
+    },
+    "OMN": {
+      "title": "Oman",
+      "historicalImage": "mu-flag.jpg",
+      "imageSha256": "b7a380b0b8142964d63b3dac7272089e6346cc0c2d332150898397bbd786b717",
+      "catalogFlag": "om",
+      "catalogFlagSha256": "30a82ea9f1aa36370c33ca20b392f051095e0225c630601437c84c95109128f3",
+      "meanRgbDistance": 32.31
+    },
+    "SVK": {
+      "title": "Slovakia",
+      "historicalImage": "lo-flag.jpg",
+      "imageSha256": "643501cd664c9e03627cd579ff2b7dea9d2c5ec1a8b3fc58bd4fc274c196fc09",
+      "catalogFlag": "sk",
+      "catalogFlagSha256": "743593fb4add10ac1c51e5a544741062072ece182466730309967325f50cb8d9",
+      "meanRgbDistance": 32.31
+    },
+    "JAM": {
+      "title": "Jamaica",
+      "historicalImage": "jm-flag.jpg",
+      "imageSha256": "aaff614b4db4f74675ed550d746db2ada2e97a2c9928b997b01ff2b8521d7720",
+      "catalogFlag": "jm",
+      "catalogFlagSha256": "edcbd982c2c70b74845104284846f1eb6f0720f5c4eb0e6043c67a41c636f0e3",
+      "meanRgbDistance": 32.05
+    },
+    "TUN": {
+      "title": "Tunisia",
+      "historicalImage": "ts-flag.jpg",
+      "imageSha256": "7d0b741859416e952e56a464d254a36f4e016087592bc4b3fdad90c38ecdc1ed",
+      "catalogFlag": "tn",
+      "catalogFlagSha256": "a0b4b971972a34f7a3bba014019287a0230405bb12485b0a7e6c520344d7b129",
+      "meanRgbDistance": 31.94
+    },
+    "BOL": {
+      "title": "Bolivia",
+      "historicalImage": "bl-flag.jpg",
+      "imageSha256": "245058df3eac0ae2f2a28fb96eb3b63b340e7ef787632f6b025eaec961442fb0",
+      "catalogFlag": "bo",
+      "catalogFlagSha256": "c6dc801963ddc6e764c1a6a8bb69cb40dd30b7c10823d049945ff73208ac3afa",
+      "meanRgbDistance": 31.39
+    },
+    "PRK": {
+      "title": "Korea, North",
+      "historicalImage": "kn-flag.jpg",
+      "imageSha256": "5e5c830c25376efb63bf0a536374f0734df84aad18e1116284574ed794463795",
+      "catalogFlag": "kp",
+      "catalogFlagSha256": "1bc1195bf3015bb8097d0a915317d21db59dd9d285ff8caff7f933f580a0d861",
+      "meanRgbDistance": 31.25
+    },
+    "KWT": {
+      "title": "Kuwait",
+      "historicalImage": "ku-flag.jpg",
+      "imageSha256": "2b06ca2e248b30ef4c4b139e26be00dcddbd84eedb902dbd9315bace33a75074",
+      "catalogFlag": "kw",
+      "catalogFlagSha256": "4f1786e1481520e4c4ed051caaea64f336c29e22262fa7b0be810e67c95a36fe",
+      "meanRgbDistance": 30.92
+    },
+    "EST": {
+      "title": "Estonia",
+      "historicalImage": "en-flag.jpg",
+      "imageSha256": "1300030ea302b5e75948a7f2770f29faa7c61d64e97315af2b0062eea95b897e",
+      "catalogFlag": "ee",
+      "catalogFlagSha256": "719fb5271e0f3f156cd99d21ec68f01fdbf3bb2a881de9c34d0079218f1957a5",
+      "meanRgbDistance": 30.89
+    },
+    "GAB": {
+      "title": "Gabon",
+      "historicalImage": "gb-flag.jpg",
+      "imageSha256": "6276fba0b501592283ecfba5226d9e0030ba7b06fce5bee35bfb9a1e014080bd",
+      "catalogFlag": "ga",
+      "catalogFlagSha256": "92fc86bb209f5517e2cdcd4b4739767b5c19fedca7df59c6a467d206aec41451",
+      "meanRgbDistance": 30.78
+    },
+    "TJK": {
+      "title": "Tajikistan",
+      "historicalImage": "ti-flag.jpg",
+      "imageSha256": "5d13f84e41f1ffbc99444ebe3ae6665962c87508b197bbd6ca3b607dfcd30d19",
+      "catalogFlag": "tj",
+      "catalogFlagSha256": "9487965a1dfcf6c2c99dfc5dd4b38d9c3169d5787502e84fd9ed0631a17e1541",
+      "meanRgbDistance": 30.67
+    },
+    "ARG": {
+      "title": "Argentina",
+      "historicalImage": "ar-flag.jpg",
+      "imageSha256": "7e11285fd0c0c1b4363ff5e4cddf1389cf19133eb9cee219c2c916f68e419553",
+      "catalogFlag": "ar",
+      "catalogFlagSha256": "8f183e4f85f3fab1b75d8d296ea1d6b09ac718e7ef7b97e13c815db18e61bb62",
+      "meanRgbDistance": 30.26
+    },
+    "IRL": {
+      "title": "Ireland",
+      "historicalImage": "ei-flag.jpg",
+      "imageSha256": "f77b912beca3815680b9f68d2b68afadc86e1d8a967c42003f843cba1e9eb884",
+      "catalogFlag": "ie",
+      "catalogFlagSha256": "3f716b19e944d910c171e1026b8bdbeff8b7d87c8e36054a07890860f98dddc5",
+      "meanRgbDistance": 29.87
+    },
+    "QAT": {
+      "title": "Qatar",
+      "historicalImage": "qa-flag.jpg",
+      "imageSha256": "7747a9e403727eead9e20c79a299f59bf0252cbf764dc4b76dbd7a2fbedd7c8e",
+      "catalogFlag": "qa",
+      "catalogFlagSha256": "e5530d697a6a5981a6abed44fbbdd95c3cff97394334eb5807999fbc300c5f17",
+      "meanRgbDistance": 29.81
+    },
+    "AZE": {
+      "title": "Azerbaijan",
+      "historicalImage": "aj-flag.jpg",
+      "imageSha256": "3e166964de84cdbd3270676f3e4dce35605704c1018b95c6c5b86cbfaf98493c",
+      "catalogFlag": "az",
+      "catalogFlagSha256": "e75dda78652d2a6735f45bd19028f7d222bad6357d04c0c1b5ba099cc96a942f",
+      "meanRgbDistance": 29.65
+    },
+    "ARE": {
+      "title": "United Arab Emirates",
+      "historicalImage": "tc-flag.jpg",
+      "imageSha256": "678faafe3e757bb05174fb6bd023e8a92126532604e3f2238ce941e7ff23877f",
+      "catalogFlag": "ae",
+      "catalogFlagSha256": "132418a8194687ef6770b8da25b7e073665d4fe7bb3369b6b2706bdd4507790f",
+      "meanRgbDistance": 29.44
+    },
+    "BEN": {
+      "title": "Benin",
+      "historicalImage": "bn-flag.jpg",
+      "imageSha256": "219667f496d240ac2a9ff77aff63e70dec7a8ea2e6303bbba7d94f4d58a47823",
+      "catalogFlag": "bj",
+      "catalogFlagSha256": "1fe7107551fe3da254bbdc9932d55676bcdf09d1f02152d78596accb29f8f368",
+      "meanRgbDistance": 29.38
+    },
+    "LUX": {
+      "title": "Luxembourg",
+      "historicalImage": "lu-flag.jpg",
+      "imageSha256": "7b2b5fc255743a51a8728dee5ae84d9398fce052194db728d38d8fb2cd18604b",
+      "catalogFlag": "lu",
+      "catalogFlagSha256": "777967705a9cf3014b37d4965f938f3203510aca6e4d5fa232c9e45537175597",
+      "meanRgbDistance": 29.35
+    },
+    "KNA": {
+      "title": "Saint Kitts and Nevis",
+      "historicalImage": "sc-flag.jpg",
+      "imageSha256": "2165d4a78e4e8e225702b9312f86140592c7bef1f92d6f8554d853c791ebd548",
+      "catalogFlag": "kn",
+      "catalogFlagSha256": "eec615308402ce6f0933f3cc40faaf4b806142d14fc9304b14a71c5e459520a7",
+      "meanRgbDistance": 29.21
+    },
+    "PAN": {
+      "title": "Panama",
+      "historicalImage": "pm-flag.jpg",
+      "imageSha256": "391def7e193744bb24f566d726c846ccfdcf15149deac3f1dac5ae469b6a2e78",
+      "catalogFlag": "pa",
+      "catalogFlagSha256": "0d46f3b0037da52e8208640b35e769f904535df3a37a73b599191f4950cddc87",
+      "meanRgbDistance": 29.01
+    },
+    "BGR": {
+      "title": "Bulgaria",
+      "historicalImage": "bu-flag.jpg",
+      "imageSha256": "236506592791f82154efe94a0e485d02e2eca0d1e8dc6139755b5ca957f0668f",
+      "catalogFlag": "bg",
+      "catalogFlagSha256": "07ec300889b4e0ca108c6c61dd7449b7c919be189340a37dc71adf0e380dfec3",
+      "meanRgbDistance": 28.51
+    },
+    "FRA": {
+      "title": "France",
+      "historicalImage": "fr-flag.jpg",
+      "imageSha256": "a971895f7b41e3707983a14b3f5b3539a03cc6736f986c639b1e9f7ddf0a60fc",
+      "catalogFlag": "fr",
+      "catalogFlagSha256": "95cfad4cca9d9613bc1ee7d970d8679916f38f72876d76e56a98fae32e94bf6e",
+      "meanRgbDistance": 28.35
+    },
+    "ATG": {
+      "title": "Antigua and Barbuda",
+      "historicalImage": "ac-flag.jpg",
+      "imageSha256": "8ca6c1739ece2c0f6e196f5cdef6bbc07f8c221c13c10dc7bde7f14bd4be08a6",
+      "catalogFlag": "ag",
+      "catalogFlagSha256": "cc80c3748ec8b7dfa85925f1cdbbc796a03e4b7343a06a84fa32b2787644cdf9",
+      "meanRgbDistance": 28.25
+    },
+    "GIN": {
+      "title": "Guinea",
+      "historicalImage": "gv-flag.jpg",
+      "imageSha256": "d8a2b12adafd3fdc52f0f4e484675005ade0bc194bd4f13003992287346da5da",
+      "catalogFlag": "gn",
+      "catalogFlagSha256": "79765d17edd5854b1a64be69eb2d324722ef55a0c6b31f24f54afa3d7a746cc4",
+      "meanRgbDistance": 27.84
+    },
+    "IND": {
+      "title": "India",
+      "historicalImage": "in-flag.jpg",
+      "imageSha256": "433e8259c6717b537cfed3554230bbd168c2d154fc872d001a59cd3c4792a89e",
+      "catalogFlag": "in",
+      "catalogFlagSha256": "eea2f444e8f36fc54577929090524a1a3c560558bcde2794823930233357f116",
+      "meanRgbDistance": 27.77
+    },
+    "BRN": {
+      "title": "Brunei",
+      "historicalImage": "bx-flag.jpg",
+      "imageSha256": "9fdab938fc70da88f44603439b5b7869eda3e511b6bb4b6c87841eb88a8e66e2",
+      "catalogFlag": "bn",
+      "catalogFlagSha256": "ce6ec6aac972ebaddd4d7b29243a1b79e260fa60a4a932df7ac59b84d8027404",
+      "meanRgbDistance": 27.02
+    },
+    "MMR": {
+      "title": "Burma",
+      "historicalImage": "bm-flag.jpg",
+      "imageSha256": "3ce163090bb5e9c514f39651d07be69ae5f95c4669e2f54b2f755c83c99d1ed6",
+      "catalogFlag": "mm-2000",
+      "catalogFlagSha256": "691245f5589da04042b237d526fb6f4ec0ff32ce2e3ad72942775c557af1f2ef",
+      "meanRgbDistance": 26.98
+    },
+    "CIV": {
+      "title": "Cote d'Ivoire",
+      "historicalImage": "iv-flag.jpg",
+      "imageSha256": "d2d4b41b44e5db8bf1542d6e7b430f447c8fe8363fc20ba479d55b483574e485",
+      "catalogFlag": "ci",
+      "catalogFlagSha256": "f2f1d73141232d2ccd2a6fde0ae8e4fc8a73d568e714c1e8083a746c2cafa097",
+      "meanRgbDistance": 26.85
+    },
+    "MLI": {
+      "title": "Mali",
+      "historicalImage": "ml-flag.jpg",
+      "imageSha256": "b17718244a4dbceb42963cdf061fc624b329451d72e7fc4778467f6104f07956",
+      "catalogFlag": "ml",
+      "catalogFlagSha256": "14c11eb05c2874cac34c841602665103b39c036d10b119bec6bf2966cf33b101",
+      "meanRgbDistance": 26.76
+    },
+    "ITA": {
+      "title": "Italy",
+      "historicalImage": "it-flag.jpg",
+      "imageSha256": "743388ce301ddfe8bc292af0cd1b2b4a10f71d607db41eed2cf44a8b73631500",
+      "catalogFlag": "it",
+      "catalogFlagSha256": "8329938ef2f2c916196c48209155035db8c5e38e1476fca0626bd434ee2d7d37",
+      "meanRgbDistance": 26.1
+    },
+    "HUN": {
+      "title": "Hungary",
+      "historicalImage": "hu-flag.jpg",
+      "imageSha256": "0f6de73f571f0a466e0f347f5a058597b40f39d1b2b5012fb86785c12eeb496a",
+      "catalogFlag": "hu",
+      "catalogFlagSha256": "ee709097c4f2a4afe11e2cd469461603e8c24e84bdb27360a75084db4d5c0029",
+      "meanRgbDistance": 25.92
+    },
+    "AUT": {
+      "title": "Austria",
+      "historicalImage": "au-flag.jpg",
+      "imageSha256": "89dc020aebe492c275ebfd3c2a524460e0531ae4023510ced05fb44ccdb6e3a4",
+      "catalogFlag": "at",
+      "catalogFlagSha256": "a89cb536b920f848a577c27ad2f1904b6d742a053d40032733daa9666e5975e4",
+      "meanRgbDistance": 25.81
+    },
+    "NIU": {
+      "title": "Niue",
+      "historicalImage": "ne-flag.jpg",
+      "imageSha256": "3705e8caca9a968ea45d31feb12723cc3cc5a897effae59446225f4abdbf3f65",
+      "catalogFlag": "nu",
+      "catalogFlagSha256": "c803d9771db88e8f91337793bc056f0eeceef1cd3a27a3ef33fc8f7d9bea68c0",
+      "meanRgbDistance": 25.69
+    },
+    "COG": {
+      "title": "Congo, Republic of the",
+      "historicalImage": "cf-flag.jpg",
+      "imageSha256": "7c1f553265d7e4dd38e89f8b51a0cb127a3cae9e9d6e647e649dfc6542923175",
+      "catalogFlag": "cg",
+      "catalogFlagSha256": "e3bb7627a7cccc84c7c93fe2939ad65c7c0c18676936cf4822cfd7f793e42009",
+      "meanRgbDistance": 25.46
+    },
+    "COL": {
+      "title": "Colombia",
+      "historicalImage": "co-flag.jpg",
+      "imageSha256": "f1215929f603a7b5b613b50ba17b93da5400d6225dca6ada0779b4e96c6fb3e2",
+      "catalogFlag": "co",
+      "catalogFlagSha256": "dfb0367825bdc617e71e83253d5d195cbae415110a8380c315bbb204eef98d1c",
+      "meanRgbDistance": 25.22
+    },
+    "BHR": {
+      "title": "Bahrain",
+      "historicalImage": "ba-flag.jpg",
+      "imageSha256": "f89449440c32cc7c52d047e0055c333f6effae697650f5c88d04f66fa1336ee5",
+      "catalogFlag": "bh-2000",
+      "catalogFlagSha256": "c19b60181e0a71ce06c8a54869f604ce32627dec35d74c9848557b60daac0362",
+      "meanRgbDistance": 24.29
+    },
+    "MHL": {
+      "title": "Marshall Islands",
+      "historicalImage": "rm-flag.jpg",
+      "imageSha256": "acabdfe96c4b5cf214a630d73c4c930c84e4df1e0610098b57ef88a09b0cf1be",
+      "catalogFlag": "mh",
+      "catalogFlagSha256": "244caace939b4e301e9a83e94712fcecd80b54cd9d00326345abfd9dbfa97e4b",
+      "meanRgbDistance": 24.29
+    },
+    "CAN": {
+      "title": "Canada",
+      "historicalImage": "ca-flag.jpg",
+      "imageSha256": "52fd89247845ff90f2d928bbf22eadca295fb8372c85548be4ec5e41fdeca4bd",
+      "catalogFlag": "ca",
+      "catalogFlagSha256": "fb2611b35aeb923ae4087fa96ea915e0a418c35aedda06fc60d2360d552a4eff",
+      "meanRgbDistance": 24.25
+    },
+    "SDN": {
+      "title": "Sudan",
+      "historicalImage": "su-flag.jpg",
+      "imageSha256": "d5b15245c1d5f9fd871a6b44f9b2680d5dc79775ade6a7542141008f19f7cb2c",
+      "catalogFlag": "sd",
+      "catalogFlagSha256": "f1f4fffdd9a4871ff99830dcd3c64dc65da0cc2af6597d5eb98d24ae7fe18737",
+      "meanRgbDistance": 24.19
+    },
+    "PER": {
+      "title": "Peru",
+      "historicalImage": "pe-flag.jpg",
+      "imageSha256": "d79de485785f3c2442e525521225c45e09a28ed803a8799f58ec315bf7dcd11a",
+      "catalogFlag": "pe",
+      "catalogFlagSha256": "21a3853baed820777d213a181bde872679c6e1ba22092a4e54a346a3db270e3d",
+      "meanRgbDistance": 23.82
+    },
+    "ROU": {
+      "title": "Romania",
+      "historicalImage": "ro-flag.jpg",
+      "imageSha256": "9edf0d189b816f27cdc3e04598915761012b072a7d1114a841725396bd872c73",
+      "catalogFlag": "ro",
+      "catalogFlagSha256": "378cebe4c79cb4588794b0aee4f4a5f00c83269ebabb491e13c44cb153a0c135",
+      "meanRgbDistance": 23.54
+    },
+    "ALB": {
+      "title": "Albania",
+      "historicalImage": "al-flag.jpg",
+      "imageSha256": "5db0bbb0b1f5e7cee845c19a641704e111d97cd9c4a6c1be87a5435e9f408288",
+      "catalogFlag": "al",
+      "catalogFlagSha256": "6f3fe4d77ccf7f674f4e95bdd6172773a4787e5bdaac06b2ef35785e8ec71335",
+      "meanRgbDistance": 23.28
+    },
+    "IRN": {
+      "title": "Iran",
+      "historicalImage": "ir-flag.jpg",
+      "imageSha256": "4a5f3c4499ac542b6806d5dd6b3564b37de9bbd5b1978c1f60b92a96c95f6ecf",
+      "catalogFlag": "ir",
+      "catalogFlagSha256": "0fa93b3cce5b3125f5f11f0e0502cf0af87f20c30b439f93f173c546bae9fe68",
+      "meanRgbDistance": 22.89
+    },
+    "MWI": {
+      "title": "Malawi",
+      "historicalImage": "mi-flag.jpg",
+      "imageSha256": "e0ed307e1b0ace1c2277c1dd03587cbceac387848bf4e4e17372bf1532a50175",
+      "catalogFlag": "mw",
+      "catalogFlagSha256": "c8f3e1109a5f2efd6f31bbfad295153d1f613eb5cc74a6b42693bc74bd8cd8a7",
+      "meanRgbDistance": 22.68
+    },
+    "MLT": {
+      "title": "Malta",
+      "historicalImage": "mt-flag.jpg",
+      "imageSha256": "459f19487f106770d62565f6681208eb4e17abcbdaa401579476ab778f7055b7",
+      "catalogFlag": "mt",
+      "catalogFlagSha256": "6bc5bde3d76d4bb901bdcc515ebf34d40252226174f9272e717c215f02cadb19",
+      "meanRgbDistance": 22.24
+    },
+    "NLD": {
+      "title": "Netherlands",
+      "historicalImage": "nl-flag.jpg",
+      "imageSha256": "d4c2ddc6c4bb00054d11e3d76bbf015b66db9350eec20589f17bd48074c96743",
+      "catalogFlag": "nl",
+      "catalogFlagSha256": "700d5c41df606463e5f50838fdf22b4b345338c8ed030c6318b90e0bbf902fe0",
+      "meanRgbDistance": 21.72
+    },
+    "RUS": {
+      "title": "Russia",
+      "historicalImage": "rs-flag.jpg",
+      "imageSha256": "470d6bea6f6aaa080498c39bbac52e1cf62fd9be3a84bab099488c0029dad3b6",
+      "catalogFlag": "ru",
+      "catalogFlagSha256": "3dda80b210dc420f9a7f40c4dc247489738d17bc5d67da008a93f798a9f60be1",
+      "meanRgbDistance": 21.22
+    },
+    "KGZ": {
+      "title": "Kyrgyzstan",
+      "historicalImage": "kg-flag.jpg",
+      "imageSha256": "725bbaec06610c3616f16d11f42acdc21f2dc89cca41280df81e74aef4c76df5",
+      "catalogFlag": "kg-2000",
+      "catalogFlagSha256": "1a3b8a10f2c7fdcc9da06483a8b05b99ba6a0faafb4d2ac4bf11744bf8055eea",
+      "meanRgbDistance": 20.94
+    },
+    "AGO": {
+      "title": "Angola",
+      "historicalImage": "ao-flag.jpg",
+      "imageSha256": "16e7c3716be3ca1ca4615e350c609eafec6cf802c86d24c6200831f697d2c57e",
+      "catalogFlag": "ao",
+      "catalogFlagSha256": "343f7237b6ee55508d51d5073a3ee78ecd4616f07e30ad9d1f5cb4ebf3a63248",
+      "meanRgbDistance": 20.8
+    },
+    "CZE": {
+      "title": "Czech Republic",
+      "historicalImage": "ez-flag.jpg",
+      "imageSha256": "fa1b03428dbbd6625b83eb53794c303b8e881fd76c9c5457d0f395c5c8a71308",
+      "catalogFlag": "cz",
+      "catalogFlagSha256": "dd70a1f684933e65f9943db6ac6630a310658ae7cb726739168a02485fe41152",
+      "meanRgbDistance": 20.77
+    },
+    "PRY": {
+      "title": "Paraguay",
+      "historicalImage": "pa-flag.jpg",
+      "imageSha256": "586f8ce3c4fdda9cc7a39e6c970f7a87eb36dc9ef12e0154c7d6e76bb1418557",
+      "catalogFlag": "py",
+      "catalogFlagSha256": "3d0d5d29eab06e7492fe6ac5264d8915629b8bdbecba1dce61b408f797483d81",
+      "meanRgbDistance": 20.74
+    },
+    "CHL": {
+      "title": "Chile",
+      "historicalImage": "ci-flag.jpg",
+      "imageSha256": "3e1d2893633be45c6462794a21921528082aa3d84ed755770aaffe5bc912ef6c",
+      "catalogFlag": "cl",
+      "catalogFlagSha256": "52fa1ddc23dedd1f8160754f9a05557e907f7d0427b5b9cc5f41ce08a799dd47",
+      "meanRgbDistance": 20.25
+    },
+    "LBN": {
+      "title": "Lebanon",
+      "historicalImage": "le-flag.jpg",
+      "imageSha256": "c51e275c5eedfbd5a8032b9e5225e0fd5e871a4f131fd02096de65d42f59eb56",
+      "catalogFlag": "lb",
+      "catalogFlagSha256": "1b943801e39e5fd177dbbd849d10af4d6437dcae39d4eba57a49d1625aae0c9c",
+      "meanRgbDistance": 19.62
+    },
+    "VNM": {
+      "title": "Vietnam",
+      "historicalImage": "vm-flag.jpg",
+      "imageSha256": "91228f2867db739edda9db54a5da39fa67381bf7e42b02f46d7394edabf74061",
+      "catalogFlag": "vn",
+      "catalogFlagSha256": "978bf5b9e5e43f4c7475b8b4c631aaf8a41199bd538cb4ea25b25ad29a3be5cb",
+      "meanRgbDistance": 19.47
+    },
+    "SYR": {
+      "title": "Syria",
+      "historicalImage": "sy-flag.jpg",
+      "imageSha256": "92df92105f92379ed02c5b1241ae748ea86588e1af7b4bc9ce72521675351813",
+      "catalogFlag": "sy-2000",
+      "catalogFlagSha256": "15c089b4a2d87e66ad4df81626eef80472849962ef72b019b936b5b405a4846d",
+      "meanRgbDistance": 18.76
+    },
+    "CHN": {
+      "title": "China",
+      "historicalImage": "ch-flag.jpg",
+      "imageSha256": "021a3c62d9d6717a3695289e1726701eec41bf770ae4807f5db1784be2d3a9cf",
+      "catalogFlag": "cn",
+      "catalogFlagSha256": "c005e5f1b2aa4f2fc680c4d3b73c6236750aa3fe003e7320507dd315e19fd904",
+      "meanRgbDistance": 18.68
+    },
+    "UGA": {
+      "title": "Uganda",
+      "historicalImage": "ug-flag.jpg",
+      "imageSha256": "12ee5bc4d602152da308ba9b937e4b9ec6cc127e07ddf3309b46837de54c418d",
+      "catalogFlag": "ug",
+      "catalogFlagSha256": "9c54609d64f0f5b7207fdab64bb071376ce774babcda823dff5f86d10cdd984e",
+      "meanRgbDistance": 18.64
+    },
+    "FSM": {
+      "title": "Micronesia, Federated States of",
+      "historicalImage": "fm-flag.jpg",
+      "imageSha256": "830aedf26f8df9e32e0e6029a4f075a43b0ed6e4981ee60d10acae353b44a6e8",
+      "catalogFlag": "fm",
+      "catalogFlagSha256": "72599aef90e5e4ba6314d3e95bb2827ca7ba371767c85173be15fd1705a4bed7",
+      "meanRgbDistance": 18.5
+    },
+    "PNG": {
+      "title": "Papua New Guinea",
+      "historicalImage": "pp-flag.jpg",
+      "imageSha256": "47308c52addc36e81896028f6c0557653322f66b7944e428f3e5e5def0081200",
+      "catalogFlag": "pg",
+      "catalogFlagSha256": "3a8099f526cbacda37044f82a8a980f09d85ec557e925886d04e03ccc87fd9e3",
+      "meanRgbDistance": 18.01
+    },
+    "EGY": {
+      "title": "Egypt",
+      "historicalImage": "eg-flag.jpg",
+      "imageSha256": "71b1115da3bee8609d3e47ff1c91d70605daac719dcf06f52f9bbc0ed1db4165",
+      "catalogFlag": "eg",
+      "catalogFlagSha256": "690c5a7b8188ace85795b4233d7faaab8ccefee5c30586ed300708d709bf2458",
+      "meanRgbDistance": 17.03
+    },
+    "VAT": {
+      "title": "Holy See (Vatican City)",
+      "historicalImage": "vt-flag.jpg",
+      "imageSha256": "71ab1584d15718a8d2dbbbd9cac09ad69a8d63a809746e3ce36afbae2c11373e",
+      "catalogFlag": "va-2000",
+      "catalogFlagSha256": "f2b5aa0f7abbc281608c753dd25ddb4e5e53b94db79e54c1ff23872f1371a7bf",
+      "meanRgbDistance": 16.41
+    },
+    "POL": {
+      "title": "Poland",
+      "historicalImage": "pl-flag.jpg",
+      "imageSha256": "56f79b0832fa423bab2a2f930ea750f6b6b31d0969bdc99d84366216b7601c1f",
+      "catalogFlag": "pl",
+      "catalogFlagSha256": "e87ccd06846dd85e2db12e16073120da783f1d4dcff576d8759750d25aef0a22",
+      "meanRgbDistance": 16.32
+    },
+    "ARM": {
+      "title": "Armenia",
+      "historicalImage": "am-flag.jpg",
+      "imageSha256": "42ad6fd96efc73474e766b790c814d645b1c6c3dfd2d01cc70d8ef23c1d4ea69",
+      "catalogFlag": "am",
+      "catalogFlagSha256": "ddf7acfe377a3278fabf7681313a56c80ea31654bec23e0a7fbdf19dc10c11b1",
+      "meanRgbDistance": 16.28
+    },
+    "DEU": {
+      "title": "Germany",
+      "historicalImage": "gm-flag.jpg",
+      "imageSha256": "b0556c55ea5e6c5f73ecadf111b406f014c696265e37ae7c7a1cacbb7c316721",
+      "catalogFlag": "de",
+      "catalogFlagSha256": "2fe93c7f8843436df71fccb5b6e6838c367b00c3688b98c1fb146add79c92da5",
+      "meanRgbDistance": 16.18
+    },
+    "CYP": {
+      "title": "Cyprus",
+      "historicalImage": "cy-flag.jpg",
+      "imageSha256": "f61a2a6d3b2a00a8ba3be0174c3260cc6f4e42453752622fb1f283d570398b6e",
+      "catalogFlag": "cy",
+      "catalogFlagSha256": "b9c65572c268ee7e525f6775c244c0162847dab4aaa6c14e3d6963c930aaa519",
+      "meanRgbDistance": 15.97
+    },
+    "BEL": {
+      "title": "Belgium",
+      "historicalImage": "be-flag.jpg",
+      "imageSha256": "783c164c98f9ab96467d5962ef2716fa41ce37dc93a9ab2179fb7aa97bec43e8",
+      "catalogFlag": "be",
+      "catalogFlagSha256": "4b5d11d9c504f091bcb31bfff07aa994878d3e18857ebdc7cb4b7bdbc020d084",
+      "meanRgbDistance": 15.79
+    },
+    "IRQ": {
+      "title": "Iraq",
+      "historicalImage": "iz-flag.jpg",
+      "imageSha256": "28204277726a7acd5ef16ca1ed3b843f13d24ae1fd163a0962c8359387bb99b3",
+      "catalogFlag": "iq-2000",
+      "catalogFlagSha256": "b43e5dbae84db2f66b83925b2a9bb6cee9c9f2af839275abb2130b34a3544b33",
+      "meanRgbDistance": 14.96
+    },
+    "JPN": {
+      "title": "Japan",
+      "historicalImage": "ja-flag.jpg",
+      "imageSha256": "2ff3c2d1ff1ed25f32753e1a47e9eaba8fbdbeaf7ee13531a532644b78cc1f2e",
+      "catalogFlag": "jp",
+      "catalogFlagSha256": "c368786196cdce1b2b999d967e267c8f268d2c44a1fae90efc2d1eb6f43d3f03",
+      "meanRgbDistance": 14.75
+    },
+    "SGP": {
+      "title": "Singapore",
+      "historicalImage": "sn-flag.jpg",
+      "imageSha256": "da766c25c619b4b90da73a88f4f7e0366ab57d550e2a1cb6593ac2faf2f133a1",
+      "catalogFlag": "sg",
+      "catalogFlagSha256": "9083ba72815a7628004b13c9d6f5b810017b6d45d16754085984b971e75762ce",
+      "meanRgbDistance": 14.68
+    },
+    "MCO": {
+      "title": "Monaco",
+      "historicalImage": "mn-flag.jpg",
+      "imageSha256": "f77a7dca80b98531e8bfdcec75e935279e6c62709241d0684b7c3886cf1e064e",
+      "catalogFlag": "mc",
+      "catalogFlagSha256": "ded090149493fb098aa4e1e94f47ed97aed6639fb73f29e9ae90040b3998a7da",
+      "meanRgbDistance": 11.12
+    },
+    "IDN": {
+      "title": "Indonesia",
+      "historicalImage": "id-flag.jpg",
+      "imageSha256": "f77a7dca80b98531e8bfdcec75e935279e6c62709241d0684b7c3886cf1e064e",
+      "catalogFlag": "id",
+      "catalogFlagSha256": "e6e2c4752727ddb0c0feb78510ee2e5eabca0ea8160d1b94e5ff43af86634f99",
+      "meanRgbDistance": 10.6
+    },
+    "YEM": {
+      "title": "Yemen",
+      "historicalImage": "ym-flag.jpg",
+      "imageSha256": "e8cce2d0379a6bd653d1fbe75911a9bf9af79b4acfb22af4a275382e6f0906cb",
+      "catalogFlag": "ye",
+      "catalogFlagSha256": "dfe8fcef257aa10479f241d50182de4c05fce1bba9083af2d673e66a9240887f",
+      "meanRgbDistance": 8.21
+    }
+  }
+}

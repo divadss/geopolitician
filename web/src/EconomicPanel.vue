@@ -7,6 +7,7 @@ const props = defineProps<{
   accounts: MonthlyAccounts | null
   budget: BudgetAccounts | null
   regional: boolean
+  nationalOutput: number
 }>()
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 const months = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'long', timeZone: 'UTC' })
@@ -44,6 +45,9 @@ const fiscal = computed(() => {
 </script>
 
 <template>
+  <dl v-if="!regional" aria-label="National economic output">
+    <div><dt>Monthly GDP</dt><dd>{{ numbers.format(nationalOutput) }}m {{ currency }}</dd></div>
+  </dl>
   <section v-if="accounts && regional" aria-label="Regional economic accounts">
     <h3>{{ months.format(new Date(accounts.month + 'T00:00:00Z')) }} economic accounts</h3>
     <p class="comparison-note">Monthly flows in millions of {{ currency }}.</p>

@@ -305,6 +305,15 @@ public sealed class WorldTests : IDisposable
         var greenland = Assert.Single(countries["DNK"].Regions, region => region.Id == "GRL");
         Assert.Equal("Greenland", greenland.Name);
         Assert.Equal(56_185, greenland.Population);
+        Assert.InRange(countries["AUS"].Regions.Sum(region => region.Population), 19_000_000, 19_100_000);
+        Assert.Equal(2_040, Assert.Single(countries["AUS"].Regions, region => region.Id == "IOA").Population);
+        Assert.Equal(1, Assert.Single(countries["FRA"].Regions, region => region.Id == "CLP").Population);
+        Assert.Equal(15_501_103, countries["KAZ"].Regions.Sum(region => region.Population));
+        Assert.Equal(84_494, countries["KIR"].Regions.Sum(region => region.Population));
+        var starbuck = Assert.Single(countries["KIR"].Regions, region => region.Id == "KIR+99?");
+        Assert.Equal("Starbuck Island", starbuck.Name);
+        Assert.InRange(starbuck.Longitude, -155.91, -155.86);
+        Assert.InRange(Assert.Single(countries["USA"].Regions, region => region.Id == "US-CA").Population, 33_000_000, 35_000_000);
         Assert.Single(countries["GBR"].Regions, region => region.Id == "WSB");
         Assert.Single(countries["GBR"].Regions, region => region.Id == "ESB");
         Assert.Single(countries["CYP"].Regions, region => region.Id == "CNM");
@@ -392,7 +401,7 @@ public sealed class WorldTests : IDisposable
         var current = new WorldRunner(scenario, reopened, new ManualClock()).Current;
         Assert.Equal(branch, current.BranchId);
         Assert.Equal(new DateOnly(2000, 2, 1), current.World.Date);
-        Assert.Equal(200, current.World.Countries.Length);
+        Assert.Equal(198, current.World.Countries.Length);
         Assert.Equal(3470, current.World.Regions.Length);
         Assert.All(current.World.Countries, country => Assert.NotNull(country.Budget));
         Assert.All(current.World.Regions, region => Assert.NotNull(region.Accounts));

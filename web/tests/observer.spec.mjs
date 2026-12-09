@@ -1,7 +1,240 @@
 import { expect, test } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 
 const mapResponse = name => response => response.ok() && new URL(response.url()).pathname === '/maps/' + name
+
+test('opens historical profiles and dated flags from the local atlas', async ({ page, request }) => {
+  const profile = async id => (await request.get('/api/v1/worlds/world-2000/profile?territory=' + id + '&date=2000-01-01')).json()
+  const czechia = await profile('CZE')
+  expect(czechia.currency.id).toBe('CZK')
+  expect(czechia.organizations.some(organization => organization.id === 'NATO' && organization.memberCount === 19)).toBe(true)
+  expect(czechia.organizations.some(organization => organization.id === 'EU')).toBe(false)
+  const france = await profile('FRA')
+  expect(france.currency).toMatchObject({ id: 'EUR', cash: ['FRF'] })
+  expect(france.currency.members).toHaveLength(11)
+  expect((await profile('KOS')).identity.flagStatus).toBe('Administration flag')
+  expect((await profile('TLS')).currency.id).toBe('SIM-TLS')
+
+  const mapLoaded = page.waitForResponse(mapResponse('country-labels.geojson'), { timeout: 20_000 })
+  await page.goto('/')
+  const countries = page.getByRole('combobox', { name: 'Explore country' })
+  await countries.selectOption('RWA')
+  await expect(page.getByRole('heading', { name: 'Rwanda', exact: true })).toBeVisible()
+  const countryFlag = page.locator('.territory-title .flag use')
+  await expect(countryFlag).toHaveAttribute('href', /#flag-rw-2000$/)
+  await expect.poll(() => countryFlag.evaluate(use => use.getBBox().width)).toBeGreaterThan(0)
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
+  const report = page.getByRole('region', { name: 'Territory profile' })
+  await expect(report.getByRole('heading', { name: 'Terrain and access' })).toBeVisible()
+  await expect(report.getByText('Rwandan Franc', { exact: false })).toBeVisible()
+  await mapLoaded
+  await page.locator('summary').filter({ hasText: 'Map layers' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Flags', exact: true })).toHaveCount(0)
+  const mapFlags = page.getByLabel('Interactive political map').locator('use[href^="/flags/"]')
+  await expect(mapFlags).toHaveCount(0)
+
+  for (const [id, flag] of [['VAT', 'va-2000'], ['LCA', 'lc-2000']]) {
+    await countries.selectOption(id)
+    await expect(countryFlag).toHaveAttribute('href', new RegExp(`#flag-${flag}$`))
+    await expect.poll(() => countryFlag.evaluate(use => use.getBBox().width)).toBeGreaterThan(0)
+  }
+
+  await countries.selectOption('CAN')
+  await page.getByRole('combobox', { name: 'Explore region' }).selectOption('CA-NU')
+  await expect(page.getByRole('heading', { name: 'Nunavut', exact: true })).toBeVisible()
+  await expect(page.locator('.territory-title .flag use')).toHaveAttribute('href', /^\/flags\/territorial\.svg\?v=.*#flag-ca-nu$/)
+  expect((await profile('CA-NU')).identity.flagStatus).toBe('Verified regional flag')
+  expect((await profile('AUS-1932')).identity.flagStatus).toBe('No separate official flag')
+  expect((await profile('NFK')).identity.flagStatus).toBe('Verified regional flag')
+  expect((await profile('US-AK')).identity.flagStatus).toBe('Verified regional flag')
+  expect((await profile('US-GA')).identity.flagStatus).toBe('Verified regional flag')
+  expect((await profile('US-MS')).identity.flagStatus).toBe('Documented flag in use')
+  await countries.selectOption('USA')
+  await page.getByRole('combobox', { name: 'Explore region' }).selectOption('US-MN')
+  await expect(page.locator('.territory-title .flag use')).toHaveAttribute('href', /^\/flags\/territorial\.svg\?v=.*#flag-us-mn$/)
+  expect((await profile('GRL')).identity.flagStatus).toBe('Documented regional design')
+  expect((await profile('MNG')).identity.flagStatus).toBe('Documented national design')
+  expect((await profile('LCA')).identity.flagStatus).toBe('Dated variant')
+  const flagSprite = await (await request.get('/flags/catalog.svg')).text()
+  expect(flagSprite).toMatch(/<symbol id="flag-mn"[^>]*><g fill="#ffd900">/)
+  expect((await profile('PGA')).identity).toMatchObject({
+    status: 'Disputed territory', administration: 'Philippine administration (Kalayaan, Palawan)',
+  })
+  expect((await profile('PGA')).currency.id).toBe('PHP')
+  expect((await profile('BRN')).currency).toMatchObject({
+    authority: 'Brunei Currency Board', historicalRegime: 'Currency board',
+  })
+  expect((await profile('CZE')).currency).toMatchObject({
+    authority: 'Czech National Bank', historicalRegime: 'Managed float',
+  })
+  expect((await profile('CZE')).organizations).toContainEqual(
+    expect.objectContaining({ id: 'IMF', memberCount: 182, memberSince: '1993-01-01' }),
+  )
+  expect(czechia.organizations).toEqual(expect.arrayContaining([
+    expect.objectContaining({ id: 'UN', memberCount: 188, memberSince: '1993-01-19' }),
+    expect.objectContaining({ id: 'WTO', memberCount: 135, memberSince: '1995-01-01' }),
+    expect.objectContaining({ id: 'OECD', memberCount: 29, memberSince: '1995-12-21' }),
+  ]))
+  const yugoslavia = (await profile('SRB')).organizations
+  expect(yugoslavia.map(organization => organization.id)).not.toContain('IMF')
+  expect(yugoslavia).toEqual(expect.arrayContaining([
+    expect.objectContaining({ id: 'UN', memberSince: null, participationStatus: 'General Assembly participation barred' }),
+    expect.objectContaining({ id: 'OSCE', memberCount: 54, participationStatusSince: '1992-07-08' }),
+  ]))
+  expect((await profile('SVK')).organizations.map(organization => organization.id)).not.toContain('OECD')
+  expect((await profile('QAT')).organizations).toContainEqual(expect.objectContaining({ id: 'OPEC', memberCount: 11 }))
+  const cuba = (await profile('CUB')).organizations.find(organization => organization.id === 'OAS')
+  expect(cuba).toMatchObject({ memberCount: 35, memberSince: '1952-07-16', participationStatusSince: '1962-01-31' })
+
+  await countries.selectOption('CUB')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
+  await report.getByText('Organization of American States', { exact: true }).click()
+  await expect(report.getByText('Government excluded from participation since 1962-01-31')).toBeVisible()
+})
+
+test('distinguishes historical monetary authority, currency and banknote issuance', async ({ page, request }) => {
+  const profile = async id => {
+    const response = await request.get('/api/v1/worlds/world-2000/profile?territory=' + id + '&date=2000-01-01')
+    expect(response.ok()).toBeTruthy()
+    return (await response.json()).currency
+  }
+  expect(await profile('SGP')).toMatchObject({
+    authority: 'Monetary Authority of Singapore',
+    historicalAuthority: null,
+    openingCashIssuer: 'Board of Commissioners of Currency, Singapore',
+  })
+  expect(await profile('KOS')).toMatchObject({
+    id: 'SIM-KOS',
+    historicalAuthority: 'Banking and Payments Authority of Kosovo',
+    openingCashIssuer: 'Deutsche Bundesbank',
+    cash: ['DEM'],
+  })
+  for (const [id, cash, issuer] of [
+    ['MCO', 'FRF', 'Bank of France'],
+    ['SMR', 'ITL', 'Bank of Italy'],
+    ['VAT', 'ITL', 'Bank of Italy'],
+  ]) {
+    expect(await profile(id)).toMatchObject({
+      id: 'SIM-' + id,
+      historicalCode: 'EUR',
+      historicalAuthority: 'European Central Bank · Eurosystem',
+      openingCashIssuer: issuer,
+      cash: [cash],
+    })
+  }
+  expect(await profile('PLW')).toMatchObject({
+    id: 'SIM-PLW', historicalAuthority: 'No separate monetary authority', openingCashIssuer: 'Federal Reserve',
+  })
+  expect(await profile('LBR')).toMatchObject({ authority: 'Central Bank of Liberia' })
+  expect(await profile('PHL')).toMatchObject({ authority: 'Bangko Sentral ng Pilipinas' })
+
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('SGP')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
+  const report = page.getByRole('region', { name: 'Territory profile' })
+  await expect(report.getByText('Monetary Authority of Singapore', { exact: true })).toBeVisible()
+  await expect(report.getByText('Board of Commissioners of Currency, Singapore', { exact: true })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('MCO')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
+  await expect(report.getByText('Opening monetary unit', { exact: true })).toBeVisible()
+  await expect(report.getByText('Euro', { exact: true })).toBeVisible()
+  await expect(report.getByText('FRF', { exact: true })).toBeVisible()
+})
+
+test('reconciles all national totals with their regions in live and archived views', async ({ request }) => {
+  const atlasResponse = await request.get('/maps/atlas.json')
+  expect(atlasResponse.ok()).toBeTruthy()
+  const atlas = await atlasResponse.json()
+  const directory = new Map(atlas.countries.map(country => [country.id, country]))
+  const sum = (regions, key) => regions.reduce((total, region) => total + region[key], 0)
+  const consistent = (received, expected) =>
+    expect(Math.abs(received - expected)).toBeLessThanOrEqual(Math.max(1e-7, Math.abs(expected) * 1e-10))
+
+  for (const date of ['', '&date=2000-01-01']) {
+    const response = await request.get('/api/v1/worlds/world-2000?regionalMetrics=true' + date)
+    expect(response.ok()).toBeTruthy()
+    const world = await response.json()
+    expect(world.countries).toHaveLength(198)
+    expect(world.countries.flatMap(country => country.regions)).toHaveLength(3470)
+    for (const country of world.countries) {
+      const { regions } = country
+      expect(country.population).toBe(sum(regions, 'population'))
+      for (const key of ['areaKm2', 'nominalOutput', 'realOutput', 'foodStock']) {
+        consistent(country[key], sum(regions, key))
+      }
+      for (const key of ['gdpPerCapita', 'purchasingPower', 'satisfaction']) {
+        consistent(country[key], regions.reduce((total, region) => total + region[key] * region.population, 0) / country.population)
+      }
+      for (const key of ['stock', 'imports', 'exports']) {
+        consistent(country.energy[key], sum(regions, 'energy' + key[0].toUpperCase() + key.slice(1)))
+      }
+      expect(directory.get(country.id).population).toBe(country.population)
+      if (date) {
+        consistent(directory.get(country.id).gdpPerCapita, country.gdpPerCapita)
+        consistent(directory.get(country.id).areaKm2, country.areaKm2)
+      }
+    }
+
+    const denmark = world.countries.find(country => country.id === 'DNK')
+    expect(denmark.regions.map(region => region.id)).toEqual(expect.arrayContaining(['GRL', 'FRO']))
+    expect(world.countries.some(country => country.id === 'GRL')).toBe(false)
+  }
+})
+
+test('loads physical tiles on demand and shows opening CTBT status', async ({ page, request }) => {
+  test.setTimeout(60_000)
+  const profile = async id => (await request.get('/api/v1/worlds/world-2000/profile?territory=' + id + '&date=2000-01-01')).json()
+  expect((await profile('CZE')).nuclearPolicy.ctbtStatus).toBe('Ratified')
+  expect((await profile('RUS')).nuclearPolicy.ctbtStatus).toBe('Signed')
+  expect((await profile('IND')).nuclearPolicy.ctbtStatus).toBe('No deposit recorded')
+  expect((await profile('BRA')).nuclearPolicy.regionalTreaties).toEqual([
+    { id: 'TLATELOLCO', name: 'Treaty of Tlatelolco', status: 'In force' },
+  ])
+  expect((await profile('PHL')).nuclearPolicy.regionalTreaties).toEqual([
+    { id: 'BANGKOK', name: 'Treaty of Bangkok', status: 'Signed' },
+  ])
+  expect((await profile('CZ-10')).terrain).toMatchObject({
+    climate: { Continental: 1 },
+    landCover: { Forest: expect.any(Number), 'Built-up land': expect.any(Number) },
+  })
+
+  await page.goto('/')
+  await expect(page.getByRole('combobox', { name: 'Explore country' })).toBeVisible()
+  await page.locator('summary').filter({ hasText: 'Map layers' }).click()
+  const physical = page.getByRole('combobox', { name: 'Physical layer' })
+  for (const [layer, label] of [['climate', 'Climate zones'], ['land-cover', 'Land cover']]) {
+    const tile = page.waitForResponse(response => response.ok() &&
+      new URL(response.url()).pathname.startsWith('/maps/physical/' + layer + '/'), { timeout: 30_000 })
+    await physical.selectOption(layer)
+    expect((await tile).headers()['content-type']).toContain('image/png')
+    await expect(page.locator('.legend[aria-label="' + label + '"]')).toBeVisible()
+  }
+  await page.getByRole('button', { name: 'Political', exact: true }).click()
+  await expect(physical).toHaveValue('')
+})
+
+test('places towns and cadastres transferred after 2000 in their opening Czech regions', async ({ request }) => {
+  const { features } = await (await request.get('/maps/regions.geojson')).json()
+  expect(features.find(feature => feature.properties.id === 'PGA')?.properties).toMatchObject({
+    countryId: 'PHL', name: 'Lawak Island',
+  })
+  const regions = features.filter(feature => feature.properties.countryId === 'CZE')
+  const transfers = JSON.parse(await readFile(new URL('../../data/catalogs/czech-cadastral-transfers.json', import.meta.url), 'utf8'))
+  const cadastres = JSON.parse(await readFile(new URL('../../data/inputs/czech-cadastres-2015.geojson', import.meta.url), 'utf8'))
+  const coverage = new Map(cadastres.features.map(feature => [String(feature.properties.kod), feature.properties.referencePoint]))
+  const transferred = transfers.groups.flatMap(group => Object.keys(group.cadastres).map(code => [coverage.get(code), group.openingRegion]))
+  expect(transferred).toHaveLength(21)
+  for (const [point, expected] of [
+    [[16.3597195, 49.3996676], 'CZ-63'],
+    [[16.3219018, 49.45866465], 'CZ-63'],
+    [[17.3210196, 49.8307457], 'CZ-80'],
+    [[17.44698465, 49.8140692], 'CZ-80'],
+    ...transferred,
+  ]) {
+    expect(regions.filter(feature => containsPoint(feature.geometry, point)).map(feature => feature.properties.id)).toEqual([expected])
+  }
+})
 
 test('explores a Czech region, follows a cross-border shock and reads a saved date', async ({ page }) => {
   test.setTimeout(60_000)
@@ -71,6 +304,7 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await expect(page.getByRole('link', { name: 'Baseline election law' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Economy', exact: true }).click()
   await expect(page.getByRole('region', { name: 'National budget accounts' })).toBeVisible()
+  await expect(page.getByLabel('National economic output').getByText('Monthly GDP')).toBeVisible()
   await expect(page.getByText('Closing cash reserve', { exact: true })).toBeVisible()
   expect(consoleErrors).toEqual([])
 })
@@ -106,10 +340,12 @@ test('explores historical transport infrastructure from the live atlas and the a
   await picker.selectOption('port-hamburg')
   await expect(panel.getByRole('heading', { name: 'Port of Hamburg', exact: true })).toBeVisible()
   await expect(panel.getByText('1,745', { exact: true })).toBeVisible()
+  await expect(panel.getByText('3,750,000 TEU', { exact: true })).toBeVisible()
+  await expect(panel.getByText('73,358,000 t', { exact: true })).toBeVisible()
   await expect(panel.getByText(/Burchardkai/)).toHaveCount(0)
   await expect(panel.getByRole('link')).toHaveCount(0)
   const hamburgMarker = page.getByRole('button', { name: 'Port of Hamburg', exact: true })
-  await expect(hamburgMarker).toHaveCSS('min-height', '24px')
+  await expect(hamburgMarker).toHaveCSS('min-height', '24px', { timeout: 15_000 })
   await expect(hamburgMarker).toHaveCSS('width', '24px')
   await expect(hamburgMarker).toHaveCSS('height', '24px')
   await expect(hamburgMarker).toHaveCSS('border-radius', '50%')
@@ -130,6 +366,15 @@ test('explores historical transport infrastructure from the live atlas and the a
   await expect(panel.getByRole('heading', { name: 'Prague-Ruzyn\u011B Airport' })).toBeVisible()
   await picker.selectOption('airport-hong-kong-chek-lap-kok')
   await expect(panel.getByText(/Chek Lap Kok, Hong Kong/)).toBeVisible()
+  await expect(panel.getByText('29,733,000', { exact: true })).toBeVisible()
+  await picker.selectOption('airport-atl')
+  await expect(panel.getByRole('heading', { name: 'Hartsfield Atlanta International Airport' })).toBeVisible()
+  await expect(panel.getByText('77,940,000', { exact: true })).toBeVisible()
+  await expect(panel.getByText('38,136,866', { exact: true })).toBeVisible()
+  await picker.selectOption('airport-stn')
+  await expect(panel.getByRole('heading', { name: 'London Stansted Airport' })).toBeVisible()
+  await expect(panel.getByText('9,447,258', { exact: true })).toBeVisible()
+  await expect(panel.getByText('135,675', { exact: true })).toBeVisible()
   await picker.selectOption('rail-prague-main')
   await expect(panel.getByRole('heading', { name: 'Prague Main Railway Station' })).toBeVisible()
   await picker.selectOption('canal-suez')
@@ -153,7 +398,7 @@ test('places map names inside territories and keeps the text selectable', async 
   expect(revision(names)).toBe(atlasRevision)
   expect(revision(directory)).toBe(atlasRevision)
   const countries = await names.json()
-  expect(countries.features).toHaveLength(200)
+  expect(countries.features).toHaveLength(198)
   const brazil = countries.features.find(feature => feature.properties.id === 'BRA')
   const chile = countries.features.find(feature => feature.properties.id === 'CHL')
   expect(brazil.properties.size).toBeGreaterThan(chile.properties.size)
@@ -181,6 +426,67 @@ test('places map names inside territories and keeps the text selectable', async 
   expect(subdivisions.features).toHaveLength(3470)
   expect(subdivisions.features.find(feature => feature.properties.id === 'CZ-10').properties.text).toBe('Prague')
   expect(subdivisions.features.find(feature => feature.properties.id === 'GB-LONDON').properties.name).toBe('Greater London')
+})
+
+test('withholds old map labels while coarser tiles load after rapid zoom out', async ({ page }) => {
+  test.setTimeout(60_000)
+  await page.addInitScript(() => {
+    const postMessage = Worker.prototype.postMessage
+    const pending = []
+    window.countryLabelTiles = {
+      held: false,
+      get pending() { return pending.length },
+      release() {
+        this.held = false
+        for (const send of pending.splice(0)) send()
+      },
+    }
+    Worker.prototype.postMessage = function (message, ...options) {
+      const send = () => postMessage.call(this, message, ...options)
+      // MapLibre sends these messages to build the symbol layout for new or changed tiles.
+      if (window.countryLabelTiles.held && ['LT', 'RT'].includes(message?.type) && message.data?.source === 'country-labels') {
+        pending.push(send)
+      } else {
+        send()
+      }
+    }
+  })
+  const namesLoaded = page.waitForResponse(mapResponse('country-labels.geojson'))
+  await page.goto('/')
+  await namesLoaded
+  await page.getByRole('combobox', { name: 'Territory level' }).selectOption('country')
+  const bounds = await page.getByLabel('Interactive political map').boundingBox()
+  const focus = projectWorldPoint([29, 49], bounds)
+  const clip = { x: Math.round(focus.x) - 145, y: Math.round(focus.y) - 95, width: 290, height: 190 }
+  const labelPixels = async () => {
+    const png = await page.screenshot({ clip })
+    return page.evaluate(async base64 => {
+      const image = new Image()
+      image.src = 'data:image/png;base64,' + base64
+      await image.decode()
+      const canvas = new OffscreenCanvas(image.width, image.height).getContext('2d')
+      canvas.drawImage(image, 0, 0)
+      const pixels = canvas.getImageData(0, 0, image.width, image.height).data
+      let total = 0
+      for (let index = 0; index < pixels.length; index += 4) {
+        if (pixels[index] >= 244 && pixels[index + 1] >= 228 && pixels[index + 2] >= 197 && pixels[index + 2] <= 219) total++
+      }
+      return total
+    }, png.toString('base64'))
+  }
+
+  await page.mouse.move(focus.x, focus.y)
+  for (let step = 0; step < 3; step++) {
+    await page.mouse.wheel(0, -900)
+    await page.waitForTimeout(300)
+  }
+  await expect.poll(labelPixels, { timeout: 15_000 }).toBeGreaterThan(10)
+  await page.evaluate(() => { window.countryLabelTiles.held = true })
+  await page.mouse.wheel(0, 900)
+  await expect.poll(() => page.evaluate(() => window.countryLabelTiles.pending)).toBeGreaterThan(0)
+  await expect.poll(labelPixels).toBe(0)
+  await page.evaluate(() => window.countryLabelTiles.release())
+  await expect.poll(labelPixels, { timeout: 15_000 }).toBeGreaterThan(0)
 })
 
 test('opens territorial governments and live accounts from the territory list', async ({ page, request }) => {
@@ -265,7 +571,7 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   expect(bounds).toMatchObject({ x: 0, y: 0, ...page.viewportSize() })
   await expect(page.getByRole('complementary', { name: 'Territory details' })).toHaveCount(0)
   const countries = page.getByRole('combobox', { name: 'Explore country' })
-  await expect(countries.locator(':scope > option')).toHaveCount(201)
+  await expect(countries.locator(':scope > option')).toHaveCount(199)
   await expect(countries.locator('optgroup option')).toHaveCount(5)
   await countries.selectOption('JPN')
   await expect(page.getByRole('heading', { name: 'Japan', exact: true })).toBeVisible()
@@ -297,7 +603,7 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   await expect(page.getByRole('region', { name: 'National budget accounts' })).toBeVisible({ timeout: 15_000 })
 
   const world = await (await request.get('/api/v1/worlds/world-2000')).json()
-  expect(world.countries).toHaveLength(200)
+  expect(world.countries).toHaveLength(198)
   expect(world.countries.every(country => country.regions.length === 0)).toBe(true)
   const unitedStates = world.countries.find(country => country.id === 'USA')
   const kenya = world.countries.find(country => country.id === 'KEN')
@@ -307,7 +613,7 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   expect((await request.get('/api/v1/worlds/world-2000/tax-projection?rate=.4&referenceRate=.3')).status()).toBe(404)
 
   const { features } = await (await request.get('/maps/countries.geojson')).json()
-  expect(features).toHaveLength(200)
+  expect(features).toHaveLength(198)
   expect(new Set(features.map(feature => feature.properties.color)).size).toBe(features.length)
   const czechia = features.find(feature => feature.properties.id === 'CZE')
   const localRegions = divisions.filter(feature => feature.properties.countryId === 'CZE')
@@ -373,11 +679,61 @@ test('shows compact regional choices in Slovenia and Latvia', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Riga', exact: true })).toBeVisible()
 })
 
+test('keeps the region explorer beside the map on desktop and fills the screen on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const countries = page.getByRole('combobox', { name: 'Explore country' })
+  await countries.selectOption('CZE')
+  const sidebar = page.getByRole('complementary', { name: 'Territory details' })
+  await expect(sidebar).toBeVisible()
+  expect((await sidebar.boundingBox()).width).toBeCloseTo(1440 * 0.4, 0)
+  await sidebar.getByRole('combobox', { name: 'Explore region' }).selectOption('CZ-10')
+  await expect(sidebar.getByRole('heading', { name: 'Prague', exact: true })).toBeVisible()
+
+  await page.setViewportSize({ width: 390, height: 780 })
+  const dialog = page.getByRole('dialog', { name: 'Territory details' })
+  const close = dialog.getByRole('button', { name: 'Close details' })
+  await expect(dialog).toBeVisible()
+  expect(await dialog.boundingBox()).toMatchObject({ x: 0, y: 0, ...page.viewportSize() })
+  await expect(close).toBeFocused()
+  await expect(page.locator('.masthead')).toHaveJSProperty('inert', true)
+  await countries.focus()
+  await expect(close).toBeFocused()
+  await dialog.getByRole('button', { name: 'Energy', exact: true }).click()
+  await expect(dialog.getByLabel('Energy balance')).toBeVisible()
+  await dialog.getByRole('combobox', { name: 'Explore region' }).selectOption('')
+  await expect(dialog.getByRole('heading', { name: 'Czechia', exact: true })).toBeVisible()
+  await close.click()
+  await expect(dialog).toHaveCount(0)
+  await expect(countries).toBeFocused()
+
+  await countries.selectOption('LVA')
+  await expect(dialog.getByRole('heading', { name: 'Latvia', exact: true })).toBeVisible()
+  await expect(close).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
+  await expect(countries).toBeFocused()
+})
+
 function polygonEdges(geometry) {
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
   return polygons.flatMap(polygon => polygon.flatMap(ring => ring.slice(1).map((vertex, index) =>
     [vertex.join(','), ring[index].join(',')].sort().join('/'),
   )))
+}
+
+function containsPoint(geometry, [x, y]) {
+  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
+  const inside = ring => {
+    let contained = false
+    for (let index = 1; index < ring.length; index++) {
+      const [x0, y0] = ring[index - 1]
+      const [x1, y1] = ring[index]
+      if ((y0 > y) !== (y1 > y) && x < x0 + (y - y0) * (x1 - x0) / (y1 - y0)) contained = !contained
+    }
+    return contained
+  }
+  return polygons.some(([outer, ...holes]) => inside(outer) && !holes.some(inside))
 }
 
 function projectWorldPoint([longitude, latitude], { x, y, width, height }) {

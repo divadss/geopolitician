@@ -1,12 +1,17 @@
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync } from 'node:fs'
+import { join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
 
-const maps = new URL('./public/maps/', import.meta.url)
 const atlas = createHash('sha256')
-for (const name of readdirSync(maps).sort()) {
-  atlas.update(name).update(readFileSync(new URL(name, maps)))
+for (const directory of ['maps', 'flags']) {
+  const root = new URL('./public/' + directory + '/', import.meta.url)
+  const files = readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile() && (directory !== 'flags' || entry.name.endsWith('.svg')))
+    .map(entry => join(entry.parentPath, entry.name)).sort()
+  for (const file of files) atlas.update(relative(fileURLToPath(root), file)).update(readFileSync(file))
 }
 
 export default defineConfig({

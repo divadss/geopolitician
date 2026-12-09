@@ -1,0 +1,71 @@
+{
+  "date": "2016-01-01",
+  "law": "https://e-sbirka.gov.cz/sb/2015/15",
+  "snapshot": "2015-12-31",
+  "archive": "https://services.cuzk.gov.cz/vfr/201512/",
+  "archiveSha256": {
+    "20151231_OB_503941_UKSH.xml.gz": "feb7d200313711879e13fed6216dfd42ddf9a985fad312b440e7a7e22ab878e1",
+    "20151231_OB_539996_UKSH.xml.gz": "3a2babf91b91429ef0cad3ca45e7bf1208a43cc681edcf51f863c385b9f3fb0a",
+    "20151231_OB_555177_UKSH.xml.gz": "4dcdd29fd93579009ae4fc5df1857dfad3255a7e2e3c5da26db40990a4c01794",
+    "20151231_OB_592935_UKSH.xml.gz": "2dfe6bd39bda9994d8d72c663ffbd6b0261a1adaec9f10292843f4e2ef90562b"
+  },
+  "groups": [
+    {
+      "district": "Brdy",
+      "archiveMunicipality": 539996,
+      "section": "7(1)",
+      "openingRegion": "CZ-20",
+      "receivingRegion": "CZ-32",
+      "cadastres": {
+        "930091": "Těně v Brdech",
+        "930105": "Strašice v Brdech",
+        "930113": "Dobřív v Brdech",
+        "930121": "Mirošov v Brdech",
+        "930130": "Štítov v Brdech",
+        "930148": "Skořice v Brdech",
+        "930156": "Trokavec v Brdech",
+        "930164": "Číčov v Brdech",
+        "930172": "Borovno v Brdech",
+        "930181": "Míšov v Brdech"
+      }
+    },
+    {
+      "district": "Březina",
+      "archiveMunicipality": 592935,
+      "section": "7(2)",
+      "openingRegion": "CZ-64",
+      "receivingRegion": "CZ-71",
+      "cadastres": {
+        "930377": "Chaloupky u Otaslavic",
+        "930385": "Občiny u Drahan",
+        "930393": "Osinky u Krumsína",
+        "930407": "Žleb u Prostějoviček",
+        "930415": "Ostatky u Křenůvek"
+      }
+    },
+    {
+      "district": "Hradiště",
+      "archiveMunicipality": 555177,
+      "section": "7(3)",
+      "openingRegion": "CZ-41",
+      "receivingRegion": "CZ-42",
+      "cadastres": {
+        "930032": "Okounov u Hradiště",
+        "930059": "Podbořanský Rohozec u Hradiště I",
+        "930067": "Radonice u Hradiště",
+        "930075": "Podbořanský Rohozec u Hradiště II"
+      }
+    },
+    {
+      "district": "Libavá",
+      "archiveMunicipality": 503941,
+      "section": "7(4)",
+      "openingRegion": "CZ-71",
+      "receivingRegion": "CZ-80",
+      "cadastres": {
+        "930555": "Nové Oldřůvky I",
+        "930563": "Hadinka"
+      }
+    }
+  ]
+}

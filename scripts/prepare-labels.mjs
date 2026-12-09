@@ -212,11 +212,15 @@ if (neutral && JSON.parse(neutral).features.every(feature => feature.properties.
 }
 for (const [input, output, national] of layers) {
   const { features } = JSON.parse(await readFile(path.join(directory, input + '.geojson'), 'utf8'))
-  const cached = national && baseDirectory
-    ? JSON.parse(await readFile(path.join(baseDirectory, output + '.geojson'), 'utf8')).features
-    : []
+  const prior = baseDirectory ? await readFile(path.join(baseDirectory, output + '.geojson'), 'utf8').catch(error => {
+    if (error.code !== 'ENOENT') throw error
+  }) : undefined
+  const cached = prior ? JSON.parse(prior).features : []
   const byId = new Map(cached.map(feature => [feature.properties.id, feature]))
-  const labels = features.map(feature => byId.get(feature.properties.id) ?? label(feature, national))
+  const labels = features.map(feature => {
+    const previous = byId.get(feature.properties.id)
+    return previous?.properties.name === feature.properties.name ? previous : label(feature, national)
+  })
   const collection = { type: 'FeatureCollection', features: labels }
   await writeFile(path.join(directory, output + '.geojson'), JSON.stringify(collection) + '\n')
   console.log('Placed ' + features.length + ' ' + output + ' inside their boundaries.')

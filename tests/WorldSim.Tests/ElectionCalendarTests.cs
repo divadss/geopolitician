@@ -412,10 +412,9 @@ public sealed class ElectionCalendarTests
     public void EveryElectoralRegimeHasAnElectionCalendarAndEquivalentRulesAreShared()
     {
         var scenario = Scenario(includeCandidates: true);
-        Assert.All(scenario.Countries.Where(country => country.Id != "SDS" &&
-            country.Regime is "Liberal democracy" or "Electoral democracy" or "Electoral autocracy"),
+        Assert.All(scenario.Countries.Where(country => country.Regime is "Liberal democracy" or "Electoral democracy" or "Electoral autocracy"),
             country => Assert.NotNull(country.ElectionLaw));
-        Assert.Equal(162, scenario.Countries.Count(country => country.ElectionLaw is not null));
+        Assert.Equal(161, scenario.Countries.Count(country => country.ElectionLaw is not null));
         Assert.Equal(24, scenario.Countries.Count(country => country.ExecutiveElectionLaw is not null));
         var canada = scenario.Countries.Single(country => country.Id == "CAN").ElectionLaw!;
         var india = scenario.Countries.Single(country => country.Id == "IND").ElectionLaw!;
@@ -423,7 +422,7 @@ public sealed class ElectionCalendarTests
         Assert.Equal(new DateOnly(2000, 11, 27), canada.FirstElection);
         Assert.Equal(new DateOnly(2004, 4, 20), india.FirstElection);
         Assert.Null(scenario.Countries.Single(country => country.Id == "PRK").ElectionLaw);
-        Assert.Null(scenario.Countries.Single(country => country.Id == "SDS").ElectionLaw);
+        Assert.DoesNotContain(scenario.Countries, country => country.Id == "SDS");
     }
 
     [Fact]
@@ -437,6 +436,8 @@ public sealed class ElectionCalendarTests
             var catalogs = directory.CreateSubdirectory("catalogs");
             var scenarioFile = Path.Combine(scenarios.FullName, "world.json");
             File.Copy(ScenarioPath(), scenarioFile);
+            File.Copy(Path.Combine(Path.GetDirectoryName(catalogPath)!, "world-2000-profile.json"),
+                Path.Combine(catalogs.FullName, "world-2000-profile.json"));
             using var source = File.OpenRead(catalogPath);
             var catalog = System.Text.Json.Nodes.JsonNode.Parse(source)!.AsObject();
             catalog["legislatures"]!.AsObject().Remove("BFA");

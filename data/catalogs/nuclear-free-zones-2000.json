@@ -1,0 +1,342 @@
+{
+  "opening": "2000-01-01",
+  "zones": [
+    {
+      "id": "TLATELOLCO",
+      "name": "Treaty of Tlatelolco",
+      "effectiveSince": "1968-04-22",
+      "sources": [
+        {
+          "name": "OPANAL · Deposits and Article 28 status",
+          "url": "https://opanal.org/wp-content/uploads/2024/08/SG02.2011en.pdf",
+          "version": "SG/02.2011",
+          "license": "Factual treaty status"
+        },
+        {
+          "name": "UN Treaty Series · Initial entry into force",
+          "url": "https://treaties.un.org/Pages/showDetails.aspx?objid=08000002801273c1",
+          "version": "Registration No. 9068",
+          "license": "Factual treaty status"
+        }
+      ],
+      "parties": {
+        "ARG": {
+          "signatureDate": "1967-09-27",
+          "ratificationDate": "1994-01-18",
+          "effectiveDate": "1994-01-18"
+        },
+        "ATG": {
+          "signatureDate": "1983-10-11",
+          "ratificationDate": "1983-10-11",
+          "effectiveDate": "1983-10-11"
+        },
+        "BHS": {
+          "signatureDate": "1976-11-29",
+          "ratificationDate": "1977-04-26",
+          "effectiveDate": "1977-04-26"
+        },
+        "BLZ": {
+          "signatureDate": "1992-02-14",
+          "ratificationDate": "1994-11-09",
+          "effectiveDate": "1994-11-09"
+        },
+        "BOL": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1969-02-18",
+          "effectiveDate": "1969-02-18"
+        },
+        "BRA": {
+          "signatureDate": "1967-05-09",
+          "ratificationDate": "1968-01-29",
+          "effectiveDate": "1994-05-30"
+        },
+        "BRB": {
+          "signatureDate": "1968-10-18",
+          "ratificationDate": "1969-04-25",
+          "effectiveDate": "1969-04-25"
+        },
+        "COL": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1972-08-04",
+          "effectiveDate": "1972-09-06"
+        },
+        "CRI": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1969-08-25",
+          "effectiveDate": "1969-08-25"
+        },
+        "CUB": {
+          "signatureDate": "1995-03-25",
+          "ratificationDate": null,
+          "effectiveDate": null
+        },
+        "DMA": {
+          "signatureDate": "1989-05-02",
+          "ratificationDate": "1993-06-04",
+          "effectiveDate": "1993-08-25"
+        },
+        "DOM": {
+          "signatureDate": "1967-07-28",
+          "ratificationDate": "1968-06-14",
+          "effectiveDate": "1968-06-14"
+        },
+        "ECU": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1969-02-11",
+          "effectiveDate": "1969-02-11"
+        },
+        "GRD": {
+          "signatureDate": "1975-04-29",
+          "ratificationDate": "1975-06-20",
+          "effectiveDate": "1975-06-20"
+        },
+        "GTM": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1970-02-06",
+          "effectiveDate": "1970-02-06"
+        },
+        "GUY": {
+          "signatureDate": "1995-01-16",
+          "ratificationDate": "1995-01-16",
+          "effectiveDate": "1997-05-14"
+        },
+        "HND": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1968-09-23",
+          "effectiveDate": "1968-09-23"
+        },
+        "HTI": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1969-05-23",
+          "effectiveDate": "1969-05-23"
+        },
+        "CHL": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1974-10-09",
+          "effectiveDate": "1994-01-18"
+        },
+        "JAM": {
+          "signatureDate": "1967-10-26",
+          "ratificationDate": "1969-06-26",
+          "effectiveDate": "1969-06-26"
+        },
+        "KNA": {
+          "signatureDate": "1994-02-18",
+          "ratificationDate": "1995-04-18",
+          "effectiveDate": "1997-02-14"
+        },
+        "LCA": {
+          "signatureDate": "1992-08-25",
+          "ratificationDate": "1995-06-02",
+          "effectiveDate": "1995-06-02"
+        },
+        "MEX": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1967-09-20",
+          "effectiveDate": "1968-04-22"
+        },
+        "NIC": {
+          "signatureDate": "1967-02-15",
+          "ratificationDate": "1968-10-24",
+          "effectiveDate": "1968-10-24"
+        },
+        "PAN": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1971-06-11",
+          "effectiveDate": "1971-06-11"
+        },
+        "PER": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1969-03-04",
+          "effectiveDate": "1969-03-04"
+        },
+        "PRY": {
+          "signatureDate": "1967-04-26",
+          "ratificationDate": "1969-03-19",
+          "effectiveDate": "1969-03-19"
+        },
+        "SLV": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1968-04-22",
+          "effectiveDate": "1968-04-22"
+        },
+        "SUR": {
+          "signatureDate": "1976-02-13",
+          "ratificationDate": "1977-06-10",
+          "effectiveDate": "1977-06-10"
+        },
+        "TTO": {
+          "signatureDate": "1967-06-27",
+          "ratificationDate": "1970-12-03",
+          "effectiveDate": "1975-06-27"
+        },
+        "URY": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1968-08-20",
+          "effectiveDate": "1968-08-20"
+        },
+        "VCT": {
+          "signatureDate": "1992-02-14",
+          "ratificationDate": "1992-02-14",
+          "effectiveDate": "1992-05-11"
+        },
+        "VEN": {
+          "signatureDate": "1967-02-14",
+          "ratificationDate": "1970-03-23",
+          "effectiveDate": "1970-03-23"
+        }
+      }
+    },
+    {
+      "id": "RAROTONGA",
+      "name": "Treaty of Rarotonga",
+      "effectiveSince": "1986-12-11",
+      "sources": [
+        {
+          "name": "UN Treaty Series · Deposits and dates of effect",
+          "url": "https://treaties.un.org/Pages/showDetails.aspx?objid=08000002800cea40",
+          "version": "Registration No. 24592",
+          "license": "Factual treaty status"
+        },
+        {
+          "name": "Pacific Islands Forum Secretariat · Signature dates",
+          "url": "https://archive.iwlearn.org/sprep.org/legal/documents/SPNFZstatus.pdf",
+          "version": "Circular 267",
+          "license": "Factual treaty status"
+        }
+      ],
+      "parties": {
+        "AUS": {
+          "signatureDate": "1985-08-06",
+          "ratificationDate": "1986-12-11",
+          "effectiveDate": "1986-12-11"
+        },
+        "COK": {
+          "signatureDate": "1985-08-06",
+          "ratificationDate": "1985-10-28",
+          "effectiveDate": "1986-12-11"
+        },
+        "FJI": {
+          "signatureDate": "1985-08-06",
+          "ratificationDate": "1985-10-04",
+          "effectiveDate": "1986-12-11"
+        },
+        "KIR": {
+          "signatureDate": "1985-08-06",
+          "ratificationDate": "1986-10-28",
+          "effectiveDate": "1986-12-11"
+        },
+        "NIU": {
+          "signatureDate": "1985-08-06",
+          "ratificationDate": "1986-05-08",
+          "effectiveDate": "1986-12-11"
+        },
+        "NRU": {
+          "signatureDate": "1986-07-17",
+          "ratificationDate": "1987-04-13",
+          "effectiveDate": "1987-04-13"
+        },
+        "NZL": {
+          "signatureDate": "1985-08-06",
+          "ratificationDate": "1986-11-13",
+          "effectiveDate": "1986-12-11"
+        },
+        "PNG": {
+          "signatureDate": "1985-09-16",
+          "ratificationDate": "1989-09-15",
+          "effectiveDate": "1989-09-15"
+        },
+        "SLB": {
+          "signatureDate": "1987-05-29",
+          "ratificationDate": "1989-01-27",
+          "effectiveDate": "1989-01-27"
+        },
+        "TON": {
+          "signatureDate": "1996-08-02",
+          "ratificationDate": null,
+          "effectiveDate": null
+        },
+        "TUV": {
+          "signatureDate": "1985-08-06",
+          "ratificationDate": "1986-01-10",
+          "effectiveDate": "1986-12-11"
+        },
+        "VUT": {
+          "signatureDate": "1995-09-16",
+          "ratificationDate": "1996-02-09",
+          "effectiveDate": "1996-02-09"
+        },
+        "WSM": {
+          "signatureDate": "1985-08-06",
+          "ratificationDate": "1986-10-20",
+          "effectiveDate": "1986-12-11"
+        }
+      }
+    },
+    {
+      "id": "BANGKOK",
+      "name": "Treaty of Bangkok",
+      "effectiveSince": "1997-03-27",
+      "sources": [
+        {
+          "name": "ASEAN Secretariat · Legal instruments and deposit records",
+          "url": "https://asean.org/wp-content/uploads/images/2012/resources/TABLE%20OF%20AGREEMENT%20%20RATIFICATION-SORT%20BY%20DATE-Web-October2012.pdf#page=84",
+          "version": "October 2012 treaty table",
+          "license": "Factual treaty status"
+        }
+      ],
+      "parties": {
+        "BRN": {
+          "signatureDate": "1995-12-15",
+          "ratificationDate": "1996-11-22",
+          "effectiveDate": "1997-03-27"
+        },
+        "IDN": {
+          "signatureDate": "1995-12-15",
+          "ratificationDate": "1997-04-10",
+          "effectiveDate": "1997-04-10"
+        },
+        "KHM": {
+          "signatureDate": "1995-12-15",
+          "ratificationDate": "1997-03-27",
+          "effectiveDate": "1997-03-27"
+        },
+        "LAO": {
+          "signatureDate": "1995-12-15",
+          "ratificationDate": "1996-07-16",
+          "effectiveDate": "1997-03-27"
+        },
+        "MMR": {
+          "signatureDate": "1995-12-15",
+          "ratificationDate": "1996-07-17",
+          "effectiveDate": "1997-03-27"
+        },
+        "MYS": {
+          "signatureDate": "1995-12-15",
+          "ratificationDate": "1996-10-11",
+          "effectiveDate": "1997-03-27"
+        },
+        "PHL": {
+          "signatureDate": "1995-12-15",
+          "ratificationDate": null,
+          "effectiveDate": null
+        },
+        "SGP": {
+          "signatureDate": "1995-12-15",
+          "ratificationDate": "1997-03-27",
+          "effectiveDate": "1997-03-27"
+        },
+        "THA": {
+          "signatureDate": "1995-12-15",
+          "ratificationDate": "1997-03-20",
+          "effectiveDate": "1997-03-27"
+        },
+        "VNM": {
+          "signatureDate": "1995-12-15",
+          "ratificationDate": "1996-11-26",
+          "effectiveDate": "1997-03-27"
+        }
+      }
+    }
+  ]
+}

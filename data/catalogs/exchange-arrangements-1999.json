@@ -1,0 +1,23 @@
+{
+  "date": "1999-12-31",
+  "source": {
+    "name": "International Monetary Fund · Annual Report 2000, Table II.18",
+    "url": "https://www.imf.org/-/media/websites/imf/imported-flagship-issues/external/pubs/ft/ar/2000/eng/pdf/_file5pdf.pdf#page=38",
+    "version": "Actual exchange arrangements on 31 December 1999, pp. 142–143",
+    "license": "Public factual records"
+  },
+  "arrangements": {
+    "Foreign currency in circulation": "FSM KIR MHL PAN PLW SMR",
+    "Monetary union": "ATG AUT BEL BEN BFA CAF CIV CMR COG DEU DMA ESP FIN FRA GAB GNB GNQ GRD IRL ITA KNA LCA LUX MLI NER NLD PRT SEN TCD TGO VCT",
+    "Currency board": "ARG BGR BIH BRN DJI EST LTU",
+    "Single-currency peg": "ARE BHR BHS BLZ BRB BTN CHN COM CPV EGY IRN IRQ JOR LBN LSO MDV MKD MYS NAM NPL OMN PAK QAT SAU SLV SWZ SYR TKM TTO ZWE",
+    "Currency basket peg": "BGD BWA FJI KWT LVA MAR MLT MMR SLB SYC TON VUT WSM",
+    "Exchange-rate band": "CYP DNK GRC ISL LBY VNM",
+    "Crawling peg": "BOL CRI NIC TUN TUR",
+    "Crawling exchange-rate band": "HND HUN ISR LKA POL URY VEN",
+    "Managed float": "AZE BDI BLR CZE DOM DZA ETH GTM HRV JAM KEN KGZ KHM LAO MRT MWI NGA NOR PRY ROU SGP SUR SVK SVN TJK UKR UZB",
+    "Independent float": "AGO ALB ARM AUS BRA CAN CHE CHL COD COL ECU ERI GBR GEO GHA GIN GMB GUY HTI IDN IND JPN KAZ KOR LBR MDG MDA MEX MNG MOZ MUS NZL PER PHL PNG RUS RWA SDN SLE STP SWE THA TZA UGA USA YEM ZAF ZMB"
+  },
+  "unavailable": "AFG SOM",
+  "excluded": "ABW ANT HKG"
+}

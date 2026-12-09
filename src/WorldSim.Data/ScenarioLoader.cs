@@ -13,6 +13,7 @@ public static class ScenarioLoader
         var scenario = JsonSerializer.Deserialize<Scenario>(stream, JsonOptions)
             ?? throw new InvalidDataException("A scenario is required.");
         scenario = PoliticalCatalogLoader.Apply(scenario, path);
+        scenario = HistoricalWorldLoader.Apply(scenario, path);
         Validate(scenario);
         InstitutionalData.Validate(scenario);
         return scenario with

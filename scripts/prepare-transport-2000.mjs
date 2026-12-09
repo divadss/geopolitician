@@ -1,13 +1,18 @@
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseCsv, readCsv } from './data-csv.mjs'
+import {
+  openingAirportAnchors, openingAirportTrafficSources, openingPortAnchors, openingPortTrafficSources,
+  compareTransportLocations as nearby, withOpeningAirportTraffic, withOpeningPortTraffic,
+  withTransportObservations, writeTransportCatalog,
+} from './opening-transport-traffic.mjs'
 
 const [input] = process.argv.slice(2)
 if (!input) throw new Error('Provide the directory of historical transport inputs.')
 
 const raw = (file, encoding = 'utf8') => readFileSync(join(input, file), encoding)
 const readJson = path => JSON.parse(readFileSync(path, 'utf8'))
-const anchors = readJson('data/catalogs/transport-2000-anchors.json')
+const anchors = [...readJson('data/catalogs/transport-2000-anchors.json'), ...openingAirportAnchors, ...openingPortAnchors]
 const exceptions = readJson('data/catalogs/transport-2000-overrides.json')
 const countryName = new Intl.DisplayNames('en', { type: 'region' })
 const sourceGroups = {
@@ -15,6 +20,8 @@ const sourceGroups = {
     { name: 'Guimerà et al., November 2000 scheduled air network', url: 'https://www.seeslab.info/downloads/air-transportation-networks/' },
     { name: 'OurAirports public-domain names and airport identifiers', url: 'https://ourairports.com/data/' },
   ],
+  'airport-traffic-1999': openingAirportTrafficSources,
+  'port-throughput-1999': openingPortTrafficSources,
   port: [
     { name: 'NGA Distances Between Ports, 2001 edition', url: 'https://msi.nga.mil/api/publications/download?key=16694076%2FSFH00000%2FPub151bk.pdf&type=view' },
     { name: 'NGA World Port Index, archived distribution', url: 'https://services9.arcgis.com/j1CY4yzWfwptbTWN/arcgis/rest/services/WorldPortIndex_WFL1/FeatureServer/0' },
@@ -25,14 +32,6 @@ const sourceGroups = {
 
 const formatCoordinate = degrees => Number(degrees.toFixed(5))
 const region = code => countryName.of(code === 'UK' ? 'GB' : code)
-function nearby(left, right, km) {
-  const dLat = (left.latitude - right.latitude) * 111.2
-  if (Math.abs(dLat) > km) return false
-  const dLng = ((left.longitude - right.longitude + 540) % 360 - 180) * 111.2 *
-    Math.cos((left.latitude + right.latitude) * Math.PI / 360)
-  return dLat * dLat + dLng * dLng < km * km
-}
-
 function chooseSites(kind, ranked, limit, mergeRadius) {
   const opening = anchors.filter(site => site.kind === kind)
   const sites = [...opening]
@@ -172,15 +171,13 @@ const railRows = railFiles.flatMap(file => {
 })
 const canalRows = readCsv(join(input, 'canal.csv'))
 const groups = [
-  chooseSites('airport', airports(), 500, 7),
-  chooseSites('port', ports(), 500, 12),
+  withOpeningAirportTraffic(chooseSites('airport', airports(), 500, 7)),
+  withOpeningPortTraffic(chooseSites('port', ports(), 500, 12)),
   chooseSites('rail', datedSites('rail', railRows), 500, 2),
   chooseSites('canal', addCanals(canalRows), 500, 12),
 ]
-const output = {
+const output = withTransportObservations({
   referenceYear: 2000, sourceGroups, sites: groups.flat(),
-}
-const header = JSON.stringify({ referenceYear: output.referenceYear, sourceGroups }, null, 2).slice(0, -2)
-const records = output.sites.map(site => '    ' + JSON.stringify(site)).join(',\n')
-writeFileSync('data/catalogs/transport-2000.json', header + ',\n  "sites": [\n' + records + '\n  ]\n}\n')
+})
+writeTransportCatalog('data/catalogs/transport-2000.json', output)
 console.log(Object.fromEntries(groups.map(sites => [sites[0].kind, sites.length])))

@@ -1,0 +1,452 @@
+{
+  "sources": {
+    "ticMarch2000": {
+      "name": "U.S. Treasury · Foreign Portfolio Holdings of U.S. Securities",
+      "url": "https://ticdata.treasury.gov/Publish/shl2000r.pdf#page=108",
+      "version": "March 2000 survey instructions, Appendix F, selected period institutional names",
+      "license": "Public factual records"
+    },
+    "bis2000": {
+      "name": "Bank for International Settlements · Profile",
+      "url": "https://www.bis.org/about/profil2000.pdf#page=9",
+      "version": "2000, membership and representation",
+      "license": "Public factual records"
+    },
+    "bahrainAgency": {
+      "name": "Bahrain · Central Bank and Financial Institutions Law",
+      "url": "https://www.cbb.gov.bh/wp-content/uploads/2019/02/Decree_64_2006_English.pdf#page=1",
+      "version": "Decree 64 of 2006 references the 1973 agency statute",
+      "license": "Public factual records"
+    },
+    "bruneiBoard": {
+      "name": "Brunei Darussalam Central Bank · 50 Years of Brunei Currency",
+      "url": "https://cms.bdcb.gov.bn/storage/uploads/publications/17089426511258820.pdf#page=1",
+      "version": "Brunei Currency Board assumed issuance in June 1967",
+      "license": "Public factual records"
+    },
+    "saudiAgency": {
+      "name": "Saudi Arabian Monetary Agency · Thirty-sixth annual report",
+      "url": "https://www.sama.gov.sa/en-US/Publications/EconomicReports/AnnualReport/Thirty%20Sixth%20Annual%20Report.pdf#page=3",
+      "version": "1999 and first quarter of 2000",
+      "license": "Public factual records"
+    },
+    "singaporeBoard": {
+      "name": "Monetary Authority of Singapore · History of Currency in Singapore",
+      "url": "https://www.mas.gov.sg/currency/history-of-currency-in-singapore",
+      "version": "Currency board issuance from 1967 to the merger in 2002",
+      "license": "Public factual records"
+    },
+    "singaporeMonetaryAct": {
+      "name": "Monetary Authority of Singapore Act",
+      "url": "https://www.mas.gov.sg/regulation/acts/mas-act",
+      "version": "December 1999 publication of the 1970 Act",
+      "license": "Public factual records"
+    },
+    "philippinesCentralBank": {
+      "name": "Bangko Sentral ng Pilipinas · History of the Bank",
+      "url": "https://www.bsp.gov.ph/Pages/Forms/DispForm.aspx?ID=1492",
+      "version": "Republic Act No. 7653 and the 1993 central bank change",
+      "license": "Public factual records"
+    },
+    "haitiBank": {
+      "name": "Bank of the Republic of Haiti · Twentieth anniversary bulletin",
+      "url": "https://www.brh.ht/wp-content/uploads/2018/08/motdugouverneur.pdf",
+      "version": "1999 review of the institution established by the August 1979 law",
+      "license": "Public factual records"
+    },
+    "liberiaBank": {
+      "name": "IMF · Liberia 1999 Article IV Staff Report",
+      "url": "https://www.imf.org/external/pubs/ft/scr/2000/cr0052.pdf#page=21",
+      "version": "2000 report on the central bank established in October 1999",
+      "license": "Public factual records"
+    },
+    "qatarBank": {
+      "name": "Qatar Central Bank · Financial Stability Review",
+      "url": "https://www.qcb.gov.qa/PublicationFiles/FS%20report.pdf#page=42",
+      "version": "2009 review of the 1993 institution and the subsequent exchange arrangement",
+      "license": "Public factual records"
+    },
+    "myanmarBank": {
+      "name": "IMF · Myanmar Recent Economic Developments",
+      "url": "https://www.imf.org/external/pubs/ft/scr/1999/cr99134.pdf#page=20",
+      "version": "1999 report on the Central Bank of Myanmar and its 1990 legal mandate",
+      "license": "Public factual records"
+    },
+    "saoTomeBank": {
+      "name": "IMF · São Tomé and Príncipe Recent Economic Developments",
+      "url": "https://www.elibrary.imf.org/view/journals/002/2000/069/article-A001-en.xml",
+      "version": "2000 report on the 1992 central bank statute",
+      "license": "Public factual records"
+    },
+    "eritreaBank": {
+      "name": "IMF · Eritrea Selected Issues",
+      "url": "https://www.imf.org/-/media/websites/imf/imported-full-text-pdf/external/pubs/ft/scr/1998/_cr9891.pdf#page=10",
+      "version": "1998 report on the Bank of Eritrea and the 1997 introduction of the nakfa",
+      "license": "Public factual records"
+    },
+    "algeriaBank": {
+      "name": "Bank of Algeria · History of the Bank",
+      "url": "https://www.bank-of-algeria.dz/histoire-de-la-banque/",
+      "version": "Central bank powers under Law 90-10 of April 1990",
+      "license": "Public factual records"
+    },
+    "albaniaBank": {
+      "name": "BIS · Bank of Albania centennial address",
+      "url": "https://www.bis.org/speeches/20251120-address-centennial-conference-bank-albania",
+      "version": "Central bank re-established in April 1992",
+      "license": "Public factual records"
+    },
+    "armeniaBank": {
+      "name": "BIS · Managing Change in Payment Systems",
+      "url": "https://www.bis.org/publications/managing-change-payment-systems.pdf#page=29",
+      "version": "May 1998 review of the Central Bank of Armenia and its 1996 statute",
+      "license": "Public factual records"
+    },
+    "azerbaijanBank": {
+      "name": "Azerbaijan decree on the National Bank",
+      "url": "https://www.cbar.az/law-7/decree-on-launch-of-the-national-bank-of-the-republic-of-azerbaijan?language=en",
+      "version": "1992 decree establishing the period name and institution",
+      "license": "Public factual records"
+    },
+    "cubaBank": {
+      "name": "Cuba Official Gazette",
+      "url": "https://ufdcimages.uflib.ufl.edu/UF/00/01/51/78/00146/UF00015178_00146.pdf#page=1",
+      "version": "Decree Law 172 of May 1997 on the central bank",
+      "license": "Public factual records"
+    },
+    "congoBank": {
+      "name": "IMF · Democratic Republic of the Congo Selected Issues",
+      "url": "https://www.elibrary.imf.org/view/journals/002/2001/123/article-A001-en.xml",
+      "version": "Central bank accounts from 1996 through 2000",
+      "license": "Public factual records"
+    },
+    "federalReserve1999": {
+      "name": "Board of Governors of the Federal Reserve System · 86th annual report",
+      "url": "https://www.federalreserve.gov/boarddocs/RptCongress/annual99/",
+      "version": "1999 monetary policy and operations",
+      "license": "Public factual records"
+    },
+    "bangladeshBank": {
+      "name": "Bangladesh Bank Order 1972",
+      "url": "https://www.bb.org.bd/aboutus/bankregulations/bbankorder.pdf#page=3",
+      "version": "Central bank established by Presidential Order 127",
+      "license": "Public factual records"
+    },
+    "belarusBank": {
+      "name": "IMF · Belarus Recent Economic Developments and Selected Issues",
+      "url": "https://www.elibrary.imf.org/view/journals/002/2000/153/article-A001-en.xml",
+      "version": "National Bank of Belarus monetary operations in 1999 and 2000",
+      "license": "Public factual records"
+    },
+    "kazakhstanBank": {
+      "name": "National Bank of Kazakhstan · Evolution of the Monetary Sphere",
+      "url": "https://nationalbank.kz/file/download/64198#page=6",
+      "version": "History of the 1993 central bank statute and 1990s operations",
+      "license": "Public factual records"
+    },
+    "mongoliaBank": {
+      "name": "IMF · Can Monetary Policy Be Effective During Transition?",
+      "url": "https://www.imf.org/external/pubs/ft/fandd/2000/09/pdf/slok.pdf#page=2",
+      "version": "2000 analysis of the Bank of Mongolia's role under the 1996 Banking Law",
+      "license": "Public factual records"
+    },
+    "yugoslaviaBank1999": {
+      "name": "National Bank of Yugoslavia · 1999 Annual Report",
+      "url": "https://www.nbs.rs/export/sites/NBS_site/documents-eng/publikacije/godisnji-izvestaj/annual_report_1999.pdf#page=33",
+      "version": "Period report by the Federal Republic's central bank",
+      "license": "Public factual records"
+    },
+    "turkmenistanBank": {
+      "name": "IMF · Turkmenistan Recent Economic Developments",
+      "url": "https://www.elibrary.imf.org/view/journals/002/1999/140/article-A001-en.xml",
+      "version": "1999 review of the Central Bank of Turkmenistan and the banking system",
+      "license": "Public factual records"
+    },
+    "uzbekistanBank": {
+      "name": "Central Bank of the Republic of Uzbekistan · History of the Banking System",
+      "url": "https://cbu.uz/ru/about/history/",
+      "version": "1995 central bank law and 1999–2000 banking system",
+      "license": "Public factual records"
+    },
+    "kosovoPayments": {
+      "name": "UNMIK Regulation 1999/20",
+      "url": "https://unmik.unmissions.org/sites/default/files/regulations/02english/E1999regs/RE1999_20.htm",
+      "version": "Banking and Payments Authority of Kosovo, effective 15 November 1999",
+      "license": "Public factual records"
+    },
+    "bundesbankNotes": {
+      "name": "Deutsche Bundesbank · DEM banknotes",
+      "url": "https://www.bundesbank.de/en/tasks/cash-management/dem-banknotes-and-dem-coins/-/dem-banknotes-623628",
+      "version": "Circulating Deutsche Mark note series including the 1999 issue",
+      "license": "Public factual records"
+    },
+    "indonesiaRupiah": {
+      "name": "Act No. 23 of 1999 on Bank Indonesia",
+      "url": "https://www.bi.go.id/en/tentang-bi/profil/uu-bi/UndangUndang%20BI/Act-Of-The-Republic-Of-Indonesia-Number-23-Of-1999-Concerning-Bank-Indonesia.pdf#page=10",
+      "version": "Article 20 grants the sole authority to issue rupiah",
+      "license": "Public factual records"
+    },
+    "europeanMicrostateHistory": {
+      "name": "ECB · Official Dollarisation and Euroisation",
+      "url": "https://www.ecb.europa.eu/pub/pdf/scpops/ecbocp11.pdf#page=21",
+      "version": "2004 institutional history of the 1999 euro transition and pre-euro circulation",
+      "license": "Public factual records"
+    },
+    "pacificDollarCirculation": {
+      "name": "IMF · Rise of Digital Money: Implications for Pacific Island Countries",
+      "url": "https://www.elibrary.imf.org/view/journals/087/2024/003/article-A001-en.xml",
+      "version": "Historical adoption of foreign cash and absence of domestic central banks",
+      "license": "Public factual records"
+    },
+    "usPacificCompact": {
+      "name": "U.S. Compact of Free Association with the Marshall Islands and Micronesia",
+      "url": "https://www.govinfo.gov/content/pkg/USCODE-2013-title48/html/USCODE-2013-title48-chap18.htm",
+      "version": "1986 compact, Section 251 on circulating legal tender",
+      "license": "Public factual records"
+    },
+    "palauCompact": {
+      "name": "U.S. Compact of Free Association with Palau",
+      "url": "https://www.govinfo.gov/content/pkg/USCODE-2024-title48/html/USCODE-2024-title48-chap18-subchapII-partA-sec1931.htm",
+      "version": "1994 compact, Section 251 on circulating legal tender",
+      "license": "Public factual records"
+    },
+    "newZealandCash": {
+      "name": "Reserve Bank of New Zealand · Future of Cash",
+      "url": "https://www.rbnz.govt.nz/-/media/project/sites/rbnz/files/notes-and-coins/future-of-cash/summary-of-responses-the-future-of-cash-use-te-whakamahinga-moni-anamata.pdf#page=89",
+      "version": "New Zealand banknotes circulating in the Cook Islands and Niue",
+      "license": "Public factual records"
+    },
+    "cookMonetaryHistory": {
+      "name": "Cook Islands Ministry of Finance · Budget Policy Statement 2009–10",
+      "url": "https://www.mfem.gov.ck/_files/ugd/dbdf40_e1483d4edca0456ebd91ddf0d8986ffa.pdf#page=26",
+      "version": "Domestic monetary arrangements after adoption of the New Zealand dollar in 1995",
+      "license": "Public factual records"
+    },
+    "niueMonetaryHistory": {
+      "name": "OECD · Niue 2026 Global Forum review",
+      "url": "https://www.oecd.org/content/dam/oecd/en/publications/reports/2026/04/global-forum-on-transparency-and-exchange-of-information-for-tax-purposes-niue-2026-second-round-phase-1_976a8d77/78de2acb-en.pdf#page=18",
+      "version": "Central bank absence and the domestic banking framework under the Niue Bank Act 1994",
+      "license": "Public factual records"
+    },
+    "panamaDollarCirculation": {
+      "name": "IMF · Panama monetary and financial statistics",
+      "url": "https://dsbb.imf.org/egdds/dqaf-base/country/PAN/category/AAC00",
+      "version": "Monetary history and fiscal agency functions of the National Bank of Panama",
+      "license": "Public factual records"
+    },
+    "somaliaCentralBankHistory": {
+      "name": "IMF · Central Bank Independence and Monetary Policy Effectiveness",
+      "url": "https://www.elibrary.imf.org/view/journals/087/2026/009/article-A001-en.xml",
+      "version": "Central bank closure in 1991 and re-establishment in 2009",
+      "license": "Public factual records"
+    },
+    "cambodiaCentralBank": {
+      "name": "International Monetary Fund · Macroeconomic Adjustment in a Highly Dollarized Economy",
+      "url": "https://www.imf.org/external/pubs/ft/wp/2002/wp0292.pdf",
+      "version": "2002 study documents the bank's role after the November 1999 banking law",
+      "license": "Public factual records"
+    },
+    "laoCentralBank": {
+      "name": "International Monetary Fund · Lao People's Democratic Republic: Recent Economic Developments",
+      "url": "https://www.elibrary.imf.org/view/journals/002/1996/054/article-A001-en.xml",
+      "version": "1996 report on the central bank established in 1990 and its 1995 statute",
+      "license": "Public factual records"
+    }
+  },
+  "issuersBySource": {
+    "ticMarch2000": {
+      "AFG": "Da Afghanistan Bank",
+      "AGO": "National Bank of Angola",
+      "ARE": "Central Bank of the United Arab Emirates",
+      "AUS": "Reserve Bank of Australia",
+      "BDI": "Bank of the Republic of Burundi",
+      "BGR": "Bulgarian National Bank",
+      "BHS": "Central Bank of The Bahamas",
+      "BLZ": "Central Bank of Belize",
+      "BOL": "Central Bank of Bolivia",
+      "BRA": "Central Bank of Brazil",
+      "BRB": "Central Bank of Barbados",
+      "BTN": "Royal Monetary Authority of Bhutan",
+      "BWA": "Bank of Botswana",
+      "CAN": "Bank of Canada",
+      "CHL": "Central Bank of Chile",
+      "CHN": "People’s Bank of China",
+      "COL": "Bank of the Republic",
+      "COM": "Central Bank of the Comoros",
+      "CPV": "Bank of Cape Verde",
+      "CRI": "Central Bank of Costa Rica",
+      "CYP": "Central Bank of Cyprus",
+      "CZE": "Czech National Bank",
+      "DJI": "Central Bank of Djibouti",
+      "DNK": "Danmarks Nationalbank",
+      "DOM": "Central Bank of the Dominican Republic",
+      "ECU": "Central Bank of Ecuador",
+      "EGY": "Central Bank of Egypt",
+      "EST": "Bank of Estonia",
+      "ETH": "National Bank of Ethiopia",
+      "FJI": "Reserve Bank of Fiji",
+      "GEO": "National Bank of Georgia",
+      "GHA": "Bank of Ghana",
+      "GIN": "Central Bank of the Republic of Guinea",
+      "GMB": "Central Bank of The Gambia",
+      "GBR": "Bank of England",
+      "GRC": "Bank of Greece",
+      "GTM": "Bank of Guatemala",
+      "GUY": "Bank of Guyana",
+      "HND": "Central Bank of Honduras",
+      "HUN": "National Bank of Hungary",
+      "IDN": "Bank Indonesia",
+      "IND": "Reserve Bank of India",
+      "IRN": "Central Bank of the Islamic Republic of Iran",
+      "IRQ": "Central Bank of Iraq",
+      "ISL": "Central Bank of Iceland",
+      "ISR": "Bank of Israel",
+      "JAM": "Bank of Jamaica",
+      "JOR": "Central Bank of Jordan",
+      "JPN": "Bank of Japan",
+      "KEN": "Central Bank of Kenya",
+      "KGZ": "National Bank of the Kyrgyz Republic",
+      "KOR": "Bank of Korea",
+      "KWT": "Central Bank of Kuwait",
+      "LBN": "Banque du Liban",
+      "LBY": "Central Bank of Libya",
+      "LSO": "Central Bank of Lesotho",
+      "LTU": "Bank of Lithuania",
+      "LVA": "Bank of Latvia",
+      "LKA": "Central Bank of Sri Lanka",
+      "MAR": "Bank Al-Maghrib",
+      "MDA": "National Bank of Moldova",
+      "MDG": "Central Bank of Madagascar",
+      "MDV": "Maldives Monetary Authority",
+      "MEX": "Bank of Mexico",
+      "MLT": "Central Bank of Malta",
+      "MOZ": "Bank of Mozambique",
+      "MRT": "Central Bank of Mauritania",
+      "MUS": "Bank of Mauritius",
+      "MWI": "Reserve Bank of Malawi",
+      "MYS": "Bank Negara Malaysia",
+      "NAM": "Bank of Namibia",
+      "NGA": "Central Bank of Nigeria",
+      "NIC": "Central Bank of Nicaragua",
+      "NOR": "Norges Bank",
+      "NPL": "Nepal Rastra Bank",
+      "NZL": "Reserve Bank of New Zealand",
+      "OMN": "Central Bank of Oman",
+      "PAK": "State Bank of Pakistan",
+      "PAN": "National Bank of Panama",
+      "PER": "Central Reserve Bank of Peru",
+      "PNG": "Bank of Papua New Guinea",
+      "POL": "National Bank of Poland",
+      "PRK": "Central Bank of the Democratic People’s Republic of Korea",
+      "PRY": "Central Bank of Paraguay",
+      "ROU": "National Bank of Romania",
+      "RUS": "Bank of Russia",
+      "RWA": "National Bank of Rwanda",
+      "SDN": "Bank of Sudan",
+      "SLB": "Central Bank of Solomon Islands",
+      "SLE": "Bank of Sierra Leone",
+      "SLV": "Central Reserve Bank of El Salvador",
+      "SUR": "Central Bank of Suriname",
+      "SVK": "National Bank of Slovakia",
+      "SWE": "Sveriges Riksbank",
+      "SWZ": "Central Bank of Swaziland",
+      "SYC": "Central Bank of Seychelles",
+      "SYR": "Central Bank of Syria",
+      "THA": "Bank of Thailand",
+      "TJK": "National Bank of Tajikistan",
+      "TON": "National Reserve Bank of Tonga",
+      "TTO": "Central Bank of Trinidad and Tobago",
+      "TUN": "Central Bank of Tunisia",
+      "TUR": "Central Bank of the Republic of Turkey",
+      "TWN": "Central Bank of China",
+      "TZA": "Bank of Tanzania",
+      "UGA": "Bank of Uganda",
+      "UKR": "National Bank of Ukraine",
+      "URY": "Central Bank of Uruguay",
+      "VEN": "Central Bank of Venezuela",
+      "VNM": "State Bank of Vietnam",
+      "VUT": "Reserve Bank of Vanuatu",
+      "WSM": "Central Bank of Samoa",
+      "YEM": "Central Bank of Yemen",
+      "ZAF": "South African Reserve Bank",
+      "ZMB": "Bank of Zambia",
+      "ZWE": "Reserve Bank of Zimbabwe"
+    },
+    "bis2000": {
+      "ARG": "Central Bank of Argentina",
+      "BIH": "Central Bank of Bosnia and Herzegovina",
+      "HRV": "Croatian National Bank",
+      "MKD": "National Bank of the Republic of Macedonia",
+      "SVN": "Bank of Slovenia"
+    },
+    "bahrainAgency": { "BHR": "Bahrain Monetary Agency" },
+    "bruneiBoard": { "BRN": "Brunei Currency Board" },
+    "saudiAgency": { "SAU": "Saudi Arabian Monetary Agency" },
+    "singaporeMonetaryAct": { "SGP": "Monetary Authority of Singapore" },
+    "philippinesCentralBank": { "PHL": "Bangko Sentral ng Pilipinas" },
+    "haitiBank": { "HTI": "Bank of the Republic of Haiti" },
+    "liberiaBank": { "LBR": "Central Bank of Liberia" },
+    "qatarBank": { "QAT": "Qatar Central Bank" },
+    "myanmarBank": { "MMR": "Central Bank of Myanmar" },
+    "saoTomeBank": { "STP": "Central Bank of São Tomé and Príncipe" },
+    "eritreaBank": { "ERI": "Bank of Eritrea" },
+    "algeriaBank": { "DZA": "Bank of Algeria" },
+    "albaniaBank": { "ALB": "Bank of Albania" },
+    "armeniaBank": { "ARM": "Central Bank of Armenia" },
+    "azerbaijanBank": { "AZE": "National Bank of the Republic of Azerbaijan" },
+    "cubaBank": { "CUB": "Central Bank of Cuba" },
+    "congoBank": { "COD": "Central Bank of the Congo" },
+    "federalReserve1999": { "USA": "Federal Reserve" },
+    "bangladeshBank": { "BGD": "Bangladesh Bank" },
+    "belarusBank": { "BLR": "National Bank of Belarus" },
+    "kazakhstanBank": { "KAZ": "National Bank of Kazakhstan" },
+    "mongoliaBank": { "MNG": "Bank of Mongolia" },
+    "yugoslaviaBank1999": { "SRB": "National Bank of Yugoslavia" },
+    "turkmenistanBank": { "TKM": "Central Bank of Turkmenistan" },
+    "uzbekistanBank": { "UZB": "Central Bank of the Republic of Uzbekistan" },
+    "cambodiaCentralBank": { "KHM": "National Bank of Cambodia" },
+    "laoCentralBank": { "LAO": "Bank of the Lao P.D.R." }
+  },
+  "historicalUnits": {
+    "MCO": { "code": "EUR", "source": "europeanMicrostateHistory" },
+    "SMR": { "code": "EUR", "source": "europeanMicrostateHistory" },
+    "VAT": { "code": "EUR", "source": "europeanMicrostateHistory" }
+  },
+  "historicalInstitutionsBySource": {
+    "singaporeBoard": { "SGP": { "openingCashIssuer": "Board of Commissioners of Currency, Singapore" } },
+    "europeanMicrostateHistory": {
+      "AND": { "historicalAuthority": "No separate monetary authority" },
+      "MCO": { "historicalAuthority": "European Central Bank · Eurosystem", "openingCashIssuer": "Bank of France" },
+      "SMR": { "historicalAuthority": "European Central Bank · Eurosystem", "openingCashIssuer": "Bank of Italy" },
+      "VAT": { "historicalAuthority": "European Central Bank · Eurosystem", "openingCashIssuer": "Bank of Italy" }
+    },
+    "usPacificCompact": {
+      "FSM": { "openingCashIssuer": "Federal Reserve" },
+      "MHL": { "openingCashIssuer": "Federal Reserve" }
+    },
+    "palauCompact": { "PLW": { "openingCashIssuer": "Federal Reserve" } },
+    "pacificDollarCirculation": {
+      "FSM": { "historicalAuthority": "No separate monetary authority" },
+      "KIR": { "historicalAuthority": "No separate monetary authority", "openingCashIssuer": "Reserve Bank of Australia" },
+      "MHL": { "historicalAuthority": "No separate monetary authority" },
+      "NRU": { "historicalAuthority": "No separate monetary authority", "openingCashIssuer": "Reserve Bank of Australia" },
+      "PLW": { "historicalAuthority": "No separate monetary authority" },
+      "TUV": { "historicalAuthority": "No separate monetary authority", "openingCashIssuer": "Reserve Bank of Australia" }
+    },
+    "newZealandCash": {
+      "COK": { "openingCashIssuer": "Reserve Bank of New Zealand" },
+      "NIU": { "openingCashIssuer": "Reserve Bank of New Zealand" }
+    },
+    "cookMonetaryHistory": { "COK": { "historicalAuthority": "No domestic central bank" } },
+    "niueMonetaryHistory": { "NIU": { "historicalAuthority": "No domestic central bank" } },
+    "kosovoPayments": { "KOS": { "historicalAuthority": "Banking and Payments Authority of Kosovo" } },
+    "bundesbankNotes": { "KOS": { "openingCashIssuer": "Deutsche Bundesbank" } },
+    "indonesiaRupiah": { "TLS": { "openingCashIssuer": "Bank Indonesia" } },
+    "timorCurrency": { "TLS": { "historicalAuthority": "No separate monetary authority" } },
+    "palestineCurrency": { "PSX": { "historicalAuthority": "Palestine Monetary Authority" } },
+    "panamaDollarCirculation": {
+      "PAN": { "historicalAuthority": "No separate monetary authority", "openingCashIssuer": "Federal Reserve" }
+    },
+    "somaliaCentralBankHistory": { "SOM": { "historicalAuthority": "No functioning national monetary authority" } }
+  }
+}

@@ -66,7 +66,8 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
 
 internal sealed record CountryView(string Id, string Name, string Currency, double PolicyRate, string Flag, string Regime,
     double AreaKm2, long Population, double GovernmentSupport, double Employment, double PurchasingPower,
-    double Satisfaction, double GdpPerCapita, double IncomeTaxRate, double SalesTaxRate, double IncomeTaxCollected,
+    double Satisfaction, double GdpPerCapita, double RealOutput, double NominalOutput, double FoodStock,
+    double IncomeTaxRate, double SalesTaxRate, double IncomeTaxCollected,
     double SalesTaxCollected, double BudgetBalance, double Debt, int GovernmentTerm, EnergyView Energy,
     IReadOnlyList<RegionView> Regions, BudgetAccounts? Budget, TourismIndicators? Tourism, ServiceIndicators? Services,
     ElectionView? Election, ExecutiveView? Executive, ParliamentaryView? Parliamentary, OfficeView? Leader, AssemblyView? Assembly,
@@ -293,6 +294,9 @@ internal static class WorldViews
             }
 
             var people = regions.Sum(region => region.Population);
+            var realOutput = regions.Sum(region => region.RealOutput);
+            var nominalOutput = regions.Sum(region => region.NominalOutput);
+            var foodStock = regions.Sum(region => region.FoodStock);
             var report = regions.Where(region => region.Tourism is not null).Select(region => region.Tourism!).ToArray();
             var nationalTourism = report.Length == 0 ? null : new TourismIndicators(report.Sum(item => item.BedNights),
                 report.Sum(item => item.AvailableBedNights), report.Sum(item => item.ForeignReceiptsUsd),
@@ -309,7 +313,7 @@ internal static class WorldViews
                 employment / laborForce,
                 regions.Sum(r => r.PurchasingPower * r.Population) / people,
                 regions.Sum(r => r.Satisfaction * r.Population) / people,
-                regions.Sum(r => r.GdpPerCapita * r.Population) / people,
+                realOutput * 12_000_000 / referenceExchangeRate / people, realOutput, nominalOutput, foodStock,
                 state.IncomeTaxRate, definition.SalesTaxRate, state.IncomeTaxCollected, state.SalesTaxCollected,
                 state.BudgetBalance, state.Debt, state.GovernmentTerm,
                 new EnergyView(industrialDemand > 0 ? suppliedIndustry / industrialDemand : 1,

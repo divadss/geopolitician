@@ -26,14 +26,16 @@
     "GBR": ["AIA", "BMU", "CYM", "ESB", "FLK", "GGY", "GIB", "IMN", "IOT", "JEY", "MSR", "PCN", "SGS", "SHN", "TCA", "VGB", "WSB"],
     "KAZ": ["KAB"],
     "NLD": ["ABW", "CUW", "SXM"],
+    "PHL": ["PGA"],
     "SOM": ["SOL"],
-    "USA": ["ASM", "GUM", "MNP", "PGA", "PRI", "UMI", "VIR"]
+    "USA": ["ASM", "GUM", "MNP", "PRI", "UMI", "VIR"]
   },
   "neutral": ["ATA", "BJN", "BRI", "BRT", "COK", "KAS", "KOS", "NIU", "SAH", "SCR", "SER", "SPI", "TWN"],
   "regionNames": {
     "CNM": "UN Buffer Zone",
     "CYN": "Northern Cyprus",
     "ESB": "Dhekelia",
+    "PGA": "Lawak Island",
     "WSB": "Akrotiri"
   }
 }

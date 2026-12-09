@@ -1,0 +1,103 @@
+{
+  "nationalPopulation": {
+    "KIR": {
+      "population": 84494,
+      "source": "https://nso.gov.ki/census/census-tables-1968-2010/",
+      "basis": "2000 population census"
+    }
+  },
+  "regions": {
+    "ATC": {
+      "population": 0, "areaKm2": 2,
+      "source": "https://www.bitre.gov.au/sites/default/files/other_005_RegStats_2008.pdf#page=12",
+      "basis": "Australian territory inventory"
+    },
+    "CSI": {
+      "population": 0, "areaKm2": 81,
+      "source": "https://www.bitre.gov.au/sites/default/files/other_005_RegStats_2008.pdf#page=12",
+      "basis": "Australian territory inventory, transient occupants"
+    },
+    "HMD": {
+      "population": 0,
+      "source": "https://www.bitre.gov.au/sites/default/files/other_005_RegStats_2008.pdf#page=12",
+      "basis": "Australian territory inventory"
+    },
+    "IOA": {
+      "population": 2040, "areaKm2": 149,
+      "source": "https://www.abs.gov.au/ausstats/abs%40.nsf/Previousproducts/3239.0.55.001Main%20Features1Sep%202002?issue=Sep+2002&opendocument=",
+      "areaSource": "https://www.bitre.gov.au/sites/default/files/other_005_RegStats_2008.pdf#page=12",
+      "basis": "Australian Bureau of Statistics, September 2001 estimated resident population for Christmas and Cocos (Keeling) Islands"
+    },
+    "NFK": {
+      "population": 2037,
+      "source": "https://www.aph.gov.au/~/media/wopapub/senate/committee/sgfm_ctte/submissions/sub45_pdf.ashx#page=5",
+      "basis": "2001 Norfolk Island census, excluding visitors"
+    },
+    "ATF": {
+      "population": 0,
+      "source": "https://taaf.fr/collectivites/presentation/",
+      "basis": "Territorial inventory, permanent residents"
+    },
+    "CLP": {
+      "population": 0, "areaKm2": 1.7,
+      "source": "https://www.senat.fr/rap/l06-025-1/l06-025-1138.html",
+      "areaSource": "https://www.outre-mer.gouv.fr/territoires/ile-de-la-passion-clipperton",
+      "basis": "French Senate territorial report"
+    },
+    "SPM": {
+      "population": 6321,
+      "source": "https://digitallibrary.un.org/nanna/record/540509/files/un_2002_world_population_prospects-2002_revision_volume-iii.pdf#page=131",
+      "basis": "UN World Population Prospects estimate for 2000"
+    },
+    "WLF": {
+      "population": 14470,
+      "source": "https://digitallibrary.un.org/nanna/record/540509/files/un_2002_world_population_prospects-2002_revision_volume-iii.pdf#page=131",
+      "basis": "UN World Population Prospects estimate for 2000"
+    },
+    "KAB": {
+      "populationFromGrid": true, "areaFromGeometry": true, "withinNationalTotal": true,
+      "source": "https://doi.org/10.2905/2ff68a52-5b5b-4a22-8f40-c41da8332cfe",
+      "basis": "Local opening population estimate from grid cells in the modeled area"
+    },
+    "VAT+00?": {
+      "population": 798,
+      "source": "https://unstats.un.org/unsd/publications/statistical-yearbook/files/syb49/syb49.pdf#page=46",
+      "basis": "UN Statistical Yearbook count on 1 July 2000"
+    },
+    "PFA+00?": {
+      "population": 0,
+      "source": "https://www.gutenberg.org/ebooks/27676",
+      "basis": "1999 CIA World Factbook, civilian settlement"
+    },
+    "COL+99?": {
+      "name": "Malpelo Island", "population": 0,
+      "source": "https://www.parquesnacionales.gov.co/nuestros-parques/sff-malpelo/",
+      "populationSource": "https://old.parquesnacionales.gov.co/portal/es/ecoturismo/parques/region-pacifico/santuario-de-flora-y-fauna-malpelo/comunidades/",
+      "basis": "Colombian protected area since 1995, permanent residents"
+    },
+    "KIR+99?": {
+      "name": "Starbuck Island", "longitude": -155.886, "latitude": -5.622, "population": 0,
+      "source": "https://pubs.usgs.gov/pp/pp1590/pdf/Locator.pdf#page=21",
+      "populationSource": "https://nso.gov.ki/census/census-tables-1968-2010/",
+      "basis": "Line Islands gazetteer and 2000 Kiribati census"
+    },
+    "MEX+99?": {
+      "name": "Alacranes Reef", "population": 3,
+      "source": "https://dof.gob.mx/abrirPDF.php?anio=1994&archivo=06061994-MAT.pdf&repo=repositorio%2F#page=73",
+      "populationSource": "https://www.unesco.org/en/mab/arrecife-alacranes?hub=66369",
+      "basis": "1994 marine park decree and a modeled small lighthouse settlement on Isla Pérez"
+    },
+    "RUS+99?": {
+      "name": "Levdiyev Island", "populationFromGrid": true,
+      "source": "https://msi.nga.mil/api/publications/download?key=16694491%2FSFH00000%2FPub183bk.pdf#page=199",
+      "populationSource": "https://doi.org/10.2905/2ff68a52-5b5b-4a22-8f40-c41da8332cfe",
+      "basis": "Geographic gazetteer and opening population estimate from grid cells"
+    },
+    "VEN+99?": {
+      "name": "Aves Island", "population": 0,
+      "source": "https://bibliofep.fundacionempresaspolar.org/media/1377881/geov_a_mn_012.pdf#page=1",
+      "populationSource": "https://www.inparques.gob.ve/Refugios/isla-aves.html",
+      "basis": "2001 reference map and wildlife refuge, permanent residents"
+    }
+  }
+}

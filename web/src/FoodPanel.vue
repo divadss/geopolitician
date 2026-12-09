@@ -6,6 +6,7 @@ const props = defineProps<{
   region: Region | undefined
   market: FoodMarket | null
   currency: string
+  stock: number
 }>()
 const emit = defineEmits<{ cause: [id: string] }>()
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
@@ -31,7 +32,10 @@ function percent(value: number) {
       </dl>
       <button v-if="food.causeId" class="cause-link" @click="emit('cause', food.causeId)">Why did staple supply change? →</button>
     </template>
-    <p v-else class="comparison-note">Select a participating region and advance to a completed month to see the food accounts.</p>
+    <template v-else>
+      <dl><div><dt>Food stock</dt><dd>{{ numbers.format(stock) }} units</dd></div></dl>
+      <p v-if="region" class="comparison-note">Detailed food accounts become available after the first month.</p>
+    </template>
     <template v-if="routes.length">
       <h3>Trade routes</h3>
       <dl>

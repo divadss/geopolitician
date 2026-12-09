@@ -20,6 +20,8 @@ public sealed class HistoricalInfrastructureTests
         var hamburg = Assert.Single(catalog.Sites, site => site.Id == "port-hamburg");
         Assert.Equal("Port of Hamburg", hamburg.Name);
         Assert.Equal(1745, hamburg.ContainerVesselCalls);
+        Assert.Equal(3_750_000, hamburg.ContainerThroughput?.ContainerTeu);
+        Assert.Equal(73_358_000, hamburg.CargoThroughput?.CargoTonnes);
 
         var singapore = Assert.Single(catalog.Sites, site => site.Id == "port-singapore");
         Assert.Equal(11286, singapore.ContainerVesselCalls);
@@ -32,6 +34,20 @@ public sealed class HistoricalInfrastructureTests
         Assert.Contains(catalog.Sites, site => site.Id == "rail-nairobi");
         Assert.Contains(catalog.Sites, site => site.Id == "rail-buenos-aires-retiro");
         Assert.Contains(catalog.Sites, site => site.Id == "airport-bkk" && site.Name.Contains("Don Mueang", StringComparison.Ordinal));
+        var atlanta = Assert.Single(catalog.Sites, site => site.Id == "airport-atl");
+        Assert.Equal("Hartsfield Atlanta International Airport", atlanta.Name);
+        Assert.True(atlanta.Traffic is { Year: 1999, Passengers: 77_940_000, Movements: 882_000, PassengerBoardings: 38_136_866 });
+        Assert.Equal("faa1999", atlanta.Traffic.Evidence?["passengerBoardings"].Source);
+        Assert.Contains(catalog.Sites, site => site.Id == "airport-nrt" &&
+            site.Traffic is { Passengers: null, InternationalPassengers: 22_503_000 });
+        var stansted = Assert.Single(catalog.Sites, site => site.Id == "airport-stn");
+        Assert.True(stansted.Traffic is { Passengers: 9_447_258, InternationalPassengers: 7_955_082, CommercialMovements: 135_675 });
+        Assert.Contains(catalog.Sites, site => site.Id == "airport-sxf" &&
+            site.Name == "Berlin Schönefeld Airport" && site.Traffic!.Evidence!["passengers"].Status == "u");
+        Assert.Contains(catalog.Sites, site => site.Id == "port-marseille" && site.CargoThroughput is { CargoTonnes: 88_717_000 });
+        Assert.Contains(catalog.Sites, site => site.Name == "Veracruz" && site.ContainerThroughput is { ContainerTeu: 484_523 });
+        Assert.Equal(169, catalog.Sites.Count(site => site.Traffic is not null));
+        Assert.Equal(28, catalog.Sites.Count(site => site.ContainerThroughput is not null));
     }
 }
 

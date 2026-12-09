@@ -1,0 +1,97 @@
+{
+  "year": 1999,
+  "source": {
+    "name": "UNCTAD Review of Maritime Transport 2000 · Table 43",
+    "url": "https://unctad.org/system/files/official-document/rmt2000_en.pdf#page=82"
+  },
+  "ports": {
+    "port-hong-kong": {
+      "containerTeu": 16100000
+    },
+    "port-singapore": {
+      "containerTeu": 15900000
+    },
+    "port-kaohsiung": {
+      "containerTeu": 6985360,
+      "name": "Port of Kaohsiung",
+      "location": "Kaohsiung, Taiwan",
+      "latitude": 22.6099,
+      "longitude": 120.2724
+    },
+    "port-busan": {
+      "containerTeu": 6439590
+    },
+    "port-rotterdam": {
+      "containerTeu": 6400000
+    },
+    "port-long-beach": {
+      "containerTeu": 4408480,
+      "name": "Port of Long Beach",
+      "location": "Long Beach, United States",
+      "latitude": 33.754,
+      "longitude": -118.216
+    },
+    "port-shanghai": {
+      "containerTeu": 4210000
+    },
+    "port-wpi-16080": {
+      "containerTeu": 3828850,
+      "name": "Port of Los Angeles"
+    },
+    "port-hamburg": {
+      "containerTeu": 3750000
+    },
+    "port-antwerp": {
+      "containerTeu": 3614260
+    },
+    "port-new-york-new-jersey": {
+      "containerTeu": 2863340,
+      "name": "Port of New York and New Jersey",
+      "location": "Port Newark, United States",
+      "latitude": 40.686,
+      "longitude": -74.141
+    },
+    "port-dubai": {
+      "containerTeu": 2844630,
+      "name": "Ports of Dubai",
+      "location": "Jebel Ali, United Arab Emirates",
+      "latitude": 25.009,
+      "longitude": 55.062
+    },
+    "port-felixstowe": {
+      "containerTeu": 2700000,
+      "name": "Port of Felixstowe",
+      "location": "Felixstowe, United Kingdom",
+      "latitude": 51.951,
+      "longitude": 1.309
+    },
+    "port-wpi-49930": {
+      "containerTeu": 2550419
+    },
+    "port-wpi-61380": {
+      "containerTeu": 2399000,
+      "name": "Port of Tokyo"
+    },
+    "port-wpi-50970": {
+      "containerTeu": 2273300,
+      "name": "Port of Tanjung Priok"
+    },
+    "port-gioia-tauro": {
+      "containerTeu": 2253400,
+      "name": "Port of Gioia Tauro",
+      "location": "Gioia Tauro, Italy",
+      "latitude": 38.448,
+      "longitude": 15.913
+    },
+    "port-wpi-30810": {
+      "containerTeu": 2180960
+    },
+    "port-wpi-61560": {
+      "containerTeu": 2176000
+    },
+    "port-wpi-61390": {
+      "containerTeu": 2172920,
+      "name": "Port of Yokohama"
+    }
+  }
+}

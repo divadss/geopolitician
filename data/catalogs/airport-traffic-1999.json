@@ -1,0 +1,221 @@
+{
+  "year": 1999,
+  "source": {
+    "name": "ICAO Air Transport Reporting Form I and Airports Council International · Tables 3-1 and 3-2",
+    "url": "https://www.icao.int/Meetings/ansconf2000/Documents/wp58e.pdf#page=65"
+  },
+  "nameEvidence": {
+    "atl": "https://www.atl.com/media-center/press-releases/read/?id=676d72f8ca5120001473c0da",
+    "las": "https://assets.ctfassets.net/2pnrhs9eukyp/xrb6rseFEowZbfiQJQ62a/2280e835e2a5790b8c72f8e8db1fb2d5/Southern-Nevada-s-Commercial-Airport-Officially-Renamed-Harry-Reid-International-Airport.pdf",
+    "mad": "https://www.aena.es/en/adolfo-suarez-madrid-barajas/get-to-know-us/history.html",
+    "tpe": "https://admin.taiwan.net.tw/TaiwanTourism_60TH/en/TaiwanTourism.html"
+  },
+  "airports": {
+    "airport-ams": {
+      "passengers": 36781000,
+      "movements": 394000,
+      "internationalPassengers": 36271000
+    },
+    "airport-atl": {
+      "passengers": 77940000,
+      "movements": 882000,
+      "name": "Hartsfield Atlanta International Airport"
+    },
+    "airport-bkk": {
+      "internationalPassengers": 18856000
+    },
+    "airport-bru": {
+      "internationalPassengers": 19981000
+    },
+    "airport-cdg": {
+      "passengers": 43597000,
+      "movements": 467000,
+      "name": "Paris Charles de Gaulle Airport",
+      "location": "Roissy, France",
+      "latitude": 49.0097,
+      "longitude": 2.5479,
+      "internationalPassengers": 38877000
+    },
+    "airport-cph": {
+      "internationalPassengers": 15208000
+    },
+    "airport-den": {
+      "passengers": 38034000,
+      "movements": 466000
+    },
+    "airport-dfw": {
+      "passengers": 60000000,
+      "movements": 821000
+    },
+    "airport-dtw": {
+      "passengers": 34038000,
+      "movements": 467000,
+      "name": "Detroit Metropolitan Wayne County Airport",
+      "location": "Romulus, United States",
+      "latitude": 42.2124,
+      "longitude": -83.3534
+    },
+    "airport-dub": {
+      "internationalPassengers": 12046000
+    },
+    "airport-dus": {
+      "internationalPassengers": 12095000
+    },
+    "airport-ewr": {
+      "passengers": 33814000,
+      "movements": 437000,
+      "name": "Newark International Airport",
+      "location": "Newark, United States",
+      "latitude": 40.6925,
+      "longitude": -74.1687
+    },
+    "airport-fco": {
+      "internationalPassengers": 12150000,
+      "name": "Leonardo da Vinci–Fiumicino Airport",
+      "location": "Fiumicino, Italy",
+      "latitude": 41.8003,
+      "longitude": 12.2389
+    },
+    "airport-frankfurt": {
+      "passengers": 45858000,
+      "movements": 428000,
+      "internationalPassengers": 37197000
+    },
+    "airport-hnd": {
+      "passengers": 54338000,
+      "movements": 234000,
+      "name": "Tokyo International Airport (Haneda)",
+      "location": "Tokyo, Japan",
+      "latitude": 35.5494,
+      "longitude": 139.7798
+    },
+    "airport-hong-kong-chek-lap-kok": {
+      "passengers": 29733000,
+      "movements": 171000,
+      "internationalPassengers": 29090000
+    },
+    "airport-iah": {
+      "passengers": 33089000,
+      "movements": 436000,
+      "name": "George Bush Intercontinental Airport",
+      "location": "Houston, United States",
+      "latitude": 29.9844,
+      "longitude": -95.3414
+    },
+    "airport-jfk": {
+      "passengers": 32003000,
+      "movements": 345000,
+      "name": "John F. Kennedy International Airport",
+      "location": "New York, United States",
+      "latitude": 40.6413,
+      "longitude": -73.7781,
+      "internationalPassengers": 17856000
+    },
+    "airport-las": {
+      "passengers": 33669000,
+      "movements": 389000,
+      "name": "McCarran International Airport"
+    },
+    "airport-lgw": {
+      "passengers": 30559000,
+      "movements": 247000,
+      "name": "London Gatwick Airport",
+      "location": "Crawley, United Kingdom",
+      "latitude": 51.1537,
+      "longitude": -0.1821,
+      "internationalPassengers": 27628000
+    },
+    "airport-london-heathrow": {
+      "passengers": 62264000,
+      "movements": 449000,
+      "internationalPassengers": 54826000
+    },
+    "airport-los-angeles": {
+      "passengers": 63877000,
+      "movements": 743000,
+      "internationalPassengers": 15035000
+    },
+    "airport-mad": {
+      "internationalPassengers": 13537000,
+      "name": "Madrid–Barajas Airport"
+    },
+    "airport-man": {
+      "internationalPassengers": 14826000
+    },
+    "airport-mco": {
+      "passengers": 29173000,
+      "movements": 323000,
+      "name": "Orlando International Airport",
+      "location": "Orlando, United States",
+      "latitude": 28.4312,
+      "longitude": -81.3081
+    },
+    "airport-mia": {
+      "passengers": 33899000,
+      "movements": 441000,
+      "internationalPassengers": 15757000
+    },
+    "airport-msp": {
+      "passengers": 34216000,
+      "movements": 424000
+    },
+    "airport-muc": {
+      "internationalPassengers": 13479000
+    },
+    "airport-nrt": {
+      "internationalPassengers": 22503000,
+      "name": "New Tokyo International Airport (Narita)",
+      "location": "Narita, Japan",
+      "latitude": 35.772,
+      "longitude": 140.393
+    },
+    "airport-ord": {
+      "passengers": 72568000,
+      "movements": 849000,
+      "name": "Chicago O'Hare International Airport",
+      "location": "Chicago, United States",
+      "latitude": 41.9742,
+      "longitude": -87.9073
+    },
+    "airport-phx": {
+      "passengers": 33533000,
+      "movements": 452000
+    },
+    "airport-pmi": {
+      "internationalPassengers": 14679000
+    },
+    "airport-sel": {
+      "passengers": 33371000,
+      "movements": 214000,
+      "internationalPassengers": 15474000
+    },
+    "airport-sfo": {
+      "passengers": 40387000,
+      "movements": 410000
+    },
+    "airport-singapore-changi": {
+      "internationalPassengers": 24490000
+    },
+    "airport-stl": {
+      "passengers": 30189000,
+      "movements": 469000,
+      "name": "Lambert–St. Louis International Airport"
+    },
+    "airport-tpe": {
+      "internationalPassengers": 15015000,
+      "name": "Chiang Kai-shek International Airport"
+    },
+    "airport-yyz": {
+      "passengers": 27771000,
+      "movements": 371000,
+      "name": "Toronto Pearson International Airport",
+      "location": "Mississauga, Canada",
+      "latitude": 43.6777,
+      "longitude": -79.6248,
+      "internationalPassengers": 15422000
+    },
+    "airport-zrh": {
+      "internationalPassengers": 19410000
+    }
+  }
+}

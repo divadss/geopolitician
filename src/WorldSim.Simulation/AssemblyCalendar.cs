@@ -75,11 +75,12 @@ internal static class AssemblyCalendar
     }
 
     public static CountryState Elect(CountryState state, CountryDefinition definition, DateOnly poll, string? causeId,
-        ImmutableArray<WorldEvent>.Builder? events)
+        ImmutableArray<WorldEvent>.Builder? events, double legislativeSupport)
     {
         var profile = definition.Assembly!;
         var law = definition.ElectionLaw!;
-        var (seats, ballots) = Allocate(definition, profile, state, poll, law.SharedSchedule?.RenewsInParts == true);
+        var (seats, ballots) = Allocate(definition, profile, state, poll, law.SharedSchedule?.RenewsInParts == true,
+            legislativeSupport: legislativeSupport);
         var available = seats.Where(pair => !profile.Parties[pair.Key].Unaffiliated)
             .OrderByDescending(pair => pair.Value).ThenBy(pair => pair.Key, StringComparer.Ordinal).Select(pair => pair.Key).ToArray();
         var winner = available.Length == 0 ? null : Nominee(definition, available[0], poll);
@@ -172,7 +173,7 @@ internal static class AssemblyCalendar
 
     private static (FrozenDictionary<string, int> Seats, IReadOnlyList<RegionalBallot> Ballots) Allocate(
         CountryDefinition country, AssemblyDefinition profile, CountryState state, DateOnly date,
-        bool partialRenewal, string? recordedWinner = null)
+        bool partialRenewal, string? recordedWinner = null, double? legislativeSupport = null)
     {
         var reference = profile.Results.GetValueOrDefault(date.Year)?.Seats ?? state.Assembly?.Seats ?? profile.Opening.Seats;
         var incumbent = (state.Assembly?.Cabinet ?? profile.Opening.Cabinet)?.ToHashSet(StringComparer.Ordinal) ?? [];
@@ -185,7 +186,8 @@ internal static class AssemblyCalendar
         }
 
         // Government support shifts seats between the incumbent bloc and its opponents.
-        var swing = incumbent.Count == 0 ? 0 : (Math.Clamp(state.GovernmentSupport, 0, 100) - 50) * (partialRenewal ? 0.006 : 0.012);
+        var support = Math.Clamp(legislativeSupport ?? state.GovernmentSupport, 0, 100);
+        var swing = incumbent.Count == 0 ? 0 : (support - 50) * (partialRenewal ? 0.006 : 0.012);
         var pool = new Dictionary<string, double>(StringComparer.Ordinal);
         foreach (var (id, count) in reference)
         {

@@ -120,7 +120,7 @@ internal static class ElectionCalendar
     }
 
     public static CountryState Advance(CountryState state, CountryDefinition definition, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder? events = null)
+        ImmutableArray<WorldEvent>.Builder? events = null, double? legislativeSupport = null)
     {
         var convened = AssemblyCalendar.Convene(state, definition, date, events);
         var reviewed = ExtraordinaryCalendar.IsDue(definition.Assembly, date)
@@ -128,13 +128,15 @@ internal static class ElectionCalendar
         var cabinet = AssemblyCalendar.Appoint(reviewed, definition, date, events);
         AssemblyCalendar.AnnounceConfidence(cabinet, definition, date, events);
         var legislature = definition.Assembly?.ChamberTransitions?.Any(change => change.SuspendedOn <= date && date < change.ConvenesOn) == true
-            ? cabinet : AdvanceLegislature(cabinet, definition, date, events);
+            ? cabinet : AdvanceLegislature(cabinet, definition, date, events,
+                legislativeSupport: cabinet.GovernmentTerm == state.GovernmentTerm ? legislativeSupport : null);
         var parliamentary = ParliamentaryCalendar.AdvanceHeadOfState(legislature, definition, date, events);
         return ExecutiveCalendar.Advance(parliamentary, definition, date, events);
     }
 
     private static CountryState AdvanceLegislature(CountryState state, CountryDefinition definition, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder? events = null, Func<string, WorldEvent?>? readEvent = null, bool restoring = false)
+        ImmutableArray<WorldEvent>.Builder? events = null, Func<string, WorldEvent?>? readEvent = null, bool restoring = false,
+        double? legislativeSupport = null)
     {
         var law = definition.ElectionLaw;
         var cycle = state.ElectionCycle;
@@ -187,7 +189,7 @@ internal static class ElectionCalendar
         };
         if (!restoring && definition.Assembly is not null)
         {
-            return AssemblyCalendar.Elect(state, definition, date, causeId, events);
+            return AssemblyCalendar.Elect(state, definition, date, causeId, events, legislativeSupport ?? state.GovernmentSupport);
         }
 
         var formsGovernment = law?.FormsGovernment ?? true;

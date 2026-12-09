@@ -1,0 +1,215 @@
+using System.Text.Json;
+using WorldSim.Core;
+
+namespace WorldSim.Data;
+
+internal static class HistoricalWorldLoader
+{
+    public static Scenario Apply(Scenario scenario, string scenarioPath)
+    {
+        if (scenario.HistoricalCatalog is not { } file) return scenario;
+        if (file != Path.GetFileName(file) || string.IsNullOrWhiteSpace(file))
+            throw new InvalidDataException("A historical catalog must be a file in the catalog directory.");
+
+        var directory = Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!;
+        var catalog = Path.Combine(directory, "..", "catalogs");
+        using var stream = File.OpenRead(Path.Combine(catalog, file));
+        var history = JsonSerializer.Deserialize<HistoricalWorld>(stream, ScenarioLoader.JsonOptions)
+            ?? throw new InvalidDataException("A historical world catalog is required.");
+        var localCover = Path.Combine(directory, "..", "..", ".local", "land-cover-2000.json");
+        if (File.Exists(localCover)) history = WithLocalLandCover(history, localCover);
+        if (file == "world-2000-profile.json")
+            history = history with
+            {
+                Ctbt = ReadCatalog<CtbtOpening>(catalog, "ctbt-2000.json"),
+                PhysicalAtlas = ReadCatalog<PhysicalAtlas>(catalog, "physical-atlas-2000.json"),
+                NuclearFreeZones = ReadCatalog<NuclearFreeZoneCatalog>(catalog, "nuclear-free-zones-2000.json"),
+                FlagReferences = ReadCatalog<FlagReferenceCatalog>(catalog, "flag-reference-1999.json")
+            };
+
+        var governments = scenario.Countries.Where(country =>
+            !history.Territories.TryGetValue(country.Id, out var identity) || identity.Status != "Constituent territory").ToArray();
+        var annexes = scenario.Countries.Except(governments)
+            .ToLookup(country => history.Territories[country.Id].Sovereign, StringComparer.Ordinal);
+        var governmentIds = governments.Select(country => country.Id).ToHashSet(StringComparer.Ordinal);
+        var regions = scenario.Countries.SelectMany(country => country.Regions).Select(region => region.Id).ToHashSet(StringComparer.Ordinal);
+        Validate(history, scenario.Start, governmentIds, regions);
+        if (annexes.Any(group => group.Key is null || !governmentIds.Contains(group.Key)))
+            throw new InvalidDataException("A constituent territory requires a live federal government.");
+
+        var originalCurrencies = scenario.Currencies.ToDictionary(currency => currency.Id, StringComparer.Ordinal);
+        var currencies = new Dictionary<string, CurrencyDefinition>(StringComparer.Ordinal);
+        var authorities = new Dictionary<string, string>(StringComparer.Ordinal);
+        var countries = governments.Select(country =>
+        {
+            var opening = history.Currencies[country.Id];
+            var identity = history.Territories[country.Id];
+            var original = originalCurrencies[country.CurrencyId];
+            var id = opening.ActiveId ?? opening.HistoricalCode;
+            var exchange = opening.UnitsPerDollar ?? original.UnitsPerDollar;
+            if (!currencies.TryGetValue(id, out var currency))
+            {
+                var rate = originalCurrencies.GetValueOrDefault(id)?.ReferenceRate ?? original.ReferenceRate;
+                currency = new(id, opening.ActiveName, rate, exchange, opening.Peg);
+                currencies.Add(id, currency);
+                if (!authorities.TryAdd(opening.Authority, id))
+                    throw new InvalidDataException($"The authority for {country.Id} has more than one opening currency.");
+            }
+            if (currency.UnitsPerDollar != exchange || currency.Name != opening.ActiveName || currency.Peg != opening.Peg ||
+                authorities.GetValueOrDefault(opening.Authority) != id)
+                throw new InvalidDataException($"Inconsistent currency area for {country.Id}.");
+
+            var members = annexes[country.Id].Prepend(country);
+            return country with
+            {
+                Name = identity.Name ?? country.Name,
+                CurrencyId = id,
+                Flag = identity.Flag ?? country.Flag,
+                OpeningDebtMillions = members.Sum(member =>
+                    member.OpeningDebtMillions * exchange / originalCurrencies[member.CurrencyId].UnitsPerDollar),
+                Regions = [.. members.SelectMany(member =>
+                {
+                    var factor = exchange / originalCurrencies[member.CurrencyId].UnitsPerDollar;
+                    return member.Regions.Select(region => region with
+                    {
+                        MonthlyOutputMillions = region.MonthlyOutputMillions * factor,
+                        Opening = region.Opening ?? member.Opening,
+                        Name = history.Territories.GetValueOrDefault(region.Id)?.Name ?? region.Name
+                    });
+                })]
+            };
+        }).ToArray();
+
+        foreach (var currency in currencies.Values)
+        {
+            if (currency.Peg is { } peg && (!currencies.TryGetValue(peg.Anchor, out var anchor) || anchor.Id == currency.Id ||
+                anchor.Peg is not null || !double.IsFinite(peg.Ratio) || peg.Ratio <= 0 ||
+                Math.Abs(currency.UnitsPerDollar - anchor.UnitsPerDollar * peg.Ratio) > 0.000001))
+                throw new InvalidDataException($"Invalid opening exchange-rate commitment for {currency.Id}.");
+        }
+
+        return scenario with { Countries = [.. countries], Currencies = [.. currencies.Values], History = history };
+    }
+
+    private static T? ReadCatalog<T>(string directory, string name) where T : class
+    {
+        var path = Path.Combine(directory, name);
+        if (!File.Exists(path)) return null;
+        using var stream = File.OpenRead(path);
+        return JsonSerializer.Deserialize<T>(stream, ScenarioLoader.JsonOptions)
+            ?? throw new InvalidDataException($"Invalid historical catalog {name}.");
+    }
+
+    private static HistoricalWorld WithLocalLandCover(HistoricalWorld history, string path)
+    {
+        using var stream = File.OpenRead(path);
+        var data = JsonSerializer.Deserialize<LocalLandCover>(stream, ScenarioLoader.JsonOptions)
+            ?? throw new InvalidDataException("Local land cover summaries must contain profiles.");
+        if (data.Profiles.Any(pair => !history.Terrain.ContainsKey(pair.Key) ||
+            pair.Value.Values.Any(value => !UnitFraction(value)) || Math.Abs(pair.Value.Values.Sum() - 1) > 0.005))
+            throw new InvalidDataException("Invalid regional fractions in the local land cover data.");
+        var terrain = history.Terrain.ToDictionary(pair => pair.Key,
+            pair => data.Profiles.TryGetValue(pair.Key, out var cover) ? pair.Value with { LandCover = cover } : pair.Value,
+            StringComparer.Ordinal);
+        var sources = history.Sources.ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
+        sources["landCover"] = new("European Commission, Joint Research Centre · Global Land Cover 2000 database",
+            "https://forobs.jrc.ec.europa.eu/glc2000", "1.1 (2003)", "Local summaries from the GLC2000 data");
+        return history with { Terrain = terrain, Sources = sources };
+    }
+
+    private static void Validate(HistoricalWorld history, DateOnly start, HashSet<string> governmentIds, HashSet<string> regions)
+    {
+        if (history.Date != start || !governmentIds.SetEquals(history.Currencies.Keys) ||
+            !governmentIds.SetEquals(history.NuclearPolicies.Keys) || !governmentIds.IsSubsetOf(history.Territories.Keys) ||
+            !regions.SetEquals(history.Terrain.Keys) || !governmentIds.IsSupersetOf(history.Religions.Keys))
+            throw new InvalidDataException("Historical world coverage does not match the opening scenario.");
+
+        bool ValidMonetaryInstitution(OpeningMonetaryInstitution? institution) => institution is null ||
+            !string.IsNullOrWhiteSpace(institution.Name) && history.Sources.ContainsKey(institution.Source);
+
+        if (history.Currencies.Values.Any(currency => currency.UnitsPerDollar is { } rate && (!double.IsFinite(rate) || rate <= 0) ||
+            string.IsNullOrWhiteSpace(currency.HistoricalCode) || string.IsNullOrWhiteSpace(currency.ActiveName) ||
+            string.IsNullOrWhiteSpace(currency.Authority) || !history.Sources.ContainsKey(currency.Source) ||
+            currency.AuthoritySource is { } authority && !history.Sources.ContainsKey(authority) ||
+            !ValidMonetaryInstitution(currency.HistoricalAuthority) || !ValidMonetaryInstitution(currency.OpeningCashIssuer) ||
+            (currency.HistoricalRegimeSource is not null) != !string.IsNullOrWhiteSpace(currency.HistoricalRegime) ||
+            currency.HistoricalRegimeSource is { } regime && !history.Sources.ContainsKey(regime)) ||
+            history.Territories.Values.Any(territory => !history.Sources.ContainsKey(territory.Source) ||
+                territory.BoundarySources is { } boundaries &&
+                    (boundaries.Count == 0 || boundaries.Any(boundary => !history.Sources.ContainsKey(boundary)) ||
+                     string.IsNullOrWhiteSpace(territory.BoundaryHash)) ||
+                territory.FlagSprite is not (null or "territorial") || territory.FlagVerifiedYear > start.Year ||
+                territory.Flag is { } flag && (flag.Length == 0 || flag.Any(character => !char.IsAsciiLetterLower(character) && !char.IsAsciiDigit(character) && character != '-'))) ||
+            history.NuclearPolicies.Values.Any(policy => !history.Sources.ContainsKey(policy.Source) ||
+                policy.NptEvidence is { } evidence && (string.IsNullOrWhiteSpace(evidence.PublishedName) ||
+                    evidence.Date < new DateOnly(1968, 7, 1) || evidence.Date > start ||
+                    !history.Sources.ContainsKey(evidence.Source))))
+            throw new InvalidDataException("Historical definitions require usable values and known sources.");
+
+        if (history.Terrain.Values.Any(terrain => terrain.Samples < 1 || !double.IsFinite(terrain.MeanElevation) ||
+            !UnitFraction(terrain.HighlandShare) || !UnitFraction(terrain.RuggedShare) || !UnitFraction(terrain.TransportAccess)) ||
+            history.Religions.Values.Any(religion => religion.Year > start.Year || religion.Shares.Count == 0 ||
+                religion.Shares.Values.Any(share => !UnitFraction(share)) || religion.Shares.Values.Sum() > 1.005 ||
+                !history.Sources.ContainsKey(religion.Source)))
+            throw new InvalidDataException("Invalid historical terrain or religion profile.");
+
+        if (history.Organizations.Select(organization => organization.Id).Distinct(StringComparer.Ordinal).Count() != history.Organizations.Count ||
+            history.Organizations.Any(organization => !ValidOrganization(organization, start, governmentIds, history.Sources)) ||
+            history.Assurances.Any(assurance => assurance.Since > start ||
+                !ValidMembers(assurance.Providers, governmentIds) || !ValidMembers(assurance.Recipients, governmentIds) ||
+                !history.Sources.ContainsKey(assurance.Source)))
+            throw new InvalidDataException("Historical commitments must be effective at the opening and reference known governments.");
+
+        if (history.Ctbt is { } ctbt && (ctbt.Opening != start || !governmentIds.IsSupersetOf(ctbt.Parties.Keys) ||
+            ctbt.Parties.Values.Any(entry => !ValidDeposit(entry.SignatureDate, entry.RatificationDate, start))))
+            throw new InvalidDataException("CTBT records must reference known governments and deposits by the opening date.");
+
+        if (history.NuclearFreeZones is { } zones && (zones.Opening != start ||
+            zones.Zones.Select(zone => zone.Id).Distinct(StringComparer.Ordinal).Count() != zones.Zones.Count ||
+            zones.Zones.Any(zone => zone.EffectiveSince > start || zone.Sources.Count == 0 ||
+                !governmentIds.IsSupersetOf(zone.Parties.Keys) ||
+                zone.Parties.Values.Any(entry => !ValidDeposit(entry.SignatureDate, entry.RatificationDate, start) ||
+                    entry.EffectiveDate is { } effect &&
+                    (effect > start || effect < zone.EffectiveSince || entry.RatificationDate is null || effect < entry.RatificationDate)))))
+            throw new InvalidDataException("Nuclear-free zone records require valid opening dates and known governments.");
+
+        if (history.PhysicalAtlas is { } atlas && (atlas.Opening != start || !regions.SetEquals(atlas.Regions.Keys) ||
+            atlas.Regions.Values.Any(row => !ValidGrid(row.Climate) || !ValidGrid(row.LandCover))))
+            throw new InvalidDataException("Historical physical layers must cover the opening atlas and contain valid fractions.");
+
+        if (history.FlagReferences is { } references && (!governmentIds.IsSupersetOf(references.Territories.Keys) ||
+            references.Territories.Values.Any(reference => string.IsNullOrWhiteSpace(reference.Title) ||
+                string.IsNullOrWhiteSpace(reference.Description))))
+            throw new InvalidDataException("Flag references must describe known opening governments.");
+    }
+
+    private static bool ValidGrid(GridProfile? grid) => grid is null || grid.Samples > 0 && grid.Shares.Count > 0 &&
+        grid.Shares.Values.All(UnitFraction) && Math.Abs(grid.Shares.Values.Sum() - 1) <= 0.001;
+
+    private static bool ValidDeposit(DateOnly signature, DateOnly? ratification, DateOnly start) =>
+        signature != default && signature <= start && !(ratification > start || ratification < signature);
+
+    private static bool ValidMembers(string[] members, HashSet<string> governmentIds) => members.Length > 0 &&
+        members.Distinct(StringComparer.Ordinal).Count() == members.Length && governmentIds.IsSupersetOf(members);
+
+    private static bool ValidOrganization(HistoricalOrganization organization, DateOnly start, HashSet<string> governmentIds,
+        IReadOnlyDictionary<string, WorldSim.Core.HistoricalSource> sources)
+    {
+        bool ValidDate(DateOnly date) => date != default && date >= organization.EffectiveSince && date <= start;
+        return ValidDate(organization.EffectiveSince) && ValidMembers(organization.Members, governmentIds) &&
+            sources.ContainsKey(organization.Source) &&
+            (organization.SupportingSources?.All(sources.ContainsKey) ?? true) &&
+            (organization.MemberSince is not { } dates || dates.Count == organization.Members.Length &&
+                organization.Members.All(id => dates.TryGetValue(id, out var date) && ValidDate(date))) &&
+            (organization.OtherMembers?.All(entry => !string.IsNullOrWhiteSpace(entry.Key) &&
+                !governmentIds.Contains(entry.Key) && ValidDate(entry.Value)) ?? true) &&
+            (organization.Restrictions?.All(entry => governmentIds.Contains(entry.Key) &&
+                !string.IsNullOrWhiteSpace(entry.Value.Status) && ValidDate(entry.Value.Since) &&
+                sources.ContainsKey(entry.Value.Source) && !(entry.Value.Since < organization.MemberSince?.GetValueOrDefault(entry.Key)))
+                ?? true);
+    }
+
+    private static bool UnitFraction(double number) => double.IsFinite(number) && number is >= 0 and <= 1;
+
+    private sealed record LocalLandCover(Dictionary<string, Dictionary<string, double>> Profiles);
+}

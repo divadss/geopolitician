@@ -30,7 +30,7 @@ public sealed class AssemblyCalendarTests
         var scenario = LoadScenario();
         var engine = new WorldEngine(scenario);
         var world = engine.Create();
-        Assert.Equal(["AFG", "BRN", "COD", "COM", "KOS", "MMR", "PAK", "SDS", "SOM"],
+        Assert.Equal(["AFG", "BRN", "COD", "COM", "KOS", "MMR", "PAK", "SOM"],
             world.Countries.Where(country => country.Assembly is null).Select(country => country.Id).Order(StringComparer.Ordinal));
         Assert.All(scenario.Countries, country => Assert.NotNull(country.Assembly));
 
@@ -48,7 +48,6 @@ public sealed class AssemblyCalendarTests
     [InlineData("COM", 2004, 6, 4, 33)]
     [InlineData("MMR", 2011, 1, 31, 440)]
     [InlineData("PAK", 2002, 11, 16, 342)]
-    [InlineData("SDS", 2011, 8, 6, 332)]
     [InlineData("SOM", 2000, 8, 13, 245)]
     public void TheChamberConvenesOnItsRecordedDate(string id, int year, int month, int day, int seats)
     {
