@@ -24,7 +24,8 @@ builder.Services.AddResponseCompression(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IRunStore>(_ => new SqliteRunStore(
-    builder.Configuration["Database"] ?? Path.Combine(root, ".local", "worlds.db")));
+    builder.Configuration["Database"] ?? Path.Combine(root, ".local", "worlds.db"),
+    builder.Configuration.GetValue<int?>("Archive:RetainedCheckpoints")));
 builder.Services.AddSingleton(services =>
 {
     var store = services.GetRequiredService<IRunStore>();
@@ -70,6 +71,7 @@ api.MapGet("/worlds", (Worlds worlds) => worlds.All.Select(runner => new
     HasHistoricalProfile = runner.Scenario.History is not null,
     HasPhysicalAtlas = runner.Scenario.History?.PhysicalAtlas is not null,
     HasCivilTransport = runner.Scenario.CivilTransport is not null,
+    HasSecurity = runner.Scenario.Security is not null,
     HasPublicSafety = runner.Scenario.Map == "earth" || runner.Scenario.Countries.Any(country => country.Safety is not null) ||
         runner.Scenario.CivicInputs is { Count: > 0 }
 }));
@@ -115,6 +117,11 @@ world.MapGet("/infrastructure", (string id) =>
     }) : Results.NotFound());
 world.MapGet("/history", (string id, Worlds worlds) =>
     worlds.Find(id) is { } runner ? Results.Ok(runner.Checkpoints()) : Results.NotFound());
+world.MapGet("/security", SecurityViews.Profile);
+world.MapGet("/armies/{countryId}/{regionId}", SecurityViews.Army);
+world.MapGet("/battles", SecurityViews.List);
+world.MapGet("/battles/{battleId}", SecurityViews.Detail);
+world.MapGet("/battles/{battleId}/history", SecurityViews.History);
 world.MapGet("/profile", (string id, string territory, DateOnly? date, Worlds worlds) =>
 {
     if (worlds.Find(id) is not { } runner) return Results.NotFound();

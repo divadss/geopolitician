@@ -1,0 +1,234 @@
+{
+  "personnelCatalog": "armed-forces-1999.json",
+  "defense": [
+    {
+      "countryId": "ETH", "activePersonnel": 325500, "budgetShare": 0.095069426826, "openingReadiness": 60,
+      "composition": {
+        "source": "Illustrative defense budget allocation. National active personnel are from World Development Indicators.",
+        "evidence": "Estimated",
+        "services": [
+          { "branch": "Land", "budgetShare": 0.65 },
+          { "branch": "Air", "budgetShare": 0.2 },
+          { "branch": "Joint", "budgetShare": 0.1 }
+        ],
+        "presence": []
+      }
+    },
+    {
+      "countryId": "ERI", "activePersonnel": 200000, "budgetShare": 0.343777684539, "openingReadiness": 60,
+      "composition": {
+        "source": "Illustrative defense budget allocation. National active personnel are from World Development Indicators.",
+        "evidence": "Estimated",
+        "services": [
+          { "branch": "Land", "budgetShare": 0.7 },
+          { "branch": "Navy", "budgetShare": 0.05 },
+          { "branch": "Air", "budgetShare": 0.1 },
+          { "branch": "Joint", "budgetShare": 0.1 }
+        ],
+        "presence": []
+      }
+    }
+  ],
+  "disputes": [
+    {
+      "id": "ethiopia-eritrea-border",
+      "name": "Ethiopian–Eritrean border war",
+      "sideA": "ETH",
+      "sideB": "ERI",
+      "objectiveA": "Retain the opening administration",
+      "objectiveB": "Contest the opening administration",
+      "attitudeA": -75,
+      "attitudeB": -75,
+      "warSince": "1998-05-06",
+      "openingSource": "https://unmee.unmissions.org/en/unmee-background",
+      "fronts": [
+        { "regionId": "ET-TI", "participationA": 0.5, "participationB": 0.5, "exhaustionA": 56, "exhaustionB": 56, "availability": 0.82 }
+      ]
+    },
+    {
+      "id": "kashmir-dispute",
+      "name": "Kashmir dispute",
+      "sideA": "IND",
+      "sideB": "PAK",
+      "objectiveA": "Maintain the opening civil administration in the modeled region",
+      "objectiveB": "Seek negotiations on the disputed status",
+      "attitudeA": -73,
+      "attitudeB": -77,
+      "openingSource": "https://digitallibrary.un.org/record/255150",
+      "fronts": [
+        { "regionId": "IN-JK", "participationA": 0.25, "participationB": 0.25 }
+      ]
+    },
+    {
+      "id": "second-congo-war",
+      "name": "Second Congo War · interstate dimension",
+      "sideA": "COD",
+      "sideB": "UGA",
+      "objectiveA": "Restore civil authority and implement regional disengagement",
+      "objectiveB": "Seek regional security commitments through the Lusaka process",
+      "attitudeA": -70,
+      "attitudeB": -66,
+      "ongoingAtOpening": true,
+      "openingSource": "https://peacekeeping.un.org/sites/default/files/past/monuc/background.shtml",
+      "fronts": [
+        {
+          "regionId": "CD-EQ", "participationA": 0.32, "participationB": 0.24, "exhaustionA": 44, "exhaustionB": 42,
+          "coalition": [
+            { "countryId": "ZWE", "side": "A", "from": "2000-01-01", "commitment": 0.13,
+              "reason": "Aggregate scenario estimate for documented support to Congolese forces." },
+            { "countryId": "NAM", "side": "A", "from": "2000-01-01", "commitment": 0.04,
+              "reason": "Aggregate scenario estimate for documented support to Congolese forces." }
+          ]
+        },
+        {
+          "regionId": "CD-NK", "participationA": 0.24, "participationB": 0.26, "exhaustionA": 40, "exhaustionB": 43,
+          "coalition": [
+            { "countryId": "RWA", "side": "B", "from": "2000-01-01", "commitment": 0.24,
+              "reason": "Aggregate scenario estimate for Rwandan participation in the regional war." }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "angolan-civil-war",
+      "name": "Angolan Civil War",
+      "sideA": "AGO",
+      "sideB": "AGO",
+      "objectiveA": "Extend civil administration while pursuing a political settlement",
+      "objectiveB": "Retain a role in negotiations over the implementation of the Lusaka Protocol",
+      "attitudeA": -70,
+      "attitudeB": -74,
+      "ongoingAtOpening": true,
+      "openingSource": "https://digitallibrary.un.org/record/405665",
+      "domesticOpposition": {
+        "id": "ago-unita", "name": "National Union for the Total Independence of Angola (UNITA)",
+        "publicSupport": 43, "readiness": 47,
+        "source": "Documented conflict party. Support and readiness are illustrative model inputs."
+      },
+      "fronts": [
+        { "regionId": "AO-HUA", "participationA": 0.39, "participationB": 0.32, "exhaustionA": 39, "exhaustionB": 51,
+          "openingIntensity": "Medium" },
+        { "regionId": "AO-BIE", "participationA": 0.22, "participationB": 0.24, "exhaustionA": 39, "exhaustionB": 54,
+          "openingIntensity": "Low" }
+      ]
+    },
+    {
+      "id": "sierra-leone-civil-war",
+      "name": "Sierra Leone Civil War",
+      "sideA": "SLE",
+      "sideB": "SLE",
+      "objectiveA": "Reestablish civil authority through disarmament and political settlement",
+      "objectiveB": "Secure implementation of the power-sharing provisions of the peace agreement",
+      "attitudeA": -69,
+      "attitudeB": -73,
+      "ongoingAtOpening": true,
+      "openingSource": "https://peacekeeping.un.org/sites/default/files/past/unamsil/background.html",
+      "domesticOpposition": {
+        "id": "sle-ruf", "name": "Revolutionary United Front",
+        "publicSupport": 51, "readiness": 47,
+        "source": "Documented conflict party. Support and readiness are illustrative model inputs."
+      },
+      "fronts": [
+        {
+          "regionId": "SL-E", "participationA": 0.3, "participationB": 0.3, "exhaustionA": 35, "exhaustionB": 40,
+          "ceasefire": {
+            "name": "Lomé Peace Agreement", "signedOn": "1999-07-07", "reviewOn": "2000-05-01",
+            "source": "https://peacekeeping.un.org/sites/default/files/past/unamsil/background.html"
+          }
+        }
+      ]
+    }
+  ],
+  "votingBodies": [
+    {
+      "id": "unsc",
+      "name": "UN Security Council",
+      "source": "https://digitallibrary.un.org/record/414372",
+      "seats": [
+        { "countryId": "CHN", "permanent": true },
+        { "countryId": "FRA", "permanent": true },
+        { "countryId": "GBR", "permanent": true },
+        { "countryId": "RUS", "permanent": true },
+        { "countryId": "USA", "permanent": true },
+        { "countryId": "ARG", "from": "1999-01-01", "until": "2001-01-01" },
+        { "countryId": "BGD", "from": "2000-01-01", "until": "2002-01-01" },
+        { "countryId": "CAN", "from": "1999-01-01", "until": "2001-01-01" },
+        { "countryId": "JAM", "from": "2000-01-01", "until": "2002-01-01" },
+        { "countryId": "MYS", "from": "1999-01-01", "until": "2001-01-01" },
+        { "countryId": "MLI", "from": "2000-01-01", "until": "2002-01-01" },
+        { "countryId": "NAM", "from": "1999-01-01", "until": "2001-01-01" },
+        { "countryId": "NLD", "from": "1999-01-01", "until": "2001-01-01" },
+        { "countryId": "TUN", "from": "2000-01-01", "until": "2002-01-01" },
+        { "countryId": "UKR", "from": "2000-01-01", "until": "2002-01-01" }
+      ]
+    },
+    {
+      "id": "UN",
+      "name": "UN General Assembly",
+      "source": "https://www.un.org/en/about-us/un-charter/chapter-4",
+      "useHistoricalMembership": true
+    }
+  ],
+  "membershipChanges": [
+    { "id": "tuvalu-applies", "bodyId": "UN", "countryId": "TUV", "effectiveOn": "1999-11-16", "status": "Applicant",
+      "reason": "Tuvalu submitted its application for admission.", "source": "https://digitallibrary.un.org/record/405397", "historical": true },
+    { "id": "tuvalu-recommended", "bodyId": "UN", "countryId": "TUV", "effectiveOn": "2000-02-17", "status": "Recommended",
+      "reason": "The Security Council recommended admission to the General Assembly.", "source": "https://digitallibrary.un.org/record/408137", "historical": true },
+    { "id": "tuvalu-admitted", "bodyId": "UN", "countryId": "TUV", "effectiveOn": "2000-09-05", "status": "Member",
+      "reason": "The General Assembly admitted Tuvalu to the United Nations.", "source": "https://digitallibrary.un.org/record/421799", "historical": true }
+  ],
+  "proposals": [
+    {
+      "id": "horn-border-mediation",
+      "bodyId": "unsc",
+      "sponsor": "CAN",
+      "title": "Offer mediation in the Ethiopia–Eritrea border dispute",
+      "disputeId": "ethiopia-eritrea-border",
+      "proposedOn": "2000-01-03",
+      "voteOn": "2000-01-12",
+      "rule": "CouncilSubstantive",
+      "version": 1,
+      "legalEffect": "A simulated offer of good offices requiring the parties' consent for any settlement.",
+      "baseSupport": 22,
+      "requirePartiesToAbstain": true,
+      "mediationOffer": true,
+      "supportAdjustments": { "RUS": -26, "CHN": -24, "CAN": 16 }
+    },
+    {
+      "id": "recommend-dialogue-sierra-leone",
+      "bodyId": "UN",
+      "sponsor": "GHA",
+      "title": "Recommend renewed dialogue in Sierra Leone",
+      "disputeId": "sierra-leone-civil-war",
+      "proposedOn": "2000-09-06",
+      "voteOn": "2000-09-13",
+      "rule": "Majority",
+      "version": 1,
+      "legalEffect": "A simulated recommendation for mediation. Any settlement requires agreement between the parties.",
+      "baseSupport": 22,
+      "mediationOffer": true
+    }
+  ],
+  "civilianImpacts": [
+    { "regionId": "ET-TI", "productionCapacityLoss": 0.08, "treatmentCapacityLoss": 0, "additionalCareDemand": 0,
+      "source": "Illustrative regional production disruption while an aggregate contest is active." },
+    { "regionId": "AO-HUA", "productionCapacityLoss": 0.10, "treatmentCapacityLoss": 0, "additionalCareDemand": 0,
+      "source": "Public UN reports document continuing disruption in the central highlands. The production effect is a scenario estimate." }
+  ],
+  "foodAid": [
+    {
+      "id": "horn-border-staple-aid",
+      "fromRegion": "CA-ON",
+      "toRegion": "ET-TI",
+      "pledgedOn": "2000-01-12",
+      "firstDeliveryMonth": "2000-01-01",
+      "finalDeliveryMonth": "2000-03-01",
+      "pledgedUnits": 0.35,
+      "monthlyCapacity": 0.2,
+      "unitValueUsd": 0.02,
+      "recipientConsent": true,
+      "purpose": "Simulated humanitarian food assistance for residents affected by conflict",
+      "proposalId": "horn-border-mediation"
+    }
+  ]
+}

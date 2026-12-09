@@ -84,7 +84,7 @@ public sealed class EconomicAccountsTests
                 var services = accounts.Production.Services;
                 Assert.InRange(industry.WorkedHours, 0, industry.AvailableHours);
                 Assert.InRange(services.WorkedHours, 0, services.AvailableHours);
-                CloseEnough((industry.Jobs + services.Jobs) / (definition.Population * laborForceShare), region.Employment);
+                CloseEnough((industry.Jobs + services.Jobs + accounts.DefensePersonnel) / (definition.Population * laborForceShare), region.Employment);
             }
 
             var offset = 0;

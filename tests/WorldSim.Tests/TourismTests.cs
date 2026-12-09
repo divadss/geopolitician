@@ -13,6 +13,33 @@ public sealed class TourismTests : IDisposable
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("worldsim-tourism-");
 
     [Fact]
+    public void PassengerFaresArePaidToTheOperatorEvenWhenItIsInAThirdCountry()
+    {
+        var fixture = BedFixture();
+        var inputs = fixture.Tourism!;
+        var links = inputs.Links.SetItem(0, inputs.Links[0] with { FareUsd = 50, OperatorRegionId = "VES-01" })
+            .SetItem(1, inputs.Links[1] with { FareUsd = 10, OperatorRegionId = "LYD-01" });
+        var engine = new WorldEngine(fixture with { Tourism = inputs with { Links = links } });
+        var previous = Advance(engine, new DateOnly(2000, 6, 30));
+        var observed = engine.Advance(previous, false);
+        var foreign = Air(observed);
+        var domestic = observed.Tourism!.Flows.Single(item => item.Mode == "road");
+        var quotes = previous.Currencies.ToDictionary(item => item.Id, item => item.UnitsPerDollar);
+        Assert.Equal("VES-01", foreign.OperatorRegionId);
+        Assert.True(foreign.FareCrossBorder);
+        Assert.False(domestic.FareCrossBorder);
+        Assert.True(foreign.OvernightTrips > 0);
+        CloseEnough(foreign.OvernightTrips * 50 / 1_000_000d, foreign.FareRevenueUsd);
+        CloseEnough(foreign.FareRevenueUsd, Accounts(observed, "ARV-01").PassengerFaresPaid / quotes["SOL"]);
+        CloseEnough(foreign.FareRevenueUsd, Accounts(observed, "VES-01").PassengerFareRevenue / quotes["CROWN"]);
+        CloseEnough(foreign.FareRevenueUsd, Accounts(observed, "VES-01").PassengerFareExports / quotes["CROWN"]);
+        Assert.Equal(0, Accounts(observed, "LYD-02").PassengerFareRevenue);
+        CloseEnough(domestic.FareRevenueUsd, Accounts(observed, "LYD-01").PassengerFareRevenue / quotes["CROWN"]);
+        Assert.Equal(0, Accounts(observed, "LYD-01").PassengerFareExports);
+        Assert.All(observed.Regions, item => CloseEnough(0, item.Accounts!.StatisticalDiscrepancy));
+    }
+
+    [Fact]
     public void ThirtyDayAccommodationFixtureSplitsThreeThousandBedNights()
     {
         var scenario = BedFixture();

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Country, HealthcareRoute, Region, ServiceCapacity } from './api'
+import { formatMoney } from './money'
 
 const props = defineProps<{
   country: Country
@@ -22,7 +23,7 @@ function capacityRows(capacity: ServiceCapacity) {
     ['Staff capacity', numbers.format(capacity.staffedUnits)],
     ['Staff (full-time equivalents)', numbers.format(capacity.staffFte)],
     ['Usable capacity', numbers.format(capacity.usableUnits)],
-    ['Monthly appropriation', numbers.format(capacity.monthlyAppropriation) + 'm ' + props.country.currency],
+    ['Monthly appropriation', formatMoney(capacity.monthlyAppropriation, props.country.currency, props.country.unitsPerDollar)],
   ] as const
 }
 function month(value: string) { return dates.format(new Date(value + 'T00:00:00Z')) }

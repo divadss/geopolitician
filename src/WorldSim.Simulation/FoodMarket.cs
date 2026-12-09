@@ -25,7 +25,7 @@ internal sealed class FoodMarket
     }
 
     public FoodSettlement Close(WorldState world, DateOnly month, bool shortfallEnabled,
-        CivilTransportNetwork.TerminalMonth? terminals = null)
+        CivilTransportNetwork.TerminalMonth? terminals = null, FoodAidAllocation[]? aid = null)
     {
         var count = world.Regions.Length;
         var harvests = new double[count];
@@ -45,9 +45,10 @@ internal sealed class FoodMarket
             }
 
             harvests[index] = harvest;
-            var available = world.Regions[index].FoodStock + harvest;
+            var humanitarian = aid?[index] ?? default;
+            var available = world.Regions[index].FoodStock + harvest + humanitarian.Received - humanitarian.Sent;
             // Keep the full domestic staple requirement at the origin before making export offers.
-            offers[index] = Math.Max(0, available - profile.MonthlyDemand);
+            offers[index] = Math.Max(0, available - Math.Max(profile.MonthlyDemand, humanitarian.Received));
             needs[index] = Math.Max(0, profile.MonthlyDemand - available);
             totalDemand += profile.MonthlyDemand;
         }
@@ -58,8 +59,10 @@ internal sealed class FoodMarket
             var profile = _profiles.First(item => item.Index == _shortfallIndex).Profile;
             var normalOffers = (double[])offers.Clone();
             var normalNeeds = (double[])needs.Clone();
-            var normalBalance = world.Regions[_shortfallIndex].FoodStock + profile.AnnualHarvest - profile.MonthlyDemand;
-            normalOffers[_shortfallIndex] = Math.Max(0, normalBalance);
+            var humanitarian = aid?[_shortfallIndex] ?? default;
+            var normalBalance = world.Regions[_shortfallIndex].FoodStock + profile.AnnualHarvest +
+                humanitarian.Received - humanitarian.Sent - profile.MonthlyDemand;
+            normalOffers[_shortfallIndex] = Math.Max(0, normalBalance - Math.Max(0, humanitarian.Received - profile.MonthlyDemand));
             normalNeeds[_shortfallIndex] = Math.Max(0, -normalBalance);
             normalImports = new double[count];
             Allocate(normalOffers, normalNeeds, normalImports, new double[count], terminals, record: false);

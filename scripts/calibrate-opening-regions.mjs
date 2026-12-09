@@ -12,6 +12,7 @@ const write = (file, value) => writeFileSync(file, JSON.stringify(value) + '\n')
 const pathForMap = file => mapDirectory + '/' + file
 const profilePath = 'data/catalogs/world-2000-profile.json'
 const evidence = read('data/catalogs/opening-regional-evidence-2000.json')
+const censuses = evidence.censuses ?? {}
 const profile = read(profilePath)
 const grid = read(gridPath)
 const world = read(scenarioPath)
@@ -74,7 +75,7 @@ function override(region) {
   if (areaFromGeometry) region.areaKm2 = Number(polygonArea(feature.geometry).toPrecision(8))
 }
 
-function record(region, basis) {
+function record(region, basis, census) {
   const { government, gridPopulation, samples } = grid.regions[region.id]
   const note = evidence.regions[region.id]
   const referencePopulation = populationReference(region.id)
@@ -82,6 +83,8 @@ function record(region, basis) {
     government, openingPopulation: region.population, gridPopulation, samples, basis,
     ...(note && { referencePopulation, reference: note.populationSource ?? note.source, referenceBasis: note.basis,
       ...(note.areaSource && { areaReference: note.areaSource }) }),
+    ...(census && { referencePopulation: census.regions[region.id], reference: census.source,
+      referenceDate: census.date, referenceBasis: census.basis }),
   }
 }
 
@@ -92,12 +95,23 @@ function adjustPopulation(region, population, keys) {
 }
 
 const economy = ['monthlyOutputMillions', 'essentialEnergy', 'industrialEnergy']
+const pendingCensuses = new Set(Object.keys(censuses))
 for (const country of world.countries) {
   const home = country.regions.filter(region => !region.opening)
   const dependents = country.regions.filter(region => region.opening)
   const originalOutput = sum(country.regions, 'monthlyOutputMillions')
   const fixed = home.filter(region => populationReference(region.id) != null)
   const estimated = home.filter(region => populationReference(region.id) == null)
+  const census = censuses[country.id]
+  if (census) {
+    const counts = Object.values(census.regions)
+    if (!pendingCensuses.delete(country.id) || Object.keys(census.regions).length !== estimated.length || !counts.length ||
+      counts.some(count => !Number.isSafeInteger(count) || count < 1) ||
+      estimated.some(region => !Object.hasOwn(census.regions, region.id)) || counts.reduce((total, count) => total + count, 0) !== census.total ||
+      !/^2000-\d\d-\d\d$/.test(census.date) || !census.source || !census.basis) {
+      throw new Error('Invalid opening census coverage for ' + country.id)
+    }
+  }
   const people = sum(home, 'population')
   const national = evidence.nationalPopulation[country.id]?.population ?? people
   const fixedCounts = fixed.map(region => Math.max(1, populationReference(region.id)))
@@ -106,15 +120,16 @@ for (const country of world.countries) {
       .reduce((total, region) => total + Math.max(1, populationReference(region.id)), 0)
   const gridTotal = estimated.reduce((total, region) => total + (grid.regions[region.id].gridPopulation ?? 0), 0)
   const coverage = gridTotal / sum(estimated, 'population')
-  const useGrid = estimated.length > 1 && coverage >= 0.7 && coverage <= 1.3
+  const useGrid = !census && estimated.length > 1 && coverage >= 0.7 && coverage <= 1.3
   if (estimated.length && start < estimated.length) throw new Error('Population benchmarks exceed national total for ' + country.id)
 
   const weights = estimated.map(region => {
+    if (census) return census.regions[region.id]
     const observed = grid.regions[region.id].gridPopulation
     return useGrid && observed > 0 ? observed : region.population * (useGrid ? coverage : 1)
   })
   const weight = weights.reduce((total, value) => total + value, 0)
-  const reallocate = fixed.length > 0 || useGrid || start !== people
+  const reallocate = census || fixed.length > 0 || useGrid || start !== people
   if (reallocate && home.length) {
     const counts = distributePopulation(start, weights.map(value => value / weight))
     const derivedDemand = home.filter(region => !authoredRegions.has(region.id))
@@ -141,10 +156,11 @@ for (const country of world.countries) {
   }
   for (const region of home) {
     override(region)
-    const basis = evidence.regions[region.id]?.basis ?? (useGrid && grid.regions[region.id].gridPopulation > 0
-      ? 'GHS-POP regional share reconciled to national population' : evidence.nationalPopulation[country.id]?.basis ??
-        (home.length === 1 ? 'National opening population' : 'Fallback regional allocation'))
-    record(region, basis)
+    const censusReference = census && Object.hasOwn(census.regions, region.id) ? census : undefined
+    const allocation = censusReference ? 'Census regional share reconciled to national population' :
+      useGrid && grid.regions[region.id].gridPopulation > 0 ? 'GHS-POP regional share reconciled to national population' :
+        evidence.nationalPopulation[country.id]?.basis ?? (home.length === 1 ? 'National opening population' : 'Fallback regional allocation')
+    record(region, censusReference ? allocation : evidence.regions[region.id]?.basis ?? allocation, censusReference)
   }
 
   for (const region of dependents) {
@@ -158,6 +174,7 @@ for (const country of world.countries) {
   }
   country.openingDebtMillions *= sum(country.regions, 'monthlyOutputMillions') / originalOutput
 }
+if (pendingCensuses.size) throw new Error('Unknown opening census governments: ' + [...pendingCensuses].join(', '))
 
 const atlasPath = pathForMap('atlas.json')
 const atlas = read(atlasPath)
@@ -171,7 +188,8 @@ for (const country of atlas.countries) {
 }
 
 world.regionalCalibration = 'regional-population-2000.json'
-world.saveGeneration = Math.max(9, world.saveGeneration + 1)
+world.securityCatalog = 'security-2000.json'
+world.saveGeneration = Math.max(11, world.saveGeneration + 1)
 const scenario = formatScenario(world)
 const catalogPath = 'data/catalogs/' + world.regionalCalibration
 writeFileSync(scenarioPath, scenario)
@@ -181,6 +199,9 @@ writeOpeningProfile(profilePath, profile)
 write(catalogPath, {
   opening: grid.opening, source: grid.source, methodology: grid.methodology,
   rasterPopulation: grid.rasterPopulation, scenarioSha256: createHash('sha256').update(scenario).digest('hex'),
-  nationalPopulation: evidence.nationalPopulation, regions: audited,
+  nationalPopulation: evidence.nationalPopulation,
+  censuses: Object.fromEntries(Object.entries(censuses).map(([id, { date, source, basis, total, regions }]) =>
+    [id, { date, source, basis, total, regionCount: Object.keys(regions).length }])),
+  regions: audited,
 })
 console.log('Calibrated the opening and recorded population evidence for ' + Object.keys(audited).length + ' regions.')

@@ -295,6 +295,8 @@ public sealed class InstitutionTests
             Tourism = null,
             PublicServices = null,
             CivilTransport = null,
+            SecurityCatalog = null,
+            Security = null,
         };
     }
 }

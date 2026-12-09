@@ -11,7 +11,8 @@ public interface IRunStore
     IReadOnlyList<DateOnly> CheckpointDates(Guid branchId);
     IReadOnlyList<WorldEvent> ReadEvents(Guid branchId, DateOnly through, int limit);
     WorldEvent? ReadEvent(Guid branchId, string eventId);
+    IReadOnlyList<BattleDay> ReadBattleHistory(Guid branchId, string battleId, DateOnly through, int limit);
     (WorldCommand Command, CommandResult Result)? ReadCommand(Guid branchId, Guid commandId);
     void Commit(RunState stateToCommit, IReadOnlyList<RunState> checkpoints, IReadOnlyList<WorldEvent> events,
-        WorldCommand? command = null, Guid? discardedBranch = null);
+        WorldCommand? command = null, Guid? discardedBranch = null, IReadOnlyList<BattleDay>? battleDays = null);
 }

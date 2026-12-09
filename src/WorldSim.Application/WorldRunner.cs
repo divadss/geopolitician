@@ -25,7 +25,10 @@ public sealed class WorldRunner
         var (existing, discardedBranch) = store.Load(scenario.Id, scenario.SaveGeneration);
         if (existing is not null && _engine.CanRestore(existing.World))
         {
-            _current = RestoreElections(existing);
+            var restored = RestoreElections(existing);
+            _current = restored with { World = _engine.RestoreSecurity(restored.World, openingDisputes: true) };
+            if (!ReferenceEquals(_current.World, restored.World))
+                _store.Commit(_current, IsAnnualCheckpoint(_current.World.Date) ? [_current] : [], []);
         }
         else
         {
@@ -58,7 +61,13 @@ public sealed class WorldRunner
     }
 
     public RunState? Checkpoint(DateOnly date) =>
-        _store.Checkpoint(Current.BranchId, date) is { } stored ? RestoreElections(stored) : null;
+        _store.Checkpoint(Current.BranchId, date) is { } stored ? RestoreArchive(stored) : null;
+
+    private RunState RestoreArchive(RunState stored)
+    {
+        var archive = RestoreElections(stored);
+        return archive with { World = _engine.RestoreSecurity(archive.World) };
+    }
 
     private RunState RestoreElections(RunState run) => run with
     {
@@ -221,10 +230,13 @@ public sealed class WorldRunner
     {
         var checkpoints = new List<RunState>();
         var events = new List<WorldEvent>();
+        List<BattleDay>? battleDays = null;
         for (var index = 0; index < days && next.World.Date < DateOnly.MaxValue; index++)
         {
             next = next with { World = _engine.Advance(next.World, next.ShockEnabled) };
             events.AddRange(next.World.Events);
+            if (next.World.Security is { BattleUpdates.IsDefaultOrEmpty: false } security)
+                (battleDays ??= []).AddRange(security.BattleUpdates);
             if (IsAnnualCheckpoint(next.World.Date))
             {
                 checkpoints.Add(next);
@@ -235,9 +247,12 @@ public sealed class WorldRunner
         {
             next = next with { Paused = true };
         }
-        _store.Commit(next, checkpoints, events, command);
+        _store.Commit(next, checkpoints, events, command, battleDays: battleDays);
         _current = next;
     }
+
+    public IReadOnlyList<BattleDay> BattleHistory(Guid branchId, string battleId, DateOnly through, int limit) =>
+        _store.ReadBattleHistory(branchId, battleId, through, limit);
 
     private static bool IsAnnualCheckpoint(DateOnly date) => date is { Month: 1, Day: 1 };
 

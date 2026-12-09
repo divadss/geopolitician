@@ -155,6 +155,65 @@ public sealed class WorldTests : IDisposable
     }
 
     [Fact]
+    public void CorruptCurrentSnapshotRecoversThePreviousCommitAndReleasesItsRolledBackCommand()
+    {
+        var fixture = Scenario();
+        var scenario = fixture with
+        {
+            Security = new([], [new("recovery-dispute", "Recovery fixture", "ARV", "LYD", "Retain administration",
+                "Seek a change of administration", -70, -75, fixture.Start, [new("LYD-01", 0.4, 0.4)])])
+        };
+        var first = new WorldCommand(Guid.NewGuid(), "step", null);
+        var second = new WorldCommand(Guid.NewGuid(), "month", null);
+        const string battle = "recovery-dispute-LYD-01";
+        CommandResult prior;
+        CommandResult undone;
+        Guid branch;
+        using (var store = Store())
+        {
+            var runner = new WorldRunner(scenario, store, new ManualClock());
+            branch = runner.Current.BranchId;
+            prior = runner.Execute(first);
+            undone = runner.Execute(second);
+            Assert.Contains(runner.BattleHistory(branch, battle, undone.Date, 60), entry => entry.Date > prior.Date);
+        }
+
+        using (var connection = new SqliteConnection("Data Source=" + DatabasePath))
+        {
+            connection.Open();
+            using var damage = new SqliteCommand("UPDATE runs SET payload = X'00' WHERE scenario = $scenario;", connection);
+            damage.Parameters.AddWithValue("$scenario", scenario.Id);
+            Assert.Equal(1, damage.ExecuteNonQuery());
+        }
+
+        using var reopened = Store();
+        var restored = new WorldRunner(scenario, reopened, new ManualClock());
+        Assert.True(restored.Current.Paused);
+        Assert.Equal(branch, restored.Current.BranchId);
+        Assert.Equal(prior.Revision, restored.Current.World.Revision);
+        Assert.Equal(prior, restored.Execute(first));
+        Assert.Null(reopened.ReadCommand(branch, second.Id));
+        Assert.Contains(restored.Events(undone.Date), item => item.Type == "snapshot_recovered");
+        Assert.All(restored.Events(undone.Date), item => Assert.True(item.Date <= prior.Date));
+        Assert.All(restored.BattleHistory(branch, battle, undone.Date, 60), item => Assert.True(item.Date <= prior.Date));
+        Assert.Equal(undone, restored.Execute(second));
+        Assert.Contains(restored.BattleHistory(branch, battle, undone.Date, 60), item => item.Date > prior.Date);
+    }
+
+    [Fact]
+    public void ConfiguredArchiveRetentionKeepsTheNewestAnnualCheckpoints()
+    {
+        var scenario = Scenario();
+        var target = new DateOnly(2002, 1, 1);
+        using var store = new SqliteRunStore(DatabasePath, retainedCheckpoints: 2);
+        var runner = new WorldRunner(scenario, store, new ManualClock());
+        while (runner.Current.World.Date < target) Run(runner, "month");
+        Assert.Equal([target, target.AddYears(-1)], runner.Checkpoints());
+        Assert.Null(runner.Checkpoint(scenario.Start));
+        Assert.Equal(target, runner.Checkpoint(target)!.World.Date);
+    }
+
+    [Fact]
     public void MonthCommandSettlesFebruaryAndRetainsHistoricalCausalityAfterRestart()
     {
         var scenario = Scenario();
@@ -199,7 +258,7 @@ public sealed class WorldTests : IDisposable
 
             using var connection = new SqliteConnection("Data Source=" + DatabasePath);
             connection.Open();
-            using var version = new SqliteCommand("PRAGMA user_version=1;", connection);
+            using var version = new SqliteCommand("DROP TABLE battle_days; PRAGMA user_version=1;", connection);
             version.ExecuteNonQuery();
         }
 
@@ -313,7 +372,8 @@ public sealed class WorldTests : IDisposable
         var starbuck = Assert.Single(countries["KIR"].Regions, region => region.Id == "KIR+99?");
         Assert.Equal("Starbuck Island", starbuck.Name);
         Assert.InRange(starbuck.Longitude, -155.91, -155.86);
-        Assert.InRange(Assert.Single(countries["USA"].Regions, region => region.Id == "US-CA").Population, 33_000_000, 35_000_000);
+        Assert.Equal(33_960_769, Assert.Single(countries["USA"].Regions, region => region.Id == "US-CA").Population);
+        Assert.Equal(12_056_223, Assert.Single(countries["JPN"].Regions, region => region.Id == "JP-13").Population);
         Assert.Single(countries["GBR"].Regions, region => region.Id == "WSB");
         Assert.Single(countries["GBR"].Regions, region => region.Id == "ESB");
         Assert.Single(countries["CYP"].Regions, region => region.Id == "CNM");

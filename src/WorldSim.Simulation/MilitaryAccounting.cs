@@ -1,0 +1,142 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal static class MilitaryAccounting
+{
+    public static MilitaryCompositionState? Open(DefenseDefinition definition, double? budget)
+    {
+        if (definition.Composition is not { } composition) return null;
+        var remainder = definition.ActivePersonnel - composition.Services.Sum(item => item.Personnel ?? 0);
+        var reserveRemainder = definition.Reserves - composition.Services.Sum(item => item.Reserves ?? 0);
+        var plans = composition.Services.Add(new(MilitaryBranch.Unallocated, remainder, reserveRemainder,
+            Math.Max(0, 1 - composition.Services.Sum(item => item.BudgetShare))));
+        return new([.. plans.Select(plan => new ServiceAccounts(plan, budget * plan.BudgetShare))],
+            composition.Presence, definition.ActivePersonnel - composition.Presence.Sum(item => item.Personnel),
+            composition.Source, composition.Evidence);
+    }
+
+    public static MilitaryCompositionState? Move(MilitaryCompositionState? state, MilitaryComposition? definition, DateOnly date)
+    {
+        if (state is null || definition?.Transfers is not { } transfers) return state;
+        var due = transfers.Where(transfer => transfer.On == date).ToArray();
+        if (due.Length == 0) return state;
+        var presence = state.Presence.ToDictionary(item => (item.Branch, item.RegionId));
+        foreach (var transfer in due)
+        {
+            var origin = (transfer.Branch, transfer.FromRegionId);
+            var destination = (transfer.Branch, transfer.ToRegionId);
+            var originPresence = presence[origin];
+            var to = presence.GetValueOrDefault(destination) ?? new(transfer.ToRegionId, transfer.Branch, 0);
+            presence[origin] = originPresence with { Personnel = originPresence.Personnel - transfer.Personnel };
+            presence[destination] = to with { Personnel = to.Personnel + transfer.Personnel };
+        }
+        return state with { Presence = [.. presence.Values], LastPresenceChange = date };
+    }
+
+    public static double PayrollShare(MilitaryCompositionState? composition) =>
+        composition?.Services.Sum(item => item.Plan.PayrollShare * item.Plan.BudgetShare) ?? 0.6;
+
+    public static DefenseState Revise(DefenseState state, DefenseDefinition definition, CountryState government,
+        double openingOutput, DateOnly date, ImmutableArray<WorldEvent>.Builder? events = null)
+    {
+        if (state.PendingBudget is { } authorization && authorization.EffectiveMonth == date)
+        {
+            var composition = state.Composition;
+            if (composition is not null)
+            {
+                var services = composition.Services.Select(item =>
+                {
+                    var plan = item.Plan;
+                    if (authorization.Allocations is { } shares)
+                        plan = plan with { BudgetShare = plan.Branch == MilitaryBranch.Unallocated
+                            ? Math.Max(0, 1 - shares.Values.Sum()) : shares[plan.Branch] };
+                    return item with { Plan = plan, Approved = authorization.Ceiling * plan.BudgetShare };
+                }).ToImmutableArray();
+                composition = composition with { Services = services };
+            }
+            state = state with { PendingBudget = null, BudgetAuthority = authorization,
+                ApprovedMonthlyBudget = authorization.Ceiling, Composition = composition };
+            Report(authorization, "defense_budget_effective", "Defense budget revision takes effect");
+        }
+        var proposed = definition.BudgetRevisions?.FirstOrDefault(item => item.ApprovedOn == date);
+        if (proposed is null || government.Institutions is { HasState: false } or { UsesMoney: false }) return state;
+
+        var ceiling = proposed.BudgetShare is { } share ? share * openingOutput : state.ApprovedMonthlyBudget;
+        var pending = new DefenseAuthorization(proposed.Id, proposed.ApprovedOn, proposed.EffectiveMonth, proposed.Reason, ceiling, proposed.Allocations);
+        Report(pending, "defense_budget_approved", "Government authorizes a defense budget revision");
+        return state with { PendingBudget = pending };
+
+        void Report(DefenseAuthorization authority, string type, string title) => events?.Add(new(
+            FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{state.CountryId}-{authority.Id}"), type, date, state.CountryId,
+            null, title, authority.Reason, null));
+    }
+
+    public static DefenseState Settle(DefenseState state, DefenseDefinition definition, DateOnly month,
+        double? spending, double workerCapacity, bool hasAuthority)
+    {
+        var composition = state.Composition;
+        var payrollShare = PayrollShare(composition);
+        var payroll = spending * payrollShare;
+        var active = state.ActivePersonnel;
+        var reserves = state.Reserves;
+        var cohorts = state.ReserveCohorts ?? [];
+        var callups = 0;
+        var releases = 0;
+        if (definition.Mobilization is { } policy && definition.ActivePersonnel is > 0 &&
+            active is { } serving && reserves is { } available)
+        {
+            var mobilizing = hasAuthority && state.ActiveDaysThisMonth > 0;
+            if (mobilizing && payroll is > 0 && state.StandingPayroll is > 0)
+            {
+                var paidCapacity = definition.ActivePersonnel.Value * (payroll.Value / state.StandingPayroll.Value);
+                var laborCapacity = workerCapacity * (1 - policy.MinimumCivilianWorkforceShare);
+                var room = Math.Clamp(Math.Floor(Math.Min(paidCapacity, laborCapacity) - serving), 0, int.MaxValue - serving);
+                var reservePool = composition?.Services.First(item => item.Plan.Branch == MilitaryBranch.Unallocated).Plan.Reserves ?? available;
+                callups = Math.Min(reservePool, Math.Min(policy.MonthlyCallups, (int)room));
+                if (callups > 0) cohorts = cohorts.Add(new(month, callups));
+            }
+            else if (!mobilizing)
+            {
+                var remaining = ImmutableArray.CreateBuilder<ReserveCohort>();
+                foreach (var cohort in cohorts)
+                {
+                    var monthsServed = (month.Year - cohort.CalledOn.Year) * 12 + month.Month - cohort.CalledOn.Month;
+                    var discharged = hasAuthority && monthsServed < (policy.CommitmentMonths ?? 0) ? 0
+                        : Math.Min(cohort.Personnel, policy.MonthlyReleases - releases);
+                    releases += discharged;
+                    if (discharged < cohort.Personnel) remaining.Add(cohort with { Personnel = cohort.Personnel - discharged });
+                }
+                cohorts = remaining.ToImmutable();
+            }
+            active = serving + callups - releases;
+            reserves = available - callups + releases;
+        }
+        var history = state.BudgetHistory ?? [];
+        var comparison = history.FirstOrDefault(item => item.Month.Year == month.Year - 1 && item.Month.Month == month.Month);
+        if (composition is not null)
+        {
+            var services = composition.Services.Select(item =>
+            {
+                var plan = item.Plan;
+                var spent = spending * plan.BudgetShare;
+                if (plan.Branch == MilitaryBranch.Unallocated)
+                    plan = plan with { Personnel = plan.Personnel + callups - releases, Reserves = plan.Reserves - callups + releases };
+                return item with { Plan = plan, Spent = spent, Payroll = spent * plan.PayrollShare,
+                    Operations = spent * (1 - plan.PayrollShare - plan.InvestmentShare), Investment = spent * plan.InvestmentShare,
+                    SpentYearAgo = comparison?.BranchSpending.GetValueOrDefault(plan.Branch) };
+            }).ToImmutableArray();
+            composition = composition with { Services = services, UnassignedPersonnel = composition.UnassignedPersonnel + callups - releases };
+        }
+        return state with
+        {
+            Composition = composition, ActivePersonnel = active, Reserves = reserves, LastPayroll = payroll,
+            LastCallups = callups, LastReleases = releases, MobilizedPersonnel = state.MobilizedPersonnel + callups - releases,
+            ReserveCohorts = definition.Mobilization is null ? null : cohorts,
+            BudgetHistory = history.TakeLast(11).Append(new DefenseLedgerMonth(month, state.ApprovedMonthlyBudget, spending,
+                composition?.Services.ToDictionary(item => item.Plan.Branch, item => item.Spent) ?? [])).ToImmutableArray(),
+            SpendingYearAgo = comparison?.Spending
+        };
+    }
+}

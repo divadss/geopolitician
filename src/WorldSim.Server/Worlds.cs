@@ -62,9 +62,10 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     double NominalOutput, double FoodStock, double Technology, double EducationCoverage, double HealthCoverage,
     double TourismOutput, string? CauseId, MonthlyAccounts? Accounts, TourismIndicators? Tourism,
     RegionalPublicServices? PublicServices, ServiceIndicators? Services, PoliticalPreferences? Preferences,
-    RegionalBallotView? Ballot, double? StapleCoverage);
+    RegionalBallotView? Ballot, double? StapleCoverage, long PresentPopulation, TechnologyView? TechnologyProgress);
 
-internal sealed record CountryView(string Id, string Name, string Currency, double PolicyRate, string Flag, string Regime,
+internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
+    double ReferenceUnitsPerDollar, double PolicyRate, string Flag, string Regime,
     double AreaKm2, long Population, double GovernmentSupport, double Employment, double PurchasingPower,
     double Satisfaction, double GdpPerCapita, double RealOutput, double NominalOutput, double FoodStock,
     double IncomeTaxRate, double SalesTaxRate, double IncomeTaxCollected,
@@ -72,7 +73,12 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     IReadOnlyList<RegionView> Regions, BudgetAccounts? Budget, TourismIndicators? Tourism, ServiceIndicators? Services,
     ElectionView? Election, ExecutiveView? Executive, ParliamentaryView? Parliamentary, OfficeView? Leader, AssemblyView? Assembly,
     AssemblyOpeningView? AssemblyOpening, SafetySummary? SafetySummary, SafetyDetail? Safety,
-    double[] PoliticalAxes, InstitutionView? Institutions, bool IsState, bool UsesMoney);
+    double[] PoliticalAxes, InstitutionView? Institutions, bool IsState, bool UsesMoney, long PresentPopulation,
+    AccountingTerritoryView? Accounting = null, TechnologyView? TechnologyProgress = null);
+
+internal sealed record AccountingTerritoryView(long Population, double NominalOutput, double FoodStock);
+internal sealed record TechnologyView(SectorTechnology InUse, SectorTechnology Knowledge, SectorTechnology Frontier,
+    double AnnualResearchShare, double? AdoptionRate, string? Limitation);
 
 internal sealed record ElectionView(string Chamber, int TermYears, DateOnly? NextElection, bool RecordedPollingDate, bool EarlyElection,
     bool TermIsMaximum, bool TermIsEstimated, bool RenewsInParts, bool FormsGovernment, CandidateView? Winner,
@@ -100,10 +106,15 @@ internal sealed record ServiceIndicators(double? EducationCoverage, double? Heal
 
 internal sealed record RouteEndpoint(string Id, string Name, double Longitude, double Latitude);
 internal sealed record CivicMarkerView(string Id, RouteEndpoint Territory, string Kind, string Status);
+internal sealed record BattleMarkerEntry(string Id, string War, string Status);
+internal sealed record BattleMarkerView(string Id, RouteEndpoint Territory, string Status, int Count, IReadOnlyList<BattleMarkerEntry> Battles);
+internal sealed record MilitaryMarkerView(string CountryId, string Country, string Flag, RouteEndpoint Territory,
+    string Service, int Personnel, bool National, bool ApproximateSite, string? Administrator,
+    string? SharedTerminalId = null, string? SiteName = null);
 internal sealed record EnergyRouteView(RouteEndpoint From, RouteEndpoint To, double Contracted, double Delivered);
 internal sealed record FoodRouteView(RouteEndpoint From, RouteEndpoint To, double Capacity, double Delivered);
 internal sealed record FoodMarketView(double UnitPriceUsd, IReadOnlyList<FoodRouteView> Routes);
-internal sealed record PassengerRouteView(RouteEndpoint From, RouteEndpoint To, VisitorFlow Flow);
+internal sealed record PassengerRouteView(RouteEndpoint From, RouteEndpoint To, VisitorFlow Flow, RouteEndpoint? Operator);
 internal sealed record HealthcareRouteView(RouteEndpoint Residence, RouteEndpoint Provider, int Capacity, int TravelMinutes, long Treated);
 internal sealed record CivilTerminalView(CivilTerminal Terminal, TerminalActivity? Activity);
 internal sealed record CivilTransportView(IReadOnlyList<CivilTerminalView> Terminals, IReadOnlyList<TerminalMovement> Movements);
@@ -112,7 +123,9 @@ internal sealed record WorldView(
     Guid RunId, Guid BranchId, DateOnly Date, long Revision, bool Historical, bool Paused, int Speed,
     double DayProgress, double AchievedSpeed, IReadOnlyList<CountryView> Countries, IReadOnlyList<EventView> Events,
     IReadOnlyList<EnergyRouteView> EnergyRoutes, FoodMarketView? FoodMarket, IReadOnlyList<PassengerRouteView> PassengerRoutes,
-    IReadOnlyList<HealthcareRouteView> HealthcareRoutes, CivilTransportView? CivilTransport, IReadOnlyList<CivicMarkerView> CivicMarkers);
+    IReadOnlyList<HealthcareRouteView> HealthcareRoutes, CivilTransportView? CivilTransport, IReadOnlyList<CivicMarkerView> CivicMarkers,
+    IReadOnlyList<BattleMarkerView> BattleMarkers, IReadOnlyList<MilitaryMarkerView> MilitaryMarkers,
+    IReadOnlyList<RegionalAdministration> Administration);
 
 internal static class WorldViews
 {
@@ -249,12 +262,15 @@ internal static class WorldViews
             .ToDictionary(group => group.Key, group => group.Sum(flow => flow.SpendingUsd), StringComparer.Ordinal);
         var currencies = world.Currencies.ToDictionary(currency => currency.Id, StringComparer.Ordinal);
         var referenceRates = scenario.Currencies.ToDictionary(currency => currency.Id, currency => currency.UnitsPerDollar, StringComparer.Ordinal);
+        var presence = DisplacementLedger.PresenceChanges(world.Security);
         var stateIndex = 0;
         var countries = new List<CountryView>(scenario.Countries.Length);
         for (var index = 0; index < scenario.Countries.Length; index++)
         {
             var definition = scenario.Countries[index];
             var state = world.Countries[index];
+            var knowledge = world.Technology?.Countries[index];
+            var frontier = world.Technology?.Frontier;
             var currency = currencies[definition.CurrencyId];
             var referenceExchangeRate = referenceRates[definition.CurrencyId];
             var selected = territoryId is not null && (definition.Id == territoryId || definition.Regions.Any(region => region.Id == territoryId));
@@ -271,7 +287,8 @@ internal static class WorldViews
             foreach (var region in definition.Regions)
             {
                 var value = world.Regions[stateIndex++];
-                var regionalLaborForce = region.Population * (region.Opening ?? opening).LaborForceShare;
+                var present = region.Population + presence.GetValueOrDefault(region.Id);
+                var regionalLaborForce = present * (region.Opening ?? opening).LaborForceShare;
                 laborForce += regionalLaborForce;
                 employment += regionalLaborForce * value.Employment;
                 suppliedIndustry += value.EnergyCoverage * region.IndustrialEnergy;
@@ -282,7 +299,7 @@ internal static class WorldViews
                     : null;
                 regions.Add(new(region.Id, region.Name, region.Population, region.AreaKm2, region.Longitude, region.Latitude,
                     value.Employment, value.PurchasingPower, value.Satisfaction,
-                    value.RealOutput * 12_000_000 / referenceExchangeRate / region.Population,
+                    value.RealOutput * 12_000_000 / referenceExchangeRate / present,
                     value.EnergyCoverage, value.EnergyStock, value.EnergyImports, value.EnergyExports,
                     value.RealOutput, value.NominalOutput, value.FoodStock, value.Technology,
                     value.EducationCoverage, value.HealthCoverage, value.TourismOutput, value.CauseId, region.Id == territoryId || world.Tourism is not null ? value.Accounts : null, tourism,
@@ -290,10 +307,14 @@ internal static class WorldViews
                         ? new ServiceIndicators(services.Education?.Coverage, services.Healthcare?.Coverage) : null,
                     region.Id == territoryId ? InstitutionProfiles.Region(institutions.Preferences, definition, region) : null,
                     region.Id == territoryId ? InstitutionViews.Ballot(definition, state.Assembly?.Ballots?.FirstOrDefault(ballot => ballot.RegionId == region.Id)) : null,
-                    value.Accounts?.Food is { Demand: > 0 } food ? food.Consumed / food.Demand : value.Accounts?.StapleCoverage));
+                    value.Accounts?.Food is { Demand: > 0 } food ? food.Consumed / food.Demand : value.Accounts?.StapleCoverage, present,
+                    frontier is not null && knowledge is not null ? new(value.TechnologyAdoption?.InUse ?? new(value.Technology, value.Technology),
+                        knowledge.Knowledge, frontier, knowledge.LastResearchShare, value.TechnologyAdoption?.AdoptionRate,
+                        value.TechnologyAdoption?.Limitation) : null));
             }
 
             var people = regions.Sum(region => region.Population);
+            var residents = regions.Sum(region => region.PresentPopulation);
             var realOutput = regions.Sum(region => region.RealOutput);
             var nominalOutput = regions.Sum(region => region.NominalOutput);
             var foodStock = regions.Sum(region => region.FoodStock);
@@ -308,12 +329,13 @@ internal static class WorldViews
                 schoolDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Education?.Admitted ?? 0) / schoolDemand : null,
                 careDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Healthcare?.ResidentTreatments ?? 0) / careDemand : null);
             var safety = SafetyViews.Summary(state.Safety, people);
-            countries.Add(new(state.Id, definition.Name, currency.Id, currency.PolicyRate, definition.Flag, InstitutionViews.Regime(definition, government),
+            countries.Add(new(state.Id, definition.Name, currency.Id, currency.UnitsPerDollar, referenceExchangeRate,
+                currency.PolicyRate, definition.Flag, InstitutionViews.Regime(definition, government),
                 regions.Sum(r => r.AreaKm2), people, state.GovernmentSupport,
                 employment / laborForce,
-                regions.Sum(r => r.PurchasingPower * r.Population) / people,
-                regions.Sum(r => r.Satisfaction * r.Population) / people,
-                realOutput * 12_000_000 / referenceExchangeRate / people, realOutput, nominalOutput, foodStock,
+                regions.Sum(r => r.PurchasingPower * r.PresentPopulation) / residents,
+                regions.Sum(r => r.Satisfaction * r.PresentPopulation) / residents,
+                realOutput * 12_000_000 / referenceExchangeRate / residents, realOutput, nominalOutput, foodStock,
                 state.IncomeTaxRate, definition.SalesTaxRate, state.IncomeTaxCollected, state.SalesTaxCollected,
                 state.BudgetBalance, state.Debt, state.GovernmentTerm,
                 new EnergyView(industrialDemand > 0 ? suppliedIndustry / industrialDemand : 1,
@@ -339,7 +361,11 @@ internal static class WorldViews
                     ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw!.Chamber, scheduled) : null,
                 safety, selected ? SafetyViews.Detail(state.Safety, people, definition.Name, world.Date, safety) : null,
                 InstitutionViews.Scores(government?.Practice.Axes ?? institutions.Practice.Axes),
-                selected ? InstitutionViews.Describe(definition, state, institutions, government) : null, isState, usesMoney));
+                selected ? InstitutionViews.Describe(definition, state, institutions, government) : null, isState, usesMoney, residents,
+                TechnologyProgress: frontier is not null && knowledge is not null ? new(
+                    new(regions.Sum(item => (item.TechnologyProgress?.InUse.Industry ?? 1) * item.PresentPopulation) / residents,
+                        regions.Sum(item => (item.TechnologyProgress?.InUse.Services ?? 1) * item.PresentPopulation) / residents),
+                    knowledge.Knowledge, frontier, knowledge.LastResearchShare, null, null) : null));
         }
 
         var territories = scenario.Countries.SelectMany(country => country.Regions).ToDictionary(region => region.Id,
@@ -360,7 +386,8 @@ internal static class WorldViews
         var passengerRoutes = world.Tourism?.Flows.Select(flow =>
         {
             var (from, to) = Endpoints("passengers", flow.FromRegionId, flow.ToRegionId);
-            return new PassengerRouteView(from, to, flow);
+            return new PassengerRouteView(from, to, flow,
+                flow.OperatorRegionId is { } region ? territories[region] : null);
         }).ToArray() ?? [];
         var healthcareRoutes = world.PublicServices?.Referrals.Select(referral => new HealthcareRouteView(
             territories[referral.ResidenceRegionId], territories[referral.ProviderRegionId], referral.Capacity,
@@ -375,10 +402,47 @@ internal static class WorldViews
             .GroupBy(issue => issue.RegionId, StringComparer.Ordinal)
             .Select(group => group.OrderByDescending(issue => issue.Timeline[^1].Date).ThenBy(issue => issue.Id, StringComparer.Ordinal).First())
             .Select(issue => new CivicMarkerView(issue.Id, territories[issue.RegionId], issue.Timeline[^1].Kind, issue.Status)).ToArray();
+        var battleMarkers = world.Security?.Disputes.SelectMany(dispute => dispute.Battles.Select(battle => (dispute.Name, Battle: battle)))
+            .Where(item => item.Battle.ClosedOn is null).GroupBy(item => item.Battle.RegionId, StringComparer.Ordinal)
+            .Select(group =>
+            {
+                var battles = group.OrderBy(item => item.Battle.CeasefireUntil is not null).ThenBy(item => item.Battle.Id, StringComparer.Ordinal)
+                    .Select(item => new BattleMarkerEntry(item.Battle.Id, item.Name, item.Battle.Status)).ToArray();
+                return new BattleMarkerView(battles[0].Id, territories[group.Key], battles[0].Status, battles.Length, battles);
+            }).ToArray() ?? [];
+        var militaryMarkers = SecurityViews.Markers(scenario, world.Security, territories);
+        var administration = world.Security?.Administration ?? [];
+        if (administration.Any(item => item.AccountingAuthority != item.RecognizedTerritory))
+        {
+            var balances = countries.ToDictionary(item => item.Id, item => new AccountingTerritoryView(item.Population, item.NominalOutput, item.FoodStock),
+                StringComparer.Ordinal);
+            var population = scenario.Countries.SelectMany(item => item.Regions).ToDictionary(item => item.Id, item => item.Population, StringComparer.Ordinal);
+            var entries = world.Regions.ToDictionary(item => item.Id, StringComparer.Ordinal);
+            var quotes = countries.ToDictionary(item => item.Id, item => item.UnitsPerDollar, StringComparer.Ordinal);
+            var changed = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var item in administration)
+            {
+                if (item.AccountingAuthority == item.RecognizedTerritory) continue;
+                var region = entries[item.RegionId];
+                var people = population[item.RegionId];
+                Adjust(item.RecognizedTerritory, -1);
+                Adjust(item.AccountingAuthority, 1);
+                void Adjust(string id, int sign)
+                {
+                    var balance = balances[id];
+                    var rate = quotes[id] / quotes[item.RecognizedTerritory];
+                    balances[id] = new(balance.Population + sign * people,
+                        balance.NominalOutput + sign * region.NominalOutput * rate, balance.FoodStock + sign * region.FoodStock);
+                    changed.Add(id);
+                }
+            }
+            for (var index = 0; index < countries.Count; index++)
+                if (changed.Contains(countries[index].Id)) countries[index] = countries[index] with { Accounting = balances[countries[index].Id] };
+        }
         return new(run.RunId, run.BranchId, world.Date, world.Revision, historical, run.Paused, run.Speed,
             (double)run.ClockRemainder / SimulationClock.Day, achieved, countries,
             runner.Events(world.Date).Select(item => DescribeEvent(scenario, item)).ToArray(), routes, foodMarket,
-            passengerRoutes, healthcareRoutes, civilTransport, civicMarkers);
+            passengerRoutes, healthcareRoutes, civilTransport, civicMarkers, battleMarkers, militaryMarkers, administration);
 
         (RouteEndpoint From, RouteEndpoint To) Endpoints(string traffic, string source, string destination)
         {

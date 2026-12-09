@@ -1,0 +1,357 @@
+using WorldSim.Core;
+using System.Text.Json;
+
+namespace WorldSim.Data;
+
+internal static class SecurityData
+{
+    public static Scenario Apply(Scenario scenario, string scenarioPath)
+    {
+        var security = scenario.Security;
+        if (scenario.SecurityCatalog is { } catalog)
+        {
+            if (catalog != Path.GetFileName(catalog) || string.IsNullOrWhiteSpace(catalog) || security is not null)
+                throw new InvalidDataException("The scenario requires a single security definition or a catalog filename.");
+            var path = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "catalogs", catalog);
+            using var stream = File.OpenRead(path);
+            security = JsonSerializer.Deserialize<SecurityDefinition>(stream, ScenarioLoader.JsonOptions)
+                ?? throw new InvalidDataException("A security definition is required.");
+        }
+        if (security?.PersonnelCatalog is { } personnel)
+        {
+            if (personnel != Path.GetFileName(personnel) || string.IsNullOrWhiteSpace(personnel))
+                throw new InvalidDataException("A defense personnel catalog must be a filename.");
+            var path = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "catalogs", personnel);
+            security = MilitaryDeployment.Apply(scenario, security, path);
+        }
+        if (security?.VotingBodies is not { } bodies) return scenario with { Security = security };
+        security = security with { VotingBodies = [.. bodies.Select(body =>
+        {
+            if (!body.UseHistoricalMembership) return body;
+            var opening = scenario.History?.Organizations.FirstOrDefault(item => item.Id == body.Id)
+                ?? throw new InvalidDataException($"Missing historical membership for {body.Id}.");
+            return body with { Seats = [.. opening.Members.Select(id => new OrganizationSeat(id,
+                From: opening.MemberSince?.TryGetValue(id, out var since) == true ? since : opening.EffectiveSince))] };
+        })] };
+        return scenario with { Security = security };
+    }
+
+    public static void Validate(Scenario scenario)
+    {
+        if (scenario.Security is not { } security) return;
+        var governments = scenario.Countries.Select(country => country.Id).ToHashSet(StringComparer.Ordinal);
+        var regions = scenario.Countries.SelectMany(country => country.Regions.Select(region => (region.Id, country.Id)))
+            .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
+        if (security.Defense.IsDefault || security.Disputes.IsDefault ||
+            security.Defense.Select(item => item.CountryId).Distinct(StringComparer.Ordinal).Count() != security.Defense.Length ||
+            security.Defense.Any(item => !governments.Contains(item.CountryId) || item.ActivePersonnel < 0 || item.Reserves < 0 ||
+                item.BudgetShare is { } share && !Between(share, 0, 1) || !Between(item.OpeningReadiness, 0, 100)))
+            throw new InvalidDataException("Invalid opening defense records.");
+
+        foreach (var defense in security.Defense)
+        {
+            if (defense.Mobilization is { } policy && (defense.ActivePersonnel is not > 0 || defense.Reserves is null ||
+                policy.MonthlyCallups <= 0 || policy.MonthlyReleases <= 0 || !Between(policy.MinimumCivilianWorkforceShare, 0, 1) ||
+                policy.CommitmentMonths is <= 0 || string.IsNullOrWhiteSpace(policy.ServiceSystem)))
+                throw new InvalidDataException($"Invalid mobilization policy for {defense.CountryId}.");
+            if (defense.Composition is { } composition) ValidateComposition(defense, composition, regions, scenario);
+            ValidateDefenseRevisions(defense, scenario.Start);
+        }
+        foreach (var item in security.Guarantees ?? [])
+        {
+            if (item.Provider == item.Recipient || !governments.Contains(item.Provider) || !governments.Contains(item.Recipient) ||
+                item.Until <= item.Since || !Between(item.Credibility, 0, 1) ||
+                string.IsNullOrWhiteSpace(item.Title) || string.IsNullOrWhiteSpace(item.Source))
+                throw new InvalidDataException("Invalid explicit deterrence guarantee.");
+        }
+
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var accessRestrictions = new Dictionary<string, RegionalAccessRestriction>(StringComparer.Ordinal);
+        foreach (var dispute in security.Disputes)
+        {
+            if (string.IsNullOrWhiteSpace(dispute.Id) || !ids.Add(dispute.Id) || string.IsNullOrWhiteSpace(dispute.Name) ||
+                !governments.Contains(dispute.SideA) || !governments.Contains(dispute.SideB) ||
+                (dispute.SideA == dispute.SideB) != (dispute.DomesticOpposition is not null) ||
+                string.IsNullOrWhiteSpace(dispute.ObjectiveA) || string.IsNullOrWhiteSpace(dispute.ObjectiveB) ||
+                dispute.ObjectiveA == dispute.ObjectiveB || !Between(dispute.AttitudeA, -100, 100) ||
+                !Between(dispute.AttitudeB, -100, 100) || dispute.WarSince > scenario.Start || dispute.Fronts.IsDefaultOrEmpty ||
+                dispute.Fronts.Select(front => front.RegionId).Distinct(StringComparer.Ordinal).Count() != dispute.Fronts.Length)
+                throw new InvalidDataException("Invalid opening dispute records.");
+
+            if (dispute.DomesticOpposition is { } actor && (string.IsNullOrWhiteSpace(actor.Id) || governments.Contains(actor.Id) ||
+                string.IsNullOrWhiteSpace(actor.Name) || string.IsNullOrWhiteSpace(actor.Source) ||
+                !Between(actor.PublicSupport, 0, 100) || !Between(actor.Readiness, 0, 100)))
+                throw new InvalidDataException($"Invalid domestic conflict party for {dispute.Id}.");
+
+            foreach (var front in dispute.Fronts)
+            {
+                if (!ids.Add($"{dispute.Id}-{front.RegionId}") || !regions.TryGetValue(front.RegionId, out var owner) ||
+                    owner != dispute.SideA && owner != dispute.SideB || front.ParticipationA <= 0 || front.ParticipationB <= 0 ||
+                    !Between(front.ParticipationA, 0, 1) || !Between(front.ParticipationB, 0, 1) || !Between(front.Availability, 0, 1) ||
+                    !Between(front.ExhaustionA, 0, 100) || !Between(front.ExhaustionB, 0, 100) ||
+                    front.MoraleA is { } moraleA && !Between(moraleA, 0, 100) || front.MoraleB is { } moraleB && !Between(moraleB, 0, 100) ||
+                    !Enum.IsDefined(front.OpeningIntensity) || front.OpeningIntensity == BattleIntensity.Quiet ||
+                    front.Ceasefire is { } agreement && (dispute.WarSince is null && !dispute.OngoingAtOpening ||
+                        agreement.SignedOn > scenario.Start || agreement.ReviewOn <= scenario.Start ||
+                        string.IsNullOrWhiteSpace(agreement.Name) || string.IsNullOrWhiteSpace(agreement.Source)))
+                    throw new InvalidDataException("Invalid regional contest records.");
+                ValidateCoalition(front, dispute, governments);
+                var restrictionsInRegion = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var item in front.AccessRestrictions ?? [])
+                {
+                    if (string.IsNullOrWhiteSpace(item.Id) || !restrictionsInRegion.Add(item.Id) || item.Until <= item.From ||
+                        !Between(item.Factor, 0, 1) || string.IsNullOrWhiteSpace(item.Reason) ||
+                        accessRestrictions.TryGetValue(item.Id, out var previous) && previous != item)
+                        throw new InvalidDataException($"Invalid regional accessibility restriction for {front.RegionId}.");
+                    accessRestrictions.TryAdd(item.Id, item);
+                }
+            }
+            var renewalDates = new HashSet<DateOnly>();
+            foreach (var renewal in dispute.Renewals ?? [])
+            {
+                var warId = $"{dispute.Id}-{renewal.Id}";
+                if (string.IsNullOrWhiteSpace(renewal.Id) || !ids.Add(warId) || !renewalDates.Add(renewal.ReviewOn) ||
+                    renewal.ReviewOn <= scenario.Start || string.IsNullOrWhiteSpace(renewal.Reason) ||
+                    !Between(renewal.RelationshipShock, 0, 100) || !Between(renewal.MinimumGovernmentSupport, 0, 100) ||
+                    dispute.Fronts.Any(front => !ids.Add($"{warId}-{front.RegionId}")))
+                    throw new InvalidDataException($"Invalid conflict renewal for {dispute.Id}.");
+            }
+        }
+        ValidateVoting(security, scenario.Start, governments);
+        ValidateMembership(security, scenario.Start, governments);
+        ValidateAid(security, scenario.Start, regions);
+        ValidateSanctions(security, scenario.Start, governments);
+        ValidateAdministration(security, scenario, regions);
+        var impactRegions = security.Disputes.SelectMany(item => item.Fronts).Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
+        var impactIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in security.CivilianImpacts ?? [])
+        {
+            if (!impactRegions.Contains(item.RegionId) || !impactIds.Add(item.RegionId) || string.IsNullOrWhiteSpace(item.Source) ||
+                !Between(item.ProductionCapacityLoss, 0, 1) || !Between(item.TreatmentCapacityLoss, 0, 1) ||
+                !Between(item.CapitalDamageSharePerMonth, 0, 1) || item.AdditionalCareDemand < 0 ||
+                item.Displacement is { } policy && (!regions.ContainsKey(policy.HostRegionId) || item.RegionId == policy.HostRegionId ||
+                    policy.DailyArrivalsAtHighIntensity <= 0 || policy.DailyReturnCapacity < 0 || policy.ShelterCapacity <= 0 ||
+                    policy.MinimumQuietDays <= 0) || item.Casualties is { } casualties &&
+                    (!Between(casualties.DeathsPerHighIntensityDay, 0, int.MaxValue) ||
+                    !Between(casualties.InjuriesPerHighIntensityDay, 0, int.MaxValue)))
+                throw new InvalidDataException($"Invalid civilian conflict effects for {item.RegionId}.");
+        }
+    }
+
+    private static void ValidateMembership(SecurityDefinition security, DateOnly start, HashSet<string> governments)
+    {
+        var bodies = (security.VotingBodies ?? []).Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+        var supporting = (security.Proposals ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var dates = new HashSet<(string, string, DateOnly)>();
+        foreach (var item in security.MembershipChanges ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id) || !bodies.Contains(item.BodyId) ||
+                !dates.Add((item.BodyId, item.CountryId, item.EffectiveOn)) || !governments.Contains(item.CountryId) ||
+                string.IsNullOrWhiteSpace(item.Reason) || string.IsNullOrWhiteSpace(item.Source) || !Enum.IsDefined(item.Status) ||
+                !item.Historical && item.EffectiveOn < start || item.Historical && item.RequiresProposal is not null ||
+                item.RequiresProposal is { } id && (!supporting.TryGetValue(id, out var proposal) || proposal.VoteOn >= item.EffectiveOn))
+                throw new InvalidDataException($"Invalid organization membership change {item.Id}.");
+        }
+    }
+
+    private static void ValidateDefenseRevisions(DefenseDefinition defense, DateOnly start)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var nextApproval = start;
+        var branches = (defense.Composition?.Services ?? []).Select(item => item.Branch).ToHashSet();
+        foreach (var item in (defense.BudgetRevisions ?? []).OrderBy(item => item.ApprovedOn))
+        {
+            if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id) || string.IsNullOrWhiteSpace(item.Reason) ||
+                item.ApprovedOn < nextApproval || item.EffectiveMonth <= item.ApprovedOn || item.EffectiveMonth.Day != 1 ||
+                item.BudgetShare is null && item.Allocations is null ||
+                item.BudgetShare is { } share && !Between(share, 0, 1) ||
+                item.Allocations is { } plan && (defense.Composition is null || !branches.SetEquals(plan.Keys) ||
+                    plan.Values.Any(value => !Between(value, 0, 1)) || plan.Values.Sum() > 1))
+                throw new InvalidDataException($"Invalid defense budget revision for {defense.CountryId}.");
+            nextApproval = item.EffectiveMonth;
+        }
+    }
+
+    private static void ValidateCoalition(FrontDefinition front, DisputeDefinition dispute, HashSet<string> governments)
+    {
+        foreach (var group in (front.Coalition ?? []).GroupBy(item => item.CountryId))
+        {
+            if (!governments.Contains(group.Key) || group.Key == dispute.SideA || group.Key == dispute.SideB)
+                throw new InvalidDataException($"Invalid coalition member {group.Key} in {dispute.Id}.");
+            DateOnly? until = DateOnly.MinValue;
+            foreach (var item in group.OrderBy(item => item.From))
+            {
+                if (until is null || item.From < until || item.Until <= item.From || !Enum.IsDefined(item.Side) ||
+                    !Between(item.Commitment, 0, 1) || item.Commitment == 0 || !Between(item.Morale, 0, 100) ||
+                    string.IsNullOrWhiteSpace(item.Reason))
+                    throw new InvalidDataException($"Invalid coalition mandate for {item.CountryId} in {dispute.Id}.");
+                until = item.Until;
+            }
+        }
+    }
+
+    private static void ValidateAdministration(SecurityDefinition security, Scenario scenario, Dictionary<string, string> regions)
+    {
+        var governments = scenario.Countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var disputes = security.Disputes.ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var dates = new HashSet<(string, DateOnly)>();
+        foreach (var item in security.AdministrationAgreements ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id) || string.IsNullOrWhiteSpace(item.Basis) ||
+                !dates.Add((item.RegionId, item.EffectiveOn)) || item.EffectiveOn <= scenario.Start ||
+                !regions.ContainsKey(item.RegionId) || !governments.ContainsKey(item.From) || !governments.ContainsKey(item.To) ||
+                item.From == item.To || item.TransferAccounts && item.EffectiveOn.Day != 1 ||
+                item.DisputeId is { } id && (!disputes.TryGetValue(id, out var dispute) ||
+                    !dispute.Fronts.Any(front => front.RegionId == item.RegionId) ||
+                    !(dispute.SideA == item.From && dispute.SideB == item.To || dispute.SideA == item.To && dispute.SideB == item.From)))
+                throw new InvalidDataException($"Invalid administration agreement {item.Id}.");
+        }
+    }
+
+    private static void ValidateSanctions(SecurityDefinition security, DateOnly start, HashSet<string> governments)
+    {
+        var proposals = (security.Proposals ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in security.Sanctions ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id) || string.IsNullOrWhiteSpace(item.Purpose) ||
+                !governments.Contains(item.Issuer) || !governments.Contains(item.Target) || item.Issuer == item.Target ||
+                item.ApprovedOn < start || item.BackedFrom <= item.ApprovedOn || item.ReviewOn < item.BackedFrom || item.EndsOn <= item.ReviewOn ||
+                item.RestrictedShare <= 0 || !Between(item.RestrictedShare, 0, 1) ||
+                item.ProposalId is { } requirement &&
+                (!proposals.TryGetValue(requirement, out var proposal) || proposal.VoteOn > item.ApprovedOn) ||
+                item.EndIfDisputeSettled is { } dispute && !security.Disputes.Any(row => row.Id == dispute))
+                throw new InvalidDataException($"Invalid energy sanction {item.Id}.");
+        }
+    }
+
+    private static void ValidateAid(SecurityDefinition security, DateOnly start, Dictionary<string, string> regions)
+    {
+        var proposals = (security.Proposals ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in security.FoodAid ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id) || string.IsNullOrWhiteSpace(item.Purpose) ||
+                !regions.TryGetValue(item.FromRegion, out var donor) || !regions.TryGetValue(item.ToRegion, out var recipient) ||
+                donor == recipient || item.PledgedOn < start || item.FinalDeliveryMonth < item.FirstDeliveryMonth ||
+                item.FirstDeliveryMonth.Day != 1 || item.FinalDeliveryMonth.Day != 1 ||
+                new DateOnly(item.PledgedOn.Year, item.PledgedOn.Month, 1) > item.FirstDeliveryMonth ||
+                !double.IsFinite(item.PledgedUnits) || item.PledgedUnits <= 0 ||
+                !double.IsFinite(item.MonthlyCapacity) || item.MonthlyCapacity < 0 ||
+                item.UnitValueUsd is { } unitValue && (!double.IsFinite(unitValue) || unitValue <= 0) ||
+                item.ProposalId is { } requirement &&
+                (!proposals.TryGetValue(requirement, out var proposal) || proposal.VoteOn > item.PledgedOn))
+                throw new InvalidDataException($"Invalid humanitarian food aid offer {item.Id}.");
+        }
+    }
+
+    private static void ValidateVoting(SecurityDefinition security, DateOnly start, HashSet<string> governments)
+    {
+        var bodies = new Dictionary<string, VotingBody>(StringComparer.Ordinal);
+        foreach (var body in security.VotingBodies ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(body.Id) || string.IsNullOrWhiteSpace(body.Name) || string.IsNullOrWhiteSpace(body.Source) ||
+                body.Seats.IsDefaultOrEmpty || body.Seats.Any(item => !governments.Contains(item.CountryId) || item.Until <= item.From) ||
+                !bodies.TryAdd(body.Id, body))
+                throw new InvalidDataException("Invalid voting body.");
+            foreach (var leases in body.Seats.GroupBy(item => item.CountryId))
+            {
+                DateOnly? until = DateOnly.MinValue;
+                foreach (var lease in leases.OrderBy(item => item.From))
+                {
+                    if (until is null || (lease.From ?? DateOnly.MinValue) < until)
+                        throw new InvalidDataException($"Overlapping voting seats for {leases.Key}.");
+                    until = lease.Until;
+                }
+            }
+        }
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        var disputes = security.Disputes.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var proposal in security.Proposals ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(proposal.Id) || !ids.Add(proposal.Id) || string.IsNullOrWhiteSpace(proposal.Title) ||
+                string.IsNullOrWhiteSpace(proposal.LegalEffect) || !Enum.IsDefined(proposal.Rule) || proposal.Version <= 0 ||
+                proposal.ProposedOn < start || proposal.VoteOn <= proposal.ProposedOn || !Between(proposal.BaseSupport, -100, 100) ||
+                !disputes.Contains(proposal.DisputeId) || !bodies.TryGetValue(proposal.BodyId, out var body) ||
+                proposal.RequirePartiesToAbstain && proposal.Rule != VoteRule.CouncilSubstantive ||
+                proposal.SupportAdjustments?.Any(item => !governments.Contains(item.Key) || !Between(item.Value, -100, 100)) == true)
+                throw new InvalidDataException($"Invalid international proposal {proposal.Id}.");
+
+            var seats = body.Seats.Where(item => item.IsHeld(proposal.VoteOn)).ToArray();
+            var admitted = security.MembershipChanges?.Any(item => item.BodyId == body.Id && item.CountryId == proposal.Sponsor &&
+                item.Status == MembershipStatus.Member && item.EffectiveOn <= proposal.VoteOn) == true;
+            if (!seats.Any(item => item.CountryId == proposal.Sponsor) && !admitted ||
+                proposal.Rule is VoteRule.CouncilSubstantive or VoteRule.CouncilProcedural &&
+                (seats.Length != 15 || seats.Count(item => item.Permanent) != 5))
+                throw new InvalidDataException($"Invalid voting seats for {proposal.Id}.");
+        }
+    }
+
+    private static void ValidateComposition(DefenseDefinition defense, MilitaryComposition composition,
+        Dictionary<string, string> regions, Scenario scenario)
+    {
+        if (composition.Services.IsDefault || composition.Presence.IsDefault || string.IsNullOrWhiteSpace(composition.Source) ||
+            !Enum.IsDefined(composition.Evidence))
+            throw new InvalidDataException($"Missing military composition for {defense.CountryId}.");
+        var services = composition.Services;
+        if (services.Select(item => item.Branch).Distinct().Count() != services.Length ||
+            services.Sum(item => item.BudgetShare) > 1 || services.Sum(item => (long)(item.Personnel ?? 0)) > defense.ActivePersonnel ||
+            services.Sum(item => (long)(item.Reserves ?? 0)) > defense.Reserves ||
+            services.Any(item => !ValidService(item)))
+            throw new InvalidDataException($"Invalid service accounts for {defense.CountryId}.");
+
+        var roster = new Dictionary<(MilitaryBranch, string), long>();
+        var terminals = (scenario.CivilTransport?.Terminals ?? []).ToLookup(item => (item.RegionId, item.Mode));
+        foreach (var item in composition.Presence)
+        {
+            var mode = item.Branch == MilitaryBranch.Navy ? "port" : "airport";
+            if (!Enum.IsDefined(item.Branch) || item.Branch is MilitaryBranch.Strategic || !regions.ContainsKey(item.RegionId) ||
+                item.Personnel < 0 || item.ApproximateSite && item.Branch is not (MilitaryBranch.Air or MilitaryBranch.Navy) ||
+                item.ApproximateSite && item.Branch == MilitaryBranch.Navy && !terminals[(item.RegionId, mode)].Any() ||
+                item.SiteName is not null && (!item.ApproximateSite || string.IsNullOrWhiteSpace(item.SiteName)) ||
+                item.SharedTerminalId is { } id && (!item.ApproximateSite || !terminals[(item.RegionId, mode)].Any(site => site.Id == id)) ||
+                !roster.TryAdd((item.Branch, item.RegionId), item.Personnel))
+                throw new InvalidDataException($"Invalid military presence for {defense.CountryId}.");
+        }
+        if (roster.Values.Sum() > (defense.ActivePersonnel ?? 0) ||
+            roster.GroupBy(item => item.Key.Item1).Any(group =>
+                services.FirstOrDefault(item => item.Branch == group.Key)?.Personnel is { } cap && group.Sum(item => item.Value) > cap))
+            throw new InvalidDataException($"Regional military presence exceeds personnel for {defense.CountryId}.");
+
+        foreach (var day in (composition.Transfers ?? []).OrderBy(item => item.On).GroupBy(item => item.On))
+        {
+            foreach (var departures in day.GroupBy(item => (item.Branch, item.FromRegionId)))
+            {
+                if (day.Key <= scenario.Start || departures.Sum(item => (long)item.Personnel) > roster.GetValueOrDefault(departures.Key) ||
+                    departures.Any(item => item.Personnel <= 0 || item.FromRegionId == item.ToRegionId || !regions.ContainsKey(item.ToRegionId)))
+                    throw new InvalidDataException($"Invalid military presence transfer for {defense.CountryId}.");
+            }
+            foreach (var item in day)
+            {
+                roster[(item.Branch, item.FromRegionId)] -= item.Personnel;
+                var destination = (item.Branch, item.ToRegionId);
+                roster[destination] = roster.GetValueOrDefault(destination) + item.Personnel;
+            }
+        }
+    }
+
+    private static bool ValidService(ServiceDefinition item) =>
+        Enum.IsDefined(item.Branch) && item.Branch != MilitaryBranch.Unallocated && item.Personnel is not < 0 &&
+        item.Reserves is not < 0 && Between(item.BudgetShare, 0, 1) && Between(item.PayrollShare, 0, 1) &&
+        Between(item.InvestmentShare, 0, 1 - item.PayrollShare) &&
+        (item.Infantry is null || item.Branch == MilitaryBranch.Land && item.Infantry >= 0 && item.Infantry <= item.Personnel) &&
+        (item.SubmarinePersonnel is null || item.Branch == MilitaryBranch.Navy && item.SubmarinePersonnel >= 0 && item.SubmarinePersonnel <= item.Personnel) &&
+        (item.SurfaceFleet is null || item.Branch == MilitaryBranch.Navy && item.SurfaceFleet >= 0) &&
+        (item.Submarines is null || item.Branch == MilitaryBranch.Navy && item.Submarines >= 0) &&
+        (item.Aircraft is null || item.Branch == MilitaryBranch.Air && item.Aircraft >= 0) &&
+        (item.StrategicStatus is null || item.Branch == MilitaryBranch.Strategic) &&
+        (item.SubmarineEvidence is null || item.Branch == MilitaryBranch.Navy && Enum.IsDefined(item.SubmarineEvidence.Value)) &&
+        (item.PersonnelEvidence is null || Enum.IsDefined(item.PersonnelEvidence.Value)) &&
+        (item.IncludedSubmarineShare is null || item.Branch == MilitaryBranch.Navy && Between(item.IncludedSubmarineShare.Value, 0, 1)) &&
+        (item.IncludedStrategicShare is null || Between(item.IncludedStrategicShare.Value, 0, 1)) &&
+        (item.IncludedSubmarineShare ?? 0) + (item.IncludedStrategicShare ?? 0) <= 1;
+
+    private static bool Between(double value, double minimum, double maximum) => value >= minimum && value <= maximum;
+}

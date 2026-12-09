@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 const mapResponse = name => response => response.ok() && new URL(response.url()).pathname === '/maps/' + name
 
 test('opens historical profiles and dated flags from the local atlas', async ({ page, request }) => {
+  test.setTimeout(90_000)
   const profile = async id => (await request.get('/api/v1/worlds/world-2000/profile?territory=' + id + '&date=2000-01-01')).json()
   const czechia = await profile('CZE')
   expect(czechia.currency.id).toBe('CZK')
@@ -30,8 +31,14 @@ test('opens historical profiles and dated flags from the local atlas', async ({ 
   await expect(report.getByText('Rwandan Franc', { exact: false })).toBeVisible()
   await mapLoaded
   await page.locator('summary').filter({ hasText: 'Map layers' }).click()
-  await expect(page.getByRole('checkbox', { name: 'Flags', exact: true })).toHaveCount(0)
-  const mapFlags = page.getByLabel('Interactive political map').locator('use[href^="/flags/"]')
+  const flagLayer = page.getByRole('checkbox', { name: 'Flags', exact: true })
+  const mapFlags = page.getByLabel('Interactive political map').locator('.territory-flag-marker')
+  await expect(flagLayer).not.toBeChecked()
+  await expect(mapFlags).toHaveCount(0)
+  await flagLayer.check()
+  await expect(mapFlags.first()).toBeVisible()
+  await expect(mapFlags.filter({ has: page.locator('use[href$="#flag-rw-2000"]') }).first()).toBeAttached()
+  await flagLayer.uncheck()
   await expect(mapFlags).toHaveCount(0)
 
   for (const [id, flag] of [['VAT', 'va-2000'], ['LCA', 'lc-2000']]) {
@@ -94,6 +101,7 @@ test('opens historical profiles and dated flags from the local atlas', async ({ 
 })
 
 test('distinguishes historical monetary authority, currency and banknote issuance', async ({ page, request }) => {
+  test.setTimeout(60_000)
   const profile = async id => {
     const response = await request.get('/api/v1/worlds/world-2000/profile?territory=' + id + '&date=2000-01-01')
     expect(response.ok()).toBeTruthy()
@@ -140,6 +148,20 @@ test('distinguishes historical monetary authority, currency and banknote issuanc
   await expect(report.getByText('Opening monetary unit', { exact: true })).toBeVisible()
   await expect(report.getByText('Euro', { exact: true })).toBeVisible()
   await expect(report.getByText('FRF', { exact: true })).toBeVisible()
+
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  const opening = await (await request.get('/api/v1/worlds/world-2000?date=2000-01-01')).json()
+  const number = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
+  for (const id of ['CZE', 'USA']) {
+    const country = opening.countries.find(item => item.id === id)
+    const openingCurrency = await profile(id)
+    expect(country.unitsPerDollar).toBe(openingCurrency.unitsPerDollar)
+    await page.getByRole('combobox', { name: 'Explore country' }).selectOption(id)
+    await page.getByRole('button', { name: 'Economy', exact: true }).click()
+    const output = page.getByLabel('National economic output').getByRole('definition')
+    const equivalent = country.currency === 'USD' ? '' : ' (' + number.format(country.nominalOutput / openingCurrency.unitsPerDollar) + 'm USD)'
+    await expect(output).toHaveText(number.format(country.nominalOutput) + 'm ' + country.currency + equivalent)
+  }
 })
 
 test('reconciles all national totals with their regions in live and archived views', async ({ request }) => {
@@ -203,6 +225,7 @@ test('loads physical tiles on demand and shows opening CTBT status', async ({ pa
   await expect(page.getByRole('combobox', { name: 'Explore country' })).toBeVisible()
   await page.locator('summary').filter({ hasText: 'Map layers' }).click()
   const physical = page.getByRole('combobox', { name: 'Physical layer' })
+  const landscape = page.waitForResponse(mapResponse('landscape-labels.geojson'), { timeout: 30_000 })
   for (const [layer, label] of [['climate', 'Climate zones'], ['land-cover', 'Land cover']]) {
     const tile = page.waitForResponse(response => response.ok() &&
       new URL(response.url()).pathname.startsWith('/maps/physical/' + layer + '/'), { timeout: 30_000 })
@@ -210,6 +233,10 @@ test('loads physical tiles on demand and shows opening CTBT status', async ({ pa
     expect((await tile).headers()['content-type']).toContain('image/png')
     await expect(page.locator('.legend[aria-label="' + label + '"]')).toBeVisible()
   }
+  const labels = (await (await landscape).json()).features.map(item => item.properties.name)
+  expect(labels).toEqual(expect.arrayContaining(['Sahara', 'Nile', 'Himalayas', 'Elbe · Labe', 'Krkonoše']))
+  await page.getByRole('checkbox', { name: 'Political names' }).uncheck()
+  await expect(page.getByRole('checkbox', { name: 'Political names' })).not.toBeChecked()
   await page.getByRole('button', { name: 'Political', exact: true }).click()
   await expect(physical).toHaveValue('')
 })
@@ -236,7 +263,7 @@ test('places towns and cadastres transferred after 2000 in their opening Czech r
   }
 })
 
-test('explores a Czech region, follows a cross-border shock and reads a saved date', async ({ page }) => {
+test('explores a Czech region, follows a cross-border shock and reads a saved date', async ({ page, request }) => {
   test.setTimeout(60_000)
   const consoleErrors = []
   page.on('pageerror', error => consoleErrors.push(error.message))
@@ -272,7 +299,18 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await expect(page.getByRole('table', { name: 'Sector accounts' }).getByRole('rowheader', { name: 'Industry' })).toBeVisible()
   const regional = page.getByRole('region', { name: 'Regional economic accounts' })
   const discrepancy = regional.locator('div').filter({ has: page.getByText('Statistical discrepancy', { exact: true }) })
-  await expect(discrepancy.getByRole('definition')).toHaveText('0')
+  await expect(discrepancy.getByRole('definition')).toHaveText('0m CZK (0m USD)')
+  const live = await (await request.get('/api/v1/worlds/world-2000?territory=CZ-20')).json()
+  const czechia = live.countries.find(item => item.id === 'CZE')
+  const accounts = czechia.regions.find(item => item.id === 'CZ-20').accounts
+  const number = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
+  for (const [label, amount, rate] of [
+    ['Production GDP', accounts.production.gdp, czechia.unitsPerDollar],
+    ['Real GDP', accounts.realGdp, czechia.referenceUnitsPerDollar],
+  ]) {
+    const row = regional.locator('div').filter({ has: page.getByText(label, { exact: true }) })
+    await expect(row.getByRole('definition')).toHaveText(number.format(amount) + 'm CZK (' + number.format(amount / rate) + 'm USD)')
+  }
   await page.locator('summary').filter({ hasText: 'Map layers' }).click()
   await page.getByRole('checkbox', { name: 'Energy links' }).check()
   await expect(page.getByRole('button', { name: /→ Central Bohemia: 30 \/ 60 energy units/ })).toBeVisible()
@@ -721,6 +759,118 @@ function polygonEdges(geometry) {
     [vertex.join(','), ring[index].join(',')].sort().join('/'),
   )))
 }
+
+test('opens the historical conflict and defense accounts without leaking later battle history', async ({ page, request }) => {
+  test.setTimeout(90_000)
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  const marker = page.getByRole('button', { name: /Conflict in Tigray/ })
+  await expect(marker).toBeVisible({ timeout: 30_000 })
+  await marker.click()
+  const battle = page.getByRole('region', { name: 'Battle detail' })
+  await expect(battle.getByRole('heading', { name: 'Tigray · Active' })).toBeVisible()
+  await expect(battle.getByRole('table', { name: 'Battle history' })).toHaveCount(0)
+  await expect(battle.getByRole('button', { name: 'Ethiopia', exact: true }).locator('use')).toHaveAttribute('href', /#flag-et-2000$/)
+  await battle.getByRole('button', { name: 'Ethiopia', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Ethiopia', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Return to battle' }).click()
+  await expect(page.getByLabel('Saved snapshot')).toHaveValue('2000-01-01')
+  await expect(battle.getByRole('heading', { name: 'Tigray · Active' })).toBeVisible()
+  await battle.getByRole('button', { name: 'Ethiopia', exact: true }).click()
+  await page.getByRole('group', { name: 'Territory view' }).getByRole('button', { name: 'Diplomacy', exact: true }).click()
+  await page.getByRole('region', { name: 'Diplomacy' }).getByRole('button', { name: /^ET-TI · Active/ }).press('Enter')
+  await expect(page.getByRole('heading', { name: 'Tigray', exact: true })).toBeVisible()
+  await battle.getByText('Civilian impacts', { exact: true }).click()
+  await expect(battle.getByText('Unknown / Unknown', { exact: true })).toBeVisible()
+  await battle.getByRole('button', { name: 'Diplomacy' }).click()
+  await expect(page.getByRole('heading', { name: 'Eritrea', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Military', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Military' }).getByText('325,500', { exact: true })).toBeVisible()
+  const budget = page.getByRole('region', { name: 'Military' }).locator('div')
+    .filter({ has: page.getByText('Approved monthly budget', { exact: true }) })
+  const world = '/api/v1/worlds/world-2000'
+  const opening = await (await request.get(world + '/security?territory=ETH&date=2000-01-01')).json()
+  const number = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
+  const amount = opening.defense.approvedMonthlyBudget
+  const local = number.format(amount) + 'm ' + opening.currencyId
+  await expect(budget.getByRole('definition')).toHaveText(local + ' (' + number.format(amount / opening.unitsPerDollar) + 'm USD)')
+  const history = await request.get(world + '/battles/ethiopia-eritrea-border-ET-TI/history?date=2000-01-01')
+  expect(history.ok()).toBe(true)
+  expect(await history.json()).toEqual([])
+  const congo = await (await request.get(world + '/battles?war=second-congo-war&date=2000-01-01')).json()
+  expect(congo).toHaveLength(2)
+  const coalition = await (await request.get(world + '/battles/second-congo-war-CD-EQ?date=2000-01-01')).json()
+  expect(coalition.coalition.map(item => item.countryId)).toEqual(['ZWE', 'NAM'])
+  const angola = await (await request.get(world + '/battles?war=angolan-civil-war&date=2000-01-01')).json()
+  expect(angola.map(item => item.regionId)).toEqual(['AO-HUA', 'AO-BIE'])
+  const huambo = await (await request.get(world + '/battles/angolan-civil-war-AO-HUA?date=2000-01-01')).json()
+  expect(huambo.sideB).toContain('UNITA')
+  expect(huambo.administrator).toBe('Angola')
+
+  const live = await (await request.get(world)).json()
+  if (live.date < '2000-02-01') {
+    const advance = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    expect(advance.ok()).toBe(true)
+  }
+  const early = await (await request.get(world + '/battles/ethiopia-eritrea-border-ET-TI?date=2000-01-03')).json()
+  expect(early.battle.status).toBe('Active')
+  expect(early.battle.outcome).toBeNull()
+  expect(early.battle.latest.date).toBe('2000-01-03')
+  expect(early.battle.latest.calculation.availability).toBe(0.82)
+  expect(early.civilianEffects).toBeNull()
+  const liveBattle = await (await request.get(world + '/battles/ethiopia-eritrea-border-ET-TI')).json()
+  expect(liveBattle.civilianEffects.linkedBattles).toBeGreaterThan(0)
+  expect(liveBattle.civilianEffects.deaths).toBeNull()
+  const diplomacy = await (await request.get(world + '/security?territory=ETH')).json()
+  expect(diplomacy.proposals[0].votes).toHaveLength(15)
+  expect(diplomacy.proposals[0].status).toBe('Adopted')
+  expect(diplomacy.foodAid[0].pledgedUnits).toBeGreaterThan(diplomacy.foodAid[0].delivered)
+  expect(diplomacy.foodAid[0].delivered).toBeGreaterThan(0)
+})
+
+test('opens a regional army with a compact badge and reconciled personnel', async ({ page, request }) => {
+  test.setTimeout(60_000)
+  const world = '/api/v1/worlds/world-2000'
+  const snapshot = await (await request.get(world + '?date=2000-01-01')).json()
+  const markers = snapshot.militaryMarkers.filter(item => item.countryId === 'CZE' && item.personnel > 0)
+  expect(new Set(markers.map(item => item.territory.id)).size).toBeGreaterThan(1)
+  expect(markers.reduce((sum, item) => sum + item.personnel, 0)).toBe(59600)
+
+  await page.goto('/')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  const anchor = [...markers].sort((a, b) => b.personnel - a.personnel)[0]
+  const count = new Intl.NumberFormat('en').format(anchor.personnel)
+  const marker = page.getByRole('button', { name: `Czechia · ${anchor.territory.name} · ${count} personnel` })
+  await expect(marker).toHaveText(/^\d+(?:\.\d+)?k$/, { timeout: 25_000 })
+  await expect(marker.locator('use')).toHaveAttribute('href', /#flag-cz$/)
+  await marker.click()
+  const army = page.getByRole('region', { name: 'Regional army' })
+  await expect(army.getByRole('heading', { name: `Czechia · ${anchor.territory.name}` })).toBeVisible()
+  await expect(army.getByRole('table', { name: 'Types of units' }).getByText('Ground forces')).toBeVisible()
+  const detail = await (await request.get(world + '/armies/CZE/' + anchor.territory.id + '?date=2000-01-01')).json()
+  expect(detail.units.reduce((sum, item) => sum + item.personnel, 0)).toBe(anchor.personnel)
+})
+
+test('map overlay presets preserve the indicator and the chosen visibility', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Map indicator').selectOption('gdp')
+  await page.locator('summary').filter({ hasText: 'Map layers' }).click()
+  await page.getByRole('button', { name: 'Armies', exact: true }).click()
+  await expect(page.getByRole('checkbox', { name: 'Military', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Energy links' })).not.toBeChecked()
+  await expect(page.getByLabel('Map indicator')).toHaveValue('gdp')
+  await page.reload()
+  await page.locator('summary').filter({ hasText: 'Map layers' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Military', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Energy links' })).not.toBeChecked()
+  await page.getByRole('button', { name: 'Trade', exact: true }).click()
+  await expect(page.getByRole('checkbox', { name: 'Infrastructure', exact: true })).toBeChecked()
+  await page.reload()
+  await page.locator('summary').filter({ hasText: 'Map layers' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Infrastructure', exact: true })).toBeChecked()
+  await expect(page.getByRole('combobox', { name: 'Find infrastructure' })).toBeVisible()
+})
 
 function containsPoint(geometry, [x, y]) {
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates

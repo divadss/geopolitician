@@ -1,0 +1,528 @@
+using System.Collections.Immutable;
+using System.Security.Cryptography;
+using System.Text;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal readonly record struct DefenseAllocation(double Spending, double Payroll, double Personnel);
+
+internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition definition)
+{
+    private readonly CrisisDiplomacy _diplomacy = new(scenario.History, definition);
+    private readonly InternationalVoting _voting = new(definition);
+    private readonly OrganizationMembershipCalendar? _membership = definition.MembershipChanges is { IsEmpty: false }
+        ? new(definition) : null;
+    private readonly HumanitarianAid? _aid = definition.FoodAid is { IsEmpty: false } ? new(scenario, definition) : null;
+    private readonly EnergySanctions? _sanctions = definition.Sanctions is { IsEmpty: false } sanctions ? new(scenario, sanctions) : null;
+    private readonly AdministrationCalendar? _administration = definition.AdministrationAgreements is { IsEmpty: false } arrangements
+        ? new(scenario, arrangements) : null;
+    private readonly ConflictImpacts? _impacts = definition.CivilianImpacts is { IsEmpty: false } impacts
+        ? new(scenario, impacts) : null;
+    private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
+    private readonly Dictionary<string, DefenseDefinition> _defense = definition.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
+    private readonly Dictionary<string, DisputeDefinition> _disputes = definition.Disputes.ToDictionary(item => item.Id, StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _administrators = scenario.Countries.SelectMany(country =>
+        country.Regions.Select(region => (region.Id, country.Id))).ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
+    private readonly ILookup<DateOnly, (string RegionId, RegionalAccessRestriction Restriction, bool Starts)> _accessChanges =
+        definition.Disputes.SelectMany(dispute => dispute.Fronts).SelectMany(front =>
+                (front.AccessRestrictions ?? []).Select(item => (front.RegionId, Restriction: item)))
+            .DistinctBy(item => item.Restriction.Id)
+            .SelectMany(item => new[] { (item.Restriction.From, item.RegionId, item.Restriction, Starts: true),
+                (item.Restriction.Until, item.RegionId, item.Restriction, Starts: false) })
+            .ToLookup(item => item.Item1, item => (item.RegionId, item.Restriction, item.Starts));
+    public SecurityState Open(ImmutableArray<CountryState> countries)
+    {
+        var governments = countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var disputes = definition.Disputes.Select(input =>
+        {
+            var dispute = OpenDispute(input, scenario.Start);
+            return dispute with { Battles = [.. dispute.Battles.Select((battle, index) =>
+                ParticipationCalendar.UpdateRoster(battle, input.Fronts[index], governments, scenario.Start, null))] };
+        }).ToImmutableArray();
+        var active = disputes.SelectMany(dispute => dispute.Battles.Where(battle => !FinishedOrPaused(battle)).SelectMany(battle =>
+                (battle.Coalition ?? []).Select(item => item.CountryId).Append(dispute.SideA).Append(dispute.SideB)))
+            .ToHashSet(StringComparer.Ordinal);
+        var defense = definition.Defense.Select(input =>
+        {
+            var output = _countries[input.CountryId].Regions.Sum(region => region.MonthlyOutputMillions);
+            var budget = input.BudgetShare * output;
+            var composition = MilitaryAccounting.Open(input, budget);
+            var opened = new DefenseState(input.CountryId, input.ActivePersonnel, input.Reserves, budget,
+                input.OpeningReadiness, active.Contains(input.CountryId) ? 1 : 0,
+                Composition: composition, ServiceSystem: input.Mobilization?.ServiceSystem,
+                CommitmentMonths: input.Mobilization?.CommitmentMonths, StandingPayroll: budget * 0.75 * MilitaryAccounting.PayrollShare(composition));
+            return MilitaryAccounting.Revise(opened, input, governments[input.CountryId], output, scenario.Start);
+        }).ToImmutableArray();
+        var state = new SecurityState(defense, disputes);
+        if (_membership is not null) state = _membership.Open(state, scenario.Start);
+        if (_aid is not null) state = _aid.Pledge(state, scenario.Start);
+        return _sanctions?.Advance(state, scenario.Start, null, null) ?? state;
+    }
+
+    public SecurityState RestoreOpening(SecurityState? saved, ImmutableArray<CountryState> countries)
+    {
+        if (saved is null) return Open(countries);
+        saved = RestoreDefense(saved, countries);
+        var known = saved.Disputes.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+        if (definition.Disputes.All(item => known.Contains(item.Id))) return saved;
+        var fresh = Open(countries);
+        var openingActivity = fresh.Defense.ToDictionary(item => item.CountryId, item => item.ActiveDaysThisMonth, StringComparer.Ordinal);
+        return saved with
+        {
+            Disputes = saved.Disputes.AddRange(fresh.Disputes.Where(item => !known.Contains(item.Id))),
+            Defense = [.. saved.Defense.Select(item => item with
+            {
+                ActiveDaysThisMonth = Math.Max(item.ActiveDaysThisMonth,
+                    openingActivity.GetValueOrDefault(item.CountryId))
+            })]
+        };
+    }
+
+    public SecurityState RestoreDefense(SecurityState saved, ImmutableArray<CountryState> countries)
+    {
+        var stored = saved.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
+        bool NeedsDeployment(DefenseDefinition item) =>
+            item.Composition?.Presence.Any(row => row.Personnel > 0) == true &&
+            stored.GetValueOrDefault(item.CountryId)?.Composition?.Presence.Any(row => row.Personnel > 0) != true;
+        if (definition.Defense.All(item => stored.ContainsKey(item.CountryId) && !NeedsDeployment(item))) return saved;
+
+        var opening = Open(countries).Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
+        var restored = definition.Defense.Select(item =>
+        {
+            var fresh = opening[item.CountryId];
+            if (!stored.TryGetValue(item.CountryId, out var previous)) return fresh;
+            if (!NeedsDeployment(item) || fresh.Composition is not { } roster) return previous;
+            var active = previous.ActivePersonnel ?? fresh.ActivePersonnel;
+            var stationed = roster.Presence.Sum(row => row.Personnel);
+            if (active < stationed) return previous;
+            var accounts = previous.Composition?.Services.ToDictionary(row => row.Plan.Branch) ?? [];
+            var unassigned = active - stationed;
+            return previous with
+            {
+                ActivePersonnel = active,
+                Composition = roster with
+                {
+                    UnassignedPersonnel = unassigned,
+                    Services = [.. roster.Services.Select(row =>
+                    {
+                        var personnel = row.Plan.Branch == MilitaryBranch.Unallocated ? unassigned : row.Plan.Personnel;
+                        var account = accounts.GetValueOrDefault(row.Plan.Branch, row);
+                        return account with { Plan = account.Plan with { Personnel = personnel, PersonnelEvidence = row.Plan.PersonnelEvidence } };
+                    })]
+                }
+            };
+        }).ToImmutableArray();
+        return saved with { Defense = restored };
+    }
+
+    public (SecurityState State, FoodAidAllocation[]? Regions) DeliverAid(WorldState world, SecurityState security, DateOnly month,
+        DateOnly date, ImmutableArray<WorldEvent>.Builder events) =>
+        _aid?.Deliver(world, security, month, date, events) ?? (security, null);
+
+    public SecurityState RestrictEnergy(SecurityState security, DateOnly month, double[] energyFlows, out string?[]? routeCauses)
+    {
+        routeCauses = null;
+        return _sanctions?.Settle(security, month, energyFlows, out routeCauses) ?? security;
+    }
+
+    public (SecurityState State, Dictionary<string, ConflictPressure>? Pressure) CloseConflictEffects(SecurityState security,
+        DateOnly month, DateOnly date, ImmutableArray<WorldEvent>.Builder events) =>
+        _impacts?.Close(security, month, date, events) ?? (security, null);
+
+    public (SecurityState State, Dictionary<string, DefenseAllocation> Regions) Close(SecurityState state, DateOnly month,
+        WorldState world, IReadOnlyDictionary<string, RegionDefinition[]>? accountingRegions, Dictionary<string, long> presence)
+    {
+        var allocations = new Dictionary<string, DefenseAllocation>(StringComparer.Ordinal);
+        var activeGovernments = world.Countries.Where(country => country.Institutions is not { HasState: false } and not { UsesMoney: false })
+            .Select(country => country.Id).ToHashSet(StringComparer.Ordinal);
+        var rates = accountingRegions is null ? null : world.Currencies.ToDictionary(item => item.Id, item => item.UnitsPerDollar, StringComparer.Ordinal);
+        var days = DateTime.DaysInMonth(month.Year, month.Month);
+        var defense = state.Defense.Select(item =>
+        {
+            var hasAuthority = activeGovernments.Contains(item.CountryId);
+            var spending = item.ApprovedMonthlyBudget * (0.75 + 0.25 * item.ActiveDaysThisMonth / days);
+            if (!hasAuthority) spending = item.ApprovedMonthlyBudget.HasValue ? 0 : null;
+            var country = _countries[item.CountryId];
+            IReadOnlyList<RegionDefinition> accountable = accountingRegions is null ? country.Regions : accountingRegions[item.CountryId];
+            var workers = accountable.Select(region => (region.Population + presence.GetValueOrDefault(region.Id)) *
+                (region.Opening ?? _countries[_administrators[region.Id]].Opening ?? OpeningStatistics.Default).LaborForceShare).ToArray();
+            var totalWorkers = workers.Sum();
+            var fiscalQuote = rates?.GetValueOrDefault(country.CurrencyId) ?? 1;
+            var localQuotes = accountable.Select(region => rates?.GetValueOrDefault(_countries[_administrators[region.Id]].CurrencyId) ?? 1).ToArray();
+            var nominal = accountable.Select((region, index) => region.MonthlyOutputMillions / localQuotes[index]).Sum();
+            if (nominal == 0 && spending.HasValue) spending = 0;
+            var personnel = hasAuthority ? Math.Min(item.ActivePersonnel ?? 0, Math.Max(0, totalWorkers - 1)) : 0;
+            var input = _defense[item.CountryId];
+            var standingPayroll = item.StandingPayroll ?? input.BudgetShare * country.Regions.Sum(region => region.MonthlyOutputMillions)
+                * 0.75 * MilitaryAccounting.PayrollShare(MilitaryAccounting.Open(input, null));
+            var next = MilitaryAccounting.Settle(item with { StandingPayroll = standingPayroll }, input, month, spending, totalWorkers, hasAuthority);
+            var stationed = (item.Composition?.Presence ?? []).GroupBy(row => row.RegionId)
+                .ToDictionary(group => group.Key, group => group.Sum(row => row.Personnel), StringComparer.Ordinal);
+            var localPersonnel = accountable.Select((region, index) =>
+                Math.Min(stationed.GetValueOrDefault(region.Id), Math.Max(0, workers[index]))).ToArray();
+            var assignedPersonnel = localPersonnel.Sum();
+            var stationedScale = assignedPersonnel > 0 ? Math.Min(1, personnel / assignedPersonnel) : 0;
+            var remaining = Math.Max(0, personnel - assignedPersonnel * stationedScale);
+            var available = totalWorkers - assignedPersonnel * stationedScale;
+            for (var index = 0; index < accountable.Count; index++)
+            {
+                var region = accountable[index];
+                var conversionWeight = nominal > 0 ? region.MonthlyOutputMillions / (nominal * fiscalQuote) : 0;
+                var publicCost = (spending ?? 0) * conversionWeight;
+                var stationedHere = localPersonnel[index] * stationedScale;
+                var additionalPersonnel = available > 0 ? remaining * Math.Max(0, workers[index] - stationedHere) / available : 0;
+                var localPay = (next.LastPayroll ?? 0) * conversionWeight;
+                allocations.Add(region.Id, new(publicCost, localPay, stationedHere + additionalPersonnel));
+            }
+            var readiness = item.ApprovedMonthlyBudget is > 0 && spending is { } actual
+                ? Economy.Adjust(item.Readiness, 100 * actual / item.ApprovedMonthlyBudget.Value, 0.2) : item.Readiness;
+            return next with { ActiveDaysThisMonth = 0, LastMonthlySpending = spending, SettledMonth = month, Readiness = readiness };
+        }).ToImmutableArray();
+        return (state with { Defense = defense }, allocations);
+    }
+
+    public SecurityState Advance(SecurityState state, ImmutableArray<CountryState> countries, DateOnly date,
+        ImmutableArray<WorldEvent>.Builder events)
+    {
+        var existing = state.Disputes.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var (region, restriction, starts) in _accessChanges[date])
+        {
+            const string type = "regional_access_restriction";
+            var id = FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{restriction.Id}");
+            var cause = starts ? null : FormattableString.Invariant($"{restriction.From:yyyy-MM-dd}-{type}-{restriction.Id}");
+            events.Add(new(id, type, date, _administrators[region], region,
+                starts ? "Regional accessibility is restricted" : "Regional accessibility restriction expires",
+                restriction.Reason, cause));
+        }
+        var disputes = state.Disputes.AddRange(definition.Disputes.Where(item => !existing.Contains(item.Id))
+            .Select(item => OpenDispute(item, date)));
+        var governments = countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var forces = state.Defense.Select(item =>
+        {
+            var input = _defense[item.CountryId];
+            if (input.BudgetRevisions is { IsEmpty: false })
+                item = MilitaryAccounting.Revise(item, input, governments[item.CountryId],
+                    _countries[item.CountryId].Regions.Sum(region => region.MonthlyOutputMillions), date, events);
+            var composition = input.Composition;
+            var opening = item.Composition ?? MilitaryAccounting.Open(input, item.ApprovedMonthlyBudget);
+            var presence = MilitaryAccounting.Move(opening, composition, date);
+            if (presence == opening) return presence == item.Composition ? item : item with { Composition = presence };
+            const string type = "military_presence_changed";
+            events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{item.CountryId}"), type, date,
+                item.CountryId, null, "Regional military presence changed", "An aggregate reassignment took effect.", null));
+            return item with { Composition = presence };
+        }).ToImmutableArray();
+        if (_membership is not null) state = _membership.Advance(state, date, events);
+        (disputes, var decisions) = _voting.Advance(disputes, state.InternationalDecisions, state.Memberships, governments, date, events);
+        state = state with { InternationalDecisions = decisions };
+        if (_aid is not null) state = _aid.Pledge(state, date, events);
+        if (_sanctions is not null) state = _sanctions.Advance(state, date, governments, events);
+        disputes = [.. disputes.Select(dispute => ReviewRenewal(dispute, _disputes[dispute.Id], state.Administration,
+            governments, date, events))];
+        if (disputes.All(dispute => dispute.PeaceOn is not null))
+            return FinishDay(state with { Defense = forces, Disputes = disputes, BattleUpdates = [] });
+        var defense = forces.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
+        var review = (date.DayNumber - scenario.Start.DayNumber) % 7 == 0;
+        var plans = disputes.Select(dispute =>
+        {
+            var input = _disputes[dispute.Id];
+            var trustA = review ? _aid?.RecipientTrust(state, date, dispute.SideA, dispute.SideB) ?? 0 : 0;
+            var trustB = review ? _aid?.RecipientTrust(state, date, dispute.SideB, dispute.SideA) ?? 0 : 0;
+            return PlanDispute(input, dispute, governments, defense, trustA, trustB, review, date, events);
+        }).ToArray();
+        var allocated = ParticipationCalendar.Allocate(plans.SelectMany(plan => plan.Battles.Where(item => item.Active)
+            .SelectMany(item => ParticipationCalendar.Requests(plan.State, item.Battle, item.Front, date))), defense);
+        var updates = ImmutableArray.CreateBuilder<BattleDay>();
+        var updatedDisputes = plans.Select(plan => ResolveDispute(plan, allocated, review, date, events, updates)).ToImmutableArray();
+        var active = updates.Where(item => item.Calculation is not null).SelectMany(item => item.Participation ?? [])
+            .Select(item => item.CountryId).ToHashSet(StringComparer.Ordinal);
+        var advanced = state with { Defense = [.. forces.Select(item => active.Contains(item.CountryId)
+            ? item with { ActiveDaysThisMonth = item.ActiveDaysThisMonth + 1 } : item)],
+            Disputes = updatedDisputes, BattleUpdates = updates.ToImmutable() };
+        return FinishDay(advanced);
+
+        SecurityState FinishDay(SecurityState current)
+        {
+            if (_impacts is not null) current = _impacts.Accumulate(current, date);
+            return _administration?.Advance(current, date, governments, events) ?? current;
+        }
+    }
+
+    private sealed record BattlePlan(BattleState Battle, FrontDefinition Front, bool Active, string? Reason);
+    private sealed record DisputePlan(DisputeState State, ImmutableArray<BattlePlan> Battles, bool Peace = false,
+        bool Ceasefire = false);
+
+    private DisputePlan PlanDispute(DisputeDefinition input, DisputeState dispute, Dictionary<string, CountryState> countries,
+        Dictionary<string, DefenseState> defense, double trustA, double trustB, bool review, DateOnly date,
+        ImmutableArray<WorldEvent>.Builder events)
+    {
+        if (dispute.PeaceOn is not null) return new(dispute, []);
+        if (dispute.Escalation is null || date.Day == 1 || dispute.MediationOfferedOn == date || _diplomacy.IsGuaranteeBoundary(date))
+            dispute = _diplomacy.Review(dispute, date);
+        var assessment = dispute.Escalation is { IsEmpty: false } reviews ? reviews[^1] : null;
+        var mediation = dispute.MediationOfferedOn is { } offered && date.DayNumber - offered.DayNumber < 45 ? 10 : 0;
+        var costA = (assessment?.ViewedByA.PoliticalCost ?? 0) + mediation;
+        var costB = (assessment?.ViewedByB.PoliticalCost ?? 0) + mediation;
+        var sideA = countries[dispute.SideA];
+        var sideB = dispute.DomesticOpposition is { } opposition ? sideA with { GovernmentSupport = opposition.PublicSupport } : countries[dispute.SideB];
+        var readinessA = defense.GetValueOrDefault(dispute.SideA)?.Readiness ?? 50;
+        var readinessB = dispute.DomesticOpposition?.Readiness ?? defense.GetValueOrDefault(dispute.SideB)?.Readiness ?? 50;
+        var stateAuthority = sideA.Institutions?.HasState != false && sideB.Institutions?.HasState != false;
+        if (dispute.WarSince is null)
+        {
+            if (!review || !stateAuthority) return new(dispute, []);
+            if ((costA >= 20 || costB >= 20) && Math.Min(dispute.AttitudeA, dispute.AttitudeB) <= -40 &&
+                (dispute.LastConsultation is not { } last || date.DayNumber - last.DayNumber >= 30))
+            {
+                var reason = FormattableString.Invariant($"Consultations offered after reviewing the political cost of escalation ({costA:N0} / {costB:N0})");
+                Publish(events, dispute, date, "crisis_consultations", "Governments open crisis consultations", reason);
+                return new(_diplomacy.Review(dispute with { LastConsultation = date, Decision = reason,
+                    AttitudeA = Math.Min(100, dispute.AttitudeA + 2), AttitudeB = Math.Min(100, dispute.AttitudeB + 2) }, date), []);
+            }
+            if (dispute.AttitudeA + trustA > -60 - costA / 2 || dispute.AttitudeB + trustB > -60 - costB / 2 ||
+                sideA.GovernmentSupport < 50 || sideB.GovernmentSupport < 50) return new(dispute, []);
+            dispute = dispute with { WarSince = date, Battles = OpenFronts(input, date), Decision = "Both governments authorized armed participation" };
+            Publish(events, dispute, date, "war_opened", "War begins", dispute.Decision);
+        }
+
+        var wantsPeace = review && stateAuthority && dispute.AllQuietSince is { } quiet && date.DayNumber - quiet.DayNumber >= 30 &&
+            (WantsTalks(sideA, dispute.Battles.Max(front => front.ExhaustionA), costA) || dispute.AttitudeA >= -20) &&
+            (WantsTalks(sideB, dispute.Battles.Max(front => front.ExhaustionB), costB) || dispute.AttitudeB >= -20);
+        var battles = ImmutableArray.CreateBuilder<BattlePlan>(dispute.Battles.Length);
+        var agreed = false;
+        for (var index = 0; index < dispute.Battles.Length; index++)
+        {
+            var battle = dispute.Battles[index];
+            var front = input.Fronts[index];
+            if (battle.ClosedOn is not null)
+            {
+                battles.Add(new(battle, front, false, null));
+                continue;
+            }
+            battle = ParticipationCalendar.UpdateRoster(battle, front, countries, date, events);
+            var offerA = WantsTalks(sideA, battle.ExhaustionA, costA);
+            var offerB = WantsTalks(sideB, battle.ExhaustionB, costB);
+            if (wantsPeace)
+            {
+                battles.Add(new(battle with { ClosedOn = date, Outcome = "Peace agreement", CeasefireUntil = null },
+                    front, false, "Both governments ratified the peace agreement"));
+            }
+            else if (battle.CeasefireUntil is { } expiry && (date < expiry || !review || !stateAuthority || offerA || offerB))
+            {
+                battles.Add(new(battle, front, false, date < expiry ? "Regional ceasefire in effect" : "Awaiting both mandates to resume"));
+            }
+            else if (!stateAuthority || battle.Suspended && !review)
+            {
+                battles.Add(new(battle with { Suspended = true, RecentScores = [], CandidateSide = 0, LeadingStreak = 0 },
+                    front, false, "Awaiting both government mandates"));
+            }
+            else if (review && battle.ActiveDays >= 7 && (battle.IsStalemate || offerA && offerB))
+            {
+                const string reason = "Both parties accepted a regional ceasefire";
+                battles.Add(new(battle with { CeasefireUntil = PlusDays(date, 30), RecentScores = [],
+                    CandidateSide = 0, LeadingStreak = 0, Suspended = false }, front, false, reason));
+                agreed = true;
+                Publish(events, dispute, date, "ceasefire_signed", "Regional ceasefire agreed", reason, battle);
+            }
+            else
+            {
+                var activeBattle = review ? ReviewMandate(battle, sideA, sideB, readinessA, readinessB) : battle;
+                battles.Add(new(activeBattle, front, true, "Both mandates permit participation"));
+            }
+        }
+        return new(dispute, battles.MoveToImmutable(), wantsPeace, agreed);
+    }
+
+    private DisputeState ResolveDispute(DisputePlan plan, ILookup<string, BattleParticipation> allocated, bool review, DateOnly date,
+        ImmutableArray<WorldEvent>.Builder events, ImmutableArray<BattleDay>.Builder updates)
+    {
+        var dispute = plan.State;
+        if (plan.Battles.IsEmpty) return dispute;
+        var resumed = false;
+        var results = plan.Battles.Select(item =>
+        {
+            var battle = item.Battle;
+            if (item.Reason is not { } reason) return battle;
+            var result = battle;
+            BattleCalculation? calculation = null;
+            ImmutableArray<BattleParticipation> participants = [];
+            if (item.Active)
+            {
+                participants = [.. allocated[battle.Id]];
+                if (participants.Any(member => member.Side == ConflictSide.A) && participants.Any(member => member.Side == ConflictSide.B))
+                {
+                    if (battle.CeasefireUntil is not null || battle.Suspended)
+                    {
+                        resumed = true;
+                        reason = "Both parties renewed their mandates";
+                        Publish(events, dispute, date, "battle_resumed", "Regional contest resumes", reason, battle);
+                    }
+                    calculation = Calculate(battle, item.Front, participants, date);
+                    result = Contest(dispute, battle, calculation, date, events);
+                }
+                else
+                {
+                    result = battle with { Suspended = true, CeasefireUntil = null, RecentScores = [], CandidateSide = 0, LeadingStreak = 0 };
+                    reason = "One side lacks available participation";
+                    participants = [];
+                }
+            }
+            updates.Add(new(result.Id, date, result.Status, result.Score, Math.Round(result.Score - battle.Score, 2),
+                result.ActiveDays, result.Outcome, reason, result.CeasefireUntil, calculation,
+                calculation is null ? BattleIntensity.Quiet : result.MandatedIntensity, participants, result.RegionId));
+            return result;
+        }).ToImmutableArray();
+        var quietSince = results.All(FinishedOrPaused) ? dispute.AllQuietSince ?? date : (DateOnly?)null;
+        if (plan.Peace)
+            Publish(events, dispute, date, "peace_agreement", "Peace agreement takes effect", "Both parties accepted an end to the war; the dispute remains on record");
+        return dispute with
+        {
+            Battles = results,
+            AllQuietSince = quietSince,
+            PeaceOn = plan.Peace ? date : null,
+            AttitudeA = Attitude(dispute.AttitudeA, review, quietSince is not null, plan.Peace),
+            AttitudeB = Attitude(dispute.AttitudeB, review, quietSince is not null, plan.Peace),
+            Decision = plan.Peace ? "Mutual peace agreement" : plan.Ceasefire ? "Regional ceasefire accepted" :
+                resumed ? "Both parties confirmed renewed participation" : dispute.Decision
+        };
+    }
+
+    private DisputeState ReviewRenewal(DisputeState dispute, DisputeDefinition input, ImmutableArray<RegionalAdministration>? administrations,
+        Dictionary<string, CountryState> countries, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    {
+        if (dispute.PeaceOn is not { } peace || peace >= date || dispute.WarSince is not { } opened ||
+            input.Renewals?.FirstOrDefault(item => item.ReviewOn == date) is not { } trigger) return dispute;
+        var updated = _diplomacy.Review(dispute with { AttitudeA = Math.Max(-100, dispute.AttitudeA - trigger.RelationshipShock),
+            AttitudeB = Math.Max(-100, dispute.AttitudeB - trigger.RelationshipShock) }, date);
+        var assessment = updated.Escalation!.Value[^1];
+        if (!Eligible(dispute.SideA, countries[dispute.SideA].GovernmentSupport, updated.AttitudeA, assessment.ViewedByA.PoliticalCost) ||
+            !Eligible(dispute.SideB, dispute.DomesticOpposition?.PublicSupport ?? countries[dispute.SideB].GovernmentSupport,
+                updated.AttitudeB, assessment.ViewedByB.PoliticalCost))
+        {
+            Publish(events, updated, date, "war_renewal_declined", "Peace holds after a new crisis", trigger.Reason);
+            return updated with { Decision = "Renewed participation was declined" };
+        }
+
+        var id = $"{dispute.Id}-{trigger.Id}";
+        var prior = new PreviousConflictEpisode(dispute.ActiveWarId ?? dispute.Id, opened, dispute.WarStartKnown,
+            peace, dispute.Decision, dispute.Battles);
+        var battles = OpenFronts(input, date, id).Select(battle =>
+        {
+            var predecessor = dispute.Battles.FirstOrDefault(item => item.RegionId == battle.RegionId);
+            var elapsed = date.DayNumber - peace.DayNumber;
+            return battle with
+            {
+                PreviousBattleId = predecessor?.Id,
+                ExhaustionA = Math.Max(0, (predecessor?.ExhaustionA ?? 0) - elapsed),
+                ExhaustionB = Math.Max(0, (predecessor?.ExhaustionB ?? 0) - elapsed),
+                Administrator = administrations?.FirstOrDefault(item => item.RegionId == battle.RegionId)?.Administrator ?? battle.Administrator
+            };
+        }).ToImmutableArray();
+        Publish(events, updated, date, "war_renewed", "The dispute enters a new armed episode", trigger.Reason);
+        return updated with { ActiveWarId = id, EarlierWars = (dispute.EarlierWars ?? []).Add(prior), WarSince = date, WarStartKnown = true,
+            PeaceOn = null, AllQuietSince = null, Battles = battles, Decision = trigger.Reason };
+
+        bool Eligible(string id, double support, double attitude, double deterrence) => countries[id].Institutions?.HasState != false &&
+            support >= trigger.MinimumGovernmentSupport && attitude <= -60 - deterrence / 2;
+    }
+
+    private BattleCalculation Calculate(BattleState battle, FrontDefinition front, ImmutableArray<BattleParticipation> participants, DateOnly date)
+    {
+        var a = participants.Where(item => item.Side == ConflictSide.A).ToArray();
+        var b = participants.Where(item => item.Side == ConflictSide.B).ToArray();
+        var shareA = a.Sum(item => item.AllocatedShare);
+        var shareB = b.Sum(item => item.AllocatedShare);
+        var participation = 40 * ((shareA - shareB) / (shareA + shareB));
+        var readiness = 0.3 * (a.Sum(item => item.Readiness * item.AllocatedShare) / shareA - b.Sum(item => item.Readiness * item.AllocatedShare) / shareB);
+        var morale = 0.2 * (a.Sum(item => item.Morale * item.AllocatedShare) / shareA - b.Sum(item => item.Morale * item.AllocatedShare) / shareB);
+        var exhaustion = 0.1 * (battle.ExhaustionB - battle.ExhaustionA);
+        var noise = Noise(battle.Id, date);
+        var limits = (front.AccessRestrictions ?? []).Where(item => item.From <= date && item.Until > date).ToArray();
+        var availability = limits.Aggregate(front.Availability, (current, item) => current * item.Factor);
+        return new(battle.Score, participation, readiness, morale, exhaustion, noise, availability,
+            RegionalContest.BaseChange(participation + readiness + morale + exhaustion + noise),
+            front.Availability, limits);
+    }
+
+    private static BattleState ReviewMandate(BattleState battle, CountryState sideA, CountryState sideB, double readinessA, double readinessB)
+    {
+        var restrictA = battle.ExhaustionA >= 55 || sideA.GovernmentSupport < 50;
+        var restrictB = battle.ExhaustionB >= 55 || sideB.GovernmentSupport < 50;
+        var expand = !restrictA && !restrictB && (readinessA >= 80 && sideA.GovernmentSupport >= 70 ||
+            readinessB >= 80 && sideB.GovernmentSupport >= 70);
+        var intensity = Math.Clamp((int)(battle.MandatedIntensity == BattleIntensity.Quiet ? BattleIntensity.Medium : battle.MandatedIntensity)
+            + (restrictA && restrictB ? -1 : expand ? 1 : 0), (int)BattleIntensity.Low, (int)BattleIntensity.High);
+        return battle with
+        {
+            MandatedIntensity = (BattleIntensity)intensity,
+            MoraleA = battle.MoraleA is { } moraleA ? Economy.Adjust(moraleA, (readinessA + 100) / 2, 0.1) : null,
+            MoraleB = battle.MoraleB is { } moraleB ? Economy.Adjust(moraleB, (readinessB + 100) / 2, 0.1) : null,
+        };
+    }
+
+    private static BattleState Contest(DisputeState dispute, BattleState battle, BattleCalculation calculation,
+        DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    {
+        var score = RegionalContest.ApplyChange(battle.Score, calculation.BaseChange, calculation.Availability);
+        var (leading, candidate, streak, reversal) = RegionalContest.TrackLead(score, battle.LeadingSide, battle.CandidateSide, battle.LeadingStreak);
+        var close = Math.Abs(score) == 100;
+        var exhaustion = battle.MandatedIntensity switch { BattleIntensity.Low => 0.5, BattleIntensity.High => 2, _ => 1 };
+        var scores = battle.RecentScores.Length == 8 ? battle.RecentScores.RemoveAt(0) : battle.RecentScores;
+        if (scores.IsEmpty) scores = [battle.Score];
+        var result = battle with
+        {
+            Score = score,
+            ActiveDays = battle.ActiveDays + 1,
+            CeasefireUntil = null,
+            Suspended = false,
+            RecentScores = scores.Add(score),
+            LeadingSide = leading,
+            CandidateSide = candidate,
+            LeadingStreak = streak,
+            ExhaustionA = Math.Min(100, battle.ExhaustionA + exhaustion),
+            ExhaustionB = Math.Min(100, battle.ExhaustionB + exhaustion),
+            ClosedOn = close ? date : null,
+            Outcome = close ? (score > 0 ? "Side A prevails" : "Side B prevails") : null
+        };
+        if (close) Publish(events, dispute, date, "battle_closed", "Regional contest ends", result.Outcome!, battle);
+        else if (reversal) Publish(events, dispute, date, "battle_reversal", "Regional balance changes", "The other side sustained the lead for two active days", battle);
+        else if (result.IsStalemate && !battle.IsStalemate) Publish(events, dispute, date, "battle_stalemate", "Regional stalemate", "The balance changed by at most four points over seven active days", battle);
+        return result;
+    }
+
+    private ImmutableArray<BattleState> OpenFronts(DisputeDefinition input, DateOnly opened, string? warId = null) =>
+        [.. input.Fronts.Select(front => new BattleState($"{warId ?? input.Id}-{front.RegionId}", front.RegionId,
+            _administrators[front.RegionId], opened, 0, 0, front.ExhaustionA, front.ExhaustionB, [0],
+            CeasefireUntil: warId is null ? front.Ceasefire?.ReviewOn : null, MandatedIntensity: front.OpeningIntensity,
+            MoraleA: front.MoraleA, MoraleB: front.MoraleB, OpeningAgreement: warId is null ? front.Ceasefire : null))];
+
+    private DisputeState OpenDispute(DisputeDefinition input, DateOnly opened)
+    {
+        var ongoing = input.WarSince is not null || input.OngoingAtOpening;
+        return _diplomacy.Review(new(input.Id, input.Name, input.SideA, input.SideB, input.ObjectiveA, input.ObjectiveB,
+            input.AttitudeA, input.AttitudeB, ongoing ? input.WarSince ?? scenario.Start : null, null, null,
+            ongoing ? "War underway at opening" : "Diplomatic dispute", ongoing ? OpenFronts(input, opened) : [],
+            WarStartKnown: !ongoing || input.WarSince is not null, DomesticOpposition: input.DomesticOpposition), opened);
+    }
+
+    private static bool FinishedOrPaused(BattleState battle) => battle.ClosedOn is not null || battle.CeasefireUntil is not null || battle.Suspended;
+    private static bool WantsTalks(CountryState country, double exhaustion, double diplomaticCost) =>
+        exhaustion + diplomaticCost * 0.4 >= 60 || country.GovernmentSupport < 45;
+    private static double Attitude(double current, bool review, bool quiet, bool peace) =>
+        Math.Clamp(current + (peace ? 15 : review ? (quiet ? 2 : -1) : 0), -100, 100);
+
+    private double Noise(string id, DateOnly day)
+    {
+        if (definition.DisableContestNoise) return 0;
+        var draw = SHA256.HashData(Encoding.UTF8.GetBytes(FormattableString.Invariant($"{id}:{day.DayNumber}")))[0];
+        return draw < 51 ? -2 : draw >= 205 ? 2 : 0;
+    }
+
+    private static DateOnly PlusDays(DateOnly date, int days) => date.AddDays(Math.Min(days, DateOnly.MaxValue.DayNumber - date.DayNumber));
+
+    private static void Publish(ImmutableArray<WorldEvent>.Builder events, DisputeState dispute, DateOnly date, string kind,
+        string title, string decision, BattleState? battle = null) =>
+        events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-{kind}-{battle?.Id ?? dispute.Id}"), kind, date,
+            dispute.SideA, battle?.RegionId, title, $"{dispute.Name}: {decision}.", null));
+}

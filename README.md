@@ -1,6 +1,6 @@
 # World 2000
 
-World 2000 is a browser-based observer simulation. It opens on 1 January 2000 with a full-screen political atlas and live economies for 200 governments across 3,470 model regions.
+World 2000 is a browser-based observer simulation. It opens on 1 January 2000 with a full-screen political atlas and live economies for 198 governments across 3,470 model regions.
 
 ## Run locally
 
@@ -12,6 +12,8 @@ powershell -ExecutionPolicy Bypass -File scripts/dev.ps1
 
 On systems with PowerShell 7, run `pwsh -File scripts/dev.ps1`. Open **http://127.0.0.1:5066**. Use `-Port 5070` for another local port or `-SkipRestore` after the dependencies have been installed. The server persists compatible saves in `.local/worlds.db`. The client and map load from local files, and the running application requires no hosted service.
 
+The archive retains every annual checkpoint by default. Set `Archive__RetainedCheckpoints` to a positive integer before starting the server to retain just that many annual checkpoints per branch.
+
 ## Follow an event
 
 1. In **Find a country**, choose **Czechia**. Select **Central Bohemia** in the region menu or on the map.
@@ -22,7 +24,9 @@ On systems with PowerShell 7, run `pwsh -File scripts/dev.ps1`. Open **http://12
 
 The world starts from year-2000 national statistics and uses estimates for gaps in coverage. Employment, purchasing power and satisfaction evolve from each territory’s opening profile. The **Economy** panel shows regional jobs, hours, two measures of GDP and the difference between them. The national view shows public-service purchases, transfers, interest, debt financing and treasury cash.
 
-In **World 2000**, turn on **2000 infrastructure** to inspect historical ports, airports, rail infrastructure and canals. Choose a map marker or use **Find a site**. The Port of Hamburg and Port of Singapore also show their recorded container vessel calls for 2000.
+In **World 2000**, turn on **Infrastructure** under **Map layers** to inspect historical ports, airports, rail infrastructure and canals. Choose a map marker or use **Find a site**. The Port of Hamburg and Port of Singapore also show their recorded container vessel calls for 2000.
+
+Open a conflict marker to inspect the parties, the daily balance and the regional impact report. Country panels include **Diplomacy** for voting, agreements and aid and **Military** for personnel and defense expenditure. [Defense and diplomacy documentation](docs/M4.md)
 
 The political atlas gives each sovereign country its own color. Overseas and autonomous territories appear under their sovereign country. Select Denmark and then Greenland to open Greenland’s regional profile. The map wraps continuously as you drag east or west. Country and region names appear directly on their territories and grow as space becomes available. Zoom in to see first-level regions or choose **Regions** from the map menu. Slovenia and Latvia each have six game regions. Small countries with dense local subdivisions use larger regional groups. Open **Dispatches** for event history. Country and regional panels always show the selected simulation date. The map uses modern reference boundaries.
 

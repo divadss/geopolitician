@@ -1,0 +1,957 @@
+{
+  "referenceYear": 1999,
+  "source": "https://data.worldbank.org/indicator/MS.MIL.TOTL.P1",
+  "forces": [
+    {
+      "countryId": "AFG",
+      "activePersonnel": 400000,
+      "airRegion": "AF-BAM"
+    },
+    {
+      "countryId": "AGO",
+      "activePersonnel": 127500,
+      "airRegion": "AO-LUA",
+      "navalRegion": "AO-BGU"
+    },
+    {
+      "countryId": "ALB",
+      "activePersonnel": 67500,
+      "airRegion": "AL-02",
+      "navalRegion": "AL-02"
+    },
+    {
+      "countryId": "ARE",
+      "activePersonnel": 65500,
+      "airRegion": "AE-DU",
+      "navalRegion": "AE-DU"
+    },
+    {
+      "countryId": "ARG",
+      "activePersonnel": 101740,
+      "airRegion": "AR-X",
+      "navalRegion": "AR-B"
+    },
+    {
+      "countryId": "ARM",
+      "activePersonnel": 54400,
+      "airRegion": "AM-AV"
+    },
+    {
+      "countryId": "ATG",
+      "activePersonnel": 200,
+      "airRegion": "AG-06",
+      "navalRegion": "AG-04"
+    },
+    {
+      "countryId": "AUS",
+      "activePersonnel": 56200,
+      "airRegion": "AUS-2654",
+      "navalRegion": "AUS-2654"
+    },
+    {
+      "countryId": "AUT",
+      "activePersonnel": 40500,
+      "airRegion": "AT-3"
+    },
+    {
+      "countryId": "AZE",
+      "activePersonnel": 84900,
+      "airRegion": "AZ-GYG"
+    },
+    {
+      "countryId": "BDI",
+      "activePersonnel": 45500,
+      "airRegion": "BI-BL"
+    },
+    {
+      "countryId": "BEL",
+      "activePersonnel": 41750,
+      "airRegion": "BE-VBR",
+      "navalRegion": "BE-VAN"
+    },
+    {
+      "countryId": "BEN",
+      "activePersonnel": 7300,
+      "airRegion": "BJ-AQ",
+      "navalRegion": "BJ-LI"
+    },
+    {
+      "countryId": "BFA",
+      "activePersonnel": 10300,
+      "airRegion": "BF-KAD"
+    },
+    {
+      "countryId": "BGD",
+      "activePersonnel": 192200,
+      "airRegion": "BD-C",
+      "navalRegion": "BD-B"
+    },
+    {
+      "countryId": "BGR",
+      "activePersonnel": 114760,
+      "airRegion": "BG-22",
+      "navalRegion": "BG-03"
+    },
+    {
+      "countryId": "BHR",
+      "activePersonnel": 21150,
+      "airRegion": "BH-15"
+    },
+    {
+      "countryId": "BHS",
+      "activePersonnel": 3200,
+      "navalRegion": "BS-CO"
+    },
+    {
+      "countryId": "BIH",
+      "activePersonnel": 86000,
+      "airRegion": "BIH-2890"
+    },
+    {
+      "countryId": "BLR",
+      "activePersonnel": 103900
+    },
+    {
+      "countryId": "BLZ",
+      "activePersonnel": 1050,
+      "airRegion": "BZ-BZ"
+    },
+    {
+      "countryId": "BOL",
+      "activePersonnel": 69600,
+      "airRegion": "BO-S"
+    },
+    {
+      "countryId": "BRA",
+      "activePersonnel": 676600,
+      "airRegion": "BR-RJ",
+      "navalRegion": "BR-SP"
+    },
+    {
+      "countryId": "BRB",
+      "activePersonnel": 610,
+      "navalRegion": "BB-01"
+    },
+    {
+      "countryId": "BRN",
+      "activePersonnel": 8750,
+      "airRegion": "BN-BM"
+    },
+    {
+      "countryId": "BTN",
+      "activePersonnel": 7000,
+      "airRegion": "BT-11"
+    },
+    {
+      "countryId": "BWA",
+      "activePersonnel": 10000,
+      "airRegion": "BW-NW"
+    },
+    {
+      "countryId": "CAF",
+      "activePersonnel": 5000,
+      "airRegion": "CF-BGF"
+    },
+    {
+      "countryId": "CAN",
+      "activePersonnel": 69950,
+      "airRegion": "CA-ON",
+      "navalRegion": "CA-QC"
+    },
+    {
+      "countryId": "CIV",
+      "activePersonnel": 15000,
+      "airRegion": "CI-01",
+      "navalRegion": "CI-01"
+    },
+    {
+      "countryId": "CMR",
+      "activePersonnel": 22100,
+      "airRegion": "CM-LT",
+      "navalRegion": "CM-LT"
+    },
+    {
+      "countryId": "COD",
+      "activePersonnel": 92900,
+      "airRegion": "CD-KN",
+      "navalRegion": "CD-BC"
+    },
+    {
+      "countryId": "COG",
+      "activePersonnel": 15000,
+      "airRegion": "CG-BZV",
+      "navalRegion": "CG-16"
+    },
+    {
+      "countryId": "COL",
+      "activePersonnel": 231000,
+      "airRegion": "CO-ANT",
+      "navalRegion": "CO-ATL"
+    },
+    {
+      "countryId": "CPV",
+      "activePersonnel": 1200,
+      "airRegion": "CV-BV",
+      "navalRegion": "CV-MA"
+    },
+    {
+      "countryId": "CRI",
+      "activePersonnel": 15400,
+      "airRegion": "CR-A",
+      "navalRegion": "CR-P"
+    },
+    {
+      "countryId": "CUB",
+      "activePersonnel": 91500,
+      "airRegion": "CU-03",
+      "navalRegion": "CU-13"
+    },
+    {
+      "countryId": "CYP",
+      "activePersonnel": 10750,
+      "airRegion": "CY-05",
+      "navalRegion": "CY-02"
+    },
+    {
+      "countryId": "CZE",
+      "activePersonnel": 59600,
+      "airRegion": "CZ-10"
+    },
+    {
+      "countryId": "DEU",
+      "activePersonnel": 331000,
+      "airRegion": "DE-HE",
+      "navalRegion": "DE-HH"
+    },
+    {
+      "countryId": "DJI",
+      "activePersonnel": 12600,
+      "airRegion": "DJ-DJ",
+      "navalRegion": "DJ-DJ"
+    },
+    {
+      "countryId": "DNK",
+      "activePersonnel": 27000,
+      "airRegion": "DK-84",
+      "navalRegion": "DK-82"
+    },
+    {
+      "countryId": "DOM",
+      "activePersonnel": 39500,
+      "airRegion": "DO-CIBAO-W",
+      "navalRegion": "DO-OZAMA"
+    },
+    {
+      "countryId": "DZA",
+      "activePersonnel": 303200,
+      "airRegion": "DZ-31",
+      "navalRegion": "DZ-16"
+    },
+    {
+      "countryId": "ECU",
+      "activePersonnel": 57370,
+      "airRegion": "EC-G",
+      "navalRegion": "EC-G"
+    },
+    {
+      "countryId": "EGY",
+      "activePersonnel": 680000,
+      "airRegion": "EG-C",
+      "navalRegion": "EG-PTS"
+    },
+    {
+      "countryId": "ERI",
+      "activePersonnel": 200000,
+      "airRegion": "ER-MA",
+      "navalRegion": "ER-SK"
+    },
+    {
+      "countryId": "ESP",
+      "activePersonnel": 262260,
+      "airRegion": "ES-M",
+      "navalRegion": "ES-CA"
+    },
+    {
+      "countryId": "EST",
+      "activePersonnel": 7600,
+      "airRegion": "EE-37",
+      "navalRegion": "EE-37"
+    },
+    {
+      "countryId": "ETH",
+      "activePersonnel": 325500,
+      "airRegion": "ET-OR"
+    },
+    {
+      "countryId": "FIN",
+      "activePersonnel": 35100,
+      "airRegion": "FI-18",
+      "navalRegion": "FI-18"
+    },
+    {
+      "countryId": "FJI",
+      "activePersonnel": 3500,
+      "airRegion": "FJ-W",
+      "navalRegion": "FJ-C"
+    },
+    {
+      "countryId": "FRA",
+      "activePersonnel": 411600,
+      "airRegion": "FR-95",
+      "navalRegion": "FR-13"
+    },
+    {
+      "countryId": "GAB",
+      "activePersonnel": 9500,
+      "airRegion": "GA-1",
+      "navalRegion": "GA-1"
+    },
+    {
+      "countryId": "GBR",
+      "activePersonnel": 218000,
+      "airRegion": "GB-LONDON",
+      "navalRegion": "GB-LONDON"
+    },
+    {
+      "countryId": "GEO",
+      "activePersonnel": 32800,
+      "airRegion": "GE-KK"
+    },
+    {
+      "countryId": "GHA",
+      "activePersonnel": 8000,
+      "airRegion": "GH-AA",
+      "navalRegion": "GH-WP"
+    },
+    {
+      "countryId": "GIN",
+      "activePersonnel": 19300,
+      "airRegion": "GN-DU"
+    },
+    {
+      "countryId": "GMB",
+      "activePersonnel": 800
+    },
+    {
+      "countryId": "GNB",
+      "activePersonnel": 9300,
+      "airRegion": "GW-BS"
+    },
+    {
+      "countryId": "GNQ",
+      "activePersonnel": 1600,
+      "airRegion": "GQ-BN",
+      "navalRegion": "GQ-BN"
+    },
+    {
+      "countryId": "GRC",
+      "activePersonnel": 169600,
+      "airRegion": "GR-M",
+      "navalRegion": "GR-B"
+    },
+    {
+      "countryId": "GTM",
+      "activePersonnel": 40900,
+      "airRegion": "GT-GU",
+      "navalRegion": "GT-IZ"
+    },
+    {
+      "countryId": "GUY",
+      "activePersonnel": 3100,
+      "navalRegion": "GY-DE"
+    },
+    {
+      "countryId": "HND",
+      "activePersonnel": 14300,
+      "navalRegion": "HN-CR"
+    },
+    {
+      "countryId": "HRV",
+      "activePersonnel": 101000,
+      "airRegion": "HR-01",
+      "navalRegion": "HR-08"
+    },
+    {
+      "countryId": "HTI",
+      "activePersonnel": 5300,
+      "airRegion": "HT-OU",
+      "navalRegion": "HT-OU"
+    },
+    {
+      "countryId": "HUN",
+      "activePersonnel": 65000,
+      "airRegion": "HU-BU"
+    },
+    {
+      "countryId": "CHE",
+      "activePersonnel": 27700,
+      "airRegion": "CH-ZH"
+    },
+    {
+      "countryId": "CHL",
+      "activePersonnel": 122500,
+      "airRegion": "CL-RM",
+      "navalRegion": "CL-VS"
+    },
+    {
+      "countryId": "CHN",
+      "activePersonnel": 3820000,
+      "airRegion": "CN-HE",
+      "navalRegion": "CN-SD"
+    },
+    {
+      "countryId": "IDN",
+      "activePersonnel": 499000,
+      "airRegion": "ID-JI",
+      "navalRegion": "ID-JI"
+    },
+    {
+      "countryId": "IND",
+      "activePersonnel": 2263000,
+      "airRegion": "IN-MH",
+      "navalRegion": "IN-TN"
+    },
+    {
+      "countryId": "IRL",
+      "activePersonnel": 11500,
+      "airRegion": "IRL-5574",
+      "navalRegion": "IRL-5574"
+    },
+    {
+      "countryId": "IRN",
+      "activePersonnel": 785600,
+      "airRegion": "IRN-3216",
+      "navalRegion": "IR-10"
+    },
+    {
+      "countryId": "IRQ",
+      "activePersonnel": 479000,
+      "navalRegion": "IQ-BA"
+    },
+    {
+      "countryId": "ISL",
+      "activePersonnel": 100,
+      "navalRegion": "IS-0"
+    },
+    {
+      "countryId": "ISR",
+      "activePersonnel": 179550,
+      "airRegion": "IL-M",
+      "navalRegion": "IL-D"
+    },
+    {
+      "countryId": "ITA",
+      "activePersonnel": 521200,
+      "airRegion": "IT-RM",
+      "navalRegion": "IT-GE"
+    },
+    {
+      "countryId": "JAM",
+      "activePersonnel": 3020,
+      "airRegion": "JM-11",
+      "navalRegion": "JM-06"
+    },
+    {
+      "countryId": "JOR",
+      "activePersonnel": 134000,
+      "airRegion": "JO-AM"
+    },
+    {
+      "countryId": "JPN",
+      "activePersonnel": 254600,
+      "airRegion": "JP-13",
+      "navalRegion": "JP-13"
+    },
+    {
+      "countryId": "KAZ",
+      "activePersonnel": 100300,
+      "airRegion": "KZ-AST"
+    },
+    {
+      "countryId": "KEN",
+      "activePersonnel": 29200,
+      "airRegion": "KE-110",
+      "navalRegion": "KE-300"
+    },
+    {
+      "countryId": "KGZ",
+      "activePersonnel": 12200,
+      "airRegion": "KG-O"
+    },
+    {
+      "countryId": "KHM",
+      "activePersonnel": 359000,
+      "airRegion": "KH-12",
+      "navalRegion": "KH-18"
+    },
+    {
+      "countryId": "KOR",
+      "activePersonnel": 676500,
+      "airRegion": "KR-41",
+      "navalRegion": "KR-48"
+    },
+    {
+      "countryId": "KWT",
+      "activePersonnel": 20300,
+      "airRegion": "KW-FA",
+      "navalRegion": "KW-AH"
+    },
+    {
+      "countryId": "LAO",
+      "activePersonnel": 129100
+    },
+    {
+      "countryId": "LBN",
+      "activePersonnel": 80900,
+      "airRegion": "LB-JL",
+      "navalRegion": "LB-AS"
+    },
+    {
+      "countryId": "LBR",
+      "activePersonnel": 5300,
+      "airRegion": "LR-MO",
+      "navalRegion": "LR-MO"
+    },
+    {
+      "countryId": "LBY",
+      "activePersonnel": 65500,
+      "airRegion": "LY-BA",
+      "navalRegion": "LY-TN"
+    },
+    {
+      "countryId": "LKA",
+      "activePersonnel": 218300,
+      "airRegion": "LK-12",
+      "navalRegion": "LK-11"
+    },
+    {
+      "countryId": "LSO",
+      "activePersonnel": 2000,
+      "airRegion": "LS-A"
+    },
+    {
+      "countryId": "LTU",
+      "activePersonnel": 16030,
+      "airRegion": "LT-VL",
+      "navalRegion": "LT-KL"
+    },
+    {
+      "countryId": "LUX",
+      "activePersonnel": 1400,
+      "airRegion": "LU-L"
+    },
+    {
+      "countryId": "LVA",
+      "activePersonnel": 9450,
+      "navalRegion": "LV006"
+    },
+    {
+      "countryId": "MAR",
+      "activePersonnel": 238300,
+      "airRegion": "MA-13",
+      "navalRegion": "MA-08"
+    },
+    {
+      "countryId": "MDA",
+      "activePersonnel": 14050,
+      "airRegion": "MD-CS"
+    },
+    {
+      "countryId": "MDG",
+      "activePersonnel": 28500,
+      "airRegion": "MDG-5862"
+    },
+    {
+      "countryId": "MDV",
+      "activePersonnel": 5000
+    },
+    {
+      "countryId": "MEX",
+      "activePersonnel": 193770,
+      "airRegion": "MX-DIF",
+      "navalRegion": "MX-VER"
+    },
+    {
+      "countryId": "MKD",
+      "activePersonnel": 23500,
+      "airRegion": "MK-44"
+    },
+    {
+      "countryId": "MLI",
+      "activePersonnel": 15200,
+      "airRegion": "ML-2"
+    },
+    {
+      "countryId": "MLT",
+      "activePersonnel": 1900,
+      "airRegion": "MT-68",
+      "navalRegion": "MT-51"
+    },
+    {
+      "countryId": "MMR",
+      "activePersonnel": 429050,
+      "airRegion": "MM-06",
+      "navalRegion": "MM-16"
+    },
+    {
+      "countryId": "MNG",
+      "activePersonnel": 16300,
+      "airRegion": "MN-1"
+    },
+    {
+      "countryId": "MOZ",
+      "activePersonnel": 6100,
+      "airRegion": "MOZ-5854",
+      "navalRegion": "MZ-S"
+    },
+    {
+      "countryId": "MRT",
+      "activePersonnel": 20650,
+      "airRegion": "MR-08",
+      "navalRegion": "MR-NKC"
+    },
+    {
+      "countryId": "MUS",
+      "activePersonnel": 1800,
+      "airRegion": "MU-GP",
+      "navalRegion": "MU-PA"
+    },
+    {
+      "countryId": "MWI",
+      "activePersonnel": 6000,
+      "airRegion": "MW-LI"
+    },
+    {
+      "countryId": "MYS",
+      "activePersonnel": 125100,
+      "airRegion": "MY-10",
+      "navalRegion": "MY-10"
+    },
+    {
+      "countryId": "NAM",
+      "activePersonnel": 9100,
+      "navalRegion": "NA-ER"
+    },
+    {
+      "countryId": "NER",
+      "activePersonnel": 10700,
+      "airRegion": "NE-8"
+    },
+    {
+      "countryId": "NGA",
+      "activePersonnel": 124000,
+      "airRegion": "NG-LA",
+      "navalRegion": "NG-LA"
+    },
+    {
+      "countryId": "NIC",
+      "activePersonnel": 16000,
+      "airRegion": "NI-MN",
+      "navalRegion": "NI-CI"
+    },
+    {
+      "countryId": "NLD",
+      "activePersonnel": 60000,
+      "airRegion": "NL-NH",
+      "navalRegion": "NL-NH"
+    },
+    {
+      "countryId": "NOR",
+      "activePersonnel": 31000,
+      "airRegion": "NO-02",
+      "navalRegion": "NO-03"
+    },
+    {
+      "countryId": "NPL",
+      "activePersonnel": 90000,
+      "airRegion": "NP-BA"
+    },
+    {
+      "countryId": "NZL",
+      "activePersonnel": 9530,
+      "airRegion": "NZ-CAN",
+      "navalRegion": "NZ-AUK"
+    },
+    {
+      "countryId": "OMN",
+      "activePersonnel": 47900,
+      "airRegion": "OM-MA",
+      "navalRegion": "OM-ZU"
+    },
+    {
+      "countryId": "PAK",
+      "activePersonnel": 834000,
+      "airRegion": "PK-PB",
+      "navalRegion": "PK-SD"
+    },
+    {
+      "countryId": "PAN",
+      "activePersonnel": 11800,
+      "airRegion": "PA-8",
+      "navalRegion": "PA-8"
+    },
+    {
+      "countryId": "PER",
+      "activePersonnel": 193000,
+      "airRegion": "PER-587",
+      "navalRegion": "PE-PIU"
+    },
+    {
+      "countryId": "PHL",
+      "activePersonnel": 152500,
+      "airRegion": "PHL-5549",
+      "navalRegion": "PHL-5549"
+    },
+    {
+      "countryId": "PNG",
+      "activePersonnel": 4300,
+      "airRegion": "PG-NCD",
+      "navalRegion": "PG-NCD"
+    },
+    {
+      "countryId": "POL",
+      "activePersonnel": 264050,
+      "airRegion": "PL-MZ",
+      "navalRegion": "PL-PM"
+    },
+    {
+      "countryId": "PRK",
+      "activePersonnel": 1244000,
+      "navalRegion": "KP-02"
+    },
+    {
+      "countryId": "PRT",
+      "activePersonnel": 90600,
+      "airRegion": "PT-11",
+      "navalRegion": "PT-15"
+    },
+    {
+      "countryId": "PRY",
+      "activePersonnel": 35000,
+      "airRegion": "PY-ASU"
+    },
+    {
+      "countryId": "QAT",
+      "activePersonnel": 11800,
+      "airRegion": "QA-DA",
+      "navalRegion": "QA-WA"
+    },
+    {
+      "countryId": "ROU",
+      "activePersonnel": 282900,
+      "airRegion": "RO-TM",
+      "navalRegion": "RO-CT"
+    },
+    {
+      "countryId": "RUS",
+      "activePersonnel": 1482100,
+      "airRegion": "RU-KDA",
+      "navalRegion": "RU-KDA"
+    },
+    {
+      "countryId": "RWA",
+      "activePersonnel": 54000,
+      "airRegion": "RW-01"
+    },
+    {
+      "countryId": "SAU",
+      "activePersonnel": 178000,
+      "airRegion": "SA-04",
+      "navalRegion": "SA-02"
+    },
+    {
+      "countryId": "SDN",
+      "activePersonnel": 109700,
+      "airRegion": "SD-KH",
+      "navalRegion": "SD-RS"
+    },
+    {
+      "countryId": "SEN",
+      "activePersonnel": 17000,
+      "airRegion": "SN-DK",
+      "navalRegion": "SN-DK"
+    },
+    {
+      "countryId": "SGP",
+      "activePersonnel": 181000,
+      "navalRegion": "SG-01"
+    },
+    {
+      "countryId": "SLE",
+      "activePersonnel": 3800,
+      "airRegion": "SL-N",
+      "navalRegion": "SL-W"
+    },
+    {
+      "countryId": "SLV",
+      "activePersonnel": 36600,
+      "airRegion": "SV-PA"
+    },
+    {
+      "countryId": "SOM",
+      "activePersonnel": 50000,
+      "airRegion": "SOL",
+      "navalRegion": "SO-SH"
+    },
+    {
+      "countryId": "SRB",
+      "activePersonnel": 146700,
+      "airRegion": "RS-00",
+      "navalRegion": "ME-16"
+    },
+    {
+      "countryId": "STP",
+      "activePersonnel": 1000
+    },
+    {
+      "countryId": "SUR",
+      "activePersonnel": 1800,
+      "airRegion": "SR-PR",
+      "navalRegion": "SR-PM"
+    },
+    {
+      "countryId": "SVK",
+      "activePersonnel": 47480,
+      "airRegion": "SK-BL"
+    },
+    {
+      "countryId": "SVN",
+      "activePersonnel": 14050,
+      "airRegion": "SI-NORTHWEST",
+      "navalRegion": "SI-COAST"
+    },
+    {
+      "countryId": "SWE",
+      "activePersonnel": 88700,
+      "airRegion": "SE-O",
+      "navalRegion": "SE-O"
+    },
+    {
+      "countryId": "SWZ",
+      "activePersonnel": 3000,
+      "airRegion": "SZ-MA"
+    },
+    {
+      "countryId": "SYC",
+      "activePersonnel": 500
+    },
+    {
+      "countryId": "SYR",
+      "activePersonnel": 424000,
+      "airRegion": "SY-HL",
+      "navalRegion": "SY-TA"
+    },
+    {
+      "countryId": "TCD",
+      "activePersonnel": 34850,
+      "airRegion": "TD-ND"
+    },
+    {
+      "countryId": "TGO",
+      "activePersonnel": 7750,
+      "airRegion": "TG-M",
+      "navalRegion": "TG-M"
+    },
+    {
+      "countryId": "THA",
+      "activePersonnel": 377000,
+      "airRegion": "TH-10",
+      "navalRegion": "TH-10"
+    },
+    {
+      "countryId": "TJK",
+      "activePersonnel": 10200,
+      "airRegion": "TJ-DU"
+    },
+    {
+      "countryId": "TKM",
+      "activePersonnel": 19000,
+      "airRegion": "TM-A"
+    },
+    {
+      "countryId": "TTO",
+      "activePersonnel": 7500,
+      "navalRegion": "TT-TUP"
+    },
+    {
+      "countryId": "TUN",
+      "activePersonnel": 47000,
+      "airRegion": "TN-11",
+      "navalRegion": "TN-11"
+    },
+    {
+      "countryId": "TUR",
+      "activePersonnel": 841200,
+      "airRegion": "TR-34",
+      "navalRegion": "TR-34"
+    },
+    {
+      "countryId": "TZA",
+      "activePersonnel": 35400,
+      "airRegion": "TZ-02",
+      "navalRegion": "TZ-02"
+    },
+    {
+      "countryId": "UGA",
+      "activePersonnel": 41500,
+      "airRegion": "UG-CENTRAL"
+    },
+    {
+      "countryId": "UKR",
+      "activePersonnel": 428000,
+      "airRegion": "UA-30",
+      "navalRegion": "UA-51"
+    },
+    {
+      "countryId": "URY",
+      "activePersonnel": 26520,
+      "airRegion": "UY-CA",
+      "navalRegion": "UY-MO"
+    },
+    {
+      "countryId": "USA",
+      "activePersonnel": 1575000,
+      "airRegion": "US-GA",
+      "navalRegion": "US-CA"
+    },
+    {
+      "countryId": "UZB",
+      "activePersonnel": 94000,
+      "airRegion": "UZ-TK"
+    },
+    {
+      "countryId": "VEN",
+      "activePersonnel": 79000,
+      "airRegion": "VE-X",
+      "navalRegion": "VE-V"
+    },
+    {
+      "countryId": "VNM",
+      "activePersonnel": 524000,
+      "airRegion": "VN-SG",
+      "navalRegion": "VN-SG"
+    },
+    {
+      "countryId": "YEM",
+      "activePersonnel": 136300,
+      "airRegion": "YE-SA",
+      "navalRegion": "YE-AD"
+    },
+    {
+      "countryId": "ZAF",
+      "activePersonnel": 78150,
+      "airRegion": "ZA-GT",
+      "navalRegion": "ZA-NL"
+    },
+    {
+      "countryId": "ZMB",
+      "activePersonnel": 23000,
+      "airRegion": "ZM-09"
+    },
+    {
+      "countryId": "ZWE",
+      "activePersonnel": 60800,
+      "airRegion": "ZW-HA"
+    }
+  ]
+}

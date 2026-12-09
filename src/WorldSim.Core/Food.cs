@@ -13,7 +13,7 @@ public sealed record FoodTradeFlow(string FromRegionId, string ToRegionId, doubl
 public sealed record FoodMarketState(double UnitPriceUsd, ImmutableArray<FoodTradeFlow> Flows);
 
 public sealed record FoodAccounts(double Demand, double Harvest, double Imports, double Exports,
-    double Consumed, double ClosingStock, double UnitPrice, string? CauseId)
+    double Consumed, double ClosingStock, double UnitPrice, string? CauseId, double AidReceived = 0, double AidSent = 0)
 {
     public double UnmetDemand => Math.Max(0, Demand - Consumed);
 }

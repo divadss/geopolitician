@@ -12,9 +12,12 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
 {
     private readonly string _connectionString;
     private readonly FileStream _lease;
+    private readonly int? _retainedCheckpoints;
 
-    public SqliteRunStore(string path)
+    public SqliteRunStore(string path, int? retainedCheckpoints = null)
     {
+        ArgumentOutOfRangeException.ThrowIfLessThan(retainedCheckpoints ?? 1, 1, nameof(retainedCheckpoints));
+        _retainedCheckpoints = retainedCheckpoints;
         path = Path.GetFullPath(path);
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         _connectionString = new SqliteConnectionStringBuilder { DataSource = path, DefaultTimeout = 5 }.ToString();
@@ -24,14 +27,14 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
             using var connection = Open();
             using var version = Create(connection, "PRAGMA user_version;");
             var schema = (long)version.ExecuteScalar()!;
-            if (schema is not (0 or 1 or 2))
+            if (schema is not (0 or 1 or 2 or 3 or 4))
             {
                 throw new InvalidDataException($"Unsupported database version {schema}.");
             }
 
             using var wal = Create(connection, "PRAGMA journal_mode=WAL;");
             wal.ExecuteNonQuery();
-            if (schema == 2) return;
+            if (schema == 4) return;
 
             using var transaction = connection.BeginTransaction();
             using var migration = Create(connection, schema == 0 ? """
@@ -51,9 +54,20 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
                     branch TEXT NOT NULL, id TEXT NOT NULL, request BLOB NOT NULL, result BLOB NOT NULL,
                     PRIMARY KEY (branch, id)
                 );
-                """ : "DELETE FROM checkpoints;", transaction);
+                """ : schema == 1 ? "DELETE FROM checkpoints;" : "SELECT 1;", transaction);
             migration.ExecuteNonQuery();
-            using var upgraded = Create(connection, "PRAGMA user_version=2;", transaction);
+            using var auxiliaryTables = Create(connection, """
+                CREATE TABLE IF NOT EXISTS battle_days (
+                    branch TEXT NOT NULL, battle TEXT NOT NULL, day INTEGER NOT NULL, payload BLOB NOT NULL,
+                    PRIMARY KEY (branch, battle, day)
+                );
+                CREATE TABLE IF NOT EXISTS run_recovery (
+                    scenario TEXT PRIMARY KEY, payload BLOB NOT NULL, digest BLOB NOT NULL, newest_command TEXT
+                );
+                INSERT OR IGNORE INTO run_recovery (scenario, payload, digest) SELECT scenario, payload, digest FROM runs;
+                """, transaction);
+            auxiliaryTables.ExecuteNonQuery();
+            using var upgraded = Create(connection, "PRAGMA user_version=4;", transaction);
             upgraded.ExecuteNonQuery();
             transaction.Commit();
         }
@@ -69,19 +83,92 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         using var connection = Open();
         using var query = Create(connection, "SELECT payload, digest FROM runs WHERE scenario = $scenario;");
         query.Parameters.AddWithValue("$scenario", scenarioId);
+        try
+        {
+            return ReadRun(query, saveGeneration);
+        }
+        catch (Exception failure) when (IsCorruptPayload(failure))
+        {
+            return Recover(connection, scenarioId, saveGeneration, failure);
+        }
+    }
+
+    private static LoadedRun ReadRun(SqliteCommand query, int saveGeneration)
+    {
         if (ReadPayload(query) is not { } payload) return default;
 
         // The envelope can be read even when the previous generation used a different world schema.
         using var document = JsonDocument.Parse(payload);
         var root = document.RootElement;
-        var storedGeneration = root.TryGetProperty("saveGeneration", out var value) ? value.GetInt32() : 0;
+        if (root.ValueKind != JsonValueKind.Object)
+            throw new SnapshotIntegrityException("A world snapshot has an invalid envelope.");
+        var storedGeneration = 0;
+        if (root.TryGetProperty("saveGeneration", out var value) &&
+            (value.ValueKind != JsonValueKind.Number || !value.TryGetInt32(out storedGeneration)))
+            throw new SnapshotIntegrityException("A world snapshot has an invalid generation number.");
         if (storedGeneration > saveGeneration)
         {
             throw new InvalidDataException("The saved world belongs to a newer scenario generation.");
         }
-        return storedGeneration < saveGeneration
-            ? new(null, root.GetProperty("branchId").GetGuid())
-            : new(Deserialize<RunState>(payload), null);
+        if (storedGeneration < saveGeneration)
+        {
+            if (!root.TryGetProperty("branchId", out var branch) || branch.ValueKind != JsonValueKind.String || !branch.TryGetGuid(out var id))
+                throw new SnapshotIntegrityException("A world snapshot has an invalid branch identifier.");
+            return new(null, id);
+        }
+        var state = Deserialize<RunState>(payload);
+        if (state.World is null || state.World.Countries.IsDefaultOrEmpty || state.BranchId == Guid.Empty || state.RunId == Guid.Empty)
+            throw new SnapshotIntegrityException("A world snapshot is missing required state.");
+        return new(state, null);
+    }
+
+    private static bool IsCorruptPayload(Exception failure) =>
+        failure is SnapshotIntegrityException or JsonException;
+
+    private static LoadedRun Recover(SqliteConnection connection, string scenarioId, int generation, Exception failure)
+    {
+        using var transaction = connection.BeginTransaction();
+        using var backup = Create(connection, "SELECT payload, digest FROM run_recovery WHERE scenario = $scenario;", transaction);
+        backup.Parameters.AddWithValue("$scenario", scenarioId);
+        RunState? state;
+        try
+        {
+            var stored = ReadRun(backup, generation);
+            if (stored.DiscardedBranch is not null) return stored;
+            state = stored.State;
+        }
+        catch (Exception backupFailure) when (IsCorruptPayload(backupFailure))
+        {
+            throw new InvalidDataException("The current world and its recovery snapshot are unreadable.",
+                new AggregateException(failure, backupFailure));
+        }
+        if (state is null || state.ScenarioId != scenarioId)
+            throw new InvalidDataException("The current world is unreadable and has no compatible recovery snapshot.", failure);
+
+        var restored = state with { Paused = true };
+        var payload = SerializeState(restored);
+        using var restore = BranchQuery(connection, """
+            DELETE FROM checkpoints WHERE branch = $branch AND day > $day;
+            DELETE FROM events WHERE branch = $branch AND day > $day;
+            DELETE FROM battle_days WHERE branch = $branch AND day > $day;
+            DELETE FROM commands WHERE branch = $branch
+                AND id = (SELECT newest_command FROM run_recovery WHERE scenario = $scenario);
+            UPDATE runs SET payload = $payload, digest = $digest WHERE scenario = $scenario;
+            UPDATE run_recovery SET payload = $payload, digest = $digest, newest_command = NULL WHERE scenario = $scenario;
+            INSERT OR IGNORE INTO events VALUES ($branch, $eventId, $day, $eventPayload);
+            """, restored.BranchId, transaction);
+        restore.Parameters.AddWithValue("$day", restored.World.Date.DayNumber);
+        restore.Parameters.AddWithValue("$scenario", scenarioId);
+        restore.Parameters.AddWithValue("$payload", payload);
+        restore.Parameters.AddWithValue("$digest", SHA256.HashData(payload));
+        var detail = new WorldEvent(FormattableString.Invariant($"snapshot-recovered-{restored.World.Date:yyyy-MM-dd}"),
+            "snapshot_recovered", restored.World.Date, restored.World.Countries[0].Id, null, "World recovered from its previous save",
+            "The newest snapshot failed verification. The simulation is paused at the previous verified commit.", null);
+        restore.Parameters.AddWithValue("$eventId", detail.Id);
+        restore.Parameters.AddWithValue("$eventPayload", Serialize(detail));
+        restore.ExecuteNonQuery();
+        transaction.Commit();
+        return new(restored, null);
     }
 
     public RunState? Checkpoint(Guid branchId, DateOnly checkpointDate)
@@ -90,7 +177,14 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         using var query = BranchQuery(connection,
             "SELECT payload, digest FROM checkpoints WHERE branch = $branch AND day = $day;", branchId);
         query.Parameters.AddWithValue("$day", checkpointDate.DayNumber);
-        return ReadPayload(query) is { } payload ? Deserialize<RunState>(payload) : null;
+        try
+        {
+            return ReadPayload(query) is { } payload ? Deserialize<RunState>(payload) : null;
+        }
+        catch (SnapshotIntegrityException failure)
+        {
+            throw new InvalidDataException(failure.Message, failure);
+        }
     }
 
     public IReadOnlyList<DateOnly> CheckpointDates(Guid branchId)
@@ -145,8 +239,24 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
             : null;
     }
 
+    public IReadOnlyList<BattleDay> ReadBattleHistory(Guid branchId, string battleId, DateOnly through, int limit)
+    {
+        using var connection = Open();
+        using var query = BranchQuery(connection, """
+            SELECT payload FROM battle_days WHERE branch = $branch AND battle = $battle AND day <= $day
+            ORDER BY day DESC LIMIT $limit;
+            """, branchId);
+        query.Parameters.AddWithValue("$battle", battleId);
+        query.Parameters.AddWithValue("$day", through.DayNumber);
+        query.Parameters.AddWithValue("$limit", limit);
+        using var reader = query.ExecuteReader();
+        var history = new List<BattleDay>();
+        while (reader.Read()) history.Add(Deserialize<BattleDay>(reader.GetFieldValue<byte[]>(0)));
+        return history;
+    }
+
     public void Commit(RunState stateToCommit, IReadOnlyList<RunState> checkpoints, IReadOnlyList<WorldEvent> events,
-        WorldCommand? command = null, Guid? discardedBranch = null)
+        WorldCommand? command = null, Guid? discardedBranch = null, IReadOnlyList<BattleDay>? battleDays = null)
     {
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
@@ -156,6 +266,7 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
                 DELETE FROM checkpoints WHERE branch = $branch;
                 DELETE FROM events WHERE branch = $branch;
                 DELETE FROM commands WHERE branch = $branch;
+                DELETE FROM battle_days WHERE branch = $branch;
                 """, branch, transaction);
             discard.ExecuteNonQuery();
         }
@@ -167,6 +278,20 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         run.Parameters.AddWithValue("$scenario", stateToCommit.ScenarioId);
         var current = SerializeState(stateToCommit);
         var currentDigest = SHA256.HashData(current);
+        using var recovery = Create(connection, """
+            INSERT INTO run_recovery (scenario, payload, digest, newest_command)
+            VALUES ($scenario,
+                COALESCE((SELECT payload FROM runs WHERE scenario = $scenario AND $keepPrevious), $payload),
+                COALESCE((SELECT digest FROM runs WHERE scenario = $scenario AND $keepPrevious), $digest),
+                $command)
+            ON CONFLICT(scenario) DO UPDATE SET payload=excluded.payload, digest=excluded.digest, newest_command=excluded.newest_command;
+            """, transaction);
+        recovery.Parameters.AddWithValue("$scenario", stateToCommit.ScenarioId);
+        recovery.Parameters.AddWithValue("$keepPrevious", discardedBranch is null);
+        recovery.Parameters.AddWithValue("$payload", current);
+        recovery.Parameters.AddWithValue("$digest", currentDigest);
+        recovery.Parameters.AddWithValue("$command", command is null ? DBNull.Value : command.Id.ToString());
+        recovery.ExecuteNonQuery();
         run.Parameters.AddWithValue("$payload", current);
         run.Parameters.AddWithValue("$digest", currentDigest);
         run.ExecuteNonQuery();
@@ -186,6 +311,16 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
             checkpointDigest.Value = ReferenceEquals(payload, current) ? currentDigest : SHA256.HashData(payload);
             checkpoint.ExecuteNonQuery();
         }
+        if (_retainedCheckpoints is { } retained)
+        {
+            using var prune = BranchQuery(connection, """
+                DELETE FROM checkpoints WHERE branch = $branch AND day IN (
+                    SELECT day FROM checkpoints WHERE branch = $branch ORDER BY day DESC LIMIT -1 OFFSET $retained
+                );
+                """, stateToCommit.BranchId, transaction);
+            prune.Parameters.AddWithValue("$retained", retained);
+            prune.ExecuteNonQuery();
+        }
 
         using var news = BranchQuery(connection, "INSERT INTO events VALUES ($branch, $id, $day, $payload);",
             stateToCommit.BranchId, transaction);
@@ -198,6 +333,22 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
             newsDay.Value = item.Date.DayNumber;
             newsPayload.Value = Serialize(item);
             news.ExecuteNonQuery();
+        }
+
+        if (battleDays is { Count: > 0 })
+        {
+            using var insert = BranchQuery(connection, "INSERT INTO battle_days VALUES ($branch, $battle, $day, $payload);",
+                stateToCommit.BranchId, transaction);
+            var battle = insert.Parameters.Add("$battle", SqliteType.Text);
+            var day = insert.Parameters.Add("$day", SqliteType.Integer);
+            var payload = insert.Parameters.Add("$payload", SqliteType.Blob);
+            foreach (var entry in battleDays)
+            {
+                battle.Value = entry.BattleId;
+                day.Value = entry.Date.DayNumber;
+                payload.Value = Serialize(entry);
+                insert.ExecuteNonQuery();
+            }
         }
 
         if (command is not null)
@@ -237,14 +388,21 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         var payload = reader.GetFieldValue<byte[]>(0);
         if (!SHA256.HashData(payload).AsSpan().SequenceEqual(reader.GetFieldValue<byte[]>(1)))
         {
-            throw new InvalidDataException("A stored world snapshot failed its integrity check.");
+            throw new SnapshotIntegrityException("A stored world snapshot failed its integrity check.");
         }
         if (payload.Length < 2 || payload[0] != 0x1f || payload[1] != 0x8b) return payload;
 
         using var compressed = new MemoryStream(payload);
         using var gzip = new GZipStream(compressed, CompressionMode.Decompress);
         using var json = new MemoryStream();
-        gzip.CopyTo(json);
+        try
+        {
+            gzip.CopyTo(json);
+        }
+        catch (InvalidDataException failure)
+        {
+            throw new SnapshotIntegrityException("A stored world snapshot failed decompression.", failure);
+        }
         return json.ToArray();
     }
 
@@ -278,4 +436,6 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         ?? throw new InvalidDataException("A database record is empty.");
 
     public void Dispose() => _lease.Dispose();
+
+    private sealed class SnapshotIntegrityException(string message, Exception? inner = null) : IOException(message, inner);
 }

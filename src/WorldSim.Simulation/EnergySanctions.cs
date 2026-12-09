@@ -1,0 +1,102 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySanction> definitions)
+{
+    private readonly Dictionary<string, EnergySanction> _definitions = definitions.ToDictionary(item => item.Id, StringComparer.Ordinal);
+    private readonly (string From, string To)[] _owners = Routes(scenario);
+
+    public SecurityState Advance(SecurityState security, DateOnly date, IReadOnlyDictionary<string, CountryState>? governments,
+        ImmutableArray<WorldEvent>.Builder? events)
+    {
+        var records = security.Sanctions ?? [];
+        foreach (var item in definitions.Where(item => item.ApprovedOn == date))
+        {
+            if (item.ProposalId is { } requirement &&
+                security.InternationalDecisions?.Any(vote => vote.ProposalId == requirement && vote.Adopted) != true) continue;
+            records = records.Add(new(item.Id, date));
+            Report(events, item, date, "sanction_approved", "Energy restriction approved", item.Purpose);
+        }
+        return security with { Sanctions = [.. records.Select(record => Update(record, security, date, governments, events))] };
+    }
+
+    public SecurityState Settle(SecurityState security, DateOnly month, double[] energyFlows, out string?[]? routeCauses)
+    {
+        routeCauses = null;
+        if (security.Sanctions is not { IsEmpty: false } records) return security;
+        var restricted = new Dictionary<string, double>(StringComparer.Ordinal);
+        var origins = new string?[energyFlows.Length];
+        var days = DateTime.DaysInMonth(month.Year, month.Month);
+        var active = records.Where(item => item.ImplementedOn is { } implemented &&
+            implemented.DayNumber < month.DayNumber + days && (item.EndedOn is null || item.EndedOn > month))
+            .OrderBy(item => item.ImplementedOn).ThenBy(item => item.Id, StringComparer.Ordinal)
+            .ToLookup(item => (_definitions[item.Id].Issuer, _definitions[item.Id].Target));
+        for (var index = 0; index < _owners.Length; index++)
+        {
+            var matches = active[_owners[index]].ToArray();
+            if (matches.Length == 0 || energyFlows[index] <= 0) continue;
+            var daily = energyFlows[index] / days;
+            double settled = 0;
+            for (var offset = 0; offset < days; offset++)
+            {
+                var date = month.AddDays(offset);
+                var remaining = daily;
+                foreach (var item in matches.Where(item => item.ImplementedOn <= date && (item.EndedOn is null || item.EndedOn > date)))
+                {
+                    var lost = remaining * _definitions[item.Id].RestrictedShare;
+                    if (lost <= 0) continue;
+                    remaining -= lost;
+                    restricted[item.Id] = restricted.GetValueOrDefault(item.Id) + lost;
+                    origins[index] ??= EventId(item.ImplementedOn!.Value, "sanction_in_effect", item.Id);
+                }
+                settled += remaining;
+            }
+            energyFlows[index] = settled;
+        }
+        routeCauses = origins;
+        return security with { Sanctions = [.. records.Select(item => item with { LastSettledMonth = month,
+            LastContractUnitsRestricted = restricted.GetValueOrDefault(item.Id) })] };
+    }
+
+    private SanctionState Update(SanctionState record, SecurityState security, DateOnly date,
+        IReadOnlyDictionary<string, CountryState>? governments, ImmutableArray<WorldEvent>.Builder? events)
+    {
+        if (record.EndedOn is not null) return record;
+        var input = _definitions[record.Id];
+        var settled = input.EndIfDisputeSettled is { } dispute && security.Disputes.Any(item => item.Id == dispute && item.PeaceOn is not null);
+        if (record.ReviewedOn is null && input.ReviewOn == date)
+        {
+            record = record with { ReviewedOn = date };
+            Report(events, input, date, "sanction_reviewed", "Energy restriction reviewed",
+                settled ? "A peace agreement meets the condition for lifting this restriction." : "The restriction remains authorized until its scheduled end.");
+        }
+        if (date >= input.EndsOn || input.ReviewOn == date && settled)
+        {
+            Report(events, input, date, "sanction_ended", "Energy restriction ends", input.Purpose);
+            return record with { EndedOn = date };
+        }
+        if (record.ImplementedOn is null && date >= input.BackedFrom && governments?.GetValueOrDefault(input.Issuer)?.Institutions?.HasState != false)
+        {
+            Report(events, input, date, "sanction_in_effect", "Energy restriction takes effect",
+                "The national decision limits commercial energy deliveries. Humanitarian food assistance remains exempt.");
+            return record with { ImplementedOn = date };
+        }
+        return record;
+    }
+
+    private static (string From, string To)[] Routes(Scenario scenario)
+    {
+        var owners = scenario.Countries.SelectMany(country => country.Regions.Select(region => (region.Id, country.Id)))
+            .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
+        return [.. scenario.EnergyLinks.Select(link => (owners[link.FromRegionId], owners[link.ToRegionId]))];
+    }
+
+    private static string EventId(DateOnly date, string type, string id) => FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{id}");
+
+    private static void Report(ImmutableArray<WorldEvent>.Builder? events, EnergySanction input, DateOnly date,
+        string type, string title, string reason) => events?.Add(new(EventId(date, type, input.Id),
+        type, date, input.Issuer, null, title, reason,
+        type == "sanction_approved" ? null : EventId(input.ApprovedOn, "sanction_approved", input.Id)));
+}

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { FoodMarket, Region } from './api'
+import { formatMoney } from './money'
 
 const props = defineProps<{
   region: Region | undefined
   market: FoodMarket | null
   currency: string
+  unitsPerDollar: number
   stock: number
 }>()
 const emit = defineEmits<{ cause: [id: string] }>()
@@ -27,8 +29,10 @@ function percent(value: number) {
         <div><dt>Domestic demand served</dt><dd>{{ percent(food.consumed / food.demand) }}</dd></div>
         <div><dt>Imports</dt><dd>{{ numbers.format(food.imports) }} units</dd></div>
         <div><dt>Exports</dt><dd>{{ numbers.format(food.exports) }} units</dd></div>
+        <div v-if="food.aidReceived > 0"><dt>Aid received</dt><dd>{{ numbers.format(food.aidReceived) }} units</dd></div>
+        <div v-if="food.aidSent > 0"><dt>Aid sent</dt><dd>{{ numbers.format(food.aidSent) }} units</dd></div>
         <div><dt>Closing stock</dt><dd>{{ numbers.format(food.closingStock) }} units</dd></div>
-        <div><dt>Staple price per unit</dt><dd>{{ numbers.format(food.unitPrice) }}m {{ currency }}</dd></div>
+        <div><dt>Staple price per unit</dt><dd>{{ formatMoney(food.unitPrice, currency, unitsPerDollar) }}</dd></div>
       </dl>
       <button v-if="food.causeId" class="cause-link" @click="emit('cause', food.causeId)">Why did staple supply change? →</button>
     </template>

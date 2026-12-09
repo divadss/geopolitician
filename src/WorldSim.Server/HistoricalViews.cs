@@ -23,6 +23,8 @@ internal static class HistoricalViews
         var religion = territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId) : null;
         var policy = history.NuclearPolicies[governmentId];
         var ctbt = history.Ctbt?.Parties.GetValueOrDefault(governmentId);
+        var memberships = (world.Security?.Memberships ?? []).GroupBy(item => (item.BodyId, item.CountryId))
+            .ToDictionary(group => group.Key, group => group.Last());
         return new
         {
             Identity = identityView,
@@ -68,19 +70,22 @@ internal static class HistoricalViews
             Organizations = history.Organizations.Select(organization => new
             {
                 Organization = organization,
-                Restriction = organization.Restrictions?.GetValueOrDefault(governmentId)
+                Restriction = organization.Restrictions?.GetValueOrDefault(governmentId),
+                Membership = memberships.GetValueOrDefault((organization.Id, governmentId))
             })
-                .Where(entry => entry.Organization.Members.Contains(governmentId) || entry.Restriction is not null)
+                .Where(entry => entry.Organization.Members.Contains(governmentId) || entry.Restriction is not null || entry.Membership is not null)
                 .Select(entry => new
                 {
                     entry.Organization.Id,
                     entry.Organization.Name,
                     entry.Organization.Governance,
-                    entry.Organization.MemberCount,
-                    MemberSince = entry.Organization.MemberSince is { } dates && dates.TryGetValue(governmentId, out var date)
-                        ? date : (DateOnly?)null,
-                    ParticipationStatus = entry.Restriction?.Status,
-                    ParticipationStatusSince = entry.Restriction?.Since,
+                    MemberCount = entry.Organization.MemberCount + memberships.Values.Where(item => item.BodyId == entry.Organization.Id)
+                        .Sum(item => (item.Status is MembershipStatus.Member or MembershipStatus.Suspended ? 1 : 0) -
+                            (entry.Organization.Members.Contains(item.CountryId) ? 1 : 0)),
+                    MemberSince = entry.Membership?.AdmittedOn ??
+                        (entry.Organization.MemberSince?.TryGetValue(governmentId, out var memberSince) == true ? memberSince : (DateOnly?)null),
+                    ParticipationStatus = entry.Membership?.Status.ToString() ?? entry.Restriction?.Status,
+                    ParticipationStatusSince = entry.Membership?.EffectiveOn ?? entry.Restriction?.Since,
                     Flag = history.Territories.GetValueOrDefault(entry.Organization.Id)?.Flag
                 }),
             Assurances = history.Assurances.Where(assurance => assurance.Providers.Contains(governmentId) ||

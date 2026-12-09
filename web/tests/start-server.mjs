@@ -10,7 +10,7 @@ export default async function startServer(config) {
   const address = config.projects[0].use.baseURL
   const database = path.join(root, '.local', 'browser-' + randomUUID() + '.db')
   const child = spawn('dotnet', [
-    'src/WorldSim.Server/bin/Release/net11.0/WorldSim.Server.dll',
+    process.env.WORLDSIM_TEST_SERVER ?? 'src/WorldSim.Server/bin/Release/net11.0/WorldSim.Server.dll',
     '--Database', database, '--urls', address,
   ], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
 

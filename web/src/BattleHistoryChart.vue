@@ -1,0 +1,104 @@
+<script setup lang="ts">
+import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import type { BattleDay } from './api'
+
+const props = defineProps<{ days: BattleDay[]; selected: string }>()
+const emit = defineEmits<{ day: [date: string] }>()
+const canvas = ref<HTMLCanvasElement>()
+const days = computed(() => [...props.days].reverse())
+const dayLength = 86_400_000
+const margin = { left: 36, right: 12, top: 10, bottom: 23 }
+const dateLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+let observer: ResizeObserver | undefined
+
+function range() {
+  const first = days.value[0]
+  const last = days.value.at(-1)
+  if (!first || !last) return null
+  const start = Date.parse(first.date)
+  return { start, length: Math.max(dayLength, Date.parse(last.date) - start), first, last }
+}
+
+function draw() {
+  const element = canvas.value
+  const period = range()
+  if (!element || !period) return
+  const width = element.clientWidth
+  const height = element.clientHeight
+  if (width <= margin.left + margin.right || height <= margin.top + margin.bottom) return
+  const scale = window.devicePixelRatio || 1
+  element.width = Math.round(width * scale)
+  element.height = Math.round(height * scale)
+  const context = element.getContext('2d')
+  if (!context) return
+  context.scale(scale, scale)
+  const x = (date: string) => margin.left + (Date.parse(date) - period.start) / period.length * (width - margin.left - margin.right)
+  const bottom = height - margin.bottom
+  const y = (score: number) => margin.top + (100 - score) / 200 * (bottom - margin.top)
+  const halfDay = (width - margin.left - margin.right) * dayLength / period.length / 2
+  context.font = '11px system-ui'
+  context.textBaseline = 'middle'
+  context.fillStyle = '#294958'
+  for (const day of days.value) {
+    if (day.status !== 'Ceasefire' && day.status !== 'Suspended') continue
+    const left = Math.max(margin.left, x(day.date) - halfDay)
+    const right = Math.min(width - margin.right, x(day.date) + halfDay)
+    context.fillRect(left, margin.top, right - left, bottom - margin.top)
+  }
+  for (const value of [100, 0, -100]) {
+    const line = y(value)
+    context.strokeStyle = value === 0 ? '#75828a' : '#40525e'
+    context.beginPath()
+    context.moveTo(margin.left, line)
+    context.lineTo(width - margin.right, line)
+    context.stroke()
+    context.fillStyle = '#c9d6d9'
+    context.fillText(String(value), 2, line)
+  }
+  context.strokeStyle = '#edca87'
+  context.lineWidth = 2
+  context.beginPath()
+  days.value.forEach((day, index) => {
+    if (index === 0) context.moveTo(x(day.date), y(day.score))
+    else context.lineTo(x(day.date), y(day.score))
+  })
+  context.stroke()
+  const selected = days.value.find(day => day.date === props.selected) ?? period.last
+  context.fillStyle = '#edca87'
+  context.beginPath()
+  context.arc(x(selected.date), y(selected.score), 4, 0, 2 * Math.PI)
+  context.fill()
+  context.fillStyle = '#c9d6d9'
+  context.fillText(dateLabel.format(new Date(period.first.date)), margin.left, height - 9)
+  if (period.first !== period.last) {
+    context.textAlign = 'right'
+    context.fillText(dateLabel.format(new Date(period.last.date)), width - margin.right, height - 9)
+  }
+}
+
+function showNearest(event: MouseEvent) {
+  const period = range()
+  if (!canvas.value || !period) return
+  const width = canvas.value.clientWidth - margin.left - margin.right
+  const target = period.start + (event.offsetX - margin.left) / Math.max(1, width) * period.length
+  const nearest = days.value.reduce((closest, day) =>
+    Math.abs(Date.parse(day.date) - target) < Math.abs(Date.parse(closest.date) - target) ? day : closest, period.first)
+  emit('day', nearest.date)
+}
+
+onMounted(() => {
+  if (!canvas.value) return
+  observer = new ResizeObserver(draw)
+  observer.observe(canvas.value)
+  draw()
+})
+watch([() => props.days, () => props.selected], draw)
+onBeforeUnmount(() => observer?.disconnect())
+</script>
+
+<template>
+  <figure class="battle-trend">
+    <canvas ref="canvas" role="img" aria-label="Daily balance from −100 to +100. The table gives the same history." @click="showNearest" />
+    <figcaption>Battle balance · shaded days show a ceasefire or suspension</figcaption>
+  </figure>
+</template>

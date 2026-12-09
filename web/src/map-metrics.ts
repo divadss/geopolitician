@@ -4,6 +4,7 @@ import type { PoliticalAxis } from './political-axes'
 
 export type Metric = 'none' | 'density' | 'gdp' | 'unemployment' | 'regime'
   | 'tourismNights' | 'tourismOccupancy' | 'tourismReceipts' | 'tourismShare'
+  | 'industryTechnology' | 'servicesTechnology'
   | 'educationCoverage' | 'healthcareCoverage' | 'crimeRate' | `politics-${PoliticalAxis}`
 export type Basemap = 'political' | 'physical' | 'combined'
 export type MapLevel = 'auto' | 'country' | 'region'
@@ -22,7 +23,7 @@ export const metrics: Record<Metric, AxisMetric> = {
   none: { label: 'No indicator', legend: [], bounds: [], value: () => 0 },
   density: {
     label: 'Population density', legend: ['< 50', '50–99', '100–199', '200–999', '1,000+'],
-    bounds: [50, 100, 200, 1000], value: item => item.population / item.areaKm2,
+    bounds: [50, 100, 200, 1000], value: item => (item.presentPopulation ?? item.population) / item.areaKm2,
   },
   gdp: {
     label: 'GDP per capita', legend: ['< $5k', '$5k–10k', '$10k–20k', '$20k–40k', '$40k+'],
@@ -31,6 +32,16 @@ export const metrics: Record<Metric, AxisMetric> = {
   unemployment: {
     label: 'Unemployment', legend: ['< 4%', '4–5.9%', '6–7.9%', '8–11.9%', '12%+'],
     bounds: [0.04, 0.06, 0.08, 0.12], value: item => 1 - item.employment,
+  },
+  industryTechnology: {
+    label: 'Industry technology / frontier', legend: ['< 70%', '70–79%', '80–89%', '90–99%', '100%'],
+    bounds: [0.7, 0.8, 0.9, 1],
+    value: item => item.technologyProgress ? item.technologyProgress.inUse.industry / item.technologyProgress.frontier.industry : null,
+  },
+  servicesTechnology: {
+    label: 'Service technology / frontier', legend: ['< 70%', '70–79%', '80–89%', '90–99%', '100%'],
+    bounds: [0.7, 0.8, 0.9, 1],
+    value: item => item.technologyProgress ? item.technologyProgress.inUse.services / item.technologyProgress.frontier.services : null,
   },
   regime: {
     label: 'Political regime', legend: regimes, bounds: [1, 2, 3, 4, 5],

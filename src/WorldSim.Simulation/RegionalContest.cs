@@ -6,6 +6,23 @@ public sealed record ContestResult(double[] ClosingScores, int ActiveDays, int P
 
 public static class RegionalContest
 {
+    internal static double AdvanceScore(double score, double difference, double noise, double availability)
+        => ApplyChange(score, BaseChange(difference + noise), availability);
+
+    internal static double ApplyChange(double score, double change, double availability) =>
+        Math.Round(Math.Clamp(score + change * availability, -100, 100), 2, MidpointRounding.AwayFromZero);
+
+    internal static double BaseChange(double signal) => Math.Abs(signal) <= 4 ? 0 : Math.Clamp(signal * 0.25, -10, 10);
+
+    internal static (int Leading, int Candidate, int Streak, bool Reversal) TrackLead(
+        double score, int leading, int candidate, int streak)
+    {
+        var sign = Math.Abs(score) >= 5 ? Math.Sign(score) : 0;
+        streak = sign != 0 && sign == candidate ? Math.Min(streak + 1, 2) : 1;
+        var confirmed = sign != 0 && sign != leading && streak == 2;
+        return (confirmed ? sign : leading, sign, streak, confirmed && leading != 0);
+    }
+
     public static ContestResult Replay(double initialScore, double noise, string initialAdministrator, IReadOnlyList<ContestDay> days)
     {
         var score = initialScore;
@@ -45,10 +62,7 @@ public static class RegionalContest
                     default:
                         var difference = day.ScoreDifference ?? throw new InvalidDataException("A contest score is required.");
                         var availability = day.Availability ?? throw new InvalidDataException("A contest availability is required.");
-                        var signal = difference + noise;
-                        var change = Math.Abs(signal) <= 4 ? 0 : Math.Clamp(signal * 0.25, -10, 10);
-                        score = Math.Round(Math.Clamp(score + change * availability, -100, 100), 2,
-                            MidpointRounding.AwayFromZero);
+                        score = AdvanceScore(score, difference, noise, availability);
                         active++;
 
                         if (Math.Abs(score) == 100)
@@ -58,17 +72,9 @@ public static class RegionalContest
                             break;
                         }
 
-                        var sign = Math.Abs(score) >= 5 ? Math.Sign(score) : 0;
-                        reversalStreak = sign != 0 && sign == candidateSide ? reversalStreak + 1 : 1;
-                        candidateSide = sign;
-                        if (sign != 0 && sign != leadingSide && reversalStreak == 2)
-                        {
-                            if (leadingSide != 0)
-                            {
-                                reversal ??= day.Day;
-                            }
-                            leadingSide = sign;
-                        }
+                        bool reversed;
+                        (leadingSide, candidateSide, reversalStreak, reversed) = TrackLead(score, leadingSide, candidateSide, reversalStreak);
+                        if (reversed) reversal ??= day.Day;
                         break;
                 }
             }

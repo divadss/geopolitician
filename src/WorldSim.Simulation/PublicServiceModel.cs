@@ -39,7 +39,8 @@ internal sealed class PublicServiceModel
         }
     }
 
-    public PublicServiceSettlement Close(WorldState world, DateOnly month, bool staffingShockEnabled, bool connectionShockEnabled)
+    public PublicServiceSettlement Close(WorldState world, DateOnly month, bool staffingShockEnabled, bool connectionShockEnabled,
+        IReadOnlyDictionary<string, ConflictPressure>? conflict = null, IReadOnlyDictionary<string, long>? presence = null)
     {
         var date = month.AddMonths(1);
         var staffing = staffingShockEnabled && _definition.SchoolStaffShortage?.Month == month ? _definition.SchoolStaffShortage : null;
@@ -54,12 +55,13 @@ internal sealed class PublicServiceModel
         foreach (var (index, settings) in _profiles)
         {
             var previous = world.Regions[index];
+            var present = 1 + (double)(presence?.GetValueOrDefault(settings.RegionId) ?? 0) / _regions[index].Population;
             var appropriation = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, previous.PriceIndex);
             schools[index] = previous.PublicServices?.Education;
             if (settings.Education is { } education && month.Month == _definition.AdmissionMonth)
             {
                 var lostFte = staffing?.RegionId == settings.RegionId ? staffing.UnavailableFte : 0;
-                var places = Prepare(education, appropriation, lostFte);
+                var places = Prepare(education, appropriation, lostFte, present);
                 var admitted = Math.Min(places.Demand, places.UsableUnits);
                 string? cause = null;
                 if (lostFte > 0)
@@ -74,7 +76,10 @@ internal sealed class PublicServiceModel
 
             if (settings.Healthcare is { } healthcare)
             {
-                var care = Prepare(healthcare, appropriation, 0);
+                var care = Prepare(healthcare, appropriation, 0, present);
+                var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;
+                care = care with { PhysicalUnits = (int)Math.Floor(care.PhysicalUnits * (1 - pressure.TreatmentLoss)),
+                    Demand = (int)Math.Min(int.MaxValue, (long)care.Demand + pressure.ExtraCareDemand) };
                 capacity[index] = care;
                 local[index] = Math.Min(care.Demand, care.UsableUnits);
                 available[index] = care.UsableUnits - local[index];
@@ -124,7 +129,7 @@ internal sealed class PublicServiceModel
             HealthcareMonth? care = null;
             if (capacity[index] is { } health)
             {
-                string? cause = null;
+                var cause = conflict?.GetValueOrDefault(settings.RegionId).CauseId;
                 if (routeCause is not null && normalAway[index] > treatedAway[index])
                 {
                     cause = EventId(date, "healthcare_referrals_lost", settings.RegionId);
@@ -145,8 +150,8 @@ internal sealed class PublicServiceModel
 
     private static long WholeUnits(double value) => (long)Math.Floor(Math.BitIncrement(value));
 
-    private static ServiceCapacity Prepare(ServiceCapacityDefinition settings, double appropriation, double lostFte) =>
-        new(settings.Demand, settings.FundedUnits, settings.PhysicalUnits, settings.StaffFte - lostFte,
+    private static ServiceCapacity Prepare(ServiceCapacityDefinition settings, double appropriation, double lostFte, double presence) =>
+        new((int)Math.Min(int.MaxValue, Math.Round(settings.Demand * presence)), settings.FundedUnits, settings.PhysicalUnits, settings.StaffFte - lostFte,
             settings.UnitsPerFte, appropriation * settings.PublicBudgetShare);
 
     private static string EventId(DateOnly date, string type, string region) =>

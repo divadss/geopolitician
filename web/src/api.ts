@@ -10,6 +10,7 @@ export interface Scenario {
   hasPhysicalAtlas: boolean
   hasCivilTransport: boolean
   hasPublicSafety: boolean
+  hasSecurity: boolean
 }
 
 export interface AtlasRegion {
@@ -82,7 +83,18 @@ export interface TerritoryProfile {
   assurances?: { name: string; kind: string; since: string; provider: boolean; recipient: boolean }[]
 }
 
+export interface TechnologyProgress {
+  inUse: { industry: number; services: number }
+  knowledge: { industry: number; services: number }
+  frontier: { industry: number; services: number }
+  annualResearchShare: number
+  adoptionRate: number | null
+  limitation: string | null
+}
+
 export interface Territory {
+  presentPopulation?: number
+  technologyProgress?: TechnologyProgress | null
   id: string
   name: string
   population: number
@@ -158,18 +170,25 @@ export interface TourismAccounts {
   visitorValueAdded: number
   visitorTaxes: number
   foreignSpending: number
+  passengerFaresPaid: number
+  passengerFareRevenue: number
+  passengerFareExports: number
+  passengerFareImports: number
   causeId: string | null
 }
 
 export interface PassengerRoute {
   from: RouteEndpoint
   to: RouteEndpoint
+  operator: RouteEndpoint | null
   flow: {
     mode: 'air' | 'road' | 'sea'
     crossBorder: boolean
     overnightTrips: number
     dayTrips: number
     passengerCapacity: number
+    fareRevenueUsd: number
+    fareCrossBorder: boolean
   }
 }
 
@@ -190,6 +209,8 @@ export interface FoodAccounts {
   closingStock: number
   unitPrice: number
   causeId: string | null
+  aidReceived: number
+  aidSent: number
 }
 
 export interface FoodMarket {
@@ -198,6 +219,7 @@ export interface FoodMarket {
 }
 
 export interface MonthlyAccounts {
+  defensePersonnel: number
   month: string
   production: {
     gdp: number
@@ -206,6 +228,7 @@ export interface MonthlyAccounts {
     agriculture: number
     energy: number
     publicServices: number
+    defense: number
     productTaxes: number
   }
   expenditure: {
@@ -222,6 +245,8 @@ export interface MonthlyAccounts {
   gdpDeflator: number
   householdSavings: number
   productiveCapital: number
+  conflictCapitalLoss: number
+  capitalRecovery: { unrestored: number; restored: number; settledSpending: number } | null
   food: FoodAccounts | null
   tourism: TourismAccounts | null
 }
@@ -238,6 +263,7 @@ export interface BudgetAccounts {
 }
 
 export interface Region extends Territory {
+  presentPopulation: number
   longitude: number
   latitude: number
   energyCoverage: number
@@ -306,8 +332,12 @@ interface ParliamentaryOffice {
 }
 
 export interface Country extends Territory {
+  presentPopulation: number
+  accounting: { population: number; nominalOutput: number; foodStock: number } | null
   flag: string
   currency: string
+  unitsPerDollar: number
+  referenceUnitsPerDollar: number
   policyRate: number
   regime: string
   politicalAxes: number[]
@@ -544,6 +574,10 @@ export interface CivicMarker {
 
 export interface World {
   civicMarkers: CivicMarker[]
+  battleMarkers: BattleMarker[]
+  militaryMarkers: MilitaryMarker[]
+  administration: { regionId: string; recognizedTerritory: string; administrator: string; accountingAuthority: string;
+    agreementId: string; effectiveOn: string; basis: string }[]
   date: string
   revision: number
   historical: boolean
@@ -558,6 +592,98 @@ export interface World {
   passengerRoutes: PassengerRoute[]
   healthcareRoutes: HealthcareRoute[]
   civilTransport: CivilTransport | null
+}
+
+export interface BattleMarker {
+  id: string; territory: RouteEndpoint; status: string; count: number
+  battles: { id: string; war: string; status: string }[]
+}
+export interface MilitaryMarker {
+  countryId: string; country: string; flag: string; territory: RouteEndpoint; service: string
+  personnel: number; national: boolean; approximateSite: boolean; administrator: string | null
+  sharedTerminalId: string | null; siteName: string | null
+}
+export interface RegionalArmy {
+  countryId: string; country: string; flag: string; regionId: string; region: string; date: string
+  personnel: number; nationalPersonnel: number | null
+  units: { branch: string; personnel: number }[]
+  source: string; evidence: string
+}
+export interface MilitaryService {
+  plan: { branch: string; personnel: number | null; reserves: number | null; budgetShare: number;
+    personnelEvidence: string | null; infantry: number | null; surfaceFleet: number | null;
+    submarinePersonnel: number | null; submarines: number | null; submarineEvidence: string | null;
+    aircraft: number | null; strategicStatus: string | null; includedSubmarineShare: number | null; includedStrategicShare: number | null }
+  approved: number | null; spent: number | null; payroll: number | null; operations: number | null; investment: number | null
+  spentYearAgo: number | null
+}
+export interface DefenseAuthorization { id: string; approvedOn: string; effectiveMonth: string; reason: string; ceiling: number | null }
+export interface EscalationAssessment { risk: number; level: string; politicalCost: number; reason: string; change: number | null }
+export interface SecurityProfile {
+  date: string
+  currencyId: string
+  unitsPerDollar: number
+  defense: { activePersonnel: number | null; reserves: number | null; approvedMonthlyBudget: number | null;
+    lastMonthlySpending: number | null; lastPayroll: number | null; readiness: number; settledMonth: string | null;
+    lastCallups: number; lastReleases: number; mobilizedPersonnel: number; serviceSystem: string | null; commitmentMonths: number | null;
+    spendingYearAgo: number | null; pendingBudget: DefenseAuthorization | null; budgetAuthority: DefenseAuthorization | null;
+    composition: { services: MilitaryService[]; unassignedPersonnel: number | null; source: string; evidence: string;
+      lastPresenceChange: string | null } | null } | null
+  spendingShare: number | null
+  civilianControl: number | null
+  crisisInvestmentRisk: number
+  presence: { owner: string; regionId: string; branch: string; personnel: number; approximateSite: boolean;
+    sharedTerminalId: string | null; siteName: string | null }[]
+  guarantees: { title: string; provider: string; recipient: string; since: string; until: string | null;
+    credibility: number; source: string; active: boolean }[]
+  proposals: { id: string; title: string; body: string; sponsor: string; proposedOn: string; voteOn: string;
+    rule: string; version: number; legalEffect: string; membershipSource: string; status: string;
+    requiredFor: number | null; vetoes: string[]; mediationOffered: boolean | null;
+    votes: { countryId: string; country: string; choice: string; permanent: boolean; reason: string }[] }[]
+  memberships: { organization: string; record: { id: string; effectiveOn: string; status: string;
+    admittedOn: string | null; reason: string; source: string; historical: boolean } }[]
+  foodAid: { id: string; pledgedOn: string; donor: string; recipient: string; origin: string; destination: string;
+    purpose: string; pledgedUnits: number; delivered: number; monthlyCapacity: number; status: string;
+    recipientTrust: number; deliveries: { month: string; reportedOn: string; units: number }[] }[]
+  sanctions: { issuer: string; target: string; purpose: string; restrictedShare: number; reviewOn: string; scheduledEnd: string;
+    exemptions: string; record: { id: string; approvedOn: string; implementedOn: string | null; endedOn: string | null;
+      reviewedOn: string | null; lastSettledMonth: string | null; lastContractUnitsRestricted: number } }[]
+  administration: { regionId: string; region: string; recognizedTerritory: string; administrator: string;
+    accountingAuthority: string; effectiveOn: string; basis: string }[]
+  civilianImpacts: { regionId: string; weightedDays: number; battleIds: string[]; lastExposure: number;
+    lastSettledMonth: string | null; lastCauseId: string | null }[]
+  displacement: { originRegionId: string; hostRegionId: string; away: number;
+    lastMonthDisplaced: number; lastMonthReturned: number }[]
+  civilianCasualties: { regionId: string; deaths: number; injuries: number; awaitingCare: number;
+    lastMonthTreated: number }[]
+  coalitionInvolvement: { battleId: string; war: string; regionId: string; status: string; ally: string;
+    joinedOn: string; leftOn: string | null; reason: string }[]
+  relations: { id: string; name: string; partner: string; towardPartner: number; fromPartner: number;
+    decision: string; warSince: string | null; warStartKnown: boolean; peaceOn: string | null;
+    lastConsultation: string | null; openingSource: string | null;
+    escalation: { on: string; towardPartner: EscalationAssessment; fromPartner: EscalationAssessment }[]
+    battles: { id: string; regionId: string; status: string; openedOn: string; warId: string }[] }[]
+}
+export interface BattleDetail {
+  date: string; war: string; region: string; sideA: string; sideB: string; administrator: string
+  sideACountryId: string; sideBCountryId: string | null; sideAFlag: string | null; sideBFlag: string | null
+  objectiveA: string; objectiveB: string
+  previousBattleId: string | null
+  openingAgreement: { name: string; signedOn: string; reviewOn: string; source: string } | null
+  civilianEffects: { source: string; settledMonth: string | null; productionCapacityLoss: number | null;
+    treatmentCapacityLoss: number | null; linkedBattles: number; deaths: number | null; injuries: number | null;
+    awaitingCare: number | null; displaced: number | null } | null
+  coalition: { countryId: string; country: string; flag: string | null; side: 'A' | 'B'; joinedOn: string; leftOn: string | null; reason: string }[]
+  battle: { id: string; openedOn: string; status: string; score: number; activeDays: number; calendarDays: number
+    ceasefireUntil: string | null; closedOn: string | null; outcome: string | null; latest: BattleDay | null }
+}
+export interface BattleDay {
+  date: string; status: string; score: number; change: number; decision: string
+  intensity: string | null
+  participation: { countryId: string; side: 'A' | 'B'; allocatedShare: number; readiness: number; morale: number; actorName: string | null }[] | null
+  calculation: { previousScore: number; participation: number; readiness: number; morale: number; exhaustion: number;
+    noise: number; availability: number; baseChange: number; difference: number; standingAvailability: number | null;
+    accessRestrictions: { id: string; from: string; until: string; factor: number; reason: string }[] | null } | null
 }
 
 export type Command = 'play' | 'pause' | 'step' | 'month' | 'speed'

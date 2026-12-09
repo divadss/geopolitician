@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import type { PublicSafety, SafetyMonth } from './api'
+import { formatMoney } from './money'
 
-const props = defineProps<{ report: PublicSafety; currency: string; regional: boolean; focusedIssue?: string }>()
+const props = defineProps<{ report: PublicSafety; currency: string; unitsPerDollar: number; regional: boolean; focusedIssue?: string }>()
 const emit = defineEmits<{ cause: [id: string] }>()
 const view = ref<'crime' | 'justice' | 'civic'>('crime')
 watch(() => props.focusedIssue, id => { if (id) view.value = 'civic' }, { immediate: true })
@@ -44,7 +45,7 @@ function total(item: SafetyMonth, key: 'incidents' | 'reports' | 'recorded') {
   return item.crime.reduce((sum, group) => sum + group[key], 0)
 }
 function percentage(value: number) { return number.format(value * 100) + '%' }
-function money(value: number) { return number.format(value) + 'm ' + props.currency }
+function money(value: number) { return formatMoney(value, props.currency, props.unitsPerDollar) }
 function day(value: string) { return date.format(new Date(value + 'T00:00:00Z')) }
 function month(value: string) { return monthFormat.format(new Date(value + 'T00:00:00Z')) }
 </script>

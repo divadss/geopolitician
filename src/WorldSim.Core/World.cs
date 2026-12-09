@@ -34,14 +34,16 @@ public sealed record Scenario(
     TourismDefinition? Tourism = null, PublicServicesDefinition? PublicServices = null,
     CivilTransportDefinition? CivilTransport = null, int SaveGeneration = 0, string? ElectionCatalog = null,
     IReadOnlyList<CivicInput>? CivicInputs = null, IReadOnlyList<InstitutionalReform>? InstitutionalReforms = null,
-    string? HistoricalCatalog = null, HistoricalWorld? History = null, string? RegionalCalibration = null);
+    string? HistoricalCatalog = null, HistoricalWorld? History = null, string? RegionalCalibration = null,
+    SecurityDefinition? Security = null, string? SecurityCatalog = null, TechnologyDefinition? Technology = null);
 
 public sealed record RegionState(
     string Id, double EnergyStock, double EnergyCoverage, double EnergyImports, double EnergyExports,
     double Employment, double PurchasingPower, double Satisfaction, double PriceIndex,
     double NominalOutput, double RealOutput, double OutputExpenditure, double Technology,
     double FoodStock, double EducationCoverage, double HealthCoverage, double TourismOutput,
-    string? CauseId, MonthlyAccounts? Accounts = null, RegionalPublicServices? PublicServices = null);
+    string? CauseId, MonthlyAccounts? Accounts = null, RegionalPublicServices? PublicServices = null,
+    TechnologyAdoption? TechnologyAdoption = null);
 
 public sealed record CountryState(
     string Id, double GovernmentSupport, double IncomeTaxRate, double IncomeBaseRatio,
@@ -49,7 +51,8 @@ public sealed record CountryState(
     DateOnly NextElection, int GovernmentTerm, BudgetAccounts? Budget = null,
     ElectionCycle? ElectionCycle = null, ExecutiveCycle? ExecutiveCycle = null,
     ParliamentaryOffices? ParliamentaryOffices = null, ElectionCandidate? LegislativeWinner = null, ParliamentaryOfficeholder? NationalOffice = null,
-    AssemblyState? Assembly = null, SafetyState? Safety = null, InstitutionState? Institutions = null);
+    AssemblyState? Assembly = null, SafetyState? Safety = null, InstitutionState? Institutions = null,
+    double CrisisInvestmentRisk = 0);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar);
 
@@ -61,7 +64,8 @@ public sealed record WorldState(
     DateOnly Date, long Revision, ImmutableArray<RegionState> Regions,
     ImmutableArray<CountryState> Countries, ImmutableArray<CurrencyState> Currencies, ImmutableArray<double> EnergyFlows,
     ImmutableArray<WorldEvent> Events, FoodMarketState? FoodMarket = null, TourismState? Tourism = null,
-    PublicServicesState? PublicServices = null, CivilTransportState? CivilTransport = null);
+    PublicServicesState? PublicServices = null, CivilTransportState? CivilTransport = null, SecurityState? Security = null,
+    TechnologyState? Technology = null);
 
 public sealed record RunState(
     Guid RunId, Guid BranchId, string ScenarioId, bool ShockEnabled, WorldState World,

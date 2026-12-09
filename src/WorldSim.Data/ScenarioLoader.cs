@@ -14,8 +14,10 @@ public static class ScenarioLoader
             ?? throw new InvalidDataException("A scenario is required.");
         scenario = PoliticalCatalogLoader.Apply(scenario, path);
         scenario = HistoricalWorldLoader.Apply(scenario, path);
+        scenario = SecurityData.Apply(scenario, path);
         Validate(scenario);
         InstitutionalData.Validate(scenario);
+        SecurityData.Validate(scenario);
         return scenario with
         {
             Countries = [.. scenario.Countries.Select(country => country with { Institutions = InstitutionProfiles.Opening(country) })],
@@ -164,6 +166,11 @@ public static class ScenarioLoader
         {
             ValidateCivilTransport(civilTransport, scenario, regions);
         }
+        if (scenario.Technology is { } technology &&
+            (!InRange(technology.ResearchInvestmentShare) || !InRange(technology.MonthlyAdoptionLimit) || !InRange(technology.AnnualTradeDiffusion)))
+            throw new InvalidDataException("Technology policy shares must be between zero and one.");
+
+        static bool InRange(double value) => value is >= 0 and <= 1;
     }
 
     private static void ValidateOpening(OpeningStatistics opening)
@@ -503,7 +510,9 @@ public static class ScenarioLoader
                 || link.FromRegionId == link.ToRegionId || !regions.ContainsKey(link.FromRegionId)
                 || !destinations.Contains(link.ToRegionId) || link.Mode is not ("air" or "road" or "sea")
                 || link.MonthlyCapacity <= 0 || !double.IsFinite(link.AnnualOvernightDemand) || link.AnnualOvernightDemand < 0
-                || !double.IsFinite(link.AnnualDayDemand) || link.AnnualDayDemand < 0 || link.NightsPerStay is < 1 or > 365)
+                || !double.IsFinite(link.AnnualDayDemand) || link.AnnualDayDemand < 0 || link.NightsPerStay is < 1 or > 365
+                || !double.IsFinite(link.FareUsd) || link.FareUsd < 0
+                || link.OperatorRegionId is { } provider && !regions.ContainsKey(provider))
             || tourism.Links.Select(link => (link.FromRegionId, link.ToRegionId)).Distinct().Count() != tourism.Links.Length)
         {
             throw new InvalidDataException("Passenger routes require unique endpoints, a supported mode and valid demand.");

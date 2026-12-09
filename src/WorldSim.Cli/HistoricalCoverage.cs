@@ -13,6 +13,7 @@ internal static partial class HistoricalCoverage
 {
     private static readonly JsonSerializerOptions Options = new(ScenarioLoader.JsonOptions) { WriteIndented = true };
     private static readonly string[] PhysicalLayers = ["climate", "land-cover"];
+    private const string CensusAllocation = "Census regional share reconciled to national population";
 
     public static bool Write(Scenario scenario, HistoricalInfrastructure infrastructure, JsonElement statistics, JsonElement artwork,
         JsonElement population, string publicDirectory, TextWriter output, string? sheetPath)
@@ -25,6 +26,10 @@ internal static partial class HistoricalCoverage
             .ToDictionary(row => row.Name, row => row.Value, StringComparer.Ordinal);
         var populationRows = population.GetProperty("regions").EnumerateObject()
             .ToDictionary(row => row.Name, row => row.Value, StringComparer.Ordinal);
+        var censusGroups = populationRows.Values.Where(row => row.GetProperty("basis").GetString() == CensusAllocation)
+            .ToLookup(row => row.GetProperty("government").GetString() ?? string.Empty, StringComparer.Ordinal);
+        var censuses = population.TryGetProperty("censuses", out var censusCatalog)
+            ? censusCatalog.EnumerateObject().ToArray() : [];
         var regionNames = scenario.Countries.SelectMany(country => country.Regions)
             .ToDictionary(region => region.Id, region => region.Name, StringComparer.Ordinal);
         var regionOwners = scenario.Countries.SelectMany(country => country.Regions.Select(region => (region.Id, Country: country.Id)))
@@ -40,6 +45,8 @@ internal static partial class HistoricalCoverage
             countries.Values.Any(country => country.Regions.Any(region =>
                 !populationRows.TryGetValue(region.Id, out var row) || !ValidPopulationRow(row, country.Id, region.Population))))
             issues.Add("Regional population evidence differs from the opening scenario.");
+        if (censusGroups.Count != censuses.Length || censuses.Any(entry => !ValidCensus(entry.Value, censusGroups[entry.Name])))
+            issues.Add("The opening population must reconcile the full census groups to their reference counts.");
         if (history.Currencies.Values.Count(currency => currency.HistoricalRegimeSource == "exchangeArrangements") != 180)
             issues.Add("The opening profile must include all 180 applicable IMF exchange arrangements.");
         if (artworkRows.Any(row => !countries.ContainsKey(row.Key) ||
@@ -153,6 +160,7 @@ internal static partial class HistoricalCoverage
                 RegionalPopulationGridProfiles = populationRows.Values.Count(row => row.GetProperty("samples").GetInt32() > 0),
                 GridCalibratedRegions = populationRows.Values.Count(row =>
                     row.GetProperty("basis").GetString() == "GHS-POP regional share reconciled to national population"),
+                CensusCalibratedRegions = censusGroups.Sum(group => group.Count()),
                 GeographicAreas = neutralShapes.Length,
                 LandCoverProfiles = history.PhysicalAtlas?.Regions.Values.Count(region => region.LandCover is not null) ?? 0,
                 LocalLandCoverProfiles = history.Terrain.Values.Count(terrain => terrain.LandCover is not null),
@@ -257,6 +265,7 @@ internal static partial class HistoricalCoverage
             RegionalPopulationSource = population.GetProperty("source"),
             RegionalPopulationMethod = population.GetProperty("methodology"),
             RegionalPopulationGridTotal = population.GetProperty("rasterPopulation"),
+            RegionalCensuses = censuses.ToDictionary(entry => entry.Name, entry => entry.Value, StringComparer.Ordinal),
             ObservedTransport = infrastructure.Sites.Where(site => site.Traffic is not null ||
                 site.ContainerVesselCalls is not null || site.ContainerThroughput is not null || site.CargoThroughput is not null)
         };
@@ -274,6 +283,28 @@ internal static partial class HistoricalCoverage
             !string.IsNullOrWhiteSpace(row.GetProperty("basis").GetString()) &&
             (samples > 0 ? gridPopulation.TryGetInt32(out var count) && count >= 0 :
                 samples == 0 && gridPopulation.ValueKind == JsonValueKind.Null);
+    }
+
+    private static bool ValidCensus(JsonElement census, IEnumerable<JsonElement> regions)
+    {
+        var rows = regions.ToArray();
+        var source = census.GetProperty("source").GetString();
+        var date = census.GetProperty("date").GetString();
+        var total = census.GetProperty("total").GetInt64();
+        if (rows.Length == 0 || rows.Length != census.GetProperty("regionCount").GetInt32() || total <= 0 ||
+            !DateOnly.TryParse(date, out var referenceDate) || referenceDate.Year != 2000 || string.IsNullOrWhiteSpace(source) ||
+            rows.Any(row => !row.TryGetProperty("referencePopulation", out var count) || count.GetInt64() <= 0 ||
+                row.GetProperty("referenceDate").GetString() != date || row.GetProperty("reference").GetString() != source) ||
+            rows.Sum(row => row.GetProperty("referencePopulation").GetInt64()) != total)
+            return false;
+
+        var remaining = rows.Sum(row => row.GetProperty("openingPopulation").GetInt64()) - rows.Length;
+        return rows.All(row =>
+        {
+            // The allocator reserves one resident per region before distributing the rest by census share.
+            var expected = 1 + (double)row.GetProperty("referencePopulation").GetInt64() / total * remaining;
+            return Math.Abs(row.GetProperty("openingPopulation").GetInt64() - expected) <= 1;
+        });
     }
 
     private static int VerifyPhysicalTiles(PhysicalAtlas? atlas, string directory, List<string> issues)

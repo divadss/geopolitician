@@ -1,0 +1,188 @@
+using System.Collections.Immutable;
+using System.Text.Json.Serialization;
+
+namespace WorldSim.Core;
+
+public sealed record SecurityDefinition(ImmutableArray<DefenseDefinition> Defense, ImmutableArray<DisputeDefinition> Disputes,
+    bool DisableContestNoise = false, ImmutableArray<DeterrenceGuarantee>? Guarantees = null,
+    ImmutableArray<VotingBody>? VotingBodies = null, ImmutableArray<InternationalProposal>? Proposals = null,
+    ImmutableArray<FoodAidOffer>? FoodAid = null, ImmutableArray<EnergySanction>? Sanctions = null,
+    ImmutableArray<AdministrationAgreement>? AdministrationAgreements = null,
+    ImmutableArray<ConflictImpactPolicy>? CivilianImpacts = null,
+    ImmutableArray<MembershipChange>? MembershipChanges = null, string? PersonnelCatalog = null);
+
+public sealed record DeterrenceGuarantee(string Provider, string Recipient, DateOnly Since, DateOnly? Until,
+    double Credibility, string Title, string Source);
+
+public sealed record EscalationAssessment(double Risk, double PoliticalCost, string Level, string Reason,
+    double? Change);
+
+public sealed record EscalationReview(DateOnly On, EscalationAssessment ViewedByA, EscalationAssessment ViewedByB);
+
+public sealed record DefenseDefinition(string CountryId, int? ActivePersonnel, int? Reserves, double? BudgetShare,
+    double OpeningReadiness, MilitaryComposition? Composition = null, MobilizationPolicy? Mobilization = null,
+    ImmutableArray<DefenseBudgetRevision>? BudgetRevisions = null);
+
+public sealed record DefenseBudgetRevision(string Id, DateOnly ApprovedOn, DateOnly EffectiveMonth, string Reason,
+    double? BudgetShare = null, IReadOnlyDictionary<MilitaryBranch, double>? Allocations = null);
+
+public sealed record DefenseAuthorization(string Id, DateOnly ApprovedOn, DateOnly EffectiveMonth, string Reason,
+    double? Ceiling, IReadOnlyDictionary<MilitaryBranch, double>? Allocations);
+
+public sealed record DefenseLedgerMonth(DateOnly Month, double? Approved, double? Spending,
+    IReadOnlyDictionary<MilitaryBranch, double?> BranchSpending);
+
+[JsonConverter(typeof(JsonStringEnumConverter<MilitaryBranch>))]
+public enum MilitaryBranch { Land, Navy, Air, Strategic, Joint, Unallocated }
+
+[JsonConverter(typeof(JsonStringEnumConverter<EvidenceStatus>))]
+public enum EvidenceStatus { Reported, Estimated, Unknown, NotSeparate }
+
+public sealed record MilitaryComposition(ImmutableArray<ServiceDefinition> Services,
+    ImmutableArray<MilitaryPresence> Presence, string Source, EvidenceStatus Evidence,
+    ImmutableArray<PresenceTransfer>? Transfers = null);
+
+public sealed record ServiceDefinition(MilitaryBranch Branch, int? Personnel, int? Reserves, double BudgetShare,
+    double PayrollShare = 0.6, double InvestmentShare = 0.1, int? Infantry = null, int? SurfaceFleet = null,
+    int? SubmarinePersonnel = null, int? Submarines = null, int? Aircraft = null,
+    string? StrategicStatus = null, EvidenceStatus? SubmarineEvidence = null, double? IncludedSubmarineShare = null,
+    double? IncludedStrategicShare = null, EvidenceStatus? PersonnelEvidence = null);
+
+public sealed record MilitaryPresence(string RegionId, MilitaryBranch Branch, int Personnel,
+    bool ApproximateSite = false, string? SharedTerminalId = null, string? SiteName = null);
+
+public sealed record PresenceTransfer(DateOnly On, MilitaryBranch Branch, string FromRegionId,
+    string ToRegionId, int Personnel);
+
+public sealed record MobilizationPolicy(int MonthlyCallups, int MonthlyReleases, double MinimumCivilianWorkforceShare,
+    string ServiceSystem = "Reserve call-up", int? CommitmentMonths = null);
+
+public sealed record MilitaryCompositionState(ImmutableArray<ServiceAccounts> Services,
+    ImmutableArray<MilitaryPresence> Presence, int? UnassignedPersonnel, string Source, EvidenceStatus Evidence,
+    DateOnly? LastPresenceChange = null);
+
+public sealed record ServiceAccounts(ServiceDefinition Plan, double? Approved, double? Spent = null,
+    double? Payroll = null, double? Operations = null, double? Investment = null, double? SpentYearAgo = null);
+
+public sealed record DisputeDefinition(string Id, string Name, string SideA, string SideB, string ObjectiveA, string ObjectiveB,
+    double AttitudeA, double AttitudeB, DateOnly? WarSince, ImmutableArray<FrontDefinition> Fronts, string? OpeningSource = null,
+    bool OngoingAtOpening = false, ImmutableArray<ConflictRenewal>? Renewals = null,
+    DomesticConflictParty? DomesticOpposition = null);
+
+public sealed record DomesticConflictParty(string Id, string Name, double PublicSupport, double Readiness, string Source);
+
+public sealed record ConflictRenewal(string Id, DateOnly ReviewOn, string Reason,
+    double RelationshipShock, double MinimumGovernmentSupport = 50);
+
+public sealed record PreviousConflictEpisode(string Id, DateOnly BeganOn, bool StartKnown, DateOnly EndedOn,
+    string Decision, ImmutableArray<BattleState> Battles);
+
+public sealed record FrontDefinition(string RegionId, double ParticipationA, double ParticipationB,
+    double ExhaustionA = 0, double ExhaustionB = 0, double Availability = 1,
+    BattleIntensity OpeningIntensity = BattleIntensity.Medium, double? MoraleA = null, double? MoraleB = null,
+    ImmutableArray<CoalitionMandate>? Coalition = null, OpeningCeasefire? Ceasefire = null,
+    ImmutableArray<RegionalAccessRestriction>? AccessRestrictions = null);
+
+public sealed record RegionalAccessRestriction(string Id, DateOnly From, DateOnly Until,
+    double Factor, string Reason);
+
+public sealed record OpeningCeasefire(string Name, DateOnly SignedOn, DateOnly ReviewOn, string Source);
+
+[JsonConverter(typeof(JsonStringEnumConverter<ConflictSide>))]
+public enum ConflictSide { A, B }
+
+public sealed record CoalitionMandate(string CountryId, ConflictSide Side, DateOnly From, DateOnly? Until,
+    double Commitment, string Reason, double Morale = 50);
+
+public sealed record CoalitionParticipation(string CountryId, ConflictSide Side, DateOnly JoinedOn,
+    DateOnly? LeftOn, string Reason, DateOnly MandatedFrom);
+
+public sealed record BattleParticipation(string CountryId, ConflictSide Side, double AllocatedShare, double Readiness, double Morale,
+    string? ActorName = null);
+
+[JsonConverter(typeof(JsonStringEnumConverter<BattleIntensity>))]
+public enum BattleIntensity { Quiet, Low, Medium, High }
+
+public sealed record ConflictImpactPolicy(string RegionId, double ProductionCapacityLoss, double TreatmentCapacityLoss, int AdditionalCareDemand,
+    string Source, DisplacementPolicy? Displacement = null, CivilianCasualtyPolicy? Casualties = null,
+    double CapitalDamageSharePerMonth = 0);
+
+public sealed record CivilianCasualtyPolicy(double DeathsPerHighIntensityDay, double InjuriesPerHighIntensityDay);
+
+public sealed record CivilianCasualtyLedger(string RegionId, long Deaths = 0, long Injuries = 0, long AwaitingCare = 0,
+    long DeathsThisMonth = 0, long InjuriesThisMonth = 0, long LastMonthDeaths = 0, long LastMonthInjuries = 0,
+    long LastMonthTreated = 0, double DeathRemainder = 0, double InjuryRemainder = 0);
+
+public sealed record DisplacementPolicy(string HostRegionId, int DailyArrivalsAtHighIntensity,
+    int DailyReturnCapacity, int ShelterCapacity, int MinimumQuietDays = 7);
+
+public sealed record DisplacementLedger(string OriginRegionId, string HostRegionId, int Away = 0, long DisplacedThisMonth = 0,
+    long ReturnedThisMonth = 0, long LastMonthDisplaced = 0, long LastMonthReturned = 0, DateOnly? LastActiveOn = null)
+{
+    public static Dictionary<string, long> PresenceChanges(SecurityState? security)
+    {
+        var changes = new Dictionary<string, long>(StringComparer.Ordinal);
+        foreach (var item in security?.Displacement ?? [])
+        {
+            if (item.Away <= 0) continue;
+            changes[item.OriginRegionId] = changes.GetValueOrDefault(item.OriginRegionId) - item.Away;
+            changes[item.HostRegionId] = changes.GetValueOrDefault(item.HostRegionId) + item.Away;
+        }
+        foreach (var item in security?.CivilianCasualties ?? [])
+            if (item.Deaths > 0) changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) - item.Deaths;
+        return changes;
+    }
+}
+
+public sealed record ConflictImpactState(string RegionId, double WeightedDays, ImmutableArray<string> BattleIds,
+    double LastExposure = 0, DateOnly? LastSettledMonth = null, string? LastCauseId = null);
+
+public sealed record SecurityState(ImmutableArray<DefenseState> Defense, ImmutableArray<DisputeState> Disputes,
+    [property: JsonIgnore] ImmutableArray<BattleDay> BattleUpdates = default,
+    ImmutableArray<InternationalDecision>? InternationalDecisions = null, ImmutableArray<FoodAidState>? FoodAid = null,
+    ImmutableArray<SanctionState>? Sanctions = null, ImmutableArray<RegionalAdministration>? Administration = null,
+    ImmutableArray<ConflictImpactState>? CivilianImpacts = null,
+    ImmutableArray<OrganizationMembership>? Memberships = null, ImmutableArray<DisplacementLedger>? Displacement = null,
+    ImmutableArray<CivilianCasualtyLedger>? CivilianCasualties = null);
+
+public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
+    double Readiness, int ActiveDaysThisMonth = 0, double? LastMonthlySpending = null, DateOnly? SettledMonth = null,
+    MilitaryCompositionState? Composition = null, int MobilizedPersonnel = 0, int LastCallups = 0, int LastReleases = 0,
+    string? ServiceSystem = null, int? CommitmentMonths = null, double? LastPayroll = null,
+    ImmutableArray<ReserveCohort>? ReserveCohorts = null, DefenseAuthorization? PendingBudget = null,
+    DefenseAuthorization? BudgetAuthority = null, ImmutableArray<DefenseLedgerMonth>? BudgetHistory = null,
+    double? SpendingYearAgo = null, double? StandingPayroll = null);
+
+public sealed record ReserveCohort(DateOnly CalledOn, int Personnel);
+
+public sealed record DisputeState(string Id, string Name, string SideA, string SideB, string ObjectiveA, string ObjectiveB,
+    double AttitudeA, double AttitudeB, DateOnly? WarSince, DateOnly? PeaceOn, DateOnly? AllQuietSince,
+    string Decision, ImmutableArray<BattleState> Battles, ImmutableArray<EscalationReview>? Escalation = null,
+    DateOnly? LastConsultation = null, DateOnly? MediationOfferedOn = null, bool WarStartKnown = true,
+    string? ActiveWarId = null, ImmutableArray<PreviousConflictEpisode>? EarlierWars = null,
+    DomesticConflictParty? DomesticOpposition = null);
+
+public sealed record BattleState(string Id, string RegionId, string Administrator, DateOnly OpenedOn,
+    double Score, int ActiveDays, double ExhaustionA, double ExhaustionB, ImmutableArray<double> RecentScores,
+    int LeadingSide = 0, int CandidateSide = 0, int LeadingStreak = 0,
+    DateOnly? CeasefireUntil = null, DateOnly? ClosedOn = null, string? Outcome = null, bool Suspended = false,
+    BattleIntensity MandatedIntensity = BattleIntensity.Medium, double? MoraleA = null, double? MoraleB = null,
+    ImmutableArray<CoalitionParticipation>? Coalition = null, string? PreviousBattleId = null,
+    OpeningCeasefire? OpeningAgreement = null)
+{
+    public bool IsStalemate => RecentScores.Length == 8 && RecentScores.Max() - RecentScores.Min() <= 4;
+    public string Status => ClosedOn is not null ? "Closed" : CeasefireUntil is not null ? "Ceasefire" :
+        Suspended ? "Suspended" : IsStalemate ? "Stalemate" : "Active";
+}
+
+public sealed record BattleDay(string BattleId, DateOnly Date, string Status, double Score, double Change,
+    int ActiveDays, string? Outcome, string Decision, DateOnly? CeasefireUntil = null,
+    BattleCalculation? Calculation = null, BattleIntensity? Intensity = null,
+    ImmutableArray<BattleParticipation>? Participation = null, string? RegionId = null);
+
+public sealed record BattleCalculation(double PreviousScore, double Participation, double Readiness, double Morale,
+    double Exhaustion, double Noise, double Availability, double BaseChange,
+    double? StandingAvailability = null, IReadOnlyList<RegionalAccessRestriction>? AccessRestrictions = null)
+{
+    public double Difference => Participation + Readiness + Morale + Exhaustion;
+}
