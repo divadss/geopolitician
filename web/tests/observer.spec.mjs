@@ -281,7 +281,7 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await page.getByRole('button', { name: 'Physical', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Physical', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('combobox', { name: 'Map indicator' }).selectOption('density')
-  await expect(page.getByText('No model data', { exact: true })).toBeVisible()
+  await expect(page.getByText('Data unavailable', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Central Bohemia', exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: 'Next month' }).click()
@@ -848,6 +848,8 @@ test('opens a regional army with a compact badge and reconciled personnel', asyn
   const army = page.getByRole('region', { name: 'Regional army' })
   await expect(army.getByRole('heading', { name: `Czechia · ${anchor.territory.name}` })).toBeVisible()
   await expect(army.getByRole('table', { name: 'Types of units' }).getByText('Ground forces')).toBeVisible()
+  await expect(army.getByRole('columnheader', { name: 'Unit types', exact: true })).toBeVisible()
+  await expect(army.getByText(/World Bank|estimate|modeled/i)).toHaveCount(0)
   const detail = await (await request.get(world + '/armies/CZE/' + anchor.territory.id + '?date=2000-01-01')).json()
   expect(detail.units.reduce((sum, item) => sum + item.personnel, 0)).toBe(anchor.personnel)
 })
@@ -1084,7 +1086,7 @@ test('compares political practice with law, then reads the enacted reform from t
   await page.getByRole('combobox', { name: 'Map indicator' }).selectOption('politics-decentralization')
   await expect(page.getByRole('combobox', { name: 'Map indicator' })).toHaveValue('politics-decentralization')
   await profile.locator('summary').filter({ hasText: 'Public preferences' }).click()
-  await expect(profile.getByRole('table', { name: 'Estimated distribution of preferences' })).toBeVisible()
+  await expect(profile.getByRole('table', { name: 'Distribution of preferences' })).toBeVisible()
 
   const path = '/api/v1/worlds/world-2000'
   let { date } = await (await request.get(path)).json()
@@ -1121,7 +1123,7 @@ test('reads public safety counts, court queues and a civic issue from the live w
     date = (await response.json()).date
   }
   await page.getByRole('button', { name: 'Back to live' }).click()
-  await expect(page.getByRole('table', { name: 'Crime reporting and estimates' })).toBeVisible()
+  await expect(page.getByRole('table', { name: 'Crime reporting' })).toBeVisible()
   await expect(page.getByRole('rowheader', { name: 'Property', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Police and courts', exact: true }).click()
   await expect(page.getByLabel('Police and court monthly balance').getByText('Open court cases', { exact: true })).toBeVisible()

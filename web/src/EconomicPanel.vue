@@ -102,7 +102,7 @@ const fiscal = computed(() => {
   <p v-else class="comparison-note">Detailed accounts become available after the first month.</p>
   <section v-if="technology" aria-label="Technology">
     <h3>Technology</h3>
-    <p class="comparison-note">Modeled index · Opening benchmark 100</p>
+    <p class="comparison-note">Opening benchmark 100</p>
     <table aria-label="Sector technology">
       <thead><tr><th>Sector</th><th>In use</th><th>Available</th><th>World frontier</th><th>Share of frontier</th></tr></thead>
       <tbody>

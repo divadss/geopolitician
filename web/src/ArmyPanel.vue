@@ -15,7 +15,7 @@ const branches: Record<string, string> = {
   Land: 'Ground forces', Navy: 'Naval forces', Air: 'Air forces', Joint: 'Joint services',
   Strategic: 'Strategic personnel', Unallocated: 'Service unclassified',
 }
-const estimatedTypes: Record<string, string> = {
+const unitTypes: Record<string, string> = {
   Land: 'Infantry, engineers and ground support',
   Navy: 'Crews and shore support',
   Air: 'Aircrew and ground support',
@@ -51,20 +51,19 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
         <thead>
           <tr>
             <th scope="col">Service</th>
-            <th v-if="army.evidence === 'Estimated'" scope="col">Modeled unit types</th>
+            <th scope="col">Unit types</th>
             <th scope="col">Personnel</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="unit in army.units" :key="unit.branch">
             <th scope="row">{{ branches[unit.branch] ?? unit.branch }}</th>
-            <td v-if="army.evidence === 'Estimated'">{{ estimatedTypes[unit.branch] ?? 'Unspecified' }}</td>
+            <td>{{ unitTypes[unit.branch] ?? 'Unspecified' }}</td>
             <td>{{ number.format(unit.personnel) }}</td>
           </tr>
         </tbody>
       </table>
       <p v-if="army.nationalPersonnel != null">Total national force · {{ number.format(army.nationalPersonnel) }}</p>
-      <p>{{ army.source }}</p>
       <button type="button" class="text-button" @click="emit('defense', army.countryId, army.country)">National defense accounts</button>
     </template>
     <p v-else role="status">Loading regional army…</p>

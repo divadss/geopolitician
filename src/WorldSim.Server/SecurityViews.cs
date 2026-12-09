@@ -51,8 +51,7 @@ internal static class SecurityViews
         return Results.Ok(new
         {
             run.World.Date, CountryId = country.Id, Country = country.Name, country.Flag, RegionId = region.Id, Region = region.Name,
-            Personnel = units.Sum(item => item.Personnel), NationalPersonnel = force.ActivePersonnel, Units = units,
-            composition.Source, composition.Evidence
+            Personnel = units.Sum(item => item.Personnel), NationalPersonnel = force.ActivePersonnel, Units = units
         });
     }
 
@@ -276,7 +275,7 @@ internal static class SecurityViews
                 SideBCountryId = dispute.DomesticOpposition is null ? dispute.SideB : null,
                 SideAFlag = countries[dispute.SideA].Flag,
                 SideBFlag = dispute.DomesticOpposition is null ? countries[dispute.SideB].Flag : null,
-                dispute.ObjectiveA,
+                ObjectiveA = TerritoryObjective(dispute.ObjectiveA),
                 dispute.ObjectiveB,
                 battle.PreviousBattleId,
                 battle.OpeningAgreement,
@@ -285,12 +284,23 @@ internal static class SecurityViews
                 Coalition = (battle.Coalition ?? []).Where(item => item.JoinedOn <= cutoff).Select(item => new
                 {
                     item.CountryId, Country = countries[item.CountryId].Name, countries[item.CountryId].Flag, item.Side, item.JoinedOn,
-                    LeftOn = item.LeftOn <= cutoff ? item.LeftOn : null, item.Reason
+                    LeftOn = item.LeftOn <= cutoff ? item.LeftOn : null, Reason = CoalitionMandateText(item.Reason)
                 })
             });
         }
         return Results.NotFound();
     }
+
+    private static string TerritoryObjective(string objective) =>
+        objective == "Maintain the opening civil administration in the modeled region"
+            ? "Maintain the opening civil administration in the region" : objective;
+
+    internal static string CoalitionMandateText(string reason) => reason switch
+    {
+        "Aggregate scenario estimate for documented support to Congolese forces." => "Support Congolese forces under the coalition mandate.",
+        "Aggregate scenario estimate for Rwandan participation in the regional war." => "Participate in the regional conflict under the coalition mandate.",
+        _ => reason
+    };
 
     private static object? CivilianEffects(Scenario scenario, WorldState world, string regionId)
     {

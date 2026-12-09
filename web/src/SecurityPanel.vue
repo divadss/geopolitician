@@ -130,7 +130,6 @@ async function showDay(date: string) {
         <p>{{ battle.war }}</p>
         <p v-if="battle.openingAgreement">
           {{ battle.openingAgreement.name }} · {{ battle.openingAgreement.signedOn }}
-          <a :href="battle.openingAgreement.source">Source</a>
         </p>
         <button v-if="battle.previousBattleId" type="button" class="text-button" @click="emit('battle', battle.previousBattleId)">Previous battle in this region</button>
         <template v-for="view in [replay ?? battle]" :key="view.battle.id">
@@ -218,7 +217,6 @@ async function showDay(date: string) {
             <summary>Civilian impacts</summary>
             <template v-if="view.civilianEffects">
               <p>Regional totals shared by overlapping battles.</p>
-              <p>{{ view.civilianEffects.source }}</p>
               <dl>
                 <div v-if="view.civilianEffects.settledMonth"><dt>Last settled month</dt><dd>{{ view.civilianEffects.settledMonth.slice(0, 7) }}</dd></div>
                 <div v-if="view.civilianEffects.productionCapacityLoss != null"><dt>Production capacity lost</dt><dd>{{ percent.format(view.civilianEffects.productionCapacityLoss) }}</dd></div>
@@ -265,7 +263,6 @@ async function showDay(date: string) {
       <p v-else>Defense accounts unavailable.</p>
       <template v-if="profile.defense?.composition">
         <h3>Service branches</h3>
-        <p>{{ profile.defense.composition.evidence }} · {{ profile.defense.composition.source }}</p>
         <details v-for="service in profile.defense.composition.services" :key="service.plan.branch" class="security-relation">
           <summary>{{ service.plan.branch }} · {{ count(service.plan.personnel, service.plan.personnelEvidence) }}</summary>
           <dl>
@@ -298,7 +295,7 @@ async function showDay(date: string) {
         <ul>
           <li v-for="item in profile.presence" :key="[item.owner, item.regionId, item.branch].join('/')">
             {{ item.owner }} · {{ item.regionId }} · {{ item.branch }} · {{ numbers.format(item.personnel) }}
-            <span v-if="item.approximateSite"> · {{ item.siteName ?? (item.branch === 'Navy' ? 'Military port' : 'Military airfield') }} · Approximate location</span>
+            <span v-if="item.approximateSite"> · {{ item.siteName ?? (item.branch === 'Navy' ? 'Military port' : 'Military airfield') }}</span>
             <span v-if="item.sharedTerminalId"> · Shared civil use</span>
           </li>
         </ul>
@@ -314,7 +311,6 @@ async function showDay(date: string) {
           <div v-for="item in profile.memberships" :key="item.record.id">
             <dt>{{ item.organization }} · {{ item.record.status }}</dt>
             <dd>{{ item.record.effectiveOn }} · {{ item.record.reason }}
-              <a v-if="item.record.historical" :href="item.record.source">Source</a>
             </dd>
           </div>
         </dl>
@@ -334,7 +330,7 @@ async function showDay(date: string) {
           <div v-for="item in profile.guarantees" :key="[item.title, item.provider, item.recipient, item.since].join('/')">
             <dt>{{ item.title }} · {{ item.active ? 'In effect' : 'Expired' }}</dt>
             <dd>{{ item.provider }} → {{ item.recipient }} · {{ percent.format(item.credibility) }} credibility
-              <br>{{ item.since }}<span v-if="item.until"> – {{ item.until }}</span> · {{ item.source }}</dd>
+              <br>{{ item.since }}<span v-if="item.until"> – {{ item.until }}</span></dd>
           </div>
         </dl>
       </template>
@@ -365,7 +361,6 @@ async function showDay(date: string) {
             </tbody>
           </table>
         </details>
-        <a v-if="relation.openingSource" :href="relation.openingSource">Historical source</a>
         <button v-for="item in relation.battles" :key="item.id" type="button" @click="emit('battle', item.id, item.regionId)">{{ item.regionId }} · {{ item.status }} · {{ item.openedOn }}</button>
       </section>
       <template v-if="profile.proposals.length">
@@ -388,7 +383,6 @@ async function showDay(date: string) {
               <td>{{ voteChoices[vote.choice] }}</td><td>{{ vote.reason }}</td>
             </tr></tbody>
           </table>
-          <a :href="proposal.membershipSource">Membership source</a>
         </details>
       </template>
       <template v-if="profile.foodAid.length">
@@ -462,7 +456,7 @@ async function showDay(date: string) {
         </dl>
       </template>
       <template v-if="profile.civilianCasualties.length">
-        <h3>Modeled civilian casualties</h3>
+        <h3>Civilian casualties</h3>
         <dl>
           <div v-for="item in profile.civilianCasualties" :key="item.regionId">
             <dt>{{ item.regionId }}</dt>

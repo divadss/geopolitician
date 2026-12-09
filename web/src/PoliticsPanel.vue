@@ -39,9 +39,6 @@ const preferenceGroups = computed(() => {
       <div v-if="profile.arrangement"><dt>Economic arrangement</dt><dd>{{ profile.arrangement }}</dd></div>
       <div><dt>Rules since</dt><dd>{{ date(profile.since) }}</dd></div>
     </dl>
-    <p v-if="profile.estimated" class="comparison-note">
-      {{ profile.hasHistoricalEvidence ? 'Opening scores combine historical and modeled estimates.' : 'Political scores and shares are simulation estimates.' }}
-    </p>
     <dl v-if="profile.effectiveOn">
       <div><dt>Reform effective date</dt><dd>{{ date(profile.effectiveOn) }}</dd></div>
       <div><dt>Implementation</dt><dd>{{ percentages.format(profile.transitionProgress ?? 0) }}</dd></div>
@@ -92,7 +89,7 @@ const preferenceGroups = computed(() => {
     </details>
     <details class="assembly">
       <summary>Government programme</summary>
-      <table v-if="profile.programs.length" aria-label="Estimated governing party priorities">
+      <table v-if="profile.programs.length" aria-label="Governing party priorities">
         <thead><tr><th scope="col">Affiliation</th><th scope="col">Economic freedom</th><th scope="col">Social progress</th></tr></thead>
         <tbody>
           <tr v-for="program in profile.programs" :key="program.affiliation">
@@ -114,7 +111,7 @@ const preferenceGroups = computed(() => {
         <div><dt>Social progressivism</dt><dd>{{ score(preferences.socialProgress) }}</dd></div>
         <div><dt>Political disagreement</dt><dd>{{ score(preferences.disagreement) }}</dd></div>
       </dl>
-      <table aria-label="Estimated distribution of preferences">
+      <table aria-label="Distribution of preferences">
         <thead><tr><th scope="col">Residents</th><th scope="col">Economic freedom</th><th scope="col">Social progress</th></tr></thead>
         <tbody>
           <tr v-for="(group, index) in preferenceGroups" :key="index">

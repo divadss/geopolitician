@@ -457,6 +457,17 @@ internal static class WorldViews
         }
     }
 
-    public static EventView DescribeEvent(Scenario scenario, WorldEvent item) =>
-        PoliticalViews.Event(item, item.ElectionWinner is null ? null : scenario.Countries.FirstOrDefault(country => country.Id == item.CountryId));
+    public static EventView DescribeEvent(Scenario scenario, WorldEvent item)
+    {
+        const string oldCapacity = "Modeled production capacity";
+        var explanation = item.Type switch
+        {
+            "coalition_joined" => SecurityViews.CoalitionMandateText(item.Explanation),
+            "conflict_civilian_impacts" when item.Explanation.StartsWith(oldCapacity, StringComparison.Ordinal) =>
+                "Production capacity" + item.Explanation[oldCapacity.Length..],
+            _ => item.Explanation
+        };
+        return PoliticalViews.Event(item with { Explanation = explanation },
+            item.ElectionWinner is null ? null : scenario.Countries.FirstOrDefault(country => country.Id == item.CountryId));
+    }
 }

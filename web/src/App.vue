@@ -614,7 +614,7 @@ onUnmounted(() => {
             </div>
             <div v-if="metric !== 'none'" class="legend">
               <div v-for="(label, index) in metrics[metric].legend" :key="label"><i :style="{ background: palette[index] }" />{{ label }}</div>
-              <div><i class="missing" />No model data</div>
+              <div><i class="missing" />Data unavailable</div>
             </div>
           </div>
         </section>
@@ -683,7 +683,7 @@ onUnmounted(() => {
                 <div class="territory-title">
                   <div
                     v-if="selectedFlag" class="flag" role="img"
-                    :aria-label="atlasEntry?.region?.flag ? atlasEntry.region.name + ' flag' : (atlasEntry?.country.name ?? selectedName) + ' · ' + (atlasEntry?.country.flagStatus ?? 'flag')"
+                    :aria-label="(atlasEntry?.region?.flag ? atlasEntry.region.name : atlasEntry?.country.name ?? selectedName) + ' flag'"
                   >
                     <svg viewBox="0 0 640 480" aria-hidden="true"><use :href="flagAsset(selectedFlag, atlasEntry?.region?.flagSprite)" width="100%" height="100%" /></svg>
                   </div>
@@ -767,7 +767,7 @@ onUnmounted(() => {
                     <template v-if="!region && country.election">
                       <div>
                         <dt>{{ country.election.chamber }} {{ country.election.renewsInParts ? 'election interval' : 'term' }}</dt>
-                        <dd>{{ country.election.termIsMaximum ? 'Up to ' : '' }}{{ country.election.termYears }} years{{ country.election.termIsEstimated ? ' (estimated)' : '' }}</dd>
+                        <dd>{{ country.election.termIsMaximum ? 'Up to ' : '' }}{{ country.election.termYears }} years</dd>
                       </div>
                       <div v-if="country.election.nextElection">
                         <dt>{{ country.election.rerun ? 'Legislative election rerun' : (country.election.earlyElection ? 'Early' : country.election.recordedPollingDate ? 'Next' : 'Projected') + ' legislative election' }}</dt>

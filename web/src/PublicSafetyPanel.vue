@@ -76,7 +76,7 @@ function month(value: string) { return monthFormat.format(new Date(value + 'T00:
             <b>{{ episode.kind }}</b>
             <p>{{ episode.detail }}</p>
             <p v-if="episode.lowAttendance !== null && episode.highAttendance !== null">
-              Estimated attendance {{ number.format(episode.lowAttendance) }}–{{ number.format(episode.highAttendance) }}
+              Attendance {{ number.format(episode.lowAttendance) }}–{{ number.format(episode.highAttendance) }}
             </p>
             <p v-if="episode.interruptedHours">{{ number.format(episode.interruptedHours) }} net interrupted hours</p>
             <button v-if="episode.causeId" class="text-button" @click="emit('cause', episode.causeId)">Trace the cause</button>
@@ -94,8 +94,8 @@ function month(value: string) { return monthFormat.format(new Date(value + 'T00:
       </label>
       <p class="comparison-note">{{ month(latest.month) }} · Published {{ day(latest.published) }}</p>
       <template v-if="view === 'crime'">
-        <table aria-label="Crime reporting and estimates">
-          <thead><tr><th scope="col">Category</th><th scope="col">Estimated incidents</th><th scope="col">Reported</th><th scope="col">Recorded</th></tr></thead>
+        <table aria-label="Crime reporting">
+          <thead><tr><th scope="col">Category</th><th scope="col">Incidents</th><th scope="col">Reported</th><th scope="col">Recorded</th></tr></thead>
           <tbody>
             <tr v-for="group in latest.crime" :key="group.category">
               <th scope="row">{{ group.category }}</th>
@@ -123,7 +123,7 @@ function month(value: string) { return monthFormat.format(new Date(value + 'T00:
         <details v-if="trends.length > 1" class="ballot">
           <summary>Monthly trends</summary>
           <table aria-label="Monthly safety trends">
-            <thead><tr><th scope="col">Month</th><th scope="col">Estimated</th><th scope="col">Recorded</th><th scope="col">Police trust</th></tr></thead>
+            <thead><tr><th scope="col">Month</th><th scope="col">Incidents</th><th scope="col">Recorded</th><th scope="col">Police trust</th></tr></thead>
             <tbody><tr v-for="point in trends" :key="point.month">
               <th scope="row"><button class="text-button" :aria-pressed="point.month === latest.month" @click="selectedMonth = point.month">{{ shortMonth.format(new Date(point.month + 'T00:00:00Z')) }}</button></th>
               <td><meter :max="peak" :value="point.incidents">{{ point.incidents }}</meter>{{ number.format(point.incidents) }}</td>

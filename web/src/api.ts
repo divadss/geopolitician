@@ -607,7 +607,6 @@ export interface RegionalArmy {
   countryId: string; country: string; flag: string; regionId: string; region: string; date: string
   personnel: number; nationalPersonnel: number | null
   units: { branch: string; personnel: number }[]
-  source: string; evidence: string
 }
 export interface MilitaryService {
   plan: { branch: string; personnel: number | null; reserves: number | null; budgetShare: number;

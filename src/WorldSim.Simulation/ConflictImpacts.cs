@@ -98,7 +98,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 var damage = exposure * policy.CapitalDamageSharePerMonth;
                 effects.Add(item.RegionId, new(productionLoss, treatmentLoss, extraCare, id, damage));
                 events.Add(new(id, type, date, _regions[item.RegionId], item.RegionId, "Conflict constrains civilian activity",
-                    FormattableString.Invariant($"Modeled production capacity fell {productionLoss:P1}, treatment capacity fell {treatmentLoss:P1} and {extraCare} additional treatments were requested. The capital stock lost {damage:P1} of its opening value."),
+                    FormattableString.Invariant($"Production capacity fell {productionLoss:P1}, treatment capacity fell {treatmentLoss:P1} and {extraCare} additional treatments were requested. The capital stock lost {damage:P1} of its opening value."),
                     item.LastCauseId));
             }
             return item with { WeightedDays = 0, LastExposure = effective >= 0.0001 ? effective : 0,

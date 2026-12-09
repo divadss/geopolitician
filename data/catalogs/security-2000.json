@@ -50,7 +50,7 @@
       "name": "Kashmir dispute",
       "sideA": "IND",
       "sideB": "PAK",
-      "objectiveA": "Maintain the opening civil administration in the modeled region",
+      "objectiveA": "Maintain the opening civil administration in the region",
       "objectiveB": "Seek negotiations on the disputed status",
       "attitudeA": -73,
       "attitudeB": -77,
@@ -75,16 +75,16 @@
           "regionId": "CD-EQ", "participationA": 0.32, "participationB": 0.24, "exhaustionA": 44, "exhaustionB": 42,
           "coalition": [
             { "countryId": "ZWE", "side": "A", "from": "2000-01-01", "commitment": 0.13,
-              "reason": "Aggregate scenario estimate for documented support to Congolese forces." },
+              "reason": "Support Congolese forces under the coalition mandate." },
             { "countryId": "NAM", "side": "A", "from": "2000-01-01", "commitment": 0.04,
-              "reason": "Aggregate scenario estimate for documented support to Congolese forces." }
+              "reason": "Support Congolese forces under the coalition mandate." }
           ]
         },
         {
           "regionId": "CD-NK", "participationA": 0.24, "participationB": 0.26, "exhaustionA": 40, "exhaustionB": 43,
           "coalition": [
             { "countryId": "RWA", "side": "B", "from": "2000-01-01", "commitment": 0.24,
-              "reason": "Aggregate scenario estimate for Rwandan participation in the regional war." }
+              "reason": "Participate in the regional conflict under the coalition mandate." }
           ]
         }
       ]
@@ -188,7 +188,7 @@
       "voteOn": "2000-01-12",
       "rule": "CouncilSubstantive",
       "version": 1,
-      "legalEffect": "A simulated offer of good offices requiring the parties' consent for any settlement.",
+      "legalEffect": "Offers good offices. Any settlement requires the parties' consent.",
       "baseSupport": 22,
       "requirePartiesToAbstain": true,
       "mediationOffer": true,
@@ -204,7 +204,7 @@
       "voteOn": "2000-09-13",
       "rule": "Majority",
       "version": 1,
-      "legalEffect": "A simulated recommendation for mediation. Any settlement requires agreement between the parties.",
+      "legalEffect": "Recommends mediation. Any settlement requires agreement between the parties.",
       "baseSupport": 22,
       "mediationOffer": true
     }
@@ -227,7 +227,7 @@
       "monthlyCapacity": 0.2,
       "unitValueUsd": 0.02,
       "recipientConsent": true,
-      "purpose": "Simulated humanitarian food assistance for residents affected by conflict",
+      "purpose": "Humanitarian food assistance for residents affected by conflict",
       "proposalId": "horn-border-mediation"
     }
   ]
