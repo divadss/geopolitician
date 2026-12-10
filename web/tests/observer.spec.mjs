@@ -1439,6 +1439,33 @@ test('opens trade consultations and records both governments agreeing to a settl
   expect(archived.trade.cases).toHaveLength(0)
 })
 
+test('shows historical WTO disputes by date with the original complainants', async ({ request, page }) => {
+  test.setTimeout(75_000)
+  const world = '/api/v1/worlds/world-2000'
+  const opening = await (await request.get(world + '/security?territory=USA&date=2000-01-01')).json()
+  expect(opening.trade.archive).toEqual([])
+  let { date } = await (await request.get(world)).json()
+  while (date < '2000-12-01') {
+    const advance = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    expect(advance.ok()).toBeTruthy()
+    date = (await advance.json()).date
+  }
+
+  const german = await (await request.get(world + '/security?territory=DEU')).json()
+  expect(german.trade.archive).toHaveLength(1)
+  expect(german.trade.archive[0]).toMatchObject({ id: 'ds214', complainant: 'European Communities' })
+  expect(german.trade.cases).toHaveLength(0)
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('USA')
+  await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
+  const docket = page.getByRole('region', { name: 'Trade dispute settlement' })
+  await docket.getByText('DS214 · Safeguards on steel wire rod and line pipe', { exact: true }).click()
+  await expect(docket.getByText('European Communities (complainant) · United States (respondent)')).toBeVisible()
+  await expect(docket.getByText('European Communities requested consultations', { exact: true })).toBeVisible()
+  if (date < '2001-08-08')
+    await expect(docket.getByText('European Communities requested a panel', { exact: true })).toHaveCount(0)
+})
+
 test('shows settled migration and reconciles arrival and departure totals', async ({ request, page }) => {
   const opening = await (await request.get('/api/v1/worlds/m4-laboratory?date=2000-01-01')).json()
   expect(opening.countries.find(item => item.id === 'VES').migration).toBeNull()

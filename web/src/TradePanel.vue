@@ -54,7 +54,7 @@ async function submit(kind: TradeAction, caseId: string) {
       <p>{{ item.complainantName }} (complainant) · {{ item.respondentName }} (respondent)</p>
       <p v-if="item.historicalRequest">
         <a v-if="item.source" :href="item.source" target="_blank" rel="noopener noreferrer">Historical case record</a>
-        <span> · Subsequent decisions are simulated.</span>
+        <span> · Decisions below are simulated.</span>
       </p>
       <p v-else>Simulated case</p>
       <dl v-if="item.progress">
@@ -84,6 +84,21 @@ async function submit(kind: TradeAction, caseId: string) {
         Open {{ item.counterpart }} diplomacy
       </button>
     </section>
+    <template v-if="docket.archive.length">
+      <h4>Historical WTO cases</h4>
+      <details v-for="item in docket.archive" :key="item.id">
+        <summary>{{ item.title }}</summary>
+        <p>{{ item.complainant }} (complainant) · {{ item.respondent }} (respondent)</p>
+        <dl>
+          <div v-for="milestone in item.milestones" :key="milestone.on + '/' + milestone.title">
+            <dt>{{ milestone.title }}</dt>
+            <dd>{{ milestone.on }}<template v-if="milestone.detail"> · {{ milestone.detail }}</template>
+              <a :href="milestone.source" target="_blank" rel="noopener noreferrer"> Source</a>
+            </dd>
+          </div>
+        </dl>
+      </details>
+    </template>
     <p v-if="error" role="alert">{{ error }}</p>
   </section>
 </template>

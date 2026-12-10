@@ -38,6 +38,44 @@ public sealed class SecurityTests
     }
 
     [Theory]
+    [InlineData("LTU", 2001, 5, 31)]
+    [InlineData("MDA", 2001, 7, 26)]
+    [InlineData("CHN", 2001, 12, 11)]
+    [InlineData("TWN", 2002, 1, 1)]
+    public void LaterWtoAccessionsTakeEffectOnTheMembershipDate(string country, int year, int month, int day)
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var body = scenario.Security!.VotingBodies!.Value.Single(item => item.Id == "WTO");
+        var engine = new WorldEngine(scenario);
+        var date = new DateOnly(year, month, day);
+        var previous = engine.Create() with { Date = date.AddDays(-1) };
+        var current = engine.Advance(previous, false);
+        var caseDefinition = new TradeCaseDefinition("example", "Example", body.Id, country, "USA", date);
+        Assert.False(TradeCaseState.HaveStanding(body, previous.Security!, caseDefinition, previous.Date, previous.Countries));
+        Assert.True(TradeCaseState.HaveStanding(body, current.Security!, caseDefinition, current.Date, current.Countries));
+        Assert.Contains(current.Events, item => item.Type == "organization_admission" && item.CountryId == country);
+    }
+
+    [Fact]
+    public void HistoricalWtoCasesExposeOnlyReachedMilestonesToTheRelevantProfiles()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var archive = scenario.Security!.TradeArchive!.Value;
+        var linePipe = archive.Single(item => item.Id == "ds202");
+        var steel = archive.Single(item => item.Id == "ds214");
+        Assert.False(linePipe.IsVisible("USA", linePipe.RequestedOn.AddDays(-1)));
+        Assert.True(linePipe.IsVisible("KOR", linePipe.RequestedOn));
+        Assert.False(linePipe.IsVisible("DEU", linePipe.RequestedOn));
+        Assert.True(steel.IsVisible("DEU", steel.RequestedOn));
+        Assert.Equal("European Communities", steel.Complainant);
+        Assert.Equal("Korea requested consultations", linePipe.Through(linePipe.RequestedOn).Last().Title);
+        Assert.Equal("Panel composed", linePipe.Through(new(2001, 1, 22)).Last().Title);
+        Assert.Equal("Reports adopted", linePipe.Through(new(2002, 3, 8)).Last().Title);
+        Assert.Equal("Safeguard terminated", linePipe.Through(new(2003, 3, 1)).Last().Title);
+        Assert.DoesNotContain(steel.Through(new(2003, 3, 18)), item => item.Title == "Panel report circulated");
+    }
+
+    [Theory]
     [InlineData(-1, -1, 11)]
     [InlineData(10, -1, 31)]
     [InlineData(10, 30, 60)]

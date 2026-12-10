@@ -21,6 +21,48 @@
       "availableOn": "2000-06-01"
     }
   ],
+  "tradeArchive": [
+    {
+      "id": "ds202",
+      "title": "DS202 · Safeguard on Korean line pipe",
+      "complainant": "Republic of Korea",
+      "respondent": "United States",
+      "requestedOn": "2000-06-13",
+      "countryIds": ["KOR","USA"],
+      "milestones": [
+        {"on":"2000-02-18","title":"Line pipe safeguard proclaimed","detail":"Proclamation 7274 covered certain pipe under HTS 7306.10.10 and 7306.10.50. Canada and Mexico were exempt.","source":"https://www.govinfo.gov/content/pkg/FR-2000-02-23/pdf/00-4428.pdf"},
+        {"on":"2000-03-01","title":"Additional duty took effect","detail":"The first 9,000 short tons per supplying country each year were exempt from the surcharge. The proclaimed surcharges were 19%, 15% and 11% in the three successive years.","source":"https://www.govinfo.gov/content/pkg/FR-2000-02-23/pdf/00-4428.pdf"},
+        {"on":"2000-06-13","title":"Korea requested consultations","source":"https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds202_e.htm"},
+        {"on":"2000-07-28","title":"Consultations held","detail":"The parties did not settle the dispute.","source":"https://www.wto.org/english/tratop_e/dispu_e/202r_a_e.pdf"},
+        {"on":"2000-09-14","title":"Korea requested a panel","source":"https://www.wto.org/english/tratop_e/dispu_e/202r_a_e.pdf"},
+        {"on":"2000-10-23","title":"Panel established","source":"https://www.wto.org/english/tratop_e/dispu_e/202r_a_e.pdf"},
+        {"on":"2001-01-22","title":"Panel composed","source":"https://www.wto.org/english/tratop_e/dispu_e/202r_a_e.pdf"},
+        {"on":"2001-10-29","title":"Panel report circulated","source":"https://www.wto.org/english/tratop_e/dispu_e/202r_a_e.pdf"},
+        {"on":"2002-02-15","title":"Appellate Body report circulated","source":"https://www.wto.org/english/tratop_e/dispu_e/202abr_e.pdf"},
+        {"on":"2002-03-08","title":"Reports adopted","detail":"The Dispute Settlement Body adopted the appellate report and the panel report as modified on appeal.","source":"https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds202_e.htm"},
+        {"on":"2002-07-29","title":"Implementation agreement","detail":"The parties signed a quota agreement and notified the WTO of the 1 September implementation deadline.","source":"https://www.govinfo.gov/content/pkg/FR-2002-08-30/pdf/02-22502.pdf"},
+        {"on":"2002-09-01","title":"Korean tariff-rate quota took effect","detail":"The quota was 31,751,733 kg for each of two remaining periods, with unused volume carried from the first period to the second. Above quota, the additional duty was 11%.","source":"https://www.govinfo.gov/content/pkg/FR-2002-08-30/pdf/02-22502.pdf"},
+        {"on":"2003-03-01","title":"Safeguard terminated","source":"https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds202_e.htm"},
+        {"on":"2003-03-18","title":"Termination reported to the WTO","source":"https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds202_e.htm"}
+      ]
+    },
+    {
+      "id": "ds214",
+      "title": "DS214 · Safeguards on steel wire rod and line pipe",
+      "complainant": "European Communities",
+      "respondent": "United States",
+      "requestedOn": "2000-11-30",
+      "countryIds": ["USA","AUT","BEL","DEU","DNK","ESP","FIN","FRA","GBR","GRC","IRL","ITA","LUX","NLD","PRT","SWE"],
+      "milestones": [
+        {"on":"2000-03-01","title":"Wire rod safeguard took effect","detail":"The first-year tariff-rate quota covered 1,580,000 short tons of qualifying wire rod. The extra duty above the quota was 10%.","source":"https://www.govinfo.gov/content/pkg/FR-2000-02-18/pdf/00-4199.pdf"},
+        {"on":"2000-11-30","title":"European Communities requested consultations","detail":"The complaint covered US safeguard legislation and its application to steel wire rod and circular welded line pipe.","source":"https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds214_e.htm"},
+        {"on":"2001-08-08","title":"European Communities requested a panel","source":"https://www.wto.org/english/res_e/booksp_e/anrep_e/anrep02_e.pdf#page=108"},
+        {"on":"2001-09-10","title":"Panel established","source":"https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds214_e.htm"},
+        {"on":"2001-11-24","title":"Wire rod quota split among suppliers","detail":"The amended US tariff schedule allocated shares of the wire rod quota, including a separate share for the European Community.","source":"https://www.govinfo.gov/content/pkg/FR-2001-11-28/pdf/FR-2001-11-28.pdf#page=7"},
+        {"on":"2003-08-07","title":"European Commission account published","detail":"The Commission reported a wire rod agreement in November 2001 and that it had suspended its own line pipe proceedings while consultations continued.","source":"https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A52003DC0481"}
+      ]
+    }
+  ],
   "mediationChannels": [
     {
       "id": "oau-framework",
@@ -34,6 +76,12 @@
     }
   ],
   "periodEvidence": [
+    {"countryId":"CHN","on":"2001-11-10","kind":"WTO accession approved","title":"The WTO Ministerial Conference approved China’s accession. Its protocol is WT/L/432 and its goods schedule is WT/ACC/CHN/49/Add.1.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_chine_e.htm"},
+    {"countryId":"CHN","on":"2001-11-11","kind":"WTO protocol accepted","title":"China accepted its protocol of accession, as recorded in WT/LET/408.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_chine_e.htm"},
+    {"countryId":"CHN","on":"2001-12-11","kind":"WTO membership effective","title":"China became the 143rd member of the WTO.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_chine_e.htm"},
+    {"countryId":"TWN","on":"2001-11-11","kind":"WTO accession approved","title":"The WTO Ministerial Conference approved the accession of Chinese Taipei as a separate customs territory. Its protocol is WT/L/433 and its goods schedule is WT/ACC/TPKM/18/Add.1.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_taipei_chinois_e.htm"},
+    {"countryId":"TWN","on":"2001-12-02","kind":"WTO protocol accepted","title":"Chinese Taipei accepted its protocol of accession, as recorded in WT/LET/411.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_taipei_chinois_e.htm"},
+    {"countryId":"TWN","on":"2002-01-01","kind":"WTO membership effective","title":"Chinese Taipei became the 144th member of the WTO as the separate customs territory of Taiwan, Penghu, Kinmen and Matsu.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_taipei_chinois_e.htm"},
     { "countryId": "PAN", "on": "1999-12-31", "kind": "Infrastructure handover",
       "title": "The Panama Canal treaties concluded the withdrawal of United States forces and transferred the remaining former military property.",
       "source": "https://www.govinfo.gov/content/pkg/GAOREPORTS-GAO-01-32/html/GAOREPORTS-GAO-01-32.htm" },
@@ -200,7 +248,11 @@
         { "countryId": "GEO", "from": "2000-06-14" },
         { "countryId": "ALB", "from": "2000-09-08" },
         { "countryId": "OMN", "from": "2000-11-09" },
-        { "countryId": "HRV", "from": "2000-11-30" }
+        { "countryId": "HRV", "from": "2000-11-30" },
+        { "countryId": "LTU", "from": "2001-05-31" },
+        { "countryId": "MDA", "from": "2001-07-26" },
+        { "countryId": "CHN", "from": "2001-12-11" },
+        { "countryId": "TWN", "from": "2002-01-01" }
       ]
     },
     {

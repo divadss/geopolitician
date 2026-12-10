@@ -1,0 +1,532 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-wto",
+  "batch_id": "steel-safeguard-verification",
+  "state": "ready",
+  "summary": "Integrace a kontrola dosavadní rešerše. Přistoupení Litvy a Moldavska, přesné datum sestavení panelu DS202 a doplnění právních a číselných parametrů ochranných opatření.",
+  "sources": [
+    {
+      "id": "wto-accessions",
+      "publisher": "World Trade Organization",
+      "title": "Completed accessions under article XII since 1995",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/newmemb_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "panel-ds202",
+      "publisher": "World Trade Organization",
+      "title": "WT/DS202/R, Report of the Panel",
+      "url": "https://www.wto.org/english/tratop_e/dispu_e/202r_a_e.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-10-29"
+    },
+    {
+      "id": "us-proclamation-7585",
+      "publisher": "Office of the Federal Register",
+      "title": "Proclamation 7585 implementing the Korea line pipe agreement",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2002-08-30/pdf/02-22502.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-08-30"
+    },
+    {
+      "id": "us-proclamation-7273",
+      "publisher": "Office of the Federal Register",
+      "title": "Proclamation 7273 and accompanying message on certain steel wire rod",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2000-02-18/pdf/00-4199.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-02-18"
+    },
+    {
+      "id": "us-proclamation-7505",
+      "publisher": "Office of the Federal Register",
+      "title": "Proclamation 7505 allocating the tariff-rate quota for steel wire rod",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2001-11-28/pdf/FR-2001-11-28.pdf#page=7",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-11-28"
+    },
+    {
+      "id": "commission-2003",
+      "publisher": "European Commission",
+      "title": "COM(2003) 481 final, annual trade-defence report",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX%3A52003DC0481",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-08-07"
+    },
+    {
+      "id": "us-hts-2000",
+      "publisher": "United States International Trade Commission",
+      "title": "Harmonized Tariff Schedule of the United States (2000), chapter 73",
+      "url": "https://www.usitc.gov/tata/hts/archive/0000/000C73.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "us-hts-2001",
+      "publisher": "United States International Trade Commission",
+      "title": "Harmonized Tariff Schedule of the United States (2001), chapter 73",
+      "url": "https://www.usitc.gov/tata/hts/archive/0100/0100C73.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "us-hts-2002",
+      "publisher": "United States International Trade Commission",
+      "title": "Harmonized Tariff Schedule of the United States (2002), chapter 73",
+      "url": "https://www.usitc.gov/tata/hts/archive/0200/0200C73.pdf",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "wto-accession-ltu",
+      "record_set": "wto-accessions-2001",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-31",
+        "end": "2001-05-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-05-31",
+      "citations": [
+        {
+          "source_id": "wto-accessions",
+          "locator": "Lithuania, WT/ACC/LTU/54"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mda",
+      "record_set": "wto-accessions-2001",
+      "subject": {
+        "kind": "government",
+        "id": "MDA",
+        "source_label": "Moldova",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-26",
+        "end": "2001-07-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-07-26",
+      "citations": [
+        {
+          "source_id": "wto-accessions",
+          "locator": "Moldova, WT/ACC/MOL/39"
+        }
+      ]
+    },
+    {
+      "id": "ds202-panel-composition-confirmed",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.panel-composition-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-01-22",
+        "end": "2001-01-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-01-22",
+      "notes": "Datum potvrzuje zpráva panelu i oznámení WTO WT/DS202/5. Rozcestník s 22. červnem je v rozporu s primárním dokumentem.",
+      "citations": [
+        {
+          "source_id": "panel-ds202",
+          "locator": "paragraph 1.6 and footnote 5"
+        }
+      ]
+    },
+    {
+      "id": "ds202-korean-agreement-signed",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.implementing-agreement-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-07-29",
+        "end": "2002-07-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-07-29",
+      "citations": [
+        {
+          "source_id": "us-proclamation-7585",
+          "locator": "67 FR 56207, paragraph 3"
+        }
+      ]
+    },
+    {
+      "id": "ds202-korean-quota-1",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.in-quota-volume",
+      "period": {
+        "kind": "interval",
+        "start": "2002-09-01",
+        "end": "2002-11-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 31751733,
+      "unit": "kg",
+      "notes": "Kvóta pro dovoz dotčené položky z Korejské republiky.",
+      "citations": [
+        {
+          "source_id": "us-proclamation-7585",
+          "locator": "67 FR 56209, HTS 9903.73.25"
+        }
+      ]
+    },
+    {
+      "id": "ds202-korean-quota-2",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.in-quota-volume",
+      "period": {
+        "kind": "interval",
+        "start": "2002-12-01",
+        "end": "2003-03-01",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 31751733,
+      "unit": "kg",
+      "notes": "Navíc se přičetl nevyužitý objem předchozího období.",
+      "citations": [
+        {
+          "source_id": "us-proclamation-7585",
+          "locator": "67 FR 56209, HTS 9903.73.26"
+        }
+      ]
+    },
+    {
+      "id": "ds202-korean-over-quota-surcharge",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.additional-duty-rate",
+      "period": {
+        "kind": "interval",
+        "start": "2002-09-01",
+        "end": "2003-03-01",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 11,
+      "unit": "percentage points on customs value",
+      "notes": "Přičítá se k sazbě General z 7306.10.10 nebo 7306.10.50.",
+      "citations": [
+        {
+          "source_id": "us-proclamation-7585",
+          "locator": "67 FR 56209, HTS 9903.73.27"
+        }
+      ]
+    },
+    {
+      "id": "ds202-hts-73061010-base-2000",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.base-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.8,
+      "unit": "percent of customs value",
+      "notes": "Základní roční sazba uvedená v příslušném vydání HTS pro dovozy z Korejské republiky. Ochranný příplatek se eviduje zvlášť.",
+      "citations": [
+        {
+          "source_id": "us-hts-2000",
+          "locator": "Chapter 73, 7306.10.10, Rates of Duty 1—General"
+        }
+      ]
+    },
+    {
+      "id": "ds202-hts-73061050-base-2000",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.base-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "percent of customs value",
+      "notes": "Základní roční sazba uvedená v příslušném vydání HTS pro dovozy z Korejské republiky. Ochranný příplatek se eviduje zvlášť.",
+      "citations": [
+        {
+          "source_id": "us-hts-2000",
+          "locator": "Chapter 73, 7306.10.50, Rates of Duty 1—General"
+        }
+      ]
+    },
+    {
+      "id": "ds202-hts-73061010-base-2001",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.base-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.6,
+      "unit": "percent of customs value",
+      "notes": "Základní roční sazba uvedená v příslušném vydání HTS pro dovozy z Korejské republiky. Ochranný příplatek se eviduje zvlášť.",
+      "citations": [
+        {
+          "source_id": "us-hts-2001",
+          "locator": "Chapter 73, 7306.10.10, Rates of Duty 1—General"
+        }
+      ]
+    },
+    {
+      "id": "ds202-hts-73061050-base-2001",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.base-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.5,
+      "unit": "percent of customs value",
+      "notes": "Základní roční sazba uvedená v příslušném vydání HTS pro dovozy z Korejské republiky. Ochranný příplatek se eviduje zvlášť.",
+      "citations": [
+        {
+          "source_id": "us-hts-2001",
+          "locator": "Chapter 73, 7306.10.50, Rates of Duty 1—General"
+        }
+      ]
+    },
+    {
+      "id": "ds202-hts-73061010-base-2002",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.base-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.4,
+      "unit": "percent of customs value",
+      "notes": "Základní roční sazba uvedená v příslušném vydání HTS pro dovozy z Korejské republiky. Ochranný příplatek se eviduje zvlášť.",
+      "citations": [
+        {
+          "source_id": "us-hts-2002",
+          "locator": "Chapter 73, 7306.10.10, Rates of Duty 1—General"
+        }
+      ]
+    },
+    {
+      "id": "ds202-hts-73061050-base-2002",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.base-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "percent of customs value",
+      "notes": "Základní roční sazba uvedená v příslušném vydání HTS pro dovozy z Korejské republiky. Ochranný příplatek se eviduje zvlášť.",
+      "citations": [
+        {
+          "source_id": "us-hts-2002",
+          "locator": "Chapter 73, 7306.10.50, Rates of Duty 1—General"
+        }
+      ]
+    },
+    {
+      "id": "ds214-wire-rod-first-annual-quota",
+      "record_set": "ds214",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "United States — Steel Wire Rod and Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.in-quota-volume",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2001-02-28",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1580000,
+      "unit": "short tons",
+      "citations": [
+        {
+          "source_id": "us-proclamation-7273",
+          "locator": "Annex and February 16 message to Congress"
+        }
+      ]
+    },
+    {
+      "id": "ds214-wire-rod-country-allocation",
+      "record_set": "ds214",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "United States — Steel Wire Rod and Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.allocation-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-24",
+        "end": "2001-11-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-11-24",
+      "notes": "Změna přidělila podíl mimo jiné tehdejším 15 státům ES jako skupině.",
+      "citations": [
+        {
+          "source_id": "us-proclamation-7505",
+          "locator": "66 FR 59355, annex"
+        }
+      ]
+    },
+    {
+      "id": "ds214-wire-rod-agreement",
+      "record_set": "ds214",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "United States — Steel Wire Rod and Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.wire-rod-agreement",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": true,
+      "notes": "Komise uvádí dohodu v listopadu 2001 pro část případu týkající se drátu.",
+      "citations": [
+        {
+          "source_id": "commission-2003",
+          "locator": "section 12.1.2.7"
+        }
+      ]
+    },
+    {
+      "id": "ds214-commission-report",
+      "record_set": "ds214",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "United States — Steel Wire Rod and Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.status-reported-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-07",
+        "end": "2003-08-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-08-07",
+      "notes": "Podle zprávy Komise ES pozastavila své panelové řízení o trubkách během jednání. Zpráva neuvádí formální uzavření WTO.",
+      "citations": [
+        {
+          "source_id": "commission-2003",
+          "locator": "cover and section 12.1.2.7"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Najít doklad WTO, zda a kdy byl případ DS214 formálně uzavřen jako celek. Zpráva Komise rozlišuje dohodu o drátu a pozastavená jednání o trubkách.",
+    "Dohledat měsíční objem, proclenou hodnotu a skutečně vybraná cla podle původu a položky HTS, čerpání kvóty a dovozní ceny před a po změnách. Oddělit jiné antidumpingové a vyrovnávací poplatky.",
+    "Zbývá ověřit a integrovat členství po 1. lednu 2002."
+  ]
+}

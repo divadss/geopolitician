@@ -234,9 +234,12 @@ internal static class SecurityViews
     private static object? TradeCases(Scenario scenario, WorldState world, SecurityState security, string country,
         Dictionary<string, string> countries, bool live)
     {
-        if (scenario.Security?.TradeCases is not { IsEmpty: false } cases) return null;
+        if (scenario.Security is not { } definition) return null;
+        var cases = definition.TradeCases ?? [];
+        var archive = definition.TradeArchive ?? [];
+        if (cases.IsEmpty && archive.IsEmpty) return null;
         var ids = cases.Select(item => item.BodyId).ToHashSet(StringComparer.Ordinal);
-        var bodies = (scenario.Security.VotingBodies ?? []).Where(body => ids.Contains(body.Id))
+        var bodies = (definition.VotingBodies ?? []).Where(body => ids.Contains(body.Id))
             .ToDictionary(body => body.Id, StringComparer.Ordinal);
         string[] actions = ["trade-request", "trade-reply", "trade-talk", "trade-agree", "trade-panel"];
         return new
@@ -248,6 +251,10 @@ internal static class SecurityViews
                 return new { body.Id, body.Name, Member = member is not null, MemberSince = member?.From,
                     Source = body.UseHistoricalMembership ? body.Source : null };
             }),
+            Archive = archive.Where(item => item.IsVisible(country, world.Date))
+                .OrderBy(item => item.RequestedOn).ThenBy(item => item.Id, StringComparer.Ordinal)
+                .Select(item => new { item.Id, item.Title, item.Complainant, item.Respondent, item.RequestedOn,
+                    Milestones = item.Through(world.Date) }),
             Cases = cases.Where(item => item.AvailableOn <= world.Date && (item.Complainant == country || item.Respondent == country))
                 .Select(item =>
                 {

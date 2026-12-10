@@ -473,7 +473,7 @@ async function showDay(date: string) {
         </ul>
       </template>
       <TradePanel
-        v-if="profile.trade && (profile.trade.forums.length || profile.trade.cases.length)"
+        v-if="profile.trade && (profile.trade.forums.length || profile.trade.cases.length || profile.trade.archive.length)"
         :key="profile.countryId" :docket="profile.trade" :country-id="profile.countryId" :world-id="worldId"
         :revision="profile.revision" :editable="paused && profile.revision === revision"
         @updated="emit('updated')" @country="(id, name) => emit('diplomat', id, name)"

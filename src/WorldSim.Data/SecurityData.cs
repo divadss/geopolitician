@@ -142,6 +142,7 @@ internal static class SecurityData
         ValidateVoting(security, scenario.Start, governments);
         ValidateMembership(security, scenario.Start, governments);
         ValidateTradeCases(security, governments);
+        ValidateTradeArchive(security.TradeArchive ?? [], governments);
         ValidateAid(security, scenario.Start, regions);
         ValidateSanctions(security, scenario.Start, governments);
         ValidateAdministration(security, scenario, regions);
@@ -249,6 +250,22 @@ internal static class SecurityData
                     !body.Seats.Any(seat => seat.CountryId == item.Complainant && seat.IsHeld(item.AvailableOn)) ||
                     !body.Seats.Any(seat => seat.CountryId == item.Respondent && seat.IsHeld(item.AvailableOn))))
                 throw new InvalidDataException($"Invalid trade case {item.Id}.");
+        }
+    }
+
+    private static void ValidateTradeArchive(IEnumerable<HistoricalTradeCase> cases, HashSet<string> governments)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in cases)
+        {
+            if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id) || string.IsNullOrWhiteSpace(item.Title) ||
+                string.IsNullOrWhiteSpace(item.Complainant) || string.IsNullOrWhiteSpace(item.Respondent) ||
+                item.CountryIds.IsDefaultOrEmpty || item.CountryIds.Distinct(StringComparer.Ordinal).Count() != item.CountryIds.Length ||
+                item.CountryIds.Any(id => !governments.Contains(id)) || item.Milestones.IsDefaultOrEmpty ||
+                !item.Milestones.Any(row => row.On == item.RequestedOn) ||
+                item.Milestones.Any(row => string.IsNullOrWhiteSpace(row.Title) ||
+                    !Uri.TryCreate(row.Source, UriKind.Absolute, out var source) || source.Scheme != Uri.UriSchemeHttps))
+                throw new InvalidDataException($"Invalid historical trade case {item.Id}.");
         }
     }
 

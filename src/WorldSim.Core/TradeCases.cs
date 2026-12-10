@@ -1,7 +1,20 @@
+using System.Collections.Immutable;
+
 namespace WorldSim.Core;
 
 public sealed record TradeCaseDefinition(string Id, string Title, string BodyId, string Complainant, string Respondent,
     DateOnly AvailableOn, bool HistoricalRequest = false, string? Source = null);
+
+public sealed record TradeMilestone(DateOnly On, string Title, string Source, string? Detail = null);
+
+public sealed record HistoricalTradeCase(string Id, string Title, string Complainant, string Respondent,
+    DateOnly RequestedOn, ImmutableArray<string> CountryIds, ImmutableArray<TradeMilestone> Milestones)
+{
+    public bool IsVisible(string countryId, DateOnly date) => RequestedOn <= date && CountryIds.Contains(countryId);
+
+    public IEnumerable<TradeMilestone> Through(DateOnly date) =>
+        Milestones.Where(item => item.On <= date).OrderBy(item => item.On);
+}
 
 public sealed record TradeOrder(string CountryId, string CaseId, long ExpectedRevision);
 

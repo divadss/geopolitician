@@ -639,6 +639,8 @@ export interface EscalationAssessment { risk: number; level: string; politicalCo
 export type TradeAction = 'trade-request' | 'trade-reply' | 'trade-talk' | 'trade-agree' | 'trade-panel'
 
 export interface TradeDocket {
+  archive: { id: string; title: string; complainant: string; respondent: string; requestedOn: string;
+    milestones: { on: string; title: string; source: string; detail: string | null }[] }[]
   forums: { id: string; name: string; member: boolean; memberSince: string | null; source: string | null }[]
   cases: { id: string; title: string; forum: string; historicalRequest: boolean; source: string | null;
     complainant: string; complainantName: string; respondent: string; respondentName: string;
