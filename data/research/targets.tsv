@@ -99,6 +99,11 @@ m4-public-defense	government	VAT	Vatican City	Chybí záznam o státním souhrnu
 m4-public-defense	government	VCT	Saint Vincent and the Grenadines	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
 m4-public-defense	government	VUT	Vanuatu	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
 m4-public-defense	government	WSM	Samoa	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-military-bases	government	RUS	Russia	Ověřit součty po dobových okruzích, složkách a flotilách. Pokrýt také regiony bez výchozí posádky.	data/catalogs/armed-forces-1999.json;data/catalogs/security-2000.json
+m4-military-bases	region	RU-MOS	Moscow Oblast	Ověřit dobové základny a působnost velitelství. Hra připisuje oblasti 610 326 osob.	data/catalogs/armed-forces-1999.json;data/catalogs/security-2000.json
+m4-military-bases	region	RU-MOW	Moscow	Oddělit stavy v samotném městě od stavu okolní oblasti a celého okruhu.	data/catalogs/armed-forces-1999.json;data/catalogs/security-2000.json
+m4-military-bases	region	RU-KDA	Krasnodar Krai	Přezkoumat soustředění pozemních, leteckých a námořních sil a doložit jejich domovské základny.	data/catalogs/armed-forces-1999.json;data/catalogs/security-2000.json
+m4-military-bases	region	RU-SVE	Sverdlovsk	Ověřit stálé posádky a odlišit regionální stav od širšího okruhu.	data/catalogs/armed-forces-1999.json;data/catalogs/security-2000.json
 m4-force-inventories	government	CZE	Czechia	Stavy podle složek a regionů, hlavní dobové kategorie techniky.	data/catalogs/armed-forces-1999.json;data/catalogs/security-2000.json
 m4-force-inventories	government	SVK	Slovakia	Stavy podle složek a regionů, hlavní dobové kategorie techniky.	data/catalogs/armed-forces-1999.json;data/catalogs/security-2000.json
 m4-force-inventories	government	USA	United States	Stavy podle složek a regionů, hlavní dobové kategorie techniky. Počty a dobová příslušnost letadlových lodí, ponorek a ostatních hladinových lodí. Dobové státní souhrny jaderných hlavic a veřejně doložené hostitelské státy.	data/catalogs/armed-forces-1999.json;data/catalogs/security-2000.json
