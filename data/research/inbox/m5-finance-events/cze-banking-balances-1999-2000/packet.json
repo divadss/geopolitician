@@ -1,0 +1,1354 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-finance-events",
+  "batch_id": "cze-banking-balances-1999-2000",
+  "state": "ready",
+  "summary": "Rozvaha českého bankovního sektoru na přelomu let 1999 a 2000 a srovnávací řada ukazatelů likvidity, kapitálu a klasifikovaných úvěrů do konce roku 2000.",
+  "sources": [
+    {
+      "id": "cnb-annual-1999",
+      "publisher": "Česká národní banka",
+      "title": "Annual Report 1999",
+      "url": "https://www.cnb.cz/export/sites/cnb/en/about_cnb/.galleries/performance/annual_reports/download/vz_1999_en.pdf#page=65",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cnb-annual-2000",
+      "publisher": "Česká národní banka",
+      "title": "Annual Report 2000",
+      "url": "https://www.cnb.cz/export/sites/cnb/en/about_cnb/.galleries/performance/annual_reports/download/vz_2000_en.pdf#page=75",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-assets-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.assets",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2533778,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I (banking sector assets and liabilities), Total assets, 31 December 1999"
+        }
+      ],
+      "notes": "Banky s platnou licencí k 31. 12. 1999 včetně jejich zahraničních poboček. Částky výkazu jsou v milionech běžných Kč. Výroční zpráva uvádí údaje za rok 1999 před auditem."
+    },
+    {
+      "id": "cze-assets-1999-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.assets",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2513221,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Total assets, 31 December 1999"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-assets-2000-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.assets",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2719074,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Total assets, 31 December 2000"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-cash-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.cash",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 36907,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I (banking sector assets and liabilities), Cash, 31 December 1999"
+        }
+      ],
+      "notes": "Banky s platnou licencí k 31. 12. 1999 včetně jejich zahraničních poboček. Částky výkazu jsou v milionech běžných Kč. Výroční zpráva uvádí údaje za rok 1999 před auditem."
+    },
+    {
+      "id": "cze-cash-1999-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.cash",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 36903,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Cash, 31 December 1999"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-cash-2000-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.cash",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 34782,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Cash, 31 December 2000"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-required-reserves-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.required-reserves",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 28019,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I (banking sector assets and liabilities), Required reserves, 31 December 1999"
+        }
+      ],
+      "notes": "Banky s platnou licencí k 31. 12. 1999 včetně jejich zahraničních poboček. Částky výkazu jsou v milionech běžných Kč. Výroční zpráva uvádí údaje za rok 1999 před auditem."
+    },
+    {
+      "id": "cze-required-reserves-1999-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.required-reserves",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 28019,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Required reserves, 31 December 1999"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-required-reserves-2000-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.required-reserves",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 28442,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Required reserves, 31 December 2000"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-credits-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.credits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 943909,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I (banking sector assets and liabilities), Credits granted, 31 December 1999"
+        }
+      ],
+      "notes": "Banky s platnou licencí k 31. 12. 1999 včetně jejich zahraničních poboček. Částky výkazu jsou v milionech běžných Kč. Výroční zpráva uvádí údaje za rok 1999 před auditem."
+    },
+    {
+      "id": "cze-credits-1999-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.credits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 943881,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Credits granted, 31 December 1999"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-credits-2000-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.credits",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 952738,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Credits granted, 31 December 2000"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-client-credits-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.client-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 910742,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I (banking sector assets and liabilities), Credits granted to clients, 31 December 1999"
+        }
+      ],
+      "notes": "Banky s platnou licencí k 31. 12. 1999 včetně jejich zahraničních poboček. Částky výkazu jsou v milionech běžných Kč. Výroční zpráva uvádí údaje za rok 1999 před auditem."
+    },
+    {
+      "id": "cze-client-credits-1999-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.client-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 910714,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Credits granted to clients, 31 December 1999"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-client-credits-2000-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.client-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 886689,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Credits granted to clients, 31 December 2000"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-deposits-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.deposits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1314417,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I (banking sector assets and liabilities), Deposits received, 31 December 1999"
+        }
+      ],
+      "notes": "Banky s platnou licencí k 31. 12. 1999 včetně jejich zahraničních poboček. Částky výkazu jsou v milionech běžných Kč. Výroční zpráva uvádí údaje za rok 1999 před auditem."
+    },
+    {
+      "id": "cze-deposits-1999-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.deposits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1314557,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Deposits received, 31 December 1999"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-deposits-2000-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.deposits",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1408183,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Deposits received, 31 December 2000"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-client-deposits-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.client-deposits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1256585,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I (banking sector assets and liabilities), Deposits received from clients, 31 December 1999"
+        }
+      ],
+      "notes": "Banky s platnou licencí k 31. 12. 1999 včetně jejich zahraničních poboček. Částky výkazu jsou v milionech běžných Kč. Výroční zpráva uvádí údaje za rok 1999 před auditem."
+    },
+    {
+      "id": "cze-client-deposits-1999-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.client-deposits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1256719,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Deposits received from clients, 31 December 1999"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-client-deposits-2000-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.client-deposits",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1355125,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Deposits received from clients, 31 December 2000"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-interbank-financing-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.interbank-financing",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 492029,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I (banking sector assets and liabilities), Deposits and credits from banks, 31 December 1999"
+        }
+      ],
+      "notes": "Banky s platnou licencí k 31. 12. 1999 včetně jejich zahraničních poboček. Částky výkazu jsou v milionech běžných Kč. Výroční zpráva uvádí údaje za rok 1999 před auditem."
+    },
+    {
+      "id": "cze-interbank-financing-1999-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.interbank-financing",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 492039,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Deposits and credits from banks, 31 December 1999"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-interbank-financing-2000-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.interbank-financing",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 488213,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Deposits and credits from banks, 31 December 2000"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-equity-capital-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.equity-capital",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 87934,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I (banking sector assets and liabilities), Equity capital, 31 December 1999"
+        }
+      ],
+      "notes": "Banky s platnou licencí k 31. 12. 1999 včetně jejich zahraničních poboček. Částky výkazu jsou v milionech běžných Kč. Výroční zpráva uvádí údaje za rok 1999 před auditem."
+    },
+    {
+      "id": "cze-equity-capital-1999-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.equity-capital",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 86914,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Equity capital, 31 December 1999"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-equity-capital-2000-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.equity-capital",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 89111,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Equity capital, 31 December 2000"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-capital-funds-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-funds",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12958,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I (banking sector assets and liabilities), Capital funds, 31 December 1999"
+        }
+      ],
+      "notes": "Banky s platnou licencí k 31. 12. 1999 včetně jejich zahraničních poboček. Částky výkazu jsou v milionech běžných Kč. Výroční zpráva uvádí údaje za rok 1999 před auditem."
+    },
+    {
+      "id": "cze-capital-funds-1999-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-funds",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12958,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Capital funds, 31 December 1999"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-capital-funds-2000-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.capital-funds",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 17893,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Capital funds, 31 December 2000"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-reserve-funds-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.reserve-funds",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 67111,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I (banking sector assets and liabilities), Reserve funds, 31 December 1999"
+        }
+      ],
+      "notes": "Banky s platnou licencí k 31. 12. 1999 včetně jejich zahraničních poboček. Částky výkazu jsou v milionech běžných Kč. Výroční zpráva uvádí údaje za rok 1999 před auditem."
+    },
+    {
+      "id": "cze-reserve-funds-1999-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.reserve-funds",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 67105,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Reserve funds, 31 December 1999"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-reserve-funds-2000-2000",
+      "record_set": "cnb-2000-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.reserve-funds",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 60260,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table I (banking sector assets and liabilities), Reserve funds, 31 December 2000"
+        }
+      ],
+      "notes": "Srovnatelný rozsah tabulky I ve vydání za rok 2000, banky s platnou licencí k 31. 12. 2000 včetně zahraničních poboček. Odchylku od vydání za rok 1999 zachovej při volbě výchozí hodnoty."
+    },
+    {
+      "id": "cze-regulatory-capital-1999-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.regulatory-capital",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 133155,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Capital, 31 December 1999"
+        }
+      ],
+      "notes": "Regulatorní kapitál podle tabulky III s vyloučením poboček zahraničních bank. Pro rozvahu používej konzistentní účetní položky z tabulky I."
+    },
+    {
+      "id": "cze-regulatory-capital-2000-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.regulatory-capital",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 124379,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Capital, 31 December 2000"
+        }
+      ],
+      "notes": "Regulatorní kapitál podle tabulky III s vyloučením poboček zahraničních bank. Pro rozvahu používej konzistentní účetní položky z tabulky I."
+    },
+    {
+      "id": "cze-quick-assets-1999-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.quick-assets",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 611116,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Quick assets, 31 December 1999"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Rychlá aktiva zahrnují více než hotovost a povinné rezervy. Jsou v nich také běžné účty u jiných bank a krátkodobé cenné papíry."
+    },
+    {
+      "id": "cze-quick-assets-2000-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.quick-assets",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 669155,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Quick assets, 31 December 2000"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Rychlá aktiva zahrnují více než hotovost a povinné rezervy. Jsou v nich také běžné účty u jiných bank a krátkodobé cenné papíry."
+    },
+    {
+      "id": "cze-classified-credits-1999-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.classified-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 291061,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Classified credits, 31 December 1999"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Konsolidační banka je vyloučena. Úvěry zahrnují klienty, správní orgány a banky. Jmenovatel se liší od objemu úvěrů v tabulce I."
+    },
+    {
+      "id": "cze-classified-credits-2000-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.classified-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 254705,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Classified credits, 31 December 2000"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Konsolidační banka je vyloučena. Úvěry zahrnují klienty, správní orgány a banky. Jmenovatel se liší od objemu úvěrů v tabulce I."
+    },
+    {
+      "id": "cze-watch-credits-1999-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.watch-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 92124,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Watch, 31 December 1999"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Konsolidační banka je vyloučena. Úvěry zahrnují klienty, správní orgány a banky. Jmenovatel se liší od objemu úvěrů v tabulce I."
+    },
+    {
+      "id": "cze-watch-credits-2000-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.watch-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 84171,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Watch, 31 December 2000"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Konsolidační banka je vyloučena. Úvěry zahrnují klienty, správní orgány a banky. Jmenovatel se liší od objemu úvěrů v tabulce I."
+    },
+    {
+      "id": "cze-substandard-credits-1999-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.substandard-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 39379,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Substandard, 31 December 1999"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Konsolidační banka je vyloučena. Úvěry zahrnují klienty, správní orgány a banky. Jmenovatel se liší od objemu úvěrů v tabulce I."
+    },
+    {
+      "id": "cze-substandard-credits-2000-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.substandard-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 55263,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Substandard, 31 December 2000"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Konsolidační banka je vyloučena. Úvěry zahrnují klienty, správní orgány a banky. Jmenovatel se liší od objemu úvěrů v tabulce I."
+    },
+    {
+      "id": "cze-doubtful-credits-1999-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.doubtful-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 38433,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Doubtful, 31 December 1999"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Konsolidační banka je vyloučena. Úvěry zahrnují klienty, správní orgány a banky. Jmenovatel se liší od objemu úvěrů v tabulce I."
+    },
+    {
+      "id": "cze-doubtful-credits-2000-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.doubtful-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 26205,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Doubtful, 31 December 2000"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Konsolidační banka je vyloučena. Úvěry zahrnují klienty, správní orgány a banky. Jmenovatel se liší od objemu úvěrů v tabulce I."
+    },
+    {
+      "id": "cze-loss-credits-1999-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.loss-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 121125,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Loss, 31 December 1999"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Konsolidační banka je vyloučena. Úvěry zahrnují klienty, správní orgány a banky. Jmenovatel se liší od objemu úvěrů v tabulce I."
+    },
+    {
+      "id": "cze-loss-credits-2000-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.loss-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 89066,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Loss, 31 December 2000"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Konsolidační banka je vyloučena. Úvěry zahrnují klienty, správní orgány a banky. Jmenovatel se liší od objemu úvěrů v tabulce I."
+    },
+    {
+      "id": "cze-classified-credits-share-1999-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.classified-credits-share",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 32.15,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Classified credits as % of total credits, 31 December 1999"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Konsolidační banka je vyloučena. Úvěry zahrnují klienty, správní orgány a banky. Jmenovatel se liší od objemu úvěrů v tabulce I."
+    },
+    {
+      "id": "cze-classified-credits-share-2000-2000",
+      "record_set": "cnb-2000-prudential",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.classified-credits-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 29.47,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III (selected prudential indicators), Classified credits as % of total credits, 31 December 2000"
+        }
+      ],
+      "notes": "Užší soubor tabulky III. Konsolidační banka je vyloučena. Úvěry zahrnují klienty, správní orgány a banky. Jmenovatel se liší od objemu úvěrů v tabulce I."
+    }
+  ],
+  "open_questions": [
+    "Dohledat souhrn vlastního kapitálu v jednotné účetní definici včetně nerozděleného zisku a vykázané ztráty. Účetní kapitál, rezervní fondy a regulatorní kapitál zatím ponechat oddělené.",
+    "Sjednotit základ pro stav úvěrů, nesplácené pohledávky a tvorbu opravných položek. Kategorie watch patří mezi klasifikované úvěry podle definice ČNB a sama o sobě neprokazuje nesplácení.",
+    "Doložit měsíční čerpání nových úvěrů, splátky jistiny, placené úroky, odpisy a přesuny pohledávek mimo sledovaný soubor. Změna ročních stavů odpovídá součtu více toků.",
+    "Pro převody spojené s řešením krize IPB ověřit účinnost, částky a protistrany zvlášť pro záruky, likviditní podporu a skutečné rozpočtové výdaje."
+  ]
+}
