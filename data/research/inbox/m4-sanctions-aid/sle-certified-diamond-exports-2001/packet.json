@@ -1,0 +1,642 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-sanctions-aid",
+  "batch_id": "sle-certified-diamond-exports-2001",
+  "state": "ready",
+  "summary": "Fyzický a hodnotový vývoz certifikovaných surových diamantů ze Sierry Leone. Měsíční údaje GGDO za leden až červen 2001 a doložené souhrny.",
+  "sources": [
+    {
+      "id": "un-2001-794",
+      "publisher": "Government of Sierra Leone / United Nations Security Council",
+      "title": "S/2001/794: Second Review of the new Certificate of Origin regime and Government Gold and Diamond Office monthly export table",
+      "url": "https://digitallibrary.un.org/record/447078/files/S_2001_794-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-08-16"
+    },
+    {
+      "id": "un-2002-38",
+      "publisher": "Government of Sierra Leone / United Nations Security Council",
+      "title": "S/2002/38: Third Review of the new Certificate of Origin regime",
+      "url": "https://digitallibrary.un.org/record/456158/files/S_2002_38-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-01-09"
+    }
+  ],
+  "records": [
+    {
+      "id": "sle-certified-diamonds-2001-01-quantity",
+      "record_set": "sle-certified-diamonds-2001-01",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-quantity",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13486.1,
+      "unit": "carats",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, January, Total Carats"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-01-value",
+      "record_set": "sle-certified-diamonds-2001-01",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1991773.84,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, January, Total Value ($)"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-01-unit-value",
+      "record_set": "sle-certified-diamonds-2001-01",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-unit-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 147.69,
+      "unit": "USD_current_per_carat",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, January, Price/Carat"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-02-quantity",
+      "record_set": "sle-certified-diamonds-2001-02",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-quantity",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15384.67,
+      "unit": "carats",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, February, Total Carats"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-02-value",
+      "record_set": "sle-certified-diamonds-2001-02",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1909276.29,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, February, Total Value ($)"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-02-unit-value",
+      "record_set": "sle-certified-diamonds-2001-02",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-unit-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 124.1,
+      "unit": "USD_current_per_carat",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, February, Price/Carat"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-03-quantity",
+      "record_set": "sle-certified-diamonds-2001-03",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-quantity",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20055.63,
+      "unit": "carats",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, March, Total Carats"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-03-value",
+      "record_set": "sle-certified-diamonds-2001-03",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2685334.87,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, March, Total Value ($)"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-03-unit-value",
+      "record_set": "sle-certified-diamonds-2001-03",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-unit-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 133.89,
+      "unit": "USD_current_per_carat",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, March, Price/Carat"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-04-quantity",
+      "record_set": "sle-certified-diamonds-2001-04",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-quantity",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14440.58,
+      "unit": "carats",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, April, Total Carats"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-04-value",
+      "record_set": "sle-certified-diamonds-2001-04",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1821327.48,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, April, Total Value ($)"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-04-unit-value",
+      "record_set": "sle-certified-diamonds-2001-04",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-unit-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 126.12,
+      "unit": "USD_current_per_carat",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, April, Price/Carat"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-05-quantity",
+      "record_set": "sle-certified-diamonds-2001-05",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-quantity",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 16996.96,
+      "unit": "carats",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, May, Total Carats"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-05-value",
+      "record_set": "sle-certified-diamonds-2001-05",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2156765.0,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, May, Total Value ($)"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-05-unit-value",
+      "record_set": "sle-certified-diamonds-2001-05",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-unit-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 126.89,
+      "unit": "USD_current_per_carat",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, May, Price/Carat"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-06-quantity",
+      "record_set": "sle-certified-diamonds-2001-06",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-quantity",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15652.29,
+      "unit": "carats",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, June, Total Carats"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-06-value",
+      "record_set": "sle-certified-diamonds-2001-06",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2154917.36,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, June, Total Value ($)"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-2001-06-unit-value",
+      "record_set": "sle-certified-diamonds-2001-06",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-unit-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 137.67,
+      "unit": "USD_current_per_carat",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, June, Price/Carat"
+        }
+      ],
+      "notes": "Původní vykázaný měsíční údaj GGDO pro legální vývoz surových neopracovaných diamantů pod certifikačním režimem."
+    },
+    {
+      "id": "sle-certified-diamonds-h1-2001-quantity",
+      "record_set": "sle-certified-diamonds-h1-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-quantity",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-06-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 96016.23,
+      "unit": "carats",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, TOTAL"
+        }
+      ],
+      "notes": "Publikovaný součet leden–červen. Jde o součet stejných měsíců, které mají samostatné řádky."
+    },
+    {
+      "id": "sle-certified-diamonds-h1-2001-value",
+      "record_set": "sle-certified-diamonds-h1-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-06-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 12719394.84,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, TOTAL"
+        }
+      ],
+      "notes": "Publikovaný součet leden–červen. Jde o součet stejných měsíců, které mají samostatné řádky."
+    },
+    {
+      "id": "sle-certified-diamonds-jan-nov-2001-quantity",
+      "record_set": "sle-certified-diamonds-jan-nov-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-quantity",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-11-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 205850.49,
+      "unit": "carats",
+      "citations": [
+        {
+          "source_id": "un-2002-38",
+          "locator": "enclosure, p. 5, paragraph 16"
+        }
+      ],
+      "notes": "Přímý součet za leden až listopad. U peněžní hodnoty zdroj v této větě vynechal řádovou jednotku."
+    },
+    {
+      "id": "sle-certified-diamonds-jan-nov-2001-value",
+      "record_set": "sle-certified-diamonds-jan-nov-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-11-30",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": 23990000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "un-2002-38",
+          "locator": "enclosure, p. 5, paragraph 16"
+        },
+        {
+          "source_id": "un-2001-794",
+          "locator": "p. 6, GGDO monthly export table, TOTAL"
+        }
+      ],
+      "estimation": {
+        "search": "Listopadový souhrn, předcházející přesná pololetní řada a kumulativní hodnota v téže větě.",
+        "method": "23,99 × 1 000 000 USD. Půlroční minimum činí 12 719 394,84 USD. Kumulativní vývoz od spuštění režimu je v téže pasáži vykázán v hodnotě 30,52 milionu USD. Z běžných řádových jednotek vyhovují pouze miliony.",
+        "assumptions": [
+          "Půlroční a jedenáctiměsíční údaje používají srovnatelnou definici certifikovaného vývozu.",
+          "Číslo je zaokrouhlené na dvě desetinná místa v milionech USD."
+        ],
+        "confidence": "high",
+        "interval": {
+          "lower": 23985000,
+          "upper": 23995000
+        }
+      },
+      "notes": "Zdroj tiskne 23.99 USD bez řádové jednotky. Ukládáme odhad v milionech USD."
+    }
+  ],
+  "open_questions": [
+    "Dohledat jednotlivé měsíce červenec až prosinec 2001, 2002 a 2003. Půlroční a jedenáctiměsíční souhrn mají překryv.",
+    "Prověřit řádovou jednotku peněžního údaje 23,99 v listopadovém souhrnu. Uložený odhad v milionech USD je odvozen z doložených souhrnů."
+  ]
+}

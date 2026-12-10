@@ -89,6 +89,38 @@
       "url": "https://digitallibrary.un.org/record/431298/files/S_2000_1195-EN.pdf",
       "accessed_on": "2026-12-10",
       "published_on": "2000-12-20"
+    },
+    {
+      "id": "un-2000-966",
+      "publisher": "United Nations Security Council",
+      "title": "S/2000/966: Notification of no objection to the diamond certificate regime",
+      "url": "https://digitallibrary.un.org/record/424261/files/S_2000_966-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-10-06"
+    },
+    {
+      "id": "un-2000-1151",
+      "publisher": "Government of Sierra Leone / United Nations Security Council",
+      "title": "S/2000/1151: New Certification Regime for the Export of Sierra Leone Diamonds",
+      "url": "https://digitallibrary.un.org/record/429055/files/S_2000_1151-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-12-04"
+    },
+    {
+      "id": "un-2001-127",
+      "publisher": "Government of Sierra Leone / United Nations Security Council",
+      "title": "S/2001/127: First Review of the new Certificate of Origin Regime for the Trade in Sierra Leone Diamonds",
+      "url": "https://digitallibrary.un.org/record/433108/files/S_2001_127-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-02-12"
+    },
+    {
+      "id": "un-2001-300",
+      "publisher": "United Nations Security Council",
+      "title": "S/2001/300: Sanctions Committee confirmation that the Certificate of Origin regime was in operation",
+      "url": "https://digitallibrary.un.org/record/436390/files/S_2001_300-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-03-30"
     }
   ],
   "records": [
@@ -927,7 +959,7 @@
           "locator": "Annex, section B, paragraph 3"
         }
       ],
-      "notes": "Měsíc, od kterého režim podle vlády Sierry Leone fungoval. Přesný den rozhodnutí sankčního výboru o výjimce zůstává k ověření."
+      "notes": "Čtvrtá revize uvádí měsíc. První revize uvádí zahájení systému 12. října 2000."
     },
     {
       "id": "sle-un-rough-diamonds-official-export-exemption",
@@ -953,7 +985,7 @@
           "locator": "p. 20, section F, paragraph 100"
         }
       ],
-      "notes": "Zdroj výslovně uvádí říjen 2000. Přesný den rozhodnutí ani první dodávky neuvádí."
+      "notes": "Zpětný souhrn panelu po měsících. Navazující záznamy uvádějí samostatně oznámení výjimky a zahájení režimu podle primárních dokumentů."
     },
     {
       "id": "sle-un-rough-diamonds-first-certified-shipment",
@@ -979,10 +1011,272 @@
           "locator": "p. 20, section F, paragraph 100"
         }
       ],
-      "notes": "Zdroj výslovně uvádí říjen 2000. Přesný den rozhodnutí ani první dodávky neuvádí."
+      "notes": "Panel datuje příjezd do Antverp na konec října. Dvě vládní zprávy uvádějí odlišné dny prvního vývozu ze Sierry Leone."
+    },
+    {
+      "id": "sle-un-rough-diamonds-proposal-submitted",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-proposal-submitted-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-08-04",
+        "end": "2000-08-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-08-04",
+      "citations": [
+        {
+          "source_id": "un-2000-966",
+          "locator": "p. 1, first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "sle-un-rough-diamonds-proposal-supplemented",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-proposal-supplemented-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-09-20",
+        "end": "2000-09-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-09-20",
+      "citations": [
+        {
+          "source_id": "un-2000-966",
+          "locator": "p. 1, first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "sle-un-rough-diamonds-first-committee-review",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-committee-review-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-08-09",
+        "end": "2000-08-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-08-09",
+      "citations": [
+        {
+          "source_id": "un-2000-966",
+          "locator": "p. 1, second substantive paragraph"
+        }
+      ],
+      "notes": "První projednání návrhu na 16. schůzi výboru."
+    },
+    {
+      "id": "sle-un-rough-diamonds-second-committee-review",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-committee-review-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-09-29",
+        "end": "2000-09-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-09-29",
+      "citations": [
+        {
+          "source_id": "un-2000-966",
+          "locator": "p. 1, second substantive paragraph"
+        }
+      ],
+      "notes": "Druhé projednání návrhu na 18. schůzi výboru."
+    },
+    {
+      "id": "sle-un-rough-diamonds-no-objection-notified",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-exemption-notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-10-06",
+        "end": "2000-10-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-10-06",
+      "citations": [
+        {
+          "source_id": "un-2000-966",
+          "locator": "p. 1, heading and second substantive paragraph"
+        },
+        {
+          "source_id": "un-2001-300",
+          "locator": "p. 1, first substantive paragraph"
+        }
+      ],
+      "notes": "Výbor oznámil, že proti režimu nevznáší námitku a certifikovaný vývoz spadá pod výjimku. Požádal o šíření vzorů před obnovením vývozu."
+    },
+    {
+      "id": "sle-un-rough-diamonds-proposed-start-date",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-exemption-proposed-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-10-12",
+        "end": "2000-10-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-10-12",
+      "citations": [
+        {
+          "source_id": "un-2000-1151",
+          "locator": "enclosure, p. 4, paragraph 7"
+        }
+      ],
+      "notes": "Vláda Sierry Leone navrhla tento den jako začátek uplatňování výjimky."
+    },
+    {
+      "id": "sle-un-rough-diamonds-operation-date",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-operation-start-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-10-12",
+        "end": "2000-10-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-10-12",
+      "citations": [
+        {
+          "source_id": "un-2001-127",
+          "locator": "enclosure, p. 3, paragraph 1"
+        }
+      ],
+      "notes": "Den spuštění systému podle první vládní revize."
+    },
+    {
+      "id": "sle-un-rough-diamonds-committee-operation-review",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-operation-confirmed-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-21",
+        "end": "2001-03-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-03-21",
+      "citations": [
+        {
+          "source_id": "un-2001-300",
+          "locator": "p. 1, second substantive paragraph"
+        }
+      ],
+      "notes": "Výbor na 21. schůzi shledal certifikační režim v účinném provozu."
+    },
+    {
+      "id": "sle-un-rough-diamonds-first-export-initial-report",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.first-certified-export-date",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "2000-10-23",
+      "citations": [
+        {
+          "source_id": "un-2000-1151",
+          "locator": "enclosure, p. 4, paragraph 8"
+        }
+      ],
+      "notes": "Vládní zprávy o prvních vyvezených zásilkách uvádějí dva různé dny. Doklad příjezdu do Antverp je samostatný."
+    },
+    {
+      "id": "sle-un-rough-diamonds-first-export-first-review",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.first-certified-export-date",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "2000-10-12",
+      "citations": [
+        {
+          "source_id": "un-2001-127",
+          "locator": "enclosure, p. 3, paragraph 2"
+        }
+      ],
+      "notes": "Vládní zprávy o prvních vyvezených zásilkách uvádějí dva různé dny. Doklad příjezdu do Antverp je samostatný."
     }
   ],
   "open_questions": [
-    "Přesný den oznámení sankčního výboru RB OSN se v použitých zdrojích neuvádí. Říjen 2000 potvrzuje vláda Sierry Leone a panel odborníků OSN."
+    "Oznámení výboru má datum 6. října 2000 a první revize uvádí provoz systému od 12. října. Ověřit přesný den fyzického odeslání první zásilky v celním nebo obchodním registru. Počáteční zpráva uvádí 23. října a první revize 12. října. Přesný den příjezdu do Antverp je otevřený."
   ]
 }
