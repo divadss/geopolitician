@@ -9091,7 +9091,7 @@
           "locator": "time=2001 | geo=BA | unit=PC | ww_tp=URB_CS | freq=A"
         }
       ],
-      "notes": "Připojení k veřejnému městskému sběru odpadních vod. Hodnota je převzata v jednotce vydavatele."
+      "notes": "Připojení k veřejnému městskému sběru odpadních vod. Pro rok 2001 uvádí zdroj 16,14 % pro sběr, 26,62 % pro městské a ostatní čištění a 57,25 % pro ukazatel nepřipojení. Tyto tři publikované podíly jsou vedeny bez bilanční úpravy. Hodnota je převzata v jednotce vydavatele."
     },
     {
       "id": "eurostat-water-service-bel-1999-sewerage-urban-collection-share",
@@ -10522,7 +10522,7 @@
           "locator": "time=2001 | geo=BA | unit=THS | ww_tp=URB_CS | freq=A"
         }
       ],
-      "notes": "Připojení k veřejnému městskému sběru odpadních vod. Hodnota je převzata v jednotce vydavatele."
+      "notes": "Připojení k veřejnému městskému sběru odpadních vod. Pro rok 2001 uvádí zdroj 16,14 % pro sběr, 26,62 % pro městské a ostatní čištění a 57,25 % pro ukazatel nepřipojení. Tyto tři publikované podíly jsou vedeny bez bilanční úpravy. Hodnota je převzata v jednotce vydavatele."
     },
     {
       "id": "eurostat-water-service-bel-1999-sewerage-urban-collection-population",
@@ -11953,7 +11953,7 @@
           "locator": "time=2001 | geo=BA | unit=PC | ww_tp=URB_OTH_CS | freq=A"
         }
       ],
-      "notes": "Připojení k městským a ostatním čistírnám podle definice tabulky. Hodnota je převzata v jednotce vydavatele."
+      "notes": "Připojení k městským a ostatním čistírnám podle definice tabulky. Pro rok 2001 uvádí zdroj 16,14 % pro sběr, 26,62 % pro městské a ostatní čištění a 57,25 % pro ukazatel nepřipojení. Tyto tři publikované podíly jsou vedeny bez bilanční úpravy. Hodnota je převzata v jednotce vydavatele."
     },
     {
       "id": "eurostat-water-service-bel-1999-wastewater-treatment-urban-and-other-share",
@@ -13546,7 +13546,7 @@
           "locator": "time=2001 | geo=BA | unit=THS | ww_tp=URB_OTH_CS | freq=A"
         }
       ],
-      "notes": "Připojení k městským a ostatním čistírnám podle definice tabulky. Hodnota je převzata v jednotce vydavatele."
+      "notes": "Připojení k městským a ostatním čistírnám podle definice tabulky. Pro rok 2001 uvádí zdroj 16,14 % pro sběr, 26,62 % pro městské a ostatní čištění a 57,25 % pro ukazatel nepřipojení. Tyto tři publikované podíly jsou vedeny bez bilanční úpravy. Hodnota je převzata v jednotce vydavatele."
     },
     {
       "id": "eurostat-water-service-che-1999-wastewater-treatment-urban-and-other-population",
@@ -13897,7 +13897,7 @@
           "locator": "time=2001 | geo=BA | unit=PC | ww_tp=URB_OTH_CS_NC | freq=A"
         }
       ],
-      "notes": "Ukazatel tabulky pro nepřipojení k městskému a ostatnímu čištění. Jeho jmenovatel se kontroluje proti veřejné kanalizaci. Hodnota je převzata v jednotce vydavatele."
+      "notes": "Ukazatel tabulky pro nepřipojení k městskému a ostatnímu čištění. Jeho jmenovatel se kontroluje proti veřejné kanalizaci. Pro rok 2001 uvádí zdroj 16,14 % pro sběr, 26,62 % pro městské a ostatní čištění a 57,25 % pro ukazatel nepřipojení. Tyto tři publikované podíly jsou vedeny bez bilanční úpravy. Hodnota je převzata v jednotce vydavatele."
     },
     {
       "id": "eurostat-water-service-bel-1999-wastewater-treatment-not-connected-to-urban-and-other-share",
@@ -15598,7 +15598,7 @@
           "locator": "time=2001 | geo=BA | unit=THS | ww_tp=URB_OTH_CS_NC | freq=A"
         }
       ],
-      "notes": "Ukazatel tabulky pro nepřipojení k městskému a ostatnímu čištění. Jeho jmenovatel se kontroluje proti veřejné kanalizaci. Hodnota je převzata v jednotce vydavatele."
+      "notes": "Ukazatel tabulky pro nepřipojení k městskému a ostatnímu čištění. Jeho jmenovatel se kontroluje proti veřejné kanalizaci. Pro rok 2001 uvádí zdroj 16,14 % pro sběr, 26,62 % pro městské a ostatní čištění a 57,25 % pro ukazatel nepřipojení. Tyto tři publikované podíly jsou vedeny bez bilanční úpravy. Hodnota je převzata v jednotce vydavatele."
     },
     {
       "id": "eurostat-water-service-bel-1999-wastewater-treatment-not-connected-to-urban-and-other-population",
@@ -32991,7 +32991,7 @@
   ],
   "open_questions": [
     "Doplnit původní krajské výkazy vodovodů, kanalizace a bytového fondu.",
-    "Sběr odpadních vod odpovídá součtu městského čištění a nezpracované části do 0,1 publikované jednotky u 48 z 54 ověřitelných kombinací. Větší rozdíly se týkají Španělska, Švýcarska a Bulharska. Ověřit národní definice a rozsah. Zdrojové podíly se přebírají samostatně.",
+    "Sběr odpadních vod odpovídá součtu městského čištění a nezpracované části do 0,1 publikované jednotky u 48 z 54 ověřitelných kombinací. Větší rozdíly se týkají Bosny a Hercegoviny, Španělska, Švýcarska a Bulharska. Ověřit národní definice a rozsah. Zdrojové podíly se přebírají samostatně.",
     "Pro přepočet procent na obyvatelstvo potvrdit použitý jmenovatel v národním výkazu."
   ]
 }
