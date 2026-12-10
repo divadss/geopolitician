@@ -9,8 +9,8 @@ m3-boundaries	partial	2026-12-10	inbox/m3-boundaries/opening-civil-administratio
 m3-flags	partial	2026-12-10	inbox/m3-flags/opening-flags-kos-psx-sah-srb-tls/packet.json	Dobové srovnání pro KOS, PSX, SAH, SRB a TLS, včetně symbolu správce OSN, paralelní správy a dat pozdějších právních dokladů.	Ověřit dobové snímky, původní symbolové předpisy a práva k vyobrazením. Navázat českými kraji.
 m3-physical	open	2026-12-10	-	-	-
 m3-money	open	2026-12-10	-	-	-
-m3-transport	open	2026-12-10	-	-	-
-m3-opening-statistics	open	2026-12-10	-	-	-
+m3-transport	partial	2026-12-10	inbox/m3-transport/waw-passengers-and-operations-1999/packet.json	Varšava–Okęcie: provoz 1999, nominální kapacita a datování změny názvu.	Doplnit 2000 a náklad, pražské letiště, vybrané železniční stanice a přístavy.
+m3-opening-statistics	partial	2026-12-10	inbox/m3-opening-statistics/cze-svk-regional-accounts-2000-2001/packet.json	Česko a Slovensko: všech 22 krajů, regionální HDP a zaměstnanost 2000–2001, vybrané přímé stavy k 1. lednu.	Sčítání, důchody domácností, rok 1999 a historické přiřazení změněných oblastí.
 m1-work-services	open	2026-12-10	-	-	-
 m2-elections	open	2026-12-10	-	-	-
 m2-institutions-safety	open	2026-12-10	-	-	-

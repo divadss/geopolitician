@@ -1,0 +1,3371 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-opening-statistics",
+  "batch_id": "cze-svk-regional-accounts-2000-2001",
+  "state": "ready",
+  "summary": "Regionální HDP a zaměstnanost za 2000–2001 pro všech 14 českých a 8 slovenských krajů. Doplňkové přímé populační stavy k 1. lednu tam, kde je Eurostat uvádí.",
+  "sources": [
+    {
+      "id": "euro-opening-gdp",
+      "publisher": "Eurostat",
+      "title": "Gross domestic product (GDP) at current market prices by NUTS 3 region",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gdp?lang=en&sinceTimePeriod=1999&untilTimePeriod=2001&geo=CZ010&geo=CZ020&geo=CZ031&geo=CZ032&geo=CZ041&geo=CZ042&geo=CZ051&geo=CZ052&geo=CZ053&geo=CZ063&geo=CZ064&geo=CZ071&geo=CZ072&geo=CZ080&geo=SK010&geo=SK021&geo=SK022&geo=SK023&geo=SK031&geo=SK032&geo=SK041&geo=SK042&unit=MIO_EUR",
+      "accessed_on": "2026-12-10",
+      "edition": "Eurostat API updated 2026-02-10T11:00:00+0100"
+    },
+    {
+      "id": "euro-opening-empl",
+      "publisher": "Eurostat",
+      "title": "Employment (thousand persons) by NUTS 3 region",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3empers?lang=en&sinceTimePeriod=1999&untilTimePeriod=2001&geo=CZ010&geo=CZ020&geo=CZ031&geo=CZ032&geo=CZ041&geo=CZ042&geo=CZ051&geo=CZ052&geo=CZ053&geo=CZ063&geo=CZ064&geo=CZ071&geo=CZ072&geo=CZ080&geo=SK010&geo=SK021&geo=SK022&geo=SK023&geo=SK031&geo=SK032&geo=SK041&geo=SK042&wstatus=EMP&nace_r2=TOTAL&unit=THS",
+      "accessed_on": "2026-12-10",
+      "edition": "Eurostat API updated 2026-07-31T23:00:00+0200"
+    },
+    {
+      "id": "euro-opening-pop",
+      "publisher": "Eurostat",
+      "title": "Population on 1 January by broad age group, sex and NUTS 3 region",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_pjanaggr3?lang=en&sinceTimePeriod=1999&untilTimePeriod=2001&geo=CZ010&geo=CZ020&geo=CZ031&geo=CZ032&geo=CZ041&geo=CZ042&geo=CZ051&geo=CZ052&geo=CZ053&geo=CZ063&geo=CZ064&geo=CZ071&geo=CZ072&geo=CZ080&geo=SK010&geo=SK021&geo=SK022&geo=SK023&geo=SK031&geo=SK032&geo=SK041&geo=SK042&age=TOTAL&sex=T",
+      "accessed_on": "2026-12-10",
+      "edition": "Eurostat API updated 2026-11-19T23:00:00+0100"
+    },
+    {
+      "id": "euro-esa2010",
+      "publisher": "Eurostat",
+      "title": "Regional economic accounts — ESA 2010 metadata",
+      "url": "https://ec.europa.eu/eurostat/cache/metadata/en/reg_eco10_esms.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "euro-pop-method",
+      "publisher": "Eurostat",
+      "title": "Regional demography — metadata",
+      "url": "https://ec.europa.eu/eurostat/cache/metadata/en/demo_r_gind3_esms.htm",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "opening-cz010-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz010-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15172.51,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ010, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz010-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz010-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17419.4,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ010, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz020-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz020-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7366.39,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ020, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz020-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz020-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8312,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ020, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz031-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz031-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3872.81,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ031, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz031-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz031-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4296.97,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ031, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz032-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz032-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3382.47,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ032, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz032-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz032-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3835.78,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ032, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz041-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz041-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1712.68,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ041, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz041-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz041-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1859.65,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ041, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz042-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz042-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4461.13,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ042, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz042-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz042-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4913.53,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ042, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz051-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz051-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2573.11,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ051, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz051-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz051-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2880.99,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ051, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz052-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz052-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3378.25,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ052, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz052-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz052-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3752.71,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ052, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz053-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz053-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2847.19,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ053, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz053-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz053-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3193.95,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ053, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz063-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz063-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "partial"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2821.3,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ063, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz063-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz063-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "partial"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3298.11,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ063, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz064-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz064-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "partial"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6779.58,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ064, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz064-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz064-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "partial"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7657.25,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ064, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz071-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz071-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "partial"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3351.68,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ071, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz071-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz071-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "partial"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3724.19,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ071, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz072-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz072-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3197.46,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ072, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz072-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz072-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3614.92,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ072, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz080-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz080-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "partial"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6492.64,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ080, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz080-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-cz080-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "partial"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7311.18,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=CZ080, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-sk010-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk010-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5790.74,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK010, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk010-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk010-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6073.7,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK010, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk021-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk021-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2327.53,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK021, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk021-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk021-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2447.75,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK021, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk022-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk022-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2384.21,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK022, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk022-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk022-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2543.53,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK022, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk023-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk023-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2496.18,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK023, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk023-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk023-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2619.6,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK023, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk031-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk031-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2324.96,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK031, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk031-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk031-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2519.04,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK031, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk032-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk032-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2239.44,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK032, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk032-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk032-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2415.29,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK032, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk041-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk041-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1961.43,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK041, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk041-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk041-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2112.21,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK041, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk042-2000-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk042-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2844.09,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK042, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-sk042-2001-gdp-nama-10r-3gdp",
+      "record_set": "opening-sk042-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3138.22,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "euro-opening-gdp",
+          "locator": "nama_10r_3gdp, freq=A, unit=MIO_EUR, geo=SK042, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Measurement unit; Reference period"
+        }
+      ],
+      "notes": "Regionální HDP v milionech EUR v běžných cenách, v metodice ESA 2010. Hodnota roku používá jednotku EUR zdroje, bez dodatečného přepočtu na CZK či SKK."
+    },
+    {
+      "id": "opening-cz010-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz010-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 782.03,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ010, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz010-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz010-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 771.07,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ010, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz020-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz020-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 487.95,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ020, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz020-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz020-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 499.53,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ020, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz031-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz031-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 296.39,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ031, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz031-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz031-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 293.51,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ031, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz032-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz032-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 270.56,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ032, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz032-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz032-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 270.01,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ032, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz041-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz041-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 153.7,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ041, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz041-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz041-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 151.45,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ041, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz042-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz042-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 340.94,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ042, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz042-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz042-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 346.76,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ042, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz051-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz051-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 199.45,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ051, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz051-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz051-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 200.85,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ051, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz052-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz052-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 266.75,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ052, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz052-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz052-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 263.42,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ052, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz053-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz053-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 229.04,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ053, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz053-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz053-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 231.23,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ053, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz063-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz063-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "partial"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 230.95,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ063, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz063-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz063-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "partial"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 232.01,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ063, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz064-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz064-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "partial"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 534.94,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ064, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz064-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz064-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "partial"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 523.34,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ064, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz071-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz071-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "partial"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 270.06,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ071, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz071-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz071-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "partial"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 271.82,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ071, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz072-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz072-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 271.87,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ072, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz072-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz072-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 269.41,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ072, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz080-2000-persons-nama-10r-3empers",
+      "record_set": "opening-cz080-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "partial"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 524.73,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ080, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz080-2001-persons-nama-10r-3empers",
+      "record_set": "opening-cz080-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "partial"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 521.98,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=CZ080, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-sk010-2000-persons-nama-10r-3empers",
+      "record_set": "opening-sk010-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 362.94,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK010, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk010-2001-persons-nama-10r-3empers",
+      "record_set": "opening-sk010-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 379.38,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK010, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk021-2000-persons-nama-10r-3empers",
+      "record_set": "opening-sk021-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 198.42,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK021, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk021-2001-persons-nama-10r-3empers",
+      "record_set": "opening-sk021-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 200.62,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK021, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk022-2000-persons-nama-10r-3empers",
+      "record_set": "opening-sk022-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 228.6,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK022, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk022-2001-persons-nama-10r-3empers",
+      "record_set": "opening-sk022-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 230.13,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK022, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk023-2000-persons-nama-10r-3empers",
+      "record_set": "opening-sk023-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 243.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK023, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk023-2001-persons-nama-10r-3empers",
+      "record_set": "opening-sk023-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 240.53,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK023, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk031-2000-persons-nama-10r-3empers",
+      "record_set": "opening-sk031-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 247.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK031, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk031-2001-persons-nama-10r-3empers",
+      "record_set": "opening-sk031-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 242.33,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK031, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk032-2000-persons-nama-10r-3empers",
+      "record_set": "opening-sk032-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 241.91,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK032, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk032-2001-persons-nama-10r-3empers",
+      "record_set": "opening-sk032-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 239.34,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK032, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk041-2000-persons-nama-10r-3empers",
+      "record_set": "opening-sk041-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 243.27,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK041, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk041-2001-persons-nama-10r-3empers",
+      "record_set": "opening-sk041-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 239.48,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK041, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk042-2000-persons-nama-10r-3empers",
+      "record_set": "opening-sk042-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 259.41,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK042, time=2000"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-sk042-2001-persons-nama-10r-3empers",
+      "record_set": "opening-sk042-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "employment.persons.domestic-concept",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 264.71,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "euro-opening-empl",
+          "locator": "nama_10r_3empers, freq=A, unit=THS, wstatus=EMP, nace_r2=TOTAL, geo=SK042, time=2001"
+        },
+        {
+          "source_id": "euro-esa2010",
+          "locator": "Statistical presentation; Statistical concepts and definitions"
+        }
+      ],
+      "notes": "Celkový počet zaměstnaných osob všech odvětví, tisíce osob, územní pojetí regionální produkce. Ukazatel pracovních míst podle regionálních účtů."
+    },
+    {
+      "id": "opening-cz010-2000-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz010-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1186855,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ010, time=2000"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-cz010-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz010-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1170476,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ010, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-cz020-2000-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz020-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1111354,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ020, time=2000"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-cz020-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz020-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1121591,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ020, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-cz031-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz031-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 625293,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ031, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-cz032-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz032-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 550804,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ032, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-cz041-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz041-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 304433,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ041, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-cz042-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz042-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 820380,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ042, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-cz051-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz051-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 428247,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ051, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-cz052-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz052-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 550892,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ052, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-cz053-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz053-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 508261,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ053, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-cz063-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz063-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "partial"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 512233,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ063, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz064-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz064-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "partial"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1135045,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ064, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz071-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz071-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "partial"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 644066,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ071, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz072-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz072-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 595023,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ072, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-cz080-2000-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz080-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "partial"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1281410,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ080, time=2000"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-cz080-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-cz080-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "partial"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1265283,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=CZ080, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště. Kód NUTS je dostupný v současné klasifikaci. Pro změněné české hranice doložit shodu s historickým regionem před sloučením ukazatelů."
+    },
+    {
+      "id": "opening-sk010-2000-population-demo-r-pjanaggr3",
+      "record_set": "opening-sk010-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 616982,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=SK010, time=2000"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    },
+    {
+      "id": "opening-sk010-2001-population-demo-r-pjanaggr3",
+      "record_set": "opening-sk010-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.january-first",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 598781,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "euro-opening-pop",
+          "locator": "demo_r_pjanaggr3, freq=A, unit=NR, sex=T, age=TOTAL, geo=SK010, time=2001"
+        },
+        {
+          "source_id": "euro-pop-method",
+          "locator": "Statistical population; Reference period"
+        }
+      ],
+      "notes": "Stav k 1. lednu, obě pohlaví a všechny věkové skupiny, podle regionu bydliště."
+    }
+  ],
+  "open_questions": [
+    "Doplnit sčítání v obou zemích s přesným okamžikem, definicí bydliště, regionálním součtem a převodem hranic.",
+    "Získat regionální důchody domácností, údaje 1999 a chybějící slovenské stavy obyvatel z národních ročenek.",
+    "Před integrací ověřit hranice 2000 u čtyř dotčených českých krajů."
+  ]
+}

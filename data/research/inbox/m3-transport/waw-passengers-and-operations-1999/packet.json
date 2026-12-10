@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-transport",
+  "batch_id": "waw-passengers-and-operations-1999",
+  "state": "ready",
+  "summary": "Historické počty cestujících a letových operací ve Varšavě podle provozovatele, kapacita a přejmenování.",
+  "sources": [
+    {
+      "id": "waw-operator-history",
+      "publisher": "Polish Airports S.A.",
+      "title": "History of Warsaw Chopin Airport",
+      "url": "https://www.lotnisko-chopina.pl/en/history/",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "warsaw-airport-opening-passengers-1999",
+      "record_set": "warsaw-airport-opening",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Warsaw Airport / Warszawa-Okęcie",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4000000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "waw-operator-history",
+          "locator": "Chronology of the 1990s, paragraph “The new terminal was opened on 1 July 1992”"
+        }
+      ],
+      "notes": "Provozovatel uvádí zaokrouhlené 4 miliony cestujících v roce 1999. Detail příletů, odletů a tranzitu ve zdroji chybí."
+    },
+    {
+      "id": "warsaw-airport-opening-operations-1999",
+      "record_set": "warsaw-airport-opening",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Warsaw Airport / Warszawa-Okęcie",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.flight-operations",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 68180,
+      "unit": "flight_operations",
+      "citations": [
+        {
+          "source_id": "waw-operator-history",
+          "locator": "Chronology of the 1990s, paragraph “The new terminal was opened on 1 July 1992”"
+        }
+      ],
+      "notes": "Dobový počet letových operací podle provozovatele, bez rozpisu komerčních letů."
+    },
+    {
+      "id": "warsaw-airport-opening-terminal-1992",
+      "record_set": "warsaw-airport-opening",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Warsaw Airport / Warszawa-Okęcie",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal-opening-date",
+      "period": {
+        "kind": "event",
+        "start": "1992-07-01",
+        "end": "1992-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1992-07-01",
+      "citations": [
+        {
+          "source_id": "waw-operator-history",
+          "locator": "Chronology of the 1990s, paragraph “The new terminal was opened on 1 July 1992”"
+        }
+      ],
+      "notes": "Datum otevření terminálu, k němuž se váže vývoj provozu v 90. letech."
+    },
+    {
+      "id": "warsaw-airport-opening-terminal-capacity-1990s",
+      "record_set": "warsaw-airport-opening",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Warsaw Airport / Warszawa-Okęcie",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal-passenger-capacity",
+      "period": {
+        "kind": "interval",
+        "start": "1992-07-01",
+        "end": "1999-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 5500000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "waw-operator-history",
+          "locator": "Chronology of the 1990s, paragraph “The new terminal was opened on 1 July 1992”"
+        }
+      ],
+      "notes": "Kapacita dosažená po rozšíření odbavovacích přepážek v popisovaném období. Přesné datum zvýšení kapacity provozovatel neuvádí."
+    },
+    {
+      "id": "warsaw-airport-opening-chopin-name",
+      "record_set": "warsaw-airport-opening",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Warsaw Airport / Warszawa-Okęcie",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.renaming",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Renamed in honour of Frederic Chopin in 2001.",
+      "citations": [
+        {
+          "source_id": "waw-operator-history",
+          "locator": "Chronology of the 2000s, paragraph “In 2001, the airport was renamed”"
+        }
+      ],
+      "notes": "Provozovatel datuje formální registraci dnešního názvu na leden 2010."
+    }
+  ],
+  "open_questions": [
+    "Dohledat nezaokrouhlený počet cestujících, náklad a členění provozu za 1999–2000. Úplná roční řada Eurostat avia_paoa a avia_gooa pro tyto roky chybí.",
+    "Prověřit provozní výkazy pražského letiště a dobové výkazy středoevropských železničních uzlů."
+  ]
+}
