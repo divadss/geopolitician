@@ -1,0 +1,1649 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-food-balances",
+  "batch_id": "chn-maize-marketing-year-and-2001-usda-vintages",
+  "state": "ready",
+  "summary": "Dobová vydání USDA potvrzují říjen až září pro čínskou kukuřici. Červnové a prosincové vydání z roku 2001 dokládají také původní odhady a jejich změny.",
+  "sources": [
+    {
+      "id": "usda-grain-2001-06",
+      "publisher": "USDA Foreign Agricultural Service",
+      "title": "Grain: World Markets and Trade, 2001-06",
+      "url": "https://esmis.nal.usda.gov/sites/default/release-files/zs25x844t/jh343s77b/1r66j1548/grain-market-06-01-2001.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "usda-grain-2001-12",
+      "publisher": "USDA Foreign Agricultural Service",
+      "title": "Grain: World Markets and Trade, 2001-12",
+      "url": "https://esmis.nal.usda.gov/sites/default/release-files/zs25x844t/jq085k36v/hh63sw34r/grain-market-12-01-2001.pdf",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "chn-maize-fas-2001-06-my-1999-harvest-area",
+      "record_set": "chn-maize-fas-2001-06-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.harvest-area",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 25.9,
+      "unit": "million_hectares",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Area Harvested"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-1999-harvest-yield",
+      "record_set": "chn-maize-fas-2001-06-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.harvest-yield",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 4.9,
+      "unit": "tonnes_per_hectare",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Yield"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-1999-production",
+      "record_set": "chn-maize-fas-2001-06-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.production",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 128.1,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Production"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-1999-imports",
+      "record_set": "chn-maize-fas-2001-06-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.imports",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Imports — Mkt Yr."
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-1999-imports-international-trade-year",
+      "record_set": "chn-maize-fas-2001-06-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.imports.international-trade-year",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Imports — Trade Yr."
+        }
+      ],
+      "notes": "Mezinárodní obchodní rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-1999-exports",
+      "record_set": "chn-maize-fas-2001-06-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.exports",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 9.9,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Exports — Mkt Yr."
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-1999-exports-international-trade-year",
+      "record_set": "chn-maize-fas-2001-06-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.exports.international-trade-year",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 9.9,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Exports — Trade Yr."
+        }
+      ],
+      "notes": "Mezinárodní obchodní rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-1999-use-feed",
+      "record_set": "chn-maize-fas-2001-06-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.use.feed",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 90.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Domestic Feed Use"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-1999-use-domestic",
+      "record_set": "chn-maize-fas-2001-06-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.use.domestic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 118.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Domestic Total Use"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-1999-stock-closing",
+      "record_set": "chn-maize-fas-2001-06-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.stock.closing",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 102.3,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Ending Stocks"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2000-harvest-area",
+      "record_set": "chn-maize-fas-2001-06-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.harvest-area",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 24.0,
+      "unit": "million_hectares",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Area Harvested"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2000-harvest-yield",
+      "record_set": "chn-maize-fas-2001-06-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.harvest-yield",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 4.4,
+      "unit": "tonnes_per_hectare",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Yield"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2000-production",
+      "record_set": "chn-maize-fas-2001-06-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.production",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 106.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Production"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2000-imports",
+      "record_set": "chn-maize-fas-2001-06-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.imports",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 0.2,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Imports — Mkt Yr."
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2000-imports-international-trade-year",
+      "record_set": "chn-maize-fas-2001-06-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.imports.international-trade-year",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 0.2,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Imports — Trade Yr."
+        }
+      ],
+      "notes": "Mezinárodní obchodní rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2000-exports",
+      "record_set": "chn-maize-fas-2001-06-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.exports",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 7.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Exports — Mkt Yr."
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2000-exports-international-trade-year",
+      "record_set": "chn-maize-fas-2001-06-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.exports.international-trade-year",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 7.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Exports — Trade Yr."
+        }
+      ],
+      "notes": "Mezinárodní obchodní rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2000-use-feed",
+      "record_set": "chn-maize-fas-2001-06-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.use.feed",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 93.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Domestic Feed Use"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2000-use-domestic",
+      "record_set": "chn-maize-fas-2001-06-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.use.domestic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 120.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Domestic Total Use"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2000-stock-closing",
+      "record_set": "chn-maize-fas-2001-06-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.stock.closing",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 81.5,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Ending Stocks"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2001-harvest-area",
+      "record_set": "chn-maize-fas-2001-06-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.harvest-area",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 24.5,
+      "unit": "million_hectares",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Area Harvested"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2001-harvest-yield",
+      "record_set": "chn-maize-fas-2001-06-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.harvest-yield",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 4.7,
+      "unit": "tonnes_per_hectare",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Yield"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2001-production",
+      "record_set": "chn-maize-fas-2001-06-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.production",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 115.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Production"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2001-imports",
+      "record_set": "chn-maize-fas-2001-06-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.imports",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 0.2,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Imports — Mkt Yr."
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2001-imports-international-trade-year",
+      "record_set": "chn-maize-fas-2001-06-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.imports.international-trade-year",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 0.2,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Imports — Trade Yr."
+        }
+      ],
+      "notes": "Mezinárodní obchodní rok říjen až září. Dobový stav vydání 2001-06. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2001-exports",
+      "record_set": "chn-maize-fas-2001-06-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.exports",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 3.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Exports — Mkt Yr."
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2001-exports-international-trade-year",
+      "record_set": "chn-maize-fas-2001-06-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.exports.international-trade-year",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 3.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Exports — Trade Yr."
+        }
+      ],
+      "notes": "Mezinárodní obchodní rok říjen až září. Dobový stav vydání 2001-06. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2001-use-feed",
+      "record_set": "chn-maize-fas-2001-06-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.use.feed",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 96.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Domestic Feed Use"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2001-use-domestic",
+      "record_set": "chn-maize-fas-2001-06-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.use.domestic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 123.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Domestic Total Use"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-06-my-2001-stock-closing",
+      "record_set": "chn-maize-fas-2001-06-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.stock.closing",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 70.7,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-06",
+          "locator": "PDF page 41, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Ending Stocks"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-06. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-1999-harvest-area",
+      "record_set": "chn-maize-fas-2001-12-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.harvest-area",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 25.9,
+      "unit": "million_hectares",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Area Harvested"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-1999-harvest-yield",
+      "record_set": "chn-maize-fas-2001-12-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.harvest-yield",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 4.9,
+      "unit": "tonnes_per_hectare",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Yield"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-1999-production",
+      "record_set": "chn-maize-fas-2001-12-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.production",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 128.1,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Production"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-1999-imports",
+      "record_set": "chn-maize-fas-2001-12-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.imports",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Imports — Mkt Yr."
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-1999-imports-international-trade-year",
+      "record_set": "chn-maize-fas-2001-12-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.imports.international-trade-year",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Imports — Trade Yr."
+        }
+      ],
+      "notes": "Mezinárodní obchodní rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-1999-exports",
+      "record_set": "chn-maize-fas-2001-12-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.exports",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 9.9,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Exports — Mkt Yr."
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-1999-exports-international-trade-year",
+      "record_set": "chn-maize-fas-2001-12-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.exports.international-trade-year",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 9.9,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Exports — Trade Yr."
+        }
+      ],
+      "notes": "Mezinárodní obchodní rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-1999-use-feed",
+      "record_set": "chn-maize-fas-2001-12-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.use.feed",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 90.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Domestic Feed Use"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-1999-use-domestic",
+      "record_set": "chn-maize-fas-2001-12-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.use.domestic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 118.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Domestic Total Use"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-1999-stock-closing",
+      "record_set": "chn-maize-fas-2001-12-my-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.stock.closing",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 102.3,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 1999/00, Ending Stocks"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2000-harvest-area",
+      "record_set": "chn-maize-fas-2001-12-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.harvest-area",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 23.1,
+      "unit": "million_hectares",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Area Harvested"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2000-harvest-yield",
+      "record_set": "chn-maize-fas-2001-12-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.harvest-yield",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 4.6,
+      "unit": "tonnes_per_hectare",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Yield"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2000-production",
+      "record_set": "chn-maize-fas-2001-12-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.production",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 106.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Production"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2000-imports",
+      "record_set": "chn-maize-fas-2001-12-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.imports",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Imports — Mkt Yr."
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2000-imports-international-trade-year",
+      "record_set": "chn-maize-fas-2001-12-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.imports.international-trade-year",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 0.1,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Imports — Trade Yr."
+        }
+      ],
+      "notes": "Mezinárodní obchodní rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2000-exports",
+      "record_set": "chn-maize-fas-2001-12-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.exports",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 7.3,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Exports — Mkt Yr."
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2000-exports-international-trade-year",
+      "record_set": "chn-maize-fas-2001-12-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.exports.international-trade-year",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 7.3,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Exports — Trade Yr."
+        }
+      ],
+      "notes": "Mezinárodní obchodní rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2000-use-feed",
+      "record_set": "chn-maize-fas-2001-12-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.use.feed",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 93.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Domestic Feed Use"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2000-use-domestic",
+      "record_set": "chn-maize-fas-2001-12-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.use.domestic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 120.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Domestic Total Use"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2000-stock-closing",
+      "record_set": "chn-maize-fas-2001-12-my-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.stock.closing",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 81.1,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2000/01, Ending Stocks"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2001-harvest-area",
+      "record_set": "chn-maize-fas-2001-12-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.harvest-area",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 23.5,
+      "unit": "million_hectares",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Area Harvested"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2001-harvest-yield",
+      "record_set": "chn-maize-fas-2001-12-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.harvest-yield",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 4.6,
+      "unit": "tonnes_per_hectare",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Yield"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2001-production",
+      "record_set": "chn-maize-fas-2001-12-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.production",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 108.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Production"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2001-imports",
+      "record_set": "chn-maize-fas-2001-12-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.imports",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Imports — Mkt Yr."
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2001-imports-international-trade-year",
+      "record_set": "chn-maize-fas-2001-12-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.imports.international-trade-year",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Imports — Trade Yr."
+        }
+      ],
+      "notes": "Mezinárodní obchodní rok říjen až září. Dobový stav vydání 2001-12. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2001-exports",
+      "record_set": "chn-maize-fas-2001-12-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.exports",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 3.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Exports — Mkt Yr."
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2001-exports-international-trade-year",
+      "record_set": "chn-maize-fas-2001-12-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.exports.international-trade-year",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 3.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Exports — Trade Yr."
+        }
+      ],
+      "notes": "Mezinárodní obchodní rok říjen až září. Dobový stav vydání 2001-12. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2001-use-feed",
+      "record_set": "chn-maize-fas-2001-12-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.use.feed",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 97.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Domestic Feed Use"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2001-use-domestic",
+      "record_set": "chn-maize-fas-2001-12-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.use.domestic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 124.0,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Domestic Total Use"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    },
+    {
+      "id": "chn-maize-fas-2001-12-my-2001-stock-closing",
+      "record_set": "chn-maize-fas-2001-12-my-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "food.maize.marketing-year.historical-release.stock.closing",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 63.1,
+      "unit": "million_tonnes",
+      "citations": [
+        {
+          "source_id": "usda-grain-2001-12",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT), 2001/02, Ending Stocks"
+        }
+      ],
+      "notes": "Místní hospodářský rok říjen až září. Dobový stav vydání 2001-12. Období 2001/02 je v dobovém vydání průběžnou prognózou či odhadem."
+    }
+  ],
+  "open_questions": [
+    "Ověřit dobové měsíční hranice čínské rýže a egyptské pšenice, kukuřice a rýže.",
+    "Při kalibraci rozlišovat stav znalostí v konkrétním vydání USDA a následné revize PSD."
+  ]
+}

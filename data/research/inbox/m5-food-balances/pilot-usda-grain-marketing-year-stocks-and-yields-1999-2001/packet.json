@@ -18,6 +18,13 @@
       "title": "Grain: World Markets and Trade, methodology and marketing years",
       "url": "https://apps.fas.usda.gov/psdonline/circulars/grain.pdf",
       "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "usda-grain-dec-2001",
+      "publisher": "USDA Foreign Agricultural Service",
+      "title": "Grain: World Markets and Trade, December 2001, historical edition",
+      "url": "https://esmis.nal.usda.gov/sites/default/release-files/zs25x844t/jq085k36v/hh63sw34r/grain-market-12-01-2001.pdf",
+      "accessed_on": "2026-12-10"
     }
   ],
   "records": [
@@ -2262,9 +2269,9 @@
       "metric": "food.maize.marketing-year.harvest-area",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 25904,
@@ -2273,9 +2280,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 004 (Area Harvested)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-1999-attr-020",
@@ -2289,9 +2300,9 @@
       "metric": "food.maize.marketing-year.stock.opening",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 122877,
@@ -2300,9 +2311,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 020 (Beginning Stocks)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen. Zásoba k prvnímu nebo poslednímu dni příslušného místního období podle ukazatele."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS. Zásoba k prvnímu nebo poslednímu dni příslušného místního období podle ukazatele."
     },
     {
       "id": "psd-my-chn-maize-1999-attr-028",
@@ -2316,9 +2331,9 @@
       "metric": "food.maize.marketing-year.production",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 128086,
@@ -2327,9 +2342,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 028 (Production)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-1999-attr-057",
@@ -2343,9 +2362,9 @@
       "metric": "food.maize.marketing-year.imports",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 71,
@@ -2354,9 +2373,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 057 (Imports)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-1999-attr-086",
@@ -2370,9 +2393,9 @@
       "metric": "food.maize.marketing-year.supply.total",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 251034,
@@ -2381,9 +2404,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 086 (Total Supply)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-1999-attr-088",
@@ -2397,9 +2424,9 @@
       "metric": "food.maize.marketing-year.exports",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 9935,
@@ -2408,9 +2435,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 088 (Exports)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-1999-attr-125",
@@ -2424,9 +2455,9 @@
       "metric": "food.maize.marketing-year.use.domestic",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 117300,
@@ -2435,9 +2466,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 125 (Domestic Consumption)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-1999-attr-130",
@@ -2451,9 +2486,9 @@
       "metric": "food.maize.marketing-year.use.feed",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 89500,
@@ -2462,9 +2497,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 130 (Feed Dom. Consumption)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-1999-attr-176",
@@ -2478,9 +2517,9 @@
       "metric": "food.maize.marketing-year.stock.closing",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 123799,
@@ -2489,9 +2528,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 176 (Ending Stocks)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen. Zásoba k prvnímu nebo poslednímu dni příslušného místního období podle ukazatele."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS. Zásoba k prvnímu nebo poslednímu dni příslušného místního období podle ukazatele."
     },
     {
       "id": "psd-my-chn-maize-1999-attr-178",
@@ -2505,9 +2548,9 @@
       "metric": "food.maize.marketing-year.distribution.total",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 251034,
@@ -2516,9 +2559,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 178 (Total Distribution)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-1999-attr-184",
@@ -2532,9 +2579,9 @@
       "metric": "food.maize.marketing-year.harvest-yield",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 4.94,
@@ -2543,9 +2590,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 184 (Yield)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-1999-attr-192",
@@ -2559,9 +2610,9 @@
       "metric": "food.maize.marketing-year.use.food-seed-industrial",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 27800,
@@ -2570,9 +2621,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 192 (FSI Consumption)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen. Součet potravinářského, osivového a průmyslového užití."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS. Součet potravinářského, osivového a průmyslového užití."
     },
     {
       "id": "psd-my-chn-maize-1999-identity-residual",
@@ -2586,9 +2641,9 @@
       "metric": "food.maize.marketing-year.balance-residual",
       "period": {
         "kind": "interval",
-        "start": "1999-01-01",
-        "end": "2000-12-31",
-        "precision": "year"
+        "start": "1999-10-01",
+        "end": "2000-09-30",
+        "precision": "month"
       },
       "status": "qualified-estimate",
       "value": 0,
@@ -2597,6 +2652,10 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 1999, Attribute_ID 020, 028, 057, 088, 125, 176"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
       "estimation": {
@@ -2607,7 +2666,7 @@
         ],
         "confidence": "high"
       },
-      "notes": "Zdrojové označení Market_Year 1999. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 1999/2000. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2000-attr-004",
@@ -2621,9 +2680,9 @@
       "metric": "food.maize.marketing-year.harvest-area",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 23056,
@@ -2632,9 +2691,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 004 (Area Harvested)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2000-attr-020",
@@ -2648,9 +2711,9 @@
       "metric": "food.maize.marketing-year.stock.opening",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 123799,
@@ -2659,9 +2722,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 020 (Beginning Stocks)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen. Zásoba k prvnímu nebo poslednímu dni příslušného místního období podle ukazatele."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS. Zásoba k prvnímu nebo poslednímu dni příslušného místního období podle ukazatele."
     },
     {
       "id": "psd-my-chn-maize-2000-attr-028",
@@ -2675,9 +2742,9 @@
       "metric": "food.maize.marketing-year.production",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 106000,
@@ -2686,9 +2753,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 028 (Production)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2000-attr-057",
@@ -2702,9 +2773,9 @@
       "metric": "food.maize.marketing-year.imports",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 89,
@@ -2713,9 +2784,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 057 (Imports)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2000-attr-086",
@@ -2729,9 +2804,9 @@
       "metric": "food.maize.marketing-year.supply.total",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 229888,
@@ -2740,9 +2815,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 086 (Total Supply)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2000-attr-088",
@@ -2756,9 +2835,9 @@
       "metric": "food.maize.marketing-year.exports",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 7276,
@@ -2767,9 +2846,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 088 (Exports)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2000-attr-125",
@@ -2783,9 +2866,9 @@
       "metric": "food.maize.marketing-year.use.domestic",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 120240,
@@ -2794,9 +2877,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 125 (Domestic Consumption)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2000-attr-130",
@@ -2810,9 +2897,9 @@
       "metric": "food.maize.marketing-year.use.feed",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 92000,
@@ -2821,9 +2908,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 130 (Feed Dom. Consumption)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2000-attr-176",
@@ -2837,9 +2928,9 @@
       "metric": "food.maize.marketing-year.stock.closing",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 102372,
@@ -2848,9 +2939,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 176 (Ending Stocks)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen. Zásoba k prvnímu nebo poslednímu dni příslušného místního období podle ukazatele."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS. Zásoba k prvnímu nebo poslednímu dni příslušného místního období podle ukazatele."
     },
     {
       "id": "psd-my-chn-maize-2000-attr-178",
@@ -2864,9 +2959,9 @@
       "metric": "food.maize.marketing-year.distribution.total",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 229888,
@@ -2875,9 +2970,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 178 (Total Distribution)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2000-attr-184",
@@ -2891,9 +2990,9 @@
       "metric": "food.maize.marketing-year.harvest-yield",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 4.6,
@@ -2902,9 +3001,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 184 (Yield)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2000-attr-192",
@@ -2918,9 +3021,9 @@
       "metric": "food.maize.marketing-year.use.food-seed-industrial",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 28240,
@@ -2929,9 +3032,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 192 (FSI Consumption)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen. Součet potravinářského, osivového a průmyslového užití."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS. Součet potravinářského, osivového a průmyslového užití."
     },
     {
       "id": "psd-my-chn-maize-2000-identity-residual",
@@ -2945,9 +3052,9 @@
       "metric": "food.maize.marketing-year.balance-residual",
       "period": {
         "kind": "interval",
-        "start": "2000-01-01",
-        "end": "2001-12-31",
-        "precision": "year"
+        "start": "2000-10-01",
+        "end": "2001-09-30",
+        "precision": "month"
       },
       "status": "qualified-estimate",
       "value": 0,
@@ -2956,6 +3063,10 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2000, Attribute_ID 020, 028, 057, 088, 125, 176"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
       "estimation": {
@@ -2966,7 +3077,7 @@
         ],
         "confidence": "high"
       },
-      "notes": "Zdrojové označení Market_Year 2000. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2000/2001. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2001-attr-004",
@@ -2980,9 +3091,9 @@
       "metric": "food.maize.marketing-year.harvest-area",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 24282,
@@ -2991,9 +3102,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 004 (Area Harvested)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2001-attr-020",
@@ -3007,9 +3122,9 @@
       "metric": "food.maize.marketing-year.stock.opening",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 102372,
@@ -3018,9 +3133,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 020 (Beginning Stocks)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen. Zásoba k prvnímu nebo poslednímu dni příslušného místního období podle ukazatele."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS. Zásoba k prvnímu nebo poslednímu dni příslušného místního období podle ukazatele."
     },
     {
       "id": "psd-my-chn-maize-2001-attr-028",
@@ -3034,9 +3153,9 @@
       "metric": "food.maize.marketing-year.production",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 114088,
@@ -3045,9 +3164,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 028 (Production)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2001-attr-057",
@@ -3061,9 +3184,9 @@
       "metric": "food.maize.marketing-year.imports",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 39,
@@ -3072,9 +3195,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 057 (Imports)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2001-attr-086",
@@ -3088,9 +3215,9 @@
       "metric": "food.maize.marketing-year.supply.total",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 216499,
@@ -3099,9 +3226,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 086 (Total Supply)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2001-attr-088",
@@ -3115,9 +3246,9 @@
       "metric": "food.maize.marketing-year.exports",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 8611,
@@ -3126,9 +3257,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 088 (Exports)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2001-attr-125",
@@ -3142,9 +3277,9 @@
       "metric": "food.maize.marketing-year.use.domestic",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 123100,
@@ -3153,9 +3288,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 125 (Domestic Consumption)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2001-attr-130",
@@ -3169,9 +3308,9 @@
       "metric": "food.maize.marketing-year.use.feed",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 94000,
@@ -3180,9 +3319,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 130 (Feed Dom. Consumption)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2001-attr-176",
@@ -3196,9 +3339,9 @@
       "metric": "food.maize.marketing-year.stock.closing",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 84788,
@@ -3207,9 +3350,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 176 (Ending Stocks)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen. Zásoba k prvnímu nebo poslednímu dni příslušného místního období podle ukazatele."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS. Zásoba k prvnímu nebo poslednímu dni příslušného místního období podle ukazatele."
     },
     {
       "id": "psd-my-chn-maize-2001-attr-178",
@@ -3223,9 +3370,9 @@
       "metric": "food.maize.marketing-year.distribution.total",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 216499,
@@ -3234,9 +3381,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 178 (Total Distribution)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2001-attr-184",
@@ -3250,9 +3401,9 @@
       "metric": "food.maize.marketing-year.harvest-yield",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 4.7,
@@ -3261,9 +3412,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 184 (Yield)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-chn-maize-2001-attr-192",
@@ -3277,9 +3432,9 @@
       "metric": "food.maize.marketing-year.use.food-seed-industrial",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "documented",
       "value": 29100,
@@ -3288,9 +3443,13 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 192 (FSI Consumption)"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen. Součet potravinářského, osivového a průmyslového užití."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS. Součet potravinářského, osivového a průmyslového užití."
     },
     {
       "id": "psd-my-chn-maize-2001-identity-residual",
@@ -3304,9 +3463,9 @@
       "metric": "food.maize.marketing-year.balance-residual",
       "period": {
         "kind": "interval",
-        "start": "2001-01-01",
-        "end": "2002-12-31",
-        "precision": "year"
+        "start": "2001-10-01",
+        "end": "2002-09-30",
+        "precision": "month"
       },
       "status": "qualified-estimate",
       "value": 0,
@@ -3315,6 +3474,10 @@
         {
           "source_id": "usda-psd-grains",
           "locator": "Commodity_Code 0440000, Country_Code CH, Market_Year 2001, Attribute_ID 020, 028, 057, 088, 125, 176"
+        },
+        {
+          "source_id": "usda-grain-dec-2001",
+          "locator": "PDF page 43, Corn Supply and Disappearance, China (MY OCT/SEPT) 1999/00–2001/02"
         }
       ],
       "estimation": {
@@ -3325,7 +3488,7 @@
         ],
         "confidence": "high"
       },
-      "notes": "Zdrojové označení Market_Year 2001. Hranice jsou dvouletý obal pro přiřazení hospodářského roku, přesný začátek a konec vyžadují dobový pramen."
+      "notes": "Hospodářský rok PSD 2001/2002. Hranice měsíce podle definice USDA FAS."
     },
     {
       "id": "psd-my-egy-wheat-1999-attr-004",
@@ -10085,7 +10248,7 @@
     }
   ],
   "open_questions": [
-    "Doložit dobové měsíční hranice pro čínskou rýži a kukuřici a všechny tři plodiny v Egyptě.",
+    "Doložit dobové měsíční hranice pro čínskou rýži a všechny tři plodiny v Egyptě.",
     "Dohledat samostatné místní hospodářské bilance pro Česko a Slovensko po roce 1998.",
     "Doplnit ceny, měsíce a regiony sklizně a oddělené komerční a veřejné zásoby z dobových zdrojů.",
     "Ověřit převod mezi místním a mezinárodním obchodním rokem, pokud budou zapotřebí ukazatele TY."
