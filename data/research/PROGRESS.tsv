@@ -33,7 +33,7 @@ m5-finance-events	partial	2026-12-10	inbox/m5-finance-events/cze-banking-balance
 m3-regional-wellbeing	open	2026-12-10	-	-	Dohledat dobová šetření spokojenosti a regionální podklady pro kvalifikované odhady. První dávky Česko, Slovensko, Německo a Japonsko.
 m4-bilateral-relations	open	2026-12-10	-	-	Doložit výchozí vztahy po směrech, účinné smlouvy a prvotní změny. Začít pilotními dvojicemi z targets.tsv.
 m5-strategic-resources	open	2026-12-10	-	-	Doložit dobové vytěžitelné zásoby, roční těžbu a zpracování po komoditách a přiřadit doložené regiony.
-m5-food-balances	open	2026-12-10	-	-	Dohledat sklizeň, zásoby, užití, ceny a dovozní závislost v dobových potravinových bilancích. Začít pšenicí, rýží a kukuřicí.
+m5-food-balances	partial	2026-12-10	inbox/m5-food-balances/pilot-cereals-fao-calendar-balances-1999-2001/packet.json	Doloženo 45 kalendářních bilancí FAOSTAT a 777 záznamů pro pšenici, kukuřici a rýži v Česku, Slovensku, USA, pevninské Číně a Egyptě za 1999–2001. Kontrolní rozdíl nabídky do 1 tis. t a užití do 2 tis. t.	Hospodářský rok, počáteční a konečné zásoby, plocha a výnos, ceny, regionální sklizeň a navazující komodity.
 m5-energy-balances	open	2026-12-10	-	-	Dohledat výchozí energetický mix, výkon, spotřebu a sezónní civilní toky mezi pilotními státy. Doložit sezónnost, zásoby a dovozní závislost. Regionální rozložení vést v m5-energy-regional.
 m5-energy-regional	open	2026-12-10	-	-	Doložit regionální výrobu, instalovaný a dostupný výkon, spotřebu, teplo a skladovací kapacitu. Ověřit národní bilance.
 m5-sector-accounts	open	2026-12-10	-	-	Dohledat strukturu vybraných odvětví a jejich domácí a dovozní vstupy kolem roku 2000 pro Česko, Německo a Japonsko.
