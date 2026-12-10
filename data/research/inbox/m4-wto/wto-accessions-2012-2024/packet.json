@@ -1,0 +1,3501 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-wto",
+  "batch_id": "wto-accessions-2012-2024",
+  "state": "ready",
+  "summary": "Všech třináct vstupů k WTO od roku 2012 do roku 2024. Právní milníky ověřeny v rozhodnutích a oznámeních depozitáře, včetně rozporů s přístupovým přehledem.",
+  "sources": [
+    {
+      "id": "wto-accession-mne-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Montenegro",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_montenegro_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-mne-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/841; WT/MIN(11)/28: Accession of Montenegro, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F841.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2011-12-17"
+    },
+    {
+      "id": "wto-accession-mne-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/849: Notification of Acceptance and Entry Into Force, Montenegro",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F849.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2012-04-04"
+    },
+    {
+      "id": "wto-accession-wsm-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Samoa",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_samoa_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-wsm-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/840; WT/MIN(11)/27: Accession of Samoa, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F840.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2011-12-17"
+    },
+    {
+      "id": "wto-accession-wsm-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/850: Notification of Acceptance and Entry Into Force, Samoa",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F850.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2012-04-18"
+    },
+    {
+      "id": "wto-russia-vanuatu-press",
+      "publisher": "World Trade Organization",
+      "title": "Press/671: WTO membership rises to 157 with the entry of Russia and Vanuatu",
+      "url": "https://www.wto.org/english/news_e/pres12_e/pr671_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-rus-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Russian Federation",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_russie_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-rus-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/MIN(11)/24; WT/L/839: Accession of Russian Federation, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F839.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2011-12-17"
+    },
+    {
+      "id": "wto-accession-rus-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/860: Notification of Acceptance and Entry Into Force, Russian Federation",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F860.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2012-07-25"
+    },
+    {
+      "id": "wto-accession-vut-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Vanuatu",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_vanuatu_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-vut-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/823: Accession of Vanuatu, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F823.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2011-11-03"
+    },
+    {
+      "id": "wto-accession-vut-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/861: Notification of Acceptance and Entry Into Force, Vanuatu",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F861.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2012-07-30"
+    },
+    {
+      "id": "wto-accession-lao-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Lao People's Democratic Republic",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_laos_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-lao-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/865: Accession of Lao People's Democratic Republic, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F865.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2012-10-29"
+    },
+    {
+      "id": "wto-accession-lao-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/872: Notification of Acceptance and Entry Into Force, Lao People's Democratic Republic",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F872.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2013-01-09"
+    },
+    {
+      "id": "wto-accession-tjk-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Republic of Tajikistan",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_tajikistan_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-tjk-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/872: Accession of Republic of Tajikistan, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F872.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2012-12-11"
+    },
+    {
+      "id": "wto-accession-tjk-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/878: Notification of Acceptance and Entry Into Force, Republic of Tajikistan",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F878.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2013-02-07"
+    },
+    {
+      "id": "wto-accession-yem-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Republic of Yemen",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_yemen_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-yem-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/905; WT/MIN(13)/24: Accession of Republic of Yemen, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FMIN13%2F24.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2013-12-05"
+    },
+    {
+      "id": "wto-accession-yem-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/943: Notification of Acceptance and Entry Into Force, Republic of Yemen",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F943.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2014-05-28"
+    },
+    {
+      "id": "wto-accession-syc-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Republic of Seychelles",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_seychelles_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-syc-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/944: Accession of Republic of Seychelles, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F944.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2014-12-12"
+    },
+    {
+      "id": "wto-accession-syc-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/1036: Notification of Acceptance and Entry Into Force, Republic of Seychelles",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F1036.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2015-04-01"
+    },
+    {
+      "id": "wto-accession-kaz-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Republic of Kazakhstan",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_kazakhstan_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-kaz-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/957: Accession of Republic of Kazakhstan, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F957.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2015-07-30"
+    },
+    {
+      "id": "wto-accession-kaz-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/1093: Notification of Acceptance and Entry Into Force, Republic of Kazakhstan",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F1093.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2015-11-05"
+    },
+    {
+      "id": "wto-accession-lbr-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Liberia",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_liberia_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-lbr-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/973: Accession of Liberia, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FMIN15%2F38.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2015-12-21"
+    },
+    {
+      "id": "wto-accession-lbr-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/1171: Notification of Acceptance and Entry Into Force, Liberia",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F1171.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2016-06-28"
+    },
+    {
+      "id": "wto-accession-afg-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Islamic Republic of Afghanistan",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_afghanistan_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-afg-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/974: Accession of Islamic Republic of Afghanistan, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FMIN15%2F39.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2015-12-21"
+    },
+    {
+      "id": "wto-accession-afg-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/1176: Notification of Acceptance and Entry Into Force, Islamic Republic of Afghanistan",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F1176.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2016-07-04"
+    },
+    {
+      "id": "wto-accession-com-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Union of the Comoros",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_comoros_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-com-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/MIN(24)/31; WT/L/1186: Accession of Union of the Comoros, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FMIN24%2F31.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2024-03-04"
+    },
+    {
+      "id": "wto-accession-com-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/1711: Notification of Acceptance and Entry Into Force, Union of the Comoros",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F1711.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2024-07-31"
+    },
+    {
+      "id": "wto-accession-tls-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Democratic Republic of Timor-Leste",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_timor_leste_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-tls-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/MIN(24)/32; WT/L/1187: Accession of Democratic Republic of Timor-Leste, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FMIN24%2F32.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2024-03-04"
+    },
+    {
+      "id": "wto-accession-tls-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/1712: Notification of Acceptance and Entry Into Force, Democratic Republic of Timor-Leste",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F1712.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2024-07-31"
+    }
+  ],
+  "records": [
+    {
+      "id": "wto-accession-mne-approved",
+      "record_set": "wto-accession-mne",
+      "subject": {
+        "kind": "government",
+        "id": "MNE",
+        "source_label": "Montenegro",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2011-12-17",
+        "end": "2011-12-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2011-12-17",
+      "citations": [
+        {
+          "source_id": "wto-accession-mne-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mne-protocol-symbol",
+      "record_set": "wto-accession-mne",
+      "subject": {
+        "kind": "government",
+        "id": "MNE",
+        "source_label": "Montenegro",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2011-12-17",
+        "end": "2011-12-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/841; WT/MIN(11)/28",
+      "citations": [
+        {
+          "source_id": "wto-accession-mne-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-mne-publication",
+      "record_set": "wto-accession-mne",
+      "subject": {
+        "kind": "government",
+        "id": "MNE",
+        "source_label": "Montenegro",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2011-12-17",
+        "end": "2011-12-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2011-12-17",
+      "citations": [
+        {
+          "source_id": "wto-accession-mne-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mne-accepted",
+      "record_set": "wto-accession-mne",
+      "subject": {
+        "kind": "government",
+        "id": "MNE",
+        "source_label": "Montenegro",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-03-30",
+        "end": "2012-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-03-30",
+      "citations": [
+        {
+          "source_id": "wto-accession-mne-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mne-notice",
+      "record_set": "wto-accession-mne",
+      "subject": {
+        "kind": "government",
+        "id": "MNE",
+        "source_label": "Montenegro",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-04-04",
+        "end": "2012-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-04-04",
+      "citations": [
+        {
+          "source_id": "wto-accession-mne-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mne-notice-symbol",
+      "record_set": "wto-accession-mne",
+      "subject": {
+        "kind": "government",
+        "id": "MNE",
+        "source_label": "Montenegro",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2012-04-04",
+        "end": "2012-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/849",
+      "citations": [
+        {
+          "source_id": "wto-accession-mne-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mne-joined",
+      "record_set": "wto-accession-mne",
+      "subject": {
+        "kind": "government",
+        "id": "MNE",
+        "source_label": "Montenegro",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-04-29",
+        "end": "2012-04-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-04-29",
+      "citations": [
+        {
+          "source_id": "wto-accession-mne-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mne-ordinal",
+      "record_set": "wto-accession-mne",
+      "subject": {
+        "kind": "government",
+        "id": "MNE",
+        "source_label": "Montenegro",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2012-04-29",
+        "end": "2012-04-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 154,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-mne-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-wsm-approved",
+      "record_set": "wto-accession-wsm",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2011-12-17",
+        "end": "2011-12-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2011-12-17",
+      "citations": [
+        {
+          "source_id": "wto-accession-wsm-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-wsm-protocol-symbol",
+      "record_set": "wto-accession-wsm",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2011-12-17",
+        "end": "2011-12-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/840; WT/MIN(11)/27",
+      "citations": [
+        {
+          "source_id": "wto-accession-wsm-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-wsm-publication",
+      "record_set": "wto-accession-wsm",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2011-12-17",
+        "end": "2011-12-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2011-12-17",
+      "citations": [
+        {
+          "source_id": "wto-accession-wsm-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-wsm-signed",
+      "record_set": "wto-accession-wsm",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2011-12-17",
+        "end": "2011-12-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2011-12-17",
+      "citations": [
+        {
+          "source_id": "wto-accession-wsm-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-wsm-accepted",
+      "record_set": "wto-accession-wsm",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-04-10",
+        "end": "2012-04-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-04-10",
+      "citations": [
+        {
+          "source_id": "wto-accession-wsm-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-wsm-notice",
+      "record_set": "wto-accession-wsm",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-04-18",
+        "end": "2012-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-04-18",
+      "citations": [
+        {
+          "source_id": "wto-accession-wsm-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-wsm-notice-symbol",
+      "record_set": "wto-accession-wsm",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2012-04-18",
+        "end": "2012-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/850",
+      "citations": [
+        {
+          "source_id": "wto-accession-wsm-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-wsm-joined",
+      "record_set": "wto-accession-wsm",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-05-10",
+        "end": "2012-05-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-05-10",
+      "citations": [
+        {
+          "source_id": "wto-accession-wsm-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-wsm-ordinal",
+      "record_set": "wto-accession-wsm",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2012-05-10",
+        "end": "2012-05-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 155,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-wsm-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-rus-approved",
+      "record_set": "wto-accession-rus",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2011-12-16",
+        "end": "2011-12-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2011-12-16",
+      "citations": [
+        {
+          "source_id": "wto-accession-rus-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-rus-protocol-symbol",
+      "record_set": "wto-accession-rus",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2011-12-16",
+        "end": "2011-12-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/MIN(11)/24; WT/L/839",
+      "citations": [
+        {
+          "source_id": "wto-accession-rus-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-rus-publication",
+      "record_set": "wto-accession-rus",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2011-12-17",
+        "end": "2011-12-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2011-12-17",
+      "citations": [
+        {
+          "source_id": "wto-accession-rus-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-rus-signed",
+      "record_set": "wto-accession-rus",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2011-12-16",
+        "end": "2011-12-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2011-12-16",
+      "citations": [
+        {
+          "source_id": "wto-accession-rus-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-rus-accepted",
+      "record_set": "wto-accession-rus",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-07-23",
+        "end": "2012-07-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-07-23",
+      "citations": [
+        {
+          "source_id": "wto-accession-rus-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-rus-notice",
+      "record_set": "wto-accession-rus",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-07-25",
+        "end": "2012-07-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-07-25",
+      "citations": [
+        {
+          "source_id": "wto-accession-rus-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-rus-notice-symbol",
+      "record_set": "wto-accession-rus",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2012-07-25",
+        "end": "2012-07-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/860",
+      "citations": [
+        {
+          "source_id": "wto-accession-rus-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-rus-joined",
+      "record_set": "wto-accession-rus",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-08-22",
+        "end": "2012-08-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-08-22",
+      "citations": [
+        {
+          "source_id": "wto-accession-rus-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-rus-ordinal",
+      "record_set": "wto-accession-rus",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2012-08-22",
+        "end": "2012-08-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 156,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-russia-vanuatu-press",
+          "locator": "headline and introduction, Russia joins first and Vanuatu makes 157 members"
+        },
+        {
+          "source_id": "wto-accession-rus-notice",
+          "locator": "p. 1, membership on 22 August 2012"
+        }
+      ],
+      "notes": "Společná zpráva WTO uvádí 157 členů po vstupu Ruska a Vanuatu, které vstoupilo o dva dny později. Přístupová tabulka přiřazuje pořadí 157 oběma."
+    },
+    {
+      "id": "wto-accession-rus-ordinal-profile-discrepancy",
+      "record_set": "wto-accession-rus",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "accession.profile-reported-member-order",
+      "period": {
+        "kind": "event",
+        "start": "2012-08-22",
+        "end": "2012-08-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 157,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-rus-profile",
+          "locator": "VIII. Date of Membership"
+        }
+      ],
+      "notes": "Rozpor v přehledu WTO. Vstup Ruska předcházel vstupu Vanuatu, které uzavřelo pořadí 157."
+    },
+    {
+      "id": "wto-accession-vut-approved",
+      "record_set": "wto-accession-vut",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2011-10-26",
+        "end": "2011-10-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2011-10-26",
+      "citations": [
+        {
+          "source_id": "wto-accession-vut-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vut-protocol-symbol",
+      "record_set": "wto-accession-vut",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2011-10-26",
+        "end": "2011-10-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/823",
+      "citations": [
+        {
+          "source_id": "wto-accession-vut-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-vut-publication",
+      "record_set": "wto-accession-vut",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2011-11-03",
+        "end": "2011-11-03",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2011-11-03",
+      "citations": [
+        {
+          "source_id": "wto-accession-vut-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vut-signed",
+      "record_set": "wto-accession-vut",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2011-10-26",
+        "end": "2011-10-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2011-10-26",
+      "citations": [
+        {
+          "source_id": "wto-accession-vut-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-vut-accepted",
+      "record_set": "wto-accession-vut",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-07-25",
+        "end": "2012-07-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-07-25",
+      "citations": [
+        {
+          "source_id": "wto-accession-vut-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vut-notice",
+      "record_set": "wto-accession-vut",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-07-30",
+        "end": "2012-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-07-30",
+      "citations": [
+        {
+          "source_id": "wto-accession-vut-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vut-notice-symbol",
+      "record_set": "wto-accession-vut",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2012-07-30",
+        "end": "2012-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/861",
+      "citations": [
+        {
+          "source_id": "wto-accession-vut-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vut-joined",
+      "record_set": "wto-accession-vut",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-08-24",
+        "end": "2012-08-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-08-24",
+      "citations": [
+        {
+          "source_id": "wto-accession-vut-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vut-ordinal",
+      "record_set": "wto-accession-vut",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2012-08-24",
+        "end": "2012-08-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 157,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-vut-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lao-approved",
+      "record_set": "wto-accession-lao",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao People's Democratic Republic",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-10-26",
+        "end": "2012-10-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-10-26",
+      "citations": [
+        {
+          "source_id": "wto-accession-lao-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lao-protocol-symbol",
+      "record_set": "wto-accession-lao",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao People's Democratic Republic",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2012-10-26",
+        "end": "2012-10-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/865",
+      "citations": [
+        {
+          "source_id": "wto-accession-lao-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-lao-publication",
+      "record_set": "wto-accession-lao",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao People's Democratic Republic",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-10-29",
+        "end": "2012-10-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-10-29",
+      "citations": [
+        {
+          "source_id": "wto-accession-lao-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lao-signed",
+      "record_set": "wto-accession-lao",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao People's Democratic Republic",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-10-26",
+        "end": "2012-10-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-10-26",
+      "citations": [
+        {
+          "source_id": "wto-accession-lao-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-lao-accepted",
+      "record_set": "wto-accession-lao",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao People's Democratic Republic",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2013-01-03",
+        "end": "2013-01-03",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2013-01-03",
+      "citations": [
+        {
+          "source_id": "wto-accession-lao-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lao-notice",
+      "record_set": "wto-accession-lao",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao People's Democratic Republic",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2013-01-09",
+        "end": "2013-01-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2013-01-09",
+      "citations": [
+        {
+          "source_id": "wto-accession-lao-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lao-notice-symbol",
+      "record_set": "wto-accession-lao",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao People's Democratic Republic",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2013-01-09",
+        "end": "2013-01-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/872",
+      "citations": [
+        {
+          "source_id": "wto-accession-lao-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lao-joined",
+      "record_set": "wto-accession-lao",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao People's Democratic Republic",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2013-02-02",
+        "end": "2013-02-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2013-02-02",
+      "citations": [
+        {
+          "source_id": "wto-accession-lao-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lao-ordinal",
+      "record_set": "wto-accession-lao",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao People's Democratic Republic",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2013-02-02",
+        "end": "2013-02-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 158,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-lao-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lao-protocol-profile-date",
+      "record_set": "wto-accession-lao",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Lao People's Democratic Republic",
+        "mapping": "exact"
+      },
+      "metric": "accession.profile-reported-protocol-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-10-29",
+        "end": "2012-10-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-10-29",
+      "citations": [
+        {
+          "source_id": "wto-accession-lao-profile",
+          "locator": "V. Protocol of Accession"
+        },
+        {
+          "source_id": "wto-accession-lao-decision",
+          "locator": "p. 1, circulation date and decision heading"
+        }
+      ],
+      "notes": "Přehled uvádí datum oběhu dokumentu jako datum protokolu. Schválené znění přílohy je doloženo rozhodnutím ze dne 2012-10-26."
+    },
+    {
+      "id": "wto-accession-tjk-approved",
+      "record_set": "wto-accession-tjk",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Republic of Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-12-10",
+        "end": "2012-12-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-12-10",
+      "citations": [
+        {
+          "source_id": "wto-accession-tjk-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tjk-protocol-symbol",
+      "record_set": "wto-accession-tjk",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Republic of Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2012-12-10",
+        "end": "2012-12-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/872",
+      "citations": [
+        {
+          "source_id": "wto-accession-tjk-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-tjk-publication",
+      "record_set": "wto-accession-tjk",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Republic of Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-12-11",
+        "end": "2012-12-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-12-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-tjk-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tjk-signed",
+      "record_set": "wto-accession-tjk",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Republic of Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-12-10",
+        "end": "2012-12-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-12-10",
+      "citations": [
+        {
+          "source_id": "wto-accession-tjk-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-tjk-accepted",
+      "record_set": "wto-accession-tjk",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Republic of Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2013-01-31",
+        "end": "2013-01-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2013-01-31",
+      "citations": [
+        {
+          "source_id": "wto-accession-tjk-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tjk-notice",
+      "record_set": "wto-accession-tjk",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Republic of Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2013-02-07",
+        "end": "2013-02-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2013-02-07",
+      "citations": [
+        {
+          "source_id": "wto-accession-tjk-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tjk-notice-symbol",
+      "record_set": "wto-accession-tjk",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Republic of Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2013-02-07",
+        "end": "2013-02-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/878",
+      "citations": [
+        {
+          "source_id": "wto-accession-tjk-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tjk-joined",
+      "record_set": "wto-accession-tjk",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Republic of Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2013-03-02",
+        "end": "2013-03-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2013-03-02",
+      "citations": [
+        {
+          "source_id": "wto-accession-tjk-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tjk-ordinal",
+      "record_set": "wto-accession-tjk",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Republic of Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2013-03-02",
+        "end": "2013-03-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 159,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-tjk-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tjk-approved-profile-discrepancy",
+      "record_set": "wto-accession-tjk",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Republic of Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.profile-reported-decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-12-11",
+        "end": "2012-12-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-12-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-tjk-profile",
+          "locator": "V. Ministerial Conference/General Council Decision on the Accession"
+        },
+        {
+          "source_id": "wto-accession-tjk-decision",
+          "locator": "p. 1, decision heading and circulation date"
+        }
+      ],
+      "notes": "Přehled klade do řádku pro rozhodnutí den oběhu dokumentu. Datum schválení ve znění rozhodnutí je 2012-12-10."
+    },
+    {
+      "id": "wto-accession-tjk-protocol-profile-date",
+      "record_set": "wto-accession-tjk",
+      "subject": {
+        "kind": "government",
+        "id": "TJK",
+        "source_label": "Republic of Tajikistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.profile-reported-protocol-date",
+      "period": {
+        "kind": "event",
+        "start": "2012-12-11",
+        "end": "2012-12-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2012-12-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-tjk-profile",
+          "locator": "V. Protocol of Accession"
+        },
+        {
+          "source_id": "wto-accession-tjk-decision",
+          "locator": "p. 1, circulation date and decision heading"
+        }
+      ],
+      "notes": "Přehled uvádí datum oběhu dokumentu jako datum protokolu. Schválené znění přílohy je doloženo rozhodnutím ze dne 2012-12-10."
+    },
+    {
+      "id": "wto-accession-yem-approved",
+      "record_set": "wto-accession-yem",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Republic of Yemen",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2013-12-04",
+        "end": "2013-12-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2013-12-04",
+      "citations": [
+        {
+          "source_id": "wto-accession-yem-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-yem-protocol-symbol",
+      "record_set": "wto-accession-yem",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Republic of Yemen",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2013-12-04",
+        "end": "2013-12-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/905; WT/MIN(13)/24",
+      "citations": [
+        {
+          "source_id": "wto-accession-yem-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-yem-publication",
+      "record_set": "wto-accession-yem",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Republic of Yemen",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2013-12-05",
+        "end": "2013-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2013-12-05",
+      "citations": [
+        {
+          "source_id": "wto-accession-yem-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-yem-signed",
+      "record_set": "wto-accession-yem",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Republic of Yemen",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2013-12-04",
+        "end": "2013-12-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2013-12-04",
+      "citations": [
+        {
+          "source_id": "wto-accession-yem-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-yem-accepted",
+      "record_set": "wto-accession-yem",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Republic of Yemen",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2014-05-27",
+        "end": "2014-05-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2014-05-27",
+      "citations": [
+        {
+          "source_id": "wto-accession-yem-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-yem-notice",
+      "record_set": "wto-accession-yem",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Republic of Yemen",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2014-05-28",
+        "end": "2014-05-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2014-05-28",
+      "citations": [
+        {
+          "source_id": "wto-accession-yem-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-yem-notice-symbol",
+      "record_set": "wto-accession-yem",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Republic of Yemen",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2014-05-28",
+        "end": "2014-05-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/943",
+      "citations": [
+        {
+          "source_id": "wto-accession-yem-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-yem-joined",
+      "record_set": "wto-accession-yem",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Republic of Yemen",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2014-06-26",
+        "end": "2014-06-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2014-06-26",
+      "citations": [
+        {
+          "source_id": "wto-accession-yem-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-yem-ordinal",
+      "record_set": "wto-accession-yem",
+      "subject": {
+        "kind": "government",
+        "id": "YEM",
+        "source_label": "Republic of Yemen",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2014-06-26",
+        "end": "2014-06-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 160,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-yem-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-syc-approved",
+      "record_set": "wto-accession-syc",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Republic of Seychelles",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2014-12-10",
+        "end": "2014-12-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2014-12-10",
+      "citations": [
+        {
+          "source_id": "wto-accession-syc-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-syc-protocol-symbol",
+      "record_set": "wto-accession-syc",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Republic of Seychelles",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2014-12-10",
+        "end": "2014-12-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/944",
+      "citations": [
+        {
+          "source_id": "wto-accession-syc-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-syc-publication",
+      "record_set": "wto-accession-syc",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Republic of Seychelles",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2014-12-12",
+        "end": "2014-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2014-12-12",
+      "citations": [
+        {
+          "source_id": "wto-accession-syc-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-syc-signed",
+      "record_set": "wto-accession-syc",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Republic of Seychelles",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2014-12-10",
+        "end": "2014-12-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2014-12-10",
+      "citations": [
+        {
+          "source_id": "wto-accession-syc-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-syc-accepted",
+      "record_set": "wto-accession-syc",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Republic of Seychelles",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-03-27",
+        "end": "2015-03-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-03-27",
+      "citations": [
+        {
+          "source_id": "wto-accession-syc-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-syc-notice",
+      "record_set": "wto-accession-syc",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Republic of Seychelles",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-04-01",
+        "end": "2015-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-04-01",
+      "citations": [
+        {
+          "source_id": "wto-accession-syc-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-syc-notice-symbol",
+      "record_set": "wto-accession-syc",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Republic of Seychelles",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2015-04-01",
+        "end": "2015-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/1036",
+      "citations": [
+        {
+          "source_id": "wto-accession-syc-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-syc-joined",
+      "record_set": "wto-accession-syc",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Republic of Seychelles",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-04-26",
+        "end": "2015-04-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-04-26",
+      "citations": [
+        {
+          "source_id": "wto-accession-syc-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-syc-ordinal",
+      "record_set": "wto-accession-syc",
+      "subject": {
+        "kind": "government",
+        "id": "SYC",
+        "source_label": "Republic of Seychelles",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2015-04-26",
+        "end": "2015-04-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 161,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-syc-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-kaz-approved",
+      "record_set": "wto-accession-kaz",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Republic of Kazakhstan",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-07-27",
+        "end": "2015-07-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-07-27",
+      "citations": [
+        {
+          "source_id": "wto-accession-kaz-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-kaz-protocol-symbol",
+      "record_set": "wto-accession-kaz",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Republic of Kazakhstan",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2015-07-27",
+        "end": "2015-07-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/957",
+      "citations": [
+        {
+          "source_id": "wto-accession-kaz-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-kaz-publication",
+      "record_set": "wto-accession-kaz",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Republic of Kazakhstan",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-07-30",
+        "end": "2015-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-07-30",
+      "citations": [
+        {
+          "source_id": "wto-accession-kaz-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-kaz-signed",
+      "record_set": "wto-accession-kaz",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Republic of Kazakhstan",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-07-27",
+        "end": "2015-07-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-07-27",
+      "citations": [
+        {
+          "source_id": "wto-accession-kaz-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-kaz-accepted",
+      "record_set": "wto-accession-kaz",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Republic of Kazakhstan",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-10-31",
+        "end": "2015-10-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-10-31",
+      "citations": [
+        {
+          "source_id": "wto-accession-kaz-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-kaz-notice",
+      "record_set": "wto-accession-kaz",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Republic of Kazakhstan",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-11-05",
+        "end": "2015-11-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-11-05",
+      "citations": [
+        {
+          "source_id": "wto-accession-kaz-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-kaz-notice-symbol",
+      "record_set": "wto-accession-kaz",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Republic of Kazakhstan",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2015-11-05",
+        "end": "2015-11-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/1093",
+      "citations": [
+        {
+          "source_id": "wto-accession-kaz-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-kaz-joined",
+      "record_set": "wto-accession-kaz",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Republic of Kazakhstan",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-11-30",
+        "end": "2015-11-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-11-30",
+      "citations": [
+        {
+          "source_id": "wto-accession-kaz-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-kaz-ordinal",
+      "record_set": "wto-accession-kaz",
+      "subject": {
+        "kind": "government",
+        "id": "KAZ",
+        "source_label": "Republic of Kazakhstan",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2015-11-30",
+        "end": "2015-11-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 162,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-kaz-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lbr-approved",
+      "record_set": "wto-accession-lbr",
+      "subject": {
+        "kind": "government",
+        "id": "LBR",
+        "source_label": "Liberia",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-12-16",
+        "end": "2015-12-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-12-16",
+      "citations": [
+        {
+          "source_id": "wto-accession-lbr-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lbr-protocol-symbol",
+      "record_set": "wto-accession-lbr",
+      "subject": {
+        "kind": "government",
+        "id": "LBR",
+        "source_label": "Liberia",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2015-12-16",
+        "end": "2015-12-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/973",
+      "citations": [
+        {
+          "source_id": "wto-accession-lbr-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-lbr-publication",
+      "record_set": "wto-accession-lbr",
+      "subject": {
+        "kind": "government",
+        "id": "LBR",
+        "source_label": "Liberia",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-12-21",
+        "end": "2015-12-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-12-21",
+      "citations": [
+        {
+          "source_id": "wto-accession-lbr-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lbr-signed",
+      "record_set": "wto-accession-lbr",
+      "subject": {
+        "kind": "government",
+        "id": "LBR",
+        "source_label": "Liberia",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-12-16",
+        "end": "2015-12-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-12-16",
+      "citations": [
+        {
+          "source_id": "wto-accession-lbr-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-lbr-accepted",
+      "record_set": "wto-accession-lbr",
+      "subject": {
+        "kind": "government",
+        "id": "LBR",
+        "source_label": "Liberia",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2016-06-14",
+        "end": "2016-06-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2016-06-14",
+      "citations": [
+        {
+          "source_id": "wto-accession-lbr-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lbr-notice",
+      "record_set": "wto-accession-lbr",
+      "subject": {
+        "kind": "government",
+        "id": "LBR",
+        "source_label": "Liberia",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2016-06-28",
+        "end": "2016-06-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2016-06-28",
+      "citations": [
+        {
+          "source_id": "wto-accession-lbr-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lbr-notice-symbol",
+      "record_set": "wto-accession-lbr",
+      "subject": {
+        "kind": "government",
+        "id": "LBR",
+        "source_label": "Liberia",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2016-06-28",
+        "end": "2016-06-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/1171",
+      "citations": [
+        {
+          "source_id": "wto-accession-lbr-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lbr-joined",
+      "record_set": "wto-accession-lbr",
+      "subject": {
+        "kind": "government",
+        "id": "LBR",
+        "source_label": "Liberia",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2016-07-14",
+        "end": "2016-07-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2016-07-14",
+      "citations": [
+        {
+          "source_id": "wto-accession-lbr-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-lbr-ordinal",
+      "record_set": "wto-accession-lbr",
+      "subject": {
+        "kind": "government",
+        "id": "LBR",
+        "source_label": "Liberia",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2016-07-14",
+        "end": "2016-07-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 163,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-lbr-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-afg-approved",
+      "record_set": "wto-accession-afg",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Islamic Republic of Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-12-17",
+        "end": "2015-12-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-12-17",
+      "citations": [
+        {
+          "source_id": "wto-accession-afg-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-afg-protocol-symbol",
+      "record_set": "wto-accession-afg",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Islamic Republic of Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2015-12-17",
+        "end": "2015-12-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/974",
+      "citations": [
+        {
+          "source_id": "wto-accession-afg-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-afg-publication",
+      "record_set": "wto-accession-afg",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Islamic Republic of Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-12-21",
+        "end": "2015-12-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-12-21",
+      "citations": [
+        {
+          "source_id": "wto-accession-afg-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-afg-signed",
+      "record_set": "wto-accession-afg",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Islamic Republic of Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-12-17",
+        "end": "2015-12-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-12-17",
+      "citations": [
+        {
+          "source_id": "wto-accession-afg-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-afg-accepted",
+      "record_set": "wto-accession-afg",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Islamic Republic of Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2016-06-29",
+        "end": "2016-06-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2016-06-29",
+      "citations": [
+        {
+          "source_id": "wto-accession-afg-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-afg-notice",
+      "record_set": "wto-accession-afg",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Islamic Republic of Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2016-07-04",
+        "end": "2016-07-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2016-07-04",
+      "citations": [
+        {
+          "source_id": "wto-accession-afg-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-afg-notice-symbol",
+      "record_set": "wto-accession-afg",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Islamic Republic of Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2016-07-04",
+        "end": "2016-07-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/1176",
+      "citations": [
+        {
+          "source_id": "wto-accession-afg-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-afg-joined",
+      "record_set": "wto-accession-afg",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Islamic Republic of Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2016-07-29",
+        "end": "2016-07-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2016-07-29",
+      "citations": [
+        {
+          "source_id": "wto-accession-afg-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-afg-ordinal",
+      "record_set": "wto-accession-afg",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Islamic Republic of Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2016-07-29",
+        "end": "2016-07-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 164,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-afg-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-com-approved",
+      "record_set": "wto-accession-com",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Union of the Comoros",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-02-26",
+        "end": "2024-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-02-26",
+      "citations": [
+        {
+          "source_id": "wto-accession-com-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-com-protocol-symbol",
+      "record_set": "wto-accession-com",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Union of the Comoros",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2024-02-26",
+        "end": "2024-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/MIN(24)/31; WT/L/1186",
+      "citations": [
+        {
+          "source_id": "wto-accession-com-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-com-publication",
+      "record_set": "wto-accession-com",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Union of the Comoros",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-03-04",
+        "end": "2024-03-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-03-04",
+      "citations": [
+        {
+          "source_id": "wto-accession-com-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-com-signed",
+      "record_set": "wto-accession-com",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Union of the Comoros",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-02-26",
+        "end": "2024-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-02-26",
+      "citations": [
+        {
+          "source_id": "wto-accession-com-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-com-accepted",
+      "record_set": "wto-accession-com",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Union of the Comoros",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-07-22",
+        "end": "2024-07-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-07-22",
+      "citations": [
+        {
+          "source_id": "wto-accession-com-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-com-notice",
+      "record_set": "wto-accession-com",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Union of the Comoros",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-07-31",
+        "end": "2024-07-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-07-31",
+      "citations": [
+        {
+          "source_id": "wto-accession-com-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-com-notice-symbol",
+      "record_set": "wto-accession-com",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Union of the Comoros",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2024-07-31",
+        "end": "2024-07-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/1711",
+      "citations": [
+        {
+          "source_id": "wto-accession-com-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-com-joined",
+      "record_set": "wto-accession-com",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Union of the Comoros",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-08-21",
+        "end": "2024-08-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-08-21",
+      "citations": [
+        {
+          "source_id": "wto-accession-com-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-com-ordinal",
+      "record_set": "wto-accession-com",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Union of the Comoros",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2024-08-21",
+        "end": "2024-08-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 165,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-com-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-com-approved-profile-discrepancy",
+      "record_set": "wto-accession-com",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Union of the Comoros",
+        "mapping": "exact"
+      },
+      "metric": "accession.profile-reported-decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-03-04",
+        "end": "2024-03-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-03-04",
+      "citations": [
+        {
+          "source_id": "wto-accession-com-profile",
+          "locator": "V. Ministerial Conference/General Council Decision on the Accession"
+        },
+        {
+          "source_id": "wto-accession-com-decision",
+          "locator": "p. 1, decision heading and circulation date"
+        }
+      ],
+      "notes": "Přehled klade do řádku pro rozhodnutí den oběhu dokumentu. Datum schválení ve znění rozhodnutí je 2024-02-26."
+    },
+    {
+      "id": "wto-accession-com-protocol-profile-date",
+      "record_set": "wto-accession-com",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Union of the Comoros",
+        "mapping": "exact"
+      },
+      "metric": "accession.profile-reported-protocol-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-03-04",
+        "end": "2024-03-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-03-04",
+      "citations": [
+        {
+          "source_id": "wto-accession-com-profile",
+          "locator": "V. Protocol of Accession"
+        },
+        {
+          "source_id": "wto-accession-com-decision",
+          "locator": "p. 1, circulation date and decision heading"
+        }
+      ],
+      "notes": "Přehled uvádí datum oběhu dokumentu jako datum protokolu. Schválené znění přílohy je doloženo rozhodnutím ze dne 2024-02-26."
+    },
+    {
+      "id": "wto-accession-tls-approved",
+      "record_set": "wto-accession-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Democratic Republic of Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-02-26",
+        "end": "2024-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-02-26",
+      "citations": [
+        {
+          "source_id": "wto-accession-tls-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tls-protocol-symbol",
+      "record_set": "wto-accession-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Democratic Republic of Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2024-02-26",
+        "end": "2024-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/MIN(24)/32; WT/L/1187",
+      "citations": [
+        {
+          "source_id": "wto-accession-tls-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-tls-publication",
+      "record_set": "wto-accession-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Democratic Republic of Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-03-04",
+        "end": "2024-03-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-03-04",
+      "citations": [
+        {
+          "source_id": "wto-accession-tls-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tls-signed",
+      "record_set": "wto-accession-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Democratic Republic of Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-02-26",
+        "end": "2024-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-02-26",
+      "citations": [
+        {
+          "source_id": "wto-accession-tls-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-tls-accepted",
+      "record_set": "wto-accession-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Democratic Republic of Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-07-31",
+        "end": "2024-07-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-07-31",
+      "citations": [
+        {
+          "source_id": "wto-accession-tls-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tls-notice",
+      "record_set": "wto-accession-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Democratic Republic of Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-07-31",
+        "end": "2024-07-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-07-31",
+      "citations": [
+        {
+          "source_id": "wto-accession-tls-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tls-notice-symbol",
+      "record_set": "wto-accession-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Democratic Republic of Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2024-07-31",
+        "end": "2024-07-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/1712",
+      "citations": [
+        {
+          "source_id": "wto-accession-tls-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tls-joined",
+      "record_set": "wto-accession-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Democratic Republic of Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-08-30",
+        "end": "2024-08-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-08-30",
+      "citations": [
+        {
+          "source_id": "wto-accession-tls-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tls-ordinal",
+      "record_set": "wto-accession-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Democratic Republic of Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2024-08-30",
+        "end": "2024-08-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 166,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-tls-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tls-approved-profile-discrepancy",
+      "record_set": "wto-accession-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Democratic Republic of Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "accession.profile-reported-decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-03-04",
+        "end": "2024-03-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-03-04",
+      "citations": [
+        {
+          "source_id": "wto-accession-tls-profile",
+          "locator": "V. Ministerial Conference/General Council Decision on the Accession"
+        },
+        {
+          "source_id": "wto-accession-tls-decision",
+          "locator": "p. 1, decision heading and circulation date"
+        }
+      ],
+      "notes": "Přehled klade do řádku pro rozhodnutí den oběhu dokumentu. Datum schválení ve znění rozhodnutí je 2024-02-26."
+    },
+    {
+      "id": "wto-accession-tls-protocol-profile-date",
+      "record_set": "wto-accession-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Democratic Republic of Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "accession.profile-reported-protocol-date",
+      "period": {
+        "kind": "event",
+        "start": "2024-03-04",
+        "end": "2024-03-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2024-03-04",
+      "citations": [
+        {
+          "source_id": "wto-accession-tls-profile",
+          "locator": "V. Protocol of Accession"
+        },
+        {
+          "source_id": "wto-accession-tls-decision",
+          "locator": "p. 1, circulation date and decision heading"
+        }
+      ],
+      "notes": "Přehled uvádí datum oběhu dokumentu jako datum protokolu. Schválené znění přílohy je doloženo rozhodnutím ze dne 2024-02-26."
+    }
+  ],
+  "open_questions": [
+    "Zohlednit rozlišení právního schválení a oběhu dokumentu při integraci. Pro Rusko použít pořadí před Vanuatu podle Press/671 a oznámení depozitáře.",
+    "Při kalibraci konkrétních tarifů dohledat časový plán závazků v přílohách jednotlivých protokolů."
+  ]
+}
