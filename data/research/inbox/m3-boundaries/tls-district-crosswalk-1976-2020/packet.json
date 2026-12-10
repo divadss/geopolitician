@@ -1,0 +1,2143 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-boundaries",
+  "batch_id": "tls-district-crosswalk-1976-2020",
+  "state": "ready",
+  "summary": "Všech třináct distriktů Východního Timoru k výchozímu datu, jejich starší právní členění, vazba na sčítání a mapové identifikátory. Přesná dobová geometrie má otevřený stav.",
+  "sources": [
+    {
+      "id": "indonesian-pp-19-1976",
+      "publisher": "Government of Indonesia / Indonesia Audit Board law repository",
+      "title": "Peraturan Pemerintah Nomor 19 Tahun 1976 tentang Pemerintahan Propinsi Daerah Tingkat I Timor Timur dan Kabupaten-Kabupaten Daerah Tingkat II di Timor Timur",
+      "url": "https://peraturan.bpk.go.id/Download/57895/PP%20NO%2019%20TH%201976.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Lembaran Negara Republik Indonesia Tahun 1976 Nomor 39, Tambahan Nomor 3088",
+      "published_on": "1976-07-30"
+    },
+    {
+      "id": "indonesian-pp-41-1981",
+      "publisher": "Government of Indonesia / Indonesia Audit Board law repository",
+      "title": "Peraturan Pemerintah Nomor 41 Tahun 1981 tentang Pembentukan Kota Administratif Dili",
+      "url": "https://peraturan.bpk.go.id/Download/56756/PP%20NO%2041%20TH%201981.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Lembaran Negara Republik Indonesia Tahun 1981 Nomor 58",
+      "published_on": "1981-11-19"
+    },
+    {
+      "id": "jam-health-1999",
+      "publisher": "East Timor Joint Assessment Mission",
+      "title": "Building A Nation: Health and Education Background Paper",
+      "url": "https://documents.worldbank.org/curated/en/243941537373471666/pdf/114541-WP-TP-HEALTH-E-OUO-9.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "November 1999"
+    },
+    {
+      "id": "jam-agriculture-1999",
+      "publisher": "East Timor Joint Assessment Mission",
+      "title": "Building A Nation: Agriculture Background Paper",
+      "url": "https://documents.worldbank.org/curated/en/617731493731873983/pdf/114736-WP-AGRI-OUO-9.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "November 1999"
+    },
+    {
+      "id": "un-report-2000",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2000/53: Report on the United Nations Transitional Administration in East Timor",
+      "url": "https://digitallibrary.un.org/record/406631/files/S_2000_53-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-01-26"
+    },
+    {
+      "id": "timor-survey-2001",
+      "publisher": "Timor-Leste National Statistics Directorate",
+      "title": "Living Standards Survey 2001",
+      "url": "https://microdata.worldbank.org/index.php/catalog/75",
+      "accessed_on": "2026-12-10",
+      "edition": "TLS_2001_TLSS_v01_M"
+    },
+    {
+      "id": "timor-census-2004",
+      "publisher": "Timor-Leste National Statistics Directorate",
+      "title": "Census 2004: District Priority Tables",
+      "url": "https://web.archive.org/web/20070929094624/http://dne.mopf.gov.tl/census/tables/district/",
+      "accessed_on": "2026-12-10",
+      "edition": "2004 census, archive capture 29 September 2007"
+    },
+    {
+      "id": "ocha-boundaries-2020",
+      "publisher": "OCHA Regional Office for Asia and the Pacific",
+      "title": "Timor-Leste administrative level 0–3 boundaries (COD-AB)",
+      "url": "https://data.humdata.org/dataset/cod-ab-tls",
+      "accessed_on": "2026-12-10",
+      "edition": "Version 01, compiled 1 January 2020, valid for humanitarian use from 11 September 2020",
+      "license": "Creative Commons Attribution 3.0 IGO",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/igo/legalcode"
+    }
+  ],
+  "records": [
+    {
+      "id": "timor-district-dili-opening-district",
+      "record_set": "timor-district-dili",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Dili",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Dili",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 1"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 1 je pořadí v tabulce JAM. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-dili-predecessor-subdistricts",
+      "record_set": "timor-district-dili",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Dili",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Dili Timur; Dili Barat; Atauro; Metinaro",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 1; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-dili-predecessor-seat",
+      "record_set": "timor-district-dili",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Dili",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Dili",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 1; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-dili-census-table-number",
+      "record_set": "timor-district-dili",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Dili",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Dili"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-dili-reference-pcode",
+      "record_set": "timor-district-dili",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Dili",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.006",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.006, adm1_srcid=TL06"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-baucau-opening-district",
+      "record_set": "timor-district-baucau",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Baucau",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Baucau",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 12"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 12 je pořadí v tabulce JAM. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-baucau-predecessor-subdistricts",
+      "record_set": "timor-district-baucau",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Baucau",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Baucau; Vemasse; Laga; Baguia; Venilale; Quelicai",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 2; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-baucau-predecessor-seat",
+      "record_set": "timor-district-baucau",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Baucau",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Baucau",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 2; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-baucau-census-table-number",
+      "record_set": "timor-district-baucau",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Baucau",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Baucau"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-baucau-reference-pcode",
+      "record_set": "timor-district-baucau",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Baucau",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.003",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.003, adm1_srcid=TL03"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-manatuto-opening-district",
+      "record_set": "timor-district-manatuto",
+      "subject": {
+        "kind": "region",
+        "id": "TL-MT",
+        "source_label": "Manatuto",
+        "mapping": "partial"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Manatuto",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 10"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 10 je pořadí v tabulce JAM. ID herního regionu TL-MT odpovídá názvu v atlasu. Územní překryv vyžaduje ověření."
+    },
+    {
+      "id": "timor-district-manatuto-predecessor-subdistricts",
+      "record_set": "timor-district-manatuto",
+      "subject": {
+        "kind": "region",
+        "id": "TL-MT",
+        "source_label": "Manatuto",
+        "mapping": "partial"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Manatuto; Laclubar; Barique; Laclo; Laleia",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 3; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-manatuto-predecessor-seat",
+      "record_set": "timor-district-manatuto",
+      "subject": {
+        "kind": "region",
+        "id": "TL-MT",
+        "source_label": "Manatuto",
+        "mapping": "partial"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Manatuto",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 3; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-manatuto-census-table-number",
+      "record_set": "timor-district-manatuto",
+      "subject": {
+        "kind": "region",
+        "id": "TL-MT",
+        "source_label": "Manatuto",
+        "mapping": "partial"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Manatuto"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-manatuto-reference-pcode",
+      "record_set": "timor-district-manatuto",
+      "subject": {
+        "kind": "region",
+        "id": "TL-MT",
+        "source_label": "Manatuto",
+        "mapping": "partial"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.011",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.011, adm1_srcid=TL11"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. ID herního regionu TL-MT odpovídá názvu v atlasu. Územní překryv vyžaduje ověření."
+    },
+    {
+      "id": "timor-district-lautem-opening-district",
+      "record_set": "timor-district-lautem",
+      "subject": {
+        "kind": "region",
+        "id": "TL-LA",
+        "source_label": "Lospalos",
+        "mapping": "partial"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Lautém",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 13"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 13 je pořadí v tabulce JAM. ID herního regionu TL-LA odpovídá názvu v atlasu. Územní překryv vyžaduje ověření."
+    },
+    {
+      "id": "timor-district-lautem-predecessor-subdistricts",
+      "record_set": "timor-district-lautem",
+      "subject": {
+        "kind": "region",
+        "id": "TL-LA",
+        "source_label": "Lautem",
+        "mapping": "partial"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Lospalos; Luro; Iliomar; Lautem; Tutuala",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 4; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-lautem-predecessor-seat",
+      "record_set": "timor-district-lautem",
+      "subject": {
+        "kind": "region",
+        "id": "TL-LA",
+        "source_label": "Lautem",
+        "mapping": "partial"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Lospalos",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 4; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-lautem-census-table-number",
+      "record_set": "timor-district-lautem",
+      "subject": {
+        "kind": "region",
+        "id": "TL-LA",
+        "source_label": "Lautem",
+        "mapping": "partial"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Lautem"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-lautem-reference-pcode",
+      "record_set": "timor-district-lautem",
+      "subject": {
+        "kind": "region",
+        "id": "TL-LA",
+        "source_label": "Lautém",
+        "mapping": "partial"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.009",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.009, adm1_srcid=TL09"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. ID herního regionu TL-LA odpovídá názvu v atlasu. Územní překryv vyžaduje ověření."
+    },
+    {
+      "id": "timor-district-viqueque-opening-district",
+      "record_set": "timor-district-viqueque",
+      "subject": {
+        "kind": "region",
+        "id": "TL-VI",
+        "source_label": "Viqueque",
+        "mapping": "partial"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Viqueque",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 11"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 11 je pořadí v tabulce JAM. ID herního regionu TL-VI odpovídá názvu v atlasu. Územní překryv vyžaduje ověření."
+    },
+    {
+      "id": "timor-district-viqueque-predecessor-subdistricts",
+      "record_set": "timor-district-viqueque",
+      "subject": {
+        "kind": "region",
+        "id": "TL-VI",
+        "source_label": "Viqueque",
+        "mapping": "partial"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Viqueque; Ossu; Uato-Lari; Lacluta; Uato-Carbau",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 5; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-viqueque-predecessor-seat",
+      "record_set": "timor-district-viqueque",
+      "subject": {
+        "kind": "region",
+        "id": "TL-VI",
+        "source_label": "Viqueque",
+        "mapping": "partial"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Viqueque",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 5; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-viqueque-census-table-number",
+      "record_set": "timor-district-viqueque",
+      "subject": {
+        "kind": "region",
+        "id": "TL-VI",
+        "source_label": "Viqueque",
+        "mapping": "partial"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Viqueque"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-viqueque-reference-pcode",
+      "record_set": "timor-district-viqueque",
+      "subject": {
+        "kind": "region",
+        "id": "TL-VI",
+        "source_label": "Viqueque",
+        "mapping": "partial"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.013",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.013, adm1_srcid=TL13"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. ID herního regionu TL-VI odpovídá názvu v atlasu. Územní překryv vyžaduje ověření."
+    },
+    {
+      "id": "timor-district-ainaro-opening-district",
+      "record_set": "timor-district-ainaro",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Ainaro",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ainaro",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 7"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 7 je pořadí v tabulce JAM. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-ainaro-predecessor-subdistricts",
+      "record_set": "timor-district-ainaro",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Ainaro",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ainaro; Maubisse; Hato-Bullico; Hato-Hudo; Mape",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 6; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-ainaro-predecessor-seat",
+      "record_set": "timor-district-ainaro",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Ainaro",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ainaro",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 6; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-ainaro-census-table-number",
+      "record_set": "timor-district-ainaro",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Ainaro",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Ainaro"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-ainaro-reference-pcode",
+      "record_set": "timor-district-ainaro",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Ainaro",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.001",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.001, adm1_srcid=TL01"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-manufahi-opening-district",
+      "record_set": "timor-district-manufahi",
+      "subject": {
+        "kind": "region",
+        "id": "TL-MF",
+        "source_label": "Manufahi",
+        "mapping": "partial"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Manufahi",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 9"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 9 je pořadí v tabulce JAM. ID herního regionu TL-MF odpovídá názvu v atlasu. Územní překryv vyžaduje ověření."
+    },
+    {
+      "id": "timor-district-manufahi-predecessor-subdistricts",
+      "record_set": "timor-district-manufahi",
+      "subject": {
+        "kind": "region",
+        "id": "TL-MF",
+        "source_label": "Manufahi",
+        "mapping": "partial"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Same; Alas; Fato-Berliu; Turiscai",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 7; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-manufahi-predecessor-seat",
+      "record_set": "timor-district-manufahi",
+      "subject": {
+        "kind": "region",
+        "id": "TL-MF",
+        "source_label": "Manufahi",
+        "mapping": "partial"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Same",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 7; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-manufahi-census-table-number",
+      "record_set": "timor-district-manufahi",
+      "subject": {
+        "kind": "region",
+        "id": "TL-MF",
+        "source_label": "Manufahi",
+        "mapping": "partial"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Manufahi"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-manufahi-reference-pcode",
+      "record_set": "timor-district-manufahi",
+      "subject": {
+        "kind": "region",
+        "id": "TL-MF",
+        "source_label": "Manufahi",
+        "mapping": "partial"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.010",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.010, adm1_srcid=TL10"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. ID herního regionu TL-MF odpovídá názvu v atlasu. Územní překryv vyžaduje ověření."
+    },
+    {
+      "id": "timor-district-covalima-opening-district",
+      "record_set": "timor-district-covalima",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Covalima",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Covalima",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 3"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 3 je pořadí v tabulce JAM. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-covalima-predecessor-subdistricts",
+      "record_set": "timor-district-covalima",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Cova-Lima",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Suai; Tilomar; Fohorem; Fatu-Lulic; Fatu-Mean",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 8; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-covalima-predecessor-seat",
+      "record_set": "timor-district-covalima",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Cova-Lima",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Suai",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 8; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-covalima-census-table-number",
+      "record_set": "timor-district-covalima",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Covalima",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Covalima"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-covalima-reference-pcode",
+      "record_set": "timor-district-covalima",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Covalima",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.005",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.005, adm1_srcid=TL05"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-oecussi-opening-district",
+      "record_set": "timor-district-oecussi",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Oecussi enclave",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Oecussi",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 2"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 2 je pořadí v tabulce JAM. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-oecussi-predecessor-subdistricts",
+      "record_set": "timor-district-oecussi",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Ambeno",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Pante-Macassar; Oe-Silo; Nitibe; Passabe",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 9; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-oecussi-predecessor-seat",
+      "record_set": "timor-district-oecussi",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Ambeno",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Pante-Macassar",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 9; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-oecussi-census-table-number",
+      "record_set": "timor-district-oecussi",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Oecusse",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Oecusse"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-oecussi-reference-pcode",
+      "record_set": "timor-district-oecussi",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Oecussi",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.012",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.012, adm1_srcid=TL12"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-bobonaro-opening-district",
+      "record_set": "timor-district-bobonaro",
+      "subject": {
+        "kind": "region",
+        "id": "TL-BO",
+        "source_label": "Bobonaro",
+        "mapping": "partial"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Bobonaro",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 4"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 4 je pořadí v tabulce JAM. ID herního regionu TL-BO odpovídá názvu v atlasu. Územní překryv vyžaduje ověření."
+    },
+    {
+      "id": "timor-district-bobonaro-predecessor-subdistricts",
+      "record_set": "timor-district-bobonaro",
+      "subject": {
+        "kind": "region",
+        "id": "TL-BO",
+        "source_label": "Bobonaro",
+        "mapping": "partial"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Maliana; Bobonaro; Lolotoi; Atabai; Balibo; Cailaco",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 10; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-bobonaro-predecessor-seat",
+      "record_set": "timor-district-bobonaro",
+      "subject": {
+        "kind": "region",
+        "id": "TL-BO",
+        "source_label": "Bobonaro",
+        "mapping": "partial"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Maliana",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 10; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-bobonaro-census-table-number",
+      "record_set": "timor-district-bobonaro",
+      "subject": {
+        "kind": "region",
+        "id": "TL-BO",
+        "source_label": "Bobonaro",
+        "mapping": "partial"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Bobonaro"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-bobonaro-reference-pcode",
+      "record_set": "timor-district-bobonaro",
+      "subject": {
+        "kind": "region",
+        "id": "TL-BO",
+        "source_label": "Bobonaro",
+        "mapping": "partial"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.004",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.004, adm1_srcid=TL04"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. ID herního regionu TL-BO odpovídá názvu v atlasu. Územní překryv vyžaduje ověření."
+    },
+    {
+      "id": "timor-district-liquica-opening-district",
+      "record_set": "timor-district-liquica",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Liquica",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Liquiçá",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 5"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 5 je pořadí v tabulce JAM. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-liquica-predecessor-subdistricts",
+      "record_set": "timor-district-liquica",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Liquica",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Liquiga; Bazar-Tete; Maubara",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 11; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-liquica-predecessor-seat",
+      "record_set": "timor-district-liquica",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Liquica",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Liquica",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 11; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-liquica-census-table-number",
+      "record_set": "timor-district-liquica",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Liquica",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Liquica"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-liquica-reference-pcode",
+      "record_set": "timor-district-liquica",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Liquiçá",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.008",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.008, adm1_srcid=TL08"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-ermera-opening-district",
+      "record_set": "timor-district-ermera",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Ermera",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ermera",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 6"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 6 je pořadí v tabulce JAM. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-ermera-predecessor-subdistricts",
+      "record_set": "timor-district-ermera",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Ermera",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ermera; Atsabe; Hatolia; Lete-Foho; Railaco",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 12; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-ermera-predecessor-seat",
+      "record_set": "timor-district-ermera",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Ermera",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ermera",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 12; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-ermera-census-table-number",
+      "record_set": "timor-district-ermera",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Ermera",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Ermera"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-ermera-reference-pcode",
+      "record_set": "timor-district-ermera",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Ermera",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.007",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.007, adm1_srcid=TL07"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. Atlas má státní ID TLS. Tento distrikt v něm nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-district-aileu-opening-district",
+      "record_set": "timor-district-aileu",
+      "subject": {
+        "kind": "region",
+        "id": "TL-AL",
+        "source_label": "Aileu",
+        "mapping": "partial"
+      },
+      "metric": "civil-administration.operational-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Aileu",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-health-1999",
+          "locator": "Annex 1, p. 15, Table 1, row 8"
+        },
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "OSN dokládá provozní obvod při potravinové pomoci. Křížové přiřazení používá jména z dobového šetření a statistickou evidenci 2001. Číslo 8 je pořadí v tabulce JAM. ID herního regionu TL-AL odpovídá názvu v atlasu. Územní překryv vyžaduje ověření."
+    },
+    {
+      "id": "timor-district-aileu-predecessor-subdistricts",
+      "record_set": "timor-district-aileu",
+      "subject": {
+        "kind": "region",
+        "id": "TL-AL",
+        "source_label": "Aileu",
+        "mapping": "partial"
+      },
+      "metric": "boundary.predecessor-subdistricts",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Aileu; Remexio; Laulara; Lequidoe",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 13; Article 20 for commencement"
+        }
+      ],
+      "notes": "Výchozí složení podle indonéského nařízení z roku 1976. Historické označení a působnost indonéské správy jsou samostatné od mandátu UNTAET a od geometrie k roku 2000."
+    },
+    {
+      "id": "timor-district-aileu-predecessor-seat",
+      "record_set": "timor-district-aileu",
+      "subject": {
+        "kind": "region",
+        "id": "TL-AL",
+        "source_label": "Aileu",
+        "mapping": "partial"
+      },
+      "metric": "civil-administration.predecessor-district-seat",
+      "period": {
+        "kind": "event",
+        "start": "1976-07-30",
+        "end": "1976-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Aileu",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), numbered district 13; Article 20 for commencement"
+        }
+      ],
+      "notes": "Sídlo podle indonéského nařízení při jeho nabytí účinnosti."
+    },
+    {
+      "id": "timor-district-aileu-census-table-number",
+      "record_set": "timor-district-aileu",
+      "subject": {
+        "kind": "region",
+        "id": "TL-AL",
+        "source_label": "Aileu",
+        "mapping": "partial"
+      },
+      "metric": "boundary.census-table-number",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "table_ordinal",
+      "citations": [
+        {
+          "source_id": "timor-census-2004",
+          "locator": "District Priority Tables, Districts / No, Aileu"
+        }
+      ],
+      "notes": "Pořadové číslo v archivovaném rejstříku sčítání 2004. Vydavatel zde nestanovuje trvalý územní kód."
+    },
+    {
+      "id": "timor-district-aileu-reference-pcode",
+      "record_set": "timor-district-aileu",
+      "subject": {
+        "kind": "region",
+        "id": "TL-AL",
+        "source_label": "Aileu",
+        "mapping": "partial"
+      },
+      "metric": "boundary.reference-geometry-code",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.002",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin_boundaries.geojson.zip → tls_admin1.geojson → adm1_pcode=TLS.002, adm1_srcid=TL02"
+        }
+      ],
+      "notes": "Soubor 2020 poskytuje referenční geometrie pro porovnání. Platnost přesného polygonu k 1. 1. 2000 zůstává otevřená. ID herního regionu TL-AL odpovídá názvu v atlasu. Územní překryv vyžaduje ověření."
+    },
+    {
+      "id": "timor-districts-count-opening",
+      "record_set": "timor-districts",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "civil-administration.district-count",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 13,
+      "unit": "districts",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        }
+      ]
+    },
+    {
+      "id": "timor-districts-subdistrict-coverage-opening",
+      "record_set": "timor-districts",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.initial-ration-covered-subdistricts",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 64,
+      "unit": "subdistricts",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        }
+      ],
+      "notes": "Počet ze zprávy OSN o pokrytí první dávkou potravin. Datace konce období je 1. ledna 2000 podle §35."
+    },
+    {
+      "id": "timor-districts-appointed-administrators-confirmed",
+      "record_set": "timor-districts",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "civil-administration.district-administrators",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-26",
+        "end": "2000-01-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "District administrations set up with deployment of district administrators",
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 9–10, paragraph 40"
+        }
+      ],
+      "notes": "Stav k datu vydání zprávy. Data personálních jmenování po jednotlivých distriktech zůstávají otevřená."
+    },
+    {
+      "id": "timor-districts-subdistrict-count-survey",
+      "record_set": "timor-districts",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "civil-administration.subdistrict-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 67,
+      "unit": "subdistricts",
+      "citations": [
+        {
+          "source_id": "timor-survey-2001",
+          "locator": "Sampling Procedure, Sample Size and Analytic Domains"
+        }
+      ],
+      "notes": "Výběrový rámec rozlišuje 67 postos. Porovnání s údajem OSN vyžaduje ověřit rozdíl v definici a změny jednotlivých jednotek."
+    },
+    {
+      "id": "timor-districts-reference-subdistrict-count",
+      "record_set": "timor-districts",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "boundary.reference-subdistrict-count",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 65,
+      "unit": "subdistricts",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "Dataset notes, A2 count and humanitarian valid-for-use date; tls_admin2.geojson"
+        }
+      ]
+    },
+    {
+      "id": "timor-district-dili-administrative-city-scope",
+      "record_set": "timor-district-dili",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Kota Administratif Dili",
+        "mapping": "unresolved"
+      },
+      "metric": "civil-administration.city-within-district",
+      "period": {
+        "kind": "event",
+        "start": "1981-11-19",
+        "end": "1981-11-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Administratively subordinate to the Dili district",
+      "citations": [
+        {
+          "source_id": "indonesian-pp-41-1981",
+          "locator": "Articles 3(1)–(2), 5 and 11; promulgation statement"
+        }
+      ],
+      "notes": "Čl. 5 vyjmenovává obce z Dili Barat a Dili Timur v novém správním městě. Územní rozsah tohoto města a distriktu Dili se liší."
+    },
+    {
+      "id": "timor-district-dili-atauro-reference-assignment",
+      "record_set": "timor-district-dili",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Atauro, Dili",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.reference-parent-district",
+      "period": {
+        "kind": "as-of",
+        "start": "2020-09-11",
+        "end": "2020-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "TLS.006 — Dili",
+      "citations": [
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "tls_admin2.geojson, Atauro, adm2_pcode=TLS.006.004; adm1_pcode=TLS.006"
+        },
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(1), Dili item 1(c)"
+        }
+      ],
+      "notes": "Historický předpis i referenční data 2020 přiřazují Atauro k Dili. Jde o shodu správního přiřazení ve dvou okamžicích."
+    },
+    {
+      "id": "timor-district-oecussi-enclave",
+      "record_set": "timor-district-oecussi",
+      "subject": {
+        "kind": "region",
+        "id": null,
+        "source_label": "Oecussi / Ambino (Oecusse)",
+        "mapping": "unresolved"
+      },
+      "metric": "boundary.enclave-status",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "jam-agriculture-1999",
+          "locator": "Annex 2, printed p. 11, Ambino (Oecusse) discussion"
+        }
+      ],
+      "notes": "Formy Ambeno, Ambino (Oecusse) a Oecussi jsou doložené varianty pro enklávu. Atlas zatím nemá samostatné regionální ID."
+    },
+    {
+      "id": "timor-districts-historic-geometry",
+      "record_set": "timor-districts",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "boundary.opening-adm1-geometry",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "indonesian-pp-19-1976",
+          "locator": "Article 3(2), reference to the map annex"
+        },
+        {
+          "source_id": "un-report-2000",
+          "locator": "printed pp. 8–9, paragraphs 34–36"
+        },
+        {
+          "source_id": "ocha-boundaries-2020",
+          "locator": "Dataset description, date boundaries created and valid-for-use date"
+        }
+      ],
+      "notes": "Zveřejněná kopie nařízení cituje mapovou přílohu a neobsahuje její kresbu. OSN popisuje správní jednotky bez zákresu hranic. Data OCHA byla vytvořena roku 2020. Pro určení přesného historického průběhu a práv ke geometrii je nutný další archivní podklad."
+    }
+  ],
+  "open_questions": [
+    "Dohledat přílohu s hranicemi k nařízení 19/1976, revize do 1. ledna 2000 a práva k digitalizaci. Ověřit každou hranici mezi distrikty na dobové mapě, včetně hranic Oecussi a sousedních částí Indonésie.",
+    "Před integrací rozhodnout o herních ID pro sedm chybějících distriktů a prověřit, zda existujících šest polygonů územně odpovídá.",
+    "Prověřit změnu mezi 64 obvody ve zprávě OSN, 67 postos ve statistickém šetření a 65 jednotkami v referenčním vektoru. Převody nelze určit ze samotného rozdílu součtů."
+  ]
+}
