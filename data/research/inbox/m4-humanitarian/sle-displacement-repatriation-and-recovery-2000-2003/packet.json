@@ -1,0 +1,799 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-humanitarian",
+  "batch_id": "sle-displacement-repatriation-and-recovery-2000-2003",
+  "state": "ready",
+  "summary": "Dobové výkazy OSN o novém vysídlení, uprchlících, repatriaci, místním přesídlení a obnově v Sierra Leone.",
+  "sources": [
+    {
+      "id": "unamsil-oct-2000",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2000/1055: Seventh report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/426095/files/S_2000_1055-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-10-31"
+    },
+    {
+      "id": "unamsil-sep-2001",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2001/857: Eleventh report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/447998/files/S_2001_857-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-09-07"
+    },
+    {
+      "id": "unamsil-jun-2002",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2002/679: Fourteenth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/467378/files/S_2002_679-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-06-19"
+    },
+    {
+      "id": "unamsil-jun-2003",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/663: Eighteenth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/498111/files/S_2003_663-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-06-23"
+    }
+  ],
+  "records": [
+    {
+      "id": "sle-un-displacement-2000-new-idps",
+      "record_set": "sle-un-displacement-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.new-internally-displaced",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-10-31",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 300000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-oct-2000",
+          "locator": "printed p. 7, paragraph 41"
+        }
+      ],
+      "notes": "Přibližný přírůstek od obnovení bojů v květnu do vydání zprávy. Začátek intervalu je hranice měsíce."
+    },
+    {
+      "id": "sle-un-displacement-2000-idp-stock",
+      "record_set": "sle-un-displacement-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.internally-displaced-stock",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-31",
+        "end": "2000-10-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 500000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-oct-2000",
+          "locator": "printed p. 7, paragraph 41"
+        }
+      ],
+      "notes": "Celostátní odhad lidí vysídlených uvnitř země. Nově vysídlených od května je zahrnuto v tomto stavu."
+    },
+    {
+      "id": "sle-un-displacement-2000-outside-reach",
+      "record_set": "sle-un-displacement-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.people-outside-agency-reach",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-10-31",
+        "end": "2000-10-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1000000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-oct-2000",
+          "locator": "printed p. 7, paragraph 43"
+        }
+      ],
+      "notes": "Odhad obyvatel mimo dosah humanitárních agentur v uvedené části země. Překryv s vysídlením není vyčíslen."
+    },
+    {
+      "id": "sle-un-displacement-2001-refugees-abroad",
+      "record_set": "sle-un-displacement-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.refugees-in-subregion",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-07",
+        "end": "2001-09-07",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 200000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-sep-2001",
+          "locator": "printed p. 8, paragraph 50"
+        }
+      ],
+      "notes": "Zpráva používá „nearly 200,000“. Jde o odhad stavu v zemích azylu v subregionu."
+    },
+    {
+      "id": "sle-un-displacement-2001-liberian-refugees-bo",
+      "record_set": "sle-un-displacement-2001",
+      "subject": {
+        "kind": "region",
+        "id": "SL-S",
+        "source_label": "Temporary settlements in Bo district",
+        "mapping": "source-narrower"
+      },
+      "metric": "displacement.liberian-refugees-in-temporary-sites",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-07",
+        "end": "2001-09-07",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 734,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-sep-2001",
+          "locator": "printed p. 8, paragraph 51"
+        }
+      ],
+      "notes": "Dobový stav v dočasných táborech pro navrátilce v okrese Bo. Země původu uprchlíků je Libérie."
+    },
+    {
+      "id": "sle-un-displacement-2001-guinean-returnees",
+      "record_set": "sle-un-displacement-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.assisted-repatriations-lower-bound",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-25",
+        "end": "2001-09-07",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 120,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-sep-2001",
+          "locator": "printed p. 8, paragraph 51"
+        }
+      ],
+      "notes": "OSN uvádí více než 120 guinejských civilistů, jejichž propuštění a repatriaci dojednaly UNHCR a UNAMSIL ve vykazovaném období."
+    },
+    {
+      "id": "sle-un-displacement-2002-phase-three-completed",
+      "record_set": "sle-un-displacement-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.internally-displaced-persons-moved",
+      "period": {
+        "kind": "interval",
+        "start": "2002-03-28",
+        "end": "2002-04-30",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 120000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2002",
+          "locator": "printed p. 6, paragraph 34"
+        }
+      ],
+      "notes": "Přibližný počet již přesídlených v třetí fázi, která skončila přerušením kvůli volbám."
+    },
+    {
+      "id": "sle-un-displacement-2002-phase-four-planned",
+      "record_set": "sle-un-displacement-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.internally-displaced-persons-target",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-06-19",
+        "end": "2002-06-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 13000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2002",
+          "locator": "printed p. 6, paragraph 34"
+        }
+      ],
+      "notes": "Plán pro čtvrtou fázi zahájenou v prvním červnovém týdnu. Výsledek vyžaduje následný výkaz."
+    },
+    {
+      "id": "sle-un-displacement-2002-resettlement-kono-kailahun",
+      "record_set": "sle-un-displacement-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone, programme expansion to Kono and Kailahun",
+        "mapping": "partial"
+      },
+      "metric": "resettlement.returnees-moved-lower-bound",
+      "period": {
+        "kind": "interval",
+        "start": "2002-03-01",
+        "end": "2002-06-19",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 30000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2002",
+          "locator": "printed p. 6, paragraph 35"
+        }
+      ],
+      "notes": "OSN uvádí více než 30 tisíc přesídlených navrátilců od března po popisu rozšíření práce UNHCR do míst v Kono a Kailahunu. Zdroj nečlení součet mezi distrikty a potencionální přesahy mimo ně nelze určit."
+    },
+    {
+      "id": "sle-un-displacement-2002-repatriated-total",
+      "record_set": "sle-un-displacement-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.repatriated-refugees-lower-bound",
+      "period": {
+        "kind": "interval",
+        "start": "2002-03-01",
+        "end": "2002-06-19",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 15500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2002",
+          "locator": "printed p. 6, paragraph 35"
+        }
+      ],
+      "notes": "Zpráva uvádí více než 15 500 repatriovaných od března. Jde o přeshraniční tok."
+    },
+    {
+      "id": "sle-un-displacement-2002-repatriated-guinea",
+      "record_set": "sle-un-displacement-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.repatriated-refugees",
+      "period": {
+        "kind": "interval",
+        "start": "2002-03-01",
+        "end": "2002-06-19",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 7500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2002",
+          "locator": "printed p. 6, paragraph 35"
+        }
+      ],
+      "notes": "Předchozí země azylu: Guinea. Přibližná součást celku ve stejném výkazu."
+    },
+    {
+      "id": "sle-un-displacement-2002-repatriated-liberia",
+      "record_set": "sle-un-displacement-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.repatriated-refugees",
+      "period": {
+        "kind": "interval",
+        "start": "2002-03-01",
+        "end": "2002-06-19",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 8000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2002",
+          "locator": "printed p. 6, paragraph 35"
+        }
+      ],
+      "notes": "Předchozí země azylu: Liberia. Přibližná součást celku ve stejném výkazu."
+    },
+    {
+      "id": "sle-un-displacement-2002-temporary-pujehun",
+      "record_set": "sle-un-displacement-2002",
+      "subject": {
+        "kind": "region",
+        "id": "SL-S",
+        "source_label": "One chiefdom in Pujehun district",
+        "mapping": "source-narrower"
+      },
+      "metric": "resettlement.returnees-in-temporary-settlements-or-host-communities",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-06-19",
+        "end": "2002-06-19",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 22000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2002",
+          "locator": "printed p. 6, paragraph 35"
+        }
+      ]
+    },
+    {
+      "id": "sle-un-displacement-2002-refugees-abroad",
+      "record_set": "sle-un-displacement-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.refugees-in-subregion",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-06-19",
+        "end": "2002-06-19",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 165000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2002",
+          "locator": "printed p. 6, paragraph 35"
+        }
+      ]
+    },
+    {
+      "id": "sle-un-displacement-2003-liberian-refugees-camps",
+      "record_set": "sle-un-displacement-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.liberian-refugees-by-accommodation",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-06-23",
+        "end": "2003-06-23",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 55000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 13, paragraph 55"
+        }
+      ],
+      "notes": "Místo ubytování: tábory v zemi. Vydavatel uvádí zaokrouhlené stavy."
+    },
+    {
+      "id": "sle-un-displacement-2003-liberian-refugees-urban",
+      "record_set": "sle-un-displacement-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.liberian-refugees-by-accommodation",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-06-23",
+        "end": "2003-06-23",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 8500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 13, paragraph 55"
+        }
+      ],
+      "notes": "Místo ubytování: městské oblasti Bo, Kenema a Freetown. Vydavatel uvádí zaokrouhlené stavy."
+    },
+    {
+      "id": "sle-un-displacement-2003-liberian-refugees-border",
+      "record_set": "sle-un-displacement-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.liberian-refugees-by-accommodation",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-06-23",
+        "end": "2003-06-23",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 7500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 13, paragraph 55"
+        }
+      ],
+      "notes": "Místo ubytování: pohraniční oblasti při čekání na přesun do táborů. Vydavatel uvádí zaokrouhlené stavy."
+    },
+    {
+      "id": "sle-un-displacement-2003-all-repatriation-total",
+      "record_set": "sle-un-displacement-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.repatriated-refugees-total",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2003-06-23",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 234000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 14, paragraph 58"
+        }
+      ],
+      "notes": "Oblast předchozího azylu: subregion. Kumulace od roku 2001. Asistovaní jsou součástí celku. Souhrny a jednotlivé směry se nepřičítají."
+    },
+    {
+      "id": "sle-un-displacement-2003-all-repatriation-unhcr-assisted",
+      "record_set": "sle-un-displacement-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.repatriated-refugees-unhcr-assisted",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2003-06-23",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 141000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 14, paragraph 58"
+        }
+      ],
+      "notes": "Oblast předchozího azylu: subregion. Kumulace od roku 2001. Asistovaní jsou součástí celku. Souhrny a jednotlivé směry se nepřičítají."
+    },
+    {
+      "id": "sle-un-displacement-2003-liberia-repatriation-total",
+      "record_set": "sle-un-displacement-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.repatriated-refugees-total",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2003-06-23",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 63000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 14, paragraph 58"
+        }
+      ],
+      "notes": "Oblast předchozího azylu: Libérie. Kumulace od roku 2001. Asistovaní jsou součástí celku. Souhrny a jednotlivé směry se nepřičítají."
+    },
+    {
+      "id": "sle-un-displacement-2003-liberia-repatriation-unhcr-assisted",
+      "record_set": "sle-un-displacement-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.repatriated-refugees-unhcr-assisted",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2003-06-23",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 48000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 14, paragraph 58"
+        }
+      ],
+      "notes": "Oblast předchozího azylu: Libérie. Kumulace od roku 2001. Asistovaní jsou součástí celku. Souhrny a jednotlivé směry se nepřičítají."
+    },
+    {
+      "id": "sle-un-displacement-2003-guinea-repatriation-total",
+      "record_set": "sle-un-displacement-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.repatriated-refugees-total",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2003-06-23",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 170000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 14, paragraph 58"
+        }
+      ],
+      "notes": "Oblast předchozího azylu: Guinea. Kumulace od roku 2001. Asistovaní jsou součástí celku. Souhrny a jednotlivé směry se nepřičítají."
+    },
+    {
+      "id": "sle-un-displacement-2003-guinea-repatriation-unhcr-assisted",
+      "record_set": "sle-un-displacement-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.repatriated-refugees-unhcr-assisted",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2003-06-23",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 92000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 14, paragraph 58"
+        }
+      ],
+      "notes": "Oblast předchozího azylu: Guinea. Kumulace od roku 2001. Asistovaní jsou součástí celku. Souhrny a jednotlivé směry se nepřičítají."
+    },
+    {
+      "id": "sle-un-displacement-2003-refugees-remaining-guinea",
+      "record_set": "sle-un-displacement-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.refugees-remaining-in-host-country",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-06-23",
+        "end": "2003-06-23",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 47000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 14, paragraph 58"
+        }
+      ],
+      "notes": "Země azylu: Guinea. Jde o stav, který nelze sčítat s počtem repatriací."
+    },
+    {
+      "id": "sle-un-displacement-2003-refugees-remaining-liberia",
+      "record_set": "sle-un-displacement-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.refugees-remaining-in-host-country",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-06-23",
+        "end": "2003-06-23",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 40000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 14, paragraph 58"
+        }
+      ],
+      "notes": "Země azylu: Liberia. Jde o stav, který nelze sčítat s počtem repatriací."
+    },
+    {
+      "id": "sle-un-recovery-appeal-revision",
+      "record_set": "sle-un-recovery",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.appeal-requirement",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-06-23",
+        "end": "2003-06-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 86000000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 14, paragraph 61"
+        }
+      ],
+      "notes": "Revidovaná částka humanitární výzvy. Vykázaná potřeba financování, včetně pomoci lidem z Libérie."
+    },
+    {
+      "id": "sle-un-recovery-recovery-strategy",
+      "record_set": "sle-un-recovery",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "reconstruction.strategy-adopted",
+      "period": {
+        "kind": "interval",
+        "start": "2002-05-01",
+        "end": "2002-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "First volume of the national recovery strategy adopted",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2002",
+          "locator": "printed p. 6, paragraph 33"
+        }
+      ],
+      "notes": "Strategie pro nově přístupné okresy na východě a severu. Zaznamenává přijetí plánu."
+    },
+    {
+      "id": "sle-un-recovery-services-progress",
+      "record_set": "sle-un-recovery",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "reconstruction.public-services-rehabilitation-reported",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-06-23",
+        "end": "2003-06-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Rehabilitation of schools, hospitals and primary care facilities in most districts was reported; road works under way",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2003",
+          "locator": "printed p. 14, paragraph 59"
+        }
+      ],
+      "notes": "Souhrn probíhajících prací. Dokončení jednotlivých oprav a platby nejsou v pasáži vyčísleny."
+    }
+  ],
+  "open_questions": [
+    "Porovnat odhady OSN s jednotnou roční řadou UNHCR. Souhrny se metodikou liší a překrývají, zejména u kumulací a asistovaných návratů.",
+    "Ověřit výsledky čtvrté fáze přesídlování, přesné okresní počty, vykázané civilní oběti a dokončené stavby s platbami."
+  ]
+}
