@@ -1,0 +1,963 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-money",
+  "batch_id": "historic-cash-and-payment-regimes-1999-2000",
+  "state": "ready",
+  "summary": "Dobová hotovost a měnové instituce pro vybrané státy na přelomu let 1999 a 2000. Obsahuje právní platební pravidla pro palestinská území a změny v Andoře, Kosovu a Východním Timoru.",
+  "sources": [
+    {
+      "id": "factbook1999",
+      "publisher": "Central Intelligence Agency",
+      "title": "The World Factbook 1999",
+      "url": "https://www.gutenberg.org/cache/epub/27676/pg27676.txt",
+      "accessed_on": "2026-12-10",
+      "edition": "1999 edition, Project Gutenberg transcription"
+    },
+    {
+      "id": "ecb11",
+      "publisher": "European Central Bank",
+      "title": "Official Dollarisation/Euroisation: Motives, Features and Policy Implications of Current Cases",
+      "url": "https://www.ecb.europa.eu/pub/pdf/scpops/ecbocp11.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Occasional Paper No. 11, February 2004"
+    },
+    {
+      "id": "andorra548",
+      "publisher": "Council of the European Union",
+      "title": "Council Decision 2004/548/EC on the position to be taken in relation to a monetary agreement with Andorra",
+      "url": "https://www.legislation.gov.uk/eudn/2004/548/pdfs/eudn_20040548_adopted_en.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2004-07-16",
+      "edition": "OJ L 244, pp. 47–49"
+    },
+    {
+      "id": "paris-protocol",
+      "publisher": "Government of the State of Israel and Palestine Liberation Organization",
+      "title": "Protocol on Economic Relations",
+      "url": "https://www.peaceagreements.org/media/documents/ag36_55ddcb52e2cb2.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Signed 29 April 1994, PA-X agreement 36"
+    },
+    {
+      "id": "oslo-annex-v",
+      "publisher": "Government of the State of Israel and Palestine Liberation Organization",
+      "title": "Israeli-Palestinian Interim Agreement, Annex V: Protocol on Economic Relations, Supplement",
+      "url": "https://www.peaceagreements.org/media/documents/ag987_55f8548b4c39b.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Signed 28 September 1995, PA-X agreement 987"
+    },
+    {
+      "id": "dem-banknotes",
+      "publisher": "Deutsche Bundesbank",
+      "title": "DEM banknotes",
+      "url": "https://www.bundesbank.de/en/tasks/cash-management/dem-banknotes-and-dem-coins/-/dem-banknotes-623628",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "untaet-jan2000",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2000/53: Report on the United Nations Transitional Administration in East Timor",
+      "url": "https://digitallibrary.un.org/record/406631/files/S_2000_53-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-01-26"
+    },
+    {
+      "id": "cook-budget",
+      "publisher": "Cook Islands Ministry of Finance and Economic Management",
+      "title": "Budget Policy Statement 2011/2012",
+      "url": "https://www.mfem.gov.ck/_files/ugd/dbdf40_e1483d4edca0456ebd91ddf0d8986ffa.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2011-03-31"
+    },
+    {
+      "id": "un-sahara",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2000/131: Report on the Situation Concerning Western Sahara",
+      "url": "https://digitallibrary.un.org/record/407921/files/S_2000_131-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-02-17"
+    }
+  ],
+  "records": [
+    {
+      "id": "and-cash-esp",
+      "record_set": "and",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.in-circulation",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "ESP",
+      "citations": [
+        {
+          "source_id": "andorra548",
+          "locator": "OJ L 244/47, recital (5)"
+        },
+        {
+          "source_id": "factbook1999",
+          "locator": "@Andorra → Economy → Currency"
+        }
+      ],
+      "notes": "Retrospective EU finding on Spanish and French notes and coins, independently supported by the 1999 edition of the Factbook."
+    },
+    {
+      "id": "and-cash-frf",
+      "record_set": "and",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.in-circulation",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "FRF",
+      "citations": [
+        {
+          "source_id": "andorra548",
+          "locator": "OJ L 244/47, recital (5)"
+        },
+        {
+          "source_id": "factbook1999",
+          "locator": "@Andorra → Economy → Currency"
+        }
+      ],
+      "notes": "Retrospective EU finding on Spanish and French notes and coins, independently supported by the 1999 edition of the Factbook."
+    },
+    {
+      "id": "and-domestic",
+      "record_set": "and",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.official",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented-absence",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "andorra548",
+          "locator": "OJ L 244/47, recital (5)"
+        }
+      ],
+      "notes": "The Council describes the absence of an official currency and of a monetary agreement before negotiations. SIM-AND is the separate scenario accounting unit."
+    },
+    {
+      "id": "and-euro-cash",
+      "record_set": "and",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-01-01",
+      "citations": [
+        {
+          "source_id": "andorra548",
+          "locator": "OJ L 244/47, recital (5)"
+        }
+      ]
+    },
+    {
+      "id": "lie-official",
+      "record_set": "lie",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.legal-tender",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "CHF",
+      "citations": [
+        {
+          "source_id": "ecb11",
+          "locator": "p. 20, §3.1 and footnote 47"
+        },
+        {
+          "source_id": "factbook1999",
+          "locator": "@Liechtenstein → Economy → Currency"
+        }
+      ]
+    },
+    {
+      "id": "lie-regime",
+      "record_set": "lie",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Swiss monetary area under the 1981 Currency Agreement",
+      "citations": [
+        {
+          "source_id": "ecb11",
+          "locator": "p. 20, §3.1 and footnote 47"
+        }
+      ],
+      "notes": "The ECB reports that Swiss rules on monetary policy apply automatically in Liechtenstein."
+    },
+    {
+      "id": "mco-cash",
+      "record_set": "mco",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Monaco",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "French franc (F)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Monaco → Economy → Currency"
+        }
+      ],
+      "notes": "Cash-era observation in the 1999 edition. See the separate euro monetary arrangement record."
+    },
+    {
+      "id": "mco-regime",
+      "record_set": "mco",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Monaco",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Official euroisation under monetary arrangements",
+      "citations": [
+        {
+          "source_id": "ecb11",
+          "locator": "p. 20, §3.1"
+        },
+        {
+          "source_id": "andorra548",
+          "locator": "OJ L 244/47, recital (4)"
+        }
+      ],
+      "notes": "ECB dates official euroisation to 1 January 1999. Historical national-denomination cash is recorded separately."
+    },
+    {
+      "id": "vat-cash",
+      "record_set": "vat",
+      "subject": {
+        "kind": "government",
+        "id": "VAT",
+        "source_label": "Holy See (Vatican City)",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Vatican lira (VLit)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Holy See (Vatican City) → Economy → Currency"
+        }
+      ],
+      "notes": "Cash-era observation in the 1999 edition. See the separate euro monetary arrangement record."
+    },
+    {
+      "id": "vat-regime",
+      "record_set": "vat",
+      "subject": {
+        "kind": "government",
+        "id": "VAT",
+        "source_label": "Holy See (Vatican City)",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Official euroisation under monetary arrangements",
+      "citations": [
+        {
+          "source_id": "ecb11",
+          "locator": "p. 20, §3.1"
+        },
+        {
+          "source_id": "andorra548",
+          "locator": "OJ L 244/47, recital (4)"
+        }
+      ],
+      "notes": "ECB dates official euroisation to 1 January 1999. Historical national-denomination cash is recorded separately."
+    },
+    {
+      "id": "vat-parity",
+      "record_set": "vat",
+      "subject": {
+        "kind": "government",
+        "id": "VAT",
+        "source_label": "Holy See (Vatican City)",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parity",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "Vatican_lire_per_Italian_lira",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Holy See (Vatican City) → Economy → Exchange rates"
+        }
+      ],
+      "notes": "The edition states that the Vatican lira is at par with the Italian lira, which circulates freely. This is a parity, not the quoted US dollar exchange rate."
+    },
+    {
+      "id": "cok-cash",
+      "record_set": "cok",
+      "subject": {
+        "kind": "government",
+        "id": "COK",
+        "source_label": "Cook Islands",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "New Zealand dollar (NZ$)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Cook Islands → Economy → Currency"
+        }
+      ],
+      "notes": "The edition’s introduction gives 1 January 1999 as its general information cutoff."
+    },
+    {
+      "id": "niu-cash",
+      "record_set": "niu",
+      "subject": {
+        "kind": "government",
+        "id": "NIU",
+        "source_label": "Niue",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "New Zealand dollar (NZ$)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Niue → Economy → Currency"
+        }
+      ],
+      "notes": "The edition’s introduction gives 1 January 1999 as its general information cutoff."
+    },
+    {
+      "id": "nru-cash",
+      "record_set": "nru",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Australian dollar ($A)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Nauru → Economy → Currency"
+        }
+      ],
+      "notes": "The edition’s introduction gives 1 January 1999 as its general information cutoff."
+    },
+    {
+      "id": "tuv-cash",
+      "record_set": "tuv",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Tuvaluan dollar ($T) or Australian dollar ($A)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Tuvalu → Economy → Currency"
+        }
+      ],
+      "notes": "The edition’s introduction gives 1 January 1999 as its general information cutoff."
+    },
+    {
+      "id": "twn-cash",
+      "record_set": "twn",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "New Taiwan dollar (NT$)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Taiwan → Economy → Currency"
+        }
+      ],
+      "notes": "Currency entry in the 1999 edition. A domestic or foreign currency name does not by itself establish the de facto exchange-rate classification."
+    },
+    {
+      "id": "cub-cash",
+      "record_set": "cub",
+      "subject": {
+        "kind": "government",
+        "id": "CUB",
+        "source_label": "Cuba",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Cuban peso (Cu$)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Cuba → Economy → Currency"
+        }
+      ],
+      "notes": "Currency entry in the 1999 edition. A domestic or foreign currency name does not by itself establish the de facto exchange-rate classification."
+    },
+    {
+      "id": "afg-cash",
+      "record_set": "afg",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "afghani (AF)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Afghanistan → Economy → Currency"
+        }
+      ],
+      "notes": "Currency entry in the 1999 edition. A domestic or foreign currency name does not by itself establish the de facto exchange-rate classification."
+    },
+    {
+      "id": "prk-cash",
+      "record_set": "prk",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "Korea, North",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "North Korean won (Wn)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Korea, North → Economy → Currency"
+        }
+      ],
+      "notes": "Currency entry in the 1999 edition. A domestic or foreign currency name does not by itself establish the de facto exchange-rate classification."
+    },
+    {
+      "id": "som-cash",
+      "record_set": "som",
+      "subject": {
+        "kind": "government",
+        "id": "SOM",
+        "source_label": "Somalia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Somali shilling (So. Sh.)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Somalia → Economy → Currency"
+        }
+      ],
+      "notes": "Currency entry in the 1999 edition. A domestic or foreign currency name does not by itself establish the de facto exchange-rate classification."
+    },
+    {
+      "id": "cok-institutional-context",
+      "record_set": "cok",
+      "subject": {
+        "kind": "government",
+        "id": "COK",
+        "source_label": "Cook Islands",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.arrangement",
+      "period": {
+        "kind": "as-of",
+        "start": "2011-03-31",
+        "end": "2011-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Commercial use of NZD, with no sovereign reserve bank conducting monetary policy",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Cook Islands → Economy → Currency"
+        },
+        {
+          "source_id": "cook-budget",
+          "locator": "§1.7 Banking and Finance, printed p. 24, p. 26 of PDF"
+        }
+      ],
+      "notes": "Institutional description as of 31 March 2011. The contemporary 1999 Factbook independently records NZD. The 1999 scope of central bank functions requires its own historical source."
+    },
+    {
+      "id": "kos-preferred-currency",
+      "record_set": "kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.preferred-for-payments",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "DEM",
+      "citations": [
+        {
+          "source_id": "ecb11",
+          "locator": "p. 40, §5.2.1, Kosovo and footnote 79"
+        }
+      ],
+      "notes": "The ECB identifies the German mark as the UNMIK-preferred currency for agreements and settlement. The classification does not exclude other means of payment."
+    },
+    {
+      "id": "kos-banknotes-issuer",
+      "record_set": "kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.banknotes-issuer",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Deutsche Bundesbank",
+      "citations": [
+        {
+          "source_id": "ecb11",
+          "locator": "p. 40, §5.2.1, Kosovo and footnote 79"
+        },
+        {
+          "source_id": "dem-banknotes",
+          "locator": "10 Deutsche Mark (1999), obverse and reverse"
+        }
+      ],
+      "notes": "Issuer of Deutsche Mark notes used in Kosovo. The 1999 specimen shows the issuing bank and is not a report on the number of these notes circulating in Kosovo."
+    },
+    {
+      "id": "kos-payments-authority",
+      "record_set": "kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "money.authority.payments-and-banking",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Banking and Payments Authority of Kosovo",
+      "citations": [
+        {
+          "source_id": "ecb11",
+          "locator": "p. 40, §5.2.1, Kosovo and footnote 79"
+        }
+      ],
+      "notes": "Established in November 1999. ECB lists payment-system and banking functions and foreign-exchange operations regulation."
+    },
+    {
+      "id": "psx-legal-payment",
+      "record_set": "psx",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "Areas under the Paris Protocol, Gaza Strip and West Bank",
+        "mapping": "partial"
+      },
+      "metric": "money.currency.legal-means-of-payment",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "ILS",
+      "citations": [
+        {
+          "source_id": "paris-protocol",
+          "locator": "Article IV, Monetary and Financial Issues, paragraph 10(a)–(b)"
+        },
+        {
+          "source_id": "oslo-annex-v",
+          "locator": "Annex V, heading and paragraphs 1 and 7"
+        }
+      ],
+      "notes": "The Protocol gives the NIS legal use in payment for all purposes including official transactions within the Areas. The 1995 annex supplements the Protocol. The entry does not imply a uniform administrative extent for the entire atlas geometry."
+    },
+    {
+      "id": "psx-authority",
+      "record_set": "psx",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "Areas under the Paris Protocol, Gaza Strip and West Bank",
+        "mapping": "partial"
+      },
+      "metric": "money.authority.monetary-and-banking",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Palestinian Monetary Authority (PMA)",
+      "citations": [
+        {
+          "source_id": "paris-protocol",
+          "locator": "Article IV, paragraphs 1–7 and 11–12"
+        },
+        {
+          "source_id": "oslo-annex-v",
+          "locator": "Annex V, heading and paragraphs 1 and 7"
+        }
+      ],
+      "notes": "Treaty mandate includes foreign exchange and banking supervision, liquidity requirements and reserve management. Article IV(10)(b) provides for continuing discussions on a possible Palestinian currency or temporary alternative."
+    },
+    {
+      "id": "psx-gaza-currency",
+      "record_set": "psx",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "Gaza Strip",
+        "mapping": "partial"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "new Israeli shekel (NIS)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Gaza Strip → Economy → Currency"
+        }
+      ],
+      "notes": "The edition’s introduction gives 1 January 1999 as its general information cutoff."
+    },
+    {
+      "id": "psx-west-bank-currency-ils",
+      "record_set": "psx",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "West Bank",
+        "mapping": "partial"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "new Israeli shekel (NIS)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@West Bank → Economy → Currency"
+        }
+      ],
+      "notes": "The edition’s introduction gives 1 January 1999 as its general information cutoff."
+    },
+    {
+      "id": "psx-west-bank-currency-jod",
+      "record_set": "psx",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "West Bank",
+        "mapping": "partial"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Jordanian dinar (JD)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@West Bank → Economy → Currency"
+        }
+      ],
+      "notes": "The edition’s introduction gives 1 January 1999 as its general information cutoff."
+    },
+    {
+      "id": "tls-usd-transitional",
+      "record_set": "tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.transitional-legal-tender-endorsed",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-26",
+        "end": "2000-01-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "USD",
+      "citations": [
+        {
+          "source_id": "untaet-jan2000",
+          "locator": "pp. 12–13, paragraph 55"
+        },
+        {
+          "source_id": "ecb11",
+          "locator": "p. 40, §5.1 and Table 5.1"
+        }
+      ],
+      "notes": "The date records confirmation in the UN report, which covers 25 October 1999 through 26 January 2000. The exact endorsement date and legal effective date remain open. SIM-TLS is a separate scenario accounting unit."
+    },
+    {
+      "id": "sah-cash",
+      "record_set": "sah",
+      "subject": {
+        "kind": "government",
+        "id": "SAH",
+        "source_label": "Western Sahara",
+        "mapping": "partial"
+      },
+      "metric": "money.currency.reported",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Moroccan dirham (DH)",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Western Sahara → Economy → Currency"
+        }
+      ],
+      "notes": "The Factbook reports one currency for the territory without disaggregating locations or controlling authorities. Geographic coverage of the currency observation is unresolved."
+    },
+    {
+      "id": "sah-territorial-authority",
+      "record_set": "sah",
+      "subject": {
+        "kind": "government",
+        "id": "SAH",
+        "source_label": "Territory of Western Sahara",
+        "mapping": "partial"
+      },
+      "metric": "money.authority.monetary-by-administration",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Western Sahara → Economy → Currency"
+        },
+        {
+          "source_id": "un-sahara",
+          "locator": "printed p. 4, paragraphs 13–14"
+        }
+      ],
+      "notes": "The two sources give a currency label and distinct geographic contexts, respectively. Neither ties local monetary authority or banknote circulation to both sides of the berm. The scenario accounting dirham is SIM-SAH."
+    }
+  ],
+  "open_questions": [
+    "Dohledat primární znění UNMIK 1999/4 a UNTAET 2000/7, datum účinnosti USD a nezávislý dobový zdroj ke skutečnému oběhu IDR.",
+    "Doložit režimy a skutečné kurzové kotvy v ostatních mezerách včetně Tchaj-wanu, Afghánistánu, Kuby, KLDR a Somálska.",
+    "Ověřit místní mince a právní pravidla v Pacifiku, oběh USD na palestinských územích, další emitenty a geografický rozsah měn a měnové autority na obou stranách valu v Západní Sahaře."
+  ]
+}
