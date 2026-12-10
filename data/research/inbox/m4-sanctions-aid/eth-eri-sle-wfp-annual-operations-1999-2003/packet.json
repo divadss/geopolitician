@@ -1,0 +1,423 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-sanctions-aid",
+  "batch_id": "eth-eri-sle-wfp-annual-operations-1999-2003",
+  "state": "ready",
+  "summary": "Dobové výroční zprávy WFP. Realizované a zprostředkované dodávky do Etiopie, civilní programy v Eritreji a Sieře Leone a příjemci podpory ve srovnatelných operacích.",
+  "sources": [
+    {
+      "id": "wfp-1999",
+      "publisher": "World Food Programme / United Nations Economic and Social Council",
+      "title": "Annual report of the Executive Director of the World Food Programme, 1999",
+      "url": "https://digitallibrary.un.org/record/418096/files/E_2000_54-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "E/2000/54, report for 1999"
+    },
+    {
+      "id": "wfp-2000",
+      "publisher": "World Food Programme / United Nations Economic and Social Council",
+      "title": "Annual report of the Executive Director of the World Food Programme, 2000",
+      "url": "https://digitallibrary.un.org/record/444109/files/E_2001_47-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "E/2001/47, report for 2000"
+    },
+    {
+      "id": "wfp-2001",
+      "publisher": "World Food Programme / United Nations Economic and Social Council",
+      "title": "Annual report of the Executive Director of the World Food Programme, 2001",
+      "url": "https://digitallibrary.un.org/record/468468/files/E_2002_54-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "E/2002/54, report for 2001"
+    },
+    {
+      "id": "wfp-2003",
+      "publisher": "World Food Programme / United Nations Economic and Social Council",
+      "title": "Annual report of the Executive Director of the World Food Programme for 2003",
+      "url": "http://digitallibrary.un.org/record/525547/files/E_2004_14-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "E/2004/14, report for 2003"
+    }
+  ],
+  "records": [
+    {
+      "id": "wfp-eth-1999-crop-failure-operation-target",
+      "record_set": "wfp-eth-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.food-aid-beneficiary-target",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1200000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wfp-1999",
+          "locator": "PDF s. 23, Section I: 1999 in Review, Particularly challenging operations"
+        }
+      ],
+      "notes": "WFP zahájil operaci pro osoby zasažené neúrodou. Číslo vyjadřuje cílovou populaci."
+    },
+    {
+      "id": "wfp-eri-1999-idp-operation-target",
+      "record_set": "wfp-eri-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.food-aid-beneficiary-target",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 270000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wfp-1999",
+          "locator": "PDF s. 23, Section I: 1999 in Review, Particularly challenging operations"
+        }
+      ],
+      "notes": "Cílový počet osob vnitřně vysídlených válkou, pro které WFP obnovil program."
+    },
+    {
+      "id": "wfp-sle-1999-displacement-food-distribution",
+      "record_set": "wfp-sle-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.food-distribution-to-idps-reported",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "WFP food assistance for internally displaced persons",
+      "citations": [
+        {
+          "source_id": "wfp-1999",
+          "locator": "PDF s. 23, Section I: 1999 in Review, Particularly challenging operations"
+        }
+      ],
+      "notes": "Potvrzena pokračující výdejní pomoc při omezeném přístupu. Zpráva v této pasáži neuvádí hmotnost ani počty příjemců."
+    },
+    {
+      "id": "wfp-eth-2000-programme-delivered",
+      "record_set": "wfp-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.food-aid-delivered-by-provider",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 625000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "wfp-2000",
+          "locator": "S. 18, rámeček Drought in the Horn of Africa"
+        }
+      ],
+      "notes": "WFP uvádí fyzicky dodané potraviny do Etiopie za rok 2000. Poskytovatel WFP, národní příjemce Etiopie. Finální rozpad podle komodit, zásilek a data distribuce v rámečku chybí."
+    },
+    {
+      "id": "wfp-eth-2000-programme-facilitated",
+      "record_set": "wfp-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.food-aid-deliveries-facilitated",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 350000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "wfp-2000",
+          "locator": "S. 18, rámeček Drought in the Horn of Africa"
+        }
+      ],
+      "notes": "Dodávky navíc, jejichž příjem v Etiopii WFP umožnil logistickou podporou. Přímý poskytovatel tohoto množství není v rámečku rozlišen. Číslo doplňuje 625 000 tun dodaných WFP."
+    },
+    {
+      "id": "wfp-horn-of-africa-2000-food-delivered-lower-bound",
+      "record_set": "wfp-horn-of-africa-2000",
+      "subject": {
+        "kind": "other",
+        "id": null,
+        "source_label": "Horn of Africa WFP response",
+        "mapping": "unresolved"
+      },
+      "metric": "humanitarian.food-aid-delivered-lower-bound",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1000000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "wfp-2000",
+          "locator": "S. 18, odst. 12"
+        }
+      ],
+      "notes": "WFP a partneři dodali více než milion tun lidem zasaženým suchem v celém Africkém rohu. Souhrn zahrnuje dodávky pro Etiopii."
+    },
+    {
+      "id": "wfp-horn-of-africa-2000-assisted",
+      "record_set": "wfp-horn-of-africa-2000",
+      "subject": {
+        "kind": "other",
+        "id": null,
+        "source_label": "Horn of Africa WFP response",
+        "mapping": "unresolved"
+      },
+      "metric": "humanitarian.drought-affected-beneficiaries",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11000000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wfp-2000",
+          "locator": "S. 18, odst. 12"
+        }
+      ],
+      "notes": "Příjemci pomoci WFP a partnerů v Africkém rohu, včetně dalších zemí mimo Etiopii a Eritreu."
+    },
+    {
+      "id": "wfp-eth-2000-idps-identified",
+      "record_set": "wfp-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.food-aid-idp-caseload",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 288000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wfp-2000",
+          "locator": "S. 19, odst. 21"
+        }
+      ],
+      "notes": "WFP uvádí počet vnitřně vysídlených, jimž bylo potřeba poskytovat pomoc. Pasáž odděleně nevyčísluje převzetí potravin."
+    },
+    {
+      "id": "wfp-eri-2000-idps-identified",
+      "record_set": "wfp-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.food-aid-idp-caseload",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 345000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wfp-2000",
+          "locator": "S. 19, odst. 21"
+        }
+      ],
+      "notes": "WFP uvádí počet vnitřně vysídlených, jimž bylo potřeba poskytovat pomoc. Pasáž odděleně nevyčísluje převzetí potravin."
+    },
+    {
+      "id": "wfp-sle-2000-caseload",
+      "record_set": "wfp-sle-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.food-aid-dependent-people",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 946000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wfp-2000",
+          "locator": "S. 18, odst. 19"
+        }
+      ],
+      "notes": "Válkou zasažené osoby závislé na potravinové pomoci. V průběhu roku WFP v důsledku bojů dočasně přerušoval dodávky a distribuci."
+    },
+    {
+      "id": "wfp-gin-2000-sierra-liberia-and-idps",
+      "record_set": "wfp-gin-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GIN",
+        "source_label": "Guinea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.relief-operation-caseload",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 284000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wfp-2000",
+          "locator": "S. 18, odst. 18"
+        }
+      ],
+      "notes": "Příjemci v Guineji v reakci na vysídlení místního obyvatelstva i uprchlíků ze Sierry Leone a Libérie. Zahrnuje 150 000 vnitřně vysídlených."
+    },
+    {
+      "id": "wfp-cod-2000-emergency-ration-recipients-lower-bound",
+      "record_set": "wfp-cod-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.food-ration-recipients-lower-bound",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 830000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wfp-2000",
+          "locator": "S. 19, odst. 22"
+        }
+      ],
+      "notes": "WFP rozdal nouzové příděly více než 830 000 osob vysídlených boji. Jde o příjemce, hmotnost přídělů není uvedena."
+    },
+    {
+      "id": "wfp-west-africa-2001-food-aid-dependent",
+      "record_set": "wfp-west-africa-2001",
+      "subject": {
+        "kind": "other",
+        "id": null,
+        "source_label": "Guinea, Liberia and Sierra Leone",
+        "mapping": "unresolved"
+      },
+      "metric": "humanitarian.food-aid-dependent-people",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1000000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wfp-2001",
+          "locator": "PDF s. 26, odrážka Guinea, Liberia and Sierra Leone"
+        }
+      ],
+      "notes": "Společný údaj pro všechny tři země. WFP zahájil obnovu v Sieře Leone. Zpráva nevyčíslila samostatnou populaci příjemců podle země."
+    },
+    {
+      "id": "wfp-sle-2003-distribution-transfer-started",
+      "record_set": "wfp-sle-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.refugee-food-distribution-transfer-started",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "WFP began taking over food distribution in the refugee operation",
+      "citations": [
+        {
+          "source_id": "wfp-2003",
+          "locator": "S. 10, odst. 27"
+        }
+      ],
+      "notes": "Realizace dohody WFP a UNHCR z roku 2002. Sierra Leone je jednou ze čtyř uvedených operací. Zpráva neuvádí přesný den ani hmotnost."
+    }
+  ],
+  "open_questions": [
+    "Dohledat nákladní listy, přesná data expedice, převzetí, složení a dárce po zásilkách. Výroční zpráva uvádí roční dodávky 625 000 tun WFP a dalších 350 000 tun v Etiopii.",
+    "U Eritreje a Sierry Leone dohledat hmotnost převzatou od konkrétních poskytovatelů a rozlišit ji od počtu potřebných."
+  ]
+}
