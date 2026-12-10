@@ -1,0 +1,5297 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-strategic-resources",
+  "batch_id": "pilot-country-mineral-production-and-reserves-1999-2001",
+  "state": "ready",
+  "summary": "Národní souhrny těžby a zpracování nerostů, paliv a hnojivových surovin pro pět pilotních zemí. Samostatně rezervy a rezervní základna v dobových vydáních USGS 2000 a 2001.",
+  "sources": [
+    {
+      "id": "bgs-world-mineral-production-1999-2003",
+      "publisher": "British Geological Survey",
+      "title": "World Mineral Production 1999–2003",
+      "url": "https://nora.nerc.ac.uk/id/eprint/11488/1/0198_WMP_1999-2003pdfx3%5B1%5D.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "usgs-mcs-2000",
+      "publisher": "U.S. Geological Survey",
+      "title": "Mineral Commodity Summaries 2000",
+      "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/mineral-pubs/mcs/mcs2000.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "usgs-mcs-2001",
+      "publisher": "U.S. Geological Survey",
+      "title": "Mineral Commodity Summaries 2001",
+      "url": "https://d9-wret.s3.us-west-2.amazonaws.com/assets/palladium/production/mineral-pubs/mcs/mcs2001.pdf",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "aus-mineral-production-1999-bauxite-mine-output",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.bauxite.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48416000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 8, Production of bauxite, Australia, 1999"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2000-bauxite-mine-output",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.bauxite.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 53802000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 8, Production of bauxite, Australia, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2001-bauxite-mine-output",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.bauxite.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 53799000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 8, Production of bauxite, Australia, 2001"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-1999-alumina-refinery-output",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.alumina.refinery-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14532000,
+      "unit": "metric tonnes Al2O3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 9, Production of alumina, Australia, 1999"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2000-alumina-refinery-output",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.alumina.refinery-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15680000,
+      "unit": "metric tonnes Al2O3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 9, Production of alumina, Australia, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2001-alumina-refinery-output",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.alumina.refinery-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16313000,
+      "unit": "metric tonnes Al2O3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 9, Production of alumina, Australia, 2001"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-1999-cobalt-mine-output",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1802,
+      "unit": "metric tonnes contained cobalt",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Mine production of cobalt, Australia, 1999"
+        }
+      ],
+      "notes": "Zahrnuje oxidy."
+    },
+    {
+      "id": "aus-mineral-production-2000-cobalt-mine-output",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1726,
+      "unit": "metric tonnes contained cobalt",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Mine production of cobalt, Australia, 2000"
+        }
+      ],
+      "notes": "Zahrnuje oxidy."
+    },
+    {
+      "id": "aus-mineral-production-2001-cobalt-mine-output",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2696,
+      "unit": "metric tonnes contained cobalt",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Mine production of cobalt, Australia, 2001"
+        }
+      ],
+      "notes": "Zahrnuje oxidy."
+    },
+    {
+      "id": "zaf-mineral-production-1999-cobalt-mine-output",
+      "record_set": "zaf-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 306,
+      "unit": "metric tonnes contained cobalt",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Mine production of cobalt, South Africa, 1999"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2000-cobalt-mine-output",
+      "record_set": "zaf-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 397,
+      "unit": "metric tonnes contained cobalt",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Mine production of cobalt, South Africa, 2000"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2001-cobalt-mine-output",
+      "record_set": "zaf-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 373,
+      "unit": "metric tonnes contained cobalt",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Mine production of cobalt, South Africa, 2001"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-1999-cobalt-refined-output",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1701,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Production of cobalt metal, Australia, 1999"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2000-cobalt-refined-output",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2637,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Production of cobalt metal, Australia, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2001-cobalt-refined-output",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3473,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Production of cobalt metal, Australia, 2001"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-1999-cobalt-refined-output",
+      "record_set": "nor-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Production of cobalt metal, Norway, 1999"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-2000-cobalt-refined-output",
+      "record_set": "nor-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3400,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Production of cobalt metal, Norway, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-2001-cobalt-refined-output",
+      "record_set": "nor-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3300,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Production of cobalt metal, Norway, 2001"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-1999-cobalt-refined-output",
+      "record_set": "zaf-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 306,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Production of cobalt metal, South Africa, 1999"
+        }
+      ],
+      "notes": "Zahrnuje kov i kov obsažený v síranu."
+    },
+    {
+      "id": "zaf-mineral-production-2000-cobalt-refined-output",
+      "record_set": "zaf-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 397,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Production of cobalt metal, South Africa, 2000"
+        }
+      ],
+      "notes": "Zahrnuje kov i kov obsažený v síranu."
+    },
+    {
+      "id": "zaf-mineral-production-2001-cobalt-refined-output",
+      "record_set": "zaf-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 373,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 24, Production of cobalt metal, South Africa, 2001"
+        }
+      ],
+      "notes": "Zahrnuje kov i kov obsažený v síranu."
+    },
+    {
+      "id": "aus-mineral-production-1999-copper-mine-output",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 741000,
+      "unit": "metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 25, Mine production of copper, Australia, 1999"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2000-copper-mine-output",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 832000,
+      "unit": "metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 25, Mine production of copper, Australia, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2001-copper-mine-output",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 896000,
+      "unit": "metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 25, Mine production of copper, Australia, 2001"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-1999-copper-mine-output",
+      "record_set": "chl-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4391200,
+      "unit": "metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 25, Mine production of copper, Chile, 1999"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2000-copper-mine-output",
+      "record_set": "chl-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4602000,
+      "unit": "metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 25, Mine production of copper, Chile, 2000"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2001-copper-mine-output",
+      "record_set": "chl-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4739000,
+      "unit": "metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 25, Mine production of copper, Chile, 2001"
+        }
+      ]
+    },
+    {
+      "id": "sau-mineral-production-1999-copper-mine-output",
+      "record_set": "sau-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 821,
+      "unit": "metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 25, Mine production of copper, Saudi Arabia, 1999"
+        }
+      ]
+    },
+    {
+      "id": "sau-mineral-production-2000-copper-mine-output",
+      "record_set": "sau-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 837,
+      "unit": "metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 25, Mine production of copper, Saudi Arabia, 2000"
+        }
+      ]
+    },
+    {
+      "id": "sau-mineral-production-2001-copper-mine-output",
+      "record_set": "sau-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1000,
+      "unit": "metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 25, Mine production of copper, Saudi Arabia, 2001"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-1999-copper-mine-output",
+      "record_set": "zaf-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 162900,
+      "unit": "metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 25, Mine production of copper, South Africa, 1999"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2000-copper-mine-output",
+      "record_set": "zaf-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 147600,
+      "unit": "metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 25, Mine production of copper, South Africa, 2000"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2001-copper-mine-output",
+      "record_set": "zaf-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 141900,
+      "unit": "metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 25, Mine production of copper, South Africa, 2001"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-1999-copper-smelter-output",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.smelter-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 344000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 26, Smelter production of copper, Australia, 1999"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2000-copper-smelter-output",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.smelter-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 391000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 26, Smelter production of copper, Australia, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2001-copper-smelter-output",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.smelter-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 455000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 26, Smelter production of copper, Australia, 2001"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-1999-copper-smelter-output",
+      "record_set": "chl-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.smelter-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1473900,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 26, Smelter production of copper, Chile, 1999"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2000-copper-smelter-output",
+      "record_set": "chl-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.smelter-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1460400,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 26, Smelter production of copper, Chile, 2000"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2001-copper-smelter-output",
+      "record_set": "chl-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.smelter-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1503200,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 26, Smelter production of copper, Chile, 2001"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-1999-copper-smelter-output",
+      "record_set": "nor-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.smelter-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 33300,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 26, Smelter production of copper, Norway, 1999"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-2000-copper-smelter-output",
+      "record_set": "nor-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.smelter-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 26, Smelter production of copper, Norway, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-2001-copper-smelter-output",
+      "record_set": "nor-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.smelter-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 26704,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 26, Smelter production of copper, Norway, 2001"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-1999-copper-smelter-output",
+      "record_set": "zaf-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.smelter-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 149300,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 26, Smelter production of copper, South Africa, 1999"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2000-copper-smelter-output",
+      "record_set": "zaf-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.smelter-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 140000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 26, Smelter production of copper, South Africa, 2000"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2001-copper-smelter-output",
+      "record_set": "zaf-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.smelter-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 117200,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 26, Smelter production of copper, South Africa, 2001"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-1999-copper-refined-output",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 437000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 27, Production of refined copper, Australia, 1999"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2000-copper-refined-output",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 509000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 27, Production of refined copper, Australia, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2001-copper-refined-output",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 583000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 27, Production of refined copper, Australia, 2001"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-1999-copper-refined-output",
+      "record_set": "chl-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2666400,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 27, Production of refined copper, Chile, 1999"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2000-copper-refined-output",
+      "record_set": "chl-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2668300,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 27, Production of refined copper, Chile, 2000"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2001-copper-refined-output",
+      "record_set": "chl-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2882200,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 27, Production of refined copper, Chile, 2001"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-1999-copper-refined-output",
+      "record_set": "nor-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 33300,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 27, Production of refined copper, Norway, 1999"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-2000-copper-refined-output",
+      "record_set": "nor-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25300,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 27, Production of refined copper, Norway, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-2001-copper-refined-output",
+      "record_set": "nor-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 26700,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 27, Production of refined copper, Norway, 2001"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-1999-copper-refined-output",
+      "record_set": "zaf-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 116400,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 27, Production of refined copper, South Africa, 1999"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2000-copper-refined-output",
+      "record_set": "zaf-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 106400,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 27, Production of refined copper, South Africa, 2000"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2001-copper-refined-output",
+      "record_set": "zaf-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.refined-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 107000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 27, Production of refined copper, South Africa, 2001"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-1999-iron-ore-mine-output",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 151558000,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 38, Production of iron ore, Australia, 1999"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2000-iron-ore-mine-output",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 171508000,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 38, Production of iron ore, Australia, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2001-iron-ore-mine-output",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 181435000,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 38, Production of iron ore, Australia, 2001"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-1999-iron-ore-mine-output",
+      "record_set": "chl-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8345035,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 38, Production of iron ore, Chile, 1999"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2000-iron-ore-mine-output",
+      "record_set": "chl-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8728927,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 38, Production of iron ore, Chile, 2000"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2001-iron-ore-mine-output",
+      "record_set": "chl-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8834152,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 38, Production of iron ore, Chile, 2001"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-1999-iron-ore-mine-output",
+      "record_set": "nor-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 520000,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 38, Production of iron ore, Norway, 1999"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-2000-iron-ore-mine-output",
+      "record_set": "nor-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 470000,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 38, Production of iron ore, Norway, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-2001-iron-ore-mine-output",
+      "record_set": "nor-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 395000,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 38, Production of iron ore, Norway, 2001"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-1999-iron-ore-mine-output",
+      "record_set": "zaf-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 29507000,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 38, Production of iron ore, South Africa, 1999"
+        }
+      ],
+      "notes": "Včetně magnetitu jako vedlejšího produktu."
+    },
+    {
+      "id": "zaf-mineral-production-2000-iron-ore-mine-output",
+      "record_set": "zaf-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 33707364,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 38, Production of iron ore, South Africa, 2000"
+        }
+      ],
+      "notes": "Včetně magnetitu jako vedlejšího produktu."
+    },
+    {
+      "id": "zaf-mineral-production-2001-iron-ore-mine-output",
+      "record_set": "zaf-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 34757159,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 38, Production of iron ore, South Africa, 2001"
+        }
+      ],
+      "notes": "Včetně magnetitu jako vedlejšího produktu."
+    },
+    {
+      "id": "aus-mineral-production-1999-nickel-mine-output",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 119600,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 56, Mine production of nickel, Australia, 1999"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2000-nickel-mine-output",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 165700,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 56, Mine production of nickel, Australia, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2001-nickel-mine-output",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 205000,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 56, Mine production of nickel, Australia, 2001"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-1999-nickel-mine-output",
+      "record_set": "nor-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2965,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 56, Mine production of nickel, Norway, 1999"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-2000-nickel-mine-output",
+      "record_set": "nor-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2536,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 56, Mine production of nickel, Norway, 2000"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-2001-nickel-mine-output",
+      "record_set": "nor-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2800,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 56, Mine production of nickel, Norway, 2001"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-1999-nickel-mine-output",
+      "record_set": "zaf-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 36200,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 56, Mine production of nickel, South Africa, 1999"
+        }
+      ],
+      "notes": "Včetně obsahu kovu v síranech a koncentrátech."
+    },
+    {
+      "id": "zaf-mineral-production-2000-nickel-mine-output",
+      "record_set": "zaf-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 36614,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 56, Mine production of nickel, South Africa, 2000"
+        }
+      ],
+      "notes": "Včetně obsahu kovu v síranech a koncentrátech."
+    },
+    {
+      "id": "zaf-mineral-production-2001-nickel-mine-output",
+      "record_set": "zaf-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 36443,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 56, Mine production of nickel, South Africa, 2001"
+        }
+      ],
+      "notes": "Včetně obsahu kovu v síranech a koncentrátech."
+    },
+    {
+      "id": "chl-mineral-production-1999-crude-oil-production",
+      "record_set": "chl-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 335558,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 59, Production of crude petroleum, Chile, 1999"
+        }
+      ],
+      "notes": "Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "chl-mineral-production-2000-crude-oil-production",
+      "record_set": "chl-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 297247,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 59, Production of crude petroleum, Chile, 2000"
+        }
+      ],
+      "notes": "Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "chl-mineral-production-2001-crude-oil-production",
+      "record_set": "chl-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 351688,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 59, Production of crude petroleum, Chile, 2001"
+        }
+      ],
+      "notes": "Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "nor-mineral-production-1999-crude-oil-production",
+      "record_set": "nor-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 149782000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 59, Production of crude petroleum, Norway, 1999"
+        }
+      ],
+      "notes": "Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "nor-mineral-production-2000-crude-oil-production",
+      "record_set": "nor-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 160804000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 59, Production of crude petroleum, Norway, 2000"
+        }
+      ],
+      "notes": "Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "nor-mineral-production-2001-crude-oil-production",
+      "record_set": "nor-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 162099000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 59, Production of crude petroleum, Norway, 2001"
+        }
+      ],
+      "notes": "Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "zaf-mineral-production-1999-crude-oil-production",
+      "record_set": "zaf-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1012000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 59, Production of crude petroleum, South Africa, 1999"
+        }
+      ],
+      "notes": "Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "zaf-mineral-production-2000-crude-oil-production",
+      "record_set": "zaf-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1128000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 59, Production of crude petroleum, South Africa, 2000"
+        }
+      ],
+      "notes": "Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "zaf-mineral-production-2001-crude-oil-production",
+      "record_set": "zaf-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1025000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 59, Production of crude petroleum, South Africa, 2001"
+        }
+      ],
+      "notes": "Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "aus-mineral-production-1999-crude-oil-production",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27000000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 60, Production of crude petroleum, Australia, 1999"
+        }
+      ],
+      "notes": "Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "aus-mineral-production-2000-crude-oil-production",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 37000000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 60, Production of crude petroleum, Australia, 2000"
+        }
+      ],
+      "notes": "Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "aus-mineral-production-2001-crude-oil-production",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 34000000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 60, Production of crude petroleum, Australia, 2001"
+        }
+      ],
+      "notes": "Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "sau-mineral-production-1999-crude-oil-production",
+      "record_set": "sau-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 419100000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 60, Production of crude petroleum, Saudi Arabia, 1999"
+        }
+      ],
+      "notes": "Obsahuje vykázaný podíl produkce neutrální zóny. Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "sau-mineral-production-2000-crude-oil-production",
+      "record_set": "sau-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 450600000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 60, Production of crude petroleum, Saudi Arabia, 2000"
+        }
+      ],
+      "notes": "Obsahuje vykázaný podíl produkce neutrální zóny. Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "sau-mineral-production-2001-crude-oil-production",
+      "record_set": "sau-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "resources.crude-oil.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 434100000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 60, Production of crude petroleum, Saudi Arabia, 2001"
+        }
+      ],
+      "notes": "Obsahuje vykázaný podíl produkce neutrální zóny. Tabulka vylučuje přírodní benzín."
+    },
+    {
+      "id": "chl-mineral-production-1999-natural-gas-production",
+      "record_set": "chl-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2957,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 61, Production of natural gas, Chile, 1999"
+        }
+      ],
+      "notes": "Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn."
+    },
+    {
+      "id": "chl-mineral-production-2000-natural-gas-production",
+      "record_set": "chl-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2702,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 61, Production of natural gas, Chile, 2000"
+        }
+      ],
+      "notes": "Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn."
+    },
+    {
+      "id": "chl-mineral-production-2001-natural-gas-production",
+      "record_set": "chl-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2684,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 61, Production of natural gas, Chile, 2001"
+        }
+      ],
+      "notes": "Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn."
+    },
+    {
+      "id": "nor-mineral-production-1999-natural-gas-production",
+      "record_set": "nor-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48479,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 61, Production of natural gas, Norway, 1999"
+        }
+      ],
+      "notes": "Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn."
+    },
+    {
+      "id": "nor-mineral-production-2000-natural-gas-production",
+      "record_set": "nor-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 49748,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 61, Production of natural gas, Norway, 2000"
+        }
+      ],
+      "notes": "Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn."
+    },
+    {
+      "id": "nor-mineral-production-2001-natural-gas-production",
+      "record_set": "nor-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 53895,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 61, Production of natural gas, Norway, 2001"
+        }
+      ],
+      "notes": "Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn."
+    },
+    {
+      "id": "zaf-mineral-production-1999-natural-gas-production",
+      "record_set": "zaf-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2000,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 61, Production of natural gas, South Africa, 1999"
+        }
+      ],
+      "notes": "Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn. Hvězdička ve zdroji označuje odhad."
+    },
+    {
+      "id": "zaf-mineral-production-2000-natural-gas-production",
+      "record_set": "zaf-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2000,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 61, Production of natural gas, South Africa, 2000"
+        }
+      ],
+      "notes": "Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn. Hvězdička ve zdroji označuje odhad."
+    },
+    {
+      "id": "zaf-mineral-production-2001-natural-gas-production",
+      "record_set": "zaf-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2000,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 61, Production of natural gas, South Africa, 2001"
+        }
+      ],
+      "notes": "Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn. Hvězdička ve zdroji označuje odhad."
+    },
+    {
+      "id": "aus-mineral-production-1999-natural-gas-production",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 30755,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 62, Production of natural gas, Australia, 1999"
+        }
+      ],
+      "notes": "Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn."
+    },
+    {
+      "id": "aus-mineral-production-2000-natural-gas-production",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 31165,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 62, Production of natural gas, Australia, 2000"
+        }
+      ],
+      "notes": "Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn."
+    },
+    {
+      "id": "aus-mineral-production-2001-natural-gas-production",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 32482,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 62, Production of natural gas, Australia, 2001"
+        }
+      ],
+      "notes": "Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn."
+    },
+    {
+      "id": "sau-mineral-production-1999-natural-gas-production",
+      "record_set": "sau-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 46200,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 62, Production of natural gas, Saudi Arabia, 1999"
+        }
+      ],
+      "notes": "Včetně poloviny produkce neutrální zóny. Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn."
+    },
+    {
+      "id": "sau-mineral-production-2000-natural-gas-production",
+      "record_set": "sau-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 49810,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 62, Production of natural gas, Saudi Arabia, 2000"
+        }
+      ],
+      "notes": "Včetně poloviny produkce neutrální zóny. Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn."
+    },
+    {
+      "id": "sau-mineral-production-2001-natural-gas-production",
+      "record_set": "sau-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "resources.natural-gas.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 53690,
+      "unit": "million m3",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 62, Production of natural gas, Saudi Arabia, 2001"
+        }
+      ],
+      "notes": "Včetně poloviny produkce neutrální zóny. Autoři pokud možno vylučují spalovaný a zpětně vtlačený plyn."
+    },
+    {
+      "id": "aus-mineral-production-1999-phosphate-rock-mine-output",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1250,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 63, Production of phosphate rock, Australia, 1999"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2000-phosphate-rock-mine-output",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 977146,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 63, Production of phosphate rock, Australia, 2000"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-2001-phosphate-rock-mine-output",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1894495,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 63, Production of phosphate rock, Australia, 2001"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-1999-phosphate-rock-mine-output",
+      "record_set": "chl-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 20408,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 63, Production of phosphate rock, Chile, 1999"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2000-phosphate-rock-mine-output",
+      "record_set": "chl-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18524,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 63, Production of phosphate rock, Chile, 2000"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2001-phosphate-rock-mine-output",
+      "record_set": "chl-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18977,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 63, Production of phosphate rock, Chile, 2001"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-1999-phosphate-rock-mine-output",
+      "record_set": "zaf-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2956806,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 63, Production of phosphate rock, South Africa, 1999"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2000-phosphate-rock-mine-output",
+      "record_set": "zaf-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2796225,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 63, Production of phosphate rock, South Africa, 2000"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2001-phosphate-rock-mine-output",
+      "record_set": "zaf-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.mine-output",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2419941,
+      "unit": "metric tonnes of ore",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 63, Production of phosphate rock, South Africa, 2001"
+        }
+      ]
+    },
+    {
+      "id": "nor-mineral-production-1999-coal-mine-output-bituminous",
+      "record_set": "nor-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.bituminous",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 403940,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 21, Production of coal, Norway, Bituminous (d), 1999"
+        }
+      ],
+      "notes": "Vykázané Norsko se v tomto řádku vztahuje na Špicberky a vymezení poznámky d."
+    },
+    {
+      "id": "nor-mineral-production-2000-coal-mine-output-bituminous",
+      "record_set": "nor-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.bituminous",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 631926,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 21, Production of coal, Norway, Bituminous (d), 2000"
+        }
+      ],
+      "notes": "Vykázané Norsko se v tomto řádku vztahuje na Špicberky a vymezení poznámky d."
+    },
+    {
+      "id": "nor-mineral-production-2001-coal-mine-output-bituminous",
+      "record_set": "nor-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "NOR",
+        "source_label": "Norway",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.bituminous",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1787784,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 21, Production of coal, Norway, Bituminous (d), 2001"
+        }
+      ],
+      "notes": "Vykázané Norsko se v tomto řádku vztahuje na Špicberky a vymezení poznámky d."
+    },
+    {
+      "id": "zaf-mineral-production-1999-coal-mine-output-anthracite",
+      "record_set": "zaf-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.anthracite",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1919244,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 22, Production of coal, South Africa, Anthracite, 1999"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2000-coal-mine-output-anthracite",
+      "record_set": "zaf-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.anthracite",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1617969,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 22, Production of coal, South Africa, Anthracite, 2000"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2001-coal-mine-output-anthracite",
+      "record_set": "zaf-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.anthracite",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1607000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 22, Production of coal, South Africa, Anthracite, 2001"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-1999-coal-mine-output-bituminous",
+      "record_set": "zaf-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.bituminous",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 221594925,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 22, Production of coal, South Africa, Bituminous, 1999"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2000-coal-mine-output-bituminous",
+      "record_set": "zaf-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.bituminous",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 222500000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 22, Production of coal, South Africa, Bituminous, 2000"
+        }
+      ]
+    },
+    {
+      "id": "zaf-mineral-production-2001-coal-mine-output-bituminous",
+      "record_set": "zaf-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.bituminous",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 222105086,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 22, Production of coal, South Africa, Bituminous, 2001"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-1999-coal-mine-output-bituminous",
+      "record_set": "chl-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.bituminous",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 82240,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 22, Production of coal, Chile, Bituminous, 1999"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2000-coal-mine-output-bituminous",
+      "record_set": "chl-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.bituminous",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 110039,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 22, Production of coal, Chile, Bituminous, 2000"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2001-coal-mine-output-bituminous",
+      "record_set": "chl-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.bituminous",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 123320,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 22, Production of coal, Chile, Bituminous, 2001"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-1999-coal-mine-output-lignite",
+      "record_set": "chl-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.lignite",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 425110,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 22, Production of coal, Chile, Lignite, 1999"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2000-coal-mine-output-lignite",
+      "record_set": "chl-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.lignite",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 393311,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 22, Production of coal, Chile, Lignite, 2000"
+        }
+      ]
+    },
+    {
+      "id": "chl-mineral-production-2001-coal-mine-output-lignite",
+      "record_set": "chl-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.lignite",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 444767,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 22, Production of coal, Chile, Lignite, 2001"
+        }
+      ]
+    },
+    {
+      "id": "aus-mineral-production-1999-coal-mine-output-bituminous",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.bituminous",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 232860000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 23, Production of coal, Australia, Bituminous (f), 1999"
+        }
+      ],
+      "notes": "U černého uhlí včetně subbituminózního uhlí dle poznámky f."
+    },
+    {
+      "id": "aus-mineral-production-2000-coal-mine-output-bituminous",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.bituminous",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 244840000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 23, Production of coal, Australia, Bituminous (f), 2000"
+        }
+      ],
+      "notes": "U černého uhlí včetně subbituminózního uhlí dle poznámky f."
+    },
+    {
+      "id": "aus-mineral-production-2001-coal-mine-output-bituminous",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.bituminous",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 266710000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 23, Production of coal, Australia, Bituminous (f), 2001"
+        }
+      ],
+      "notes": "U černého uhlí včetně subbituminózního uhlí dle poznámky f."
+    },
+    {
+      "id": "aus-mineral-production-1999-coal-mine-output-brown-coal",
+      "record_set": "aus-mineral-production-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.brown-coal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1998-07-01",
+        "end": "1999-06-30",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 65820000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 23, Production of coal, Australia, Brown coal (j), 1999"
+        }
+      ],
+      "notes": "Hospodářský rok končí 30. června uvedeného roku dle poznámky j."
+    },
+    {
+      "id": "aus-mineral-production-2000-coal-mine-output-brown-coal",
+      "record_set": "aus-mineral-production-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.brown-coal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-07-01",
+        "end": "2000-06-30",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 65780000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 23, Production of coal, Australia, Brown coal (j), 2000"
+        }
+      ],
+      "notes": "Hospodářský rok končí 30. června uvedeného roku dle poznámky j."
+    },
+    {
+      "id": "aus-mineral-production-2001-coal-mine-output-brown-coal",
+      "record_set": "aus-mineral-production-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.coal.mine-output.brown-coal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-07-01",
+        "end": "2001-06-30",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 64960000,
+      "unit": "metric tonnes",
+      "citations": [
+        {
+          "source_id": "bgs-world-mineral-production-1999-2003",
+          "locator": "PDF str. 23, Production of coal, Australia, Brown coal (j), 2001"
+        }
+      ],
+      "notes": "Hospodářský rok končí 30. června uvedeného roku dle poznámky j."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-bauxite-reserves-recoverable",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.bauxite.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3200000,
+      "unit": "thousand metric dry tonnes of bauxite",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 34, World Bauxite Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-bauxite-reserve-base",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.bauxite.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7000000,
+      "unit": "thousand metric dry tonnes of bauxite",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 34, World Bauxite Mine Production, Reserves, and Reserve Base, Australia, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-cobalt-reserves-recoverable",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 680000,
+      "unit": "metric tonnes contained cobalt",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 54, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-cobalt-reserve-base",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 920000,
+      "unit": "metric tonnes contained cobalt",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 54, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-copper-reserves-recoverable",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7000,
+      "unit": "thousand metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 58, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-copper-reserve-base",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 23000,
+      "unit": "thousand metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 58, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "chl-mineral-reserves-edition-2000-copper-reserves-recoverable",
+      "record_set": "chl-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 88000,
+      "unit": "thousand metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 58, World Mine Production, Reserves, and Reserve Base, Chile, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "chl-mineral-reserves-edition-2000-copper-reserve-base",
+      "record_set": "chl-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 160000,
+      "unit": "thousand metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 58, World Mine Production, Reserves, and Reserve Base, Chile, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-iron-ore-reserves-recoverable-crude-ore",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserves.recoverable.crude-ore",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18000,
+      "unit": "million metric tonnes crude ore",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 88, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable.crude-ore"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-iron-ore-reserve-base-crude-ore",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserve-base.crude-ore",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 40000,
+      "unit": "million metric tonnes crude ore",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 88, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base.crude-ore"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-iron-ore-reserves-recoverable-iron-content",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserves.recoverable.iron-content",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11000,
+      "unit": "million metric tonnes contained iron",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 88, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable.iron-content"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-iron-ore-reserve-base-iron-content",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserve-base.iron-content",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 25000,
+      "unit": "million metric tonnes contained iron",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 88, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base.iron-content"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2000-iron-ore-reserves-recoverable-crude-ore",
+      "record_set": "zaf-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserves.recoverable.crude-ore",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1000,
+      "unit": "million metric tonnes crude ore",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 88, World Mine Production, Reserves, and Reserve Base, South Africa, reserves.recoverable.crude-ore"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2000-iron-ore-reserve-base-crude-ore",
+      "record_set": "zaf-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserve-base.crude-ore",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2300,
+      "unit": "million metric tonnes crude ore",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 88, World Mine Production, Reserves, and Reserve Base, South Africa, reserve-base.crude-ore"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2000-iron-ore-reserves-recoverable-iron-content",
+      "record_set": "zaf-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserves.recoverable.iron-content",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 650,
+      "unit": "million metric tonnes contained iron",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 88, World Mine Production, Reserves, and Reserve Base, South Africa, reserves.recoverable.iron-content"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2000-iron-ore-reserve-base-iron-content",
+      "record_set": "zaf-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserve-base.iron-content",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1500,
+      "unit": "million metric tonnes contained iron",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 88, World Mine Production, Reserves, and Reserve Base, South Africa, reserve-base.iron-content"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-lithium-reserves-recoverable",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.lithium.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 150000,
+      "unit": "metric tonnes contained lithium",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 102, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-lithium-reserve-base",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.lithium.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 160000,
+      "unit": "metric tonnes contained lithium",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 102, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "chl-mineral-reserves-edition-2000-lithium-reserves-recoverable",
+      "record_set": "chl-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.lithium.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3000000,
+      "unit": "metric tonnes contained lithium",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 102, World Mine Production, Reserves, and Reserve Base, Chile, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "chl-mineral-reserves-edition-2000-lithium-reserve-base",
+      "record_set": "chl-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.lithium.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3000000,
+      "unit": "metric tonnes contained lithium",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 102, World Mine Production, Reserves, and Reserve Base, Chile, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-nickel-reserves-recoverable",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9100000,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 118, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-nickel-reserve-base",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11000000,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 118, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2000-nickel-reserves-recoverable",
+      "record_set": "zaf-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2500000,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 118, World Mine Production, Reserves, and Reserve Base, South Africa, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2000-nickel-reserve-base",
+      "record_set": "zaf-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12000000,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 118, World Mine Production, Reserves, and Reserve Base, South Africa, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2000-phosphate-rock-reserves-recoverable",
+      "record_set": "zaf-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1500000,
+      "unit": "thousand metric tonnes of phosphate rock",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 126, World Mine Production, Reserves, and Reserve Base, South Africa, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2000-phosphate-rock-reserve-base",
+      "record_set": "zaf-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2500000,
+      "unit": "thousand metric tonnes of phosphate rock",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 126, World Mine Production, Reserves, and Reserve Base, South Africa, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-rare-earths-reserves-recoverable",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.rare-earths.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5200000,
+      "unit": "metric tonnes of rare-earth oxide content",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 136, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2000-rare-earths-reserve-base",
+      "record_set": "aus-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.rare-earths.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5800000,
+      "unit": "metric tonnes of rare-earth oxide content",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 136, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2000-rare-earths-reserves-recoverable",
+      "record_set": "zaf-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.rare-earths.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 390000,
+      "unit": "metric tonnes of rare-earth oxide content",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 136, World Mine Production, Reserves, and Reserve Base, South Africa, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2000-rare-earths-reserve-base",
+      "record_set": "zaf-mineral-reserves-edition-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.rare-earths.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 400000,
+      "unit": "metric tonnes of rare-earth oxide content",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2000",
+          "locator": "PDF str. 136, World Mine Production, Reserves, and Reserve Base, South Africa, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-bauxite-reserves-recoverable",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.bauxite.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3800000,
+      "unit": "thousand metric dry tonnes of bauxite",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 31, World Bauxite Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-bauxite-reserve-base",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.bauxite.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7400000,
+      "unit": "thousand metric dry tonnes of bauxite",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 31, World Bauxite Mine Production, Reserves, and Reserve Base, Australia, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-cobalt-reserves-recoverable",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 880000,
+      "unit": "metric tonnes contained cobalt",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 51, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-cobalt-reserve-base",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.cobalt.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1300000,
+      "unit": "metric tonnes contained cobalt",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 51, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-copper-reserves-recoverable",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9000,
+      "unit": "thousand metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 55, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-copper-reserve-base",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 23000,
+      "unit": "thousand metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 55, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "chl-mineral-reserves-edition-2001-copper-reserves-recoverable",
+      "record_set": "chl-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 88000,
+      "unit": "thousand metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 55, World Mine Production, Reserves, and Reserve Base, Chile, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "chl-mineral-reserves-edition-2001-copper-reserve-base",
+      "record_set": "chl-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.copper.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 160000,
+      "unit": "thousand metric tonnes contained copper",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 55, World Mine Production, Reserves, and Reserve Base, Chile, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-iron-ore-reserves-recoverable-crude-ore",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserves.recoverable.crude-ore",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18000,
+      "unit": "million metric tonnes crude ore",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 85, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable.crude-ore"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-iron-ore-reserve-base-crude-ore",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserve-base.crude-ore",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 40000,
+      "unit": "million metric tonnes crude ore",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 85, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base.crude-ore"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-iron-ore-reserves-recoverable-iron-content",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserves.recoverable.iron-content",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11000,
+      "unit": "million metric tonnes contained iron",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 85, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable.iron-content"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-iron-ore-reserve-base-iron-content",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserve-base.iron-content",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 25000,
+      "unit": "million metric tonnes contained iron",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 85, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base.iron-content"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2001-iron-ore-reserves-recoverable-crude-ore",
+      "record_set": "zaf-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserves.recoverable.crude-ore",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1000,
+      "unit": "million metric tonnes crude ore",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 85, World Mine Production, Reserves, and Reserve Base, South Africa, reserves.recoverable.crude-ore"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2001-iron-ore-reserve-base-crude-ore",
+      "record_set": "zaf-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserve-base.crude-ore",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2300,
+      "unit": "million metric tonnes crude ore",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 85, World Mine Production, Reserves, and Reserve Base, South Africa, reserve-base.crude-ore"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2001-iron-ore-reserves-recoverable-iron-content",
+      "record_set": "zaf-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserves.recoverable.iron-content",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 650,
+      "unit": "million metric tonnes contained iron",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 85, World Mine Production, Reserves, and Reserve Base, South Africa, reserves.recoverable.iron-content"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2001-iron-ore-reserve-base-iron-content",
+      "record_set": "zaf-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.iron-ore.reserve-base.iron-content",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1500,
+      "unit": "million metric tonnes contained iron",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 85, World Mine Production, Reserves, and Reserve Base, South Africa, reserve-base.iron-content"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-lithium-reserves-recoverable",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.lithium.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 150000,
+      "unit": "metric tonnes contained lithium",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 99, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-lithium-reserve-base",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.lithium.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 160000,
+      "unit": "metric tonnes contained lithium",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 99, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "chl-mineral-reserves-edition-2001-lithium-reserves-recoverable",
+      "record_set": "chl-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.lithium.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3000000,
+      "unit": "metric tonnes contained lithium",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 99, World Mine Production, Reserves, and Reserve Base, Chile, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "chl-mineral-reserves-edition-2001-lithium-reserve-base",
+      "record_set": "chl-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CHL",
+        "source_label": "Chile",
+        "mapping": "exact"
+      },
+      "metric": "resources.lithium.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3000000,
+      "unit": "metric tonnes contained lithium",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 99, World Mine Production, Reserves, and Reserve Base, Chile, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-nickel-reserves-recoverable",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11000000,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 115, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-nickel-reserve-base",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18000000,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 115, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2001-nickel-reserves-recoverable",
+      "record_set": "zaf-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2500000,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 115, World Mine Production, Reserves, and Reserve Base, South Africa, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2001-nickel-reserve-base",
+      "record_set": "zaf-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.nickel.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12000000,
+      "unit": "metric tonnes contained nickel",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 115, World Mine Production, Reserves, and Reserve Base, South Africa, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2001-phosphate-rock-reserves-recoverable",
+      "record_set": "zaf-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1500000,
+      "unit": "thousand metric tonnes of phosphate rock",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 123, World Mine Production, Reserves, and Reserve Base, South Africa, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2001-phosphate-rock-reserve-base",
+      "record_set": "zaf-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.phosphate-rock.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2500000,
+      "unit": "thousand metric tonnes of phosphate rock",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 123, World Mine Production, Reserves, and Reserve Base, South Africa, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-rare-earths-reserves-recoverable",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.rare-earths.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5200000,
+      "unit": "metric tonnes of rare-earth oxide content",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 133, World Mine Production, Reserves, and Reserve Base, Australia, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "aus-mineral-reserves-edition-2001-rare-earths-reserve-base",
+      "record_set": "aus-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "resources.rare-earths.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5800000,
+      "unit": "metric tonnes of rare-earth oxide content",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 133, World Mine Production, Reserves, and Reserve Base, Australia, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2001-rare-earths-reserves-recoverable",
+      "record_set": "zaf-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.rare-earths.reserves.recoverable",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 390000,
+      "unit": "metric tonnes of rare-earth oxide content",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 133, World Mine Production, Reserves, and Reserve Base, South Africa, reserves.recoverable"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    },
+    {
+      "id": "zaf-mineral-reserves-edition-2001-rare-earths-reserve-base",
+      "record_set": "zaf-mineral-reserves-edition-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ZAF",
+        "source_label": "South Africa",
+        "mapping": "exact"
+      },
+      "metric": "resources.rare-earths.reserve-base",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 400000,
+      "unit": "metric tonnes of rare-earth oxide content",
+      "citations": [
+        {
+          "source_id": "usgs-mcs-2001",
+          "locator": "PDF str. 133, World Mine Production, Reserves, and Reserve Base, South Africa, reserve-base"
+        }
+      ],
+      "notes": "Referenční rok vydání přehledu. Přesný den evidence zásob zdrojová tabulka neuvádí. USGS vykazuje ekonomicky vytěžitelné zásoby a širší základnu zásob ve dvou samostatných sloupcích."
+    }
+  ],
+  "open_questions": [
+    "Piloti: Norsko, Saúdská Arábie, Austrálie, Chile a Jihoafrická republika. Hmotnost rudy, obsah kovu a rafinovaný produkt používají samostatné ukazatele.",
+    "Změna mezi dobovými vydáními USGS může zahrnovat revizi nebo změnu ekonomické klasifikace. Den rozhodného stavu a roční skutečné odčerpání zásob tabulky samy neurčují.",
+    "Pro ropu, plyn a uhlí zatím tato dávka obsahuje produkci. Stavy ložiskových zásob, skladové stavy, regionální rozpis, domácí využití a civilní obchod vyžadují příslušné zdroje.",
+    "Hvězdičky v tabulkách BGS identifikují publikované odhady. Chybějící kombinace se zemí a komoditou nemají přidělenou nulovou hodnotu."
+  ]
+}
