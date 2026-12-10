@@ -1,0 +1,4222 @@
+{
+  "schema_version": 1,
+  "task_id": "m1-work-services",
+  "batch_id": "svk-inpatient-use-insurer-payments-and-pharmacy-2000",
+  "state": "ready",
+  "summary": "Slovenské výkazy zdravotních pojišťoven za rok 2000. Hospitalizace, využití a odhad ekvivalentu lůžek, úhrady nemocnic a lékáren podle krajů, prospektivní rozpočet a vnitřní kontroly zdroje.",
+  "sources": [
+    {
+      "id": "mz-sr-uv-5356-2001",
+      "publisher": "Ministerstvo zdravotníctva Slovenskej republiky",
+      "title": "Správa o zdravotnom stave obyvateľov Slovenskej republiky",
+      "url": "https://rokovania.gov.sk/RVL/Material/13296/1",
+      "accessed_on": "2026-12-10",
+      "edition": "UV-5356/2001, M/3271/2001, Vlastný materiál (material.doc)",
+      "published_on": "2001-07-27"
+    },
+    {
+      "id": "eurostat-hospital-beds",
+      "publisher": "Eurostat",
+      "title": "Hospital beds by function and type of care",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/hlth_rs_bds?lang=en&geo=SK&sinceTimePeriod=1999&untilTimePeriod=2001",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "eurostat-population-broad-age-sex",
+      "publisher": "Eurostat",
+      "title": "Population on 1 January by broad age group, sex and NUTS 3 region",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_pjanaggr3?lang=en&geo=SK&sinceTimePeriod=2000&untilTimePeriod=2000",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "svk-insurer-inpatient-ki-cases",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 222089,
+      "unit": "hospitalizations",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-mean-stay",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.mean-length-of-stay",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.8,
+      "unit": "days_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-cases-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations-share-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16.12,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-occupied-days",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-use-days",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 252.12,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-occupancy",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-occupancy",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 68.89,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-per-person",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-reported-basis",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 298.45,
+      "unit": "SKK_current_per_resident_reported_basis",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-per-person-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-relative-to-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 108.1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-per-case",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-insured-hospitalization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12341.08,
+      "unit": "SKK_current_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-bed-use-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.inpatient.bed-use-days-versus-occupancy-difference",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -0.0174,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Vytištěné dny využití na lůžko minus zveřejněné procento obsazenosti krát 366 / 100. U Trenčianského kraje se obě hodnoty rozcházejí i při započtení zaokrouhlení."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-capacity-equivalent",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-scope-bed-equivalent",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 6871,
+      "unit": "bed_equivalents",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Košický kraj"
+        }
+      ],
+      "estimation": {
+        "search": "V dobovém vládním materiálu MZ SR jsou počty případů, délky pobytu a obsazenost podle krajů. Eurostat hlth_rs_bds eviduje jinou souhrnnou definici lůžek a neposkytuje přímý počet v rozsahu tohoto výkazu pojišťoven.",
+        "method": "Počet hospitalizací krát průměrná délka pobytu děleno dny využití lůžka. Meze zahrnují i alternativní jmenovatel obsazenost krát 366 dní.",
+        "assumptions": [
+          "Všechny ukazatele v odstavci mají stejný okruh poskytovatelů.",
+          "Ošetřovací dny a obsazené lůžkodny jsou pro tento odhad srovnatelné.",
+          "Vytištěné sazby a průměry jsou zaokrouhleny na dvě desetinná místa."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 6865,
+          "upper": 6876
+        }
+      },
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-cases",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 220433,
+      "unit": "hospitalizations",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-mean-stay",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.mean-length-of-stay",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.55,
+      "unit": "days_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-cases-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations-share-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16.0,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-occupied-days",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-use-days",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 267.89,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-occupancy",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-occupancy",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 73.19,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-per-person",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-reported-basis",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 235.97,
+      "unit": "SKK_current_per_resident_reported_basis",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-per-person-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-relative-to-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 85.47,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-per-case",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-insured-hospitalization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10076.96,
+      "unit": "SKK_current_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-bed-use-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.inpatient.bed-use-days-versus-occupancy-difference",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.0146,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Vytištěné dny využití na lůžko minus zveřejněné procento obsazenosti krát 366 / 100. U Trenčianského kraje se obě hodnoty rozcházejí i při započtení zaokrouhlení."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-capacity-equivalent",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-scope-bed-equivalent",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 7035,
+      "unit": "bed_equivalents",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Prešovský kraj"
+        }
+      ],
+      "estimation": {
+        "search": "V dobovém vládním materiálu MZ SR jsou počty případů, délky pobytu a obsazenost podle krajů. Eurostat hlth_rs_bds eviduje jinou souhrnnou definici lůžek a neposkytuje přímý počet v rozsahu tohoto výkazu pojišťoven.",
+        "method": "Počet hospitalizací krát průměrná délka pobytu děleno dny využití lůžka. Meze zahrnují i alternativní jmenovatel obsazenost krát 366 dní.",
+        "assumptions": [
+          "Všechny ukazatele v odstavci mají stejný okruh poskytovatelů.",
+          "Ošetřovací dny a obsazené lůžkodny jsou pro tento odhad srovnatelné.",
+          "Vytištěné sazby a průměry jsou zaokrouhleny na dvě desetinná místa."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 7031,
+          "upper": 7041
+        }
+      },
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-cases",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 208100,
+      "unit": "hospitalizations",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-mean-stay",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.mean-length-of-stay",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.16,
+      "unit": "days_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-cases-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations-share-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15.1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-occupied-days",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-use-days",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 235.7,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-occupancy",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-occupancy",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 64.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-per-person",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-reported-basis",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 619.81,
+      "unit": "SKK_current_per_resident_reported_basis",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená. Podle MZ výsledek ovlivňují bratislavská zařízení s celostátní působností."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-per-person-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-relative-to-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 224.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená. Podle MZ výsledek ovlivňují bratislavská zařízení s celostátní působností."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-per-case",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-insured-hospitalization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22051.66,
+      "unit": "SKK_current_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Podle MZ výsledek ovlivňují bratislavská zařízení s celostátní působností."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-bed-use-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.inpatient.bed-use-days-versus-occupancy-difference",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -0.004,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Vytištěné dny využití na lůžko minus zveřejněné procento obsazenosti krát 366 / 100. U Trenčianského kraje se obě hodnoty rozcházejí i při započtení zaokrouhlení."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-capacity-equivalent",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-scope-bed-equivalent",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 7204,
+      "unit": "bed_equivalents",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Bratislavský kraj"
+        }
+      ],
+      "estimation": {
+        "search": "V dobovém vládním materiálu MZ SR jsou počty případů, délky pobytu a obsazenost podle krajů. Eurostat hlth_rs_bds eviduje jinou souhrnnou definici lůžek a neposkytuje přímý počet v rozsahu tohoto výkazu pojišťoven.",
+        "method": "Počet hospitalizací krát průměrná délka pobytu děleno dny využití lůžka. Meze zahrnují i alternativní jmenovatel obsazenost krát 366 dní.",
+        "assumptions": [
+          "Všechny ukazatele v odstavci mají stejný okruh poskytovatelů.",
+          "Ošetřovací dny a obsazené lůžkodny jsou pro tento odhad srovnatelné.",
+          "Vytištěné sazby a průměry jsou zaokrouhleny na dvě desetinná místa."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 7199,
+          "upper": 7210
+        }
+      },
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-cases",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 168680,
+      "unit": "hospitalizations",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-mean-stay",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.mean-length-of-stay",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.61,
+      "unit": "days_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-cases-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations-share-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.24,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-occupied-days",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-use-days",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 268.05,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-occupancy",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-occupancy",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 73.24,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-per-person",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-reported-basis",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 246.89,
+      "unit": "SKK_current_per_resident_reported_basis",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-per-person-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-relative-to-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 89.43,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-per-case",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-insured-hospitalization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11643.85,
+      "unit": "SKK_current_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-bed-use-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.inpatient.bed-use-days-versus-occupancy-difference",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -0.0084,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Vytištěné dny využití na lůžko minus zveřejněné procento obsazenosti krát 366 / 100. U Trenčianského kraje se obě hodnoty rozcházejí i při započtení zaokrouhlení."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-capacity-equivalent",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-scope-bed-equivalent",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 4789,
+      "unit": "bed_equivalents",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "estimation": {
+        "search": "V dobovém vládním materiálu MZ SR jsou počty případů, délky pobytu a obsazenost podle krajů. Eurostat hlth_rs_bds eviduje jinou souhrnnou definici lůžek a neposkytuje přímý počet v rozsahu tohoto výkazu pojišťoven.",
+        "method": "Počet hospitalizací krát průměrná délka pobytu děleno dny využití lůžka. Meze zahrnují i alternativní jmenovatel obsazenost krát 366 dní.",
+        "assumptions": [
+          "Všechny ukazatele v odstavci mají stejný okruh poskytovatelů.",
+          "Ošetřovací dny a obsazené lůžkodny jsou pro tento odhad srovnatelné.",
+          "Vytištěné sazby a průměry jsou zaokrouhleny na dvě desetinná místa."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 4785,
+          "upper": 4793
+        }
+      },
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-cases",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 167918,
+      "unit": "hospitalizations",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-mean-stay",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.mean-length-of-stay",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.65,
+      "unit": "days_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-cases-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations-share-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.18,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-occupied-days",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-use-days",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 242.69,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-occupancy",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-occupancy",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 66.31,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-per-person",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-reported-basis",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 249.41,
+      "unit": "SKK_current_per_resident_reported_basis",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-per-person-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-relative-to-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 90.34,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-per-case",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-insured-hospitalization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12344.15,
+      "unit": "SKK_current_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-bed-use-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.inpatient.bed-use-days-versus-occupancy-difference",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -0.0046,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Vytištěné dny využití na lůžko minus zveřejněné procento obsazenosti krát 366 / 100. U Trenčianského kraje se obě hodnoty rozcházejí i při započtení zaokrouhlení."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-capacity-equivalent",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-scope-bed-equivalent",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 5293,
+      "unit": "bed_equivalents",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Žilinský kraj"
+        }
+      ],
+      "estimation": {
+        "search": "V dobovém vládním materiálu MZ SR jsou počty případů, délky pobytu a obsazenost podle krajů. Eurostat hlth_rs_bds eviduje jinou souhrnnou definici lůžek a neposkytuje přímý počet v rozsahu tohoto výkazu pojišťoven.",
+        "method": "Počet hospitalizací krát průměrná délka pobytu děleno dny využití lůžka. Meze zahrnují i alternativní jmenovatel obsazenost krát 366 dní.",
+        "assumptions": [
+          "Všechny ukazatele v odstavci mají stejný okruh poskytovatelů.",
+          "Ošetřovací dny a obsazené lůžkodny jsou pro tento odhad srovnatelné.",
+          "Vytištěné sazby a průměry jsou zaokrouhleny na dvě desetinná místa."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 5289,
+          "upper": 5297
+        }
+      },
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-cases",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 147815,
+      "unit": "hospitalizations",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-mean-stay",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.mean-length-of-stay",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.29,
+      "unit": "days_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-cases-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations-share-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.73,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-occupied-days",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-use-days",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 268.1,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-occupancy",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-occupancy",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 73.25,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-per-person",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-reported-basis",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 190.09,
+      "unit": "SKK_current_per_resident_reported_basis",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-per-person-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-relative-to-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 68.85,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-per-case",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-insured-hospitalization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11047.11,
+      "unit": "SKK_current_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-bed-use-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.inpatient.bed-use-days-versus-occupancy-difference",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.005,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Vytištěné dny využití na lůžko minus zveřejněné procento obsazenosti krát 366 / 100. U Trenčianského kraje se obě hodnoty rozcházejí i při započtení zaokrouhlení."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-capacity-equivalent",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-scope-bed-equivalent",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 4571,
+      "unit": "bed_equivalents",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Nitriansky kraj"
+        }
+      ],
+      "estimation": {
+        "search": "V dobovém vládním materiálu MZ SR jsou počty případů, délky pobytu a obsazenost podle krajů. Eurostat hlth_rs_bds eviduje jinou souhrnnou definici lůžek a neposkytuje přímý počet v rozsahu tohoto výkazu pojišťoven.",
+        "method": "Počet hospitalizací krát průměrná délka pobytu děleno dny využití lůžka. Meze zahrnují i alternativní jmenovatel obsazenost krát 366 dní.",
+        "assumptions": [
+          "Všechny ukazatele v odstavci mají stejný okruh poskytovatelů.",
+          "Ošetřovací dny a obsazené lůžkodny jsou pro tento odhad srovnatelné.",
+          "Vytištěné sazby a průměry jsou zaokrouhleny na dvě desetinná místa."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 4567,
+          "upper": 4574
+        }
+      },
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-cases",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 127576,
+      "unit": "hospitalizations",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-mean-stay",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.mean-length-of-stay",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.34,
+      "unit": "days_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-cases-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations-share-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.26,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-occupied-days",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-use-days",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 255.62,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Druhý údaj stejného odstavce odpovídá jiné obsazenosti. Viz kontrola obou jmenovatelů."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-occupancy",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-occupancy",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 66.84,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Druhý údaj stejného odstavce odpovídá jiné obsazenosti. Viz kontrola obou jmenovatelů."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-per-person",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-reported-basis",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 195.83,
+      "unit": "SKK_current_per_resident_reported_basis",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-per-person-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-relative-to-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 70.93,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-per-case",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-insured-hospitalization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11223.1,
+      "unit": "SKK_current_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-bed-use-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.inpatient.bed-use-days-versus-occupancy-difference",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.9856,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Vytištěné dny využití na lůžko minus zveřejněné procento obsazenosti krát 366 / 100. U Trenčianského kraje se obě hodnoty rozcházejí i při započtení zaokrouhlení."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-capacity-equivalent",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-scope-bed-equivalent",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": null,
+      "unit": "bed_equivalents",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "estimation": {
+        "search": "V dobovém vládním materiálu MZ SR jsou počty případů, délky pobytu a obsazenost podle krajů. Eurostat hlth_rs_bds eviduje jinou souhrnnou definici lůžek a neposkytuje přímý počet v rozsahu tohoto výkazu pojišťoven.",
+        "method": "Počet hospitalizací krát průměrná délka pobytu děleno dny využití lůžka. Meze zahrnují i alternativní jmenovatel obsazenost krát 366 dní.",
+        "assumptions": [
+          "Všechny ukazatele v odstavci mají stejný okruh poskytovatelů.",
+          "Ošetřovací dny a obsazené lůžkodny jsou pro tento odhad srovnatelné.",
+          "Vytištěné sazby a průměry jsou zaokrouhleny na dvě desetinná místa."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 3660,
+          "upper": 3831
+        }
+      },
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Dva zveřejněné jmenovatele dávají přibližně 3 663 a 3 828 ekvivalentů. Rozpětí zahrnuje obě alternativy se zaokrouhlením a důkaz pro volbu jedné varianty chybí."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-cases",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 115508,
+      "unit": "hospitalizations",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-mean-stay",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.mean-length-of-stay",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.14,
+      "unit": "days_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-cases-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations-share-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.38,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-occupied-days",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-use-days",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 237.24,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-occupancy",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-occupancy",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 64.82,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-per-person",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-reported-basis",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 186.38,
+      "unit": "SKK_current_per_resident_reported_basis",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-per-person-share",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-relative-to-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 67.51,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-per-case",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-insured-hospitalization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10674.62,
+      "unit": "SKK_current_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-bed-use-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.inpatient.bed-use-days-versus-occupancy-difference",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -0.0012,
+      "unit": "days_per_bed",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Vytištěné dny využití na lůžko minus zveřejněné procento obsazenosti krát 366 / 100. U Trenčianského kraje se obě hodnoty rozcházejí i při započtení zaokrouhlení."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-capacity-equivalent",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-scope-bed-equivalent",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 3476,
+      "unit": "bed_equivalents",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek pre Trnavský kraj"
+        }
+      ],
+      "estimation": {
+        "search": "V dobovém vládním materiálu MZ SR jsou počty případů, délky pobytu a obsazenost podle krajů. Eurostat hlth_rs_bds eviduje jinou souhrnnou definici lůžek a neposkytuje přímý počet v rozsahu tohoto výkazu pojišťoven.",
+        "method": "Počet hospitalizací krát průměrná délka pobytu děleno dny využití lůžka. Meze zahrnují i alternativní jmenovatel obsazenost krát 366 dní.",
+        "assumptions": [
+          "Všechny ukazatele v odstavci mají stejný okruh poskytovatelů.",
+          "Ošetřovací dny a obsazené lůžkodny jsou pro tento odhad srovnatelné.",
+          "Vytištěné sazby a průměry jsou zaokrouhleny na dvě desetinná místa."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 3473,
+          "upper": 3480
+        }
+      },
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-cases",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insured-hospitalizations",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1378119,
+      "unit": "hospitalizations",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek „Zdravotné poisťovne podľa ich údajov za rok 2000“"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-days",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.treatment-days",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10869834,
+      "unit": "treatment_days",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek „Zdravotné poisťovne podľa ich údajov za rok 2000“"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-mean-stay",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.mean-length-of-stay",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.89,
+      "unit": "days_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek „Zdravotné poisťovne podľa ich údajov za rok 2000“"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-occupancy",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.bed-occupancy",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 69.22,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek „Zdravotné poisťovne podľa ich údajov za rok 2000“"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-per-day",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-treatment-day",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1645.44,
+      "unit": "SKK_current_per_treatment_day",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek „Zdravotné poisťovne podľa ich údajov za rok 2000“"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-per-case",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-insured-hospitalization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12978.33,
+      "unit": "SKK_current_per_hospitalization",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek „Zdravotné poisťovne podľa ich údajov za rok 2000“"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-per-person",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-expenditure-per-resident-reported-basis",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 276.08,
+      "unit": "SKK_current_per_resident_reported_basis",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek „Zdravotné poisťovne podľa ich údajov za rok 2000“"
+        }
+      ],
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Zdroj používá tento údaj pro srovnání krajů a celostátního průměru. U celostátního údaje doslova uvádí „za rok“. Kontrola s nákladem na případ a počtem obyvatel vykazuje měřítko blízké měsíčnímu přepočtu. Periodicita zůstává neověřená."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-capacity-equivalent",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.insurer-scope-bed-equivalent",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 42905,
+      "unit": "bed_equivalents",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek „Zdravotné poisťovne podľa ich údajov za rok 2000“"
+        },
+        {
+          "source_id": "eurostat-hospital-beds",
+          "locator": "time=2000 | geo=SK | facility=HBEDT | unit=NR | freq=A"
+        }
+      ],
+      "estimation": {
+        "search": "V dobovém vládním materiálu MZ SR jsou počty případů, délky pobytu a obsazenost podle krajů. Eurostat hlth_rs_bds eviduje jinou souhrnnou definici lůžek a neposkytuje přímý počet v rozsahu tohoto výkazu pojišťoven.",
+        "method": "Počet ošetřovacích dní dělený 366 dny a zveřejněným podílem obsazenosti 0,6922.",
+        "assumptions": [
+          "Roční míra představuje podíl obsazených lůžkodnů a je zaokrouhlena na dvě desetinná místa v procentech.",
+          "Vykázané ošetřovací dny odpovídají počitateli ukazatele obsazenosti."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 42902,
+          "upper": 42909
+        }
+      },
+      "notes": "Výkazy slovenských zdravotních pojišťoven za lůžkové poskytovatele, včetně vykazované dopravní zdravotní služby, dětských sanatorií a ozdravoven. Kraj podle poskytovatele. Počty hospitalizací představují vykázané případy hrazených pojištěnců. Eurostat uvádí ve své kategorii HBEDT 42 333 dostupných nemocničních lůžek. Poměrový výpočet z výkazů pojišťoven zachovává jejich vlastní pokrytí a význam ukazatele."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-region-cases-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.inpatient.regional-sum-minus-national-cases",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "hospitalizations",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, celostátní a osm krajských odstavců"
+        }
+      ],
+      "notes": "Součet všech osmi krajů minus přímo vykázaný celostátní údaj."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-region-days-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.inpatient.regional-implied-minus-national-treatment-days",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.16,
+      "unit": "treatment_days",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, celostátní a osm krajských odstavců"
+        }
+      ],
+      "notes": "Součet osmi součinů hospitalizací a publikované průměrné délky minus celostátní ošetřovací dny. Zjištěný rozdíl je v mezích zaokrouhlení krajských průměrů."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-cost-per-person-basis-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.inpatient.expenditure-per-person-reconstructed-annual",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3312.99,
+      "unit": "SKK_current_per_resident_per_year",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, odsek „Zdravotné poisťovne podľa ich údajov za rok 2000“"
+        },
+        {
+          "source_id": "eurostat-population-broad-age-sex",
+          "locator": "geo=SK | time=2000 | age=TOTAL | sex=F and M, summed"
+        }
+      ],
+      "notes": "Celostátní počet případů krát zveřejněný náklad na případ, děleno 5 398 657 obyvateli k 1. lednu 2000. Tento kontrolní výpočet je poměrem podle počátečního stavu obyvatel a zaokrouhleného nákladu na případ. Vyšel přibližně dvanáctkrát vyšší než hodnota 276,08 SKK ve zprávě. Údaj ve zdroji zůstává beze změny."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-budget",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.prospective-budget-plan",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19214.329,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, rozpis prospektívnych rozpočtov"
+        }
+      ],
+      "notes": "Dobový výkaz peněžních toků nebo rozpočtového vypořádání v rámci lůžkové péče."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-payments",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.prospective-budget-payments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15924.62,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, úhrady rozpisu prospektívnych rozpočtov"
+        }
+      ],
+      "notes": "Dobový výkaz peněžních toků nebo rozpočtového vypořádání v rámci lůžkové péče."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-offsets",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.mutual-offsets",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1175.42,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, vzájomné zápočty"
+        }
+      ],
+      "notes": "Dobový výkaz peněžních toků nebo rozpočtového vypořádání v rámci lůžkové péče."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-past",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.previous-period-settlement",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1886.51,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, vyúčtovanie za predchádzajúce obdobia"
+        }
+      ],
+      "notes": "Dobový výkaz peněžních toků nebo rozpočtového vypořádání v rámci lůžkové péče."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-coverage",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.prospective-budget-coverage-reported",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 98.14,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, úhrady spolu, vrátane vzájomných zápočtov"
+        }
+      ],
+      "notes": "Dobový výkaz peněžních toků nebo rozpočtového vypořádání v rámci lůžkové péče. Kontrolní podíl ze tří vytištěných složek je 98,8145 %. Metodika rozdílu ve zprávě chybí."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-cash",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.received-cash",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17686.275,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, skutočné peniaze (cash flow)"
+        }
+      ],
+      "notes": "Dobový výkaz peněžních toků nebo rozpočtového vypořádání v rámci lůžkové péče."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-extra",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.ministry-extra-budgetary-financing",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 990.0,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, mimorozpočtové zdroje z privatizácie Slovenských telekomunikácií"
+        }
+      ],
+      "notes": "Dobový výkaz peněžních toků nebo rozpočtového vypořádání v rámci lůžkové péče."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-total",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.cash-including-extra-budgetary-financing",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18676.275,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, zvýšený objem finančných prostriedkov"
+        }
+      ],
+      "notes": "Dobový výkaz peněžních toků nebo rozpočtového vypořádání v rámci lůžkové péče."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-coverage-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.inpatient.prospective-budget-coverage-difference",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.6745,
+      "unit": "percentage_points",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, prvý odsek"
+        }
+      ],
+      "notes": "Součet úhrad rozpisu, vzájemných zápočtů a vypořádání předchozích období dělený rozpisem, minus uvedená procentní sazba úhrad. Tabulka zachovává původní složky i publikovanou sazbu."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-share-vszp",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.prospective-budget-share-by-insurer",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 71.04,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, podiel VšZP"
+        }
+      ],
+      "notes": "Podíl zdravotní pojišťovny VšZP na rozpisu. Pět zveřejněných podílů dává dohromady 100 procent."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-share-szp",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.prospective-budget-share-by-insurer",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.34,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, podiel SZP"
+        }
+      ],
+      "notes": "Podíl zdravotní pojišťovny SZP na rozpisu. Pět zveřejněných podílů dává dohromady 100 procent."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-share-apollo",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.prospective-budget-share-by-insurer",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.62,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, podiel Apollo"
+        }
+      ],
+      "notes": "Podíl zdravotní pojišťovny Apollo na rozpisu. Pět zveřejněných podílů dává dohromady 100 procent."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-share-dovera",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.prospective-budget-share-by-insurer",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.52,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, podiel VZP Dôvera"
+        }
+      ],
+      "notes": "Podíl zdravotní pojišťovny VZP Dôvera na rozpisu. Pět zveřejněných podílů dává dohromady 100 procent."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-finance-share-sideria-istota",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.inpatient.finance.prospective-budget-share-by-insurer",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.48,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Financovanie poskytovateľov ústavnej zdravotnej starostlivosti, podiel ZZP Sidéria - Istota"
+        }
+      ],
+      "notes": "Podíl zdravotní pojišťovny ZZP Sidéria - Istota na rozpisu. Pět zveřejněných podílů dává dohromady 100 procent."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-pharmacy-payments",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2255.61,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-pharmacy-payments-per-resident-annual",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-annual",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3655.88,
+      "unit": "SKK_current_per_resident_per_year",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-pharmacy-payments-per-resident-monthly",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-monthly",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 304.66,
+      "unit": "SKK_current_per_resident_per_month",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-pharmacy-monthly-per-resident-share-of-national",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-monthly-per-resident-share-of-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 137.62,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-bl-pharmacy-payments-year-over-year-growth",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BL",
+        "source_label": "Bratislavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-year-over-year-growth",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 20,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Bratislavský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-pharmacy-payments",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2195.458,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-pharmacy-payments-per-resident-annual",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-annual",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2868.78,
+      "unit": "SKK_current_per_resident_per_year",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-pharmacy-payments-per-resident-monthly",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-monthly",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 239.06,
+      "unit": "SKK_current_per_resident_per_month",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-pharmacy-monthly-per-resident-share-of-national",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-monthly-per-resident-share-of-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 107.99,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ki-pharmacy-payments-year-over-year-growth",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-KI",
+        "source_label": "Košický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-year-over-year-growth",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Košický kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-pharmacy-payments",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1821.758,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-pharmacy-payments-per-resident-annual",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-annual",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2544.92,
+      "unit": "SKK_current_per_resident_per_year",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-pharmacy-payments-per-resident-monthly",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-monthly",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 212.08,
+      "unit": "SKK_current_per_resident_per_month",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-pharmacy-monthly-per-resident-share-of-national",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-monthly-per-resident-share-of-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 95.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ni-pharmacy-payments-year-over-year-growth",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-NI",
+        "source_label": "Nitriansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-year-over-year-growth",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Nitriansky kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-pharmacy-payments",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1772.883,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-pharmacy-payments-per-resident-annual",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-annual",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2260.03,
+      "unit": "SKK_current_per_resident_per_year",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-pharmacy-payments-per-resident-monthly",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-monthly",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 188.34,
+      "unit": "SKK_current_per_resident_per_month",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-pharmacy-monthly-per-resident-share-of-national",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-monthly-per-resident-share-of-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 85.08,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-pv-pharmacy-payments-year-over-year-growth",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-PV",
+        "source_label": "Prešovský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-year-over-year-growth",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Prešovský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-pharmacy-payments",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1693.808,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-pharmacy-payments-per-resident-annual",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-annual",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2555.02,
+      "unit": "SKK_current_per_resident_per_year",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-pharmacy-payments-per-resident-monthly",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-monthly",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 212.92,
+      "unit": "SKK_current_per_resident_per_month",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-pharmacy-monthly-per-resident-share-of-national",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-monthly-per-resident-share-of-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 96.18,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-bc-pharmacy-payments-year-over-year-growth",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-BC",
+        "source_label": "Banskobystrický kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-year-over-year-growth",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Banskobystrický kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-pharmacy-payments",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1608.279,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-pharmacy-payments-per-resident-annual",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-annual",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2322.15,
+      "unit": "SKK_current_per_resident_per_year",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-pharmacy-payments-per-resident-monthly",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-monthly",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 193.51,
+      "unit": "SKK_current_per_resident_per_month",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-pharmacy-monthly-per-resident-share-of-national",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-monthly-per-resident-share-of-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 87.41,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-zi-pharmacy-payments-year-over-year-growth",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-ZI",
+        "source_label": "Žilinský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-year-over-year-growth",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Žilinský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-pharmacy-payments",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1601.024,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-pharmacy-payments-per-resident-annual",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-annual",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2627.7,
+      "unit": "SKK_current_per_resident_per_year",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-pharmacy-payments-per-resident-monthly",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-monthly",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 218.97,
+      "unit": "SKK_current_per_resident_per_month",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-pharmacy-monthly-per-resident-share-of-national",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-monthly-per-resident-share-of-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 98.92,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-tc-pharmacy-payments-year-over-year-growth",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TC",
+        "source_label": "Trenčiansky kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-year-over-year-growth",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Trenčiansky kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-pharmacy-payments",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1392.738,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-pharmacy-payments-per-resident-annual",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-annual",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2526.34,
+      "unit": "SKK_current_per_resident_per_year",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-pharmacy-payments-per-resident-monthly",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-per-resident-monthly",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 210.53,
+      "unit": "SKK_current_per_resident_per_month",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-pharmacy-monthly-per-resident-share-of-national",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-monthly-per-resident-share-of-national",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 95.1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-ta-pharmacy-payments-year-over-year-growth",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "region",
+        "id": "SK-TA",
+        "source_label": "Trnavský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-year-over-year-growth",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, odsek pre Trnavský kraj"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám ve vykazovaném kraji."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-pharmacy-payments",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14341.559,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, celostátní a krajské odstavce"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám za Slovensko."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-pharmacy-payments-growth",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-year-over-year-growth",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.22,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, celostátní a krajské odstavce"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám za Slovensko."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-pharmacy-payments-increment",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-year-over-year-increment",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1674.123,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, celostátní a krajské odstavce"
+        }
+      ],
+      "notes": "Platby zdravotních pojišťoven lékárnám za Slovensko."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-pharmacy-regional-payments-check",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.validation.pharmacy.regional-sum-minus-national-payments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -0.001,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, celostátní a krajské odstavce"
+        }
+      ],
+      "notes": "Součet osmi krajských úhrad je o 1 000 SKK nižší než celostátní výsledek při přesnosti 1 000 SKK."
+    },
+    {
+      "id": "svk-insurer-inpatient-country-pharmacy-payments-1999",
+      "record_set": "svk-insurer-inpatient",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "health.pharmacy.insurer-payments-reconstructed",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12667.436,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "mz-sr-uv-5356-2001",
+          "locator": "Vlastný materiál, Výdavky zdravotných poisťovní na lieky, prvý odsek"
+        }
+      ],
+      "notes": "Odvozená hodnota. Platby roku 2000 minus vytištěný meziroční přírůstek ze stejného odstavce."
+    }
+  ],
+  "open_questions": [
+    "Kde jsou přesné původní krajské inventury lůžek s totožným okruhem poskytovatelů a údaje za roky 1999 a 2001?",
+    "Který ze dvou ukazatelů využití lůžek v Trenčianském kraji odpovídá původnímu výkazu?",
+    "Jaký časový základ má hodnota 276,08 SKK na obyvatele v publikaci a jak vzniklo pokrytí nemocničního rozpočtu 98,14 %?"
+  ]
+}
