@@ -64,24 +64,69 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition)
             security.Sanctions?.Any(item => item.Id == restriction.Id && item.EndedOn <= date) == true);
         if (panel.AdoptedOn is null)
         {
-            if (date.DayNumber - panel.ReportedOn.Value.DayNumber < policy.AdoptionDays) return progress;
-            var due = restriction is not null && !expired
+            var reportDate = panel.ReportedOn.Value;
+            var adoptionDays = policy.AdoptionDays;
+            var reportType = "trade_panel_reported";
+            var requiresChange = policy.RequiresChange;
+            if (panel.Appeal is { } appeal && policy.Appeal is { } appellate)
+            {
+                if (appeal.ReportedOn is null)
+                {
+                    if (date.DayNumber - appeal.FiledOn.DayNumber < appellate.ReportDays) return progress;
+                    return Publish(panel with { Appeal = appeal with { ReportedOn = date, Finding = appellate.Finding } },
+                        "trade_appeal_reported", "Appeal report circulated", appellate.Finding, appeal.OrderEventId);
+                }
+
+                reportDate = appeal.ReportedOn.Value;
+                adoptionDays = appellate.AdoptionDays;
+                reportType = "trade_appeal_reported";
+                requiresChange &= !appellate.OverturnsRemedy;
+            }
+
+            if (date.DayNumber - reportDate.DayNumber < adoptionDays) return progress;
+            var due = requiresChange && !expired
                 ? DateOnly.FromDayNumber(Math.Min(date.DayNumber + policy.ImplementationDays!.Value, DateOnly.MaxValue.DayNumber))
                 : (DateOnly?)null;
             var detail = due is { } deadline
                 ? FormattableString.Invariant($"The respondent must change the measure by {deadline:yyyy-MM-dd}.")
-                : expired ? "The measure expired before adoption." : "The report calls for no change.";
+                : requiresChange && expired ? "The measure expired before adoption." : "The adopted finding calls for no change.";
             return Publish(panel with { AdoptedOn = date, ImplementationDueOn = due, ClosedOn = due is null ? date : null },
-                "trade_panel_adopted", "Trade panel report adopted", detail, PanelEventId(input.Id, "trade_panel_reported"));
+                "trade_panel_adopted", panel.Appeal is null ? "Trade panel report adopted" : "Appeal report adopted",
+                detail, PanelEventId(input.Id, reportType));
         }
 
-        if (expired)
+        if (panel.ImplementedOn is null && !expired && panel.ImplementationOrderedOn < date)
+        {
+            panel = panel with { ImplementedOn = date, ClosedOn = policy.Compliance is null ? date : null };
+            progress = Publish(panel, "trade_panel_implemented", "Trade panel finding implemented", input.Title, adoptedId);
+            if (panel.ClosedOn is not null) return progress;
+        }
+
+        var reviews = panel.Reviews ?? [];
+        if (reviews.LastOrDefault() is { ReportedOn: null } review && policy.Compliance is { } compliance)
+        {
+            if (date.DayNumber - review.FiledOn.DayNumber >= compliance.ReviewDays)
+            {
+                var compliant = panel.ImplementedOn is not null || expired;
+                var finding = compliant ? "The contested measure is no longer in force." : "The contested measure remains in force.";
+                var next = panel with { Reviews = reviews.Replace(review, review with { ReportedOn = date, Compliant = compliant }),
+                    ClosedOn = compliant ? date : null };
+                events.Add(new($"{review.OrderEventId}-report", "trade_compliance_reported", date,
+                    input.Complainant, null, "Compliance report circulated", finding, review.OrderEventId));
+                return progress with { Panel = next };
+            }
+        }
+        else if (panel.ImplementedOn is { } implemented)
+        {
+            if (policy.Compliance is { } reviewPolicy && date.DayNumber - implemented.DayNumber >= reviewPolicy.FilingDays)
+                return Publish(panel with { ClosedOn = date }, "trade_panel_closed", "Implementation review window closed",
+                    input.Title, PanelEventId(input.Id, "trade_panel_implemented"));
+        }
+        else if (expired)
             return Publish(panel with { ClosedOn = date }, "trade_panel_expired", "Trade case closed after the measure expired",
                 input.Title, adoptedId);
-        if (panel.ImplementationOrderedOn < date)
-            return Publish(panel with { ImplementedOn = date, ClosedOn = date },
-                "trade_panel_implemented", "Trade panel finding implemented", input.Title, adoptedId);
-        if (date.DayNumber - panel.ImplementationDueOn!.Value.DayNumber == 1)
+
+        if (panel.ImplementedOn is null && !expired && date.DayNumber - panel.ImplementationDueOn!.Value.DayNumber == 1)
             events.Add(new(PanelEventId(input.Id, "trade_panel_overdue"), "trade_panel_overdue", date,
                 input.Respondent, null, "Trade panel implementation overdue", input.Title, adoptedId));
         return progress;
@@ -110,6 +155,7 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition)
         var progress = TradeCaseState.On(input, security, world.Date);
         if (!TradeCaseState.Allows(command.Kind, input, progress, order.CountryId, world.Date))
             throw new InvalidOperationException("That step is not available for this government at the current stage.");
+        var orderEventId = $"trade-order-{command.Id:N}";
         var result = command.Kind switch
         {
             "trade-request" => new TradeCaseState(input.Id, world.Date),
@@ -118,7 +164,10 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition)
             "trade-agree" when order.CountryId == input.Complainant => progress! with { ComplainantAgreedOn = world.Date },
             "trade-agree" => progress! with { RespondentAgreedOn = world.Date },
             "trade-panel" => progress! with { PanelRequestedOn = world.Date },
+            "trade-appeal" => progress! with { Panel = progress.Panel! with { Appeal = new(world.Date, order.CountryId, orderEventId) } },
             "trade-implement" => progress! with { Panel = progress.Panel! with { ImplementationOrderedOn = world.Date } },
+            "trade-review" => progress! with { Panel = progress.Panel! with
+                { Reviews = (progress.Panel.Reviews ?? []).Add(new(world.Date, orderEventId)) } },
             _ => throw new InvalidOperationException("Unknown trade consultation order.")
         };
         var title = command.Kind switch
@@ -128,13 +177,20 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition)
             "trade-talk" => "Trade consultations begin",
             "trade-agree" when result.SettledOn.HasValue => "Trade dispute settled by agreement",
             "trade-agree" => "Government confirms proposed trade settlement",
-            "trade-implement" => "Respondent orders implementation of the panel finding",
+            "trade-appeal" => "Appeal filed against the trade panel report",
+            "trade-implement" => "Respondent orders implementation of the trade finding",
+            "trade-review" => "Complainant requests a compliance review",
             _ => "Trade dispute panel requested"
         };
         var isRequest = command.Kind == "trade-request";
-        var cause = command.Kind == "trade-implement" ? PanelEventId(input.Id, "trade_panel_adopted") :
-            isRequest ? null : RequestId(input.Id);
-        var entry = new WorldEvent(isRequest ? RequestId(input.Id) : $"trade-order-{command.Id:N}", command.Kind, world.Date,
+        var cause = command.Kind switch
+        {
+            "trade-appeal" => PanelEventId(input.Id, "trade_panel_reported"),
+            "trade-implement" or "trade-review" => PanelEventId(input.Id, "trade_panel_adopted"),
+            "trade-request" => null,
+            _ => RequestId(input.Id)
+        };
+        var entry = new WorldEvent(isRequest ? RequestId(input.Id) : orderEventId, command.Kind, world.Date,
             order.CountryId, null, title, input.Title, cause);
         return world with
         {

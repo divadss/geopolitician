@@ -290,9 +290,15 @@ internal static class SecurityData
             if (panel.EstablishmentDays is < 1 or > 90 || panel.ReportDays is < 1 or > 365 ||
                 panel.AdoptionDays is < 20 or > 60 || string.IsNullOrWhiteSpace(panel.Finding))
                 throw new InvalidDataException($"Invalid trade panel calendar for {item.Id}.");
+            if (panel.Appeal is { } appeal && (appeal.ReportDays is < 1 or > 90 || appeal.AdoptionDays is < 1 or > 30 ||
+                string.IsNullOrWhiteSpace(appeal.Finding) || appeal.OverturnsRemedy && !panel.RequiresChange))
+                throw new InvalidDataException($"Invalid trade appeal calendar for {item.Id}.");
+            if (panel.Compliance is { } compliance &&
+                (compliance.ReviewDays is < 1 or > 90 || compliance.FilingDays is < 1 or > 90))
+                throw new InvalidDataException($"Invalid trade compliance calendar for {item.Id}.");
             if (panel.RestrictionId is not { } restrictionId)
             {
-                if (panel.ImplementationDays is not null || panel.ReplacementPremium is not null)
+                if (panel.ImplementationDays is not null || panel.ReplacementPremium is not null || panel.Compliance is not null)
                     throw new InvalidDataException($"Trade panel {item.Id} has a remedy without a modeled restriction.");
                 continue;
             }

@@ -1561,8 +1561,11 @@ test('takes a trade panel from a request to an adopted finding', async ({ reques
   await docket.getByRole('button', { name: 'Request a panel' }).click()
   await expect(docket.getByText('Panel requested', { exact: true })).toBeVisible()
   await expect(docket.getByText('Report circulated', { exact: true })).toHaveCount(0)
-  for (let day = 0; day < 37; day++) date = await advance('step')
+  for (let day = 0; day < 17; day++) date = await advance('step')
+  await expect(docket.getByRole('button', { name: 'File an appeal' })).toBeVisible()
+  for (let day = 0; day < 20; day++) date = await advance('step')
   await expect(docket.getByText('Report adopted', { exact: true })).toBeVisible()
+  await expect(docket.getByRole('button', { name: 'File an appeal' })).toHaveCount(0)
   await expect(docket.getByRole('button', { name: 'Implement the finding' })).toHaveCount(0)
   await docket.getByText('Monthly trade impact', { exact: true }).click()
   await expect(docket.getByText('Export receipts forgone')).toBeVisible()
@@ -1572,6 +1575,11 @@ test('takes a trade panel from a request to an adopted finding', async ({ reques
     await expect(docket.getByText('Implementation ordered', { exact: true })).toBeVisible()
     await advance('step')
     await expect(docket.getByText('Measure withdrawn', { exact: true })).toBeVisible()
+    await docket.getByRole('button', { name: 'View Lydia trade cases' }).click()
+    await docket.getByRole('button', { name: 'Request a compliance review' }).click()
+    for (let day = 0; day < 7; day++) await advance('step')
+    await expect(docket.getByText('Measure no longer in force', { exact: false })).toBeVisible()
+    await expect(docket.getByText('Case closed', { exact: true })).toBeVisible()
   } else {
     await expect(docket.getByText('Case closed', { exact: true })).toBeVisible()
     await expect(docket.getByText('Measure withdrawn', { exact: true })).toHaveCount(0)
@@ -1613,6 +1621,15 @@ test('applies monetary changes to the live profile and retains earlier cash in a
   const adopted = '2001-01-01'
   const changeover = '2002-01-01'
   date = await advance(date, changeover)
+  const wto = async (territory, date) => {
+    const response = await request.get(world + '/profile', { params: { territory, date } })
+    expect(response.ok()).toBeTruthy()
+    return (await response.json()).organizations.find(item => item.id === 'WTO')
+  }
+  expect(await wto('TWN', opening)).toBeUndefined()
+  expect(await wto('TWN', changeover)).toMatchObject({ memberSince: changeover, memberCount: 144 })
+  expect(await wto('MDA', changeover)).toMatchObject({ memberSince: '2001-07-26', memberCount: 144 })
+  expect(await wto('ARM', changeover)).toBeUndefined()
   expect(await profile('GRC', opening)).toMatchObject({ officialCurrency: null, peg: null, cash: ['GRD'] })
   const greek = await profile('GRC', adopted)
   const german = await profile('DEU', adopted)

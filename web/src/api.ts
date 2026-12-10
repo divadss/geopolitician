@@ -640,7 +640,8 @@ export interface MilitaryService {
 }
 export interface DefenseAuthorization { id: string; approvedOn: string; effectiveMonth: string; reason: string; ceiling: number | null }
 export interface EscalationAssessment { risk: number; level: string; politicalCost: number; reason: string; change: number | null }
-export type TradeAction = 'trade-request' | 'trade-reply' | 'trade-talk' | 'trade-agree' | 'trade-panel' | 'trade-implement'
+export type TradeAction = 'trade-request' | 'trade-reply' | 'trade-talk' | 'trade-agree' | 'trade-panel'
+  | 'trade-appeal' | 'trade-implement' | 'trade-review'
 
 export interface TradeDocket {
   archive: { id: string; title: string; complainant: string; respondent: string; requestedOn: string;
@@ -656,7 +657,9 @@ export interface TradeDocket {
       complainantAgreedOn: string | null; respondentAgreedOn: string | null; panelRequestedOn: string | null;
       settledOn: string | null; panel: { establishedOn: string; reportedOn: string | null; finding: string | null;
         adoptedOn: string | null; implementationDueOn: string | null; implementationOrderedOn: string | null;
-        implementedOn: string | null; closedOn: string | null } | null } | null }[]
+        implementedOn: string | null; closedOn: string | null;
+        appeal: { filedOn: string; filedBy: string; reportedOn: string | null; finding: string | null } | null;
+        reviews: { filedOn: string; reportedOn: string | null; compliant: boolean | null }[] | null } | null } | null }[]
 }
 
 export type TerritorialTerm = 'ReturnControl' | 'Cede'

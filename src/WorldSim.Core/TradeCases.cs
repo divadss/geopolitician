@@ -6,14 +6,26 @@ public sealed record TradeCaseDefinition(string Id, string Title, string BodyId,
     DateOnly AvailableOn, bool HistoricalRequest = false, string? Source = null, TradePanelDefinition? Panel = null);
 
 public sealed record TradePanelDefinition(int EstablishmentDays, int ReportDays, int AdoptionDays, string Finding,
-    string? RestrictionId = null, int? ImplementationDays = null, double? ReplacementPremium = null)
+    string? RestrictionId = null, int? ImplementationDays = null, double? ReplacementPremium = null,
+    TradeAppealDefinition? Appeal = null, TradeComplianceDefinition? Compliance = null)
 {
     public bool RequiresChange => RestrictionId is not null;
 }
 
+public sealed record TradeAppealDefinition(int ReportDays, int AdoptionDays, string Finding, bool OverturnsRemedy = false);
+
+public sealed record TradeComplianceDefinition(int ReviewDays, int FilingDays);
+
+public sealed record TradeAppealState(DateOnly FiledOn, string FiledBy, string OrderEventId,
+    DateOnly? ReportedOn = null, string? Finding = null);
+
+public sealed record TradeComplianceReview(DateOnly FiledOn, string OrderEventId,
+    DateOnly? ReportedOn = null, bool? Compliant = null);
+
 public sealed record TradePanelState(DateOnly EstablishedOn, DateOnly? ReportedOn = null, string? Finding = null,
     DateOnly? AdoptedOn = null, DateOnly? ImplementationDueOn = null, DateOnly? ImplementationOrderedOn = null,
-    DateOnly? ImplementedOn = null, DateOnly? ClosedOn = null);
+    DateOnly? ImplementedOn = null, DateOnly? ClosedOn = null, TradeAppealState? Appeal = null,
+    ImmutableArray<TradeComplianceReview>? Reviews = null);
 
 public sealed record TradeImpact(string CaseId, DateOnly Month, double Capacity, double Delivered,
     double CapacityWithoutRestriction, double DeliveredWithoutRestriction, double LostExportReceiptsUsd,
@@ -59,9 +71,19 @@ public sealed record TradeCaseState(string CaseId, DateOnly RequestedOn, DateOnl
             progress is { SettledOn: not null })
             return false;
         var complainant = country == definition.Complainant;
+        var panel = progress?.Panel;
+        if (kind == "trade-appeal")
+            return definition.Panel?.Appeal is not null && panel is { ReportedOn: not null, Appeal: null, AdoptedOn: null };
         if (kind == "trade-implement")
-            return !complainant && definition.Panel?.RequiresChange == true &&
-                progress?.Panel is { ImplementationDueOn: not null, ImplementationOrderedOn: null, ClosedOn: null };
+            return !complainant && panel is { ImplementationDueOn: not null, ImplementationOrderedOn: null, ClosedOn: null };
+        if (kind == "trade-review")
+        {
+            if (!complainant || definition.Panel?.Compliance is null ||
+                panel is not { ImplementationDueOn: { } due, ClosedOn: null }) return false;
+            var latest = (panel.Reviews ?? []).LastOrDefault();
+            return (latest is null && (due < date || panel.ImplementedOn is not null)) ||
+                (latest is { Compliant: false } && panel.ImplementedOn is not null);
+        }
         if (progress?.PanelRequestedOn is not null) return false;
         return kind switch
         {

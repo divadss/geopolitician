@@ -32,8 +32,11 @@ internal static class HistoricalViews
         var religion = territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId) : null;
         var policy = history.NuclearPolicies[governmentId];
         var ctbt = history.Ctbt?.Parties.GetValueOrDefault(governmentId);
-        var memberships = (world.Security?.Memberships ?? []).GroupBy(item => (item.BodyId, item.CountryId))
-            .ToDictionary(group => group.Key, group => group.Last());
+        var memberships = (world.Security?.Memberships ?? []).Where(item => item.EffectiveOn <= world.Date)
+            .GroupBy(item => item.BodyId).ToDictionary(group => group.Key,
+                group => group.GroupBy(item => item.CountryId).ToDictionary(country => country.Key, country => country.Last()));
+        var datedRosters = (scenario.Security?.VotingBodies ?? []).Where(body => body.UseHistoricalMembership)
+            .ToDictionary(body => body.Id);
         return new
         {
             Identity = identityView,
@@ -79,27 +82,7 @@ internal static class HistoricalViews
                 RegionalTreaties = history.NuclearFreeZones?.Zones.Where(zone => zone.Parties.ContainsKey(governmentId))
                     .Select(zone => new { zone.Id, zone.Name, zone.Parties[governmentId].Status })
             },
-            Organizations = history.Organizations.Select(organization => new
-            {
-                Organization = organization,
-                Restriction = organization.Restrictions?.GetValueOrDefault(governmentId),
-                Membership = memberships.GetValueOrDefault((organization.Id, governmentId))
-            })
-                .Where(entry => entry.Organization.Members.Contains(governmentId) || entry.Restriction is not null || entry.Membership is not null)
-                .Select(entry => new
-                {
-                    entry.Organization.Id,
-                    entry.Organization.Name,
-                    entry.Organization.Governance,
-                    MemberCount = entry.Organization.MemberCount + memberships.Values.Where(item => item.BodyId == entry.Organization.Id)
-                        .Sum(item => (item.Status is MembershipStatus.Member or MembershipStatus.Suspended ? 1 : 0) -
-                            (entry.Organization.Members.Contains(item.CountryId) ? 1 : 0)),
-                    MemberSince = entry.Membership?.AdmittedOn ??
-                        (entry.Organization.MemberSince?.TryGetValue(governmentId, out var memberSince) == true ? memberSince : (DateOnly?)null),
-                    ParticipationStatus = entry.Membership?.Status.ToString() ?? entry.Restriction?.Status,
-                    ParticipationStatusSince = entry.Membership?.EffectiveOn ?? entry.Restriction?.Since,
-                    Flag = history.Territories.GetValueOrDefault(entry.Organization.Id)?.Flag
-                }),
+            Organizations = history.Organizations.SelectMany(Organization),
             Assurances = history.Assurances.Where(assurance => assurance.Providers.Contains(governmentId) ||
                     assurance.Recipients.Contains(governmentId))
                 .Select(assurance => new
@@ -111,6 +94,34 @@ internal static class HistoricalViews
                     Recipient = assurance.Recipients.Contains(governmentId)
                 })
         };
+
+        IEnumerable<object> Organization(HistoricalOrganization organization)
+        {
+            var seats = datedRosters.GetValueOrDefault(organization.Id)?.Seats
+                .Where(seat => seat.IsHeld(world.Date)).ToDictionary(seat => seat.CountryId);
+            var baseline = seats is null ? organization.Members.AsEnumerable() : seats.Keys;
+            var updates = memberships.GetValueOrDefault(organization.Id);
+            var membership = updates?.GetValueOrDefault(governmentId);
+            var restriction = organization.Restrictions?.GetValueOrDefault(governmentId);
+            if (!baseline.Contains(governmentId) && restriction is null && membership is null) yield break;
+
+            var count = baseline.Count() + (organization.OtherMembers?.Count ?? 0);
+            count += updates?.Values.Sum(item => (item.Status is MembershipStatus.Member or MembershipStatus.Suspended ? 1 : 0) -
+                (baseline.Contains(item.CountryId) ? 1 : 0)) ?? 0;
+            yield return new
+            {
+                organization.Id,
+                organization.Name,
+                organization.Governance,
+                MemberCount = count,
+                MemberSince = membership?.AdmittedOn ??
+                    (organization.MemberSince?.TryGetValue(governmentId, out var since) == true ? since :
+                        !organization.Members.Contains(governmentId) ? seats?.GetValueOrDefault(governmentId)?.From : null),
+                ParticipationStatus = membership?.Status.ToString() ?? restriction?.Status,
+                ParticipationStatusSince = membership?.EffectiveOn ?? restriction?.Since,
+                Flag = history.Territories.GetValueOrDefault(organization.Id)?.Flag
+            };
+        }
     }
 
     private static object? Administration(OpeningAdministrationCatalog? catalog, string territoryId)

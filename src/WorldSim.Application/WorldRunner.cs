@@ -118,7 +118,8 @@ public sealed class WorldRunner
         "play" or "pause" or "step" or "month" => command is { Speed: null, Army: null, Peace: null, Trade: null },
         "army-move" or "army-split" or "army-merge" => command is { Speed: null, Peace: null, Trade: null } && ValidArmyOrder(command),
         "peace-propose" or "peace-accept" or "peace-decline" => command is { Speed: null, Army: null, Trade: null } && ValidPeaceOrder(command),
-        "trade-request" or "trade-reply" or "trade-talk" or "trade-agree" or "trade-panel" or "trade-implement" =>
+        "trade-request" or "trade-reply" or "trade-talk" or "trade-agree" or "trade-panel" or "trade-appeal"
+            or "trade-implement" or "trade-review" =>
             command is { Speed: null, Army: null, Peace: null, Trade: { ExpectedRevision: >= 0 } order } &&
             !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.CaseId),
         _ => false

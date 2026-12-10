@@ -17,7 +17,9 @@ const labels: Record<TradeAction, string> = {
   'trade-talk': 'Begin consultations',
   'trade-agree': 'Confirm settlement',
   'trade-panel': 'Request a panel',
+  'trade-appeal': 'File an appeal',
   'trade-implement': 'Implement the finding',
+  'trade-review': 'Request a compliance review',
 }
 
 async function submit(kind: TradeAction, caseId: string) {
@@ -77,7 +79,20 @@ async function submit(kind: TradeAction, caseId: string) {
           <div v-if="item.progress.panel.reportedOn">
             <dt>Report circulated</dt><dd>{{ item.progress.panel.reportedOn }} · {{ item.progress.panel.finding }}</dd>
           </div>
-          <div v-if="item.progress.panel.adoptedOn"><dt>Report adopted</dt><dd>{{ item.progress.panel.adoptedOn }}</dd></div>
+          <template v-if="item.progress.panel.appeal">
+            <div>
+              <dt>Appeal filed</dt>
+              <dd>{{ item.progress.panel.appeal.filedOn }} · {{ item.progress.panel.appeal.filedBy === item.complainant ? item.complainantName : item.respondentName }}</dd>
+            </div>
+            <div v-if="item.progress.panel.appeal.reportedOn">
+              <dt>Appeal report circulated</dt>
+              <dd>{{ item.progress.panel.appeal.reportedOn }} · {{ item.progress.panel.appeal.finding }}</dd>
+            </div>
+          </template>
+          <div v-if="item.progress.panel.adoptedOn">
+            <dt>{{ item.progress.panel.appeal ? 'Appeal report adopted' : 'Report adopted' }}</dt>
+            <dd>{{ item.progress.panel.adoptedOn }}</dd>
+          </div>
           <div v-if="item.progress.panel.implementationDueOn">
             <dt>Implementation due</dt>
             <dd>{{ item.progress.panel.implementationDueOn }}<template v-if="item.implementationOverdue"> · Overdue</template></dd>
@@ -88,6 +103,13 @@ async function submit(kind: TradeAction, caseId: string) {
           <div v-if="item.progress.panel.implementedOn">
             <dt>Measure withdrawn</dt><dd>{{ item.progress.panel.implementedOn }}</dd>
           </div>
+          <template v-for="review in item.progress.panel.reviews ?? []" :key="review.filedOn">
+            <div><dt>Compliance review requested</dt><dd>{{ review.filedOn }}</dd></div>
+            <div v-if="review.reportedOn">
+              <dt>Compliance report</dt>
+              <dd>{{ review.reportedOn }} · {{ review.compliant ? 'Measure no longer in force' : 'Measure remains in force' }}</dd>
+            </div>
+          </template>
           <div v-if="item.progress.panel.closedOn"><dt>Case closed</dt><dd>{{ item.progress.panel.closedOn }}</dd></div>
         </template>
       </dl>

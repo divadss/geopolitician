@@ -17,6 +17,7 @@ public sealed class SecurityTests
         var body = scenario.Security!.VotingBodies!.Value.Single(item => item.Id == "WTO");
         Assert.Equal(132, body.EligibleSeats(scenario.Start, []).Count());
         Assert.Equal(137, body.EligibleSeats(new DateOnly(2000, 12, 31), []).Count());
+        Assert.Equal(143, body.EligibleSeats(new DateOnly(2003, 4, 4), []).Count());
         var engine = new WorldEngine(scenario);
         var june = new DateOnly(2000, 6, 13);
         var previous = Advance(engine, june.AddDays(-1));
@@ -42,6 +43,8 @@ public sealed class SecurityTests
     [InlineData("MDA", 2001, 7, 26)]
     [InlineData("CHN", 2001, 12, 11)]
     [InlineData("TWN", 2002, 1, 1)]
+    [InlineData("ARM", 2003, 2, 5)]
+    [InlineData("MKD", 2003, 4, 4)]
     public void LaterWtoAccessionsTakeEffectOnTheMembershipDate(string country, int year, int month, int day)
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
@@ -133,6 +136,62 @@ public sealed class SecurityTests
         }
     }
 
+    [Theory]
+    [InlineData("bay-certification", "VES")]
+    [InlineData("valley-export-limit", "ARV")]
+    public void TradeAppealPreventsOriginalAdoptionAndReplacesTheAdoptedFinding(string caseId, string appellant)
+    {
+        var scenario = StrategicFixture();
+        var item = scenario.Security!.TradeCases!.Value.Single(input => input.Id == caseId);
+        var procedure = item.Panel!;
+        var appellate = procedure.Appeal!;
+        var engine = new WorldEngine(scenario);
+        var world = engine.Create();
+        void Until(DateOnly date)
+        {
+            while (world.Date < date)
+                world = engine.Advance(world, false);
+        }
+        WorldState Order(string kind, string country) =>
+            engine.OrderTrade(world, new(Guid.NewGuid(), kind, null, Trade: new(country, caseId, world.Revision)));
+        TradePanelState Panel() => world.Security!.TradeCases!.Value.Single().Panel!;
+
+        Until(new(2000, 1, caseId == "bay-certification" ? 15 : 3));
+        world = Order("trade-request", item.Complainant);
+        Until(world.Date.AddDays(11));
+        world = Order("trade-panel", item.Complainant);
+        Assert.Throws<InvalidOperationException>(() => Order("trade-appeal", appellant));
+        Until(world.Date.AddDays(procedure.EstablishmentDays + procedure.ReportDays));
+        var originalFinding = Panel().Finding;
+        Assert.NotNull(originalFinding);
+        world = Order("trade-appeal", appellant);
+        Assert.Equal(appellant, Panel().Appeal!.FiledBy);
+        Assert.Throws<InvalidOperationException>(() => Order("trade-appeal", appellant));
+        var originalAdoption = world.Date.AddDays(procedure.AdoptionDays);
+        var reportOn = world.Date.AddDays(appellate.ReportDays);
+
+        Until(reportOn.AddDays(-1));
+        Assert.Null(Panel().AdoptedOn);
+        Assert.Null(Panel().Appeal!.Finding);
+        Until(reportOn);
+        Assert.Equal(reportOn, Panel().Appeal!.ReportedOn);
+        Assert.Equal(originalFinding, Panel().Finding);
+        Assert.NotEqual(originalFinding, Panel().Appeal!.Finding);
+        Assert.Contains(world.Events, item => item.Type == "trade_appeal_reported" &&
+            item.CauseId == Panel().Appeal!.OrderEventId);
+
+        Until(originalAdoption);
+        Assert.Null(Panel().AdoptedOn);
+        Until(reportOn.AddDays(appellate.AdoptionDays));
+        Assert.Equal(world.Date, Panel().AdoptedOn);
+        Assert.Equal(world.Date, Panel().ClosedOn);
+        Assert.Null(Panel().ImplementationDueOn);
+        Assert.Contains(world.Events, entry => entry.Type == "trade_panel_adopted" &&
+            entry.CauseId == "trade_appeal_reported-" + caseId);
+        if (appellate.OverturnsRemedy)
+            Assert.Null(Assert.Single(world.Security!.Sanctions!.Value).EndedOn);
+    }
+
     [Fact]
     public void TradePanelAdoptionAndLateComplianceWithdrawTheRestrictionAndReconcileCosts()
     {
@@ -180,7 +239,12 @@ public sealed class SecurityTests
             runner = reopened;
             Until(new(2000, 2, 28));
             Assert.Equal(runner.Current.World.Date, Case().Panel!.ImplementedOn);
-            Assert.Equal(Case().Panel!.ImplementedOn, Case().Panel!.ClosedOn);
+            Assert.Null(Case().Panel!.ClosedOn);
+            Assert.Throws<InvalidOperationException>(() => runner.Execute(Order("trade-review", "ARV")));
+            var review = Order("trade-review", "LYD");
+            var reviewResult = runner.Execute(review);
+            Assert.Equal(reviewResult, runner.Execute(review));
+            Assert.Throws<InvalidOperationException>(() => runner.Execute(Order("trade-review", "LYD")));
             Assert.Equal(Case().Panel!.ImplementedOn, Assert.Single(runner.Current.World.Security!.Sanctions!.Value).EndedOn);
             Assert.Contains(runner.Events(runner.Current.World.Date), item => item.Type == "sanction_ended" &&
                 item.CauseId == "trade_panel_implemented-valley-export-limit");
@@ -197,6 +261,14 @@ public sealed class SecurityTests
                 impact.LostExportReceiptsUsd, 8);
             Assert.Equal(impact.LostExportReceiptsUsd * 0.25, impact.ExtraReplacementCostUsd, 8);
             Assert.Equal(15, Assert.Single(world.Security.FoodAid!.Value).Deliveries.Last().Units, 8);
+            Until(new(2000, 3, 5));
+            Assert.Null(Case().Panel!.ClosedOn);
+            Until(new(2000, 3, 6));
+            var finding = Assert.Single(Case().Panel!.Reviews!.Value);
+            Assert.True(finding.Compliant);
+            Assert.Equal(finding.ReportedOn, Case().Panel!.ClosedOn);
+            Assert.Contains(runner.Events(runner.Current.World.Date), item =>
+                item.Type == "trade_compliance_reported" && item.CauseId == $"trade-order-{review.Id:N}");
             var april = new DateOnly(2000, 4, 1);
             Until(april);
             var afterRemoval = Assert.Single(runner.Current.World.Security!.TradeImpacts!.Value);
@@ -209,6 +281,49 @@ public sealed class SecurityTests
             SqliteConnection.ClearPool(connection);
             directory.Delete(recursive: true);
         }
+    }
+
+    [Fact]
+    public void UnsuccessfulComplianceReviewAllowsAnotherReviewAfterWithdrawal()
+    {
+        var scenario = StrategicFixture();
+        var security = scenario.Security!;
+        var cases = security.TradeCases!.Value;
+        var item = cases.Single(item => item.Id == "valley-export-limit");
+        var panel = item.Panel! with { Compliance = new(1, 14) };
+        var engine = new WorldEngine(scenario with
+        {
+            Security = security with { TradeCases = cases.Replace(item, item with { Panel = panel }) }
+        });
+        var world = Advance(engine, new(2000, 1, 3));
+        void Until(DateOnly date)
+        {
+            while (world.Date < date)
+                world = engine.Advance(world, false);
+        }
+        WorldState Order(string kind, string country) =>
+            engine.OrderTrade(world, new(Guid.NewGuid(), kind, null, Trade: new(country, item.Id, world.Revision)));
+        TradePanelState Panel() => world.Security!.TradeCases!.Value.Single().Panel!;
+
+        world = Order("trade-request", "LYD");
+        Until(world.Date.AddDays(11));
+        world = Order("trade-panel", "LYD");
+        Until(new(2000, 2, 26));
+        Assert.Throws<InvalidOperationException>(() => Order("trade-review", "LYD"));
+        Until(new(2000, 2, 27));
+        world = Order("trade-review", "LYD");
+        Until(new(2000, 2, 28));
+        Assert.False(Assert.Single(Panel().Reviews!.Value).Compliant);
+        Assert.Throws<InvalidOperationException>(() => Order("trade-review", "LYD"));
+        Assert.Null(Panel().ClosedOn);
+
+        world = Order("trade-implement", "ARV");
+        Until(new(2000, 2, 29));
+        Assert.Equal(world.Date, Assert.Single(world.Security!.Sanctions!.Value).EndedOn);
+        world = Order("trade-review", "LYD");
+        Until(new(2000, 3, 1));
+        Assert.Equal(new bool?[] { false, true }, Panel().Reviews!.Value.Select(entry => entry.Compliant));
+        Assert.Equal(world.Date, Panel().ClosedOn);
     }
 
     [Fact]

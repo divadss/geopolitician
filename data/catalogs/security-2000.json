@@ -87,6 +87,18 @@
     }
   ],
   "periodEvidence": [
+    {"countryId":"LTU","on":"2000-12-08","kind":"WTO accession approved","title":"The WTO General Council approved the accession of Lithuania under protocol WT/ACC/LTU/54.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_lituanie_e.htm"},
+    {"countryId":"LTU","on":"2001-05-01","kind":"WTO protocol accepted","title":"Lithuania accepted its protocol of accession.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_lituanie_e.htm"},
+    {"countryId":"LTU","on":"2001-05-31","kind":"WTO membership effective","title":"Lithuania became the 141st member of the WTO.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_lituanie_e.htm"},
+    {"countryId":"MDA","on":"2001-05-08","kind":"WTO accession approved","title":"The WTO General Council approved the accession of Moldova under protocol WT/ACC/MOL/40.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_moldova_e.htm"},
+    {"countryId":"MDA","on":"2001-06-26","kind":"WTO protocol accepted","title":"Moldova accepted its protocol of accession.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_moldova_e.htm"},
+    {"countryId":"MDA","on":"2001-07-26","kind":"WTO membership effective","title":"Moldova became the 142nd member of the WTO.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_moldova_e.htm"},
+    {"countryId":"ARM","on":"2002-12-10","kind":"WTO accession approved","title":"The WTO General Council approved the accession of Armenia under protocol WT/L/506.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_armenie_e.htm"},
+    {"countryId":"ARM","on":"2003-01-06","kind":"WTO protocol accepted","title":"Armenia accepted its protocol of accession.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_armenie_e.htm"},
+    {"countryId":"ARM","on":"2003-02-05","kind":"WTO membership effective","title":"Armenia became the 145th member of the WTO.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_armenie_e.htm"},
+    {"countryId":"MKD","on":"2002-10-15","kind":"WTO accession approved","title":"The WTO General Council approved the accession of the former Yugoslav Republic of Macedonia under protocol WT/L/494.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_macedoine_e.htm"},
+    {"countryId":"MKD","on":"2003-03-05","kind":"WTO protocol accepted","title":"The former Yugoslav Republic of Macedonia accepted its protocol of accession.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_macedoine_e.htm"},
+    {"countryId":"MKD","on":"2003-04-04","kind":"WTO membership effective","title":"The former Yugoslav Republic of Macedonia became the 146th member of the WTO.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_macedoine_e.htm"},
     {"countryId":"CHN","on":"2001-11-10","kind":"WTO accession approved","title":"The WTO Ministerial Conference approved China’s accession. Its protocol is WT/L/432 and its goods schedule is WT/ACC/CHN/49/Add.1.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_chine_e.htm"},
     {"countryId":"CHN","on":"2001-11-11","kind":"WTO protocol accepted","title":"China accepted its protocol of accession, as recorded in WT/LET/408.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_chine_e.htm"},
     {"countryId":"CHN","on":"2001-12-11","kind":"WTO membership effective","title":"China became the 143rd member of the WTO.","source":"https://www.wto.org/english/thewto_e/acc_e/a1_chine_e.htm"},
@@ -263,7 +275,9 @@
         { "countryId": "LTU", "from": "2001-05-31" },
         { "countryId": "MDA", "from": "2001-07-26" },
         { "countryId": "CHN", "from": "2001-12-11" },
-        { "countryId": "TWN", "from": "2002-01-01" }
+        { "countryId": "TWN", "from": "2002-01-01" },
+        { "countryId": "ARM", "from": "2003-02-05" },
+        { "countryId": "MKD", "from": "2003-04-04" }
       ]
     },
     {
