@@ -1,0 +1,1849 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-wto",
+  "batch_id": "ds202-korean-line-pipe-trade-1999-2003",
+  "state": "ready",
+  "summary": "Roční celní srovnání DS202 před a po ochranných opatřeních. Přesné HTS položky a původ v archivu CID, samostatné agregáty WITS pro kontrolu širší skupiny.",
+  "sources": [
+    {
+      "id": "cid-import-layout",
+      "publisher": "University of California, Davis — Center for International Data (U.S. Census trade data)",
+      "title": "Harmonized System Imports, Commodity by Country, 1989–2001 — record layout",
+      "url": "https://ucdavis.box.com/shared/static/dbjdydfggnv2i1ngot6swkuyqtzrm46l.txt",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cid-us-imports-1999",
+      "publisher": "University of California, Davis — Center for International Data (U.S. Census trade data)",
+      "title": "1972–2006 U.S. import data, 1999, SAS and Stata",
+      "url": "https://ucdavis.box.com/s/py7ma4c7cq7smwjabqvrush3tqvqfzar",
+      "accessed_on": "2026-12-10",
+      "edition": "imp99_con.sas7bdat"
+    },
+    {
+      "id": "wits-line-pipe-1999",
+      "publisher": "World Bank WITS / UN Comtrade",
+      "title": "US imports from Korea, Rep., HS 730610",
+      "url": "https://wits.worldbank.org/trade/comtrade/en/country/USA/year/1999/tradeflow/Imports/partner/KOR/product/730610",
+      "accessed_on": "2026-12-10",
+      "edition": "HS 1988/92 (H0)"
+    },
+    {
+      "id": "cid-us-imports-2000",
+      "publisher": "University of California, Davis — Center for International Data (U.S. Census trade data)",
+      "title": "1972–2006 U.S. import data, 2000, SAS and Stata",
+      "url": "https://ucdavis.box.com/s/asalmu1iq6ejco3jpozxri400tshgaiz",
+      "accessed_on": "2026-12-10",
+      "edition": "imp00_con.sas7bdat"
+    },
+    {
+      "id": "wits-line-pipe-2000",
+      "publisher": "World Bank WITS / UN Comtrade",
+      "title": "US imports from Korea, Rep., HS 730610",
+      "url": "https://wits.worldbank.org/trade/comtrade/en/country/USA/year/2000/tradeflow/Imports/partner/KOR/product/730610",
+      "accessed_on": "2026-12-10",
+      "edition": "HS 1988/92 (H0)"
+    },
+    {
+      "id": "cid-us-imports-2001",
+      "publisher": "University of California, Davis — Center for International Data (U.S. Census trade data)",
+      "title": "1972–2006 U.S. import data, 2001, SAS and Stata",
+      "url": "https://ucdavis.box.com/s/lfllaouhgn3xgijx4iyhxugvppcmbzha",
+      "accessed_on": "2026-12-10",
+      "edition": "imp01_con.sas7bdat"
+    },
+    {
+      "id": "wits-line-pipe-2001",
+      "publisher": "World Bank WITS / UN Comtrade",
+      "title": "US imports from Korea, Rep., HS 730610",
+      "url": "https://wits.worldbank.org/trade/comtrade/en/country/USA/year/2001/tradeflow/Imports/partner/KOR/product/730610",
+      "accessed_on": "2026-12-10",
+      "edition": "HS 1988/92 (H0)"
+    },
+    {
+      "id": "cid-us-imports-2002",
+      "publisher": "University of California, Davis — Center for International Data (U.S. Census trade data)",
+      "title": "1972–2006 U.S. import data, 2002, SAS and Stata",
+      "url": "https://ucdavis.box.com/s/3nn5a5zzuuyn6uxwvgz9rjhotmwddm9r",
+      "accessed_on": "2026-12-10",
+      "edition": "imp02_con.sas7bdat"
+    },
+    {
+      "id": "wits-line-pipe-2002",
+      "publisher": "World Bank WITS / UN Comtrade",
+      "title": "US imports from Korea, Rep., HS 730610",
+      "url": "https://wits.worldbank.org/trade/comtrade/en/country/USA/year/2002/tradeflow/Imports/partner/KOR/product/730610",
+      "accessed_on": "2026-12-10",
+      "edition": "HS 1988/92 (H0)"
+    },
+    {
+      "id": "cid-us-imports-2003",
+      "publisher": "University of California, Davis — Center for International Data (U.S. Census trade data)",
+      "title": "1972–2006 U.S. import data, 2003, SAS and Stata",
+      "url": "https://ucdavis.box.com/s/o0w8xw6kvjlgxy68tkurkqn00rztxr9x",
+      "accessed_on": "2026-12-10",
+      "edition": "imp03_con.sas7bdat"
+    },
+    {
+      "id": "wits-line-pipe-2003",
+      "publisher": "World Bank WITS / UN Comtrade",
+      "title": "US imports from Korea, Rep., HS 730610",
+      "url": "https://wits.worldbank.org/trade/comtrade/en/country/USA/year/2003/tradeflow/Imports/partner/KOR/product/730610",
+      "accessed_on": "2026-12-10",
+      "edition": "HS 1988/92 (H0)"
+    }
+  ],
+  "records": [
+    {
+      "id": "korean-line-pipe-hts-73061010-1999-consumption-quantity",
+      "record_set": "korean-line-pipe-hts-73061010-1999",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 121461274,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-1999",
+          "locator": "imp99_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CQUAN across 2 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-1999-consumption-value",
+      "record_set": "korean-line-pipe-hts-73061010-1999",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 35424109,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-1999",
+          "locator": "imp99_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CVALUE across 2 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-1999-dutiable-value",
+      "record_set": "korean-line-pipe-hts-73061010-1999",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.dutiable-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 35424109,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-1999",
+          "locator": "imp99_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DVALUE across 2 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-1999-calculated-duty",
+      "record_set": "korean-line-pipe-hts-73061010-1999",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.calculated-duty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 352605,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-1999",
+          "locator": "imp99_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DUTY across 2 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-1999-estimated-effective-duty-rate",
+      "record_set": "korean-line-pipe-hts-73061010-1999",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.estimated-effective-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0.9954,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-1999",
+          "locator": "imp99_con.sas7bdat, HS starts 73061010, CCODE=454100, SUBCODE=0; sums DUTY and CVALUE"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Variable Definitions 1 and 4"
+        }
+      ],
+      "estimation": {
+        "search": "CID poskytuje roční hodnotu a vypočtené clo. Měsíční účetní inkaso ani rozpad jiných obchodních nástrojů v použitých souborech nejsou.",
+        "method": "100 × 352605 USD / 35424109 USD. Zaokrouhlení na čtyři desetinná místa.",
+        "assumptions": [
+          "Sčítány pouze záznamy země původu při stejné osmimístné HTS položce a v témže roce.",
+          "DUTY je odhad Census podle sazeb HTS. Dodatečná cla nelze z hodnoty izolovat."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Poměr slouží jako pozorování ekonomické zátěže. Nepoužívá se jako sazba ochranné přirážky nebo jako záznam o skutečné platbě."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-1999-consumption-quantity",
+      "record_set": "korean-line-pipe-hts-73061050-1999",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8000,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-1999",
+          "locator": "imp99_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CQUAN across 1 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-1999-consumption-value",
+      "record_set": "korean-line-pipe-hts-73061050-1999",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 28084,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-1999",
+          "locator": "imp99_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CVALUE across 1 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-1999-dutiable-value",
+      "record_set": "korean-line-pipe-hts-73061050-1999",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.dutiable-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 28084,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-1999",
+          "locator": "imp99_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DVALUE across 1 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-1999-calculated-duty",
+      "record_set": "korean-line-pipe-hts-73061050-1999",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.calculated-duty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 674,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-1999",
+          "locator": "imp99_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DUTY across 1 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-1999-estimated-effective-duty-rate",
+      "record_set": "korean-line-pipe-hts-73061050-1999",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.estimated-effective-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 2.3999,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-1999",
+          "locator": "imp99_con.sas7bdat, HS starts 73061050, CCODE=454100, SUBCODE=0; sums DUTY and CVALUE"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Variable Definitions 1 and 4"
+        }
+      ],
+      "estimation": {
+        "search": "CID poskytuje roční hodnotu a vypočtené clo. Měsíční účetní inkaso ani rozpad jiných obchodních nástrojů v použitých souborech nejsou.",
+        "method": "100 × 674 USD / 28084 USD. Zaokrouhlení na čtyři desetinná místa.",
+        "assumptions": [
+          "Sčítány pouze záznamy země původu při stejné osmimístné HTS položce a v témže roce.",
+          "DUTY je odhad Census podle sazeb HTS. Dodatečná cla nelze z hodnoty izolovat."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Poměr slouží jako pozorování ekonomické zátěže. Nepoužívá se jako sazba ochranné přirážky nebo jako záznam o skutečné platbě."
+    },
+    {
+      "id": "korean-line-pipe-wits-730610-1999-quantity",
+      "record_set": "korean-line-pipe-wits-730610-1999",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.gross-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 121469000,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "wits-line-pipe-1999",
+          "locator": "Country, product and trade-flow summary; HS Code 730610"
+        }
+      ],
+      "notes": "Souhrnné hrubé dovozy pod HS 730610 v nomenklatuře H0. Číselný rozsah se liší od americké řady pro spotřebu podle podpoložek, agregáty se nesčítají."
+    },
+    {
+      "id": "korean-line-pipe-wits-730610-1999-value",
+      "record_set": "korean-line-pipe-wits-730610-1999",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.gross-trade-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 43434.95,
+      "unit": "USD_thousands_current",
+      "citations": [
+        {
+          "source_id": "wits-line-pipe-1999",
+          "locator": "Country, product and trade-flow summary; HS Code 730610"
+        }
+      ],
+      "notes": "Souhrnné hrubé dovozy pod HS 730610 v nomenklatuře H0. Číselný rozsah se liší od americké řady pro spotřebu podle podpoložek, agregáty se nesčítají."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2000-consumption-quantity",
+      "record_set": "korean-line-pipe-hts-73061010-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 38848997,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2000",
+          "locator": "imp00_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CQUAN across 8 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2000-consumption-value",
+      "record_set": "korean-line-pipe-hts-73061010-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13393668,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2000",
+          "locator": "imp00_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CVALUE across 8 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2000-dutiable-value",
+      "record_set": "korean-line-pipe-hts-73061010-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.dutiable-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13393668,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2000",
+          "locator": "imp00_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DVALUE across 8 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2000-calculated-duty",
+      "record_set": "korean-line-pipe-hts-73061010-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.calculated-duty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 948347,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2000",
+          "locator": "imp00_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DUTY across 8 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2000-estimated-effective-duty-rate",
+      "record_set": "korean-line-pipe-hts-73061010-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.estimated-effective-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 7.0806,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2000",
+          "locator": "imp00_con.sas7bdat, HS starts 73061010, CCODE=454100, SUBCODE=0; sums DUTY and CVALUE"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Variable Definitions 1 and 4"
+        }
+      ],
+      "estimation": {
+        "search": "CID poskytuje roční hodnotu a vypočtené clo. Měsíční účetní inkaso ani rozpad jiných obchodních nástrojů v použitých souborech nejsou.",
+        "method": "100 × 948347 USD / 13393668 USD. Zaokrouhlení na čtyři desetinná místa.",
+        "assumptions": [
+          "Sčítány pouze záznamy země původu při stejné osmimístné HTS položce a v témže roce.",
+          "DUTY je odhad Census podle sazeb HTS. Dodatečná cla nelze z hodnoty izolovat."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Poměr slouží jako pozorování ekonomické zátěže. Nepoužívá se jako sazba ochranné přirážky nebo jako záznam o skutečné platbě."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2000-consumption-quantity",
+      "record_set": "korean-line-pipe-hts-73061050-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7830,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2000",
+          "locator": "imp00_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CQUAN across 2 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2000-consumption-value",
+      "record_set": "korean-line-pipe-hts-73061050-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27680,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2000",
+          "locator": "imp00_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CVALUE across 2 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2000-dutiable-value",
+      "record_set": "korean-line-pipe-hts-73061050-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.dutiable-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27680,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2000",
+          "locator": "imp00_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DVALUE across 2 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2000-calculated-duty",
+      "record_set": "korean-line-pipe-hts-73061050-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.calculated-duty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 553,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2000",
+          "locator": "imp00_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DUTY across 2 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2000-estimated-effective-duty-rate",
+      "record_set": "korean-line-pipe-hts-73061050-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.estimated-effective-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 1.9978,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2000",
+          "locator": "imp00_con.sas7bdat, HS starts 73061050, CCODE=454100, SUBCODE=0; sums DUTY and CVALUE"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Variable Definitions 1 and 4"
+        }
+      ],
+      "estimation": {
+        "search": "CID poskytuje roční hodnotu a vypočtené clo. Měsíční účetní inkaso ani rozpad jiných obchodních nástrojů v použitých souborech nejsou.",
+        "method": "100 × 553 USD / 27680 USD. Zaokrouhlení na čtyři desetinná místa.",
+        "assumptions": [
+          "Sčítány pouze záznamy země původu při stejné osmimístné HTS položce a v témže roce.",
+          "DUTY je odhad Census podle sazeb HTS. Dodatečná cla nelze z hodnoty izolovat."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Poměr slouží jako pozorování ekonomické zátěže. Nepoužívá se jako sazba ochranné přirážky nebo jako záznam o skutečné platbě."
+    },
+    {
+      "id": "korean-line-pipe-wits-730610-2000-quantity",
+      "record_set": "korean-line-pipe-wits-730610-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.gross-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 20424200,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "wits-line-pipe-2000",
+          "locator": "Country, product and trade-flow summary; HS Code 730610"
+        }
+      ],
+      "notes": "Souhrnné hrubé dovozy pod HS 730610 v nomenklatuře H0. Číselný rozsah se liší od americké řady pro spotřebu podle podpoložek, agregáty se nesčítají."
+    },
+    {
+      "id": "korean-line-pipe-wits-730610-2000-value",
+      "record_set": "korean-line-pipe-wits-730610-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.gross-trade-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13046.41,
+      "unit": "USD_thousands_current",
+      "citations": [
+        {
+          "source_id": "wits-line-pipe-2000",
+          "locator": "Country, product and trade-flow summary; HS Code 730610"
+        }
+      ],
+      "notes": "Souhrnné hrubé dovozy pod HS 730610 v nomenklatuře H0. Číselný rozsah se liší od americké řady pro spotřebu podle podpoložek, agregáty se nesčítají."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2001-consumption-quantity",
+      "record_set": "korean-line-pipe-hts-73061010-2001",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11289998,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2001",
+          "locator": "imp01_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CQUAN across 6 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2001-consumption-value",
+      "record_set": "korean-line-pipe-hts-73061010-2001",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3675298,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2001",
+          "locator": "imp01_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CVALUE across 6 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2001-dutiable-value",
+      "record_set": "korean-line-pipe-hts-73061010-2001",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.dutiable-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3675298,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2001",
+          "locator": "imp01_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DVALUE across 6 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2001-calculated-duty",
+      "record_set": "korean-line-pipe-hts-73061010-2001",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.calculated-duty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 166214,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2001",
+          "locator": "imp01_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DUTY across 6 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2001-estimated-effective-duty-rate",
+      "record_set": "korean-line-pipe-hts-73061010-2001",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.estimated-effective-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 4.5225,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2001",
+          "locator": "imp01_con.sas7bdat, HS starts 73061010, CCODE=454100, SUBCODE=0; sums DUTY and CVALUE"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Variable Definitions 1 and 4"
+        }
+      ],
+      "estimation": {
+        "search": "CID poskytuje roční hodnotu a vypočtené clo. Měsíční účetní inkaso ani rozpad jiných obchodních nástrojů v použitých souborech nejsou.",
+        "method": "100 × 166214 USD / 3675298 USD. Zaokrouhlení na čtyři desetinná místa.",
+        "assumptions": [
+          "Sčítány pouze záznamy země původu při stejné osmimístné HTS položce a v témže roce.",
+          "DUTY je odhad Census podle sazeb HTS. Dodatečná cla nelze z hodnoty izolovat."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Poměr slouží jako pozorování ekonomické zátěže. Nepoužívá se jako sazba ochranné přirážky nebo jako záznam o skutečné platbě."
+    },
+    {
+      "id": "korean-line-pipe-wits-730610-2001-quantity",
+      "record_set": "korean-line-pipe-wits-730610-2001",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.gross-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6007560,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "wits-line-pipe-2001",
+          "locator": "Country, product and trade-flow summary; HS Code 730610"
+        }
+      ],
+      "notes": "Souhrnné hrubé dovozy pod HS 730610 v nomenklatuře H0. Číselný rozsah se liší od americké řady pro spotřebu podle podpoložek, agregáty se nesčítají."
+    },
+    {
+      "id": "korean-line-pipe-wits-730610-2001-value",
+      "record_set": "korean-line-pipe-wits-730610-2001",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.gross-trade-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3675.29,
+      "unit": "USD_thousands_current",
+      "citations": [
+        {
+          "source_id": "wits-line-pipe-2001",
+          "locator": "Country, product and trade-flow summary; HS Code 730610"
+        }
+      ],
+      "notes": "Souhrnné hrubé dovozy pod HS 730610 v nomenklatuře H0. Číselný rozsah se liší od americké řady pro spotřebu podle podpoložek, agregáty se nesčítají."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2002-consumption-quantity",
+      "record_set": "korean-line-pipe-hts-73061010-2002",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 51700415,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2002",
+          "locator": "imp02_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CQUAN across 9 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2002-consumption-value",
+      "record_set": "korean-line-pipe-hts-73061010-2002",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15731340,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2002",
+          "locator": "imp02_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CVALUE across 9 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2002-dutiable-value",
+      "record_set": "korean-line-pipe-hts-73061010-2002",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.dutiable-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15731340,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2002",
+          "locator": "imp02_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DVALUE across 9 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2002-calculated-duty",
+      "record_set": "korean-line-pipe-hts-73061010-2002",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.calculated-duty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 620882,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2002",
+          "locator": "imp02_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DUTY across 9 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2002-estimated-effective-duty-rate",
+      "record_set": "korean-line-pipe-hts-73061010-2002",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.estimated-effective-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 3.9468,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2002",
+          "locator": "imp02_con.sas7bdat, HS starts 73061010, CCODE=454100, SUBCODE=0; sums DUTY and CVALUE"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Variable Definitions 1 and 4"
+        }
+      ],
+      "estimation": {
+        "search": "CID poskytuje roční hodnotu a vypočtené clo. Měsíční účetní inkaso ani rozpad jiných obchodních nástrojů v použitých souborech nejsou.",
+        "method": "100 × 620882 USD / 15731340 USD. Zaokrouhlení na čtyři desetinná místa.",
+        "assumptions": [
+          "Sčítány pouze záznamy země původu při stejné osmimístné HTS položce a v témže roce.",
+          "DUTY je odhad Census podle sazeb HTS. Dodatečná cla nelze z hodnoty izolovat."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Poměr slouží jako pozorování ekonomické zátěže. Nepoužívá se jako sazba ochranné přirážky nebo jako záznam o skutečné platbě."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2002-consumption-quantity",
+      "record_set": "korean-line-pipe-hts-73061050-2002",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 101579,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2002",
+          "locator": "imp02_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CQUAN across 3 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2002-consumption-value",
+      "record_set": "korean-line-pipe-hts-73061050-2002",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 42041,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2002",
+          "locator": "imp02_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CVALUE across 3 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2002-dutiable-value",
+      "record_set": "korean-line-pipe-hts-73061050-2002",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.dutiable-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 42041,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2002",
+          "locator": "imp02_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DVALUE across 3 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2002-calculated-duty",
+      "record_set": "korean-line-pipe-hts-73061050-2002",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.calculated-duty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 699,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2002",
+          "locator": "imp02_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DUTY across 3 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2002-estimated-effective-duty-rate",
+      "record_set": "korean-line-pipe-hts-73061050-2002",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.estimated-effective-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 1.6627,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2002",
+          "locator": "imp02_con.sas7bdat, HS starts 73061050, CCODE=454100, SUBCODE=0; sums DUTY and CVALUE"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Variable Definitions 1 and 4"
+        }
+      ],
+      "estimation": {
+        "search": "CID poskytuje roční hodnotu a vypočtené clo. Měsíční účetní inkaso ani rozpad jiných obchodních nástrojů v použitých souborech nejsou.",
+        "method": "100 × 699 USD / 42041 USD. Zaokrouhlení na čtyři desetinná místa.",
+        "assumptions": [
+          "Sčítány pouze záznamy země původu při stejné osmimístné HTS položce a v témže roce.",
+          "DUTY je odhad Census podle sazeb HTS. Dodatečná cla nelze z hodnoty izolovat."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Poměr slouží jako pozorování ekonomické zátěže. Nepoužívá se jako sazba ochranné přirážky nebo jako záznam o skutečné platbě."
+    },
+    {
+      "id": "korean-line-pipe-wits-730610-2002-quantity",
+      "record_set": "korean-line-pipe-wits-730610-2002",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.gross-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 30616400,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "wits-line-pipe-2002",
+          "locator": "Country, product and trade-flow summary; HS Code 730610"
+        }
+      ],
+      "notes": "Souhrnné hrubé dovozy pod HS 730610 v nomenklatuře H0. Číselný rozsah se liší od americké řady pro spotřebu podle podpoložek, agregáty se nesčítají."
+    },
+    {
+      "id": "korean-line-pipe-wits-730610-2002-value",
+      "record_set": "korean-line-pipe-wits-730610-2002",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.gross-trade-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19232.28,
+      "unit": "USD_thousands_current",
+      "citations": [
+        {
+          "source_id": "wits-line-pipe-2002",
+          "locator": "Country, product and trade-flow summary; HS Code 730610"
+        }
+      ],
+      "notes": "Souhrnné hrubé dovozy pod HS 730610 v nomenklatuře H0. Číselný rozsah se liší od americké řady pro spotřebu podle podpoložek, agregáty se nesčítají."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2003-consumption-quantity",
+      "record_set": "korean-line-pipe-hts-73061010-2003",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 96179833,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2003",
+          "locator": "imp03_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CQUAN across 12 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2003-consumption-value",
+      "record_set": "korean-line-pipe-hts-73061010-2003",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 35285148,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2003",
+          "locator": "imp03_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CVALUE across 12 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2003-dutiable-value",
+      "record_set": "korean-line-pipe-hts-73061010-2003",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.dutiable-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 35285148,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2003",
+          "locator": "imp03_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DVALUE across 12 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2003-calculated-duty",
+      "record_set": "korean-line-pipe-hts-73061010-2003",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.calculated-duty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 203990,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2003",
+          "locator": "imp03_con.sas7bdat, HS starts 73061010, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DUTY across 12 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.10, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061010-2003-estimated-effective-duty-rate",
+      "record_set": "korean-line-pipe-hts-73061010-2003",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.estimated-effective-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0.5781,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2003",
+          "locator": "imp03_con.sas7bdat, HS starts 73061010, CCODE=454100, SUBCODE=0; sums DUTY and CVALUE"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Variable Definitions 1 and 4"
+        }
+      ],
+      "estimation": {
+        "search": "CID poskytuje roční hodnotu a vypočtené clo. Měsíční účetní inkaso ani rozpad jiných obchodních nástrojů v použitých souborech nejsou.",
+        "method": "100 × 203990 USD / 35285148 USD. Zaokrouhlení na čtyři desetinná místa.",
+        "assumptions": [
+          "Sčítány pouze záznamy země původu při stejné osmimístné HTS položce a v témže roce.",
+          "DUTY je odhad Census podle sazeb HTS. Dodatečná cla nelze z hodnoty izolovat."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Poměr slouží jako pozorování ekonomické zátěže. Nepoužívá se jako sazba ochranné přirážky nebo jako záznam o skutečné platbě."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2003-consumption-quantity",
+      "record_set": "korean-line-pipe-hts-73061050-2003",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10920,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2003",
+          "locator": "imp03_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CQUAN across 2 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2003-consumption-value",
+      "record_set": "korean-line-pipe-hts-73061050-2003",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.consumption-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5242,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2003",
+          "locator": "imp03_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum CVALUE across 2 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2003-dutiable-value",
+      "record_set": "korean-line-pipe-hts-73061050-2003",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.dutiable-customs-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5242,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2003",
+          "locator": "imp03_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DVALUE across 2 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2003-calculated-duty",
+      "record_set": "korean-line-pipe-hts-73061050-2003",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.calculated-duty",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 26,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2003",
+          "locator": "imp03_con.sas7bdat, HS starts 73061050, CCODE=454100, COUNTRY=KOREA_S, SUBCODE=0; sum DUTY across 2 observations"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Record Layout and Variable Definitions 1–4"
+        }
+      ],
+      "notes": "USA jako dovozce, Korejská republika jako země původu. Suma desetimístných statistických podpoložek 7306.10.50, které mohou obsahovat i výrobky mimo přesný věcný rozsah ochranné proklamace. Pole DUTY je odhad vypočtený z HTS, bez oddělené řady právního titulu, antidumpingu nebo příjmu pokladny."
+    },
+    {
+      "id": "korean-line-pipe-hts-73061050-2003-estimated-effective-duty-rate",
+      "record_set": "korean-line-pipe-hts-73061050-2003",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.estimated-effective-duty-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0.496,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "cid-us-imports-2003",
+          "locator": "imp03_con.sas7bdat, HS starts 73061050, CCODE=454100, SUBCODE=0; sums DUTY and CVALUE"
+        },
+        {
+          "source_id": "cid-import-layout",
+          "locator": "Variable Definitions 1 and 4"
+        }
+      ],
+      "estimation": {
+        "search": "CID poskytuje roční hodnotu a vypočtené clo. Měsíční účetní inkaso ani rozpad jiných obchodních nástrojů v použitých souborech nejsou.",
+        "method": "100 × 26 USD / 5242 USD. Zaokrouhlení na čtyři desetinná místa.",
+        "assumptions": [
+          "Sčítány pouze záznamy země původu při stejné osmimístné HTS položce a v témže roce.",
+          "DUTY je odhad Census podle sazeb HTS. Dodatečná cla nelze z hodnoty izolovat."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Poměr slouží jako pozorování ekonomické zátěže. Nepoužívá se jako sazba ochranné přirážky nebo jako záznam o skutečné platbě."
+    },
+    {
+      "id": "korean-line-pipe-wits-730610-2003-quantity",
+      "record_set": "korean-line-pipe-wits-730610-2003",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.gross-quantity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59302800,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "wits-line-pipe-2003",
+          "locator": "Country, product and trade-flow summary; HS Code 730610"
+        }
+      ],
+      "notes": "Souhrnné hrubé dovozy pod HS 730610 v nomenklatuře H0. Číselný rozsah se liší od americké řady pro spotřebu podle podpoložek, agregáty se nesčítají."
+    },
+    {
+      "id": "korean-line-pipe-wits-730610-2003-value",
+      "record_set": "korean-line-pipe-wits-730610-2003",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "US imports of Korean line pipe, related to DS202",
+        "mapping": "exact"
+      },
+      "metric": "trade-imports.gross-trade-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41713.85,
+      "unit": "USD_thousands_current",
+      "citations": [
+        {
+          "source_id": "wits-line-pipe-2003",
+          "locator": "Country, product and trade-flow summary; HS Code 730610"
+        }
+      ],
+      "notes": "Souhrnné hrubé dovozy pod HS 730610 v nomenklatuře H0. Číselný rozsah se liší od americké řady pro spotřebu podle podpoložek, agregáty se nesčítají."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové měsíční mikroagregáty HTS podle původu. Roční řada nerozlišuje měsíce, čerpání čtvrtletních kvót ani samostatně vykázané antidumpingové, vyrovnávací a jiné platby.",
+    "Ověřit rozdíly v datech WITS a CID před použitím mimo srovnání jednotlivých zdrojů. Nemíchat celní hodnotu z CID s hrubou hodnotou WITS.",
+    "Doložit formální ukončení DS214. Zpráva Evropské komise doložila dohodu o drátu a pozastavení řízení o trubkách."
+  ]
+}
