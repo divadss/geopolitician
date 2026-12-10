@@ -1,0 +1,1961 @@
+{
+  "schema_version": 1,
+  "task_id": "m2-party-platforms",
+  "batch_id": "cze-svk-opening-party-map-and-kdu-platform-1998-2000",
+  "state": "ready",
+  "summary": "Oficiální výsledky pěti českých a šesti slovenských sněmovních kandidátek a první profil KDU–ČSL k 1. 1. 2000.",
+  "sources": [
+    {
+      "id": "czu-ballot-count",
+      "publisher": "Český statistický úřad",
+      "title": "Volby do Poslanecké sněmovny 1998, celkové výsledky",
+      "url": "https://www.volby.cz/pls/ps1998/u4",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czu-seat-count",
+      "publisher": "Český statistický úřad",
+      "title": "Volby do Poslanecké sněmovny 1998, rozdělení mandátů",
+      "url": "https://www.volby.cz/pls/ps1998/u610",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "susr-seat-count",
+      "publisher": "Štatistický úrad Slovenskej republiky a INFOSTAT",
+      "title": "Voľby do NR SR 1998, pridelenie mandátov politickým stranám",
+      "url": "https://volby.statistics.sk/nrsr/nrsr1998/results/tab4.jsp.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "susr-ballot-names",
+      "publisher": "Štatistický úrad Slovenskej republiky a INFOSTAT",
+      "title": "Voľby do NR SR 1998, zoznam politických strán",
+      "url": "https://volby.statistics.sk/nrsr/nrsr1998/info/strany98.jsp.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "kdu98",
+      "publisher": "KDU–ČSL",
+      "title": "Průvodce politikou KDU–ČSL, volební program 1998",
+      "url": "https://www.kdu.cz/getattachment/46bca2ed-bc0d-40ee-9783-45358d72fbd3/program.aspx",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "kdu97",
+      "publisher": "KDU–ČSL",
+      "title": "Křesťanskodemokratická politika pro 21. století, sjezd v Hradci Králové 1997",
+      "url": "https://www.kdu.cz/getattachment/O-nas/Dokumenty/Volebni-programy/Sjezd-KD-politika-pro-21-stoleti.pdf.aspx",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ods-history",
+      "publisher": "Občanská demokratická strana",
+      "title": "Historie ODS, volby do Poslanecké sněmovny 1998",
+      "url": "https://www.ods.cz/o-nas/historie",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-cz23-opening-election-1998-votes",
+      "record_set": "cze-cz23-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 537013,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "czu-ballot-count",
+          "locator": "Volební strana 01, platné hlasy celkem."
+        }
+      ],
+      "notes": "Celostátní součet."
+    },
+    {
+      "id": "cze-cz23-opening-election-1998-vote-share",
+      "record_set": "cze-cz23-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.vote-share",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 9.0,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czu-ballot-count",
+          "locator": "Volební strana 01, platné hlasy v %."
+        }
+      ],
+      "notes": "Podíl platných hlasů podle vydavatele."
+    },
+    {
+      "id": "cze-cz23-opening-election-1998-seats",
+      "record_set": "cze-cz23-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 20,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "czu-seat-count",
+          "locator": "Volební strana 01, počet mandátů celkem."
+        }
+      ],
+      "notes": "Rozdělení po obou skrutiniích."
+    },
+    {
+      "id": "cze-cz5-opening-election-1998-votes",
+      "record_set": "cze-cz5-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1656011,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "czu-ballot-count",
+          "locator": "Volební strana 05, platné hlasy celkem."
+        }
+      ],
+      "notes": "Celostátní součet."
+    },
+    {
+      "id": "cze-cz5-opening-election-1998-vote-share",
+      "record_set": "cze-cz5-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.vote-share",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 27.74,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czu-ballot-count",
+          "locator": "Volební strana 05, platné hlasy v %."
+        }
+      ],
+      "notes": "Podíl platných hlasů podle vydavatele."
+    },
+    {
+      "id": "cze-cz5-opening-election-1998-seats",
+      "record_set": "cze-cz5-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 63,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "czu-seat-count",
+          "locator": "Volební strana 05, počet mandátů celkem."
+        }
+      ],
+      "notes": "Rozdělení po obou skrutiniích."
+    },
+    {
+      "id": "cze-cz2-opening-election-1998-votes",
+      "record_set": "cze-cz2-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ2",
+        "source_label": "Česká strana sociálně demokratická",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1928660,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "czu-ballot-count",
+          "locator": "Volební strana 07, platné hlasy celkem."
+        }
+      ],
+      "notes": "Celostátní součet."
+    },
+    {
+      "id": "cze-cz2-opening-election-1998-vote-share",
+      "record_set": "cze-cz2-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ2",
+        "source_label": "Česká strana sociálně demokratická",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.vote-share",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 32.31,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czu-ballot-count",
+          "locator": "Volební strana 07, platné hlasy v %."
+        }
+      ],
+      "notes": "Podíl platných hlasů podle vydavatele."
+    },
+    {
+      "id": "cze-cz2-opening-election-1998-seats",
+      "record_set": "cze-cz2-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ2",
+        "source_label": "Česká strana sociálně demokratická",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 74,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "czu-seat-count",
+          "locator": "Volební strana 07, počet mandátů celkem."
+        }
+      ],
+      "notes": "Rozdělení po obou skrutiniích."
+    },
+    {
+      "id": "cze-cz1-opening-election-1998-votes",
+      "record_set": "cze-cz1-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ1",
+        "source_label": "Komunistická strana Čech a Moravy",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 658550,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "czu-ballot-count",
+          "locator": "Volební strana 09, platné hlasy celkem."
+        }
+      ],
+      "notes": "Celostátní součet."
+    },
+    {
+      "id": "cze-cz1-opening-election-1998-vote-share",
+      "record_set": "cze-cz1-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ1",
+        "source_label": "Komunistická strana Čech a Moravy",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.vote-share",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 11.03,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czu-ballot-count",
+          "locator": "Volební strana 09, platné hlasy v %."
+        }
+      ],
+      "notes": "Podíl platných hlasů podle vydavatele."
+    },
+    {
+      "id": "cze-cz1-opening-election-1998-seats",
+      "record_set": "cze-cz1-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ1",
+        "source_label": "Komunistická strana Čech a Moravy",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 24,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "czu-seat-count",
+          "locator": "Volební strana 09, počet mandátů celkem."
+        }
+      ],
+      "notes": "Rozdělení po obou skrutiniích."
+    },
+    {
+      "id": "cze-cz6-opening-election-1998-votes",
+      "record_set": "cze-cz6-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ6",
+        "source_label": "Unie svobody",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 513596,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "czu-ballot-count",
+          "locator": "Volební strana 11, platné hlasy celkem."
+        }
+      ],
+      "notes": "Celostátní součet."
+    },
+    {
+      "id": "cze-cz6-opening-election-1998-vote-share",
+      "record_set": "cze-cz6-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ6",
+        "source_label": "Unie svobody",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.vote-share",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 8.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czu-ballot-count",
+          "locator": "Volební strana 11, platné hlasy v %."
+        }
+      ],
+      "notes": "Podíl platných hlasů podle vydavatele."
+    },
+    {
+      "id": "cze-cz6-opening-election-1998-seats",
+      "record_set": "cze-cz6-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ6",
+        "source_label": "Unie svobody",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 19,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "czu-seat-count",
+          "locator": "Volební strana 11, počet mandátů celkem."
+        }
+      ],
+      "notes": "Rozdělení po obou skrutiniích."
+    },
+    {
+      "id": "svk-sk7-opening-election-1998-votes",
+      "record_set": "svk-sk7-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK7",
+        "source_label": "Hnutie za demokratické Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 907103,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "susr-seat-count",
+          "locator": "Politická strana HZDS, počet hlasov."
+        }
+      ],
+      "notes": "Celostátní součet pod doloženým názvem kandidátky."
+    },
+    {
+      "id": "svk-sk7-opening-election-1998-seats",
+      "record_set": "svk-sk7-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK7",
+        "source_label": "Hnutie za demokratické Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 43,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "susr-seat-count",
+          "locator": "Politická strana HZDS, mandáty spolu."
+        }
+      ],
+      "notes": "Rozdělení mandátů celé kandidátky."
+    },
+    {
+      "id": "svk-sk7-opening-election-1998-listed-name",
+      "record_set": "svk-sk7-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK7",
+        "source_label": "Hnutie za demokratické Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.listed-name",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Hnutie za demokratické Slovensko",
+      "citations": [
+        {
+          "source_id": "susr-ballot-names",
+          "locator": "Řádek HZDS, NÁZOV (plný)."
+        }
+      ],
+      "notes": "Dobový název kandidátky. U společného subjektu další práce ověří samostatné postoje členů."
+    },
+    {
+      "id": "svk-sk602-opening-election-1998-votes",
+      "record_set": "svk-sk602-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK602",
+        "source_label": "Strana maďarskej koalície - Magyar Koalíció Pártja",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 306623,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "susr-seat-count",
+          "locator": "Politická strana SMK-MKP, počet hlasov."
+        }
+      ],
+      "notes": "Celostátní součet pod doloženým názvem kandidátky."
+    },
+    {
+      "id": "svk-sk602-opening-election-1998-seats",
+      "record_set": "svk-sk602-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK602",
+        "source_label": "Strana maďarskej koalície - Magyar Koalíció Pártja",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 15,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "susr-seat-count",
+          "locator": "Politická strana SMK-MKP, mandáty spolu."
+        }
+      ],
+      "notes": "Rozdělení mandátů celé kandidátky."
+    },
+    {
+      "id": "svk-sk602-opening-election-1998-listed-name",
+      "record_set": "svk-sk602-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK602",
+        "source_label": "Strana maďarskej koalície - Magyar Koalíció Pártja",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.listed-name",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Strana maďarskej koalície - Magyar Koalíció Pártja",
+      "citations": [
+        {
+          "source_id": "susr-ballot-names",
+          "locator": "Řádek SMK-MKP, NÁZOV (plný)."
+        }
+      ],
+      "notes": "Dobový název kandidátky. U společného subjektu další práce ověří samostatné postoje členů."
+    },
+    {
+      "id": "svk-sk11-opening-election-1998-votes",
+      "record_set": "svk-sk11-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK11",
+        "source_label": "Strana občianskeho porozumenia",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 269343,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "susr-seat-count",
+          "locator": "Politická strana SOP, počet hlasov."
+        }
+      ],
+      "notes": "Celostátní součet pod doloženým názvem kandidátky."
+    },
+    {
+      "id": "svk-sk11-opening-election-1998-seats",
+      "record_set": "svk-sk11-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK11",
+        "source_label": "Strana občianskeho porozumenia",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 13,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "susr-seat-count",
+          "locator": "Politická strana SOP, mandáty spolu."
+        }
+      ],
+      "notes": "Rozdělení mandátů celé kandidátky."
+    },
+    {
+      "id": "svk-sk11-opening-election-1998-listed-name",
+      "record_set": "svk-sk11-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK11",
+        "source_label": "Strana občianskeho porozumenia",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.listed-name",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Strana občianskeho porozumenia",
+      "citations": [
+        {
+          "source_id": "susr-ballot-names",
+          "locator": "Řádek SOP, NÁZOV (plný)."
+        }
+      ],
+      "notes": "Dobový název kandidátky. U společného subjektu další práce ověří samostatné postoje členů."
+    },
+    {
+      "id": "svk-sk650-opening-election-1998-votes",
+      "record_set": "svk-sk650-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK650",
+        "source_label": "Slovenská demokratická koalícia",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 884497,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "susr-seat-count",
+          "locator": "Politická strana SDK, počet hlasov."
+        }
+      ],
+      "notes": "Celostátní součet pod doloženým názvem kandidátky."
+    },
+    {
+      "id": "svk-sk650-opening-election-1998-seats",
+      "record_set": "svk-sk650-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK650",
+        "source_label": "Slovenská demokratická koalícia",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 42,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "susr-seat-count",
+          "locator": "Politická strana SDK, mandáty spolu."
+        }
+      ],
+      "notes": "Rozdělení mandátů celé kandidátky."
+    },
+    {
+      "id": "svk-sk650-opening-election-1998-listed-name",
+      "record_set": "svk-sk650-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK650",
+        "source_label": "Slovenská demokratická koalícia",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.listed-name",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Slovenská demokratická koalícia",
+      "citations": [
+        {
+          "source_id": "susr-ballot-names",
+          "locator": "Řádek SDK, NÁZOV (plný)."
+        }
+      ],
+      "notes": "Dobový název kandidátky. U společného subjektu další práce ověří samostatné postoje členů."
+    },
+    {
+      "id": "svk-sk4-opening-election-1998-votes",
+      "record_set": "svk-sk4-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK4",
+        "source_label": "Slovenská národná strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 304839,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "susr-seat-count",
+          "locator": "Politická strana SNS, počet hlasov."
+        }
+      ],
+      "notes": "Celostátní součet pod doloženým názvem kandidátky."
+    },
+    {
+      "id": "svk-sk4-opening-election-1998-seats",
+      "record_set": "svk-sk4-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK4",
+        "source_label": "Slovenská národná strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 14,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "susr-seat-count",
+          "locator": "Politická strana SNS, mandáty spolu."
+        }
+      ],
+      "notes": "Rozdělení mandátů celé kandidátky."
+    },
+    {
+      "id": "svk-sk4-opening-election-1998-listed-name",
+      "record_set": "svk-sk4-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK4",
+        "source_label": "Slovenská národná strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.listed-name",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Slovenská národná strana",
+      "citations": [
+        {
+          "source_id": "susr-ballot-names",
+          "locator": "Řádek SNS, NÁZOV (plný)."
+        }
+      ],
+      "notes": "Dobový název kandidátky. U společného subjektu další práce ověří samostatné postoje členů."
+    },
+    {
+      "id": "svk-sk3-opening-election-1998-votes",
+      "record_set": "svk-sk3-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK3",
+        "source_label": "Strana demokratickej ľavice",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 492507,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "susr-seat-count",
+          "locator": "Politická strana SDĽ, počet hlasov."
+        }
+      ],
+      "notes": "Celostátní součet pod doloženým názvem kandidátky."
+    },
+    {
+      "id": "svk-sk3-opening-election-1998-seats",
+      "record_set": "svk-sk3-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK3",
+        "source_label": "Strana demokratickej ľavice",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 23,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "susr-seat-count",
+          "locator": "Politická strana SDĽ, mandáty spolu."
+        }
+      ],
+      "notes": "Rozdělení mandátů celé kandidátky."
+    },
+    {
+      "id": "svk-sk3-opening-election-1998-listed-name",
+      "record_set": "svk-sk3-opening-election-1998",
+      "subject": {
+        "kind": "other",
+        "id": "SVK/SK3",
+        "source_label": "Strana demokratickej ľavice",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.listed-name",
+      "period": {
+        "kind": "interval",
+        "start": "1998-09-25",
+        "end": "1998-09-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Strana demokratickej ľavice",
+      "citations": [
+        {
+          "source_id": "susr-ballot-names",
+          "locator": "Řádek SDĽ, NÁZOV (plný)."
+        }
+      ],
+      "notes": "Dobový název kandidátky. U společného subjektu další práce ověří samostatné postoje členů."
+    },
+    {
+      "id": "cze-cz5-opening-programme-1998-programme-title",
+      "record_set": "cze-cz5-opening-programme-1998",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.platform.title",
+      "period": {
+        "kind": "interval",
+        "start": "1998-06-19",
+        "end": "1998-06-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Hlavu vzhůru",
+      "citations": [
+        {
+          "source_id": "ods-history",
+          "locator": "Sekce Volby do Poslanecké sněmovny 1998."
+        }
+      ],
+      "notes": "Dobové jméno programu uvedené v retrospektivě strany. Text programu je otevřený."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-axis-competition",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.competition",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu97",
+          "locator": "PDF s. 4, soutěž hlavních politických proudů o důvěru občanů."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 8, Svobodný člověk a informace, Státní správa a samospráva."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 65,
+          "upper": 90
+        }
+      },
+      "notes": "Dlouhodobý program považuje soutěž politických proudů o důvěru občanů za přínos pro demokracii."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-axis-executive-checks",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.executive-checks",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 7, Spravedlnost a bezpečnost, nezávislé soudy a přezkum rozhodnutí úřadů."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 8, Svobodný člověk a informace, Státní správa a samospráva."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 65,
+          "upper": 90
+        }
+      },
+      "notes": "Navrhuje přezkum správních rozhodnutí nezávislými soudy a politicky nezávislou státní službu."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-axis-civil-liberties",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.civil-liberties",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 5, Manželství a rodina a Občanská společnost."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 8, Svobodný člověk a informace, Státní správa a samospráva."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 60,
+          "upper": 90
+        }
+      },
+      "notes": "Program spojuje pluralitu a nezávislost médií, občanské sdružování a ochranu soukromí."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-axis-decentralization",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.decentralization",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 1, Východiska naší politiky, Sociální tržní hospodářství a orientace na evropskou integraci."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 8, Svobodný člověk a informace, Státní správa a samospráva."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 6, Rozvoj regionů, měst a obcí."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 65,
+          "upper": 85
+        }
+      },
+      "notes": "Subsidiarita, zřízení krajských orgánů, přesun pravomocí a větší prostor pro příjmy obcí."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-axis-secularity",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.secularity",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu97",
+          "locator": "PDF s. 4–5, oddělení stranické politiky od církví a občanská společnost."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 5, Manželství a rodina a Občanská společnost."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 55,
+          "upper": 90
+        }
+      },
+      "notes": "Strana výslovně uznává nezávislost stranické politiky na náboženských organizacích a jejich vlastní autonomii. Počítá se spoluprací a vybranou veřejnou podporou."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-axis-market-coordination",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.market-coordination",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 1, Východiska naší politiky, Sociální tržní hospodářství a orientace na evropskou integraci."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 4, Ekonomika a energetika, konkurence, daně, obchod a regulace."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 60,
+          "upper": 85
+        }
+      },
+      "notes": "Volný trh, hospodářská soutěž a postupná privatizace s veřejnou regulací a vybranými zárukami."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-axis-redistribution",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.redistribution",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 50,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 6–7, Sociální politika, pojištění, sociální pomoc a dávky."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 4, Ekonomika a energetika, konkurence, daně, obchod a regulace."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 40,
+          "upper": 65
+        }
+      },
+      "notes": "Program kombinuje příjmově zaměřené dávky, sociální pojištění a podporu bydlení se snižováním daní a důrazem na spoluúčast."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-axis-civilian-control",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.civilian-control",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 6, Obrana, civilní kontrola a politické podmínky mírového působení."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 70,
+          "upper": 95
+        }
+      },
+      "notes": "Výslovně prosazuje civilní kontrolu armády a civilní řízení obrany. Konkrétní rozsah odpovědnosti jednotlivých orgánů zůstává otevřený."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-axis-international-openness",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.international-openness",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 1, Východiska naší politiky, Sociální tržní hospodářství a orientace na evropskou integraci."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 9–10, Zahraniční politika, evropská integrace, sousedé a celosvětová spolupráce."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 70,
+          "upper": 90
+        }
+      },
+      "notes": "Program staví na evropské integraci, sousedské a nadnárodní spolupráci a otevřenějším obchodu."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-economic-business-entry",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.business-entry",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 4, Ekonomika a energetika, konkurence, daně, obchod a regulace."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 60,
+          "upper": 85
+        }
+      },
+      "notes": "Snižování daňové zátěže, opatření pro malé podniky a přístup do regulovaných trhů."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-economic-contracts",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.contracts",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 7, Spravedlnost a bezpečnost, nezávislé soudy a přezkum rozhodnutí úřadů."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 1, Byty a bydlení, výkon úvěrových záruk."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 60,
+          "upper": 85
+        }
+      },
+      "notes": "Ochrana vymahatelnosti soudních rozhodnutí, včetně nápravy u nezávislých soudů."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-economic-trade",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.trade",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 4, Ekonomika a energetika, konkurence, daně, obchod a regulace."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 9–10, Zahraniční politika, evropská integrace, sousedé a celosvětová spolupráce."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 65,
+          "upper": 90
+        }
+      },
+      "notes": "Záměr otevírat zahraniční trhy a odstraňovat ochranářské překážky, spolu s aktivní podporou domácího exportu."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-economic-property-rights",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.property-rights",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 1, Východiska naší politiky, Sociální tržní hospodářství a orientace na evropskou integraci."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 4, Ekonomika a energetika, konkurence, daně, obchod a regulace."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 60,
+          "upper": 85
+        }
+      },
+      "notes": "Soukromé vlastnictví chápe jako základ svobody, přisuzuje mu také společenskou odpovědnost."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-economic-choice",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.choice",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 4, Ekonomika a energetika, konkurence, daně, obchod a regulace."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 1, Byty a bydlení, a s. 10, Zdravotnictví."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 55,
+          "upper": 85
+        }
+      },
+      "notes": "Konkurence v síťových službách a více poskytovatelů bydlení a zdravotních služeb vedle regulace a sociálních záruk."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-social-family-choices",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.social.family-choices",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 25,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 5, Manželství a rodina a Občanská společnost."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 15,
+          "upper": 40
+        }
+      },
+      "notes": "Uznává rozhodování rodičů a netlačí osoby do manželství, zároveň odmítá rovné institucionální postavení jiných partnerství vůči manželství."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-social-gender-roles",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.social.gender-roles",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 50,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 5, Manželství a rodina a Občanská společnost."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 25,
+          "upper": 70
+        }
+      },
+      "notes": "Prosazuje společnou odpovědnost obou rodičů a opatření ke skloubení zaměstnání s péčí. Širší společenské role ponechává otevřené."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-social-personal-choices",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.social.personal-choices",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 25,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 1, Východiska naší politiky, Sociální tržní hospodářství a orientace na evropskou integraci."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 5, Manželství a rodina a Občanská společnost."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 15,
+          "upper": 45
+        }
+      },
+      "notes": "Zákonná ochrana osobní svobody v rámci sdílených pravidel spojená se striktními programovými postoji k ochraně života."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-social-social-change",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.social.social-change",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 50,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 5, Manželství a rodina a Občanská společnost."
+        },
+        {
+          "source_id": "kdu97",
+          "locator": "PDF s. 4, soutěž hlavních politických proudů o důvěru občanů."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 7–8, Soužití s menšinami."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Porovnání doložené pozice s kotvami osy 0, 25, 50, 75 a 100 z pořadníku.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 35,
+          "upper": 65
+        }
+      },
+      "notes": "Kombinuje podporu občanské iniciativy a ochranu menšin s postupem v rámci tradičních společenství a hodnot."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-axis-economic-freedom",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.economic-freedom",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 4, Ekonomika a energetika, konkurence, daně, obchod a regulace."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 7, Spravedlnost a bezpečnost, nezávislé soudy a přezkum rozhodnutí úřadů."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 1, Byty a bydlení, výkon úvěrových záruk."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 9–10, Zahraniční politika, evropská integrace, sousedé a celosvětová spolupráce."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 1, Východiska naší politiky, Sociální tržní hospodářství a orientace na evropskou integraci."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 1, Byty a bydlení, a s. 10, Zdravotnictví."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Aritmetický průměr příslušných dílčích složek. Interval je průměrem jejich krajních hodnot.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 60.0,
+          "upper": 86.0
+        }
+      },
+      "notes": "Průměr složek podle herní metodiky, zobrazený na celé skóre."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-axis-social-progress",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.social-progress",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 38,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 5, Manželství a rodina a Občanská společnost."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 1, Východiska naší politiky, Sociální tržní hospodářství a orientace na evropskou integraci."
+        },
+        {
+          "source_id": "kdu97",
+          "locator": "PDF s. 4, soutěž hlavních politických proudů o důvěru občanů."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 7–8, Soužití s menšinami."
+        }
+      ],
+      "estimation": {
+        "search": "Program ke sněmovním volbám 1998 a tematicky související dlouhodobý dokument 1997.",
+        "method": "Aritmetický průměr příslušných dílčích složek. Interval je průměrem jejich krajních hodnot.",
+        "assumptions": [
+          "Programové stanovisko strany je pro výchozí datum aproximováno doklady z let 1997–1998.",
+          "Podklad vyjadřuje zamýšlený stav a váže se k danému znění programu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 22.5,
+          "upper": 55.0
+        }
+      },
+      "notes": "Průměr složek podle herní metodiky, zobrazený na celé skóre."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-axis-direct-participation",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.direct-participation",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 5, Manželství a rodina a Občanská společnost."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 8, Svobodný člověk a informace, Státní správa a samospráva."
+        }
+      ],
+      "notes": "Program dokládá zásadu subsidiarity, občanské spolky a samosprávu. Chybí přímo doložené podmínky závazného referenda nebo jiné přímé rozhodovací pravomoci."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-war-willingness",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.war-willingness",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 6, Obrana, civilní kontrola a politické podmínky mírového působení."
+        },
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 9–10, Zahraniční politika, evropská integrace, sousedé a celosvětová spolupráce."
+        }
+      ],
+      "notes": "Program podporuje kolektivní obranu a konkrétní mírové působení. Obecnou ochotu k zahraničnímu bojovému nasazení nebo zahájení konfliktu dostupné doklady neurčují."
+    },
+    {
+      "id": "cze-cz23-platform-2000-01-01-programme-peacekeeping-support",
+      "record_set": "cze-cz23-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ23",
+        "source_label": "Křesťanská a demokratická unie – Československá strana lidová",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.foreign-policy.peacekeeping",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Program podporuje pokračování mírového působení v Bosně a Hercegovině.",
+      "citations": [
+        {
+          "source_id": "kdu98",
+          "locator": "PDF s. 6, Obrana, civilní kontrola a politické podmínky mírového působení."
+        }
+      ],
+      "notes": "Postoj z volebního programu 1998 pro úvodní období."
+    }
+  ],
+  "open_questions": [
+    "Dohledat úplné programy ČSSD, ODS, KSČM a Unie svobody a dobové změny po volbách 1998.",
+    "Ověřit samostatné programy členů SDK, SMK a dalších slovenských stran a koaliční dokumenty.",
+    "Pro přímou účast a obecnou ochotu k zahraničnímu bojovému nasazení vyhledat další doklady a historická klubová hlasování.",
+    "Pokračovat dalšími obdobími prvních dvou zemí a po nich ostatními piloty a zeměmi."
+  ]
+}
