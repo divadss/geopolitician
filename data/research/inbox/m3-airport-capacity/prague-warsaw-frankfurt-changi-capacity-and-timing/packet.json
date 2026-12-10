@@ -1,0 +1,1822 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-airport-capacity",
+  "batch_id": "prague-warsaw-frankfurt-changi-capacity-and-timing",
+  "state": "ready",
+  "summary": "Dobová kapacita a využití Prahy, rozšířený terminál ve Varšavě, skutečné výkony Frankfurtu a oddělené fáze otevření terminálů Changi.",
+  "sources": [
+    {
+      "id": "prg-operator",
+      "publisher": "Prague Airport",
+      "title": "History of Václav Havel Airport Prague",
+      "url": "https://www.prg.aero/en/history-vaclav-havel-airport-prague",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "waw-operator",
+      "publisher": "Polish Airports S.A.",
+      "title": "History of Warsaw Chopin Airport",
+      "url": "https://www.lotnisko-chopina.pl/en/history/",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fra-operator",
+      "publisher": "Fraport",
+      "title": "Frankfurt Airport Celebrates 25th Anniversary of Terminal 2",
+      "url": "https://www.fraport.com/en/newsroom/press-releases/2019/q4-2019/frankfurt-airport-celebrates-25th-anniversary-of-terminal-2.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cag-annual",
+      "publisher": "Changi Airport Group",
+      "title": "Annual Report 2010/11, 30 Years at Changi",
+      "url": "https://www.changiairport.com/content/dam/cacorp/publications/Annual%20Reports/2011/CAG-AR2010-11-ALL.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cag-story",
+      "publisher": "Changi Airport Group",
+      "title": "Our Story, milestones of Singapore Changi Airport",
+      "url": "https://www.changiairport.com/en/corporate/about-us/the-changi-airport-story/our-story.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cze-icao",
+      "publisher": "Ministerstvo dopravy ČR, statistika ICAO",
+      "title": "Ročenka dopravy 2003, tabulka 5.4.4 Počty odbavených cestujících",
+      "url": "https://www.sydos.cz/cs/rocenka-2003/Rocenka/htm_cz/cz03_544.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "udi-1999",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy, archiv TSK",
+      "title": "Ročenka dopravy Praha 1999",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-1999-cz.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "udi-2000",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy, archiv TSK",
+      "title": "Ročenka dopravy Praha 2000",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-2000-cz.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "udi-2001",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy, archiv TSK",
+      "title": "Ročenka dopravy Praha 2001",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-2001-cz.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "avia-paoa",
+      "publisher": "Eurostat",
+      "title": "Air passenger transport by type of schedule, coverage and airport",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&rep_airp=CZ_LKPR&rep_airp=DE_EDDF&rep_airp=PL_EPWA&time=1999&time=2000&time=2001",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "avia-gooa",
+      "publisher": "Eurostat",
+      "title": "Air freight and mail transport by type of schedule, coverage and airport",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_gooa?lang=EN&freq=A&rep_airp=CZ_LKPR&rep_airp=DE_EDDF&rep_airp=PL_EPWA&time=1999&time=2000&time=2001",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "avia-tf-aca",
+      "publisher": "Eurostat",
+      "title": "Air transport by reporting airport and aircraft type",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_tf_aca?lang=EN&freq=A&rep_airp=CZ_LKPR&rep_airp=DE_EDDF&rep_airp=PL_EPWA&time=1999&time=2000&time=2001",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "prg-operator-terminal-new-terminal-operation",
+      "record_set": "prg-operator-terminal",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal-opening-date",
+      "period": {
+        "kind": "event",
+        "start": "1997-06-01",
+        "end": "1997-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "1997-06",
+      "citations": [
+        {
+          "source_id": "prg-operator",
+          "locator": "The 1990s: 1990–1998, June 1997."
+        }
+      ],
+      "notes": "Uvedení hlavního nového terminálu do provozu."
+    },
+    {
+      "id": "prg-operator-terminal-new-terminal-capacity",
+      "record_set": "prg-operator-terminal",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal.passengers.capacity.design",
+      "period": {
+        "kind": "event",
+        "start": "1997-06-01",
+        "end": "1997-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4800000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "prg-operator",
+          "locator": "The 1990s: 1990–1998, June 1997."
+        }
+      ],
+      "notes": "Kapacita nového terminálu v okamžiku jeho uvedení do provozu."
+    },
+    {
+      "id": "prg-operator-terminal-terminal-two-public-area",
+      "record_set": "prg-operator-terminal",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal.public-area.opening-date",
+      "period": {
+        "kind": "event",
+        "start": "2005-09-01",
+        "end": "2005-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "2005-09",
+      "citations": [
+        {
+          "source_id": "prg-operator",
+          "locator": "The 2000s: 2000–2006, September 2005 and January 2006."
+        }
+      ]
+    },
+    {
+      "id": "prg-operator-terminal-terminal-two-completion",
+      "record_set": "prg-operator-terminal",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal.completion-date",
+      "period": {
+        "kind": "event",
+        "start": "2006-01-01",
+        "end": "2006-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "2006-01",
+      "citations": [
+        {
+          "source_id": "prg-operator",
+          "locator": "The 2000s: 2000–2006, September 2005 and January 2006."
+        }
+      ]
+    },
+    {
+      "id": "prg-operator-terminal-terminal-two-capacity-increase",
+      "record_set": "prg-operator-terminal",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.expansion-relative",
+      "period": {
+        "kind": "event",
+        "start": "2006-01-01",
+        "end": "2006-01-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 30,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "prg-operator",
+          "locator": "The 2000s: 2000–2006, September 2005 and January 2006."
+        }
+      ],
+      "notes": "Provozovatel uvádí přibližný relativní přírůstek kapacity celého letiště."
+    },
+    {
+      "id": "prg-capacity-utilization-1999-reported-airport-capacity",
+      "record_set": "prg-capacity-utilization-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.reported",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6200000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "Kap. Letecká doprava, s. 45, popis kapacity a s. 45, součet cestujících."
+        }
+      ],
+      "notes": "Dobová ročenka uvádí roční kapacitu celého letiště."
+    },
+    {
+      "id": "prg-capacity-utilization-1999-reported-capacity-utilization",
+      "record_set": "prg-capacity-utilization-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.utilization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 77.79,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "Kap. Letecká doprava, s. 45, popis kapacity a s. 45, součet cestujících."
+        }
+      ],
+      "estimation": {
+        "search": "Roční odstavce o letišti v ročenkách ÚDI.",
+        "method": "Roční počet odbavených osob dělený publikovanou kapacitou celého letiště, krát sto.",
+        "assumptions": [
+          "Stejné letiště a roční definice odbavení.",
+          "Počet cestujících ve zdroji je zaokrouhlený."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Obě složky z téže ročenky ÚDI. Vykázaní cestující 4,823,000."
+    },
+    {
+      "id": "prg-capacity-utilization-2000-reported-airport-capacity",
+      "record_set": "prg-capacity-utilization-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.reported",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6200000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, popis kapacity a s. 51, součet cestujících."
+        }
+      ],
+      "notes": "Dobová ročenka uvádí roční kapacitu celého letiště."
+    },
+    {
+      "id": "prg-capacity-utilization-2000-reported-capacity-utilization",
+      "record_set": "prg-capacity-utilization-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.utilization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 89.58,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, popis kapacity a s. 51, součet cestujících."
+        }
+      ],
+      "estimation": {
+        "search": "Roční odstavce o letišti v ročenkách ÚDI.",
+        "method": "Roční počet odbavených osob dělený publikovanou kapacitou celého letiště, krát sto.",
+        "assumptions": [
+          "Stejné letiště a roční definice odbavení.",
+          "Počet cestujících ve zdroji je zaokrouhlený."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Obě složky z téže ročenky ÚDI. Vykázaní cestující 5,554,000."
+    },
+    {
+      "id": "prg-capacity-utilization-2001-reported-airport-capacity",
+      "record_set": "prg-capacity-utilization-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.reported",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6200000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "Kap. Letecká doprava, s. 48, popis kapacity a s. 49, součet cestujících."
+        }
+      ],
+      "notes": "Dobová ročenka uvádí roční kapacitu celého letiště."
+    },
+    {
+      "id": "prg-capacity-utilization-2001-reported-capacity-utilization",
+      "record_set": "prg-capacity-utilization-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.utilization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 98.39,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "Kap. Letecká doprava, s. 48, popis kapacity a s. 49, součet cestujících."
+        }
+      ],
+      "estimation": {
+        "search": "Roční odstavce o letišti v ročenkách ÚDI.",
+        "method": "Roční počet odbavených osob dělený publikovanou kapacitou celého letiště, krát sto.",
+        "assumptions": [
+          "Stejné letiště a roční definice odbavení.",
+          "Počet cestujících ve zdroji je zaokrouhlený."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Obě složky z téže ročenky ÚDI. Vykázaní cestující 6,100,000."
+    },
+    {
+      "id": "waw-passenger-capacity-terminal-opening",
+      "record_set": "waw-passenger-capacity",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Warsaw Airport / Warszawa-Okęcie",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal-opening-date",
+      "period": {
+        "kind": "event",
+        "start": "1992-07-01",
+        "end": "1992-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1992-07-01",
+      "citations": [
+        {
+          "source_id": "waw-operator",
+          "locator": "Chronology of the 1990s, paragraph “The new terminal was opened on 1 July 1992”."
+        }
+      ],
+      "notes": "Provozovatel uvádí otevření nového terminálu."
+    },
+    {
+      "id": "waw-passenger-capacity-terminal-expanded-capacity",
+      "record_set": "waw-passenger-capacity",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Warsaw Airport / Warszawa-Okęcie",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal.passengers.capacity.reported",
+      "period": {
+        "kind": "interval",
+        "start": "1992-07-01",
+        "end": "1999-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 5500000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "waw-operator",
+          "locator": "Chronology of the 1990s, paragraph “The new terminal was opened on 1 July 1992”."
+        }
+      ],
+      "notes": "Rozšířený terminál dosáhl podle provozovatele 5,5 milionu cestujících ročně. Historie jej spojuje s popisem 90. let, přesné datum nárůstu kapacity zůstává otevřené."
+    },
+    {
+      "id": "waw-icao-2000-passengers-observed-lower-bound",
+      "record_set": "waw-icao-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Warsaw Airport / Warszawa-Okęcie",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.observed-lower-bound",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 4325000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "cze-icao",
+          "locator": "Tabulka 5.4.4, Polsko (Warsaw Okecie), sloupec 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Skutečný roční výkon v citovaném prameni.",
+        "method": "Dosažený objem stanoví dolní mez maximálního uskutečnitelného výkonu ve stejném období.",
+        "assumptions": [
+          "Shodná hranice a rozsah vykazovaného druhu provozu."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Výkon podle statistiky ICAO je zaokrouhlený na dvě desetinná místa v milionech cestujících. Mez používá spodní hranu zaokrouhlení."
+    },
+    {
+      "id": "fra-terminal-two-inauguration",
+      "record_set": "fra-terminal-two",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal.inauguration-date",
+      "period": {
+        "kind": "event",
+        "start": "1994-10-24",
+        "end": "1994-10-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1994-10-24",
+      "citations": [
+        {
+          "source_id": "fra-operator",
+          "locator": "Paragraph “Since the official inauguration on October 24, 1994”."
+        }
+      ]
+    },
+    {
+      "id": "fra-icao-1999-passengers",
+      "record_set": "fra-icao-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 45410000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cze-icao",
+          "locator": "Tabulka 5.4.4, Německo (Frankfurt Rhein-Main), sloupec 1999."
+        }
+      ],
+      "notes": "Výkon podle tabulky ICAO zaokrouhlený na dvě desetinná místa v milionech cestujících."
+    },
+    {
+      "id": "fra-icao-1999-passengers-observed-lower-bound",
+      "record_set": "fra-icao-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.observed-lower-bound",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 45405000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "cze-icao",
+          "locator": "Tabulka 5.4.4, Německo (Frankfurt Rhein-Main), sloupec 1999."
+        }
+      ],
+      "estimation": {
+        "search": "Skutečný roční výkon v citovaném prameni.",
+        "method": "Dosažený objem stanoví dolní mez maximálního uskutečnitelného výkonu ve stejném období.",
+        "assumptions": [
+          "Shodná hranice a rozsah vykazovaného druhu provozu."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Výkon podle tabulky ICAO zaokrouhlený na dvě desetinná místa v milionech cestujících. Mez používá spodní hranu zaokrouhlení."
+    },
+    {
+      "id": "fra-icao-2000-passengers",
+      "record_set": "fra-icao-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48960000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cze-icao",
+          "locator": "Tabulka 5.4.4, Německo (Frankfurt Rhein-Main), sloupec 2000."
+        }
+      ],
+      "notes": "Výkon podle tabulky ICAO zaokrouhlený na dvě desetinná místa v milionech cestujících."
+    },
+    {
+      "id": "fra-icao-2000-passengers-observed-lower-bound",
+      "record_set": "fra-icao-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.observed-lower-bound",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 48955000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "cze-icao",
+          "locator": "Tabulka 5.4.4, Německo (Frankfurt Rhein-Main), sloupec 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Skutečný roční výkon v citovaném prameni.",
+        "method": "Dosažený objem stanoví dolní mez maximálního uskutečnitelného výkonu ve stejném období.",
+        "assumptions": [
+          "Shodná hranice a rozsah vykazovaného druhu provozu."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Výkon podle tabulky ICAO zaokrouhlený na dvě desetinná místa v milionech cestujících. Mez používá spodní hranu zaokrouhlení."
+    },
+    {
+      "id": "fra-avia-paoa-1999-pas-brd-international",
+      "record_set": "fra-avia-paoa-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.on-board.international",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 37847598,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_BRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=INTL, time=1999"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. U vnitrostátních pohybů v příslušném členění zdroj postrádá kategorii příletů nebo vykládky."
+    },
+    {
+      "id": "fra-avia-paoa-2000-pas-brd-international",
+      "record_set": "fra-avia-paoa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.on-board.international",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40790548,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_BRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=INTL, time=2000"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-paoa-2001-pas-brd-international",
+      "record_set": "fra-avia-paoa-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.on-board.international",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40437956,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_BRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=INTL, time=2001"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-paoa-1999-pas-brd-domestic",
+      "record_set": "fra-avia-paoa-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.on-board.domestic",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4199144,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_BRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=NAT, time=1999"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. U vnitrostátních pohybů v příslušném členění zdroj postrádá kategorii příletů nebo vykládky."
+    },
+    {
+      "id": "fra-avia-paoa-2000-pas-brd-domestic",
+      "record_set": "fra-avia-paoa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.on-board.domestic",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8855082,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_BRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=NAT, time=2000"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-paoa-2001-pas-brd-domestic",
+      "record_set": "fra-avia-paoa-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.on-board.domestic",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8348565,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_BRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=NAT, time=2001"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-paoa-1999-pas-brd-total",
+      "record_set": "fra-avia-paoa-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.on-board.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 42046742,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_BRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=TOTAL, time=1999"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. U vnitrostátních pohybů v příslušném členění zdroj postrádá kategorii příletů nebo vykládky."
+    },
+    {
+      "id": "fra-avia-paoa-2000-pas-brd-total",
+      "record_set": "fra-avia-paoa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.on-board.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 49645630,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_BRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=TOTAL, time=2000"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-paoa-2001-pas-brd-total",
+      "record_set": "fra-avia-paoa-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.on-board.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48786521,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_BRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=TOTAL, time=2001"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-paoa-1999-pas-crd-international",
+      "record_set": "fra-avia-paoa-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.carried.international",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 37113677,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_CRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=INTL, time=1999"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. U vnitrostátních pohybů v příslušném členění zdroj postrádá kategorii příletů nebo vykládky."
+    },
+    {
+      "id": "fra-avia-paoa-2000-pas-crd-international",
+      "record_set": "fra-avia-paoa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.carried.international",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40281807,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_CRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=INTL, time=2000"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-paoa-2001-pas-crd-international",
+      "record_set": "fra-avia-paoa-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.carried.international",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40010281,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_CRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=INTL, time=2001"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-paoa-1999-pas-crd-domestic",
+      "record_set": "fra-avia-paoa-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.carried.domestic",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4134058,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_CRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=NAT, time=1999"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. U vnitrostátních pohybů v příslušném členění zdroj postrádá kategorii příletů nebo vykládky."
+    },
+    {
+      "id": "fra-avia-paoa-2000-pas-crd-domestic",
+      "record_set": "fra-avia-paoa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.carried.domestic",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8681384,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_CRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=NAT, time=2000"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-paoa-2001-pas-crd-domestic",
+      "record_set": "fra-avia-paoa-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.carried.domestic",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8185383,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_CRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=NAT, time=2001"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-paoa-1999-pas-crd-total",
+      "record_set": "fra-avia-paoa-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.carried.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41247735,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_CRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=TOTAL, time=1999"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. U vnitrostátních pohybů v příslušném členění zdroj postrádá kategorii příletů nebo vykládky."
+    },
+    {
+      "id": "fra-avia-paoa-2000-pas-crd-total",
+      "record_set": "fra-avia-paoa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.carried.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48963191,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_CRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=TOTAL, time=2000"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-paoa-2001-pas-crd-total",
+      "record_set": "fra-avia-paoa-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.carried.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48195664,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_CRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=TOTAL, time=2001"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-gooa-1999-frm-brd-international",
+      "record_set": "fra-avia-gooa-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.on-board.international",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1460790.8,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_BRD, schedule=TOTAL, tra_cov=INTL, rep_airp=DE_EDDF, time=1999"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. U vnitrostátních pohybů v příslušném členění zdroj postrádá kategorii příletů nebo vykládky."
+    },
+    {
+      "id": "fra-avia-gooa-2000-frm-brd-international",
+      "record_set": "fra-avia-gooa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.on-board.international",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1617774,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_BRD, schedule=TOTAL, tra_cov=INTL, rep_airp=DE_EDDF, time=2000"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-gooa-2001-frm-brd-international",
+      "record_set": "fra-avia-gooa-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.on-board.international",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1530771.1,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_BRD, schedule=TOTAL, tra_cov=INTL, rep_airp=DE_EDDF, time=2001"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-gooa-1999-frm-brd-domestic",
+      "record_set": "fra-avia-gooa-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.on-board.domestic",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 72919.3,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_BRD, schedule=TOTAL, tra_cov=NAT, rep_airp=DE_EDDF, time=1999"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. U vnitrostátních pohybů v příslušném členění zdroj postrádá kategorii příletů nebo vykládky."
+    },
+    {
+      "id": "fra-avia-gooa-2000-frm-brd-domestic",
+      "record_set": "fra-avia-gooa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.on-board.domestic",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 128918.8,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_BRD, schedule=TOTAL, tra_cov=NAT, rep_airp=DE_EDDF, time=2000"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-gooa-2001-frm-brd-domestic",
+      "record_set": "fra-avia-gooa-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.on-board.domestic",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 121207.9,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_BRD, schedule=TOTAL, tra_cov=NAT, rep_airp=DE_EDDF, time=2001"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-gooa-1999-frm-brd-total",
+      "record_set": "fra-avia-gooa-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.on-board.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1533710.1,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_BRD, schedule=TOTAL, tra_cov=TOTAL, rep_airp=DE_EDDF, time=1999"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. U vnitrostátních pohybů v příslušném členění zdroj postrádá kategorii příletů nebo vykládky."
+    },
+    {
+      "id": "fra-avia-gooa-2000-frm-brd-total",
+      "record_set": "fra-avia-gooa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.on-board.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1746692.9,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_BRD, schedule=TOTAL, tra_cov=TOTAL, rep_airp=DE_EDDF, time=2000"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-gooa-2001-frm-brd-total",
+      "record_set": "fra-avia-gooa-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.on-board.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1651978.9,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_BRD, schedule=TOTAL, tra_cov=TOTAL, rep_airp=DE_EDDF, time=2001"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-gooa-2000-frm-ld-nld-international",
+      "record_set": "fra-avia-gooa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.loaded-unloaded.international",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1586483.1,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_LD_NLD, schedule=TOTAL, tra_cov=INTL, rep_airp=DE_EDDF, time=2000"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-gooa-2001-frm-ld-nld-international",
+      "record_set": "fra-avia-gooa-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.loaded-unloaded.international",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1497314.2,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_LD_NLD, schedule=TOTAL, tra_cov=INTL, rep_airp=DE_EDDF, time=2001"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-gooa-2000-frm-ld-nld-domestic",
+      "record_set": "fra-avia-gooa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.loaded-unloaded.domestic",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 116908.8,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_LD_NLD, schedule=TOTAL, tra_cov=NAT, rep_airp=DE_EDDF, time=2000"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-gooa-2001-frm-ld-nld-domestic",
+      "record_set": "fra-avia-gooa-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.loaded-unloaded.domestic",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 105721.2,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_LD_NLD, schedule=TOTAL, tra_cov=NAT, rep_airp=DE_EDDF, time=2001"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-gooa-2000-frm-ld-nld-total",
+      "record_set": "fra-avia-gooa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.loaded-unloaded.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1703391.8,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_LD_NLD, schedule=TOTAL, tra_cov=TOTAL, rep_airp=DE_EDDF, time=2000"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-gooa-2000-cargo-observed-lower-bound",
+      "record_set": "fra-avia-gooa-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.cargo.capacity.observed-lower-bound",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 1703391.8,
+      "unit": "tonnes_per_year",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_LD_NLD, schedule=TOTAL, tra_cov=TOTAL, rep_airp=DE_EDDF, time=2000"
+        }
+      ],
+      "estimation": {
+        "search": "Skutečný roční výkon v citovaném prameni.",
+        "method": "Dosažený objem stanoví dolní mez maximálního uskutečnitelného výkonu ve stejném období.",
+        "assumptions": [
+          "Shodná hranice a rozsah vykazovaného druhu provozu."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. Obsahuje naložený a vyložený náklad a poštu."
+    },
+    {
+      "id": "fra-avia-gooa-2001-frm-ld-nld-total",
+      "record_set": "fra-avia-gooa-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.loaded-unloaded.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1603035.3,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_LD_NLD, schedule=TOTAL, tra_cov=TOTAL, rep_airp=DE_EDDF, time=2001"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost."
+    },
+    {
+      "id": "fra-avia-tf-aca-1999-caf-international",
+      "record_set": "fra-avia-tf-aca-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.flight-operations.commercial.international",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 334047,
+      "unit": "flight_operations",
+      "citations": [
+        {
+          "source_id": "avia-tf-aca",
+          "locator": "freq=A, unit=FLIGHT, tra_meas=CAF, tra_cov=INTL, aircraft=TOTAL, rep_airp=DE_EDDF, time=1999"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. Zdrojové vymezení zahrnuje komerční lety, rozsah se liší od všech pohybů."
+    },
+    {
+      "id": "fra-avia-tf-aca-1999-caf-domestic",
+      "record_set": "fra-avia-tf-aca-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.flight-operations.commercial.domestic",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 46005,
+      "unit": "flight_operations",
+      "citations": [
+        {
+          "source_id": "avia-tf-aca",
+          "locator": "freq=A, unit=FLIGHT, tra_meas=CAF, tra_cov=NAT, aircraft=TOTAL, rep_airp=DE_EDDF, time=1999"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. Zdrojové vymezení zahrnuje komerční lety, rozsah se liší od všech pohybů."
+    },
+    {
+      "id": "fra-avia-tf-aca-1999-caf-total",
+      "record_set": "fra-avia-tf-aca-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.flight-operations.commercial.total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 380052,
+      "unit": "flight_operations",
+      "citations": [
+        {
+          "source_id": "avia-tf-aca",
+          "locator": "freq=A, unit=FLIGHT, tra_meas=CAF, tra_cov=TOTAL, aircraft=TOTAL, rep_airp=DE_EDDF, time=1999"
+        }
+      ],
+      "notes": "Eurostat označuje hodnotu příznakem u, nízká spolehlivost. Zdrojové vymezení zahrnuje komerční lety, rozsah se liší od všech pohybů."
+    },
+    {
+      "id": "sin-changi-terminal-phases-t2-operational",
+      "record_set": "sin-changi-terminal-phases",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-singapore-changi",
+        "source_label": "Singapore Changi Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal.operation-start",
+      "period": {
+        "kind": "event",
+        "start": "1990-11-01",
+        "end": "1990-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "1990-11",
+      "citations": [
+        {
+          "source_id": "cag-annual",
+          "locator": "Printed p. 16, Growing from strength to strength, Terminal 2 paragraph."
+        }
+      ],
+      "notes": "Začátek provozu podle výroční zprávy."
+    },
+    {
+      "id": "sin-changi-terminal-phases-t2-official-opening",
+      "record_set": "sin-changi-terminal-phases",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-singapore-changi",
+        "source_label": "Singapore Changi Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal.inauguration-date",
+      "period": {
+        "kind": "event",
+        "start": "1991-01-01",
+        "end": "1991-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "1991",
+      "citations": [
+        {
+          "source_id": "cag-story",
+          "locator": "Milestone 1991, Terminal 2 opens."
+        }
+      ],
+      "notes": "Oficiální otevření podle časové osy provozovatele."
+    },
+    {
+      "id": "sin-changi-terminal-phases-t3-construction",
+      "record_set": "sin-changi-terminal-phases",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-singapore-changi",
+        "source_label": "Singapore Changi Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal.construction-start",
+      "period": {
+        "kind": "event",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "2000-10",
+      "citations": [
+        {
+          "source_id": "cag-story",
+          "locator": "Milestone 2000, construction of Terminal 3 begins in October."
+        },
+        {
+          "source_id": "cag-annual",
+          "locator": "Printed p. 16, Growing from strength to strength, Terminal 3 paragraph."
+        }
+      ]
+    },
+    {
+      "id": "sin-changi-terminal-phases-t3-operational",
+      "record_set": "sin-changi-terminal-phases",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-singapore-changi",
+        "source_label": "Singapore Changi Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal.operation-start",
+      "period": {
+        "kind": "event",
+        "start": "2008-01-09",
+        "end": "2008-01-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-01-09",
+      "citations": [
+        {
+          "source_id": "cag-annual",
+          "locator": "Printed p. 16, Growing from strength to strength, Terminal 3 paragraph."
+        }
+      ]
+    },
+    {
+      "id": "sin-changi-terminal-phases-t3-official-opening",
+      "record_set": "sin-changi-terminal-phases",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-singapore-changi",
+        "source_label": "Singapore Changi Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.terminal.inauguration-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-07-01",
+        "end": "2008-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-07-01",
+      "citations": [
+        {
+          "source_id": "cag-story",
+          "locator": "Milestone 2008, official opening of Terminal 3 on 1 July."
+        }
+      ]
+    },
+    {
+      "id": "sin-changi-terminal-phases-t3-additional-annual-capacity",
+      "record_set": "sin-changi-terminal-phases",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-singapore-changi",
+        "source_label": "Singapore Changi Airport",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.expansion-absolute",
+      "period": {
+        "kind": "event",
+        "start": "2008-01-09",
+        "end": "2008-01-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 22000000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "cag-annual",
+          "locator": "Printed p. 16, Growing from strength to strength, Terminal 3 paragraph."
+        }
+      ],
+      "notes": "Kapacitní přírůstek v souvislosti s uvedením Terminálu 3 do provozu podle výroční zprávy."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové kapacity nákladu a pohybů jednotlivých letišť a přesné datum dosažení kapacity ve Varšavě.",
+    "U Frankfurtu doložit nominální kapacitu terminálů a chybějící německé vnitrostátní přílety pro rok 1999.",
+    "U Changi doplnit roční skutečný provoz a nominální kapacitu v letech 1999–2001. Přírůstek z roku 2008 se vztahuje k pozdějšímu stavu.",
+    "Doplnit dobové nominální kapacity a data uvedení do provozu v Naritě a následně další hlavní civilní uzly."
+  ]
+}
