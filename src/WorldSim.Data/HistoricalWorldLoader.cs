@@ -24,7 +24,8 @@ internal static class HistoricalWorldLoader
                 Ctbt = ReadCatalog<CtbtOpening>(catalog, "ctbt-2000.json"),
                 PhysicalAtlas = ReadCatalog<PhysicalAtlas>(catalog, "physical-atlas-2000.json"),
                 NuclearFreeZones = ReadCatalog<NuclearFreeZoneCatalog>(catalog, "nuclear-free-zones-2000.json"),
-                FlagReferences = ReadCatalog<FlagReferenceCatalog>(catalog, "flag-reference-1999.json")
+                FlagReferences = ReadCatalog<FlagReferenceCatalog>(catalog, "flag-reference-1999.json"),
+                OpeningAdministration = ReadCatalog<OpeningAdministrationCatalog>(catalog, "opening-civil-authority-2000.json")
             };
 
         var governments = scenario.Countries.Where(country =>
@@ -34,6 +35,8 @@ internal static class HistoricalWorldLoader
         var governmentIds = governments.Select(country => country.Id).ToHashSet(StringComparer.Ordinal);
         var regions = scenario.Countries.SelectMany(country => country.Regions).Select(region => region.Id).ToHashSet(StringComparer.Ordinal);
         Validate(history, scenario.Start, governmentIds, regions);
+        if (history.OpeningAdministration is { } administration)
+            ValidateOpeningAdministration(administration, scenario.Start, history.Territories);
         if (annexes.Any(group => group.Key is null || !governmentIds.Contains(group.Key)))
             throw new InvalidDataException("A constituent territory requires a live federal government.");
 
@@ -115,6 +118,27 @@ internal static class HistoricalWorldLoader
         sources["landCover"] = new("European Commission, Joint Research Centre · Global Land Cover 2000 database",
             "https://forobs.jrc.ec.europa.eu/glc2000", "1.1 (2003)", "Local summaries from the GLC2000 data");
         return history with { Terrain = terrain, Sources = sources };
+    }
+
+    private static void ValidateOpeningAdministration(OpeningAdministrationCatalog catalog, DateOnly start,
+        IReadOnlyDictionary<string, TerritoryIdentity> territories)
+    {
+        if (catalog.Opening != start || catalog.Cases is not { Count: > 0 } || catalog.Sources is not { Count: > 0 } ||
+            catalog.Sources.Values.Any(source => string.IsNullOrWhiteSpace(source.Name) ||
+                !Uri.TryCreate(source.Url, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps))
+            throw new InvalidDataException("Opening civil authority must match the scenario and cite usable sources.");
+
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in catalog.Cases)
+        {
+            if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id) || string.IsNullOrWhiteSpace(item.Title) ||
+                string.IsNullOrWhiteSpace(item.GeographicScope) || item.DisplayFor is not { Count: > 0 } ||
+                item.DisplayFor.Distinct(StringComparer.Ordinal).Count() != item.DisplayFor.Count ||
+                item.DisplayFor.Any(id => !territories.ContainsKey(id)) || item.Evidence is not { Count: > 0 } ||
+                item.Evidence.Any(record => string.IsNullOrWhiteSpace(record.Title) || string.IsNullOrWhiteSpace(record.Detail) ||
+                    string.IsNullOrWhiteSpace(record.Locator) || !catalog.Sources.ContainsKey(record.Source) || record.On > start))
+                throw new InvalidDataException($"Invalid opening civil authority case {item.Id}.");
+        }
     }
 
     private static void Validate(HistoricalWorld history, DateOnly start, HashSet<string> governmentIds, HashSet<string> regions)

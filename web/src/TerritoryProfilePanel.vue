@@ -20,6 +20,21 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
       <div v-if="profile.identity.administration"><dt>Administration</dt><dd>{{ profile.identity.administration }}</dd></div>
     </dl>
 
+    <section v-if="profile.openingAdministration" aria-label="Opening civil administration">
+      <h3>Civil administration on {{ profile.openingAdministration.opening }}</h3>
+      <template v-for="item in profile.openingAdministration.cases" :key="item.id">
+        <h4>{{ item.title }}</h4>
+        <p>{{ item.geographicScope }}</p>
+        <dl>
+          <div v-for="evidence in item.evidence" :key="evidence.title">
+            <dt>{{ evidence.title }}</dt>
+            <dd><time v-if="evidence.on" :datetime="evidence.on">{{ evidence.on }} · </time>{{ evidence.detail }}</dd>
+            <dd><a :href="evidence.sourceUrl" target="_blank" rel="noopener noreferrer">{{ evidence.source }} · {{ evidence.locator }}</a></dd>
+          </div>
+        </dl>
+      </template>
+    </section>
+
     <template v-if="profile.terrain">
       <h3>Terrain and access</h3>
       <dl>

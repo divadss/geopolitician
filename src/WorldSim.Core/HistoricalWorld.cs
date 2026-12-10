@@ -14,7 +14,16 @@ public sealed record HistoricalWorld(
     CtbtOpening? Ctbt = null,
     PhysicalAtlas? PhysicalAtlas = null,
     NuclearFreeZoneCatalog? NuclearFreeZones = null,
-    FlagReferenceCatalog? FlagReferences = null);
+    FlagReferenceCatalog? FlagReferences = null,
+    OpeningAdministrationCatalog? OpeningAdministration = null);
+
+public sealed record OpeningAdministrationCatalog(DateOnly Opening, IReadOnlyList<OpeningAdministrationCase> Cases,
+    IReadOnlyDictionary<string, HistoricalSource> Sources);
+
+public sealed record OpeningAdministrationCase(string Id, string Title, string GeographicScope, IReadOnlyList<string> DisplayFor,
+    IReadOnlyList<CivilAuthorityEvidence> Evidence);
+
+public sealed record CivilAuthorityEvidence(string Title, string Detail, string Source, string Locator, DateOnly? On = null);
 
 public sealed record OpeningCurrency(
     string HistoricalCode, string HistoricalName, string ActiveName, string Authority, string Regime,

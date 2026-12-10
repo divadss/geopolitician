@@ -15,6 +15,7 @@ internal static partial class HistoricalCoverage
     private static readonly JsonSerializerOptions Options = new(ScenarioLoader.JsonOptions) { WriteIndented = true };
     private static readonly string[] PhysicalLayers = ["climate", "land-cover"];
     private static readonly string[] CrimeanRegions = ["UA-43", "UA-40"];
+    private static readonly string[] OpeningAdministrationAreas = ["KOS", "TLS", "PSX", "PS-WBK", "PS-GZZ", "SAH", "SDS"];
     private const string CensusAllocation = "Census regional share reconciled to national population";
     private const string EstimateAllocation = "Published regional population share reconciled to national population";
 
@@ -92,6 +93,10 @@ internal static partial class HistoricalCoverage
             issues.Add("Crimea and Sevastopol must open under Ukrainian administration.");
         if (regionShapes.Any(row => string.IsNullOrWhiteSpace(row.Name) || regionNames.GetValueOrDefault(row.Id) != row.Name))
             issues.Add("Every subdivision requires the same name in the opening scenario and atlas.");
+        var civilAuthorityAreas = (history.OpeningAdministration?.Cases ?? [])
+            .SelectMany(item => item.DisplayFor).ToHashSet(StringComparer.Ordinal);
+        if (!civilAuthorityAreas.IsSupersetOf(OpeningAdministrationAreas))
+            issues.Add("The World 2000 opening requires civil authority evidence for the disputed and transitional territories.");
         if (neutralShapes.Any(row => !history.Territories.ContainsKey(row.Id)))
             issues.Add("A geographic area is missing from the historical register.");
         if (history.Organizations.SingleOrDefault(item => item.Id == "EU")?.Members.Length != 15 ||
@@ -209,6 +214,8 @@ internal static partial class HistoricalCoverage
                 DocumentedRegionalFlagDesigns = history.Territories.Count(pair => pair.Value.FlagStatus == "Documented regional design"),
                 DocumentedRegionalFlagAbsences = history.Territories.Count(pair => pair.Value.FlagStatus == "No separate official flag"),
                 ReconstructedRegionalBoundaries = checkedBoundaries.Count,
+                OpeningCivilAuthorityCases = history.OpeningAdministration?.Cases.Count ?? 0,
+                OpeningCivilAuthorityProfiles = civilAuthorityAreas.Count,
                 ReligionProfiles = history.Religions.Count,
                 InstitutionEvidenceProfiles = countries.Values.Count(country => country.InstitutionEvidence is not null),
                 Organizations = history.Organizations.Count,
@@ -269,6 +276,7 @@ internal static partial class HistoricalCoverage
             }),
             history.Organizations,
             history.Assurances,
+            history.OpeningAdministration,
             NuclearFreeZones = openingZones,
             history.Sources,
             CtbtSource = history.Ctbt?.Source,

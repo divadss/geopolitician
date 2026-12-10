@@ -1,0 +1,271 @@
+{
+  "opening": "2000-01-01",
+  "cases": [
+    {
+      "id": "kosovo",
+      "title": "Kosovo under UN interim administration",
+      "geographicScope": "The UN mandate applies to Kosovo. The Federal Republic of Yugoslavia was the framework for interim autonomy pending a political settlement.",
+      "displayFor": [
+        "KOS"
+      ],
+      "evidence": [
+        {
+          "title": "Civil and legal authority",
+          "detail": "The UN Interim Administration Mission in Kosovo (UNMIK) exercised legislative and executive authority, including responsibility for the administration of justice.",
+          "source": "kosovoMandate",
+          "locator": "sections 1 and 7",
+          "on": "1999-06-10"
+        },
+        {
+          "title": "Interim legal framework",
+          "detail": "Security Council Resolution 1244 authorized the civil presence and provided for substantial autonomy in the Federal Republic of Yugoslavia during the interim period.",
+          "source": "kosovoFramework",
+          "locator": "paragraph 1",
+          "on": "1999-06-10"
+        },
+        {
+          "title": "Joint administration agreed",
+          "detail": "Kosovo political representatives agreed to share provisional administration with UNMIK through a Joint Interim Administrative Structure.",
+          "source": "kosovoJoint",
+          "locator": "paragraph 5",
+          "on": "1999-12-15"
+        }
+      ]
+    },
+    {
+      "id": "east-timor",
+      "title": "East Timor under UN transitional administration",
+      "geographicScope": "The mandate covers East Timor, including the Oecussi enclave. The game uses six simulation regions. The period administration used thirteen districts.",
+      "displayFor": [
+        "TLS",
+        "TL-VI",
+        "TL-LA",
+        "TL-MT",
+        "TL-BO",
+        "TL-MF",
+        "TL-AL"
+      ],
+      "evidence": [
+        {
+          "title": "Transitional mandate",
+          "detail": "The UN Transitional Administration in East Timor (UNTAET) held legislative and executive powers, including responsibility for the administration of justice.",
+          "source": "timorMandate",
+          "locator": "paragraphs 1–3",
+          "on": "1999-10-25"
+        },
+        {
+          "title": "National Consultative Council",
+          "detail": "The Council advised the Transitional Administrator on the exercise of executive and legislative powers.",
+          "source": "timorCouncil",
+          "locator": "section 1.1 and entry into force",
+          "on": "1999-12-02"
+        },
+        {
+          "title": "District administration",
+          "detail": "UNTAET set up district administrations as part of the transition. The contemporary UN report describes thirteen districts and discusses Oecussi separately.",
+          "source": "timorDistricts",
+          "locator": "civil administration and Oecussi"
+        }
+      ]
+    },
+    {
+      "id": "palestinian-interim",
+      "title": "West Bank and Gaza interim framework",
+      "geographicScope": "The interim agreement treats the West Bank and Gaza Strip as one territorial unit. Each is represented by a separate aggregate region in the game.",
+      "displayFor": [
+        "PSX",
+        "PS-WBK",
+        "PS-GZZ"
+      ],
+      "evidence": [
+        {
+          "title": "Transferred and retained powers",
+          "detail": "The elected Palestinian Council held the civil powers transferred to it. Israel retained powers outside those transfers, and Jerusalem, borders and settlements were among the issues reserved for permanent-status negotiations.",
+          "source": "palestinianAgreement",
+          "locator": "Articles I, XI and XVII",
+          "on": "1995-09-28"
+        }
+      ]
+    },
+    {
+      "id": "west-bank",
+      "title": "West Bank areas A, B and C",
+      "geographicScope": "These are the agreement's civil jurisdictions within the West Bank. The atlas shows their combined region.",
+      "displayFor": [
+        "PSX",
+        "PS-WBK"
+      ],
+      "evidence": [
+        {
+          "title": "Areas A and B",
+          "detail": "The Palestinian Council assumed the transferred civil functions, including planning and zoning, in Areas A and B.",
+          "source": "palestinianAgreement",
+          "locator": "Article XI(2)(b)"
+        },
+        {
+          "title": "Area C",
+          "detail": "The Council held the transferred civil powers that did not concern territory. Israel retained territorial powers where they had not been transferred.",
+          "source": "palestinianAgreement",
+          "locator": "Articles XI(2)(c) and XVII(2)(d), (4)"
+        }
+      ]
+    },
+    {
+      "id": "gaza",
+      "title": "Gaza Strip civil jurisdiction",
+      "geographicScope": "The atlas shows the Gaza Strip as one region. The agreement identifies specific exceptions within it.",
+      "displayFor": [
+        "PSX",
+        "PS-GZZ"
+      ],
+      "evidence": [
+        {
+          "title": "Palestinian Council jurisdiction",
+          "detail": "The interim agreement placed the Gaza Strip under the Council's territorial jurisdiction, with exceptions for Israeli settlements and the Military Installation Area shown on the agreement map.",
+          "source": "palestinianAgreement",
+          "locator": "Article XVII(2)(a) and map No. 2"
+        }
+      ]
+    },
+    {
+      "id": "western-sahara",
+      "title": "Western Sahara and the referendum mission",
+      "geographicScope": "This case covers the disputed territory. Regional contours in the atlas are approximate for civil control in 2000.",
+      "displayFor": [
+        "SAH",
+        "MA-15",
+        "MA-16"
+      ],
+      "evidence": [
+        {
+          "title": "Civil administration and claims",
+          "detail": "Morocco administered the areas it controlled under Moroccan institutions. The Frente POLISARIO disputed Morocco's claim to sovereignty and controlled territory on the other side of the berm.",
+          "source": "saharaAdministration",
+          "locator": "introduction"
+        },
+        {
+          "title": "MINURSO mandate",
+          "detail": "MINURSO supported the UN referendum process, including identification and appeals. Its mandate concerned the settlement process, while civil administration remained divided.",
+          "source": "saharaMandate",
+          "locator": "preamble and paragraph 1",
+          "on": "1999-12-14"
+        },
+        {
+          "title": "Geographical distinction",
+          "detail": "The contemporary UN report described the areas east and west of the berm separately for return and repatriation preparations.",
+          "source": "saharaBerm",
+          "locator": "repatriation and deployment map"
+        }
+      ]
+    },
+    {
+      "id": "southern-sudan",
+      "title": "Southern Sudan within Sudan",
+      "geographicScope": "This case concerns the ten southern states in the period agreements. The game models them as regions of Sudan with approximate contours.",
+      "displayFor": [
+        "SDN",
+        "SDS",
+        "SS-EC",
+        "SS-EE",
+        "SS-JG",
+        "SS-LK",
+        "SS-BN",
+        "SS-UY",
+        "SS-NU",
+        "SS-WR",
+        "SS-BW",
+        "SS-EW"
+      ],
+      "evidence": [
+        {
+          "title": "Southern States Coordinating Council",
+          "detail": "The Khartoum agreement set up a council with coordination, planning and supervision functions. Its president was accountable to the President of Sudan.",
+          "source": "sudanAgreement",
+          "locator": "definitions and Southern States Coordinating Council",
+          "on": "1997-04-21"
+        },
+        {
+          "title": "Humanitarian responsibilities",
+          "detail": "The Government of Sudan and the Sudan People's Liberation Movement accepted separate responsibilities to protect civilians and facilitate humanitarian access.",
+          "source": "sudanAid",
+          "locator": "Articles 1–3 and 7",
+          "on": "1999-12-15"
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "kosovoMandate": {
+      "name": "UNMIK Regulation 1999/1",
+      "url": "https://unmik.unmissions.org/sites/default/files/regulations/02english/E1999regs/RE1999_01.htm",
+      "version": "25 July 1999",
+      "license": "UN document"
+    },
+    "kosovoFramework": {
+      "name": "UN report S/1999/779",
+      "url": "https://digitallibrary.un.org/record/275998/files/S_1999_779-EN.pdf",
+      "version": "12 July 1999",
+      "license": "UN document"
+    },
+    "kosovoJoint": {
+      "name": "UN report S/1999/1250",
+      "url": "https://documents.un.org/api/symbol/access?l=en&s=S%2F1999%2F1250&t=pdf#page=2",
+      "version": "23 December 1999",
+      "license": "UN document"
+    },
+    "timorMandate": {
+      "name": "UN Security Council Resolution 1272 (1999)",
+      "url": "https://peacemaker.un.org/sites/default/files/document/files/2024/05/united20nations20security20council20resolution201272202819992920on20the20situation20in20east20timor.pdf",
+      "version": "25 October 1999",
+      "license": "UN document"
+    },
+    "timorCouncil": {
+      "name": "UNTAET Regulation 1999/2",
+      "url": "https://peacekeeping.un.org/sites/default/files/past/etimor/untaetR/etreg2.htm",
+      "version": "2 December 1999",
+      "license": "UN document"
+    },
+    "timorDistricts": {
+      "name": "UN report S/2000/53",
+      "url": "https://digitallibrary.un.org/record/406631?ln=en",
+      "version": "26 January 2000",
+      "license": "UN document"
+    },
+    "palestinianAgreement": {
+      "name": "Israeli–Palestinian Interim Agreement",
+      "url": "https://www.peaceagreements.org/media/documents/ag410_55f2a2ade857a.pdf",
+      "version": "28 September 1995",
+      "license": "Agreement text circulated by the UN"
+    },
+    "saharaMandate": {
+      "name": "UN Security Council Resolution 1282 (1999)",
+      "url": "https://digitallibrary.un.org/record/404354?ln=en",
+      "version": "14 December 1999",
+      "license": "UN document"
+    },
+    "saharaBerm": {
+      "name": "UN report S/2000/131",
+      "url": "https://digitallibrary.un.org/record/407921?ln=en",
+      "version": "17 February 2000",
+      "license": "UN document"
+    },
+    "saharaAdministration": {
+      "name": "U.S. Department of State report on Western Sahara (2000)",
+      "url": "https://www.refworld.org/reference/annualreport/usdos/2001/25483",
+      "version": "26 February 2001",
+      "license": "Public report archived by UNHCR"
+    },
+    "sudanAgreement": {
+      "name": "Khartoum Peace Agreement",
+      "url": "https://www.peaceagreements.org/agreements/550/",
+      "version": "21 April 1997",
+      "license": "Agreement text archived by PA-X"
+    },
+    "sudanAid": {
+      "name": "Geneva humanitarian agreement",
+      "url": "https://www.peaceagreements.org/agreements/1967/",
+      "version": "15 December 1999",
+      "license": "Agreement text archived by PA-X"
+    }
+  }
+}

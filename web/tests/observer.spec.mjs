@@ -105,6 +105,43 @@ test('opens historical profiles and dated flags from the local atlas', async ({ 
   await expect(report.getByText('Government excluded from participation since 1962-01-31')).toBeVisible()
 })
 
+test('shows opening civil administration at the scope of each territory', async ({ page, request }) => {
+  const territoryIds = ['KOS', 'TLS', 'TL-BO', 'PSX', 'PS-WBK', 'PS-GZZ', 'SAH', 'MA-15', 'SDS', 'SS-EC', 'SD-KH', 'CZE']
+  const entries = await Promise.all(territoryIds.map(async id => {
+    const response = await request.get('/api/v1/worlds/world-2000/profile', { params: { territory: id, date: '2000-01-01' } })
+    expect(response.ok(), id).toBeTruthy()
+    return [id, (await response.json()).openingAdministration]
+  }))
+  const profiles = Object.fromEntries(entries)
+  const caseIds = id => profiles[id].cases.map(item => item.id)
+  expect(profiles.KOS).toMatchObject({ opening: '2000-01-01', cases: [{ id: 'kosovo', evidence: [
+    { on: '1999-06-10', title: 'Civil and legal authority' },
+    { on: '1999-06-10', title: 'Interim legal framework' },
+    { on: '1999-12-15', title: 'Joint administration agreed' },
+  ] }] })
+  expect(profiles['TL-BO']).toEqual(profiles.TLS)
+  expect(caseIds('PSX')).toEqual(['palestinian-interim', 'west-bank', 'gaza'])
+  expect(caseIds('PS-WBK')).toEqual(['palestinian-interim', 'west-bank'])
+  expect(caseIds('PS-GZZ')).toEqual(['palestinian-interim', 'gaza'])
+  expect(profiles.SAH).toEqual(profiles['MA-15'])
+  expect(profiles.SDS).toEqual(profiles['SS-EC'])
+  expect(profiles['SD-KH']).toBeNull()
+  expect(profiles.CZE).toBeNull()
+
+  await page.goto('/')
+  const countries = page.getByRole('combobox', { name: 'Explore country' })
+  await countries.selectOption('PSX')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
+  const authority = page.getByRole('region', { name: 'Opening civil administration' })
+  await expect(authority.getByRole('heading', { name: 'Civil administration on 2000-01-01' })).toBeVisible()
+  await expect(authority.getByRole('heading', { name: 'West Bank areas A, B and C' })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Explore region' }).selectOption('PS-GZZ')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
+  await expect(authority.getByRole('heading', { name: 'Gaza Strip civil jurisdiction' })).toBeVisible()
+  await expect(authority.getByRole('heading', { name: 'West Bank areas A, B and C' })).toHaveCount(0)
+  await expect(authority.getByRole('link', { name: /Article XVII/ })).toHaveAttribute('href', /^https:\/\/www\.peaceagreements\.org\//)
+})
+
 test('distinguishes historical monetary authority, currency and banknote issuance', async ({ page, request }) => {
   test.setTimeout(60_000)
   const profile = async id => {

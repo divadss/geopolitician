@@ -41,6 +41,8 @@ export interface AtlasDirectory {
 
 export interface TerritoryProfile {
   identity: { status: string; administration: string | null; flagStatus: string }
+  openingAdministration: { opening: string; cases: { id: string; title: string; geographicScope: string;
+    evidence: { title: string; detail: string; on: string | null; locator: string; source: string; sourceUrl: string }[] }[] } | null
   terrain?: {
     meanElevation: number; highlandShare: number; ruggedShare: number; transportAccess: number; surfaceCapacity: number
     landCover: Record<string, number> | null

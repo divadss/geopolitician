@@ -14,7 +14,8 @@ internal static class HistoricalViews
         var terrain = history.Terrain.GetValueOrDefault(territoryId);
         var physical = history.PhysicalAtlas?.Regions.GetValueOrDefault(territoryId);
         object identityView = new { identity.Status, identity.Administration, identity.FlagStatus };
-        if (country is null) return new { identity = identityView };
+        var openingAdministration = Administration(history.OpeningAdministration, territoryId);
+        if (country is null) return new { identity = identityView, OpeningAdministration = openingAdministration };
 
         var governmentId = country.Id;
         var openingCurrency = history.Currencies[governmentId];
@@ -28,6 +29,7 @@ internal static class HistoricalViews
         return new
         {
             Identity = identityView,
+            OpeningAdministration = openingAdministration,
             Terrain = terrain is null ? NationalTerrain(history, country) : new
             {
                 terrain.MeanElevation,
@@ -98,6 +100,26 @@ internal static class HistoricalViews
                     Provider = assurance.Providers.Contains(governmentId),
                     Recipient = assurance.Recipients.Contains(governmentId)
                 })
+        };
+    }
+
+    private static object? Administration(OpeningAdministrationCatalog? catalog, string territoryId)
+    {
+        if (catalog is null) return null;
+        var entries = catalog.Cases.Where(item => item.DisplayFor.Contains(territoryId)).ToArray();
+        if (entries.Length == 0) return null;
+        return new
+        {
+            catalog.Opening,
+            Cases = entries.Select(item => new
+            {
+                item.Id, item.Title, item.GeographicScope,
+                Evidence = item.Evidence.Select(record => new
+                {
+                    record.Title, record.Detail, record.On, record.Locator,
+                    Source = catalog.Sources[record.Source].Name, SourceUrl = catalog.Sources[record.Source].Url
+                })
+            })
         };
     }
 
