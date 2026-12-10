@@ -1,0 +1,508 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-flags",
+  "batch_id": "opening-flags-kos-psx-sah-srb-tls",
+  "state": "ready",
+  "summary": "Dobová srovnání pro všech pět mezer výchozích vlajek. U území spravovaných OSN se symbol správce váže k příslušné misi.",
+  "sources": [
+    {
+      "id": "un-flag-code",
+      "publisher": "United Nations Secretariat",
+      "title": "ST/SGB/132 — The United Nations Flag Code and Regulations",
+      "url": "https://digitallibrary.un.org/record/145974/files/ST_SGB_132-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Flag Code as amended 11 November 1952, regulations effective 1 January 1967"
+    },
+    {
+      "id": "un-1244",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1244 (1999)",
+      "url": "https://digitallibrary.un.org/record/274488/files/S_RES_1244%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-06-10"
+    },
+    {
+      "id": "un-1272",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1272 (1999)",
+      "url": "https://digitallibrary.un.org/record/291410/files/S_RES_1272%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-10-25"
+    },
+    {
+      "id": "kosovo-2008-flag",
+      "publisher": "Flags of the World",
+      "title": "Kosovo — new national flag, February 2008",
+      "url": "https://www.crwflags.com/fotw/flags/ks.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "palestine-1999-display",
+      "publisher": "Flags of the World",
+      "title": "Palestine — Introduction and note from the Palestinian representative office in Bucharest",
+      "url": "https://www.crwflags.com/fotw/flags/ps.html#int",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "pa-basic-law",
+      "publisher": "Palestinian Legislative Council (English text archived at The Palestinian Basic Law)",
+      "title": "2002 Basic Law",
+      "url": "https://www.palestinianbasiclaw.org/basic-law/2002-basic-law",
+      "accessed_on": "2026-12-10",
+      "edition": "English translation"
+    },
+    {
+      "id": "sahrawi-1999-constitution",
+      "publisher": "Sahrawi Arab Democratic Republic (Spanish text archived by CRT Educazione)",
+      "title": "Constitución de la República Árabe Saharaui Democrática (1999)",
+      "url": "https://www.crteducazione.org/wp-content/uploads/2025/03/ESH_Constitution_1999_ES.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Spanish translation, 1999 text"
+    },
+    {
+      "id": "sahrawi-vexillology",
+      "publisher": "Flags of the World",
+      "title": "Western Sahara — Flags of the Sahrawi Arab Democratic Republic",
+      "url": "https://www.crwflags.com/fotw/flags/eh.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "sahara-feb-2000",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2000/131 — Situation Concerning Western Sahara",
+      "url": "https://digitallibrary.un.org/record/407921/files/S_2000_131-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-02-17"
+    },
+    {
+      "id": "fr-yugoslavia-flag",
+      "publisher": "Flags of the World",
+      "title": "Yugoslavia (1992–2003)",
+      "url": "https://www.crwflags.com/fotw/flags/yu.html",
+      "accessed_on": "2026-12-10",
+      "edition": "Technical colour comparison cites Album des Pavillons (2000)"
+    },
+    {
+      "id": "timor-constitution",
+      "publisher": "Democratic Republic of Timor-Leste",
+      "title": "Constitution of the Democratic Republic of Timor-Leste",
+      "url": "https://timor-leste.gov.tl/wp-content/uploads/2010/03/Constitution_RDTL_ENG.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "English translation"
+    },
+    {
+      "id": "untaet-design-2002",
+      "publisher": "Flags of the World",
+      "title": "UNTAET specifications for the East Timor national flag",
+      "url": "https://www.crwflags.com/fotw/flags/tl%27un.html",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "kos-opening-symbol-administration",
+      "record_set": "kos-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "flag.administrative-entity",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "UNMIK",
+      "citations": [
+        {
+          "source_id": "un-1244",
+          "locator": "operative paragraphs 10–11"
+        }
+      ]
+    },
+    {
+      "id": "kos-opening-symbol-un-symbol",
+      "record_set": "kos-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "flag.administration-design",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "White United Nations emblem centred on a light blue field.",
+      "citations": [
+        {
+          "source_id": "un-1244",
+          "locator": "operative paragraphs 10–11"
+        },
+        {
+          "source_id": "un-flag-code",
+          "locator": "Flag Code arts. 1 and 4(2); Regulations § 1, proportions"
+        }
+      ],
+      "notes": "Obecné pravidlo pro jednotky jednající jménem OSN a symbol správce UNMIK. Specifický snímek vyvěšení k výchozímu datu zůstává k ověření."
+    },
+    {
+      "id": "kos-opening-symbol-un-artwork-rights",
+      "record_set": "kos-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "flag.artwork-use-rule",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The contemporary UN Flag Code restricts commercial uses and requires prior written consent of the Secretary-General for manufacture for sale.",
+      "citations": [
+        {
+          "source_id": "un-flag-code",
+          "locator": "Flag Code arts. 7 and 9"
+        }
+      ],
+      "notes": "Pravidla historicky účinná k výchozímu datu. Před dalším použitím vyobrazení ověřit aktuální pravidla OSN."
+    },
+    {
+      "id": "tls-opening-symbol-administration",
+      "record_set": "tls-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "flag.administrative-entity",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "UNTAET",
+      "citations": [
+        {
+          "source_id": "un-1272",
+          "locator": "operative paragraphs 1–2 and 6"
+        }
+      ]
+    },
+    {
+      "id": "tls-opening-symbol-un-symbol",
+      "record_set": "tls-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "flag.administration-design",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "White United Nations emblem centred on a light blue field.",
+      "citations": [
+        {
+          "source_id": "un-1272",
+          "locator": "operative paragraphs 1–2 and 6"
+        },
+        {
+          "source_id": "un-flag-code",
+          "locator": "Flag Code arts. 1 and 4(2); Regulations § 1, proportions"
+        }
+      ],
+      "notes": "Obecné pravidlo pro jednotky jednající jménem OSN a symbol správce UNTAET. Specifický snímek vyvěšení k výchozímu datu zůstává k ověření."
+    },
+    {
+      "id": "tls-opening-symbol-un-artwork-rights",
+      "record_set": "tls-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "flag.artwork-use-rule",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The contemporary UN Flag Code restricts commercial uses and requires prior written consent of the Secretary-General for manufacture for sale.",
+      "citations": [
+        {
+          "source_id": "un-flag-code",
+          "locator": "Flag Code arts. 7 and 9"
+        }
+      ],
+      "notes": "Pravidla historicky účinná k výchozímu datu. Před dalším použitím vyobrazení ověřit aktuální pravidla OSN."
+    },
+    {
+      "id": "kos-opening-symbol-later-symbol",
+      "record_set": "kos-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "flag.later-state-design",
+      "period": {
+        "kind": "event",
+        "start": "2008-02-17",
+        "end": "2008-02-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Blue field with a gold map of Kosovo below an arc of six white stars.",
+      "citations": [
+        {
+          "source_id": "kosovo-2008-flag",
+          "locator": "Flag and arms of Kosovo, February 2008; background and adoption notes"
+        }
+      ],
+      "notes": "Pozdější symbol vázaný na vyhlášení nezávislosti roku 2008."
+    },
+    {
+      "id": "tls-opening-symbol-later-symbol",
+      "record_set": "tls-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "flag.later-state-design",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-20",
+        "end": "2002-05-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Red field, yellow and black triangles at the hoist, and a white five-pointed star inside the black triangle.",
+      "citations": [
+        {
+          "source_id": "timor-constitution",
+          "locator": "Sections 14–15 and 170"
+        },
+        {
+          "source_id": "untaet-design-2002",
+          "locator": "Andrew Leith, Independence Day Celebrations Committee, 13 May 2002; Construction sheet"
+        }
+      ],
+      "notes": "Článek 170 datuje účinnost ústavy. Dobové technické podklady UNTAET vážou tuto specifikaci na oslavy nezávislosti."
+    },
+    {
+      "id": "psx-opening-symbol-display",
+      "record_set": "psx-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "Palestinian representative authority",
+        "mapping": "partial"
+      },
+      "metric": "flag.reported-representative-design",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Horizontal black, white and green bands, with a red triangle at the hoist pointing into the white band.",
+      "citations": [
+        {
+          "source_id": "palestine-1999-display",
+          "locator": "Introduction, Al Bitar (Palestinian Embassy at Bucharest), 15 February 1999"
+        }
+      ],
+      "notes": "Dobové svědectví popisuje běžnou vlajku palestinských zastoupení a souběžnou existenci úřední a prezidentské varianty. Statutární poměry a barvy pro rok 2000 vyžadují původní rozhodnutí PLO."
+    },
+    {
+      "id": "psx-opening-symbol-basic-law",
+      "record_set": "psx-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "Palestinian National Authority",
+        "mapping": "exact"
+      },
+      "metric": "flag.later-statutory-reference",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-29",
+        "end": "2002-05-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Official four-colour flag in the dimensions and measurements approved by the Palestine Liberation Organization.",
+      "citations": [
+        {
+          "source_id": "pa-basic-law",
+          "locator": "Article 8 and ratification note"
+        }
+      ],
+      "notes": "Datum ratifikace doložené tímto vydáním. Doklad k roku 2000 tvoří samostatné svědectví o užívání."
+    },
+    {
+      "id": "sah-opening-symbol-constitution",
+      "record_set": "sah-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "SAH",
+        "source_label": "Sahrawi Arab Democratic Republic",
+        "mapping": "partial"
+      },
+      "metric": "flag.legal-reference",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The SADR flag, anthem and emblem are defined by law.",
+      "citations": [
+        {
+          "source_id": "sahrawi-1999-constitution",
+          "locator": "Article 5"
+        }
+      ],
+      "notes": "Ústavní odkaz na zákon. Ve vydání ústavy přesný popis a geometrie vlajky chybí."
+    },
+    {
+      "id": "sah-opening-symbol-reported-design",
+      "record_set": "sah-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "SAH",
+        "source_label": "Sahrawi Arab Democratic Republic / Frente POLISARIO",
+        "mapping": "partial"
+      },
+      "metric": "flag.reported-representative-design",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Horizontal black, white and green bands, red triangle at the hoist, and a crescent and star on the white band.",
+      "citations": [
+        {
+          "source_id": "sahrawi-vexillology",
+          "locator": "Flag description and historical notes by Stuart Notholt, 9 February 1996, and Jaume Ollé, 23 August 1998"
+        }
+      ],
+      "notes": "Dobové vexilologické svědectví. Nutno ověřit zákonné proporce i symboly souběžné marocké správy v oblasti západně od bermu."
+    },
+    {
+      "id": "sah-opening-symbol-territorial-scope",
+      "record_set": "sah-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "SAH",
+        "source_label": "Western Sahara",
+        "mapping": "partial"
+      },
+      "metric": "flag.territorial-scope-condition",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The settlement process involved Morocco and the Frente POLISARIO and distinguished areas east and west of the berm.",
+      "citations": [
+        {
+          "source_id": "sahara-feb-2000",
+          "locator": "printed pp. 1 and 4, paragraphs 1, 13–14"
+        }
+      ],
+      "notes": "Politický kontext omezuje přiřazení vlajky SADR k jedinému hernímu regionu."
+    },
+    {
+      "id": "srb-opening-symbol-flag-1992",
+      "record_set": "srb-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Federal Republic of Yugoslavia",
+        "mapping": "exact"
+      },
+      "metric": "flag.reported-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "1992-04-27",
+        "end": "1992-04-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1992-04-27",
+      "citations": [
+        {
+          "source_id": "fr-yugoslavia-flag",
+          "locator": "Flag of Yugoslavia, 1992–2003, caption and adoption note"
+        }
+      ],
+      "notes": "Datum uvádí specializovaný zdroj. Číslo původního předpisu zatím chybí."
+    },
+    {
+      "id": "srb-opening-symbol-design",
+      "record_set": "srb-opening-symbol",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Federal Republic of Yugoslavia",
+        "mapping": "exact"
+      },
+      "metric": "flag.state-design",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Horizontal blue, white and red tricolour in 1:2 proportions.",
+      "citations": [
+        {
+          "source_id": "fr-yugoslavia-flag",
+          "locator": "Flag of Yugoslavia, 1992–2003, proportion, description and use"
+        }
+      ],
+      "notes": "Dobové srovnání barev vychází z Album des Pavillons 2000 zprostředkovaného vexilologickým přehledem. Poměr je výška ku délce."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové snímky vyvěšení vlajky OSN na konkrétních správních budovách UNMIK a UNTAET. Ověřit aktuální práva pro případné převzetí vyobrazení.",
+    "Ověřit původní předpisy SADR, PLO a SRJ pro vlajky a práva k vyobrazením. U Západní Sahary doplnit dobové použití marockých symbolů a přesný zeměpisný rozsah.",
+    "Navázat dávkou o českých krajských vlajkách a pozdějších změnách."
+  ]
+}
