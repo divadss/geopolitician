@@ -7,7 +7,7 @@ m4-military-bases	open	2026-12-10	-	-	Zmapovat dobové základny a regionální 
 m4-force-inventories	open	2026-12-10	-	-	Dohledat dobové počty personálu a techniky, umístění po regionech, herní úrovně techniky a státní souhrny jaderných hlavic včetně hostitelských států.
 m4-equipment-models	open	2026-12-10	-	-	Dohledat seznamy modelů a činné počty pro všechny země World 2000 k 1. 1. 2000 a ohodnotit každý model na společné škále 0–100. Začít Českem a Slovenskem.
 m4-force-readiness	open	2026-12-10	-	-	Doložit výchozí strukturu složek, obsazenost, výcvik a podíl provozuschopné techniky v dobových souhrnech.
-m4-mobilization	open	2026-12-10	-	-	Doložit zákony a průběh služby, typy záloh, vycvičené rezervy a historická souhrnná povolání a propuštění.
+m4-mobilization	partial	2026-12-10	inbox/m4-mobilization/cze-svk-civil-service-statutes-1995-2006/packet.json	Devět ověřených právních údajů o české a slovenské civilní službě, včetně stavu k 1. lednu 2000 a dat zrušení.	Úplné tehdy účinné znění českého zákona, veřejné počty účastníků civilní služby a další státy. Další otázky pořadníku o zálohách a povolávání zůstávají otevřené.
 m4-military-support	open	2026-12-10	-	-	Dohledat dobové národní souhrny dopravy, servisní a zdravotnické podpory a podklady pro herní kategorie mobility.
 m4-air-defense	open	2026-12-10	-	-	Zpracovat veřejné historické státní počty PVO a inventáře letectva podle rolí, včetně použitelného srovnání.
 m4-naval-readiness	open	2026-12-10	-	-	Ověřit aktivní a rezervní plavidla po třídách, pomocné lodě, námořní letectvo a rozsah personálu.

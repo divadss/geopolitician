@@ -1,0 +1,285 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-mobilization",
+  "batch_id": "cze-svk-civil-service-statutes-1995-2006",
+  "state": "ready",
+  "summary": "Dobová právní opora civilní služby v Česku a na Slovensku a datované ukončení obou režimů. V Česku se liší účinnost přechodného ustanovení, konec samotného výkonu a zrušení zákona.",
+  "sources": [
+    {
+      "id": "cz-law-218-1999",
+      "publisher": "Parlament České republiky, přepis Sbírky zákonů v nakladatelství Sagit",
+      "title": "Zákon č. 218/1999 Sb., původní znění",
+      "url": "https://www.sagit.cz/info/sb99218",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cz-law-587-2004",
+      "publisher": "Parlament České republiky, přepis Sbírky zákonů v nakladatelství Sagit",
+      "title": "Zákon č. 587/2004 Sb. o zrušení civilní služby",
+      "url": "https://www.sagit.cz/info/sb04587",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "sk-law-207-1995",
+      "publisher": "Zbierka zákonov Slovenskej republiky, Slov-Lex",
+      "title": "Zákon č. 207/1995 Z. z. o civilnej službe, vyhlášené znění",
+      "url": "https://static.slov-lex.sk/pdf/SK/ZZ/1995/207/ZZ_1995_207.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "sk-law-569-2005",
+      "publisher": "Zbierka zákonov Slovenskej republiky, Slov-Lex",
+      "title": "Zákon č. 569/2005 Z. z., znění účinné od 1. ledna 2006",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2005/569/20060101.html",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-civil-service-2000-opening-law",
+      "record_set": "cze-civil-service-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.legal-basis",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "18/1992 Sb.",
+      "citations": [
+        {
+          "source_id": "cz-law-218-1999",
+          "locator": "§ 4 odst. 1 písm. d), poznámka 4 a § 52"
+        },
+        {
+          "source_id": "cz-law-587-2004",
+          "locator": "§ 4 bod 1"
+        }
+      ],
+      "notes": "Dobové znění č. 218/1999 Sb. výslovně odkazuje na civilní službu podle č. 18/1992 Sb."
+    },
+    {
+      "id": "cze-civil-service-2000-opening-recognized",
+      "record_set": "cze-civil-service-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.recognized",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "cz-law-218-1999",
+          "locator": "§ 4 odst. 1 písm. d), účinnost od 1. prosince 1999"
+        }
+      ],
+      "notes": "Toto znění spojovalo nástup k civilní službě, zproštění nebo prominutí s právním účinkem podle § 4."
+    },
+    {
+      "id": "cze-civil-service-abolition-2004-provision-effective",
+      "record_set": "cze-civil-service-abolition-2004",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.legislation.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2004-12-01",
+        "end": "2004-12-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2004-12-01",
+      "citations": [
+        {
+          "source_id": "cz-law-587-2004",
+          "locator": "§ 17 ve spojení s § 1 a § 3 odst. 1"
+        }
+      ],
+      "notes": "Výjimečná účinnost ustanovení upravujících konec výkonu a zastavení řízení."
+    },
+    {
+      "id": "cze-civil-service-abolition-2004-performance-ends",
+      "record_set": "cze-civil-service-abolition-2004",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.performance-end-date",
+      "period": {
+        "kind": "event",
+        "start": "2004-12-22",
+        "end": "2004-12-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2004-12-22",
+      "citations": [
+        {
+          "source_id": "cz-law-587-2004",
+          "locator": "§ 1 odst. 1 a 2"
+        }
+      ],
+      "notes": "K tomuto dni dosavadní výkon skončil a nevykonaná část byla prominuta."
+    },
+    {
+      "id": "cze-civil-service-abolition-2004-law-repealed",
+      "record_set": "cze-civil-service-abolition-2004",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.legislation.repeal-date",
+      "period": {
+        "kind": "event",
+        "start": "2005-01-01",
+        "end": "2005-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2005-01-01",
+      "citations": [
+        {
+          "source_id": "cz-law-587-2004",
+          "locator": "§ 4 bod 1 a § 17"
+        }
+      ],
+      "notes": "Zrušení zákona č. 18/1992 Sb. a obecná účinnost zákona č. 587/2004 Sb."
+    },
+    {
+      "id": "svk-civil-service-1995-law-effective",
+      "record_set": "svk-civil-service-1995",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.legislation.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1995-10-04",
+        "end": "1995-10-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1995-10-04",
+      "citations": [
+        {
+          "source_id": "sk-law-207-1995",
+          "locator": "Záhlaví: Vyhlásené 04.10.1995; čl. V: účinnosť dňom vyhlásenia"
+        }
+      ],
+      "notes": "Zákon č. 207/1995 Z. z. nabyl účinnosti vyhlášením."
+    },
+    {
+      "id": "svk-civil-service-2000-opening-law",
+      "record_set": "svk-civil-service-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.legal-basis",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "207/1995 Z. z.",
+      "citations": [
+        {
+          "source_id": "sk-law-207-1995",
+          "locator": "Čl. I § 1 odst. 1 a čl. V"
+        },
+        {
+          "source_id": "sk-law-569-2005",
+          "locator": "§ 17, zrušené znění s pozdějšími novelami"
+        }
+      ],
+      "notes": "Zákon zakotvoval civilní službu pro případ odmítnutí z důvodů svědomí nebo náboženského vyznání."
+    },
+    {
+      "id": "svk-civil-service-2000-civil-employers",
+      "record_set": "svk-civil-service-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.civil-employer-categories",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "state-and-municipal-employers",
+      "citations": [
+        {
+          "source_id": "sk-law-207-1995",
+          "locator": "Čl. I § 1 odst. 3 a 4"
+        }
+      ],
+      "notes": "Ustanovení výslovně uvádí zaměstnavatelské organizace státu a obcí mezi místy civilní služby."
+    },
+    {
+      "id": "svk-civil-service-abolition-2006-law-repealed",
+      "record_set": "svk-civil-service-abolition-2006",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.legislation.repeal-date",
+      "period": {
+        "kind": "event",
+        "start": "2006-01-01",
+        "end": "2006-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2006-01-01",
+      "citations": [
+        {
+          "source_id": "sk-law-569-2005",
+          "locator": "§§ 17–18"
+        }
+      ],
+      "notes": "Datum zrušení zákona č. 207/1995 Z. z. podle nového zákona."
+    }
+  ],
+  "open_questions": [
+    "Dohledat úplné znění českého zákona č. 18/1992 Sb. ve znění k 1. lednu 2000 a dobové veřejné statistiky civilní služby.",
+    "Ověřit obecné zásady civilní služby v dalších státech v dobových veřejných právních pramenech."
+  ]
+}
