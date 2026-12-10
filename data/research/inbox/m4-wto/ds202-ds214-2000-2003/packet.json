@@ -49,6 +49,14 @@
       "title": "WTO Dispute Settlement — Key facts data for DS202 and DS214",
       "url": "https://www.wto.org/library/disputes/ds_dates_array.js",
       "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "panel-ds202",
+      "publisher": "World Trade Organization",
+      "title": "WT/DS202/R, Report of the Panel",
+      "url": "https://www.wto.org/english/tratop_e/dispu_e/202r_a_e.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-10-29"
     }
   ],
   "records": [
@@ -374,9 +382,13 @@
         {
           "source_id": "wto-ds202",
           "locator": "Panel and Appellate Body proceedings, first paragraph"
+        },
+        {
+          "source_id": "panel-ds202",
+          "locator": "paragraph 1.6 and footnote 5"
         }
       ],
-      "notes": "Datum z textové chronologie WTO. Odlišný údaj v tabulce WTO je uveden samostatně, oba ponechat k ověření proti oznámení o složení panelu."
+      "notes": "Zpráva panelu potvrzuje 22. ledna 2001. Hodnota 22. června v datech tabulky WTO je evidována jako rozpor ve zdroji."
     },
     {
       "id": "ds202-panel-composed-table",
@@ -387,7 +399,7 @@
         "source_label": "United States — Line Pipe",
         "mapping": "exact"
       },
-      "metric": "trade-dispute.panel-composition-date",
+      "metric": "trade-dispute.panel-composition-date-reported",
       "period": {
         "kind": "event",
         "start": "2001-06-22",
@@ -400,9 +412,13 @@
         {
           "source_id": "wto-dispute-dates",
           "locator": "ds_dates_array[202].panel_comp"
+        },
+        {
+          "source_id": "panel-ds202",
+          "locator": "paragraph 1.6 and footnote 5"
         }
       ],
-      "notes": "Datum ze zdrojových dat tabulky Key facts. Odlišný údaj v textové chronologii WTO je uveden samostatně."
+      "notes": "Tabulka WTO má v příslušném poli 22. června 2001. Primární zpráva panelu potvrzuje 22. ledna 2001, které je evidováno jako vlastní procesní událost."
     },
     {
       "id": "ds202-product",
@@ -791,8 +807,7 @@
     }
   ],
   "open_questions": [
-    "Dohledat primární oznámení WT/DS202/5 a ověřit, zda následoval jiný úkon ke složení panelu. Dva oficiální výstupy WTO uvádějí různá data.",
-    "Ověřit použitou základní sazbu USA pro korejské výrobky pod 7306.10.10 a 7306.10.50 v dobových vydáních HTS a změny režimu pro Koreu po jednáních v roce 2002.",
-    "Doplnit položky a sazby americké kvóty pro ocelový drát a ověřit, zda existuje samostatné procesní ukončení DS214."
+    "Základní sazby a primární ověření složení panelu shrnuje doplňující dávka steel-safeguard-verification.",
+    "Formální ukončení DS214 v evidenci WTO zůstává otevřené. Doplnit měsíční dovozní hodnoty, výběr cla a čerpání kvót."
   ]
 }

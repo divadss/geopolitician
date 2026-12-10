@@ -1,0 +1,551 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-wto",
+  "batch_id": "ltu-mda-arm-mkd-accessions-2001-2003",
+  "state": "ready",
+  "summary": "Zbývající přístupy ke WTO v letech 2001 až 2003. Doplňují dvojici Čína a Chinese Taipei.",
+  "sources": [
+    {
+      "id": "wto-accession-ltu",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Lithuania",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_lituanie_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-mda",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Republic of Moldova",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_moldova_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-arm",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Armenia",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_armenie_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-mkd",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: North Macedonia",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_macedoine_e.htm",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "wto-accession-ltu-approved",
+      "record_set": "wto-accession-ltu",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-08",
+        "end": "2000-12-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-12-08",
+      "citations": [
+        {
+          "source_id": "wto-accession-ltu",
+          "locator": "V, Ministerial Conference/General Council Decision, WT/ACC/LTU/53"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ltu-protocol",
+      "record_set": "wto-accession-ltu",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-08",
+        "end": "2000-12-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/ACC/LTU/54",
+      "citations": [
+        {
+          "source_id": "wto-accession-ltu",
+          "locator": "V, Protocol of Accession"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ltu-accepted",
+      "record_set": "wto-accession-ltu",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-01",
+        "end": "2001-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-05-01",
+      "citations": [
+        {
+          "source_id": "wto-accession-ltu",
+          "locator": "VII, Instrument of Acceptance, WT/LET/393"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ltu-joined",
+      "record_set": "wto-accession-ltu",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-31",
+        "end": "2001-05-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-05-31",
+      "citations": [
+        {
+          "source_id": "wto-accession-ltu",
+          "locator": "VIII, Date of Membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ltu-ordinal",
+      "record_set": "wto-accession-ltu",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-31",
+        "end": "2001-05-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 141,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-ltu",
+          "locator": "VIII, Date of Membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mda-approved",
+      "record_set": "wto-accession-mda",
+      "subject": {
+        "kind": "government",
+        "id": "MDA",
+        "source_label": "Republic of Moldova",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-08",
+        "end": "2001-05-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-05-08",
+      "citations": [
+        {
+          "source_id": "wto-accession-mda",
+          "locator": "V, Ministerial Conference/General Council Decision, WT/ACC/MOL/39"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mda-protocol",
+      "record_set": "wto-accession-mda",
+      "subject": {
+        "kind": "government",
+        "id": "MDA",
+        "source_label": "Republic of Moldova",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-08",
+        "end": "2001-05-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/ACC/MOL/40",
+      "citations": [
+        {
+          "source_id": "wto-accession-mda",
+          "locator": "V, Protocol of Accession"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mda-accepted",
+      "record_set": "wto-accession-mda",
+      "subject": {
+        "kind": "government",
+        "id": "MDA",
+        "source_label": "Republic of Moldova",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-26",
+        "end": "2001-06-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-06-26",
+      "citations": [
+        {
+          "source_id": "wto-accession-mda",
+          "locator": "VII, Instrument of Acceptance, WT/LET/399"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mda-joined",
+      "record_set": "wto-accession-mda",
+      "subject": {
+        "kind": "government",
+        "id": "MDA",
+        "source_label": "Republic of Moldova",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-26",
+        "end": "2001-07-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-07-26",
+      "citations": [
+        {
+          "source_id": "wto-accession-mda",
+          "locator": "VIII, Date of Membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mda-ordinal",
+      "record_set": "wto-accession-mda",
+      "subject": {
+        "kind": "government",
+        "id": "MDA",
+        "source_label": "Republic of Moldova",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-26",
+        "end": "2001-07-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 142,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-mda",
+          "locator": "VIII, Date of Membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-arm-approved",
+      "record_set": "wto-accession-arm",
+      "subject": {
+        "kind": "government",
+        "id": "ARM",
+        "source_label": "Armenia",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-10",
+        "end": "2002-12-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-10",
+      "citations": [
+        {
+          "source_id": "wto-accession-arm",
+          "locator": "V, Ministerial Conference/General Council Decision, WT/L/506"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-arm-protocol",
+      "record_set": "wto-accession-arm",
+      "subject": {
+        "kind": "government",
+        "id": "ARM",
+        "source_label": "Armenia",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-10",
+        "end": "2002-12-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/506",
+      "citations": [
+        {
+          "source_id": "wto-accession-arm",
+          "locator": "V, Protocol of Accession"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-arm-accepted",
+      "record_set": "wto-accession-arm",
+      "subject": {
+        "kind": "government",
+        "id": "ARM",
+        "source_label": "Armenia",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-06",
+        "end": "2003-01-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-01-06",
+      "citations": [
+        {
+          "source_id": "wto-accession-arm",
+          "locator": "VII, Instrument of Acceptance, WT/LET/436"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-arm-joined",
+      "record_set": "wto-accession-arm",
+      "subject": {
+        "kind": "government",
+        "id": "ARM",
+        "source_label": "Armenia",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-02-05",
+        "end": "2003-02-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-02-05",
+      "citations": [
+        {
+          "source_id": "wto-accession-arm",
+          "locator": "VIII, Date of Membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-arm-ordinal",
+      "record_set": "wto-accession-arm",
+      "subject": {
+        "kind": "government",
+        "id": "ARM",
+        "source_label": "Armenia",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2003-02-05",
+        "end": "2003-02-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 145,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-arm",
+          "locator": "VIII, Date of Membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-mkd-approved",
+      "record_set": "wto-accession-mkd",
+      "subject": {
+        "kind": "government",
+        "id": "MKD",
+        "source_label": "North Macedonia",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-15",
+        "end": "2002-10-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-10-15",
+      "citations": [
+        {
+          "source_id": "wto-accession-mkd",
+          "locator": "V, Ministerial Conference/General Council Decision, WT/L/494"
+        }
+      ],
+      "notes": "Název North Macedonia používá současný přehled WTO. Dobové označení je třeba převzít z protokolu WT/L/494."
+    },
+    {
+      "id": "wto-accession-mkd-protocol",
+      "record_set": "wto-accession-mkd",
+      "subject": {
+        "kind": "government",
+        "id": "MKD",
+        "source_label": "North Macedonia",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-15",
+        "end": "2002-10-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/494",
+      "citations": [
+        {
+          "source_id": "wto-accession-mkd",
+          "locator": "V, Protocol of Accession"
+        }
+      ],
+      "notes": "Název North Macedonia používá současný přehled WTO. Dobové označení je třeba převzít z protokolu WT/L/494."
+    },
+    {
+      "id": "wto-accession-mkd-accepted",
+      "record_set": "wto-accession-mkd",
+      "subject": {
+        "kind": "government",
+        "id": "MKD",
+        "source_label": "North Macedonia",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-03-05",
+        "end": "2003-03-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-03-05",
+      "citations": [
+        {
+          "source_id": "wto-accession-mkd",
+          "locator": "VII, Instrument of Acceptance, WT/LET/439"
+        }
+      ],
+      "notes": "Název North Macedonia používá současný přehled WTO. Dobové označení je třeba převzít z protokolu WT/L/494."
+    },
+    {
+      "id": "wto-accession-mkd-joined",
+      "record_set": "wto-accession-mkd",
+      "subject": {
+        "kind": "government",
+        "id": "MKD",
+        "source_label": "North Macedonia",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-04",
+        "end": "2003-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-04-04",
+      "citations": [
+        {
+          "source_id": "wto-accession-mkd",
+          "locator": "VIII, Date of Membership"
+        }
+      ],
+      "notes": "Název North Macedonia používá současný přehled WTO. Dobové označení je třeba převzít z protokolu WT/L/494."
+    },
+    {
+      "id": "wto-accession-mkd-ordinal",
+      "record_set": "wto-accession-mkd",
+      "subject": {
+        "kind": "government",
+        "id": "MKD",
+        "source_label": "North Macedonia",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-04",
+        "end": "2003-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 146,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-mkd",
+          "locator": "VIII, Date of Membership"
+        }
+      ],
+      "notes": "Název North Macedonia používá současný přehled WTO. Dobové označení je třeba převzít z protokolu WT/L/494."
+    }
+  ],
+  "open_questions": [
+    "Pokrytí pozdějších přístupů začíná rokem 2004."
+  ]
+}

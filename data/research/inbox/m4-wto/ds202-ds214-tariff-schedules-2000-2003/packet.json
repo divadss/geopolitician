@@ -1,0 +1,665 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-wto",
+  "batch_id": "ds202-ds214-tariff-schedules-2000-2003",
+  "state": "ready",
+  "summary": "Právní celní sazebníky USA pro ocelový drát v DS214 a provedení dohody s Koreou v DS202. Jednotky a kvótová období odpovídají přílohám proklamací.",
+  "sources": [
+    {
+      "id": "proclamation-7273",
+      "publisher": "President of the United States / Federal Register",
+      "title": "Proclamation 7273: To Facilitate Positive Adjustment to Competition From Imports of Certain Steel Wire Rod",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2000-02-18/pdf/00-4198.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-02-18",
+      "edition": "65 FR 8621–8627"
+    },
+    {
+      "id": "korean-line-pipe-2002",
+      "publisher": "President of the United States / Federal Register",
+      "title": "Proclamation 7585: To Implement an Agreement Regarding Imports of Line Pipe Under Section 203 of the Trade Act of 1974",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2002-08-30/pdf/02-22502.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-08-30",
+      "edition": "67 FR 56207–56210"
+    }
+  ],
+  "records": [
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-approval",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.proclamation-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-02-16",
+        "end": "2000-02-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-02-16",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8621, heading"
+        }
+      ]
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-valid",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-01",
+        "end": "2000-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-03-01",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8623, operative paragraph 8"
+        }
+      ]
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-7213-91",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.tariff-line",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-01",
+        "end": "2000-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "7213.91",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8622, operative paragraphs 1–2 and Annex"
+        }
+      ]
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-7213-99",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.tariff-line",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-01",
+        "end": "2000-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "7213.99",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8622, operative paragraphs 1–2 and Annex"
+        }
+      ]
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-7227-20",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.tariff-line",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-01",
+        "end": "2000-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "7227.20",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8622, operative paragraphs 1–2 and Annex"
+        }
+      ]
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-7227-90-60",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.tariff-line",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-01",
+        "end": "2000-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "7227.90.60",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8622, operative paragraphs 1–2 and Annex"
+        }
+      ]
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-year-1-quota",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.annual-duty-exempt-volume",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2001-02-28",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1433351886,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8625–8626, Annex, tariff-rate quota year 1"
+        }
+      ],
+      "notes": "Souhrn pro objem se základní sazbou. Produkty z Kanady a Mexika byly mimo kvótu. Poslední čtvrtletí čerpá zbylý objem."
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-year-1-quarter",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.initial-quarter-duty-exempt-volume",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2001-02-28",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 477783962,
+      "unit": "kg_per_quarter",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8625–8626, Annex, tariff-rate quota year 1"
+        }
+      ],
+      "notes": "Stejný limit pro každé z prvních tří čtvrtletí kvótového roku."
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-year-1-in-quota-rate",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.in-quota-additional-duty-rate",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2001-02-28",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8625–8626, Annex, tariff-rate quota year 1"
+        }
+      ],
+      "notes": "V kvótě zůstává dříve platné základní clo. Nula je samotná ochranná přirážka."
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-year-1-over-quota-rate",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.over-quota-additional-duty-rate",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2001-02-28",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 10,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8625–8626, Annex, tariff-rate quota year 1, HTS 9903.72.05"
+        }
+      ],
+      "notes": "Dodatečné clo nad základní sazbu ve sloupcích General a Rates of Duty 2. Sazba v procentech hodnoty se nepřevádí na pevnou měnovou částku."
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-year-2-quota",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.annual-duty-exempt-volume",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2002-02-28",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1462018923,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8626–8626, Annex, tariff-rate quota year 2"
+        }
+      ],
+      "notes": "Souhrn pro objem se základní sazbou. Produkty z Kanady a Mexika byly mimo kvótu. Poslední čtvrtletí čerpá zbylý objem."
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-year-2-quarter",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.initial-quarter-duty-exempt-volume",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2002-02-28",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 487339641,
+      "unit": "kg_per_quarter",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8626–8626, Annex, tariff-rate quota year 2"
+        }
+      ],
+      "notes": "Stejný limit pro každé z prvních tří čtvrtletí kvótového roku."
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-year-2-in-quota-rate",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.in-quota-additional-duty-rate",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2002-02-28",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8626–8626, Annex, tariff-rate quota year 2"
+        }
+      ],
+      "notes": "V kvótě zůstává dříve platné základní clo. Nula je samotná ochranná přirážka."
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-year-2-over-quota-rate",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.over-quota-additional-duty-rate",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2002-02-28",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 7.5,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8626–8626, Annex, tariff-rate quota year 2, HTS 9903.72.10"
+        }
+      ],
+      "notes": "Dodatečné clo nad základní sazbu ve sloupcích General a Rates of Duty 2. Sazba v procentech hodnoty se nepřevádí na pevnou měnovou částku."
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-year-3-quota",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.annual-duty-exempt-volume",
+      "period": {
+        "kind": "interval",
+        "start": "2002-03-01",
+        "end": "2003-03-01",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1491259302,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8626–8627, Annex, tariff-rate quota year 3"
+        }
+      ],
+      "notes": "Souhrn pro objem se základní sazbou. Produkty z Kanady a Mexika byly mimo kvótu. Poslední čtvrtletí čerpá zbylý objem."
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-year-3-quarter",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.initial-quarter-duty-exempt-volume",
+      "period": {
+        "kind": "interval",
+        "start": "2002-03-01",
+        "end": "2003-03-01",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 497086434,
+      "unit": "kg_per_quarter",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8626–8627, Annex, tariff-rate quota year 3"
+        }
+      ],
+      "notes": "Stejný limit pro každé z prvních tří čtvrtletí kvótového roku."
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-year-3-in-quota-rate",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.in-quota-additional-duty-rate",
+      "period": {
+        "kind": "interval",
+        "start": "2002-03-01",
+        "end": "2003-03-01",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8626–8627, Annex, tariff-rate quota year 3"
+        }
+      ],
+      "notes": "V kvótě zůstává dříve platné základní clo. Nula je samotná ochranná přirážka."
+    },
+    {
+      "id": "ds214-steel-wire-rod-tariff-quota-year-3-over-quota-rate",
+      "record_set": "ds214-steel-wire-rod-tariff-quota",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "Steel wire rod safeguard",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.over-quota-additional-duty-rate",
+      "period": {
+        "kind": "interval",
+        "start": "2002-03-01",
+        "end": "2003-03-01",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "proclamation-7273",
+          "locator": "65 FR 8626–8627, Annex, tariff-rate quota year 3, HTS 9903.72.15"
+        }
+      ],
+      "notes": "Dodatečné clo nad základní sazbu ve sloupcích General a Rates of Duty 2. Sazba v procentech hodnoty se nepřevádí na pevnou měnovou částku."
+    },
+    {
+      "id": "ds202-korean-line-pipe-amendment-agreed",
+      "record_set": "ds202-korean-line-pipe-amendment",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "Circular welded carbon quality line pipe from Korea",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-07-29",
+        "end": "2002-07-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-07-29",
+      "citations": [
+        {
+          "source_id": "korean-line-pipe-2002",
+          "locator": "67 FR 56207, recital 3"
+        }
+      ]
+    },
+    {
+      "id": "ds202-korean-line-pipe-amendment-effective",
+      "record_set": "ds202-korean-line-pipe-amendment",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "Circular welded carbon quality line pipe from Korea",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.adjustment-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-01",
+        "end": "2002-09-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-09-01",
+      "citations": [
+        {
+          "source_id": "korean-line-pipe-2002",
+          "locator": "67 FR 56207–56208, recital 4 and operative paragraph 3"
+        }
+      ],
+      "notes": "Účinnost v 00.01 EDT pro propuštění do spotřeby."
+    },
+    {
+      "id": "ds202-korean-line-pipe-amendment-march-august",
+      "record_set": "ds202-korean-line-pipe-amendment",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "Circular welded carbon quality line pipe from Korea",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.korea-duty-exempt-volume",
+      "period": {
+        "kind": "interval",
+        "start": "2002-03-01",
+        "end": "2002-08-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 8164663,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "korean-line-pipe-2002",
+          "locator": "67 FR 56209, Annex, HTS 9903.73.24"
+        }
+      ],
+      "notes": "Přechodný záznam v příloze odpovídá 9000 short tons."
+    },
+    {
+      "id": "ds202-korean-line-pipe-amendment-september-november",
+      "record_set": "ds202-korean-line-pipe-amendment",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "Circular welded carbon quality line pipe from Korea",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.korea-duty-exempt-volume",
+      "period": {
+        "kind": "interval",
+        "start": "2002-09-01",
+        "end": "2002-11-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 31751733,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "korean-line-pipe-2002",
+          "locator": "67 FR 56209, Annex, HTS 9903.73.25"
+        }
+      ],
+      "notes": "Kvóta pro první období po změně."
+    },
+    {
+      "id": "ds202-korean-line-pipe-amendment-december-march",
+      "record_set": "ds202-korean-line-pipe-amendment",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "Circular welded carbon quality line pipe from Korea",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.korea-duty-exempt-volume",
+      "period": {
+        "kind": "interval",
+        "start": "2002-12-01",
+        "end": "2003-03-01",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 31751733,
+      "unit": "kg",
+      "citations": [
+        {
+          "source_id": "korean-line-pipe-2002",
+          "locator": "67 FR 56209, Annex, HTS 9903.73.26"
+        }
+      ],
+      "notes": "K uvedenému základu se přičetl nevyužitý zbytek z 9903.73.25."
+    },
+    {
+      "id": "ds202-korean-line-pipe-amendment-above-quota",
+      "record_set": "ds202-korean-line-pipe-amendment",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "Circular welded carbon quality line pipe from Korea",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.korea-over-quota-additional-duty-rate",
+      "period": {
+        "kind": "interval",
+        "start": "2002-09-01",
+        "end": "2003-03-01",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 11,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "korean-line-pipe-2002",
+          "locator": "67 FR 56209, Annex, HTS 9903.73.27, Rates of Duty 1—General column"
+        }
+      ],
+      "notes": "Přirážka nad obecnou základní sazbu u 7306.10.10 nebo 7306.10.50. Před změnou pro korejský původ platil stejný příplatek 11 % po dosažení odlišného objemu."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové základní sazby HTS pro jednotlivé celní položky a použitelné preference. Přirážku a sazbu v kvótě lze určit z proklamací."
+  ]
+}
