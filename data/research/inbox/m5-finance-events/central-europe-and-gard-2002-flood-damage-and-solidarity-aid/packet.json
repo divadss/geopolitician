@@ -1,0 +1,1925 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-finance-events",
+  "batch_id": "central-europe-and-gard-2002-flood-damage-and-solidarity-aid",
+  "state": "ready",
+  "summary": "Historické škody při povodních 2002 v Česku, Rakousku, Německu a francouzském Gardu. Zpráva Komise rozlišuje škodu, způsobilé náklady, rozhodnutí, podpisy a vyplacenou pomoc.",
+  "sources": [
+    {
+      "id": "eusf-annual-2002-2003",
+      "publisher": "European Commission",
+      "title": "European Union Solidarity Fund, Annual report 2002–2003, COM(2004) 397 final",
+      "url": "https://publications.europa.eu/resource/cellar/69c54fc2-a0f0-48e8-8fda-89f636c42758.0003.03/DOC_1",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "eusf-interventions-2026",
+      "publisher": "European Commission, DG REGIO",
+      "title": "Beneficiary States of the EU Solidarity Fund Interventions since 2002, October 2026",
+      "url": "https://ec.europa.eu/regional_policy/sources/funding/solidarity-fund/Interventions_by_country+flags_update_Oct_2026.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "eusf-2019-evaluation",
+      "publisher": "European Commission",
+      "title": "Evaluation of the EU Solidarity Fund 2002–2017, Commission Staff Working Document",
+      "url": "https://ec.europa.eu/regional_policy/sources/evaluation/eusf_2002_2016/eusf_2002_2016_swd_en.pdf",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "eusf-river-flood-2002-aut-first-damage-date",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-06",
+        "end": "2002-08-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-08-06",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Austria, application assessment"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Austria, cost and amount of aid"
+        }
+      ],
+      "notes": "Datum první zaznamenané škody použité pro žádost. Datum konce povodně je samostatný údaj."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-total-damage-application-assessment",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-06",
+        "end": "2002-08-06",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 2939,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Austria, application assessment"
+        }
+      ],
+      "notes": "Částka a rozsah podle žádosti a vyhodnocení Komise. Nesčítat s odhadem z jiné verze zprávy. Hodnota z jednotlivého posouzení žádosti."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-total-damage-later-commission-summary",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-06",
+        "end": "2002-08-06",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 2900,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "Austria, 2002 flood entry"
+        }
+      ],
+      "notes": "Částka a rozsah podle žádosti a vyhodnocení Komise. Nesčítat s odhadem z jiné verze zprávy. Zaokrouhlená hodnota v pozdějším přehledu Komise."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-public-damage-application-assessment",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.damage.public-sector",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-06",
+        "end": "2002-08-06",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1448,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Austria, application assessment"
+        }
+      ],
+      "notes": "Přibližná veřejná část škody z posouzení žádosti."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-emergency-operations-eligible-cost",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.response.eligible-emergency-cost",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-06",
+        "end": "2002-08-06",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1200,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Austria, cost and amount of aid"
+        }
+      ],
+      "notes": "Odhad způsobilých nouzových operací podle přílohy zprávy, v původních jednotkách."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-emergency-operations-share",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.response.eligible-cost-share-of-damage",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-06",
+        "end": "2002-08-06",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 41,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Austria, cost and amount of aid"
+        }
+      ],
+      "notes": "Zveřejněná hodnota z přílohy. Používá zaokrouhlenou škodu a způsobilé náklady zprávy."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-eusf-eligibility-category",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.category",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-06",
+        "end": "2002-08-06",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "major",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Austria, cost and amount of aid"
+        },
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "Austria, 2002 flood entry"
+        }
+      ],
+      "notes": "Kategorie jednotlivé žádosti v tehdejším nařízení fondu."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-eusf-grant-approved",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.approved-grant",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-11",
+        "end": "2002-12-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 134,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, four grant decisions and implementation agreements, Austria"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Austria, cost and amount of aid"
+        }
+      ],
+      "notes": "Schválená částka podle rozhodnutí Komise z 11. prosince 2002."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-eusf-implementation-agreement-signed",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.implementation-agreement-signed",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-12",
+        "end": "2002-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-12",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, four grant decisions and implementation agreements, Austria"
+        }
+      ],
+      "notes": "Dohoda podepsána Komisí a ministrem přijímajícího státu 12. prosince 2002."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-eusf-grant-paid",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.paid-grant",
+      "period": {
+        "kind": "interval",
+        "start": "2002-12-01",
+        "end": "2002-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 134,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, four grant decisions and implementation agreements, Austria"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Austria, cost and amount of aid"
+        }
+      ],
+      "notes": "Zpráva potvrzuje plné vyplacení v následujících dnech po podpisu dohody. Přesný den platby neuvádí."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-eusf-aid-share-of-eligible-cost",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.grant-share-of-eligible-cost",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-06",
+        "end": "2002-08-06",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 11.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Austria, cost and amount of aid"
+        }
+      ],
+      "notes": "Publikovaný podíl schválené pomoci na způsobilých nouzových nákladech."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-eusf-aid-share-of-total-damage",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.grant-share-of-total-damage",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-06",
+        "end": "2002-08-06",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 4.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Austria, cost and amount of aid"
+        }
+      ],
+      "notes": "Publikovaný podíl schválené pomoci na celkové odhadnuté škodě."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-first-damage-date",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-08-05",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Czech Republic, application assessment"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Czech Republic, cost and amount of aid"
+        }
+      ],
+      "notes": "Datum první zaznamenané škody použité pro žádost. Datum konce povodně je samostatný údaj."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-total-damage-application-assessment",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 2341,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Czech Republic, application assessment"
+        }
+      ],
+      "notes": "Částka a rozsah podle žádosti a vyhodnocení Komise. Nesčítat s odhadem z jiné verze zprávy. Hodnota z jednotlivého posouzení žádosti."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-total-damage-later-commission-summary",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 2300,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "Czech Republic, 2002 flood entry"
+        }
+      ],
+      "notes": "Částka a rozsah podle žádosti a vyhodnocení Komise. Nesčítat s odhadem z jiné verze zprávy. Zaokrouhlená hodnota v pozdějším přehledu Komise."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-public-damage-application-assessment",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.damage.public-sector",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 770,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Czech Republic, application assessment"
+        }
+      ],
+      "notes": "Přibližná veřejná část škody z posouzení žádosti."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-emergency-operations-eligible-cost",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.response.eligible-emergency-cost",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1186,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Czech Republic, cost and amount of aid"
+        }
+      ],
+      "notes": "Odhad způsobilých nouzových operací podle přílohy zprávy, v původních jednotkách."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-emergency-operations-share",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.response.eligible-cost-share-of-damage",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 52,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Czech Republic, cost and amount of aid"
+        }
+      ],
+      "notes": "Zveřejněná hodnota z přílohy. Používá zaokrouhlenou škodu a způsobilé náklady zprávy."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-eusf-eligibility-category",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.category",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "major",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Czech Republic, cost and amount of aid"
+        },
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "Czech Republic, 2002 flood entry"
+        }
+      ],
+      "notes": "Kategorie jednotlivé žádosti v tehdejším nařízení fondu."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-eusf-grant-approved",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.approved-grant",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-11",
+        "end": "2002-12-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 129,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, four grant decisions and implementation agreements, Czech Republic"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Czech Republic, cost and amount of aid"
+        }
+      ],
+      "notes": "Schválená částka podle rozhodnutí Komise z 11. prosince 2002."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-eusf-implementation-agreement-signed",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.implementation-agreement-signed",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-19",
+        "end": "2002-12-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-19",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, four grant decisions and implementation agreements, Czech Republic"
+        }
+      ],
+      "notes": "Datum dokončení podpisu. V českém případě Komise podepsala 18. prosince 2002 a česká strana 19. prosince."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-eusf-grant-paid",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.paid-grant",
+      "period": {
+        "kind": "interval",
+        "start": "2002-12-01",
+        "end": "2002-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 129,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, four grant decisions and implementation agreements, Czech Republic"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Czech Republic, cost and amount of aid"
+        }
+      ],
+      "notes": "Zpráva potvrzuje plné vyplacení v následujících dnech po podpisu dohody. Přesný den platby neuvádí."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-eusf-aid-share-of-eligible-cost",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.grant-share-of-eligible-cost",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 10.9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Czech Republic, cost and amount of aid"
+        }
+      ],
+      "notes": "Publikovaný podíl schválené pomoci na způsobilých nouzových nákladech."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-eusf-aid-share-of-total-damage",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.grant-share-of-total-damage",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 5.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Czech Republic, cost and amount of aid"
+        }
+      ],
+      "notes": "Publikovaný podíl schválené pomoci na celkové odhadnuté škodě."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-first-damage-date",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-08-10",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Germany, application assessment"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Germany, cost and amount of aid"
+        }
+      ],
+      "notes": "Datum první zaznamenané škody použité pro žádost. Datum konce povodně je samostatný údaj."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-total-damage-application-assessment",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 9151,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Germany, application assessment"
+        }
+      ],
+      "notes": "Částka a rozsah podle žádosti a vyhodnocení Komise. Nesčítat s odhadem z jiné verze zprávy. Hodnota z jednotlivého posouzení žádosti."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-total-damage-later-commission-summary",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 9100,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "Germany, 2002 flood entry"
+        }
+      ],
+      "notes": "Částka a rozsah podle žádosti a vyhodnocení Komise. Nesčítat s odhadem z jiné verze zprávy. Zaokrouhlená hodnota v pozdějším přehledu Komise."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-public-damage-application-assessment",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.damage.public-sector",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 5000,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Germany, application assessment"
+        }
+      ],
+      "notes": "Přibližná veřejná část škody z posouzení žádosti."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-emergency-operations-eligible-cost",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.response.eligible-emergency-cost",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1699,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Germany, cost and amount of aid"
+        }
+      ],
+      "notes": "Odhad způsobilých nouzových operací podle přílohy zprávy, v původních jednotkách."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-emergency-operations-share",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.response.eligible-cost-share-of-damage",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 19,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Germany, cost and amount of aid"
+        }
+      ],
+      "notes": "Zveřejněná hodnota z přílohy. Používá zaokrouhlenou škodu a způsobilé náklady zprávy."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-eusf-eligibility-category",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.category",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "major",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Germany, cost and amount of aid"
+        },
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "Germany, 2002 flood entry"
+        }
+      ],
+      "notes": "Kategorie jednotlivé žádosti v tehdejším nařízení fondu."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-eusf-grant-approved",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.approved-grant",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-11",
+        "end": "2002-12-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 444,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, four grant decisions and implementation agreements, Germany"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Germany, cost and amount of aid"
+        }
+      ],
+      "notes": "Schválená částka podle rozhodnutí Komise z 11. prosince 2002."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-eusf-implementation-agreement-signed",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.implementation-agreement-signed",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-12",
+        "end": "2002-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-12",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, four grant decisions and implementation agreements, Germany"
+        }
+      ],
+      "notes": "Dohoda podepsána Komisí a ministrem přijímajícího státu 12. prosince 2002."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-eusf-grant-paid",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.paid-grant",
+      "period": {
+        "kind": "interval",
+        "start": "2002-12-01",
+        "end": "2002-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 444,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, four grant decisions and implementation agreements, Germany"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Germany, cost and amount of aid"
+        }
+      ],
+      "notes": "Zpráva potvrzuje plné vyplacení v následujících dnech po podpisu dohody. Přesný den platby neuvádí."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-eusf-aid-share-of-eligible-cost",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.grant-share-of-eligible-cost",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 26.1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Germany, cost and amount of aid"
+        }
+      ],
+      "notes": "Publikovaný podíl schválené pomoci na způsobilých nouzových nákladech."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-eusf-aid-share-of-total-damage",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eusf.grant-share-of-total-damage",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 4.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Germany, cost and amount of aid"
+        }
+      ],
+      "notes": "Publikovaný podíl schválené pomoci na celkové odhadnuté škodě."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-first-damage-date",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-09-08",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Gard, France, application assessment"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Gard, France, cost and amount of aid"
+        }
+      ],
+      "notes": "Datum první zaznamenané škody použité pro žádost. Datum konce povodně je samostatný údaj."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-total-damage-application-assessment",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 834.5,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Gard, France, application assessment"
+        }
+      ],
+      "notes": "Částka a rozsah podle žádosti a vyhodnocení Komise. Nesčítat s odhadem z jiné verze zprávy. Hodnota z jednotlivého posouzení žádosti."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-total-damage-later-commission-summary",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 835,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "Gard, France, 2002 flood entry"
+        }
+      ],
+      "notes": "Částka a rozsah podle žádosti a vyhodnocení Komise. Nesčítat s odhadem z jiné verze zprávy. Zaokrouhlená hodnota v pozdějším přehledu Komise."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-public-damage-application-assessment",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.damage.public-sector",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 275,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Gard, France, application assessment"
+        }
+      ],
+      "notes": "Přibližná veřejná část škody z posouzení žádosti."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-emergency-operations-eligible-cost",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.response.eligible-emergency-cost",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 225,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Gard, France, cost and amount of aid"
+        }
+      ],
+      "notes": "Odhad způsobilých nouzových operací podle přílohy zprávy, v původních jednotkách."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-emergency-operations-share",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.response.eligible-cost-share-of-damage",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 27,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Gard, France, cost and amount of aid"
+        }
+      ],
+      "notes": "Zveřejněná hodnota z přílohy. Používá zaokrouhlenou škodu a způsobilé náklady zprávy."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-eusf-eligibility-category",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.eusf.category",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "regional",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Gard, France, cost and amount of aid"
+        },
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "Gard, France, 2002 flood entry"
+        }
+      ],
+      "notes": "Kategorie jednotlivé žádosti v tehdejším nařízení fondu."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-eusf-grant-approved",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.eusf.approved-grant",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-11",
+        "end": "2002-12-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 21,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, four grant decisions and implementation agreements, Gard, France"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Gard, France, cost and amount of aid"
+        }
+      ],
+      "notes": "Schválená částka podle rozhodnutí Komise z 11. prosince 2002."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-eusf-implementation-agreement-signed",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.eusf.implementation-agreement-signed",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-12",
+        "end": "2002-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-12",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, four grant decisions and implementation agreements, Gard, France"
+        }
+      ],
+      "notes": "Dohoda podepsána Komisí a ministrem přijímajícího státu 12. prosince 2002."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-eusf-grant-paid",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.eusf.paid-grant",
+      "period": {
+        "kind": "interval",
+        "start": "2002-12-01",
+        "end": "2002-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 21,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, four grant decisions and implementation agreements, Gard, France"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Gard, France, cost and amount of aid"
+        }
+      ],
+      "notes": "Zpráva potvrzuje plné vyplacení v následujících dnech po podpisu dohody. Přesný den platby neuvádí."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-eusf-aid-share-of-eligible-cost",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.eusf.grant-share-of-eligible-cost",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 9.3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Gard, France, cost and amount of aid"
+        }
+      ],
+      "notes": "Publikovaný podíl schválené pomoci na způsobilých nouzových nákladech."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-eusf-aid-share-of-total-damage",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.eusf.grant-share-of-total-damage",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 2.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 1, p. 28, Gard, France, cost and amount of aid"
+        }
+      ],
+      "notes": "Publikovaný podíl schválené pomoci na celkové odhadnuté škodě."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-affected-people",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.people.directly-affected.lower-bound",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-06",
+        "end": "2002-08-06",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 200000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Austria application summary"
+        }
+      ],
+      "notes": "Více než 200 000 postižených osob."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-affected-companies",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.companies.directly-affected.lower-bound",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-06",
+        "end": "2002-08-06",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2400,
+      "unit": "companies",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Austria application summary"
+        }
+      ],
+      "notes": "Více než 2 400 postižených podniků."
+    },
+    {
+      "id": "eusf-river-flood-2002-aut-infrastructure-damage",
+      "record_set": "eusf-river-flood-2002-aut",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.damage.public-infrastructure",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-06",
+        "end": "2002-08-06",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 600,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Austria application summary"
+        }
+      ],
+      "notes": "Ve zprávě téměř 600 milionů EUR."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-insurance-low",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.expected-insurance-coverage.lower-bound",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 800,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Czech Republic application summary"
+        }
+      ],
+      "notes": "Dolní hranice odhadované pojistné úhrady 800 až 1 000 milionů EUR."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-insurance-high",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.expected-insurance-coverage.upper-bound",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1000,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Czech Republic application summary"
+        }
+      ],
+      "notes": "Horní hranice odhadované pojistné úhrady 800 až 1 000 milionů EUR."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-other-eu-finance-expected",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.other-eu-financing.expected",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 51,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Czech Republic application summary"
+        }
+      ],
+      "notes": "Očekávaná pomoc z PHARE, ISPA a SAPARD."
+    },
+    {
+      "id": "eusf-river-flood-2002-cze-eib-loan-expected-ceiling",
+      "record_set": "eusf-river-flood-2002-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.eib-loan.expected-ceiling",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-05",
+        "end": "2002-08-05",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 400,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Czech Republic application summary"
+        }
+      ],
+      "notes": "Očekávaný úvěr EIB do uvedené výše."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-affected-people",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.people.directly-affected.lower-bound",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 337000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Germany application summary"
+        }
+      ],
+      "notes": "Více než 337 000 přímo postižených osob."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-affected-companies",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.companies.directly-affected.lower-bound",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 10000,
+      "unit": "companies",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Germany application summary"
+        }
+      ],
+      "notes": "Více než 10 000 přímo postižených společností."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-evacuated-people",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.people.evacuated.lower-bound",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 100000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Germany application summary"
+        }
+      ],
+      "notes": "Více než 100 000 evakuovaných osob."
+    },
+    {
+      "id": "eusf-river-flood-2002-deu-infrastructure-damage",
+      "record_set": "eusf-river-flood-2002-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.damage.public-infrastructure.lower-bound",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-10",
+        "end": "2002-08-10",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 3300,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Germany application summary"
+        }
+      ],
+      "notes": "Ve zprávě přes 3 300 milionů EUR škody na veřejné infrastruktuře."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-affected-municipalities",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.municipalities.affected",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 295,
+      "unit": "municipalities",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Gard, France application summary"
+        }
+      ],
+      "notes": "Zasaženo 295 z 353 obcí v Gardu."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-all-municipalities",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.municipalities.total-in-eligible-area",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 353,
+      "unit": "municipalities",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Gard, France application summary"
+        }
+      ],
+      "notes": "Počet obcí v Gardu podle zprávy."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-affected-municipalities-population-share",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.affected-municipalities.population-share",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 94,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Gard, France application summary"
+        }
+      ],
+      "notes": "Podíl populace departementu žijící v dotčených obcích."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-households-without-shelter",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.households.without-shelter",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 8000,
+      "unit": "households",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Gard, France application summary"
+        }
+      ],
+      "notes": "Domácnosti, které podle posouzení žádosti přišly o přístřeší."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-infrastructure-damage",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Gard, France",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.damage.public-infrastructure.lower-bound",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-08",
+        "end": "2002-09-08",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 200,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, pp. 8–9, Gard, France application summary"
+        }
+      ],
+      "notes": "Ve zprávě přes 200 milionů EUR veřejné infrastrukturní škody."
+    },
+    {
+      "id": "eusf-river-flood-2002-fra-torrential-rain-period",
+      "record_set": "eusf-river-flood-2002-fra",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Languedoc-Roussillon",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.flood.trigger.heavy-rain-period",
+      "period": {
+        "kind": "interval",
+        "start": "2002-09-08",
+        "end": "2002-09-09",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, France, pp. 8–9"
+        }
+      ],
+      "notes": "Dny přívalových srážek v regionu. Pro žádost o pomoc je rozhodný pouze departement Gard."
+    },
+    {
+      "id": "eusf-creation-2002-berlin-summit",
+      "record_set": "eusf-creation-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Communities",
+        "mapping": "exact"
+      },
+      "metric": "disaster.finance.eusf.initiation-decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-18",
+        "end": "2002-08-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-08-18",
+      "citations": [
+        {
+          "source_id": "eusf-2019-evaluation",
+          "locator": "Introduction §2, Berlin flood summit and decision to create a financial instrument."
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Background §1, p. 4, Berlin meeting"
+        }
+      ],
+      "notes": "Politické rozhodnutí o vytvoření nástroje po povodních."
+    },
+    {
+      "id": "eusf-creation-2002-regulation-adopted",
+      "record_set": "eusf-creation-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Communities",
+        "mapping": "exact"
+      },
+      "metric": "disaster.finance.eusf.regulation-adopted-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-11",
+        "end": "2002-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-11-11",
+      "citations": [
+        {
+          "source_id": "eusf-2019-evaluation",
+          "locator": "Introduction §2, date of adoption of Council Regulation (EC) 2012/2002."
+        }
+      ],
+      "notes": "Datum přijetí nařízení, kterým byl fond založen."
+    },
+    {
+      "id": "eusf-creation-2002-amending-budget-ep-approved",
+      "record_set": "eusf-creation-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Communities",
+        "mapping": "exact"
+      },
+      "metric": "disaster.finance.eusf.amending-budget-adopted-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-21",
+        "end": "2002-11-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-11-21",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §1.1, p. 9, adoption by the European Parliament"
+        }
+      ],
+      "notes": "Schválení změny rozpočtu Evropským parlamentem bez změn návrhu."
+    }
+  ],
+  "open_questions": [
+    "Doplnit přesná data převodu a použití prostředků z uzavíracích zpráv, skutečné pojistné úhrady a výsledek očekávaného úvěru EIB.",
+    "Doložit konec povodní, místní omezení, škody a obnovu kapacit. K výpočtu četnosti je nutná delší srovnatelná řada.",
+    "Rozdíly raných a pozdějších odhadů škody jsou zachovány jako verze. Širší makroekonomický dopad vyžaduje samostatný pramen."
+  ]
+}
