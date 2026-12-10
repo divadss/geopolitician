@@ -5,7 +5,7 @@ m4-sanctions-aid	partial	2026-12-10	inbox/m4-sanctions-aid/sle-rough-diamond-san
 m4-humanitarian	open	2026-12-10	-	-	-
 m4-public-defense	open	2026-12-10	-	-	-
 m4-local-demography	open	2026-12-10	-	-	-
-m3-boundaries	open	2026-12-10	-	-	-
+m3-boundaries	partial	2026-12-10	inbox/m3-boundaries/opening-civil-administration-kos-tls-psx-sah-sds/packet.json	Dobová právní a správní evidence pro KOS, TLS, PSX, SAH a SDS, včetně místních výjimek a omezeného mapování na herní regiony.	Ověřit úplnou geometrii a její licenci, skutečné místní převody a dobové hranice ADM1 v dalších zemích.
 m3-flags	open	2026-12-10	-	-	-
 m3-physical	open	2026-12-10	-	-	-
 m3-money	open	2026-12-10	-	-	-

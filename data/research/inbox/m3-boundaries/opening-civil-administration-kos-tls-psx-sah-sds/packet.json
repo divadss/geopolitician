@@ -1,0 +1,633 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-boundaries",
+  "batch_id": "opening-civil-administration-kos-tls-psx-sah-sds",
+  "state": "ready",
+  "summary": "Právní rámec a dobové správní doklady pro Kosovo, Východní Timor, palestinská území, Západní Saharu a jižní Súdán k 1. lednu 2000.",
+  "sources": [
+    {
+      "id": "un-1244",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1244 (1999)",
+      "url": "https://digitallibrary.un.org/record/274488/files/S_RES_1244%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-06-10"
+    },
+    {
+      "id": "kosovo-dec-1999",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/1999/1250 — Report of the Secretary-General on UNMIK",
+      "url": "https://digitallibrary.un.org/record/404992/files/S_1999_1250-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-12-23"
+    },
+    {
+      "id": "un-1272",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1272 (1999)",
+      "url": "https://digitallibrary.un.org/record/291410/files/S_RES_1272%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-10-25"
+    },
+    {
+      "id": "timor-jan-2000",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2000/53 — Report of the Secretary-General on UNTAET",
+      "url": "https://digitallibrary.un.org/record/406631/files/S_2000_53-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-01-26"
+    },
+    {
+      "id": "timor-constitution",
+      "publisher": "Democratic Republic of Timor-Leste",
+      "title": "Constitution of the Democratic Republic of Timor-Leste",
+      "url": "https://timor-leste.gov.tl/wp-content/uploads/2010/03/Constitution_RDTL_ENG.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "English translation"
+    },
+    {
+      "id": "oslo-ii",
+      "publisher": "Government of Israel and the Palestine Liberation Organization / United Nations",
+      "title": "A/51/889–S/1997/357, Annex: Israeli-Palestinian Interim Agreement on the West Bank and the Gaza Strip",
+      "url": "https://www.peaceagreements.org/media/documents/ag410_55f2a2ade857a.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "sharm-1999",
+      "publisher": "Government of Israel and the Palestine Liberation Organization (PA-X archive)",
+      "title": "Sharm El Sheikh Memorandum",
+      "url": "https://www.peaceagreements.org/media/documents/ag587_55e0304bd2947.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "un-1282",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1282 (1999)",
+      "url": "https://digitallibrary.un.org/record/404354/files/S_RES_1282%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-12-14"
+    },
+    {
+      "id": "sahara-feb-2000",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2000/131 — Report of the Secretary-General on the Situation Concerning Western Sahara",
+      "url": "https://digitallibrary.un.org/record/407921/files/S_2000_131-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-02-17"
+    },
+    {
+      "id": "sahara-houston",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/1997/742, Annex III: Results of the Fourth Round of Direct Talks, Houston",
+      "url": "https://www.peaceagreements.org/media/documents/ag188_5763e1f8c9192.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "sudan-khartoum-1997",
+      "publisher": "Government of Sudan and parties to the 1997 Sudan Peace Agreement (PA-X archive)",
+      "title": "1997 Sudan Peace Agreement",
+      "url": "https://www.peaceagreements.org/media/documents/ag550_562f80a87ab23.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "sudan-geneva-1999",
+      "publisher": "Government of Sudan, Sudan People’s Liberation Movement and United Nations (PA-X archive)",
+      "title": "Agreement on the Implementation of Principles Governing Protection and Provision of Humanitarian Assistance to War Affected Civilian Populations",
+      "url": "https://www.peaceagreements.org/media/documents/ag1967_5b368d8ea47ba.pdf",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "kosovo-opening-2000-mandate-start",
+      "record_set": "kosovo-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.legal-start-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-06-10",
+        "end": "1999-06-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-06-10",
+      "citations": [
+        {
+          "source_id": "un-1244",
+          "locator": "adoption clause and operative paragraphs 5–6 and 10–11"
+        }
+      ]
+    },
+    {
+      "id": "kosovo-opening-2000-administrator",
+      "record_set": "kosovo-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.civil-authority",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "United Nations Interim Administration Mission in Kosovo",
+      "citations": [
+        {
+          "source_id": "un-1244",
+          "locator": "operative paragraphs 10–11"
+        },
+        {
+          "source_id": "kosovo-dec-1999",
+          "locator": "printed p. 2, paragraphs 5–6"
+        }
+      ]
+    },
+    {
+      "id": "kosovo-opening-2000-jurisdiction",
+      "record_set": "kosovo-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.international-legal-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Interim administration allowing substantial autonomy within the Federal Republic of Yugoslavia pending a political settlement.",
+      "citations": [
+        {
+          "source_id": "un-1244",
+          "locator": "preamble, operative paragraphs 10–11 and Annex 2, paragraph 5"
+        }
+      ],
+      "notes": "Rezoluce zakládá dočasnou správu a politický proces. V mapování jde o právní rámec k 1. lednu 2000."
+    },
+    {
+      "id": "kosovo-opening-2000-joint-structure-agreement",
+      "record_set": "kosovo-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.joint-structure-agreement-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-12-15",
+        "end": "1999-12-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-12-15",
+      "citations": [
+        {
+          "source_id": "kosovo-dec-1999",
+          "locator": "printed p. 2, paragraphs 5–6"
+        }
+      ],
+      "notes": "Dohoda o zřízení společných struktur s UNMIK. Odstavec plánuje postupné začleňování paralelních struktur, což vyžaduje samostatné doložení pro jednotlivé obce."
+    },
+    {
+      "id": "east-timor-opening-2000-mandate-start",
+      "record_set": "east-timor-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.legal-start-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-10-25",
+        "end": "1999-10-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-10-25",
+      "citations": [
+        {
+          "source_id": "un-1272",
+          "locator": "adoption clause and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "east-timor-opening-2000-administrator",
+      "record_set": "east-timor-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.civil-authority",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "UNTAET had overall responsibility for the administration, with all legislative and executive authority, including administration of justice.",
+      "citations": [
+        {
+          "source_id": "un-1272",
+          "locator": "operative paragraphs 1–2 and 6"
+        },
+        {
+          "source_id": "timor-jan-2000",
+          "locator": "printed pp. 1–2, paragraphs 2–4"
+        }
+      ]
+    },
+    {
+      "id": "east-timor-opening-2000-consultative-council",
+      "record_set": "east-timor-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.consultative-council-start-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-12-02",
+        "end": "1999-12-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-12-02",
+      "citations": [
+        {
+          "source_id": "timor-jan-2000",
+          "locator": "printed p. 2, paragraph 4, UNTAET Regulation 1999/2"
+        }
+      ]
+    },
+    {
+      "id": "east-timor-opening-2000-district-count",
+      "record_set": "east-timor-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.first-level-area-count",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 13,
+      "unit": "districts",
+      "citations": [
+        {
+          "source_id": "timor-jan-2000",
+          "locator": "printed p. 11, paragraphs 35–37, including explicit total in paragraph 37"
+        }
+      ],
+      "notes": "Dobová zpráva jmenuje i Oecussi, Dili a další území. Atlas má šest pojmenovaných regionů TL-AL, TL-BO, TL-LA, TL-MT, TL-MF a TL-VI. Doklad pro úplné přiřazení polygonů se tímto neuzavírá."
+    },
+    {
+      "id": "east-timor-opening-2000-constitution-in-force",
+      "record_set": "east-timor-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.constitution-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-20",
+        "end": "2002-05-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-05-20",
+      "citations": [
+        {
+          "source_id": "timor-constitution",
+          "locator": "Section 170"
+        }
+      ]
+    },
+    {
+      "id": "palestinian-interim-opening-2000-interim-unit",
+      "record_set": "palestinian-interim-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "PSX",
+        "source_label": "West Bank and Gaza Strip",
+        "mapping": "partial"
+      },
+      "metric": "territorial-administration.legal-territorial-unit",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The West Bank and Gaza Strip are treated as a single territorial unit for the interim period. The agreement reserves permanent-status matters, including Jerusalem, borders and settlements.",
+      "citations": [
+        {
+          "source_id": "oslo-ii",
+          "locator": "printed pp. 16 and 21–22, Articles XI(1) and XVII(1)–(2)"
+        }
+      ],
+      "notes": "PSX je herní celek. Pro správní pokrytí rozlišit PS-WBK a PS-GZZ i dílčí území v jejich rámci."
+    },
+    {
+      "id": "palestinian-interim-opening-2000-wb-a-b-civil",
+      "record_set": "palestinian-interim-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, Areas A and B",
+        "mapping": "source-narrower"
+      },
+      "metric": "territorial-administration.civil-authority",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The Palestinian Council assumes the transferred civil powers in Areas A and B, including planning and zoning.",
+      "citations": [
+        {
+          "source_id": "oslo-ii",
+          "locator": "printed pp. 16–18, Article XI(2)–(3)"
+        }
+      ],
+      "notes": "Jde o právní členění správy v části herního regionu."
+    },
+    {
+      "id": "palestinian-interim-opening-2000-wb-c-functional",
+      "record_set": "palestinian-interim-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, Area C",
+        "mapping": "source-narrower"
+      },
+      "metric": "territorial-administration.functional-jurisdiction",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Area C initially transfers civil powers unrelated to territory and leaves other powers with Israel except where later transferred.",
+      "citations": [
+        {
+          "source_id": "oslo-ii",
+          "locator": "printed pp. 17 and 22, Articles XI(2)(c) and XVII(2)(d), (4)(a)"
+        }
+      ]
+    },
+    {
+      "id": "palestinian-interim-opening-2000-gaza-scope",
+      "record_set": "palestinian-interim-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "PS-GZZ",
+        "source_label": "Gaza Strip, interim territorial jurisdiction",
+        "mapping": "partial"
+      },
+      "metric": "territorial-administration.civil-authority",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Palestinian Council jurisdiction in the Gaza Strip excludes settlements and the Military Installation Area shown on map no. 2.",
+      "citations": [
+        {
+          "source_id": "oslo-ii",
+          "locator": "printed p. 22, Article XVII(2)(a) and referenced map no. 2"
+        }
+      ]
+    },
+    {
+      "id": "palestinian-interim-opening-2000-sharm-planned-2000",
+      "record_set": "palestinian-interim-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, Phase Two of the Further Redeployments",
+        "mapping": "source-narrower"
+      },
+      "metric": "territorial-administration.planned-transfer-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-09-04",
+        "end": "1999-09-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-01-20",
+      "citations": [
+        {
+          "source_id": "sharm-1999",
+          "locator": "paragraph 2(c)"
+        }
+      ],
+      "notes": "Plán v memorandu. Před mapováním výchozího stavu je třeba ověřit skutečné provedení jednotlivých převodů a jejich geometrii."
+    },
+    {
+      "id": "western-sahara-opening-2000-minurso",
+      "record_set": "western-sahara-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SAH",
+        "source_label": "Territory of Western Sahara",
+        "mapping": "partial"
+      },
+      "metric": "territorial-administration.international-mission",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "MINURSO continued the referendum process under the settlement plan, including voter identification and appeals.",
+      "citations": [
+        {
+          "source_id": "un-1282",
+          "locator": "operative paragraph 1"
+        },
+        {
+          "source_id": "sahara-feb-2000",
+          "locator": "printed pp. 1–2, paragraphs 1 and 6"
+        }
+      ]
+    },
+    {
+      "id": "western-sahara-opening-2000-berm",
+      "record_set": "western-sahara-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SAH",
+        "source_label": "Territory of Western Sahara",
+        "mapping": "partial"
+      },
+      "metric": "boundary.de-facto-line-description",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The UN operational report distinguishes parts of Western Sahara east and west of the berm. The two sides of the berm are described separately in the repatriation process.",
+      "citations": [
+        {
+          "source_id": "sahara-feb-2000",
+          "locator": "printed p. 4, paragraphs 13–14"
+        }
+      ],
+      "notes": "Berm je v tomto dokladu operační dělící linie. Její průběh ani rozsah civilní správy nelze vyčíst z celoplošného herního regionu SAH."
+    },
+    {
+      "id": "western-sahara-opening-2000-settlement",
+      "record_set": "western-sahara-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SAH",
+        "source_label": "Western Sahara, UN settlement process",
+        "mapping": "partial"
+      },
+      "metric": "territorial-administration.international-legal-framework",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Morocco and the Frente POLISARIO agreed to a UN-organized referendum under the Settlement Plan.",
+      "citations": [
+        {
+          "source_id": "sahara-houston",
+          "locator": "printed p. 10, Annex III, section I, paragraphs 1–4"
+        },
+        {
+          "source_id": "sahara-feb-2000",
+          "locator": "printed p. 1, paragraph 1"
+        }
+      ],
+      "notes": "Působnost OSN v referendovém procesu se odlišuje od skutečné správy a suverenity."
+    },
+    {
+      "id": "southern-sudan-opening-2000-legal-definition",
+      "record_set": "southern-sudan-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SDS",
+        "source_label": "Southern States",
+        "mapping": "partial"
+      },
+      "metric": "boundary.historical-territorial-definition",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ten Southern States arising from the former provinces of Bahr el Gazal, Equatoria and Upper Nile with their boundaries as of 1 January 1956.",
+      "citations": [
+        {
+          "source_id": "sudan-khartoum-1997",
+          "locator": "opening Definitions, “Southern States”"
+        }
+      ],
+      "notes": "Právní slovní vymezení ve smlouvě z roku 1997. Moderní kódy SS-* v atlasu umožňují přibližné přiřazení a samy nedokládají shodu polygonů."
+    },
+    {
+      "id": "southern-sudan-opening-2000-coordinating-council",
+      "record_set": "southern-sudan-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SDS",
+        "source_label": "Southern States",
+        "mapping": "partial"
+      },
+      "metric": "territorial-administration.legal-administrative-authority",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The interim Southern States Coordinating Council has responsibilities for coordination, planning and supervision, and its president is accountable to the President of Sudan.",
+      "citations": [
+        {
+          "source_id": "sudan-khartoum-1997",
+          "locator": "Chapter Five, section 7, Definition and Functions"
+        }
+      ]
+    },
+    {
+      "id": "southern-sudan-opening-2000-geneva-scope",
+      "record_set": "southern-sudan-opening-2000",
+      "subject": {
+        "kind": "region",
+        "id": "SDS",
+        "source_label": "War affected civilian populations (Sudan)",
+        "mapping": "source-broader"
+      },
+      "metric": "territorial-administration.humanitarian-jurisdiction",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Both the Government of Sudan and SPLM have responsibilities for the protection of civilian populations and access under the tripartite humanitarian agreement.",
+      "citations": [
+        {
+          "source_id": "sudan-geneva-1999",
+          "locator": "p. 1, parties, and Section II, Protection"
+        }
+      ],
+      "notes": "Dohoda dokládá dvě strany a povinnosti pro působnost humanitární pomoci. Rozsah faktické civilní správy SPLM je třeba odvodit z dobových místních map a hlášení."
+    }
+  ],
+  "open_questions": [
+    "Pro všechny případy ověřit dobové polygony, historické identifikátory a práva k dalšímu šíření použité geometrie. Ze slovního dokladu se polygon nepřebírá.",
+    "U Východního Timoru přiřadit všech 13 dobových distriktů včetně Oecussi. U palestinských území ověřit skutečné datum převodů a mapy oblastí A, B a C. U Západní Sahary a jižního Súdánu doložit dobové rozložení faktické civilní správy."
+  ]
+}
