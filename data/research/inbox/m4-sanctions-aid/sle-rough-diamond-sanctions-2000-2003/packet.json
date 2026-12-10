@@ -73,6 +73,14 @@
       "accessed_on": "2026-12-10",
       "published_on": "2002-12-21",
       "edition": "OJ L 348/56–58"
+    },
+    {
+      "id": "sle-certification-review",
+      "publisher": "Government of Sierra Leone / United Nations",
+      "title": "S/2002/826 — Fourth review of the Certificate of Origin regime for the export of Sierra Leone diamonds",
+      "url": "https://digitallibrary.un.org/record/470104/files/S_2002_826-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-07-26"
     }
   ],
   "records": [
@@ -886,6 +894,32 @@
           "locator": "OJ L 200/21–23, Article 2 and Annex II"
         }
       ]
+    },
+    {
+      "id": "sle-un-rough-diamonds-certification-in-operation",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-operation-start",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "2000-10",
+      "citations": [
+        {
+          "source_id": "sle-certification-review",
+          "locator": "Annex, section B, paragraph 3"
+        }
+      ],
+      "notes": "Měsíc, od kterého režim podle vlády Sierry Leone fungoval. Přesný den rozhodnutí sankčního výboru o výjimce zůstává k ověření."
     }
   ],
   "open_questions": [
