@@ -1,0 +1,4470 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-bilateral-trade",
+  "batch_id": "usa-canada-dots-annual-and-monthly-mirrors-1999-2001",
+  "state": "ready",
+  "summary": "Měsíční a roční obchod se zbožím USA–Kanada z obou vykazujících stran podle IMF DOTS. Roční údaje souhlasí se součty všech dvanácti měsíců.",
+  "sources": [
+    {
+      "id": "imf-dots-us-ca",
+      "publisher": "International Monetary Fund, DBnomics archive",
+      "title": "Direction of Trade Statistics (DOTS), Canada and United States, eight series, annual and monthly",
+      "url": "https://api.db.nomics.world/v22/series?series_ids=IMF%2FDOT%2FA.CA.TMG_CIF_USD.US%2CIMF%2FDOT%2FA.CA.TXG_FOB_USD.US%2CIMF%2FDOT%2FA.US.TMG_CIF_USD.CA%2CIMF%2FDOT%2FA.US.TXG_FOB_USD.CA%2CIMF%2FDOT%2FM.CA.TMG_CIF_USD.US%2CIMF%2FDOT%2FM.CA.TXG_FOB_USD.US%2CIMF%2FDOT%2FM.US.TMG_CIF_USD.CA%2CIMF%2FDOT%2FM.US.TXG_FOB_USD.CA&observations=1",
+      "accessed_on": "2026-12-10",
+      "edition": "Archivní dataset IMF/DOT, export FOB a import CIF."
+    }
+  ],
+  "records": [
+    {
+      "id": "dots-ca-us-imports-a-1999",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 157847.269093526,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.CA.TMG_CIF_USD.US, period=1999, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-a-2000",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 162888.275387,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.CA.TMG_CIF_USD.US, period=2000, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-a-2001",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 149553.052579,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.CA.TMG_CIF_USD.US, period=2001, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-a-1999",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 208012.961452855,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.CA.TXG_FOB_USD.US, period=1999, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-a-2000",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 240597.160109,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.CA.TXG_FOB_USD.US, period=2000, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-a-2001",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 228978.111289,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.CA.TXG_FOB_USD.US, period=2001, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-a-1999",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 198828.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.US.TMG_CIF_USD.CA, period=1999, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-a-2000",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 229190.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.US.TMG_CIF_USD.CA, period=2000, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-a-2001",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 220137.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.US.TMG_CIF_USD.CA, period=2001, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-a-1999",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 162956.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.US.TXG_FOB_USD.CA, period=1999, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-a-2000",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 174615.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.US.TXG_FOB_USD.CA, period=2000, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-a-2001",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 163724.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.US.TXG_FOB_USD.CA, period=2001, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-1999-01",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 11449.968648179,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=1999-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-1999-02",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-02-01",
+        "end": "1999-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 12423.9368569349,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=1999-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-1999-03",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-01",
+        "end": "1999-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14163.2788797364,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=1999-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-1999-04",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-04-01",
+        "end": "1999-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13627.6795163307,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=1999-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-1999-05",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-05-01",
+        "end": "1999-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13419.0163161315,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=1999-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-1999-06",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "1999-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13747.6019236267,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=1999-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-1999-07",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-01",
+        "end": "1999-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 10896.0416508819,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=1999-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-1999-08",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-08-01",
+        "end": "1999-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13100.1678815291,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=1999-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-1999-09",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-01",
+        "end": "1999-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13804.8871412901,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=1999-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-1999-10",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "1999-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13884.3840656737,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=1999-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-1999-11",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-11-01",
+        "end": "1999-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14402.0428139245,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=1999-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-1999-12",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 12928.2633992873,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=1999-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2000-01",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 12459.168137,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2000-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2000-02",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13604.124969,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2000-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2000-03",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15710.519188,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2000-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2000-04",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13681.446195,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2000-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2000-05",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14453.187889,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2000-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2000-06",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14824.22384,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2000-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2000-07",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 10954.032505,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2000-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2000-08",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13780.333348,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2000-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2000-09",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13436.945859,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2000-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2000-10",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14330.009391,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2000-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2000-11",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13739.793443,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2000-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2000-12",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 11914.490623,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2000-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2001-01",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 12450.222675,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2001-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2001-02",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 12076.114752,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2001-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2001-03",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14050.428683,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2001-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2001-04",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13127.652996,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2001-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2001-05",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13881.376954,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2001-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2001-06",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13974.819332,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2001-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2001-07",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 10671.577761,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2001-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2001-08",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-08-01",
+        "end": "2001-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 12590.292362,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2001-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2001-09",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 11458.676636,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2001-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2001-10",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2001-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 12797.808708,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2001-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2001-11",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 12089.148609,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2001-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-imports-m-2001-12",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-12-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 10384.933111,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TMG_CIF_USD.US, period=2001-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-1999-01",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15276.8529038118,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=1999-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-1999-02",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-02-01",
+        "end": "1999-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15931.2344846466,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=1999-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-1999-03",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-01",
+        "end": "1999-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17860.6194398682,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=1999-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-1999-04",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-04-01",
+        "end": "1999-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 16843.5533085022,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=1999-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-1999-05",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-05-01",
+        "end": "1999-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 16938.4772545399,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=1999-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-1999-06",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "1999-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17860.7083724729,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=1999-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-1999-07",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-01",
+        "end": "1999-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15258.711293811,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=1999-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-1999-08",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-08-01",
+        "end": "1999-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17909.2976580561,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=1999-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-1999-09",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-01",
+        "end": "1999-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17817.1961647323,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=1999-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-1999-10",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "1999-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18539.6811306703,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=1999-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-1999-11",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-11-01",
+        "end": "1999-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18924.4101510599,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=1999-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-1999-12",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18852.2192906839,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=1999-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2000-01",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18511.850738,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2000-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2000-02",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18871.068502,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2000-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2000-03",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 21609.757623,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2000-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2000-04",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 19195.449376,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2000-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2000-05",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20476.911966,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2000-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2000-06",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 21274.642629,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2000-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2000-07",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17457.493313,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2000-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2000-08",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20592.843003,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2000-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2000-09",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20354.091168,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2000-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2000-10",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 21532.744863,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2000-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2000-11",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20688.241696,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2000-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2000-12",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20032.065232,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2000-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2001-01",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 21808.270746,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2001-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2001-02",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18778.549935,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2001-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2001-03",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20938.097581,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2001-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2001-04",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 19680.825254,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2001-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2001-05",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 21150.397084,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2001-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2001-06",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20288.980606,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2001-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2001-07",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17400.350153,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2001-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2001-08",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-08-01",
+        "end": "2001-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 19066.863267,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2001-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2001-09",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17510.699305,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2001-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2001-10",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2001-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18588.56752,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2001-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2001-11",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17898.923893,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2001-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-ca-us-exports-m-2001-12",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-12-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15867.585945,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.CA.TXG_FOB_USD.US, period=2001-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Canada, partner United States. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-1999-01",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14863.0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=1999-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-1999-02",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-02-01",
+        "end": "1999-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15528.1,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=1999-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-1999-03",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-01",
+        "end": "1999-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17414.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=1999-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-1999-04",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-04-01",
+        "end": "1999-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 16417.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=1999-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-1999-05",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-05-01",
+        "end": "1999-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 16492.9,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=1999-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-1999-06",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "1999-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14639.0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=1999-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-1999-07",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-01",
+        "end": "1999-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14845.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=1999-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-1999-08",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-08-01",
+        "end": "1999-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17412.2,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=1999-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-1999-09",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-01",
+        "end": "1999-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17322.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=1999-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-1999-10",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "1999-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18076.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=1999-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-1999-11",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-11-01",
+        "end": "1999-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18411.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=1999-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-1999-12",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17405.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=1999-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2000-01",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17975.0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2000-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2000-02",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18366.0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2000-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2000-03",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17414.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2000-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2000-04",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18797.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2000-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2000-05",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 19860.2,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2000-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2000-06",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20441.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2000-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2000-07",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 16940.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2000-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2000-08",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 19936.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2000-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2000-09",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 19639.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2000-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2000-10",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20605.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2000-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2000-11",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 19952.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2000-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2000-12",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 19260.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2000-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2001-01",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 19817.9,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2001-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2001-02",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18129.9,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2001-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2001-03",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20095.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2001-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2001-04",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 19302.1,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2001-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2001-05",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20415.1,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2001-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2001-06",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 19640.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2001-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2001-07",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 16724.9,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2001-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2001-08",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-08-01",
+        "end": "2001-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 18453.2,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2001-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2001-09",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 16925.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2001-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2001-10",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2001-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17979.0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2001-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2001-11",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 17274.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2001-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-imports-m-2001-12",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-12-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15379.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TMG_CIF_USD.CA, period=2001-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-1999-01",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 11908.0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=1999-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-1999-02",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-02-01",
+        "end": "1999-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 12859.1,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=1999-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-1999-03",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-01",
+        "end": "1999-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14724.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=1999-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-1999-04",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-04-01",
+        "end": "1999-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13908.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=1999-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-1999-05",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-05-01",
+        "end": "1999-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13937.2,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=1999-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-1999-06",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "1999-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13379.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=1999-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-1999-07",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-01",
+        "end": "1999-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 11308.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=1999-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-1999-08",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-08-01",
+        "end": "1999-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13608.0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=1999-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-1999-09",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-01",
+        "end": "1999-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14181.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=1999-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-1999-10",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "1999-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14585.0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=1999-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-1999-11",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-11-01",
+        "end": "1999-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14874.9,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=1999-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-1999-12",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13681.2,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=1999-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2000-01",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13415.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2000-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2000-02",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14745.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2000-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2000-03",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14953.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2000-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2000-04",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14593.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2000-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2000-05",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15602.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2000-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2000-06",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15801.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2000-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2000-07",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 11925.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2000-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2000-08",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15127.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2000-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2000-09",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14640.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2000-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2000-10",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15587.9,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2000-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2000-11",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14956.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2000-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2000-12",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13265.1,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2000-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2001-01",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13760.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2001-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2001-02",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13403.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2001-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2001-03",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15572.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2001-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2001-04",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14420.7,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2001-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2001-05",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 15195.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2001-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2001-06",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 14983.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2001-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2001-07",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 11746.5,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2001-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2001-08",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-08-01",
+        "end": "2001-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13768.4,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2001-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2001-09",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 12426.3,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2001-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2001-10",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2001-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13917.8,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2001-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2001-11",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 13204.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2001-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-exports-m-2001-12",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-12-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 11324.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "M.US.TXG_FOB_USD.CA, period=2001-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje United States, partner Canada. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-us-ca-mirror-residual-1999",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.mirror-import-minus-export",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -5109.130906,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.US.TXG_FOB_USD.CA, 1999, exporter FOB"
+        },
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.CA.TMG_CIF_USD.US, 1999, importer CIF"
+        }
+      ],
+      "estimation": {
+        "search": "Roční řady IMF DOTS vývozce a zrcadlový výkaz dovozce.",
+        "method": "Odečtení vývozu FOB od vykázaného zrcadlového dovozu CIF.",
+        "assumptions": [
+          "Shodný kalendářní rok, dvojice zemí a rozsah veškerého zboží."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Vývozce United States, protistrana Canada. Výsledek zachovává odlišné ocenění, pokrytí a praxi dvou vykazujících zemí."
+    },
+    {
+      "id": "dots-ca-us-mirror-residual-1999",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.mirror-import-minus-export",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -9184.461453,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.CA.TXG_FOB_USD.US, 1999, exporter FOB"
+        },
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.US.TMG_CIF_USD.CA, 1999, importer CIF"
+        }
+      ],
+      "estimation": {
+        "search": "Roční řady IMF DOTS vývozce a zrcadlový výkaz dovozce.",
+        "method": "Odečtení vývozu FOB od vykázaného zrcadlového dovozu CIF.",
+        "assumptions": [
+          "Shodný kalendářní rok, dvojice zemí a rozsah veškerého zboží."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Vývozce Canada, protistrana United States. Výsledek zachovává odlišné ocenění, pokrytí a praxi dvou vykazujících zemí."
+    },
+    {
+      "id": "dots-us-ca-mirror-residual-2000",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.mirror-import-minus-export",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -11727.324613,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.US.TXG_FOB_USD.CA, 2000, exporter FOB"
+        },
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.CA.TMG_CIF_USD.US, 2000, importer CIF"
+        }
+      ],
+      "estimation": {
+        "search": "Roční řady IMF DOTS vývozce a zrcadlový výkaz dovozce.",
+        "method": "Odečtení vývozu FOB od vykázaného zrcadlového dovozu CIF.",
+        "assumptions": [
+          "Shodný kalendářní rok, dvojice zemí a rozsah veškerého zboží."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Vývozce United States, protistrana Canada. Výsledek zachovává odlišné ocenění, pokrytí a praxi dvou vykazujících zemí."
+    },
+    {
+      "id": "dots-ca-us-mirror-residual-2000",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.mirror-import-minus-export",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -11406.360109,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.CA.TXG_FOB_USD.US, 2000, exporter FOB"
+        },
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.US.TMG_CIF_USD.CA, 2000, importer CIF"
+        }
+      ],
+      "estimation": {
+        "search": "Roční řady IMF DOTS vývozce a zrcadlový výkaz dovozce.",
+        "method": "Odečtení vývozu FOB od vykázaného zrcadlového dovozu CIF.",
+        "assumptions": [
+          "Shodný kalendářní rok, dvojice zemí a rozsah veškerého zboží."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Vývozce Canada, protistrana United States. Výsledek zachovává odlišné ocenění, pokrytí a praxi dvou vykazujících zemí."
+    },
+    {
+      "id": "dots-us-ca-mirror-residual-2001",
+      "record_set": "dots-us-ca",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.mirror-import-minus-export",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -14171.447421,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.US.TXG_FOB_USD.CA, 2001, exporter FOB"
+        },
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.CA.TMG_CIF_USD.US, 2001, importer CIF"
+        }
+      ],
+      "estimation": {
+        "search": "Roční řady IMF DOTS vývozce a zrcadlový výkaz dovozce.",
+        "method": "Odečtení vývozu FOB od vykázaného zrcadlového dovozu CIF.",
+        "assumptions": [
+          "Shodný kalendářní rok, dvojice zemí a rozsah veškerého zboží."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Vývozce United States, protistrana Canada. Výsledek zachovává odlišné ocenění, pokrytí a praxi dvou vykazujících zemí."
+    },
+    {
+      "id": "dots-ca-us-mirror-residual-2001",
+      "record_set": "dots-ca-us",
+      "subject": {
+        "kind": "government",
+        "id": "CAN",
+        "source_label": "Canada",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.mirror-import-minus-export",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -8840.311289,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.CA.TXG_FOB_USD.US, 2001, exporter FOB"
+        },
+        {
+          "source_id": "imf-dots-us-ca",
+          "locator": "A.US.TMG_CIF_USD.CA, 2001, importer CIF"
+        }
+      ],
+      "estimation": {
+        "search": "Roční řady IMF DOTS vývozce a zrcadlový výkaz dovozce.",
+        "method": "Odečtení vývozu FOB od vykázaného zrcadlového dovozu CIF.",
+        "assumptions": [
+          "Shodný kalendářní rok, dvojice zemí a rozsah veškerého zboží."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Vývozce Canada, protistrana United States. Výsledek zachovává odlišné ocenění, pokrytí a praxi dvou vykazujících zemí."
+    }
+  ],
+  "open_questions": [
+    "Doplnit původní americké a kanadské celní tabulky pro rozpad HS, hmotnost, reexport, původ a poslední odeslání.",
+    "Ověřit rozdíly způsobu ocenění a pokrytí dříve, než se budou zrcadlové řady normalizovat.",
+    "Doplnit efektivní sazby a účetní podklady k civilním přepravním koridorům."
+  ]
+}
