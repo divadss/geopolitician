@@ -1,0 +1,415 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-agreements",
+  "batch_id": "ago-luena-and-un-mandates-1999-2003",
+  "state": "ready",
+  "summary": "Memorandum z Lueny, ochrana civilistů a reintegrace, změna mise z UNOA na UNMA.",
+  "sources": [
+    {
+      "id": "luena",
+      "publisher": "United Nations Security Council",
+      "title": "S/2002/483, Annex: Complementary Memorandum to the Lusaka Protocol",
+      "url": "https://digitallibrary.un.org/record/472372/files/S_2002_483-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-04-26"
+    },
+    {
+      "id": "un-1268",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1268 (1999)",
+      "url": "https://digitallibrary.un.org/record/287337/files/S_RES_1268%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-10-15"
+    },
+    {
+      "id": "un-1433",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1433 (2002)",
+      "url": "https://digitallibrary.un.org/record/472067/files/S_RES_1433%282002%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-08-15"
+    }
+  ],
+  "records": [
+    {
+      "id": "ago-luena-2002-signed",
+      "record_set": "ago-luena-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "ago-luena-memorandum-2002",
+        "source_label": "Luena Memorandum of Understanding",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-04-04",
+        "end": "2002-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-04-04",
+      "citations": [
+        {
+          "source_id": "luena",
+          "locator": "pp. 1 and 13, transmittal and signature blocks"
+        }
+      ],
+      "notes": "Memorandum je známo podle jednání v Lueně. V podpisovém bloku se uvádí Luanda."
+    },
+    {
+      "id": "ago-luena-2002-effective",
+      "record_set": "ago-luena-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "ago-luena-memorandum-2002",
+        "source_label": "Luena Memorandum of Understanding",
+        "mapping": "exact"
+      },
+      "metric": "agreement.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-04-04",
+        "end": "2002-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-04-04",
+      "citations": [
+        {
+          "source_id": "luena",
+          "locator": "pp. 12–13, final provisions (3.1) and date of signature"
+        }
+      ]
+    },
+    {
+      "id": "ago-luena-2002-document",
+      "record_set": "ago-luena-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "ago-luena-memorandum-2002",
+        "source_label": "Luena Memorandum of Understanding",
+        "mapping": "exact"
+      },
+      "metric": "agreement.un-document-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2002-04-04",
+        "end": "2002-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "S/2002/483",
+      "citations": [
+        {
+          "source_id": "luena",
+          "locator": "p. 1, header"
+        }
+      ]
+    },
+    {
+      "id": "ago-luena-2002-faa",
+      "record_set": "ago-luena-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "ago-luena-memorandum-2002",
+        "source_label": "Luena Memorandum of Understanding",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "2002-04-04",
+        "end": "2002-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Armando da Cruz Neto, delegation of the Angolan Armed Forces, mandated by the government",
+      "citations": [
+        {
+          "source_id": "luena",
+          "locator": "pp. 2 and 13, preamble and signature"
+        }
+      ]
+    },
+    {
+      "id": "ago-luena-2002-unita",
+      "record_set": "ago-luena-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "ago-luena-memorandum-2002",
+        "source_label": "Luena Memorandum of Understanding",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "2002-04-04",
+        "end": "2002-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Geraldo Abreu Muengo Ucuatchitembo “Kamorteiro”, delegation of the UNITA Military Forces",
+      "citations": [
+        {
+          "source_id": "luena",
+          "locator": "p. 13, signature block"
+        }
+      ]
+    },
+    {
+      "id": "ago-luena-2002-un-witness",
+      "record_set": "ago-luena-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "ago-luena-memorandum-2002",
+        "source_label": "Luena Memorandum of Understanding",
+        "mapping": "exact"
+      },
+      "metric": "agreement.witness",
+      "period": {
+        "kind": "event",
+        "start": "2002-04-04",
+        "end": "2002-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ibrahim Gambari, United Nations Under-Secretary-General and Special Adviser for Africa",
+      "citations": [
+        {
+          "source_id": "luena",
+          "locator": "p. 13, witness blocks"
+        }
+      ]
+    },
+    {
+      "id": "ago-luena-2002-other-witnesses",
+      "record_set": "ago-luena-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "ago-luena-memorandum-2002",
+        "source_label": "Luena Memorandum of Understanding",
+        "mapping": "exact"
+      },
+      "metric": "agreement.witnesses",
+      "period": {
+        "kind": "event",
+        "start": "2002-04-04",
+        "end": "2002-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ambassadors of the United States, Russian Federation and Portuguese Republic",
+      "citations": [
+        {
+          "source_id": "luena",
+          "locator": "p. 13, witness blocks"
+        }
+      ]
+    },
+    {
+      "id": "ago-luena-2002-civilian-protection",
+      "record_set": "ago-luena-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "ago-luena-memorandum-2002",
+        "source_label": "Luena Memorandum of Understanding",
+        "mapping": "exact"
+      },
+      "metric": "agreement.civilian-protection-condition",
+      "period": {
+        "kind": "event",
+        "start": "2002-04-04",
+        "end": "2002-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "End acts of violence against civilians and destruction of property and guarantee protection of people, possessions and public resources.",
+      "citations": [
+        {
+          "source_id": "luena",
+          "locator": "p. 5, section A, points 3.3(b) and (d)"
+        }
+      ]
+    },
+    {
+      "id": "ago-luena-2002-civilian-reintegration",
+      "record_set": "ago-luena-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "ago-luena-memorandum-2002",
+        "source_label": "Luena Memorandum of Understanding",
+        "mapping": "exact"
+      },
+      "metric": "agreement.reintegration-condition",
+      "period": {
+        "kind": "event",
+        "start": "2002-04-04",
+        "end": "2002-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Government and competent public services to run social and professional reintegration of demobilized personnel, with participation of UNITA and international assistance.",
+      "citations": [
+        {
+          "source_id": "luena",
+          "locator": "pp. 7–8, section F, points 3.12–3.14"
+        }
+      ]
+    },
+    {
+      "id": "ago-un-mandates-1999-2002-unoa",
+      "record_set": "ago-un-mandates-1999-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "unoa",
+        "source_label": "United Nations Office in Angola",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-10-15",
+        "end": "1999-10-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-10-15",
+      "citations": [
+        {
+          "source_id": "un-1268",
+          "locator": "pp. 1–2, adoption clause and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "ago-un-mandates-1999-2002-unoa-purpose",
+      "record_set": "ago-un-mandates-1999-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "unoa",
+        "source_label": "United Nations Office in Angola",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.civilian-support",
+      "period": {
+        "kind": "event",
+        "start": "1999-10-15",
+        "end": "1999-10-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Liaise with Angolan political, military, police and civilian authorities to explore measures for restoring peace and assist capacity-building, humanitarian assistance and human rights.",
+      "citations": [
+        {
+          "source_id": "un-1268",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "ago-unma-2002-unma",
+      "record_set": "ago-unma-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "unma",
+        "source_label": "United Nations Mission in Angola",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-15",
+        "end": "2002-08-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-08-15",
+      "citations": [
+        {
+          "source_id": "un-1433",
+          "locator": "p. 1, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "ago-unma-2002-unma-duration",
+      "record_set": "ago-unma-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "unma",
+        "source_label": "United Nations Mission in Angola",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.authorized-until",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-15",
+        "end": "2002-08-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-02-15",
+      "citations": [
+        {
+          "source_id": "un-1433",
+          "locator": "p. 1, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "ago-unma-2002-unma-civilian",
+      "record_set": "ago-unma-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "unma",
+        "source_label": "United Nations Mission in Angola",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.civilian-support",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-15",
+        "end": "2002-08-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Assist with humanitarian aid for displaced persons and vulnerable groups, human rights, the rule of law, reintegration and preparation of elections.",
+      "citations": [
+        {
+          "source_id": "un-1433",
+          "locator": "p. 2, operative paragraph 3(B)"
+        }
+      ]
+    },
+    {
+      "id": "ago-unma-2002-unma-transition",
+      "record_set": "ago-unma-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "unma",
+        "source_label": "United Nations Mission in Angola",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.successor-condition",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-15",
+        "end": "2002-08-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Resident Coordinator resumes supervisory authority for applicable tasks after the mandate concludes.",
+      "citations": [
+        {
+          "source_id": "un-1433",
+          "locator": "p. 2, operative paragraph 4"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Porovnat přesná data předběžných jednání v Lueně s předložením a podpisem memoranda v Luandě.",
+    "Doložit realizaci návratů a obnovy i místní převody správy. Memorandum dokládá závazky a mechanismy."
+  ]
+}

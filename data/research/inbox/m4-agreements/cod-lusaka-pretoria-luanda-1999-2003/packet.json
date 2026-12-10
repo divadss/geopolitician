@@ -1,0 +1,1053 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-agreements",
+  "batch_id": "cod-lusaka-pretoria-luanda-1999-2003",
+  "state": "ready",
+  "summary": "Příměří v Lusace, dvě různé dohody z Pretorie, Luanda, vznik konžské přechodné správy a hlavní mandáty MONUC.",
+  "sources": [
+    {
+      "id": "lusaka",
+      "publisher": "United Nations / parties to the Lusaka Ceasefire Agreement (archived by PA-X, University of Edinburgh)",
+      "title": "S/1999/815, Annex: Lusaka Ceasefire Agreement",
+      "url": "https://www.peaceagreements.org/media/documents/ag319_57f3ad2d9ce4f.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "pretoria-july",
+      "publisher": "United Nations / Governments of the Democratic Republic of the Congo and Rwanda (archived by PA-X, University of Edinburgh)",
+      "title": "S/2002/914, Annex: Peace Agreement Between the DRC and Rwanda and implementation programme",
+      "url": "https://www.peaceagreements.org/media/documents/ag477_57ed3fcb4fcba.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "luanda",
+      "publisher": "Governments of the Democratic Republic of the Congo and Uganda (archived by PA-X, University of Edinburgh)",
+      "title": "Agreement on Withdrawal, Cooperation and Normalisation (Luanda)",
+      "url": "https://www.peaceagreements.org/media/documents/ag236_55f01d861e821.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "pretoria-december",
+      "publisher": "Inter-Congolese Dialogue (archived by PA-X, University of Edinburgh)",
+      "title": "Global and Inclusive Agreement on Transition in the Democratic Republic of the Congo",
+      "url": "https://www.peaceagreements.org/media/documents/ag394_55e449a3c6784.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "un-1279",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1279 (1999)",
+      "url": "https://digitallibrary.un.org/record/384901/files/S_RES_1279%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-11-30"
+    },
+    {
+      "id": "un-1291",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1291 (2000)",
+      "url": "https://digitallibrary.un.org/record/408364/files/S_RES_1291%282000%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-02-24"
+    },
+    {
+      "id": "un-1445",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1445 (2002)",
+      "url": "https://digitallibrary.un.org/record/480404/files/S_RES_1445%282002%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-12-04"
+    },
+    {
+      "id": "un-1493",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1493 (2003)",
+      "url": "https://digitallibrary.un.org/record/499812/files/S_RES_1493%282003%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-07-28"
+    }
+  ],
+  "records": [
+    {
+      "id": "cod-lusaka-ceasefire-1999-signature",
+      "record_set": "cod-lusaka-ceasefire-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-lusaka-ceasefire-1999",
+        "source_label": "Lusaka Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-10",
+        "end": "1999-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-07-10",
+      "citations": [
+        {
+          "source_id": "lusaka",
+          "locator": "PA-X cover p. 1 and UN document section Article I"
+        }
+      ]
+    },
+    {
+      "id": "cod-lusaka-ceasefire-1999-document",
+      "record_set": "cod-lusaka-ceasefire-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-lusaka-ceasefire-1999",
+        "source_label": "Lusaka Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.un-document-symbol",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-10",
+        "end": "1999-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "S/1999/815",
+      "citations": [
+        {
+          "source_id": "lusaka",
+          "locator": "UN printing, pp. 2–3, header"
+        }
+      ]
+    },
+    {
+      "id": "cod-lusaka-ceasefire-1999-effective-condition",
+      "record_set": "cod-lusaka-ceasefire-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-lusaka-ceasefire-1999",
+        "source_label": "Lusaka Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.effective-date-condition",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-10",
+        "end": "1999-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "24 hours after signature",
+      "citations": [
+        {
+          "source_id": "lusaka",
+          "locator": "UN p. 8, Article III(25), and Annex A, Chapter 1(1.1)"
+        }
+      ],
+      "notes": "Text stanoví relativní čas. Přistoupení nestátních stran probíhalo později, proto neodvozuji společné datum pro všechny signatáře."
+    },
+    {
+      "id": "cod-lusaka-ceasefire-1999-ago",
+      "record_set": "cod-lusaka-ceasefire-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-lusaka-ceasefire-1999",
+        "source_label": "Lusaka Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory-party",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-10",
+        "end": "1999-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Republic of Angola",
+      "citations": [
+        {
+          "source_id": "lusaka",
+          "locator": "UN p. 9, state signature blocks"
+        }
+      ]
+    },
+    {
+      "id": "cod-lusaka-ceasefire-1999-cod",
+      "record_set": "cod-lusaka-ceasefire-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-lusaka-ceasefire-1999",
+        "source_label": "Lusaka Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory-party",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-10",
+        "end": "1999-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Democratic Republic of the Congo",
+      "citations": [
+        {
+          "source_id": "lusaka",
+          "locator": "UN p. 9, state signature blocks"
+        }
+      ]
+    },
+    {
+      "id": "cod-lusaka-ceasefire-1999-nam",
+      "record_set": "cod-lusaka-ceasefire-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-lusaka-ceasefire-1999",
+        "source_label": "Lusaka Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory-party",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-10",
+        "end": "1999-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Republic of Namibia",
+      "citations": [
+        {
+          "source_id": "lusaka",
+          "locator": "UN p. 9, state signature blocks"
+        }
+      ]
+    },
+    {
+      "id": "cod-lusaka-ceasefire-1999-rwa",
+      "record_set": "cod-lusaka-ceasefire-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-lusaka-ceasefire-1999",
+        "source_label": "Lusaka Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory-party",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-10",
+        "end": "1999-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Republic of Rwanda",
+      "citations": [
+        {
+          "source_id": "lusaka",
+          "locator": "UN p. 9, state signature blocks"
+        }
+      ]
+    },
+    {
+      "id": "cod-lusaka-ceasefire-1999-uga",
+      "record_set": "cod-lusaka-ceasefire-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-lusaka-ceasefire-1999",
+        "source_label": "Lusaka Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory-party",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-10",
+        "end": "1999-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Republic of Uganda",
+      "citations": [
+        {
+          "source_id": "lusaka",
+          "locator": "UN p. 9, state signature blocks"
+        }
+      ]
+    },
+    {
+      "id": "cod-lusaka-ceasefire-1999-zwe",
+      "record_set": "cod-lusaka-ceasefire-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-lusaka-ceasefire-1999",
+        "source_label": "Lusaka Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory-party",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-10",
+        "end": "1999-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Republic of Zimbabwe",
+      "citations": [
+        {
+          "source_id": "lusaka",
+          "locator": "UN p. 9, state signature blocks"
+        }
+      ]
+    },
+    {
+      "id": "cod-lusaka-ceasefire-1999-witnesses",
+      "record_set": "cod-lusaka-ceasefire-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-lusaka-ceasefire-1999",
+        "source_label": "Lusaka Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.witnesses",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-10",
+        "end": "1999-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Zambia, the Organisation of African Unity, the United Nations and SADC",
+      "citations": [
+        {
+          "source_id": "lusaka",
+          "locator": "UN p. 10, witness blocks"
+        }
+      ]
+    },
+    {
+      "id": "cod-lusaka-ceasefire-1999-civilian-relief",
+      "record_set": "cod-lusaka-ceasefire-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-lusaka-ceasefire-1999",
+        "source_label": "Lusaka Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.humanitarian-access-condition",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-10",
+        "end": "1999-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Open humanitarian corridors and facilitate urgent assistance to displaced persons, refugees and others affected.",
+      "citations": [
+        {
+          "source_id": "lusaka",
+          "locator": "UN p. 6, Article III(10)"
+        }
+      ]
+    },
+    {
+      "id": "cod-lusaka-ceasefire-1999-civilian-movement",
+      "record_set": "cod-lusaka-ceasefire-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-lusaka-ceasefire-1999",
+        "source_label": "Lusaka Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.civilian-movement-condition",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-10",
+        "end": "1999-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The ceasefire shall guarantee free movement of persons and goods throughout the DRC.",
+      "citations": [
+        {
+          "source_id": "lusaka",
+          "locator": "UN p. 5, Article III(6)"
+        }
+      ]
+    },
+    {
+      "id": "cod-rwa-pretoria-2002-signature",
+      "record_set": "cod-rwa-pretoria-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-rwa-pretoria-2002",
+        "source_label": "Pretoria Agreement between the DRC and Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-07-30",
+        "end": "2002-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-07-30",
+      "citations": [
+        {
+          "source_id": "un-1445",
+          "locator": "p. 1, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "cod-rwa-pretoria-2002-document",
+      "record_set": "cod-rwa-pretoria-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-rwa-pretoria-2002",
+        "source_label": "Pretoria Agreement between the DRC and Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.un-document-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2002-07-30",
+        "end": "2002-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "S/2002/914",
+      "citations": [
+        {
+          "source_id": "pretoria-july",
+          "locator": "p. 2, header of annex"
+        }
+      ]
+    },
+    {
+      "id": "cod-rwa-pretoria-2002-cod",
+      "record_set": "cod-rwa-pretoria-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-rwa-pretoria-2002",
+        "source_label": "Pretoria Agreement between the DRC and Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "2002-07-30",
+        "end": "2002-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Joseph Kabila, President of the Democratic Republic of the Congo",
+      "citations": [
+        {
+          "source_id": "pretoria-july",
+          "locator": "p. 6, signature blocks"
+        }
+      ]
+    },
+    {
+      "id": "cod-rwa-pretoria-2002-rwa",
+      "record_set": "cod-rwa-pretoria-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-rwa-pretoria-2002",
+        "source_label": "Pretoria Agreement between the DRC and Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "2002-07-30",
+        "end": "2002-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Paul Kagame, President of Rwanda",
+      "citations": [
+        {
+          "source_id": "pretoria-july",
+          "locator": "p. 6, signature blocks"
+        }
+      ]
+    },
+    {
+      "id": "cod-rwa-pretoria-2002-third-party",
+      "record_set": "cod-rwa-pretoria-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-rwa-pretoria-2002",
+        "source_label": "Pretoria Agreement between the DRC and Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.facilitator",
+      "period": {
+        "kind": "event",
+        "start": "2002-07-30",
+        "end": "2002-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "South Africa as Chair of the African Union and facilitator, and the United Nations Secretary-General, constituted the third party. Thabo M. Mbeki and Kofi Annan signed for that third party.",
+      "citations": [
+        {
+          "source_id": "pretoria-july",
+          "locator": "p. 2, paragraph 3, and p. 6, signature blocks"
+        }
+      ]
+    },
+    {
+      "id": "cod-rwa-pretoria-2002-binding",
+      "record_set": "cod-rwa-pretoria-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-rwa-pretoria-2002",
+        "source_label": "Pretoria Agreement between the DRC and Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.binding-condition",
+      "period": {
+        "kind": "event",
+        "start": "2002-07-30",
+        "end": "2002-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The parties agreed both to the third party’s role and findings and that their commitments in the agreement were binding.",
+      "citations": [
+        {
+          "source_id": "pretoria-july",
+          "locator": "p. 3, paragraph 8.12"
+        }
+      ],
+      "notes": "Text nestanoví samostatnou kalendářní klauzuli vstupu v platnost."
+    },
+    {
+      "id": "cod-rwa-pretoria-2002-implementation",
+      "record_set": "cod-rwa-pretoria-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-rwa-pretoria-2002",
+        "source_label": "Pretoria Agreement between the DRC and Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.implementation-condition",
+      "period": {
+        "kind": "event",
+        "start": "2002-07-30",
+        "end": "2002-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Withdrawal from the DRC should start with implementation of agreed measures on the armed groups and be verified by MONUC, the Joint Military Commission and the third party.",
+      "citations": [
+        {
+          "source_id": "pretoria-july",
+          "locator": "pp. 2–3, paragraphs 5 and 8.1–8.3"
+        }
+      ]
+    },
+    {
+      "id": "cod-rwa-pretoria-2002-verification",
+      "record_set": "cod-rwa-pretoria-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-rwa-pretoria-2002",
+        "source_label": "Pretoria Agreement between the DRC and Rwanda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.implementation-verified-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-24",
+        "end": "2002-10-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-10-24",
+      "citations": [
+        {
+          "source_id": "un-1445",
+          "locator": "p. 2, operative paragraphs 2–3"
+        }
+      ],
+      "notes": "Ověření části realizace, jak je uvedeno v prosincové rezoluci."
+    },
+    {
+      "id": "cod-uga-luanda-2002-signature",
+      "record_set": "cod-uga-luanda-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-uga-luanda-2002",
+        "source_label": "Luanda Agreement between the DRC and Uganda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-06",
+        "end": "2002-09-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-09-06",
+      "citations": [
+        {
+          "source_id": "luanda",
+          "locator": "p. 4, signature blocks"
+        }
+      ]
+    },
+    {
+      "id": "cod-uga-luanda-2002-effective",
+      "record_set": "cod-uga-luanda-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-uga-luanda-2002",
+        "source_label": "Luanda Agreement between the DRC and Uganda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-06",
+        "end": "2002-09-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-09-06",
+      "citations": [
+        {
+          "source_id": "luanda",
+          "locator": "p. 4, Article 10 and signature blocks"
+        }
+      ]
+    },
+    {
+      "id": "cod-uga-luanda-2002-cod",
+      "record_set": "cod-uga-luanda-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-uga-luanda-2002",
+        "source_label": "Luanda Agreement between the DRC and Uganda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-06",
+        "end": "2002-09-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Joseph Kabila, President of the Democratic Republic of the Congo",
+      "citations": [
+        {
+          "source_id": "luanda",
+          "locator": "p. 4, first signature block"
+        }
+      ]
+    },
+    {
+      "id": "cod-uga-luanda-2002-uga",
+      "record_set": "cod-uga-luanda-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-uga-luanda-2002",
+        "source_label": "Luanda Agreement between the DRC and Uganda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-06",
+        "end": "2002-09-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Yoweri K. Museveni, President of Uganda",
+      "citations": [
+        {
+          "source_id": "luanda",
+          "locator": "p. 4, second signature block"
+        }
+      ]
+    },
+    {
+      "id": "cod-uga-luanda-2002-facilitator",
+      "record_set": "cod-uga-luanda-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-uga-luanda-2002",
+        "source_label": "Luanda Agreement between the DRC and Uganda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.facilitator",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-06",
+        "end": "2002-09-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Government of Angola, with President José Eduardo dos Santos as witness",
+      "citations": [
+        {
+          "source_id": "luanda",
+          "locator": "p. 1, preamble, and p. 4, witness block"
+        }
+      ]
+    },
+    {
+      "id": "cod-uga-luanda-2002-normalisation",
+      "record_set": "cod-uga-luanda-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-uga-luanda-2002",
+        "source_label": "Luanda Agreement between the DRC and Uganda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.normalisation-condition",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-06",
+        "end": "2002-09-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Restore full diplomatic relations and re-establish a Joint Ministerial Commission including trade, infrastructure and transport cooperation.",
+      "citations": [
+        {
+          "source_id": "luanda",
+          "locator": "p. 3, Articles 3 and 6"
+        }
+      ]
+    },
+    {
+      "id": "cod-uga-luanda-2002-security",
+      "record_set": "cod-uga-luanda-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-uga-luanda-2002",
+        "source_label": "Luanda Agreement between the DRC and Uganda",
+        "mapping": "exact"
+      },
+      "metric": "agreement.implementation-condition",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-06",
+        "end": "2002-09-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "A phased Ugandan withdrawal and joint arrangements to pacify affected parts of the DRC and normalize the common border.",
+      "citations": [
+        {
+          "source_id": "luanda",
+          "locator": "pp. 1–2, Articles 1–2, and Annex A"
+        }
+      ]
+    },
+    {
+      "id": "cod-pretoria-transition-2002-signature",
+      "record_set": "cod-pretoria-transition-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-pretoria-transition-2002",
+        "source_label": "Global and Inclusive Agreement on Transition in the DRC",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-16",
+        "end": "2002-12-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-16",
+      "citations": [
+        {
+          "source_id": "pretoria-december",
+          "locator": "printed pp. 1 and 20"
+        }
+      ]
+    },
+    {
+      "id": "cod-pretoria-transition-2002-participants",
+      "record_set": "cod-pretoria-transition-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-pretoria-transition-2002",
+        "source_label": "Global and Inclusive Agreement on Transition in the DRC",
+        "mapping": "exact"
+      },
+      "metric": "agreement.parties",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-16",
+        "end": "2002-12-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Government of the DRC, RCD, MLC, political opposition, civil society, RCD/ML, RCD/N and Mai-Mai.",
+      "citations": [
+        {
+          "source_id": "pretoria-december",
+          "locator": "printed p. 2, preamble"
+        }
+      ]
+    },
+    {
+      "id": "cod-pretoria-transition-2002-facilitator",
+      "record_set": "cod-pretoria-transition-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-pretoria-transition-2002",
+        "source_label": "Global and Inclusive Agreement on Transition in the DRC",
+        "mapping": "exact"
+      },
+      "metric": "agreement.facilitator",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-16",
+        "end": "2002-12-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ketumile Masire, neutral facilitator of the Inter-Congolese Dialogue.",
+      "citations": [
+        {
+          "source_id": "pretoria-december",
+          "locator": "printed p. 2, preamble"
+        }
+      ]
+    },
+    {
+      "id": "cod-pretoria-transition-2002-civilian-administration",
+      "record_set": "cod-pretoria-transition-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-pretoria-transition-2002",
+        "source_label": "Global and Inclusive Agreement on Transition in the DRC",
+        "mapping": "exact"
+      },
+      "metric": "agreement.civil-administration-condition",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-16",
+        "end": "2002-12-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Establish a government of national unity, restore territorial integrity and state authority, and organize free and democratic elections after the transition.",
+      "citations": [
+        {
+          "source_id": "pretoria-december",
+          "locator": "printed pp. 3–4, Sections I(4), II and III"
+        }
+      ]
+    },
+    {
+      "id": "cod-pretoria-transition-2002-charter",
+      "record_set": "cod-pretoria-transition-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-pretoria-transition-2002",
+        "source_label": "Global and Inclusive Agreement on Transition in the DRC",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.transitional-constitution-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-04",
+        "end": "2003-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-04-04",
+      "citations": [
+        {
+          "source_id": "un-1493",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "cod-pretoria-transition-2002-government",
+      "record_set": "cod-pretoria-transition-2002",
+      "subject": {
+        "kind": "agreement",
+        "id": "cod-pretoria-transition-2002",
+        "source_label": "Global and Inclusive Agreement on Transition in the DRC",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.transition-government-announced-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-06-30",
+        "end": "2003-06-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-06-30",
+      "citations": [
+        {
+          "source_id": "un-1493",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "cod-monuc-1999-2003-established",
+      "record_set": "cod-monuc-1999-2003",
+      "subject": {
+        "kind": "organization",
+        "id": "monuc",
+        "source_label": "United Nations Organization Mission in the Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-11-30",
+        "end": "1999-11-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-11-30",
+      "citations": [
+        {
+          "source_id": "un-1279",
+          "locator": "p. 2, operative paragraphs 4–5"
+        }
+      ]
+    },
+    {
+      "id": "cod-monuc-1999-2003-initial-tasks",
+      "record_set": "cod-monuc-1999-2003",
+      "subject": {
+        "kind": "organization",
+        "id": "monuc",
+        "source_label": "United Nations Organization Mission in the Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.civilian-support",
+      "period": {
+        "kind": "event",
+        "start": "1999-11-30",
+        "end": "1999-11-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Humanitarian, child protection, human rights, political and administrative staff and liaison on the ceasefire.",
+      "citations": [
+        {
+          "source_id": "un-1279",
+          "locator": "pp. 2–3, operative paragraphs 4–5"
+        }
+      ]
+    },
+    {
+      "id": "cod-monuc-1999-2003-expanded",
+      "record_set": "cod-monuc-1999-2003",
+      "subject": {
+        "kind": "organization",
+        "id": "monuc",
+        "source_label": "United Nations Organization Mission in the Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-02-24",
+        "end": "2000-02-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-02-24",
+      "citations": [
+        {
+          "source_id": "un-1291",
+          "locator": "p. 3, operative paragraphs 3–7"
+        }
+      ]
+    },
+    {
+      "id": "cod-monuc-1999-2003-protection",
+      "record_set": "cod-monuc-1999-2003",
+      "subject": {
+        "kind": "organization",
+        "id": "monuc",
+        "source_label": "United Nations Organization Mission in the Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.civilian-protection",
+      "period": {
+        "kind": "event",
+        "start": "2000-02-24",
+        "end": "2000-02-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Authorized necessary action in deployment areas, within capabilities, to protect civilians under imminent threat of physical violence.",
+      "citations": [
+        {
+          "source_id": "un-1291",
+          "locator": "p. 5, operative paragraph 8"
+        }
+      ]
+    },
+    {
+      "id": "cod-monuc-1999-2003-expanded-1445",
+      "record_set": "cod-monuc-1999-2003",
+      "subject": {
+        "kind": "organization",
+        "id": "monuc",
+        "source_label": "United Nations Organization Mission in the Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-04",
+        "end": "2002-12-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-04",
+      "citations": [
+        {
+          "source_id": "un-1445",
+          "locator": "p. 3, operative paragraph 8"
+        }
+      ]
+    },
+    {
+      "id": "cod-monuc-1999-2003-extended-1493",
+      "record_set": "cod-monuc-1999-2003",
+      "subject": {
+        "kind": "organization",
+        "id": "monuc",
+        "source_label": "United Nations Organization Mission in the Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.authorized-until",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-28",
+        "end": "2003-07-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2004-07-30",
+      "citations": [
+        {
+          "source_id": "un-1493",
+          "locator": "p. 2, operative paragraphs 2–5"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Doložit originály samostatných podpisů MLC a RCD a přesné datum účinnosti pro nestátní strany. Přesná civilní správa v obcích a po jednotlivých převodech vyžaduje místní podklady.",
+    "Dohledat únorovou revizi Luandy, její dopad na správu Ituri a kompletní právní časovou osu přechodných institucí."
+  ]
+}

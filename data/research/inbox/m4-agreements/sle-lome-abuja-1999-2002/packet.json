@@ -1,0 +1,697 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-agreements",
+  "batch_id": "sle-lome-abuja-1999-2002",
+  "state": "ready",
+  "summary": "Příměří a politická dohoda z Lomé, obnovovací proces v Abuji a Freetownu, mandáty UNAMSIL a podmínky pro civilisty.",
+  "sources": [
+    {
+      "id": "lome",
+      "publisher": "Government of Sierra Leone and Revolutionary United Front (archived by PA-X, University of Edinburgh)",
+      "title": "Peace Agreement between the Government of Sierra Leone and the Revolutionary United Front (Lomé)",
+      "url": "https://www.peaceagreements.org/media/documents/ag478_55d493ee828e7.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "abuja",
+      "publisher": "United Nations Security Council",
+      "title": "S/2000/1091, Annex: Agreement on Ceasefire and Cessation of Hostilities",
+      "url": "https://digitallibrary.un.org/record/427293/files/S_2000_1091-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-11-14"
+    },
+    {
+      "id": "freetown-may",
+      "publisher": "Civil Defense Force and Revolutionary United Front (archived by PA-X, University of Edinburgh)",
+      "title": "Communiqué on the Cessation of Hostilities between the CDF and RUF",
+      "url": "https://www.peaceagreements.org/media/documents/ag1050_55d495f5ef58a.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "un-1270",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1270 (1999)",
+      "url": "https://digitallibrary.un.org/record/287753/files/S_RES_1270%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-10-22"
+    },
+    {
+      "id": "un-1289",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1289 (2000)",
+      "url": "https://digitallibrary.un.org/record/407322/files/S_RES_1289%282000%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-02-07"
+    },
+    {
+      "id": "un-1346",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1346 (2001)",
+      "url": "https://digitallibrary.un.org/record/436405/files/S_RES_1346%282001%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-03-30"
+    },
+    {
+      "id": "un-1400",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1400 (2002)",
+      "url": "https://digitallibrary.un.org/record/460766/files/S_RES_1400%282002%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-03-28"
+    }
+  ],
+  "records": [
+    {
+      "id": "sle-lome-1999-signature",
+      "record_set": "sle-lome-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-lome-1999",
+        "source_label": "Lomé Peace Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-07",
+        "end": "1999-07-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-07-07",
+      "citations": [
+        {
+          "source_id": "lome",
+          "locator": "Article XXXVII and signature block"
+        }
+      ]
+    },
+    {
+      "id": "sle-lome-1999-effective",
+      "record_set": "sle-lome-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-lome-1999",
+        "source_label": "Lomé Peace Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-07",
+        "end": "1999-07-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-07-07",
+      "citations": [
+        {
+          "source_id": "lome",
+          "locator": "Article XXXVII"
+        }
+      ]
+    },
+    {
+      "id": "sle-lome-1999-ceasefire-predecessor",
+      "record_set": "sle-lome-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-lome-1999",
+        "source_label": "Lomé Peace Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.predecessor-signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-07",
+        "end": "1999-07-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-05-18",
+      "citations": [
+        {
+          "source_id": "lome",
+          "locator": "preamble, and Annex 1: Ceasefire Agreement"
+        }
+      ]
+    },
+    {
+      "id": "sle-lome-1999-government",
+      "record_set": "sle-lome-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-lome-1999",
+        "source_label": "Lomé Peace Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-07",
+        "end": "1999-07-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Alhaji Ahmad Tejan Kabbah, President of Sierra Leone",
+      "citations": [
+        {
+          "source_id": "lome",
+          "locator": "Signature block following Article XXXVII"
+        }
+      ]
+    },
+    {
+      "id": "sle-lome-1999-ruf",
+      "record_set": "sle-lome-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-lome-1999",
+        "source_label": "Lomé Peace Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-07",
+        "end": "1999-07-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Foday Saybana Sankoh, leader of the RUF",
+      "citations": [
+        {
+          "source_id": "lome",
+          "locator": "Signature block following Article XXXVII"
+        }
+      ]
+    },
+    {
+      "id": "sle-lome-1999-mediator",
+      "record_set": "sle-lome-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-lome-1999",
+        "source_label": "Lomé Peace Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.facilitator",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-07",
+        "end": "1999-07-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Gnassingbé Eyadéma, President of Togo and Chair of ECOWAS",
+      "citations": [
+        {
+          "source_id": "lome",
+          "locator": "preamble and signature block"
+        }
+      ]
+    },
+    {
+      "id": "sle-lome-1999-return",
+      "record_set": "sle-lome-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-lome-1999",
+        "source_label": "Lomé Peace Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.civilian-repatriation-condition",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-07",
+        "end": "1999-07-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Plan for voluntary repatriation and reintegration through the National Commission for Resettlement, Rehabilitation and Reconstruction.",
+      "citations": [
+        {
+          "source_id": "lome",
+          "locator": "Article XXII: Refugees and Displaced Persons"
+        }
+      ]
+    },
+    {
+      "id": "sle-lome-1999-war-victims-fund",
+      "record_set": "sle-lome-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-lome-1999",
+        "source_label": "Lomé Peace Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.compensation-mechanism",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-07",
+        "end": "1999-07-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Establish a special fund to implement a programme for the rehabilitation of war victims.",
+      "citations": [
+        {
+          "source_id": "lome",
+          "locator": "Article XXIX: Special Fund for War Victims"
+        }
+      ],
+      "notes": "Ustanovení zakládá závazek. Neprokazuje, že už proběhly platby."
+    },
+    {
+      "id": "sle-abuja-2000-signature",
+      "record_set": "sle-abuja-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-abuja-ceasefire-2000",
+        "source_label": "Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-11-10",
+        "end": "2000-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-11-10",
+      "citations": [
+        {
+          "source_id": "abuja",
+          "locator": "annex, p. 4, signature block"
+        }
+      ]
+    },
+    {
+      "id": "sle-abuja-2000-document",
+      "record_set": "sle-abuja-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-abuja-ceasefire-2000",
+        "source_label": "Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.un-document-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2000-11-10",
+        "end": "2000-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "S/2000/1091",
+      "citations": [
+        {
+          "source_id": "abuja",
+          "locator": "p. 1, document header"
+        }
+      ]
+    },
+    {
+      "id": "sle-abuja-2000-effective",
+      "record_set": "sle-abuja-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-abuja-ceasefire-2000",
+        "source_label": "Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-11-10",
+        "end": "2000-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-11-10",
+      "citations": [
+        {
+          "source_id": "abuja",
+          "locator": "annex, p. 2, paragraph 1"
+        }
+      ],
+      "notes": "Podpis a den účinnosti jsou shodné. Znění uvádí 12.00 midnight bez explicitního časového pásma."
+    },
+    {
+      "id": "sle-abuja-2000-government",
+      "record_set": "sle-abuja-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-abuja-ceasefire-2000",
+        "source_label": "Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "2000-11-10",
+        "end": "2000-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Solomon Ekuma Berewa, Minister of Justice and Attorney-General",
+      "citations": [
+        {
+          "source_id": "abuja",
+          "locator": "annex, pp. 2 and 4"
+        }
+      ]
+    },
+    {
+      "id": "sle-abuja-2000-ruf",
+      "record_set": "sle-abuja-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-abuja-ceasefire-2000",
+        "source_label": "Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "2000-11-10",
+        "end": "2000-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Jonathan Jim Kposowa, Chief of Administration of the RUF",
+      "citations": [
+        {
+          "source_id": "abuja",
+          "locator": "annex, pp. 2 and 4"
+        }
+      ]
+    },
+    {
+      "id": "sle-abuja-2000-witnesses",
+      "record_set": "sle-abuja-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-abuja-ceasefire-2000",
+        "source_label": "Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.witnesses",
+      "period": {
+        "kind": "event",
+        "start": "2000-11-10",
+        "end": "2000-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Representatives of the ECOWAS Mediation and Security Council Committee and ECOWAS Executive Secretary.",
+      "citations": [
+        {
+          "source_id": "abuja",
+          "locator": "annex, p. 5, witness list"
+        }
+      ]
+    },
+    {
+      "id": "sle-abuja-2000-civilian-access",
+      "record_set": "sle-abuja-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-abuja-ceasefire-2000",
+        "source_label": "Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.humanitarian-access-condition",
+      "period": {
+        "kind": "event",
+        "start": "2000-11-10",
+        "end": "2000-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Free movement of people and goods and unimpeded movement of humanitarian agencies, refugees and displaced persons, with a view to restoring government authority countrywide.",
+      "citations": [
+        {
+          "source_id": "abuja",
+          "locator": "annex, p. 3, paragraph 5"
+        }
+      ]
+    },
+    {
+      "id": "sle-abuja-2000-follow-up",
+      "record_set": "sle-abuja-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "sle-abuja-ceasefire-2000",
+        "source_label": "Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.review-condition",
+      "period": {
+        "kind": "event",
+        "start": "2000-11-10",
+        "end": "2000-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Review implementation after 30 days with ECOWAS and UN participation to assess resumption of the Lomé framework.",
+      "citations": [
+        {
+          "source_id": "abuja",
+          "locator": "annex, p. 4, paragraph 9"
+        }
+      ]
+    },
+    {
+      "id": "sle-freetown-2001-abuja-follow-up",
+      "record_set": "sle-freetown-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Sierra Leone peace process",
+        "mapping": "exact"
+      },
+      "metric": "negotiation.follow-up-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-02",
+        "end": "2001-05-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-05-02",
+      "citations": [
+        {
+          "source_id": "freetown-may",
+          "locator": "p. 1, opening paragraph"
+        }
+      ]
+    },
+    {
+      "id": "sle-freetown-2001-freetown",
+      "record_set": "sle-freetown-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Sierra Leone peace process",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-15",
+        "end": "2001-05-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-05-15",
+      "citations": [
+        {
+          "source_id": "freetown-may",
+          "locator": "p. 1, signature and date"
+        }
+      ]
+    },
+    {
+      "id": "sle-freetown-2001-witness",
+      "record_set": "sle-freetown-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Sierra Leone peace process",
+        "mapping": "exact"
+      },
+      "metric": "agreement.witness",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-15",
+        "end": "2001-05-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Oluyemi Adeniji, UN Secretary-General’s Special Representative",
+      "citations": [
+        {
+          "source_id": "freetown-may",
+          "locator": "p. 1, witness block"
+        }
+      ]
+    },
+    {
+      "id": "sle-freetown-2001-movement",
+      "record_set": "sle-freetown-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Sierra Leone peace process",
+        "mapping": "exact"
+      },
+      "metric": "agreement.civilian-movement-condition",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-15",
+        "end": "2001-05-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "UNAMSIL to ensure observance of the cessation of hostilities and unimpeded movement of persons, goods and services throughout the country.",
+      "citations": [
+        {
+          "source_id": "freetown-may",
+          "locator": "p. 1, substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "sle-freetown-2001-completion-acknowledged",
+      "record_set": "sle-freetown-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Sierra Leone peace process",
+        "mapping": "exact"
+      },
+      "metric": "agreement.disarmament-completion-acknowledged-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-28",
+        "end": "2002-03-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-03-28",
+      "citations": [
+        {
+          "source_id": "un-1400",
+          "locator": "p. 2, operative paragraph 6"
+        }
+      ],
+      "notes": "Datum, kdy Rada bezpečnosti přivítala formální završení odzbrojení."
+    },
+    {
+      "id": "sle-unamsil-1999-2002-established",
+      "record_set": "sle-unamsil-1999-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-10-22",
+        "end": "1999-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-10-22",
+      "citations": [
+        {
+          "source_id": "un-1270",
+          "locator": "p. 2, operative paragraph 8"
+        }
+      ]
+    },
+    {
+      "id": "sle-unamsil-1999-2002-civilian-role",
+      "record_set": "sle-unamsil-1999-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.civilian-support",
+      "period": {
+        "kind": "event",
+        "start": "1999-10-22",
+        "end": "1999-10-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Facilitate humanitarian assistance, support United Nations civilian officials and provide electoral support if requested.",
+      "citations": [
+        {
+          "source_id": "un-1270",
+          "locator": "pp. 2–3, operative paragraph 8(g)–(i)"
+        }
+      ]
+    },
+    {
+      "id": "sle-unamsil-1999-2002-expanded",
+      "record_set": "sle-unamsil-1999-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-02-07",
+        "end": "2000-02-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-02-07",
+      "citations": [
+        {
+          "source_id": "un-1289",
+          "locator": "pp. 3–4, operative paragraphs 9–11"
+        }
+      ]
+    },
+    {
+      "id": "sle-unamsil-1999-2002-extended",
+      "record_set": "sle-unamsil-1999-2002",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-03-30",
+      "citations": [
+        {
+          "source_id": "un-1346",
+          "locator": "p. 1, operative paragraph 1"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Dohledat celý text výsledků revize v Abuji z 2. května 2001 a postup předávání civilní správy okres po okrese.",
+    "Doložit financování a uskutečněné platby na rehabilitaci obětí odděleně od závazků z Lomé."
+  ]
+}
