@@ -31,7 +31,7 @@ internal static class MilitaryAccounting
                     item.Movement is null).Sum(item => item.Personnel) < transfer.Personnel) continue;
                 ConflictRecoveryCalendar.RemovePersonnel(groups, transfer.Branch, transfer.FromRegionId, transfer.Personnel, includeMoving: false);
                 groups.Add(new(FormattableString.Invariant($"schedule-{date:yyyy-MM-dd}-{ordinal}"),
-                    transfer.ToRegionId, transfer.Branch, transfer.Personnel));
+                    transfer.ToRegionId, transfer.Branch, transfer.Personnel, HomeRegionId: transfer.ToRegionId));
             }
             return ArmyFormations.Apply(state, groups, date);
         }

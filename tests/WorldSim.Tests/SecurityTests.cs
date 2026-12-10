@@ -446,6 +446,84 @@ public sealed class SecurityTests
     }
 
     [Fact]
+    public void FormationRoutesSeparateGroundAirAndNavalTravel()
+    {
+        var scenario = StrategicFixture();
+        var routes = new FormationRoutes(scenario, scenario.Security!.FormationNetwork!);
+        var regions = ArmyFormations.RegionOwners(scenario).Keys.ToHashSet(StringComparer.Ordinal);
+        var infantry = new ArmyFormation("foot", "ARV-02", MilitaryBranch.Land, 100);
+        var mechanized = infantry with { Mobility = GroundMobility.Mechanized };
+        var road = Assert.IsType<FormationRoute>(routes.Find(infantry, "ARV-01", regions));
+        var armored = Assert.IsType<FormationRoute>(routes.Find(mechanized, "ARV-01", regions));
+        Assert.True(road.Days > armored.Days);
+
+        var air = infantry with { Branch = MilitaryBranch.Air };
+        var flight = Assert.IsType<FormationRoute>(routes.Find(air, "LYD-02", regions));
+        Assert.Collection(flight.Regions, origin => Assert.Equal("ARV-02", origin), destination => Assert.Equal("LYD-02", destination));
+        Assert.Null(routes.Find(air, "ARV-01", regions));
+
+        var navy = infantry with { RegionId = "ARV-01", Branch = MilitaryBranch.Navy };
+        var sea = Assert.IsType<FormationRoute>(routes.Find(navy, "VES-01", regions));
+        Assert.True(sea.Days < routes.Find(infantry with { RegionId = "ARV-01" }, "VES-01", regions)!.Days);
+        Assert.Null(routes.Find(navy, "ARV-02", regions));
+        Assert.Null(routes.Find(navy, "LYD-02", regions));
+
+        regions.Remove("ARV-01");
+        Assert.Null(routes.Find(infantry, "VES-01", regions));
+    }
+
+    [Fact]
+    public void GovernmentsDeployToAnActiveFrontThenReturnToTheirOwnBases()
+    {
+        var scenario = StrategicFixture();
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var current = engine.Advance(opening, false);
+        var ground = Assert.Single(Groups(current, "ARV"), item => item.Branch == MilitaryBranch.Land && item.Mission is not null);
+        var march = Assert.IsType<FormationMovement>(ground.Movement);
+        Assert.Equal(MarchPurpose.Deployment, march.Purpose);
+        Assert.Equal("LYD-01", march.DestinationRegionId);
+        Assert.NotEqual("LYD-01", ground.RegionId);
+        Assert.False(ground.Mission!.Defending);
+        Assert.Contains(Groups(current, "ARV"), item => item.Branch == MilitaryBranch.Land && item.Mission is null && item.Movement is null);
+        Assert.Contains(Groups(current, "LYD"), item => item is
+            { Branch: MilitaryBranch.Land, RegionId: "LYD-01", Movement: null, Mission.Defending: true });
+        Assert.Contains(Groups(current, "ARV"), item => item is
+            { Branch: MilitaryBranch.Air, RegionId: "ARV-02", Movement: null, Mission.RegionId: "LYD-01" });
+        Assert.Contains(Groups(current, "LYD"), item => item is
+            { Branch: MilitaryBranch.Navy, RegionId: "LYD-02", Movement: null, Mission.RegionId: "LYD-01" });
+        Assert.All(Groups(current, "VES"), item => Assert.Null(item.Movement));
+
+        while (current.Date < march.ArrivesOn) current = engine.Advance(current, false);
+        var deployed = Assert.Single(Groups(current, "ARV"), item => item.Id == ground.Id);
+        Assert.Equal("LYD-01", deployed.RegionId);
+        Assert.Equal(ground.Home, deployed.Home);
+        Assert.Null(deployed.Movement);
+        var departureDay = engine.Advance(opening, false);
+        var before = Assert.Single(Assert.Single(departureDay.Security!.BattleUpdates).Participation ?? [], item => item.CountryId == "ARV");
+        var after = Assert.Single(Assert.Single(current.Security!.BattleUpdates).Participation ?? [], item => item.CountryId == "ARV");
+        Assert.Equal(100, before.DeployedPersonnel);
+        Assert.Equal(100 + deployed.Personnel, after.DeployedPersonnel);
+        var dispute = Dispute(current);
+        var offer = Guid.NewGuid();
+        current = engine.NegotiateCeasefire(current, new(offer, "ceasefire-propose", null, Ceasefire:
+            new("ARV", dispute.Id, current.Revision, Days: 14)));
+        current = engine.NegotiateCeasefire(current, new(Guid.NewGuid(), "ceasefire-accept", null, Ceasefire:
+            new("LYD", dispute.Id, current.Revision, OfferId: offer)));
+        current = engine.Advance(current, false);
+        var returning = Assert.IsType<FormationMovement>(Groups(current, "ARV").Single(item => item.Id == ground.Id).Movement);
+        Assert.Equal(MarchPurpose.Return, returning.Purpose);
+        Assert.Equal(ground.Home, returning.DestinationRegionId);
+        while (current.Date < returning.ArrivesOn) current = engine.Advance(current, false);
+        Assert.Contains(Groups(current, "ARV"), item => item.Id == ground.Id && item.RegionId == ground.Home &&
+            item.Movement is null && item.Mission is null);
+        Assert.Equal(Groups(opening, "ARV").Sum(item => item.Personnel), Groups(current, "ARV").Sum(item => item.Personnel));
+
+        static ImmutableArray<ArmyFormation> Groups(WorldState state, string country) =>
+            ArmyFormations.For(state.Security!.Defense.Single(item => item.CountryId == country).Composition!);
+    }
+
+    [Fact]
     public void FormationOrdersConservePersonnelAndSurviveRestart()
     {
         var scenario = StrategicFixture();
@@ -480,8 +558,13 @@ public sealed class SecurityTests
             var restored = new WorldRunner(scenario, store, TimeProvider.System);
             var before = ArmyFormations.For(ArvenianForce(restored.Current.World).Composition!).Single(item => item.Id == source.Id);
             Assert.Equal("ARV-01", before.RegionId);
-            Assert.Equal("VES-01", before.Movement?.DestinationRegionId);
+            var movement = Assert.IsType<FormationMovement>(before.Movement);
+            Assert.Equal("VES-01", movement.DestinationRegionId);
             restored.Execute(new(Guid.NewGuid(), "step", null));
+            Assert.Equal("ARV-01", ArmyFormations.For(ArvenianForce(restored.Current.World).Composition!)
+                .Single(item => item.Id == source.Id).RegionId);
+            while (restored.Current.World.Date < movement.ArrivesOn)
+                restored.Execute(new(Guid.NewGuid(), "step", null));
             var arrived = ArvenianForce(restored.Current.World);
             Assert.Equal(initial.ActivePersonnel, arrived.ActivePersonnel);
             Assert.Equal(initial.Composition!.Presence.Sum(item => item.Personnel), arrived.Composition!.Presence.Sum(item => item.Personnel));

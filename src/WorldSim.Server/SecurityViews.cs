@@ -70,18 +70,34 @@ internal static class SecurityViews
             .OrderBy(item => item.Branch).Select(item => new { item.Branch, item.Personnel }).ToArray();
         if (units.Length == 0 && runner.Scenario.Map != "fiction") return Results.NotFound();
         var commands = runner.Scenario.Map == "fiction" && date is null;
-        var destinations = commands && run.World.Date != DateOnly.MaxValue
-            ? ArmyFormations.Destinations(runner.Scenario, security, countryId, regionId, run.World.Date.AddDays(1)) : [];
-        var allowed = destinations.ToHashSet(StringComparer.Ordinal);
+        var scenario = runner.Scenario;
+        var regions = scenario.Countries.SelectMany(item => item.Regions).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var formations = ArmyFormations.For(composition).Where(item => item.RegionId == regionId);
+        var routes = commands && scenario.Security?.FormationNetwork is { } network ? new FormationRoutes(scenario, network) : null;
+        var legacy = commands && routes is null && run.World.Date < DateOnly.MaxValue
+            ? ArmyFormations.Destinations(scenario, security, countryId, regionId, run.World.Date.AddDays(1)) : [];
+        var roster = formations.Select(item => new
+        {
+            item.Id, item.RegionId, item.Branch, item.Personnel, item.Mobility, Home = regions[item.Home].Name,
+            Mission = item.Mission is { } mission ? new { mission.BattleId, mission.Defending, Region = regions[mission.RegionId].Name } : null,
+            Movement = item.Movement is { } move ? new { move.ArrivesOn, move.Purpose, move.DestinationRegionId, move.OrderId,
+                Destination = regions[move.DestinationRegionId].Name } : null,
+            Destinations = !commands || item.Movement is not null ? [] : regions.Values.OrderBy(place => place.Name, StringComparer.Ordinal)
+                .Select(place => new
+                {
+                    place.Id, place.Name,
+                    Days = routes?.Transfer(item, place.Id, security, countryId, run.World.Date)?.Days ??
+                        (legacy.Contains(place.Id, StringComparer.Ordinal) ? (int?)1 : null)
+                }).Where(place => place.Days is not null).ToArray()
+        }).ToArray();
         return Results.Ok(new
         {
             run.World.Date, run.World.Revision, CountryId = country.Id, Country = country.Name, country.Flag, RegionId = region.Id, Region = region.Name,
             Personnel = units.Sum(item => item.Personnel), NationalPersonnel = force.ActivePersonnel, Units = units,
             Commandable = commands,
-            Formations = commands || runner.Scenario.Map == "fiction"
-                ? ArmyFormations.For(composition).Where(item => item.RegionId == regionId) : [],
-            Destinations = runner.Scenario.Countries.SelectMany(item => item.Regions).Where(item => allowed.Contains(item.Id))
-                .OrderBy(item => item.Name, StringComparer.Ordinal).Select(item => new { item.Id, item.Name })
+            Formations = roster,
+            Destinations = roster.SelectMany(item => item.Destinations).DistinctBy(place => place.Id)
+                .OrderBy(place => place.Name, StringComparer.Ordinal).Select(place => new { place.Id, place.Name })
         });
     }
 

@@ -263,11 +263,11 @@ async function showDay(date: string) {
               </tbody>
             </table>
             <table v-if="view.battle.latest.participation?.length" aria-label="Allocated participation">
-              <thead><tr><th>Participant</th><th>Side</th><th>Committed share</th><th>Readiness</th><th>Morale</th></tr></thead>
+              <thead><tr><th>Participant</th><th>Side</th><th>Committed share</th><th>Readiness</th><th>Morale</th><th>Deployed personnel</th></tr></thead>
               <tbody>
                 <tr v-for="item in view.battle.latest.participation" :key="item.countryId">
                   <td>{{ item.actorName ?? item.countryId }}</td><td>{{ item.side }}</td><td>{{ percent.format(item.allocatedShare) }}</td>
-                  <td>{{ numbers.format(item.readiness) }}</td><td>{{ numbers.format(item.morale) }}</td>
+                  <td>{{ numbers.format(item.readiness) }}</td><td>{{ numbers.format(item.morale) }}</td><td>{{ item.deployedPersonnel != null ? numbers.format(item.deployedPersonnel) : '—' }}</td>
                 </tr>
               </tbody>
             </table>

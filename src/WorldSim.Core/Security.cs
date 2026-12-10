@@ -17,7 +17,8 @@ public sealed record SecurityDefinition(ImmutableArray<DefenseDefinition> Defens
     ImmutableArray<MediationChannel>? MediationChannels = null, string? VitalRatesCatalog = null,
     ImmutableArray<TradeCaseDefinition>? TradeCases = null, ImmutableArray<HistoricalTradeCase>? TradeArchive = null,
     string? RegionalVitalRatesCatalog = null, ImmutableArray<NavalInventory>? NavalInventories = null,
-    ImmutableArray<GameEquipmentMatch>? EquipmentMatches = null);
+    ImmutableArray<GameEquipmentMatch>? EquipmentMatches = null, string? FormationNetworkCatalog = null,
+    FormationNetwork? FormationNetwork = null);
 
 public sealed record NavalInventory(string CountryId, DateOnly EffectiveOn, int? SurfaceFleet, int? Submarines,
     EvidenceStatus Evidence, string Source, DateOnly? ObservedOn = null, int? AircraftCarriers = null);
@@ -77,7 +78,8 @@ public sealed record ServiceDefinition(MilitaryBranch Branch, int? Personnel, in
     double? IncludedStrategicShare = null, EvidenceStatus? PersonnelEvidence = null);
 
 public sealed record MilitaryPresence(string RegionId, MilitaryBranch Branch, int Personnel,
-    bool ApproximateSite = false, string? SharedTerminalId = null, string? SiteName = null);
+    bool ApproximateSite = false, string? SharedTerminalId = null, string? SiteName = null,
+    GroundMobility? Mobility = null);
 
 public sealed record PresenceTransfer(DateOnly On, MilitaryBranch Branch, string FromRegionId,
     string ToRegionId, int Personnel);
@@ -127,7 +129,7 @@ public sealed record CoalitionParticipation(string CountryId, ConflictSide Side,
     DateOnly? LeftOn, string Reason, DateOnly MandatedFrom);
 
 public sealed record BattleParticipation(string CountryId, ConflictSide Side, double AllocatedShare, double Readiness, double Morale,
-    string? ActorName = null);
+    string? ActorName = null, int? DeployedPersonnel = null);
 
 [JsonConverter(typeof(JsonStringEnumConverter<BattleIntensity>))]
 public enum BattleIntensity { Quiet, Low, Medium, High }

@@ -28,11 +28,19 @@ internal static class ArmyFormationOperations
         switch (command.Kind)
         {
             case "army-move":
-                if (world.Date == DateOnly.MaxValue ||
-                    !ArmyFormations.Destinations(scenario, security, order.CountryId, formation.RegionId, world.Date.AddDays(1))
-                        .Contains(order.DestinationRegionId, StringComparer.Ordinal))
-                    throw new InvalidOperationException("Choose a region where this country can station the formation.");
-                groups[index] = formation with { Movement = new(order.DestinationRegionId!, world.Date.AddDays(1), eventId) };
+                var destination = order.DestinationRegionId!;
+                var route = scenario.Security?.FormationNetwork is { } network
+                    ? new FormationRoutes(scenario, network).Transfer(formation, destination, security, order.CountryId, world.Date)
+                    : world.Date < DateOnly.MaxValue &&
+                        ArmyFormations.Destinations(scenario, security, order.CountryId, formation.RegionId, world.Date.AddDays(1))
+                            .Contains(destination, StringComparer.Ordinal) ? new FormationRoute(1, [formation.RegionId, destination]) : null;
+                if (route is null)
+                    throw new InvalidOperationException("Choose a reachable region where this formation can be stationed.");
+                groups[index] = formation with
+                {
+                    Movement = new(destination, world.Date.AddDays(route.Days), eventId, Route: route.Regions),
+                    Mission = null
+                };
                 title = "Formation movement ordered";
                 break;
             case "army-split":
@@ -46,8 +54,9 @@ internal static class ArmyFormationOperations
                 var other = groups.FirstOrDefault(item => item.Id == order.MergeWith && item.Id != formation.Id);
                 if (other is null || other.Movement is not null || formation.RegionId != other.RegionId)
                     throw new InvalidOperationException("Only stationary formations in the same region can merge.");
-                if (formation.Branch != other.Branch)
-                    throw new InvalidOperationException("Merge formations from the same service branch.");
+                if (formation.Branch != other.Branch || formation.Mobility.GetValueOrDefault() != other.Mobility.GetValueOrDefault() ||
+                    formation.Mission != other.Mission)
+                    throw new InvalidOperationException("Merge formations with the same service branch, mobility and assignment.");
                 groups[index] = formation with { Personnel = formation.Personnel + other.Personnel };
                 groups.Remove(other);
                 title = "Formations merged";
@@ -69,20 +78,34 @@ internal static class ArmyFormationOperations
     public static MilitaryCompositionState? Arrive(Scenario scenario, SecurityState security, DefenseState force,
         MilitaryCompositionState? composition, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
-        if (composition?.Formations is not { } groups || groups.All(item => item.Movement?.ArrivesOn > date || item.Movement is null))
+        if (composition?.Formations is not { } groups ||
+            !groups.Any(item => item.Movement is { Purpose: MarchPurpose.Transfer } move && move.ArrivesOn <= date))
             return composition;
+        var accessible = ArmyFormations.Stationable(scenario, ArmyFormations.RegionOwners(scenario),
+            ArmyFormations.Controllers(security), force.CountryId, date);
         var updated = groups.Select(formation =>
         {
-            if (formation.Movement is not { } move || move.ArrivesOn > date) return formation;
-            var arrived = ArmyFormations.Destinations(scenario, security, force.CountryId, formation.RegionId, date)
-                .Contains(move.DestinationRegionId, StringComparer.Ordinal);
-            var region = arrived ? move.DestinationRegionId : formation.RegionId;
-            events.Add(new(move.OrderId + "-result", arrived ? "army_arrived" : "army_move_cancelled", date,
-                force.CountryId, region, arrived ? "Formation arrives" : "Formation movement cancelled",
-                arrived ? "The regional roster now includes the arriving formation." : "Permission to station this formation is unavailable.",
-                move.OrderId));
-            return formation with { RegionId = region, Movement = null };
+            if (formation.Movement is not { Purpose: MarchPurpose.Transfer } move || move.ArrivesOn > date) return formation;
+            var arrived = accessible.Contains(move.DestinationRegionId) &&
+                (move.Route?.Skip(1).SkipLast(1).All(accessible.Contains) ?? true);
+            return Complete(force.CountryId, formation, move, arrived, date, events);
         });
         return ArmyFormations.Apply(composition, updated, date);
+    }
+
+    public static ArmyFormation Complete(string country, ArmyFormation formation, FormationMovement movement, bool arrived,
+        DateOnly date, ImmutableArray<WorldEvent>.Builder events, string cancellation = "Permission to use the route or destination changed.")
+    {
+        var region = arrived ? movement.DestinationRegionId : formation.RegionId;
+        events.Add(new(movement.OrderId + "-result", arrived ? "army_arrived" : "army_move_cancelled", date,
+            country, region, arrived ? "Formation arrives" : "Formation movement cancelled",
+            arrived ? "The regional roster now includes the arriving formation." : cancellation,
+            movement.OrderId));
+        return formation with
+        {
+            RegionId = region, Movement = null,
+            HomeRegionId = movement.Purpose == MarchPurpose.Transfer && arrived ? region : formation.HomeRegionId,
+            Mission = arrived ? formation.Mission : null
+        };
     }
 }

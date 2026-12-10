@@ -663,9 +663,10 @@ export interface RegionalArmy {
   revision: number; personnel: number; nationalPersonnel: number | null
   units: { branch: string; personnel: number }[]
   commandable: boolean
-  formations: { id: string; regionId: string; branch: string; personnel: number;
-    movement: { destinationRegionId: string; arrivesOn: string } | null }[]
-  destinations: { id: string; name: string }[]
+  formations: { id: string; branch: string; personnel: number; mobility: 'Infantry' | 'Mechanized' | null; home: string;
+    mission: { battleId: string; defending: boolean; region: string } | null;
+    movement: { destinationRegionId: string; destination: string; arrivesOn: string; purpose: 'Transfer' | 'Deployment' | 'Return' } | null;
+    destinations: { id: string; name: string; days: number }[] }[]
 }
 export interface MilitaryService {
   plan: { branch: string; personnel: number | null; reserves: number | null; budgetShare: number;
@@ -799,7 +800,7 @@ export interface BattleDetail {
 export interface BattleDay {
   date: string; status: string; score: number; change: number; decision: string
   intensity: string | null
-  participation: { countryId: string; side: 'A' | 'B'; allocatedShare: number; readiness: number; morale: number; actorName: string | null }[] | null
+  participation: { countryId: string; side: 'A' | 'B'; allocatedShare: number; readiness: number; morale: number; actorName: string | null; deployedPersonnel: number | null }[] | null
   calculation: { previousScore: number; participation: number; readiness: number; morale: number; exhaustion: number;
     noise: number; availability: number; baseChange: number; difference: number; standingAvailability: number | null;
     equipmentAdjustment: number; equipment: { category: string; opposingCategory: string | null; sideA: number; sideB: number; adjustment: number }[] | null;

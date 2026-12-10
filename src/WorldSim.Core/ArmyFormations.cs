@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace WorldSim.Core;
 
@@ -6,9 +7,27 @@ public sealed record ArmyOrder(string CountryId, string FormationId, long Expect
     string? DestinationRegionId = null, int? Personnel = null, string? MergeWith = null);
 
 public sealed record ArmyFormation(string Id, string RegionId, MilitaryBranch Branch, int Personnel,
-    FormationMovement? Movement = null);
+    FormationMovement? Movement = null, string? HomeRegionId = null, GroundMobility? Mobility = null,
+    FormationMission? Mission = null)
+{
+    public string Home => HomeRegionId ?? RegionId;
+}
 
-public sealed record FormationMovement(string DestinationRegionId, DateOnly ArrivesOn, string OrderId);
+[JsonConverter(typeof(JsonStringEnumConverter<GroundMobility>))]
+public enum GroundMobility { Infantry, Mechanized }
+
+[JsonConverter(typeof(JsonStringEnumConverter<MarchPurpose>))]
+public enum MarchPurpose { Transfer, Deployment, Return }
+
+public sealed record FormationMission(string BattleId, string RegionId, bool Defending);
+
+public sealed record FormationMovement(string DestinationRegionId, DateOnly ArrivesOn, string OrderId,
+    MarchPurpose Purpose = MarchPurpose.Transfer, ImmutableArray<string>? Route = null);
+
+public sealed record FormationLink(string From, string To, bool SeaCrossing = false);
+
+public sealed record FormationNetwork(ImmutableArray<FormationLink> Links, ImmutableArray<string>? Airfields = null,
+    ImmutableArray<string>? Ports = null, double DistanceScale = 1);
 
 public sealed record BasingPermit(string CountryId, string RegionId, DateOnly From, DateOnly Until, string Basis);
 
@@ -16,7 +35,8 @@ public static class ArmyFormations
 {
     public static ImmutableArray<ArmyFormation> For(MilitaryCompositionState composition) =>
         composition.Formations ?? [.. composition.Presence.Where(item => item.Personnel > 0)
-            .Select(item => new ArmyFormation($"{item.Branch}-{item.RegionId}", item.RegionId, item.Branch, item.Personnel))];
+            .Select(item => new ArmyFormation($"{item.Branch}-{item.RegionId}", item.RegionId, item.Branch, item.Personnel,
+                Mobility: item.Mobility))];
 
     public static MilitaryCompositionState Apply(MilitaryCompositionState composition, IEnumerable<ArmyFormation> groups, DateOnly date)
     {
@@ -38,12 +58,26 @@ public static class ArmyFormations
     public static string[] Destinations(Scenario scenario, SecurityState security, string country, string origin, DateOnly date)
     {
         var original = RegionOwners(scenario);
+        var controllers = Controllers(security);
+        return [.. Stationable(scenario, original, controllers, country, date).Where(item => item != origin)];
+    }
+
+    public static Dictionary<string, string> Controllers(SecurityState security)
+    {
         var controllers = (security.Administration ?? []).ToDictionary(item => item.RegionId, item => item.Administrator);
         foreach (var item in security.Occupations ?? []) controllers[item.RegionId] = item.Controller;
-        var permits = (scenario.Security?.BasingPermits ?? []).Where(item => item.CountryId == country &&
-            item.From <= date && date < item.Until && controllers.GetValueOrDefault(item.RegionId, original[item.RegionId]) == original[item.RegionId])
-            .Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
-        return [.. original.Where(item => item.Key != origin &&
-            (controllers.GetValueOrDefault(item.Key, item.Value) == country || permits.Contains(item.Key))).Select(item => item.Key)];
+        return controllers;
+    }
+
+    public static HashSet<string> Stationable(Scenario scenario, IReadOnlyDictionary<string, string> owners,
+        IReadOnlyDictionary<string, string> controllers, string country, DateOnly date)
+    {
+        var regions = owners.Where(item => controllers.GetValueOrDefault(item.Key, item.Value) == country)
+            .Select(item => item.Key).ToHashSet(StringComparer.Ordinal);
+        foreach (var permit in scenario.Security?.BasingPermits ?? [])
+            if (permit.CountryId == country && permit.From <= date && date < permit.Until &&
+                controllers.GetValueOrDefault(permit.RegionId, owners[permit.RegionId]) == owners[permit.RegionId])
+                regions.Add(permit.RegionId);
+        return regions;
     }
 }

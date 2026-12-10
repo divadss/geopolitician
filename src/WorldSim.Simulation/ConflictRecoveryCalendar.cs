@@ -20,7 +20,7 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             var force = defense.FirstOrDefault(item => item.CountryId == rule.CountryId);
             if (force?.Composition is not { } composition || force.ActivePersonnel is not { } active) continue;
             var groups = ArmyFormations.For(composition).ToBuilder();
-            var lost = RemovePersonnel(groups, rule.Branch, rule.RegionId, rule.PersonnelPerActiveDay);
+            var lost = RemovePersonnel(groups, rule.Branch, rule.RegionId, rule.PersonnelPerActiveDay, includeMoving: false);
             if (lost == 0) continue;
             var stationed = ArmyFormations.Apply(composition, groups, date);
             var services = stationed.Services.Select(service =>

@@ -4,7 +4,7 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 internal readonly record struct ParticipationRequest(string BattleId, string RegionId, string CountryId, ConflictSide Side,
-    double Commitment, double Morale, double? Readiness = null, string? ActorName = null);
+    double Commitment, double Morale, double? Readiness = null, string? ActorName = null, int? DeployedPersonnel = null);
 
 internal static class ParticipationCalendar
 {
@@ -56,24 +56,37 @@ internal static class ParticipationCalendar
     public static ILookup<string, BattleParticipation> Allocate(IEnumerable<ParticipationRequest> requests,
         IReadOnlyDictionary<string, DefenseState> defense)
     {
-        return requests.GroupBy(item => item.CountryId, StringComparer.Ordinal).SelectMany(country =>
+        return requests.Where(item => item.Commitment > 0).GroupBy(item => item.CountryId, StringComparer.Ordinal).SelectMany(country =>
         {
             var force = defense.GetValueOrDefault(country.Key);
             if (force?.ActivePersonnel == 0) return Enumerable.Empty<(string Battle, BattleParticipation Entry)>();
             var groups = country.GroupBy(item => item.RegionId, StringComparer.Ordinal);
             var available = (force?.Composition?.Presence ?? []).ToLookup(item => item.RegionId, StringComparer.Ordinal);
+            var formations = force?.Composition?.Formations;
             var regional = groups.SelectMany(group =>
             {
                 var presence = available[group.Key].ToArray();
-                var ceiling = force?.ActivePersonnel is > 0 && presence.Length > 0
-                    ? (double)presence.Sum(item => item.Personnel) / force.ActivePersonnel.Value : 1;
-                var factor = Math.Min(1, ceiling / group.Sum(item => item.Commitment));
-                return group.Select(item => item with { Commitment = item.Commitment * factor });
+                var local = formations is { } roster
+                    ? roster.Where(item => item.RegionId == group.Key && item.Movement is null &&
+                        (item.Mission is null || item.Mission.RegionId == group.Key)).Sum(item => item.Personnel)
+                    : presence.Sum(item => item.Personnel);
+                var totalRequested = group.Sum(item => item.Commitment);
+                return group.Select(item =>
+                {
+                    var assigned = formations?.Where(formation => formation.Mission?.BattleId == item.BattleId).ToArray();
+                    var arrived = assigned?.Where(formation => formation.Movement is null).ToArray();
+                    var support = arrived?.Where(formation => formation.RegionId != group.Key).Sum(formation => formation.Personnel) ?? 0;
+                    var ready = assigned is { Length: > 0 } ? arrived!.Sum(formation => formation.Personnel) : (int?)null;
+                    var commitment = force?.ActivePersonnel is > 0 && presence.Length > 0
+                        ? Math.Min(item.Commitment, (local * item.Commitment / totalRequested + support) / force.ActivePersonnel.Value)
+                        : item.Commitment;
+                    return item with { Commitment = commitment, DeployedPersonnel = ready };
+                });
             }).Where(item => item.Commitment > 0).ToArray();
             var total = Math.Max(1, regional.Sum(item => item.Commitment));
             return regional.Select(item => (Battle: item.BattleId,
                 Entry: new BattleParticipation(item.CountryId, item.Side, item.Commitment / total,
-                    item.Readiness ?? force?.Readiness ?? 50, item.Morale, item.ActorName)));
+                    item.Readiness ?? force?.Readiness ?? 50, item.Morale, item.ActorName, item.DeployedPersonnel)));
         }).ToLookup(row => row.Battle, row => row.Entry, StringComparer.Ordinal);
     }
 }

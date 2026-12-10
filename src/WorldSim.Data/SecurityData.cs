@@ -17,6 +17,14 @@ internal static class SecurityData
             security = JsonSerializer.Deserialize<SecurityDefinition>(stream, ScenarioLoader.JsonOptions)
                 ?? throw new InvalidDataException("A security definition is required.");
         }
+        if (security?.FormationNetworkCatalog is { } network)
+        {
+            if (security.FormationNetwork is not null)
+                throw new InvalidDataException("A scenario requires a single formation network.");
+            using var stream = File.OpenRead(CatalogPath(network));
+            security = security with { FormationNetwork = JsonSerializer.Deserialize<FormationNetwork>(stream, ScenarioLoader.JsonOptions)
+                ?? throw new InvalidDataException("A formation network is required.") };
+        }
         if (security?.PersonnelCatalog is { } personnel)
         {
             if (personnel != Path.GetFileName(personnel) || string.IsNullOrWhiteSpace(personnel))
@@ -25,9 +33,9 @@ internal static class SecurityData
             security = MilitaryDeployment.Apply(scenario, security, path);
         }
         if (security?.RegionalVitalRatesCatalog is { } regionalVitalRates)
-            security = HistoricalVitalRates.ApplyRegional(scenario, security, VitalRateCatalogPath(regionalVitalRates));
+            security = HistoricalVitalRates.ApplyRegional(scenario, security, CatalogPath(regionalVitalRates));
         if (security?.VitalRatesCatalog is { } vitalRates)
-            security = HistoricalVitalRates.Apply(scenario, security, VitalRateCatalogPath(vitalRates));
+            security = HistoricalVitalRates.Apply(scenario, security, CatalogPath(vitalRates));
         if (security?.VotingBodies is not { } bodies) return scenario with { Security = security };
         security = security with { VotingBodies = [.. bodies.Select(body =>
         {
@@ -40,10 +48,10 @@ internal static class SecurityData
         })] };
         return scenario with { Security = security };
 
-        string VitalRateCatalogPath(string filename)
+        string CatalogPath(string filename)
         {
             if (filename != Path.GetFileName(filename) || string.IsNullOrWhiteSpace(filename))
-                throw new InvalidDataException("A demographic rates catalog must be a filename.");
+                throw new InvalidDataException("A security catalog must be a filename.");
             return Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "catalogs", filename);
         }
     }
@@ -54,6 +62,16 @@ internal static class SecurityData
         var governments = scenario.Countries.Select(country => country.Id).ToHashSet(StringComparer.Ordinal);
         var regions = scenario.Countries.SelectMany(country => country.Regions.Select(region => (region.Id, country.Id)))
             .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
+        if (security.FormationNetwork is { } network)
+        {
+            var links = new HashSet<(string From, string To)>();
+            if (!double.IsFinite(network.DistanceScale) || network.DistanceScale <= 0 || network.Links.IsDefault ||
+                (network.Airfields ?? []).Concat(network.Ports ?? []).Any(item => !regions.ContainsKey(item)) ||
+                network.Links.Any(item => item.From == item.To || !regions.ContainsKey(item.From) || !regions.ContainsKey(item.To) ||
+                    item.SeaCrossing && (network.Ports?.Contains(item.From) != true || network.Ports?.Contains(item.To) != true) ||
+                    !links.Add(string.CompareOrdinal(item.From, item.To) < 0 ? (item.From, item.To) : (item.To, item.From))))
+                throw new InvalidDataException("Invalid formation network.");
+        }
         foreach (var permit in security.BasingPermits ?? [])
         {
             if (string.IsNullOrWhiteSpace(permit.RegionId) || !regions.TryGetValue(permit.RegionId, out var host) ||
@@ -501,6 +519,7 @@ internal static class SecurityData
         {
             var mode = item.Branch == MilitaryBranch.Navy ? "port" : "airport";
             if (!Enum.IsDefined(item.Branch) || item.Branch is MilitaryBranch.Strategic || !regions.ContainsKey(item.RegionId) ||
+                item.Mobility is { } mobility && (item.Branch != MilitaryBranch.Land || !Enum.IsDefined(mobility)) ||
                 item.Personnel < 0 || item.ApproximateSite && item.Branch is not (MilitaryBranch.Air or MilitaryBranch.Navy) ||
                 item.ApproximateSite && item.Branch == MilitaryBranch.Navy && !terminals[(item.RegionId, mode)].Any() ||
                 item.SiteName is not null && (!item.ApproximateSite || string.IsNullOrWhiteSpace(item.SiteName)) ||

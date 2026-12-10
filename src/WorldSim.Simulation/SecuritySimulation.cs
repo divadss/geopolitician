@@ -9,6 +9,7 @@ internal readonly record struct DefenseAllocation(double Spending, double Payrol
 
 internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition definition)
 {
+    private readonly FormationDeployments? _deployments = definition.FormationNetwork is { } network ? new(scenario, network) : null;
     private readonly CrisisDiplomacy _diplomacy = new(scenario.History, definition);
     private readonly ILookup<string, MediationChannel> _mediation = (definition.MediationChannels ?? [])
         .ToLookup(item => item.DisputeId, StringComparer.Ordinal);
@@ -255,8 +256,6 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
             governments, date, events))];
         (disputes, var ceasefireOffers) = CeasefireNegotiations.Advance(disputes, state.CeasefireOffers, governments, date, events);
         state = state with { CeasefireOffers = ceasefireOffers };
-        if (disputes.All(dispute => dispute.PeaceOn is not null))
-            return FinishDay(state with { Defense = forces, Disputes = disputes, BattleUpdates = [] });
         var defense = forces.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         var review = (date.DayNumber - scenario.Start.DayNumber) % 7 == 0;
         var plans = disputes.Select(dispute =>
@@ -266,6 +265,24 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
             var trustB = review ? _aid?.RecipientTrust(state, date, dispute.SideB, dispute.SideA) ?? 0 : 0;
             return PlanDispute(input, dispute, governments, defense, trustA, trustB, review, date, events);
         }).ToArray();
+        if (_deployments is not null)
+        {
+            var controllers = ArmyFormations.Controllers(state);
+            var fronts = plans.SelectMany(plan => plan.Battles.Where(item => item.Active ||
+                item.Battle is { Suspended: true, ClosedOn: null, CeasefireUntil: null } &&
+                governments[plan.State.SideA].Institutions?.HasState != false &&
+                (plan.State.DomesticOpposition is not null || governments[plan.State.SideB].Institutions?.HasState != false)).SelectMany(item =>
+            {
+                var control = controllers.GetValueOrDefault(item.Battle.RegionId, _administrators[item.Battle.RegionId]);
+                var participants = ParticipationCalendar.Requests(plan.State, item.Battle, item.Front, date).ToArray();
+                return participants.Select(participant => new FormationFront(item.Battle.Id, item.Battle.RegionId,
+                    participant.CountryId, participant.Commitment, item.Front.IncludesNavalEquipment,
+                    participants.Any(opponent => opponent.Side != participant.Side && opponent.CountryId == control)));
+            })).ToLookup(item => item.CountryId, StringComparer.Ordinal);
+            forces = [.. forces.Select(force => _deployments.Advance(force, state, fronts[force.CountryId],
+                governments[force.CountryId].Institutions?.HasState != false, date, events))];
+            defense = forces.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
+        }
         var allocated = ParticipationCalendar.Allocate(plans.SelectMany(plan => plan.Battles.Where(item => item.Active)
             .SelectMany(item => ParticipationCalendar.Requests(plan.State, item.Battle, item.Front, date))), defense);
         var updates = ImmutableArray.CreateBuilder<BattleDay>();

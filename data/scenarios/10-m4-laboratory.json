@@ -49,6 +49,18 @@
     "links": [{ "fromRegionId": "ARV-01", "toRegionId": "LYD-01", "monthlyCapacity": 55 }]
   },
   "security": {
+    "formationNetwork": {
+      "distanceScale": 0.08,
+      "airfields": ["ARV-02", "LYD-02", "VES-02"],
+      "ports": ["ARV-01", "LYD-01", "LYD-02", "VES-01"],
+      "links": [
+        { "from": "ARV-01", "to": "ARV-02" },
+        { "from": "LYD-01", "to": "LYD-02" },
+        { "from": "VES-01", "to": "VES-02" },
+        { "from": "ARV-01", "to": "LYD-01", "seaCrossing": true },
+        { "from": "ARV-01", "to": "VES-01", "seaCrossing": true }
+      ]
+    },
     "disableContestNoise": true,
     "votingBodies": [
       {
@@ -124,12 +136,14 @@
           "services": [
             { "branch": "Land", "personnel": 3000, "reserves": 300, "budgetShare": 0.72 },
             { "branch": "Joint", "personnel": 700, "reserves": 50, "budgetShare": 0.18 },
+            { "branch": "Air", "personnel": 100, "budgetShare": 0.02 },
             { "branch": "Navy", "personnel": 150, "budgetShare": 0.03 }
           ],
           "presence": [
             { "regionId": "ARV-01", "branch": "Land", "personnel": 1250 },
-            { "regionId": "ARV-02", "branch": "Land", "personnel": 900 },
-            { "regionId": "ARV-02", "branch": "Joint", "personnel": 500 }
+            { "regionId": "ARV-02", "branch": "Land", "personnel": 900, "mobility": "Mechanized" },
+            { "regionId": "ARV-02", "branch": "Joint", "personnel": 500 },
+            { "regionId": "ARV-02", "branch": "Air", "personnel": 100 }
           ]
         }
       },
@@ -152,11 +166,14 @@
           "evidence": "Estimated",
           "services": [
             { "branch": "Land", "personnel": 2500, "reserves": 350, "budgetShare": 0.8 },
+            { "branch": "Air", "personnel": 100, "budgetShare": 0.02 },
             { "branch": "Navy", "personnel": 150, "budgetShare": 0.06, "submarinePersonnel": 45, "includedSubmarineShare": 0.25 }
           ],
           "presence": [
             { "regionId": "LYD-01", "branch": "Land", "personnel": 1200 },
-            { "regionId": "LYD-02", "branch": "Land", "personnel": 800 }
+            { "regionId": "LYD-02", "branch": "Land", "personnel": 800 },
+            { "regionId": "LYD-02", "branch": "Air", "personnel": 100 },
+            { "regionId": "LYD-02", "branch": "Navy", "personnel": 100 }
           ]
         }
       },

@@ -18,12 +18,16 @@ const splitCount = ref<number | null>(null)
 const mergeWith = ref('')
 const formation = computed(() => army.value?.formations.find(item => item.id === selection.value) ?? army.value?.formations[0])
 const mergeCandidates = computed(() => army.value?.formations.filter(item =>
-  item.id !== formation.value?.id && item.branch === formation.value?.branch && !item.movement) ?? [])
+  item.id !== formation.value?.id && item.branch === formation.value?.branch && !item.movement &&
+  (item.mobility ?? 'Infantry') === (formation.value?.mobility ?? 'Infantry') &&
+  item.mission?.battleId === formation.value?.mission?.battleId) ?? [])
+const traveling = computed(() => army.value?.formations.reduce((sum, item) => sum + (item.movement ? item.personnel : 0), 0) ?? 0)
 const number = new Intl.NumberFormat('en')
 const branches: Record<string, string> = {
   Land: 'Ground forces', Navy: 'Naval forces', Air: 'Air forces', Joint: 'Joint services',
   Strategic: 'Strategic personnel', Unallocated: 'Service unclassified',
 }
+const movements = { Transfer: 'Moving to', Deployment: 'Deploying to', Return: 'Returning to' }
 const unitTypes: Record<string, string> = {
   Land: 'Infantry, engineers and ground support',
   Navy: 'Crews and shore support',
@@ -81,7 +85,10 @@ async function submit(kind: 'army-move' | 'army-split' | 'army-merge') {
         <svg v-if="army.flag" viewBox="0 0 640 480" aria-hidden="true"><use :href="flagAsset(army.flag)" width="100%" height="100%" /></svg>
         {{ army.country }} · {{ army.region }}
       </h3>
-      <p v-if="army.personnel"><strong>{{ number.format(army.personnel) }}</strong> active personnel in the region</p>
+      <p v-if="army.personnel">
+        <strong>{{ number.format(army.personnel - traveling) }}</strong> stationed in the region
+        <template v-if="traveling"> · {{ number.format(traveling) }} in transit</template>
+      </p>
       <p v-else>No active personnel from this country in the region.</p>
       <table v-if="army.units.length" aria-label="Types of units">
         <thead>
@@ -106,9 +113,13 @@ async function submit(kind: 'army-move' | 'army-split' | 'army-merge') {
           <li v-for="(item, index) in army.formations" :key="item.id">
             {{ index + 1 }} · {{ branches[item.branch] ?? item.branch }} · {{ number.format(item.personnel) }}
             <template v-if="item.movement">
-              · Moving to {{ army.destinations.find(region => region.id === item.movement?.destinationRegionId)?.name
-                ?? item.movement.destinationRegionId }} on {{ item.movement.arrivesOn }}
+              · {{ movements[item.movement.purpose] }} {{ item.movement.destination }} · arrival {{ item.movement.arrivesOn }}
             </template>
+            <template v-else-if="item.mission">
+              · {{ item.branch !== 'Land' ? 'Supporting' : item.mission.defending ? 'Defending' : 'Deployed in' }} {{ item.mission.region }}
+            </template>
+            <template v-else> · Based in {{ item.home }}</template>
+            <template v-if="item.branch === 'Land'"> · {{ item.mobility ?? 'Infantry' }}</template>
           </li>
         </ul>
         <template v-if="army.commandable && formation">
@@ -117,7 +128,7 @@ async function submit(kind: 'army-move' | 'army-split' | 'army-merge') {
             <legend>Formation orders</legend>
             <label>
               Formation
-              <select aria-label="Formation" :value="formation.id" @change="selection = ($event.target as HTMLSelectElement).value; mergeWith = ''">
+              <select aria-label="Formation" :value="formation.id" @change="selection = ($event.target as HTMLSelectElement).value; destination = ''; mergeWith = ''">
                 <option v-for="(item, index) in army.formations" :key="item.id" :value="item.id">
                   {{ index + 1 }} · {{ branches[item.branch] ?? item.branch }} · {{ number.format(item.personnel) }}
                 </option>
@@ -128,7 +139,9 @@ async function submit(kind: 'army-move' | 'army-split' | 'army-merge') {
                 Destination
                 <select v-model="destination" aria-label="Destination">
                   <option value="">Choose a region</option>
-                  <option v-for="region in army.destinations" :key="region.id" :value="region.id">{{ region.name }}</option>
+                  <option v-for="region in formation.destinations" :key="region.id" :value="region.id">
+                    {{ region.name }} · {{ region.days }} {{ region.days === 1 ? 'day' : 'days' }}
+                  </option>
                 </select>
               </label>
               <button type="button" :disabled="!destination" @click="submit('army-move')">Order movement</button>
