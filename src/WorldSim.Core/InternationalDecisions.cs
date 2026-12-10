@@ -74,7 +74,10 @@ public sealed record FoodAidState(string Id, DateOnly PledgedOn, ImmutableArray<
 
 public sealed record EnergySanction(string Id, string Issuer, string Target, DateOnly ApprovedOn,
     DateOnly BackedFrom, DateOnly ReviewOn, DateOnly EndsOn, double RestrictedShare, string Purpose,
-    string? ProposalId = null, string? EndIfDisputeSettled = null);
+    string? ProposalId = null, string? EndIfDisputeSettled = null, SanctionInstrument Instrument = SanctionInstrument.Energy);
+
+[System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SanctionInstrument>))]
+public enum SanctionInstrument { Energy, Staples }
 
 public sealed record SanctionState(string Id, DateOnly ApprovedOn, DateOnly? ImplementedOn = null,
     DateOnly? ReviewedOn = null, DateOnly? EndedOn = null, DateOnly? LastSettledMonth = null,

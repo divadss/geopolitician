@@ -24,7 +24,7 @@ internal sealed class AdministrationCalendar(Scenario scenario, ImmutableArray<A
                 item.DisputeId is { } dispute && !state.Disputes.Any(row => row.Id == dispute && row.PeaceOn <= date))
                 continue;
             var accounting = item.TransferAccounts ? item.To : previous?.AccountingAuthority ?? recognized;
-            records[item.RegionId] = new(item.RegionId, recognized, item.To, accounting, item.Id, date, item.Basis);
+            records[item.RegionId] = new(item.RegionId, recognized, item.To, accounting, item.Id, date, item.Basis, previous?.Sovereign);
             const string type = "regional_administration_changed";
             events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{item.RegionId}"), type, date, item.To,
                 item.RegionId, "Agreement changes regional administration", item.Basis, null));

@@ -1,0 +1,1218 @@
+{
+  "year": 2000,
+  "publication": "United Nations, Department of Economic and Social Affairs, Population Division. World Population Prospects 2024.",
+  "source": "https://population.un.org/wpp/",
+  "license": "https://creativecommons.org/licenses/by/3.0/igo/",
+  "governmentAreas": {
+    "KOS": "XKX",
+    "PSX": "PSE",
+    "SAH": "ESH"
+  },
+  "regionAreas": {
+    "FR-GF": "GUF",
+    "FR-GP": "GLP",
+    "FR-MQ": "MTQ",
+    "FR-RE": "REU",
+    "FR-YT": "MYT",
+    "NL-BQ1": "BES",
+    "NL-BQ2": "BES",
+    "NL-BQ3": "BES",
+    "SS-BN": "SSD",
+    "SS-BW": "SSD",
+    "SS-EC": "SSD",
+    "SS-EE": "SSD",
+    "SS-EW": "SSD",
+    "SS-JG": "SSD",
+    "SS-LK": "SSD",
+    "SS-NU": "SSD",
+    "SS-UY": "SSD",
+    "SS-WR": "SSD"
+  },
+  "areas": {
+    "ABW": {
+      "name": "Aruba",
+      "birthsPerThousand": 13.849,
+      "deathsPerThousand": 6.424
+    },
+    "AFG": {
+      "name": "Afghanistan",
+      "birthsPerThousand": 51.491,
+      "deathsPerThousand": 12.608
+    },
+    "AGO": {
+      "name": "Angola",
+      "birthsPerThousand": 46.853,
+      "deathsPerThousand": 18.08
+    },
+    "AIA": {
+      "name": "Anguilla",
+      "birthsPerThousand": 15.501,
+      "deathsPerThousand": 6.159
+    },
+    "ALB": {
+      "name": "Albania",
+      "birthsPerThousand": 17.513,
+      "deathsPerThousand": 5.619
+    },
+    "AND": {
+      "name": "Andorra",
+      "birthsPerThousand": 11.54,
+      "deathsPerThousand": 6.228
+    },
+    "ARE": {
+      "name": "United Arab Emirates",
+      "birthsPerThousand": 16.314,
+      "deathsPerThousand": 2.004
+    },
+    "ARG": {
+      "name": "Argentina",
+      "birthsPerThousand": 19.328,
+      "deathsPerThousand": 7.57
+    },
+    "ARM": {
+      "name": "Armenia",
+      "birthsPerThousand": 11.68,
+      "deathsPerThousand": 8.199
+    },
+    "ASM": {
+      "name": "American Samoa",
+      "birthsPerThousand": 29.234,
+      "deathsPerThousand": 4.421
+    },
+    "ATG": {
+      "name": "Antigua and Barbuda",
+      "birthsPerThousand": 19.72,
+      "deathsPerThousand": 6.254
+    },
+    "AUS": {
+      "name": "Australia",
+      "birthsPerThousand": 13.042,
+      "deathsPerThousand": 6.754
+    },
+    "AUT": {
+      "name": "Austria",
+      "birthsPerThousand": 9.742,
+      "deathsPerThousand": 9.628
+    },
+    "AZE": {
+      "name": "Azerbaijan",
+      "birthsPerThousand": 15.227,
+      "deathsPerThousand": 7.421
+    },
+    "BDI": {
+      "name": "Burundi",
+      "birthsPerThousand": 42.726,
+      "deathsPerThousand": 15.854
+    },
+    "BEL": {
+      "name": "Belgium",
+      "birthsPerThousand": 11.303,
+      "deathsPerThousand": 10.266
+    },
+    "BEN": {
+      "name": "Benin",
+      "birthsPerThousand": 42.079,
+      "deathsPerThousand": 11.89
+    },
+    "BES": {
+      "name": "Bonaire, Sint Eustatius and Saba",
+      "birthsPerThousand": 13.536,
+      "deathsPerThousand": 6.342
+    },
+    "BFA": {
+      "name": "Burkina Faso",
+      "birthsPerThousand": 45.239,
+      "deathsPerThousand": 15.332
+    },
+    "BGD": {
+      "name": "Bangladesh",
+      "birthsPerThousand": 29.589,
+      "deathsPerThousand": 8.276
+    },
+    "BGR": {
+      "name": "Bulgaria",
+      "birthsPerThousand": 9.016,
+      "deathsPerThousand": 14.39
+    },
+    "BHR": {
+      "name": "Bahrain",
+      "birthsPerThousand": 20.431,
+      "deathsPerThousand": 2.646
+    },
+    "BHS": {
+      "name": "Bahamas",
+      "birthsPerThousand": 17.254,
+      "deathsPerThousand": 6.485
+    },
+    "BIH": {
+      "name": "Bosnia and Herzegovina",
+      "birthsPerThousand": 10.231,
+      "deathsPerThousand": 7.413
+    },
+    "BLM": {
+      "name": "Saint Barthélemy",
+      "birthsPerThousand": 12.148,
+      "deathsPerThousand": 4.901
+    },
+    "BLR": {
+      "name": "Belarus",
+      "birthsPerThousand": 9.063,
+      "deathsPerThousand": 14.074
+    },
+    "BLZ": {
+      "name": "Belize",
+      "birthsPerThousand": 30.213,
+      "deathsPerThousand": 5.569
+    },
+    "BMU": {
+      "name": "Bermuda",
+      "birthsPerThousand": 12.86,
+      "deathsPerThousand": 6.436
+    },
+    "BOL": {
+      "name": "Bolivia (Plurinational State of)",
+      "birthsPerThousand": 29.846,
+      "deathsPerThousand": 9.745
+    },
+    "BRA": {
+      "name": "Brazil",
+      "birthsPerThousand": 19.879,
+      "deathsPerThousand": 6.248
+    },
+    "BRB": {
+      "name": "Barbados",
+      "birthsPerThousand": 15.147,
+      "deathsPerThousand": 9.13
+    },
+    "BRN": {
+      "name": "Brunei Darussalam",
+      "birthsPerThousand": 19.803,
+      "deathsPerThousand": 3.472
+    },
+    "BTN": {
+      "name": "Bhutan",
+      "birthsPerThousand": 25.18,
+      "deathsPerThousand": 8.188
+    },
+    "BWA": {
+      "name": "Botswana",
+      "birthsPerThousand": 27.936,
+      "deathsPerThousand": 12.525
+    },
+    "CAF": {
+      "name": "Central African Republic",
+      "birthsPerThousand": 42.058,
+      "deathsPerThousand": 16.632
+    },
+    "CAN": {
+      "name": "Canada",
+      "birthsPerThousand": 10.674,
+      "deathsPerThousand": 7.15
+    },
+    "CHE": {
+      "name": "Switzerland",
+      "birthsPerThousand": 10.773,
+      "deathsPerThousand": 8.731
+    },
+    "CHL": {
+      "name": "Chile",
+      "birthsPerThousand": 16.322,
+      "deathsPerThousand": 5.011
+    },
+    "CHN": {
+      "name": "China",
+      "birthsPerThousand": 13.824,
+      "deathsPerThousand": 6.128
+    },
+    "CIV": {
+      "name": "Côte d'Ivoire",
+      "birthsPerThousand": 44.278,
+      "deathsPerThousand": 13.478
+    },
+    "CMR": {
+      "name": "Cameroon",
+      "birthsPerThousand": 40.878,
+      "deathsPerThousand": 13.275
+    },
+    "COD": {
+      "name": "Democratic Republic of the Congo",
+      "birthsPerThousand": 45.298,
+      "deathsPerThousand": 14.619
+    },
+    "COG": {
+      "name": "Congo",
+      "birthsPerThousand": 36.164,
+      "deathsPerThousand": 11.257
+    },
+    "COK": {
+      "name": "Cook Islands",
+      "birthsPerThousand": 23.416,
+      "deathsPerThousand": 7.158
+    },
+    "COL": {
+      "name": "Colombia",
+      "birthsPerThousand": 22.258,
+      "deathsPerThousand": 5.574
+    },
+    "COM": {
+      "name": "Comoros",
+      "birthsPerThousand": 35.359,
+      "deathsPerThousand": 10.606
+    },
+    "CPV": {
+      "name": "Cabo Verde",
+      "birthsPerThousand": 27.862,
+      "deathsPerThousand": 6.35
+    },
+    "CRI": {
+      "name": "Costa Rica",
+      "birthsPerThousand": 20.237,
+      "deathsPerThousand": 3.916
+    },
+    "CUB": {
+      "name": "Cuba",
+      "birthsPerThousand": 12.857,
+      "deathsPerThousand": 7.354
+    },
+    "CUW": {
+      "name": "Curaçao",
+      "birthsPerThousand": 16.479,
+      "deathsPerThousand": 7.989
+    },
+    "CYM": {
+      "name": "Cayman Islands",
+      "birthsPerThousand": 15.444,
+      "deathsPerThousand": 5.552
+    },
+    "CYP": {
+      "name": "Cyprus",
+      "birthsPerThousand": 12.493,
+      "deathsPerThousand": 6.616
+    },
+    "CZE": {
+      "name": "Czechia",
+      "birthsPerThousand": 8.838,
+      "deathsPerThousand": 10.663
+    },
+    "DEU": {
+      "name": "Germany",
+      "birthsPerThousand": 9.355,
+      "deathsPerThousand": 10.295
+    },
+    "DJI": {
+      "name": "Djibouti",
+      "birthsPerThousand": 33.459,
+      "deathsPerThousand": 10.692
+    },
+    "DMA": {
+      "name": "Dominica",
+      "birthsPerThousand": 17.923,
+      "deathsPerThousand": 9.729
+    },
+    "DNK": {
+      "name": "Denmark",
+      "birthsPerThousand": 12.496,
+      "deathsPerThousand": 10.846
+    },
+    "DOM": {
+      "name": "Dominican Republic",
+      "birthsPerThousand": 25.557,
+      "deathsPerThousand": 5.557
+    },
+    "DZA": {
+      "name": "Algeria",
+      "birthsPerThousand": 19.574,
+      "deathsPerThousand": 5.109
+    },
+    "ECU": {
+      "name": "Ecuador",
+      "birthsPerThousand": 25.645,
+      "deathsPerThousand": 5.168
+    },
+    "EGY": {
+      "name": "Egypt",
+      "birthsPerThousand": 27.392,
+      "deathsPerThousand": 6.319
+    },
+    "ERI": {
+      "name": "Eritrea",
+      "birthsPerThousand": 37.969,
+      "deathsPerThousand": 11.145
+    },
+    "ESH": {
+      "name": "Western Sahara",
+      "birthsPerThousand": 25.003,
+      "deathsPerThousand": 7.416
+    },
+    "ESP": {
+      "name": "Spain",
+      "birthsPerThousand": 9.728,
+      "deathsPerThousand": 8.684
+    },
+    "EST": {
+      "name": "Estonia",
+      "birthsPerThousand": 9.314,
+      "deathsPerThousand": 13.18
+    },
+    "ETH": {
+      "name": "Ethiopia",
+      "birthsPerThousand": 45.59,
+      "deathsPerThousand": 14.681
+    },
+    "FIN": {
+      "name": "Finland",
+      "birthsPerThousand": 10.939,
+      "deathsPerThousand": 9.536
+    },
+    "FJI": {
+      "name": "Fiji",
+      "birthsPerThousand": 24.328,
+      "deathsPerThousand": 6.818
+    },
+    "FLK": {
+      "name": "Falkland Islands (Malvinas)",
+      "birthsPerThousand": 13.132,
+      "deathsPerThousand": 8.778
+    },
+    "FRA": {
+      "name": "France",
+      "birthsPerThousand": 13.132,
+      "deathsPerThousand": 8.971
+    },
+    "FRO": {
+      "name": "Faroe Islands",
+      "birthsPerThousand": 15.022,
+      "deathsPerThousand": 8.818
+    },
+    "FSM": {
+      "name": "Micronesia (Fed. States of)",
+      "birthsPerThousand": 32.151,
+      "deathsPerThousand": 6.888
+    },
+    "GAB": {
+      "name": "Gabon",
+      "birthsPerThousand": 33.429,
+      "deathsPerThousand": 9.746
+    },
+    "GBR": {
+      "name": "United Kingdom",
+      "birthsPerThousand": 11.592,
+      "deathsPerThousand": 10.445
+    },
+    "GEO": {
+      "name": "Georgia",
+      "birthsPerThousand": 12.452,
+      "deathsPerThousand": 11.304
+    },
+    "GGY": {
+      "name": "Guernsey",
+      "birthsPerThousand": 10.874,
+      "deathsPerThousand": 9.24
+    },
+    "GHA": {
+      "name": "Ghana",
+      "birthsPerThousand": 35.898,
+      "deathsPerThousand": 9.991
+    },
+    "GIB": {
+      "name": "Gibraltar",
+      "birthsPerThousand": 14.723,
+      "deathsPerThousand": 7.423
+    },
+    "GIN": {
+      "name": "Guinea",
+      "birthsPerThousand": 41.833,
+      "deathsPerThousand": 14.892
+    },
+    "GLP": {
+      "name": "Guadeloupe",
+      "birthsPerThousand": 17.568,
+      "deathsPerThousand": 6.522
+    },
+    "GMB": {
+      "name": "Gambia",
+      "birthsPerThousand": 41.055,
+      "deathsPerThousand": 11.332
+    },
+    "GNB": {
+      "name": "Guinea-Bissau",
+      "birthsPerThousand": 42.346,
+      "deathsPerThousand": 15.769
+    },
+    "GNQ": {
+      "name": "Equatorial Guinea",
+      "birthsPerThousand": 40.795,
+      "deathsPerThousand": 13.592
+    },
+    "GRC": {
+      "name": "Greece",
+      "birthsPerThousand": 9.897,
+      "deathsPerThousand": 9.735
+    },
+    "GRD": {
+      "name": "Grenada",
+      "birthsPerThousand": 17.503,
+      "deathsPerThousand": 7.213
+    },
+    "GRL": {
+      "name": "Greenland",
+      "birthsPerThousand": 15.962,
+      "deathsPerThousand": 8.233
+    },
+    "GTM": {
+      "name": "Guatemala",
+      "birthsPerThousand": 34.708,
+      "deathsPerThousand": 6.25
+    },
+    "GUF": {
+      "name": "French Guiana",
+      "birthsPerThousand": 30.442,
+      "deathsPerThousand": 4.443
+    },
+    "GUM": {
+      "name": "Guam",
+      "birthsPerThousand": 23.039,
+      "deathsPerThousand": 4.541
+    },
+    "GUY": {
+      "name": "Guyana",
+      "birthsPerThousand": 26.231,
+      "deathsPerThousand": 7.759
+    },
+    "HKG": {
+      "name": "China, Hong Kong SAR",
+      "birthsPerThousand": 9.431,
+      "deathsPerThousand": 5.4
+    },
+    "HND": {
+      "name": "Honduras",
+      "birthsPerThousand": 34.175,
+      "deathsPerThousand": 5.243
+    },
+    "HRV": {
+      "name": "Croatia",
+      "birthsPerThousand": 9.458,
+      "deathsPerThousand": 12.164
+    },
+    "HTI": {
+      "name": "Haiti",
+      "birthsPerThousand": 32.153,
+      "deathsPerThousand": 10.393
+    },
+    "HUN": {
+      "name": "Hungary",
+      "birthsPerThousand": 9.569,
+      "deathsPerThousand": 13.233
+    },
+    "IDN": {
+      "name": "Indonesia",
+      "birthsPerThousand": 21.688,
+      "deathsPerThousand": 7.431
+    },
+    "IMN": {
+      "name": "Isle of Man",
+      "birthsPerThousand": 12.487,
+      "deathsPerThousand": 12.743
+    },
+    "IND": {
+      "name": "India",
+      "birthsPerThousand": 27.518,
+      "deathsPerThousand": 8.628
+    },
+    "IRL": {
+      "name": "Ireland",
+      "birthsPerThousand": 14.3,
+      "deathsPerThousand": 8.2
+    },
+    "IRN": {
+      "name": "Iran (Islamic Republic of)",
+      "birthsPerThousand": 15.966,
+      "deathsPerThousand": 4.957
+    },
+    "IRQ": {
+      "name": "Iraq",
+      "birthsPerThousand": 36.107,
+      "deathsPerThousand": 6.801
+    },
+    "ISL": {
+      "name": "Iceland",
+      "birthsPerThousand": 15.214,
+      "deathsPerThousand": 6.525
+    },
+    "ISR": {
+      "name": "Israel",
+      "birthsPerThousand": 21.508,
+      "deathsPerThousand": 5.624
+    },
+    "ITA": {
+      "name": "Italy",
+      "birthsPerThousand": 9.442,
+      "deathsPerThousand": 9.746
+    },
+    "JAM": {
+      "name": "Jamaica",
+      "birthsPerThousand": 20.131,
+      "deathsPerThousand": 6.92
+    },
+    "JEY": {
+      "name": "Jersey",
+      "birthsPerThousand": 11.808,
+      "deathsPerThousand": 9.097
+    },
+    "JOR": {
+      "name": "Jordan",
+      "birthsPerThousand": 29.054,
+      "deathsPerThousand": 3.731
+    },
+    "JPN": {
+      "name": "Japan",
+      "birthsPerThousand": 9.424,
+      "deathsPerThousand": 7.83
+    },
+    "KAZ": {
+      "name": "Kazakhstan",
+      "birthsPerThousand": 15.828,
+      "deathsPerThousand": 10.622
+    },
+    "KEN": {
+      "name": "Kenya",
+      "birthsPerThousand": 40.238,
+      "deathsPerThousand": 9.942
+    },
+    "KGZ": {
+      "name": "Kyrgyzstan",
+      "birthsPerThousand": 22.257,
+      "deathsPerThousand": 7.986
+    },
+    "KHM": {
+      "name": "Cambodia",
+      "birthsPerThousand": 28.466,
+      "deathsPerThousand": 8.7
+    },
+    "KIR": {
+      "name": "Kiribati",
+      "birthsPerThousand": 31.498,
+      "deathsPerThousand": 7.204
+    },
+    "KNA": {
+      "name": "Saint Kitts and Nevis",
+      "birthsPerThousand": 17.721,
+      "deathsPerThousand": 9.408
+    },
+    "KOR": {
+      "name": "Republic of Korea",
+      "birthsPerThousand": 12.818,
+      "deathsPerThousand": 5.118
+    },
+    "KWT": {
+      "name": "Kuwait",
+      "birthsPerThousand": 22.39,
+      "deathsPerThousand": 2.023
+    },
+    "LAO": {
+      "name": "Lao People's Democratic Republic",
+      "birthsPerThousand": 32.901,
+      "deathsPerThousand": 10.033
+    },
+    "LBN": {
+      "name": "Lebanon",
+      "birthsPerThousand": 21.306,
+      "deathsPerThousand": 4.527
+    },
+    "LBR": {
+      "name": "Liberia",
+      "birthsPerThousand": 43.238,
+      "deathsPerThousand": 14.843
+    },
+    "LBY": {
+      "name": "Libya",
+      "birthsPerThousand": 21.691,
+      "deathsPerThousand": 4.761
+    },
+    "LCA": {
+      "name": "Saint Lucia",
+      "birthsPerThousand": 18.83,
+      "deathsPerThousand": 6.428
+    },
+    "LIE": {
+      "name": "Liechtenstein",
+      "birthsPerThousand": 12.618,
+      "deathsPerThousand": 6.616
+    },
+    "LKA": {
+      "name": "Sri Lanka",
+      "birthsPerThousand": 18.402,
+      "deathsPerThousand": 6.633
+    },
+    "LSO": {
+      "name": "Lesotho",
+      "birthsPerThousand": 28.248,
+      "deathsPerThousand": 15.879
+    },
+    "LTU": {
+      "name": "Lithuania",
+      "birthsPerThousand": 9.759,
+      "deathsPerThousand": 11.153
+    },
+    "LUX": {
+      "name": "Luxembourg",
+      "birthsPerThousand": 12.758,
+      "deathsPerThousand": 8.875
+    },
+    "LVA": {
+      "name": "Latvia",
+      "birthsPerThousand": 8.58,
+      "deathsPerThousand": 13.74
+    },
+    "MAC": {
+      "name": "China, Macao SAR",
+      "birthsPerThousand": 8.802,
+      "deathsPerThousand": 4.153
+    },
+    "MAF": {
+      "name": "Saint Martin (French part)",
+      "birthsPerThousand": 25.955,
+      "deathsPerThousand": 3.576
+    },
+    "MAR": {
+      "name": "Morocco",
+      "birthsPerThousand": 22.689,
+      "deathsPerThousand": 6.458
+    },
+    "MCO": {
+      "name": "Monaco",
+      "birthsPerThousand": 12.23,
+      "deathsPerThousand": 11.108
+    },
+    "MDA": {
+      "name": "Republic of Moldova",
+      "birthsPerThousand": 11.708,
+      "deathsPerThousand": 11.819
+    },
+    "MDG": {
+      "name": "Madagascar",
+      "birthsPerThousand": 42,
+      "deathsPerThousand": 10.464
+    },
+    "MDV": {
+      "name": "Maldives",
+      "birthsPerThousand": 19.916,
+      "deathsPerThousand": 4.412
+    },
+    "MEX": {
+      "name": "Mexico",
+      "birthsPerThousand": 24.192,
+      "deathsPerThousand": 5.481
+    },
+    "MHL": {
+      "name": "Marshall Islands",
+      "birthsPerThousand": 38.152,
+      "deathsPerThousand": 6.745
+    },
+    "MKD": {
+      "name": "North Macedonia",
+      "birthsPerThousand": 14.469,
+      "deathsPerThousand": 8.754
+    },
+    "MLI": {
+      "name": "Mali",
+      "birthsPerThousand": 47.091,
+      "deathsPerThousand": 16.02
+    },
+    "MLT": {
+      "name": "Malta",
+      "birthsPerThousand": 11.228,
+      "deathsPerThousand": 7.866
+    },
+    "MMR": {
+      "name": "Myanmar",
+      "birthsPerThousand": 23.164,
+      "deathsPerThousand": 9.983
+    },
+    "MNE": {
+      "name": "Montenegro",
+      "birthsPerThousand": 14.446,
+      "deathsPerThousand": 8.845
+    },
+    "MNG": {
+      "name": "Mongolia",
+      "birthsPerThousand": 20.794,
+      "deathsPerThousand": 7.08
+    },
+    "MNP": {
+      "name": "Northern Mariana Islands",
+      "birthsPerThousand": 21.957,
+      "deathsPerThousand": 2.633
+    },
+    "MOZ": {
+      "name": "Mozambique",
+      "birthsPerThousand": 43.583,
+      "deathsPerThousand": 15.664
+    },
+    "MRT": {
+      "name": "Mauritania",
+      "birthsPerThousand": 37.914,
+      "deathsPerThousand": 8.861
+    },
+    "MSR": {
+      "name": "Montserrat",
+      "birthsPerThousand": 8.746,
+      "deathsPerThousand": 16.275
+    },
+    "MTQ": {
+      "name": "Martinique",
+      "birthsPerThousand": 13.801,
+      "deathsPerThousand": 6.622
+    },
+    "MUS": {
+      "name": "Mauritius",
+      "birthsPerThousand": 16.565,
+      "deathsPerThousand": 6.376
+    },
+    "MWI": {
+      "name": "Malawi",
+      "birthsPerThousand": 44.572,
+      "deathsPerThousand": 18.022
+    },
+    "MYS": {
+      "name": "Malaysia",
+      "birthsPerThousand": 22.603,
+      "deathsPerThousand": 4.431
+    },
+    "MYT": {
+      "name": "Mayotte",
+      "birthsPerThousand": 37.141,
+      "deathsPerThousand": 2.433
+    },
+    "NAM": {
+      "name": "Namibia",
+      "birthsPerThousand": 31.612,
+      "deathsPerThousand": 12.213
+    },
+    "NCL": {
+      "name": "New Caledonia",
+      "birthsPerThousand": 21.201,
+      "deathsPerThousand": 5.161
+    },
+    "NER": {
+      "name": "Niger",
+      "birthsPerThousand": 53.39,
+      "deathsPerThousand": 17.7
+    },
+    "NGA": {
+      "name": "Nigeria",
+      "birthsPerThousand": 43.892,
+      "deathsPerThousand": 17.439
+    },
+    "NIC": {
+      "name": "Nicaragua",
+      "birthsPerThousand": 27.885,
+      "deathsPerThousand": 6.145
+    },
+    "NIU": {
+      "name": "Niue",
+      "birthsPerThousand": 19.682,
+      "deathsPerThousand": 12.475
+    },
+    "NLD": {
+      "name": "Netherlands",
+      "birthsPerThousand": 12.991,
+      "deathsPerThousand": 8.756
+    },
+    "NOR": {
+      "name": "Norway",
+      "birthsPerThousand": 13.176,
+      "deathsPerThousand": 9.805
+    },
+    "NPL": {
+      "name": "Nepal",
+      "birthsPerThousand": 30.959,
+      "deathsPerThousand": 8.369
+    },
+    "NRU": {
+      "name": "Nauru",
+      "birthsPerThousand": 28.238,
+      "deathsPerThousand": 7.896
+    },
+    "NZL": {
+      "name": "New Zealand",
+      "birthsPerThousand": 14.665,
+      "deathsPerThousand": 6.964
+    },
+    "OMN": {
+      "name": "Oman",
+      "birthsPerThousand": 23.841,
+      "deathsPerThousand": 3.155
+    },
+    "PAK": {
+      "name": "Pakistan",
+      "birthsPerThousand": 36.541,
+      "deathsPerThousand": 8.899
+    },
+    "PAN": {
+      "name": "Panama",
+      "birthsPerThousand": 23.51,
+      "deathsPerThousand": 4.829
+    },
+    "PER": {
+      "name": "Peru",
+      "birthsPerThousand": 23.836,
+      "deathsPerThousand": 5.631
+    },
+    "PHL": {
+      "name": "Philippines",
+      "birthsPerThousand": 29.285,
+      "deathsPerThousand": 5.394
+    },
+    "PLW": {
+      "name": "Palau",
+      "birthsPerThousand": 14.377,
+      "deathsPerThousand": 9.922
+    },
+    "PNG": {
+      "name": "Papua New Guinea",
+      "birthsPerThousand": 34.423,
+      "deathsPerThousand": 7.785
+    },
+    "POL": {
+      "name": "Poland",
+      "birthsPerThousand": 9.88,
+      "deathsPerThousand": 9.708
+    },
+    "PRI": {
+      "name": "Puerto Rico",
+      "birthsPerThousand": 15.62,
+      "deathsPerThousand": 8.575
+    },
+    "PRK": {
+      "name": "Dem. People's Republic of Korea",
+      "birthsPerThousand": 17.521,
+      "deathsPerThousand": 10.693
+    },
+    "PRT": {
+      "name": "Portugal",
+      "birthsPerThousand": 11.551,
+      "deathsPerThousand": 9.997
+    },
+    "PRY": {
+      "name": "Paraguay",
+      "birthsPerThousand": 26.885,
+      "deathsPerThousand": 5.324
+    },
+    "PSE": {
+      "name": "State of Palestine",
+      "birthsPerThousand": 38.522,
+      "deathsPerThousand": 4.06
+    },
+    "PYF": {
+      "name": "French Polynesia",
+      "birthsPerThousand": 21.396,
+      "deathsPerThousand": 2.588
+    },
+    "QAT": {
+      "name": "Qatar",
+      "birthsPerThousand": 17.318,
+      "deathsPerThousand": 1.854
+    },
+    "REU": {
+      "name": "Réunion",
+      "birthsPerThousand": 19.409,
+      "deathsPerThousand": 5.142
+    },
+    "ROU": {
+      "name": "Romania",
+      "birthsPerThousand": 10.347,
+      "deathsPerThousand": 11.631
+    },
+    "RUS": {
+      "name": "Russian Federation",
+      "birthsPerThousand": 8.643,
+      "deathsPerThousand": 15.582
+    },
+    "RWA": {
+      "name": "Rwanda",
+      "birthsPerThousand": 42.112,
+      "deathsPerThousand": 15.173
+    },
+    "SAU": {
+      "name": "Saudi Arabia",
+      "birthsPerThousand": 27.49,
+      "deathsPerThousand": 3.234
+    },
+    "SDN": {
+      "name": "Sudan",
+      "birthsPerThousand": 40.836,
+      "deathsPerThousand": 9.972
+    },
+    "SEN": {
+      "name": "Senegal",
+      "birthsPerThousand": 39.3,
+      "deathsPerThousand": 10.815
+    },
+    "SGP": {
+      "name": "Singapore",
+      "birthsPerThousand": 12.696,
+      "deathsPerThousand": 4.427
+    },
+    "SHN": {
+      "name": "Saint Helena",
+      "birthsPerThousand": 12.357,
+      "deathsPerThousand": 8.608
+    },
+    "SLB": {
+      "name": "Solomon Islands",
+      "birthsPerThousand": 35.445,
+      "deathsPerThousand": 6.071
+    },
+    "SLE": {
+      "name": "Sierra Leone",
+      "birthsPerThousand": 45.045,
+      "deathsPerThousand": 20.008
+    },
+    "SLV": {
+      "name": "El Salvador",
+      "birthsPerThousand": 27.132,
+      "deathsPerThousand": 6.552
+    },
+    "SMR": {
+      "name": "San Marino",
+      "birthsPerThousand": 12.004,
+      "deathsPerThousand": 8.003
+    },
+    "SOM": {
+      "name": "Somalia",
+      "birthsPerThousand": 50.443,
+      "deathsPerThousand": 15.749
+    },
+    "SPM": {
+      "name": "Saint Pierre and Miquelon",
+      "birthsPerThousand": 13.292,
+      "deathsPerThousand": 9.9
+    },
+    "SRB": {
+      "name": "Serbia",
+      "birthsPerThousand": 9.309,
+      "deathsPerThousand": 12.968
+    },
+    "SSD": {
+      "name": "South Sudan",
+      "birthsPerThousand": 49.816,
+      "deathsPerThousand": 17.315
+    },
+    "STP": {
+      "name": "Sao Tome and Principe",
+      "birthsPerThousand": 39.748,
+      "deathsPerThousand": 9.653
+    },
+    "SUR": {
+      "name": "Suriname",
+      "birthsPerThousand": 25.518,
+      "deathsPerThousand": 8.055
+    },
+    "SVK": {
+      "name": "Slovakia",
+      "birthsPerThousand": 10.186,
+      "deathsPerThousand": 9.878
+    },
+    "SVN": {
+      "name": "Slovenia",
+      "birthsPerThousand": 9.107,
+      "deathsPerThousand": 9.446
+    },
+    "SWE": {
+      "name": "Sweden",
+      "birthsPerThousand": 10.147,
+      "deathsPerThousand": 10.528
+    },
+    "SWZ": {
+      "name": "Eswatini",
+      "birthsPerThousand": 32.59,
+      "deathsPerThousand": 14.509
+    },
+    "SXM": {
+      "name": "Sint Maarten (Dutch part)",
+      "birthsPerThousand": 17.552,
+      "deathsPerThousand": 3.782
+    },
+    "SYC": {
+      "name": "Seychelles",
+      "birthsPerThousand": 17.63,
+      "deathsPerThousand": 7.661
+    },
+    "SYR": {
+      "name": "Syrian Arab Republic",
+      "birthsPerThousand": 31.204,
+      "deathsPerThousand": 4.385
+    },
+    "TCA": {
+      "name": "Turks and Caicos Islands",
+      "birthsPerThousand": 22.632,
+      "deathsPerThousand": 4.308
+    },
+    "TCD": {
+      "name": "Chad",
+      "birthsPerThousand": 51.589,
+      "deathsPerThousand": 17.852
+    },
+    "TGO": {
+      "name": "Togo",
+      "birthsPerThousand": 37.948,
+      "deathsPerThousand": 11.903
+    },
+    "THA": {
+      "name": "Thailand",
+      "birthsPerThousand": 15.027,
+      "deathsPerThousand": 6.395
+    },
+    "TJK": {
+      "name": "Tajikistan",
+      "birthsPerThousand": 29.109,
+      "deathsPerThousand": 7.382
+    },
+    "TKL": {
+      "name": "Tokelau",
+      "birthsPerThousand": 25.376,
+      "deathsPerThousand": 6.684
+    },
+    "TKM": {
+      "name": "Turkmenistan",
+      "birthsPerThousand": 23.717,
+      "deathsPerThousand": 6.942
+    },
+    "TLS": {
+      "name": "Timor-Leste",
+      "birthsPerThousand": 38.642,
+      "deathsPerThousand": 9.68
+    },
+    "TON": {
+      "name": "Tonga",
+      "birthsPerThousand": 29.396,
+      "deathsPerThousand": 6.553
+    },
+    "TTO": {
+      "name": "Trinidad and Tobago",
+      "birthsPerThousand": 14.869,
+      "deathsPerThousand": 6.846
+    },
+    "TUN": {
+      "name": "Tunisia",
+      "birthsPerThousand": 16.549,
+      "deathsPerThousand": 5.028
+    },
+    "TUR": {
+      "name": "Türkiye",
+      "birthsPerThousand": 21.42,
+      "deathsPerThousand": 5.822
+    },
+    "TUV": {
+      "name": "Tuvalu",
+      "birthsPerThousand": 26.641,
+      "deathsPerThousand": 10.015
+    },
+    "TWN": {
+      "name": "China, Taiwan Province of China",
+      "birthsPerThousand": 12.219,
+      "deathsPerThousand": 5.74
+    },
+    "TZA": {
+      "name": "United Republic of Tanzania",
+      "birthsPerThousand": 41.528,
+      "deathsPerThousand": 12.772
+    },
+    "UGA": {
+      "name": "Uganda",
+      "birthsPerThousand": 48.247,
+      "deathsPerThousand": 14.786
+    },
+    "UKR": {
+      "name": "Ukraine",
+      "birthsPerThousand": 7.823,
+      "deathsPerThousand": 15.171
+    },
+    "URY": {
+      "name": "Uruguay",
+      "birthsPerThousand": 15.952,
+      "deathsPerThousand": 9.504
+    },
+    "USA": {
+      "name": "United States of America",
+      "birthsPerThousand": 14.056,
+      "deathsPerThousand": 8.611
+    },
+    "UZB": {
+      "name": "Uzbekistan",
+      "birthsPerThousand": 21.737,
+      "deathsPerThousand": 7.006
+    },
+    "VAT": {
+      "name": "Holy See",
+      "birthsPerThousand": 4.343,
+      "deathsPerThousand": 12.233
+    },
+    "VCT": {
+      "name": "Saint Vincent and the Grenadines",
+      "birthsPerThousand": 19.18,
+      "deathsPerThousand": 7.909
+    },
+    "VEN": {
+      "name": "Venezuela (Bolivarian Republic of)",
+      "birthsPerThousand": 23.681,
+      "deathsPerThousand": 4.934
+    },
+    "VGB": {
+      "name": "British Virgin Islands",
+      "birthsPerThousand": 14.539,
+      "deathsPerThousand": 4.555
+    },
+    "VIR": {
+      "name": "United States Virgin Islands",
+      "birthsPerThousand": 15.765,
+      "deathsPerThousand": 9.003
+    },
+    "VNM": {
+      "name": "Viet Nam",
+      "birthsPerThousand": 18.018,
+      "deathsPerThousand": 5.486
+    },
+    "VUT": {
+      "name": "Vanuatu",
+      "birthsPerThousand": 32.312,
+      "deathsPerThousand": 5.334
+    },
+    "WLF": {
+      "name": "Wallis and Futuna Islands",
+      "birthsPerThousand": 18.321,
+      "deathsPerThousand": 4.645
+    },
+    "WSM": {
+      "name": "Samoa",
+      "birthsPerThousand": 32.057,
+      "deathsPerThousand": 5.337
+    },
+    "XKX": {
+      "name": "Kosovo (under UNSC res. 1244)",
+      "birthsPerThousand": 18.117,
+      "deathsPerThousand": 5.62
+    },
+    "YEM": {
+      "name": "Yemen",
+      "birthsPerThousand": 40.859,
+      "deathsPerThousand": 7.905
+    },
+    "ZAF": {
+      "name": "South Africa",
+      "birthsPerThousand": 21.567,
+      "deathsPerThousand": 10.393
+    },
+    "ZMB": {
+      "name": "Zambia",
+      "birthsPerThousand": 45.465,
+      "deathsPerThousand": 16.198
+    },
+    "ZWE": {
+      "name": "Zimbabwe",
+      "birthsPerThousand": 36.128,
+      "deathsPerThousand": 16.254
+    }
+  }
+}

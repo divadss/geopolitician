@@ -22,15 +22,25 @@ The archive retains every annual checkpoint by default. Set `Archive__RetainedCh
 4. Open **Energy** for the selected territory’s coverage, stocks and current deliveries. Turn on **Energy links** to see contract routes.
 5. Use **Saved snapshot** to inspect the state recorded on 1 January of an archived year. Return to the live view to control time again. **Tax** shows current rates and collections.
 
-The world starts from year-2000 national statistics and uses estimates for gaps in coverage. Employment, purchasing power and satisfaction evolve from each territory’s opening profile. The **Economy** panel shows regional jobs, hours, two measures of GDP and the difference between them. The national view shows public-service purchases, transfers, interest, debt financing and treasury cash.
+The world starts from year-2000 national statistics and uses estimates for gaps in coverage. After the first month, **Diplomacy** shows births, baseline deaths and net natural change under **Population balance**. Employment, purchasing power and satisfaction evolve from each territory’s opening profile. The **Economy** panel shows regional jobs, hours, two measures of GDP and the difference between them. The national view shows public-service purchases, transfers, interest, debt financing and treasury cash.
 
 In **World 2000**, turn on **Infrastructure** under **Map layers** to inspect historical ports, airports, rail infrastructure and canals. Choose a map marker or use **Find a site**. The Port of Hamburg and Port of Singapore also show their recorded container vessel calls for 2000.
 
-Open a conflict marker to inspect the parties, the daily balance and the regional impact report. Country panels include **Diplomacy** for voting, agreements and aid and **Military** for personnel and defense expenditure. [Defense and diplomacy documentation](docs/M4.md)
+Open an active battle marker to inspect the parties, the daily balance and the regional impact report. The country’s Diplomacy panel includes conflicts, ceasefires and closed battles. Country panels include **Diplomacy** for voting, agreements and aid and **Military** for personnel and defense expenditure. [Defense and diplomacy documentation](docs/M4.md)
+
+In **Diplomacy → Trade dispute settlement**, WTO membership determines access to consultations. The fictional laboratory lets you try each step with the West Bay case under Vesper and Arvenia. Confirm a settlement from both governments or request a panel after the applicable deadline.
+
+Click an army marker to open its own panel on the right. In the **Fictional conflict laboratory**, pause the world to issue orders. Split a formation by personnel, merge stationary formations from the same service in the same region, or choose a destination. Advance one day from the army panel to carry out movement orders.
+
+Select **Fictional conflict laboratory** in the scenario picker to follow an occupation and a peace settlement. At the opening, the Highlands marker shows two nuclear game units. Advance to 1 February 2000 to inspect the incident dispatches, remaining reserve and occupied Industrial Valley. Use **Diplomacy** during the occupation to propose returning or ceding Industrial Valley. Open the other government's diplomacy view to accept or decline. After peace, a cession appears on the map when it takes effect at the monthly boundary.
 
 The political atlas gives each sovereign country its own color. Overseas and autonomous territories appear under their sovereign country. Select Denmark and then Greenland to open Greenland’s regional profile. The map wraps continuously as you drag east or west. Country and region names appear directly on their territories and grow as space becomes available. Zoom in to see first-level regions or choose **Regions** from the map menu. Slovenia and Latvia each have six game regions. Small countries with dense local subdivisions use larger regional groups. Open **Dispatches** for event history. Country and regional panels always show the selected simulation date. The map uses modern reference boundaries.
 
 Documented parliamentary rules drive the election calendar where configured. A scenario can schedule amendments by effective date. Data sources and calibration assumptions are recorded in the repository documentation.
+
+Choose **Physical** or **Combined** to see landscape names and switch between relief, land cover and climate zones. In **Map layers**, toggle rivers, lakes, names and borders. Turn on **Settlements** and select a city label to open its region.
+
+Historická data k dohledání a postup rešerše bez buildu jsou v [zadání pro rešerši](data/research/README.md).
 
 ## Verification
 

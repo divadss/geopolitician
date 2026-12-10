@@ -35,7 +35,8 @@ public sealed record MonthlyAccounts(
     public double GdpDeflator => RealGdp > 0 ? 100 * Production.Gdp / RealGdp : 0;
 }
 
-public sealed record CapitalRecoveryAccounts(double Unrestored, double Restored, double SettledSpending);
+public sealed record CapitalRecoveryAccounts(double Unrestored, double Restored, double SettledSpending,
+    double ExternalGrantSpending = 0);
 
 public sealed record BudgetAccounts(
     double Revenue, double PublicConsumption, double Transfers, double Interest,

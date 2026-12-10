@@ -25,8 +25,10 @@ internal sealed class FoodMarket
     }
 
     public FoodSettlement Close(WorldState world, DateOnly month, bool shortfallEnabled,
-        CivilTransportNetwork.TerminalMonth? terminals = null, FoodAidAllocation[]? aid = null)
+        CivilTransportNetwork.TerminalMonth? terminals = null, FoodAidAllocation[]? aid = null, double[]? stapleCapacities = null)
     {
+        var routes = stapleCapacities is null ? _routes :
+            _routes.Select((route, index) => route with { Capacity = stapleCapacities[index] }).ToArray();
         var count = world.Regions.Length;
         var harvests = new double[count];
         var offers = new double[count];
@@ -65,10 +67,10 @@ internal sealed class FoodMarket
             normalOffers[_shortfallIndex] = Math.Max(0, normalBalance - Math.Max(0, humanitarian.Received - profile.MonthlyDemand));
             normalNeeds[_shortfallIndex] = Math.Max(0, -normalBalance);
             normalImports = new double[count];
-            Allocate(normalOffers, normalNeeds, normalImports, new double[count], terminals, record: false);
+            Allocate(routes, normalOffers, normalNeeds, normalImports, new double[count], terminals, record: false);
         }
 
-        var flows = Allocate(offers, needs, imports, exports, terminals, record: true);
+        var flows = Allocate(routes, offers, needs, imports, exports, terminals, record: true);
         var scarcity = needs.Sum() / totalDemand;
         var price = _definition.ReferencePriceUsd * (1 + 0.6 * scarcity);
         var supplies = new FoodSupply?[count];
@@ -79,24 +81,24 @@ internal sealed class FoodMarket
                 normalImports is not null && normalImports[index] - imports[index] > CapacityAllocator.QuantityTolerance);
         }
         var shipments = _definition.Links.Select((link, index) =>
-            new FoodTradeFlow(link.FromRegionId, link.ToRegionId, link.MonthlyCapacity, flows[index]));
+            new FoodTradeFlow(link.FromRegionId, link.ToRegionId, routes[index].Capacity, flows[index]));
         return new(supplies, new(price, [.. shipments]));
     }
 
-    private double[] Allocate(double[] offers, double[] needs, double[] imports, double[] exports,
+    private static double[] Allocate(CapacitatedLink[] routes, double[] offers, double[] needs, double[] imports, double[] exports,
         CivilTransportNetwork.TerminalMonth? terminals, bool record)
     {
-        var intended = CapacityAllocator.Allocate(_routes, offers, needs, imports, exports);
+        var intended = CapacityAllocator.Allocate(routes, offers, needs, imports, exports);
         if (terminals is null)
         {
             return intended;
         }
 
         var delivered = terminals.Settle(TerminalTraffic.Food, intended, record);
-        for (var index = 0; index < _routes.Length; index++)
+        for (var index = 0; index < routes.Length; index++)
         {
             var undelivered = intended[index] - delivered[index];
-            var route = _routes[index];
+            var route = routes[index];
             imports[route.To] -= undelivered;
             exports[route.From] -= undelivered;
             needs[route.To] += undelivered;

@@ -1,0 +1,101 @@
+task_id	subject_kind	subject_id	subject_name	gap	catalog
+m2-institutions-safety	government	AND	Andorra	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	ATG	Antigua and Barbuda	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	BHS	The Bahamas	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	BLZ	Belize	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	BRN	Brunei	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	COK	Cook Islands	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	DMA	Dominica	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	FSM	Federated States of Micronesia	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	GRD	Grenada	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	KIR	Kiribati	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	KNA	Saint Kitts and Nevis	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	LCA	Saint Lucia	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	LIE	Liechtenstein	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	MCO	Monaco	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	MHL	Marshall Islands	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	NIU	Niue	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	NRU	Nauru	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	PLW	Palau	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	PSX	Palestine	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	SAH	Western Sahara	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	SMR	San Marino	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	TON	Tonga	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	TUV	Tuvalu	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	VAT	Vatican City	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	VCT	Saint Vincent and the Grenadines	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m2-institutions-safety	government	WSM	Samoa	Chybí záznam v katalogu institucionální evidence za rok 1999	data/catalogs/institution-evidence-1999.json
+m3-flags	government	KOS	Kosovo	Chybí dobové srovnání v jednom nebo obou katalozích	data/catalogs/flag-reference-1999.json
+m3-flags	government	PSX	Palestine	Chybí dobové srovnání v jednom nebo obou katalozích	data/catalogs/flag-reference-1999.json
+m3-flags	government	SAH	Western Sahara	Chybí dobové srovnání v jednom nebo obou katalozích	data/catalogs/flag-reference-1999.json
+m3-flags	government	SRB	Federal Republic of Yugoslavia	Chybí dobové srovnání v jednom nebo obou katalozích	data/catalogs/flag-reference-1999.json
+m3-flags	government	TLS	East Timor	Chybí dobové srovnání v jednom nebo obou katalozích	data/catalogs/flag-reference-1999.json
+m3-money	government	AFG	Afghanistan	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	AND	Andorra	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	COK	Cook Islands	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	CUB	Cuba	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	KOS	Kosovo	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	LIE	Liechtenstein	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	MCO	Monaco	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	NIU	Niue	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	NRU	Nauru	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	PRK	North Korea	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	PSX	Palestine	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	SAH	Western Sahara	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	SAH	Western Sahara	Chybí ověřený orgán měnové autority	data/catalogs/world-2000-profile.json
+m3-money	government	SOM	Somalia	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	SRB	Federal Republic of Yugoslavia	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	TLS	East Timor	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	TUV	Tuvalu	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	TWN	Taiwan	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-money	government	VAT	Vatican City	Chybí historická klasifikace kurzu s uvedeným zdrojem	data/catalogs/world-2000-profile.json
+m3-physical	region	ATC	Ashmore and Cartier Islands	Chybí údaj klima	data/catalogs/physical-atlas-2000.json
+m3-physical	region	ATC	Ashmore and Cartier Islands	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-physical	region	BVT+00?	Bouvet Island	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-physical	region	CLP	Clipperton Island	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-physical	region	COL+99?	Malpelo Island	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-physical	region	CSI	Coral Sea Islands	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-physical	region	MEX+99?	Alacranes Reef	Chybí údaj klima	data/catalogs/physical-atlas-2000.json
+m3-physical	region	MEX+99?	Alacranes Reef	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-physical	region	NZL-5472	Tokelau	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-physical	region	NZL-5477	Antipodes Islands	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-physical	region	NZL-5480	Snares Islands	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-physical	region	PFA+00?	Paracel Islands	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-physical	region	PGA	Lawak Island	Chybí údaj klima	data/catalogs/physical-atlas-2000.json
+m3-physical	region	PGA	Lawak Island	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-physical	region	TUV+00?	Tuvalu	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-physical	region	VEN+99?	Aves Island	Chybí údaj klima	data/catalogs/physical-atlas-2000.json
+m3-physical	region	VEN+99?	Aves Island	Chybí údaj pokryv půdy	data/catalogs/physical-atlas-2000.json
+m3-transport	transport-site	airport-prague-ruzyne	Prague-Ruzyně Airport	Ověřit dobové provozní počty a kapacitu pro první dávku	data/catalogs/transport-2000.json
+m3-transport	transport-site	airport-waw	Warsaw Chopin Airport	Ověřit dobové provozní počty a kapacitu pro první dávku	data/catalogs/transport-2000.json
+m3-transport	transport-site	rail-budapest-keleti	Budapest Keleti	Ověřit dobové provozní počty a kapacitu pro první dávku	data/catalogs/transport-2000.json
+m3-transport	transport-site	rail-prague-main	Prague Main Railway Station	Ověřit dobové provozní počty a kapacitu pro první dávku	data/catalogs/transport-2000.json
+m3-transport	transport-site	rail-vienna-west	Wien Westbahnhof	Ověřit dobové provozní počty a kapacitu pro první dávku	data/catalogs/transport-2000.json
+m4-public-defense	government	AND	Andorra	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	COK	Cook Islands	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	COM	Comoros	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	DMA	Dominica	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	FSM	Federated States of Micronesia	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	GRD	Grenada	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	KIR	Kiribati	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	KNA	Saint Kitts and Nevis	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	KOS	Kosovo	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	LCA	Saint Lucia	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	LIE	Liechtenstein	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	MCO	Monaco	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	MHL	Marshall Islands	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	NIU	Niue	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	NRU	Nauru	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	PLW	Palau	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	PSX	Palestine	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	SAH	Western Sahara	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	SLB	Solomon Islands	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	SMR	San Marino	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	TLS	East Timor	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	TON	Tonga	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	TUV	Tuvalu	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	TWN	Taiwan	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	VAT	Vatican City	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	VCT	Saint Vincent and the Grenadines	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	VUT	Vanuatu	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json
+m4-public-defense	government	WSM	Samoa	Chybí záznam o státním souhrnu aktivního personálu	data/catalogs/armed-forces-1999.json

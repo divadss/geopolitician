@@ -16,3 +16,5 @@ export const physicalLayers = {
 } as const
 
 export type PhysicalLayer = keyof typeof physicalLayers
+
+export const waterColors = { rivers: '#5b9ab2', lakes: '#284755' } as const

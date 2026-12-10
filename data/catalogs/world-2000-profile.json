@@ -2752,7 +2752,7 @@
     "RU-AMU": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
     "RU-ARK": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
     "RU-AST": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
-    "UA-43": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
+    "UA-43": {"status":"Autonomous republic","source":"ukraineConstitution","sovereign":"UKR","flagStatus":"Unverified or unavailable"},
     "RU-BA": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
     "RU-BEL": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
     "RU-BRY": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
@@ -2813,7 +2813,7 @@
     "RU-SAK": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
     "RU-SAM": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
     "RU-SAR": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
-    "UA-40": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
+    "UA-40": {"status":"City with special status","source":"ukraineConstitution","sovereign":"UKR","flagStatus":"Unverified or unavailable"},
     "RU-SMO": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
     "RU-STA": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
     "RU-SVE": {"status":"First-level region","source":"atlas","sovereign":"RUS","flagStatus":"Unverified or unavailable"},
@@ -10623,6 +10623,12 @@
       "url": "https://www.elibrary.imf.org/view/journals/087/2026/009/article-A001-en.xml",
       "version": "Central bank closure in 1991 and re-establishment in 2009",
       "license": "Public factual records"
+    },
+    "ukraineConstitution": {
+      "name": "Constitution of Ukraine, Articles 133–134",
+      "url": "https://unece.org/fileadmin/DAM/hlm/prgm/cph/experts/ukraine/ukr.constitution.e.pdf#page=42",
+      "version": "1996",
+      "license": "Official public record"
     }
   },
   "authoredEnergyRoutes": [

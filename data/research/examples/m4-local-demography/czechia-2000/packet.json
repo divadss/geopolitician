@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-local-demography",
+  "batch_id": "czechia-2000",
+  "state": "ready",
+  "summary": "Ukázka již zapojeného odhadu pro celé Česko z World Population Prospects.",
+  "sources": [
+    {
+      "id": "un-wpp-2024",
+      "publisher": "United Nations DESA, Population Division",
+      "title": "World Population Prospects 2024",
+      "url": "https://population.un.org/wpp/",
+      "accessed_on": "2026-12-10",
+      "edition": "2024",
+      "license": "CC BY 3.0 IGO",
+      "license_url": "https://creativecommons.org/licenses/by/3.0/igo/"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-crude-birth-rate-2000",
+      "record_set": "cze-wpp-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 8.838,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "un-wpp-2024",
+          "locator": "Demographic Indicators Medium CSV, ISO3_code=CZE, Time=2000, sloupec CBR"
+        }
+      ],
+      "notes": "Hodnota popisuje celostátní sazbu. Regionální sazby jsou samostatný cíl rešerše."
+    }
+  ],
+  "open_questions": []
+}

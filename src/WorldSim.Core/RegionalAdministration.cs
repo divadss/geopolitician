@@ -4,4 +4,12 @@ public sealed record AdministrationAgreement(string Id, string RegionId, string 
     DateOnly EffectiveOn, string Basis, string? DisputeId = null, bool TransferAccounts = true);
 
 public sealed record RegionalAdministration(string RegionId, string RecognizedTerritory, string Administrator,
-    string AccountingAuthority, string AgreementId, DateOnly EffectiveOn, string Basis);
+    string AccountingAuthority, string AgreementId, DateOnly EffectiveOn, string Basis, string? Sovereign = null);
+
+public sealed record RegionalOccupation(string RegionId, string Sovereign, string Controller, string DisputeId,
+    string WarId, string BattleId, DateOnly Since, DateOnly? CessionOn = null)
+{
+    public bool CanNegotiate(SecurityState security) => CessionOn is null &&
+        security.Disputes.Any(item => item.Id == DisputeId && item.PeaceOn is null &&
+            (item.ActiveWarId ?? item.Id) == WarId);
+}

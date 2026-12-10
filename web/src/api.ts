@@ -246,7 +246,7 @@ export interface MonthlyAccounts {
   householdSavings: number
   productiveCapital: number
   conflictCapitalLoss: number
-  capitalRecovery: { unrestored: number; restored: number; settledSpending: number } | null
+  capitalRecovery: { unrestored: number; restored: number; settledSpending: number; externalGrantSpending: number } | null
   food: FoodAccounts | null
   tourism: TourismAccounts | null
 }
@@ -576,8 +576,9 @@ export interface World {
   civicMarkers: CivicMarker[]
   battleMarkers: BattleMarker[]
   militaryMarkers: MilitaryMarker[]
-  administration: { regionId: string; recognizedTerritory: string; administrator: string; accountingAuthority: string;
-    agreementId: string; effectiveOn: string; basis: string }[]
+  administration: RegionalAdministration[]
+  occupations: RegionalOccupation[]
+  nuclearReserves: NuclearReserveMarker[]
   date: string
   revision: number
   historical: boolean
@@ -593,6 +594,16 @@ export interface World {
   healthcareRoutes: HealthcareRoute[]
   civilTransport: CivilTransport | null
 }
+export interface RegionalAdministration {
+  regionId: string; recognizedTerritory: string; administrator: string; accountingAuthority: string;
+  agreementId: string; effectiveOn: string; basis: string; sovereign: string | null
+}
+export interface RegionalOccupation {
+  regionId: string; sovereign: string; controller: string; since: string; cessionOn: string | null
+}
+export interface NuclearReserveMarker {
+  territory: RouteEndpoint; available: number
+}
 
 export interface BattleMarker {
   id: string; territory: RouteEndpoint; status: string; count: number
@@ -605,8 +616,12 @@ export interface MilitaryMarker {
 }
 export interface RegionalArmy {
   countryId: string; country: string; flag: string; regionId: string; region: string; date: string
-  personnel: number; nationalPersonnel: number | null
+  revision: number; personnel: number; nationalPersonnel: number | null
   units: { branch: string; personnel: number }[]
+  commandable: boolean
+  formations: { id: string; regionId: string; branch: string; personnel: number;
+    movement: { destinationRegionId: string; arrivesOn: string } | null }[]
+  destinations: { id: string; name: string }[]
 }
 export interface MilitaryService {
   plan: { branch: string; personnel: number | null; reserves: number | null; budgetShare: number;
@@ -618,8 +633,24 @@ export interface MilitaryService {
 }
 export interface DefenseAuthorization { id: string; approvedOn: string; effectiveMonth: string; reason: string; ceiling: number | null }
 export interface EscalationAssessment { risk: number; level: string; politicalCost: number; reason: string; change: number | null }
+export type TradeAction = 'trade-request' | 'trade-reply' | 'trade-talk' | 'trade-agree' | 'trade-panel'
+
+export interface TradeDocket {
+  forums: { id: string; name: string; member: boolean; memberSince: string | null; source: string | null }[]
+  cases: { id: string; title: string; forum: string; historicalRequest: boolean; source: string | null;
+    complainant: string; complainantName: string; respondent: string; respondentName: string;
+    counterpartId: string; counterpart: string; standing: boolean; actions: TradeAction[];
+    progress: { requestedOn: string; repliedOn: string | null; talksOn: string | null; panelEligibleOn: string;
+      complainantAgreedOn: string | null; respondentAgreedOn: string | null; panelRequestedOn: string | null;
+      settledOn: string | null } | null }[]
+}
+
+export type TerritorialTerm = 'ReturnControl' | 'Cede'
+
 export interface SecurityProfile {
   date: string
+  revision: number
+  countryId: string
   currencyId: string
   unitsPerDollar: number
   defense: { activePersonnel: number | null; reserves: number | null; approvedMonthlyBudget: number | null;
@@ -627,7 +658,7 @@ export interface SecurityProfile {
     lastCallups: number; lastReleases: number; mobilizedPersonnel: number; serviceSystem: string | null; commitmentMonths: number | null;
     spendingYearAgo: number | null; pendingBudget: DefenseAuthorization | null; budgetAuthority: DefenseAuthorization | null;
     composition: { services: MilitaryService[]; unassignedPersonnel: number | null; source: string; evidence: string;
-      lastPresenceChange: string | null } | null } | null
+      lastPresenceChange: string | null; lastStaffingChange: string | null } | null } | null
   spendingShare: number | null
   civilianControl: number | null
   crisisInvestmentRisk: number
@@ -645,23 +676,42 @@ export interface SecurityProfile {
     purpose: string; pledgedUnits: number; delivered: number; monthlyCapacity: number; status: string;
     recipientTrust: number; deliveries: { month: string; reportedOn: string; units: number }[] }[]
   sanctions: { issuer: string; target: string; purpose: string; restrictedShare: number; reviewOn: string; scheduledEnd: string;
-    exemptions: string; record: { id: string; approvedOn: string; implementedOn: string | null; endedOn: string | null;
+    instrument: 'Energy' | 'Staples'; exemptions: string; record: { id: string; approvedOn: string; implementedOn: string | null; endedOn: string | null;
       reviewedOn: string | null; lastSettledMonth: string | null; lastContractUnitsRestricted: number } }[]
   administration: { regionId: string; region: string; recognizedTerritory: string; administrator: string;
-    accountingAuthority: string; effectiveOn: string; basis: string }[]
+    accountingAuthority: string; effectiveOn: string; basis: string; sovereign: string }[]
+  occupations: (RegionalOccupation & { region: string; negotiable: boolean; battleId: string })[]
+  mediationChannels: { channel: { id: string; mediator: string; title: string; from: string; until: string | null;
+    politicalSupport: number; source: string }; dispute: string; active: boolean }[]
+  territorialOffers: { offer: { id: string; battleId: string; regionId: string; proposer: string; recipient: string;
+    term: TerritorialTerm; proposedOn: string; respondedOn: string | null; accepted: boolean | null;
+    settledOn: string | null; canRespond: boolean }; region: string; proposer: string; recipient: string; status: string }[]
+  nuclearReserves: { regionId: string; region: string; available: number }[]
+  strategicHistory: { id: string; kind: 'Bombardment' | 'NuclearUse'; on: string; regionId: string; region: string; country: string }[]
   civilianImpacts: { regionId: string; weightedDays: number; battleIds: string[]; lastExposure: number;
     lastSettledMonth: string | null; lastCauseId: string | null }[]
   displacement: { originRegionId: string; hostRegionId: string; away: number;
     lastMonthDisplaced: number; lastMonthReturned: number }[]
   civilianCasualties: { regionId: string; deaths: number; injuries: number; awaitingCare: number;
     lastMonthTreated: number }[]
-  coalitionInvolvement: { battleId: string; war: string; regionId: string; status: string; ally: string;
+  serviceLosses: { branch: string; personnelUnavailable: number; lastRecordedOn: string }[]
+  trade: TradeDocket | null
+  populationBalance: { regions: number; calibratedRegions: number; settledRegions: number; month: string | null;
+    births: number | null; baselineDeaths: number | null;
+    baselines: { evidence: { areaId: string; area: string; year: number; source: string }; regions: number;
+      birthsPerThousand: number; deathsPerThousand: number }[] } | null
+  vitalBalances: { region: string; record: { regionId: string; lastMonthBirths: number; lastMonthDeaths: number; month: string } }[]
+  basingPermits: { country: string; region: string; from: string; until: string; basis: string; active: boolean }[]
+  reconstructionGrants: { id: string; region: string; authorizedOn: string; pledgedMillionsUsd: number; source: string;
+    record: { spentMillionsUsd: number; lastMonthSpentMillionsUsd: number; month: string } | null }[]
+  periodEvidence: { kind: string; on: string; title: string; source: string }[]
+  coalitionInvolvement: { battleId: string; war: string; regionId: string; region: string; status: string; ally: string;
     joinedOn: string; leftOn: string | null; reason: string }[]
   relations: { id: string; name: string; partner: string; towardPartner: number; fromPartner: number;
     decision: string; warSince: string | null; warStartKnown: boolean; peaceOn: string | null;
     lastConsultation: string | null; openingSource: string | null;
     escalation: { on: string; towardPartner: EscalationAssessment; fromPartner: EscalationAssessment }[]
-    battles: { id: string; regionId: string; status: string; openedOn: string; warId: string }[] }[]
+    battles: { id: string; regionId: string; region: string; status: string; openedOn: string; warId: string }[] }[]
 }
 export interface BattleDetail {
   date: string; war: string; region: string; sideA: string; sideB: string; administrator: string

@@ -55,6 +55,7 @@ public sealed class EconomicAccountsTests
         for (var month = 0; month < 24; month++)
         {
             var next = AdvanceMonth(engine, state, true);
+            var presence = DisplacementLedger.PresenceChanges(state.Security);
 
             for (var index = 0; index < definitions.Length; index++)
             {
@@ -84,7 +85,8 @@ public sealed class EconomicAccountsTests
                 var services = accounts.Production.Services;
                 Assert.InRange(industry.WorkedHours, 0, industry.AvailableHours);
                 Assert.InRange(services.WorkedHours, 0, services.AvailableHours);
-                CloseEnough((industry.Jobs + services.Jobs + accounts.DefensePersonnel) / (definition.Population * laborForceShare), region.Employment);
+                var workforce = (definition.Population + presence.GetValueOrDefault(definition.Id)) * laborForceShare;
+                CloseEnough((industry.Jobs + services.Jobs + accounts.DefensePersonnel) / workforce, region.Employment);
             }
 
             var offset = 0;

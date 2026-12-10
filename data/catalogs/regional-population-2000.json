@@ -9,7 +9,7 @@
   },
   "methodology": "Sum of estimated resident population for cell centers inside each opening-atlas region. Grid values are independent of simulated national totals.",
   "rasterPopulation": 6067975530,
-  "scenarioSha256": "f63d87c2a8e4afadb00d8ec464b1993f396cb9f2a75bc224c2d15ef2fe96a248",
+  "scenarioSha256": "df96c415ac6fe70121397e9f7efb225fa48c5f42900efb56789e9f15adc9e995",
   "nationalPopulation": {
     "KIR": {
       "population": 84494,
@@ -17,8 +17,17 @@
       "basis": "2000 population census"
     }
   },
-  "censuses": {
+  "regionalReferences": {
+    "DEU": {
+      "kind": "population-estimate",
+      "date": "1999-12-31",
+      "source": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "basis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1",
+      "total": 82163475,
+      "regionCount": 16
+    },
     "JPN": {
+      "kind": "census",
       "date": "2000-10-01",
       "source": "https://www.stat.go.jp/data/kokusei/2020/kekka/pdf/01-02-01.pdf#page=77",
       "basis": "Statistics Bureau of Japan, Population Census, population by prefecture",
@@ -26,6 +35,7 @@
       "regionCount": 47
     },
     "USA": {
+      "kind": "census",
       "date": "2000-04-01",
       "source": "https://www2.census.gov/programs-surveys/decennial/tables/2000/2000-quick-facts/tab05.pdf#page=1",
       "basis": "U.S. Census Bureau, Census 2000 resident population of the 50 states and the District of Columbia",
@@ -281,115 +291,179 @@
     },
     "DE-BW": {
       "government": "DEU",
-      "openingPopulation": 10566767,
+      "openingPopulation": 10482055,
       "gridPopulation": 10468205,
       "samples": 63464,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 10475932,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-BY": {
       "government": "DEU",
-      "openingPopulation": 12203984,
+      "openingPopulation": 12162072,
       "gridPopulation": 12090151,
       "samples": 123811,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 12154967,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-BE": {
       "government": "DEU",
-      "openingPopulation": 3240104,
+      "openingPopulation": 3388647,
       "gridPopulation": 3209881,
       "samples": 1587,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 3386667,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-BB": {
       "government": "DEU",
-      "openingPopulation": 2766709,
+      "openingPopulation": 2602728,
       "gridPopulation": 2740902,
       "samples": 57509,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 2601207,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-HB": {
       "government": "DEU",
-      "openingPopulation": 512492,
+      "openingPopulation": 663454,
       "gridPopulation": 507711,
       "samples": 588,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 663065,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-HH": {
       "government": "DEU",
-      "openingPopulation": 1693021,
+      "openingPopulation": 1705732,
       "gridPopulation": 1677229,
       "samples": 1434,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 1704735,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-HE": {
       "government": "DEU",
-      "openingPopulation": 6050016,
+      "openingPopulation": 6055504,
       "gridPopulation": 5993584,
       "samples": 38591,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 6051966,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-NI": {
       "government": "DEU",
-      "openingPopulation": 8046145,
+      "openingPopulation": 7903377,
       "gridPopulation": 7971094,
       "samples": 91187,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 7898760,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-MV": {
       "government": "DEU",
-      "openingPopulation": 1708680,
+      "openingPopulation": 1790369,
       "gridPopulation": 1692741,
       "samples": 45337,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 1789322,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-NW": {
       "government": "DEU",
-      "openingPopulation": 18175149,
+      "openingPopulation": 18010320,
       "gridPopulation": 18005620,
       "samples": 64223,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 17999800,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-RP": {
       "government": "DEU",
-      "openingPopulation": 4002246,
+      "openingPopulation": 4033130,
       "gridPopulation": 3964914,
       "samples": 36052,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 4030773,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-SL": {
       "government": "DEU",
-      "openingPopulation": 1094066,
+      "openingPopulation": 1072128,
       "gridPopulation": 1083860,
       "samples": 4700,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 1071501,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-SN": {
       "government": "DEU",
-      "openingPopulation": 4346192,
+      "openingPopulation": 4462293,
       "gridPopulation": 4305652,
       "samples": 33389,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 4459686,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-ST": {
       "government": "DEU",
-      "openingPopulation": 2646832,
+      "openingPopulation": 2650286,
       "gridPopulation": 2622143,
       "samples": 38761,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 2648737,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-SH": {
       "government": "DEU",
-      "openingPopulation": 2685447,
+      "openingPopulation": 2778899,
       "gridPopulation": 2660398,
       "samples": 30017,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 2777275,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "DE-TH": {
       "government": "DEU",
-      "openingPopulation": 2473658,
+      "openingPopulation": 2450514,
       "gridPopulation": 2450584,
       "samples": 29399,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Published regional population share reconciled to national population",
+      "referencePopulation": 2449082,
+      "reference": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "referenceDate": "1999-12-31",
+      "referenceBasis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1"
     },
     "AF-BDS": {
       "government": "AFG",
@@ -17096,7 +17170,7 @@
     },
     "RUS+99?": {
       "government": "RUS",
-      "openingPopulation": 1,
+      "openingPopulation": 2,
       "gridPopulation": 0,
       "samples": 70,
       "basis": "Geographic gazetteer and opening population estimate from grid cells",
@@ -17106,595 +17180,595 @@
     },
     "RU-AL": {
       "government": "RUS",
-      "openingPopulation": 201184,
+      "openingPopulation": 204431,
       "gridPopulation": 204289,
       "samples": 170794,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-ALT": {
       "government": "RUS",
-      "openingPopulation": 2633613,
+      "openingPopulation": 2676105,
       "gridPopulation": 2674266,
       "samples": 327906,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-AMU": {
       "government": "RUS",
-      "openingPopulation": 958828,
+      "openingPopulation": 974299,
       "gridPopulation": 973628,
       "samples": 702217,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-ARK": {
       "government": "RUS",
-      "openingPopulation": 1220883,
+      "openingPopulation": 1240582,
       "gridPopulation": 1239728,
       "samples": 1236501,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-AST": {
       "government": "RUS",
-      "openingPopulation": 993982,
+      "openingPopulation": 1010020,
       "gridPopulation": 1009325,
       "samples": 78348,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-43": {
-      "government": "RUS",
+      "government": "UKR",
       "openingPopulation": 1961866,
       "gridPopulation": 1992149,
       "samples": 43523,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Opening regional estimate assigned to Ukraine under Articles 133–134 of its constitution"
     },
     "RU-BA": {
       "government": "RUS",
-      "openingPopulation": 4082909,
+      "openingPopulation": 4148784,
       "gridPopulation": 4145934,
       "samples": 283820,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-BEL": {
       "government": "RUS",
-      "openingPopulation": 1495606,
+      "openingPopulation": 1519737,
       "gridPopulation": 1518692,
       "samples": 50679,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-BRY": {
       "government": "RUS",
-      "openingPopulation": 1400062,
+      "openingPopulation": 1422652,
       "gridPopulation": 1421673,
       "samples": 67855,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-CE": {
       "government": "RUS",
-      "openingPopulation": 1087437,
+      "openingPopulation": 1104983,
       "gridPopulation": 1104222,
       "samples": 25739,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-CHE": {
       "government": "RUS",
-      "openingPopulation": 3615699,
+      "openingPopulation": 3674036,
       "gridPopulation": 3671512,
       "samples": 177260,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-CHU": {
       "government": "RUS",
-      "openingPopulation": 30980,
+      "openingPopulation": 31481,
       "gridPopulation": 31457,
       "samples": 2083482,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-CU": {
       "government": "RUS",
-      "openingPopulation": 1315328,
+      "openingPopulation": 1336551,
       "gridPopulation": 1335631,
       "samples": 37686,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-IRK": {
       "government": "RUS",
-      "openingPopulation": 2585014,
+      "openingPopulation": 2626722,
       "gridPopulation": 2624916,
       "samples": 1652324,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-IVA": {
       "government": "RUS",
-      "openingPopulation": 1175277,
+      "openingPopulation": 1194240,
       "gridPopulation": 1193418,
       "samples": 50120,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-YEV": {
       "government": "RUS",
-      "openingPopulation": 202121,
+      "openingPopulation": 205383,
       "gridPopulation": 205240,
       "samples": 63147,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KB": {
       "government": "RUS",
-      "openingPopulation": 890713,
+      "openingPopulation": 905085,
       "gridPopulation": 904461,
       "samples": 19953,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KGD": {
       "government": "RUS",
-      "openingPopulation": 914265,
+      "openingPopulation": 929017,
       "gridPopulation": 928377,
       "samples": 26948,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KLU": {
       "government": "RUS",
-      "openingPopulation": 1048057,
+      "openingPopulation": 1064967,
       "gridPopulation": 1064234,
       "samples": 58529,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KAM": {
       "government": "RUS",
-      "openingPopulation": 338819,
+      "openingPopulation": 344287,
       "gridPopulation": 344048,
       "samples": 1044188,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KC": {
       "government": "RUS",
-      "openingPopulation": 425888,
+      "openingPopulation": 432760,
       "gridPopulation": 432461,
       "samples": 23303,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KR": {
       "government": "RUS",
-      "openingPopulation": 724892,
+      "openingPopulation": 736588,
       "gridPopulation": 736081,
       "samples": 451675,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KEM": {
       "government": "RUS",
-      "openingPopulation": 2914095,
+      "openingPopulation": 2961112,
       "gridPopulation": 2959077,
       "samples": 191608,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KHA": {
       "government": "RUS",
-      "openingPopulation": 1438794,
+      "openingPopulation": 1462009,
       "gridPopulation": 1461003,
       "samples": 1588357,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KHM": {
       "government": "RUS",
-      "openingPopulation": 1445199,
+      "openingPopulation": 1468517,
       "gridPopulation": 1467507,
       "samples": 1310722,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KIR": {
       "government": "RUS",
-      "openingPopulation": 1540950,
+      "openingPopulation": 1565813,
       "gridPopulation": 1564736,
       "samples": 268505,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KO": {
       "government": "RUS",
-      "openingPopulation": 1040449,
+      "openingPopulation": 1057237,
       "gridPopulation": 1056509,
       "samples": 1107671,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KOS": {
       "government": "RUS",
-      "openingPopulation": 741876,
+      "openingPopulation": 753847,
       "gridPopulation": 753327,
       "samples": 133442,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KDA": {
       "government": "RUS",
-      "openingPopulation": 5023682,
+      "openingPopulation": 5104736,
       "gridPopulation": 5101229,
       "samples": 124724,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KYA": {
       "government": "RUS",
-      "openingPopulation": 3218467,
+      "openingPopulation": 3270395,
       "gridPopulation": 3268148,
       "samples": 7068749,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KGN": {
       "government": "RUS",
-      "openingPopulation": 1036254,
+      "openingPopulation": 1052974,
       "gridPopulation": 1052249,
       "samples": 147607,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KRS": {
       "government": "RUS",
-      "openingPopulation": 1249772,
+      "openingPopulation": 1269937,
       "gridPopulation": 1269063,
       "samples": 56445,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-LEN": {
       "government": "RUS",
-      "openingPopulation": 1884163,
+      "openingPopulation": 1914563,
       "gridPopulation": 1913247,
       "samples": 191637,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-LIP": {
       "government": "RUS",
-      "openingPopulation": 1210867,
+      "openingPopulation": 1230404,
       "gridPopulation": 1229557,
       "samples": 46459,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-MAG": {
       "government": "RUS",
-      "openingPopulation": 201099,
+      "openingPopulation": 204345,
       "gridPopulation": 204202,
       "samples": 1172612,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-ME": {
       "government": "RUS",
-      "openingPopulation": 718763,
+      "openingPopulation": 730361,
       "gridPopulation": 729857,
       "samples": 49265,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-MOW": {
       "government": "RUS",
-      "openingPopulation": 7250500,
+      "openingPopulation": 7367481,
       "gridPopulation": 7362421,
       "samples": 90583,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-MOS": {
       "government": "RUS",
-      "openingPopulation": 9097721,
+      "openingPopulation": 9244506,
       "gridPopulation": 9238157,
       "samples": 5483,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-MUR": {
       "government": "RUS",
-      "openingPopulation": 904709,
+      "openingPopulation": 919307,
       "gridPopulation": 918673,
       "samples": 440486,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-NEN": {
       "government": "RUS",
-      "openingPopulation": 46223,
+      "openingPopulation": 46970,
       "gridPopulation": 46935,
       "samples": 545075,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-NIZ": {
       "government": "RUS",
-      "openingPopulation": 3441749,
+      "openingPopulation": 3497280,
       "gridPopulation": 3494876,
       "samples": 156818,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-NGR": {
       "government": "RUS",
-      "openingPopulation": 704514,
+      "openingPopulation": 715882,
       "gridPopulation": 715388,
       "samples": 121572,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-NVS": {
       "government": "RUS",
-      "openingPopulation": 2681916,
+      "openingPopulation": 2725187,
       "gridPopulation": 2723314,
       "samples": 361622,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-OMS": {
       "government": "RUS",
-      "openingPopulation": 2089185,
+      "openingPopulation": 2122893,
       "gridPopulation": 2121434,
       "samples": 294047,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-ORE": {
       "government": "RUS",
-      "openingPopulation": 2197370,
+      "openingPopulation": 2232824,
       "gridPopulation": 2231289,
       "samples": 235646,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-ORL": {
       "government": "RUS",
-      "openingPopulation": 869163,
+      "openingPopulation": 883187,
       "gridPopulation": 882579,
       "samples": 47424,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-PNZ": {
       "government": "RUS",
-      "openingPopulation": 1455592,
+      "openingPopulation": 1479078,
       "gridPopulation": 1478060,
       "samples": 84227,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-PER": {
       "government": "RUS",
-      "openingPopulation": 2848334,
+      "openingPopulation": 2894290,
       "gridPopulation": 2892301,
       "samples": 364245,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-PRI": {
       "government": "RUS",
-      "openingPopulation": 2015621,
+      "openingPopulation": 2048142,
       "gridPopulation": 2046734,
       "samples": 272149,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-PSK": {
       "government": "RUS",
-      "openingPopulation": 776125,
+      "openingPopulation": 788648,
       "gridPopulation": 788105,
       "samples": 119696,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-AD": {
       "government": "RUS",
-      "openingPopulation": 423260,
+      "openingPopulation": 430090,
       "gridPopulation": 429793,
       "samples": 12479,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-BU": {
       "government": "RUS",
-      "openingPopulation": 986410,
+      "openingPopulation": 1002326,
       "gridPopulation": 1001636,
       "samples": 689086,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-DA": {
       "government": "RUS",
-      "openingPopulation": 2470945,
+      "openingPopulation": 2510813,
       "gridPopulation": 2509087,
       "samples": 79869,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-IN": {
       "government": "RUS",
-      "openingPopulation": 474596,
+      "openingPopulation": 482254,
       "gridPopulation": 481921,
       "samples": 5160,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KL": {
       "government": "RUS",
-      "openingPopulation": 288425,
+      "openingPopulation": 293079,
       "gridPopulation": 292876,
       "samples": 123824,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-KK": {
       "government": "RUS",
-      "openingPopulation": 324303,
+      "openingPopulation": 329536,
       "gridPopulation": 329308,
       "samples": 115498,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-MO": {
       "government": "RUS",
-      "openingPopulation": 999575,
+      "openingPopulation": 1015703,
       "gridPopulation": 1015004,
       "samples": 51639,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-SE": {
       "government": "RUS",
-      "openingPopulation": 676409,
+      "openingPopulation": 687323,
       "gridPopulation": 686849,
       "samples": 12636,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-TA": {
       "government": "RUS",
-      "openingPopulation": 3732702,
+      "openingPopulation": 3792927,
       "gridPopulation": 3790321,
       "samples": 137928,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-ROS": {
       "government": "RUS",
-      "openingPopulation": 4398619,
+      "openingPopulation": 4469588,
       "gridPopulation": 4466517,
       "samples": 175629,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-RYA": {
       "government": "RUS",
-      "openingPopulation": 1236228,
+      "openingPopulation": 1256174,
       "gridPopulation": 1255310,
       "samples": 78596,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-SPE": {
       "government": "RUS",
-      "openingPopulation": 4362815,
+      "openingPopulation": 4433206,
       "gridPopulation": 4430160,
       "samples": 4574,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-SA": {
       "government": "RUS",
-      "openingPopulation": 941778,
+      "openingPopulation": 956974,
       "gridPopulation": 956315,
       "samples": 8832087,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-SAK": {
       "government": "RUS",
-      "openingPopulation": 493448,
+      "openingPopulation": 501410,
       "gridPopulation": 501064,
       "samples": 152704,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-SAM": {
       "government": "RUS",
-      "openingPopulation": 3216545,
+      "openingPopulation": 3268442,
       "gridPopulation": 3266196,
       "samples": 103787,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-SAR": {
       "government": "RUS",
-      "openingPopulation": 2676821,
+      "openingPopulation": 2720010,
       "gridPopulation": 2718141,
       "samples": 190451,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-40": {
-      "government": "RUS",
+      "government": "UKR",
       "openingPopulation": 365875,
       "gridPopulation": 371522,
       "samples": 1242,
-      "basis": "GHS-POP regional share reconciled to national population"
+      "basis": "Opening regional estimate assigned to Ukraine under Articles 133–134 of its constitution"
     },
     "RU-SMO": {
       "government": "RUS",
-      "openingPopulation": 1059983,
+      "openingPopulation": 1077086,
       "gridPopulation": 1076344,
       "samples": 101554,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-STA": {
       "government": "RUS",
-      "openingPopulation": 2700170,
+      "openingPopulation": 2743736,
       "gridPopulation": 2741850,
       "samples": 109707,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-SVE": {
       "government": "RUS",
-      "openingPopulation": 4511343,
+      "openingPopulation": 4584131,
       "gridPopulation": 4580981,
       "samples": 432443,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-TAM": {
       "government": "RUS",
-      "openingPopulation": 1203692,
+      "openingPopulation": 1223114,
       "gridPopulation": 1222272,
       "samples": 66137,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-TOM": {
       "government": "RUS",
-      "openingPopulation": 1046643,
+      "openingPopulation": 1063531,
       "gridPopulation": 1062798,
       "samples": 698157,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-TUL": {
       "government": "RUS",
-      "openingPopulation": 1703664,
+      "openingPopulation": 1731152,
       "gridPopulation": 1729962,
       "samples": 50132,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-TY": {
       "government": "RUS",
-      "openingPopulation": 301014,
+      "openingPopulation": 305872,
       "gridPopulation": 305660,
       "samples": 316385,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-TVE": {
       "government": "RUS",
-      "openingPopulation": 1547153,
+      "openingPopulation": 1572116,
       "gridPopulation": 1571035,
       "samples": 180717,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-TYU": {
       "government": "RUS",
-      "openingPopulation": 1276135,
+      "openingPopulation": 1296725,
       "gridPopulation": 1295833,
       "samples": 346775,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-UD": {
       "government": "RUS",
-      "openingPopulation": 1567124,
+      "openingPopulation": 1592409,
       "gridPopulation": 1591314,
       "samples": 89880,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-ULY": {
       "government": "RUS",
-      "openingPopulation": 1383422,
+      "openingPopulation": 1405743,
       "gridPopulation": 1404776,
       "samples": 73038,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-VLA": {
       "government": "RUS",
-      "openingPopulation": 1512131,
+      "openingPopulation": 1536529,
       "gridPopulation": 1535472,
       "samples": 61129,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-VGG": {
       "government": "RUS",
-      "openingPopulation": 2684717,
+      "openingPopulation": 2728034,
       "gridPopulation": 2726158,
       "samples": 202940,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-VLG": {
       "government": "RUS",
-      "openingPopulation": 1272626,
+      "openingPopulation": 1293160,
       "gridPopulation": 1292270,
       "samples": 337855,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-VOR": {
       "government": "RUS",
-      "openingPopulation": 2369459,
+      "openingPopulation": 2407689,
       "gridPopulation": 2406034,
       "samples": 96216,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-YAN": {
       "government": "RUS",
-      "openingPopulation": 491824,
+      "openingPopulation": 499760,
       "gridPopulation": 499415,
       "samples": 2045977,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-YAR": {
       "government": "RUS",
-      "openingPopulation": 1383619,
+      "openingPopulation": 1405943,
       "gridPopulation": 1404976,
       "samples": 78629,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "RU-ZAB": {
       "government": "RUS",
-      "openingPopulation": 1166820,
+      "openingPopulation": 1185647,
       "gridPopulation": 1184831,
       "samples": 830517,
       "basis": "GHS-POP regional share reconciled to national population"
@@ -21803,175 +21877,175 @@
     },
     "UA-71": {
       "government": "UKR",
-      "openingPopulation": 1516714,
+      "openingPopulation": 1445472,
       "gridPopulation": 1420026,
       "samples": 37792,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-74": {
       "government": "UKR",
-      "openingPopulation": 1373449,
+      "openingPopulation": 1308937,
       "gridPopulation": 1285894,
       "samples": 59106,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-77": {
       "government": "UKR",
-      "openingPopulation": 961276,
+      "openingPopulation": 916124,
       "gridPopulation": 899996,
       "samples": 13981,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-12": {
       "government": "UKR",
-      "openingPopulation": 3838589,
+      "openingPopulation": 3658284,
       "gridPopulation": 3593886,
       "samples": 55622,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-14": {
       "government": "UKR",
-      "openingPopulation": 5213040,
+      "openingPopulation": 4968175,
       "gridPopulation": 4880719,
       "samples": 46175,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-26": {
       "government": "UKR",
-      "openingPopulation": 1546843,
+      "openingPopulation": 1474186,
       "gridPopulation": 1448234,
       "samples": 24533,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-63": {
       "government": "UKR",
-      "openingPopulation": 3141207,
+      "openingPopulation": 2993660,
       "gridPopulation": 2940961,
       "samples": 56242,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-65": {
       "government": "UKR",
-      "openingPopulation": 1255803,
+      "openingPopulation": 1196817,
       "gridPopulation": 1175747,
       "samples": 43961,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-68": {
       "government": "UKR",
-      "openingPopulation": 1536006,
+      "openingPopulation": 1463858,
       "gridPopulation": 1438088,
       "samples": 36612,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-35": {
       "government": "UKR",
-      "openingPopulation": 1222663,
+      "openingPopulation": 1165233,
       "gridPopulation": 1144720,
       "samples": 42730,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-32": {
       "government": "UKR",
-      "openingPopulation": 1701748,
+      "openingPopulation": 1621815,
       "gridPopulation": 1593264,
       "samples": 49050,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-30": {
       "government": "UKR",
-      "openingPopulation": 3032499,
+      "openingPopulation": 2890058,
       "gridPopulation": 2839183,
       "samples": 3012,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-09": {
       "government": "UKR",
-      "openingPopulation": 2729816,
+      "openingPopulation": 2601593,
       "gridPopulation": 2555795,
       "samples": 46399,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-46": {
       "government": "UKR",
-      "openingPopulation": 2825232,
+      "openingPopulation": 2692527,
       "gridPopulation": 2645128,
       "samples": 39210,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-48": {
       "government": "UKR",
-      "openingPopulation": 1340227,
+      "openingPopulation": 1277275,
       "gridPopulation": 1254789,
       "samples": 41060,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-51": {
       "government": "UKR",
-      "openingPopulation": 2658858,
+      "openingPopulation": 2533968,
       "gridPopulation": 2489360,
       "samples": 56260,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-53": {
       "government": "UKR",
-      "openingPopulation": 1758704,
+      "openingPopulation": 1676095,
       "gridPopulation": 1646589,
       "samples": 50930,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-56": {
       "government": "UKR",
-      "openingPopulation": 1282247,
+      "openingPopulation": 1222019,
       "gridPopulation": 1200506,
       "samples": 37502,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-59": {
       "government": "UKR",
-      "openingPopulation": 1398527,
+      "openingPopulation": 1332837,
       "gridPopulation": 1309373,
       "samples": 43395,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-61": {
       "government": "UKR",
-      "openingPopulation": 1227643,
+      "openingPopulation": 1169979,
       "gridPopulation": 1149382,
       "samples": 24792,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-05": {
       "government": "UKR",
-      "openingPopulation": 1938570,
+      "openingPopulation": 1847513,
       "gridPopulation": 1814989,
       "samples": 47166,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-07": {
       "government": "UKR",
-      "openingPopulation": 1122918,
+      "openingPopulation": 1070173,
       "gridPopulation": 1051333,
       "samples": 36783,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-21": {
       "government": "UKR",
-      "openingPopulation": 1363761,
+      "openingPopulation": 1299704,
       "gridPopulation": 1276823,
       "samples": 22622,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-23": {
       "government": "UKR",
-      "openingPopulation": 2071276,
+      "openingPopulation": 1973985,
       "gridPopulation": 1939236,
       "samples": 46543,
       "basis": "GHS-POP regional share reconciled to national population"
     },
     "UA-18": {
       "government": "UKR",
-      "openingPopulation": 1499044,
+      "openingPopulation": 1428632,
       "gridPopulation": 1403482,
       "samples": 54455,
       "basis": "GHS-POP regional share reconciled to national population"

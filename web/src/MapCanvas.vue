@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Map as MapLibreMap, NavigationControl, Marker } from 'maplibre-gl'
-import type { ExpressionSpecification, FilterSpecification, GeoJSONSource, GeoJSONSourceSpecification, LineLayerSpecification, SymbolLayerSpecification } from 'maplibre-gl'
+import type { ExpressionSpecification, FilterSpecification, GeoJSONSource, GeoJSONSourceSpecification, LineLayerSpecification, LngLatBounds, SymbolLayerSpecification } from 'maplibre-gl'
 import type { FeatureCollection, LineString, MultiLineString } from 'geojson'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import type { AtlasCountry, BattleMarker, CivicMarker, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, MilitaryMarker, PassengerRoute, Region, RouteEndpoint, Scenario } from './api'
+import type { AtlasCountry, BattleMarker, CivicMarker, CivilTransport, Country, EnergyRoute, HistoricalTransportSite, MilitaryMarker, PassengerRoute, Region, RegionalAdministration, RegionalOccupation, RouteEndpoint, Scenario } from './api'
 import { metrics, nationalMetric, palette } from './map-metrics'
 import { flagAsset, mapAsset } from './map-assets'
 import { infrastructureIcon } from './infrastructure-icons'
 import type { Basemap, MapLevel, Metric } from './map-metrics'
-import { physicalLayers } from './physical-layers'
+import { physicalLayers, waterColors } from './physical-layers'
 import type { PhysicalLayer } from './physical-layers'
+import type { NuclearReserveMarker } from './api'
 
 const props = defineProps<{
   scenario: Scenario
@@ -25,6 +26,10 @@ const props = defineProps<{
   routes: EnergyRoute[]
   trade: boolean
   rivers: boolean
+  lakes: boolean
+  landscapeNames: boolean
+  showPlaces: boolean
+  politicalBorders: boolean
   politicalNames: boolean
   showFlags: boolean
   passengerRoutes: PassengerRoute[]
@@ -34,12 +39,15 @@ const props = defineProps<{
   civicMarkers: CivicMarker[]
   showCivic: boolean
   battleMarkers: BattleMarker[]
-  showConflicts: boolean
+  showBattles: boolean
   militaryMarkers: MilitaryMarker[]
   showMilitary: boolean
   showMilitaryPorts: boolean
   showMilitaryAirfields: boolean
   administrationRegions: string[]
+  occupations: RegionalOccupation[]
+  cessions: RegionalAdministration[]
+  nuclearReserves: NuclearReserveMarker[]
   infrastructureSites: HistoricalTransportSite[]
   focusedInfrastructure: HistoricalTransportSite | undefined
   animateTraffic: boolean
@@ -58,6 +66,7 @@ const container = ref<HTMLDivElement>()
 const error = ref('')
 const zoom = ref(2)
 let map: MapLibreMap | undefined
+let fictionalBounds: LngLatBounds | undefined
 let ready = false
 let labelsVisible = true
 type Position = Pick<RouteEndpoint, 'longitude' | 'latitude'>
@@ -67,8 +76,9 @@ let passengerMarkers: TrafficMarker[] = []
 let foodMarkers: TrafficMarker[] = []
 let terminalMarkers: Marker[] = []
 let civicMapMarkers: Marker[] = []
-let conflictMarkers: Marker[] = []
+let battleMapMarkers: Marker[] = []
 let militaryMapMarkers: Marker[] = []
+let reserveMarkers: Marker[] = []
 const flagMarkers = new Map<string, Marker>()
 const infrastructureMarkers = new Map<string, Marker>()
 const infrastructureZoom = 5
@@ -76,11 +86,13 @@ let tradeFrame = 0
 const politicalColor: ExpressionSpecification = ['to-color', ['get', 'color'], '#41565c']
 let regionsRequested = false
 let landscapeRequested = false
+let regionalLakesRequested = false
+let placesRequested = false
 const missingColor = '#39434b'
 const geographicLandColor = '#887d69'
 const labelLayers = ['region-labels', 'country-labels', 'territory-labels']
-const landLayers = ['administration-fill', 'regions-fill', 'countries-fill', 'neutral-land']
-const hitLayers = ['passenger-links', ...labelLayers, ...landLayers]
+const landLayers = ['occupation-fill', 'cession-fill', 'administration-fill', 'regions-fill', 'countries-fill', 'neutral-land']
+const hitLayers = ['passenger-links', 'places', ...labelLayers, ...landLayers]
 const hitLayersWithoutLabels = ['passenger-links', ...landLayers]
 const riverTiers = [[1, 25, 0], [26, 90, 2.8], [91, 190, 3.8], [191, 320, 4.8], [321, 500, 5.8]] as const
 const riverLayers: LineLayerSpecification[] = riverTiers.map(([first, last, minzoom], index) => ({
@@ -88,7 +100,7 @@ const riverLayers: LineLayerSpecification[] = riverTiers.map(([first, last, minz
   filter: ['all', ['>=', ['get', 'rank'], first], ['<=', ['get', 'rank'], last]],
   layout: { 'line-cap': 'round', 'line-join': 'round' },
   paint: {
-    'line-color': '#5b9ab2', 'line-opacity': 0.68,
+    'line-color': waterColors.rivers, 'line-opacity': 0.68,
     'line-width': ['interpolate', ['linear'], ['zoom'], 0, 0.55, 2, 0.75, 6, 1.15, 10, 2.4],
   },
 }))
@@ -158,18 +170,69 @@ function colors(items: (Country | Region)[], national: boolean): ExpressionSpeci
   return firstId && firstColor ? ['match', ['get', 'id'], firstId, firstColor, ...rest, fallback] : ['literal', fallback]
 }
 
+const countryPalette = new Map<string, string>()
+const mapPath = (name: string) => mapAsset((props.scenario.map === 'fiction' ? 'fiction/' : '') + name)
+
+function styleTerritorialControl() {
+  if (!map || !ready) return
+  const active = map
+  const occupationIds: string[] = []
+  for (const item of props.occupations) {
+    const pattern = 'occupation-' + item.sovereign + '-' + item.controller
+    const sovereign = countryPalette.get(item.sovereign)
+    const controller = countryPalette.get(item.controller)
+    if (!sovereign || !controller) continue
+    if (!active.hasImage(pattern)) {
+      const size = 16
+      const canvas = document.createElement('canvas')
+      canvas.width = canvas.height = size
+      const context = canvas.getContext('2d')
+      if (!context) continue
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          context.fillStyle = (x + y) % 8 < 4 ? sovereign : controller
+          context.fillRect(x, y, 1, 1)
+        }
+      }
+      active.addImage(pattern, context.getImageData(0, 0, size, size))
+    }
+    occupationIds.push(item.regionId, pattern)
+  }
+  const [first, pattern, ...patterns] = occupationIds
+  active.setFilter('occupation-fill', ['in', ['get', 'id'], ['literal', occupationIds.filter((_, index) => index % 2 === 0)]])
+  if (first && pattern)
+    active.setPaintProperty('occupation-fill', 'fill-pattern', ['image', ['match', ['get', 'id'], first, pattern, ...patterns, pattern]])
+
+  const cessions = props.cessions.filter(item => item.sovereign && countryPalette.has(item.sovereign))
+  const [region, color, ...colors] = cessions.flatMap(item => [item.regionId, countryPalette.get(item.sovereign!)!])
+  active.setFilter('cession-fill', ['in', ['get', 'id'], ['literal', cessions.map(item => item.regionId)]])
+  if (region && color) active.setPaintProperty('cession-fill', 'fill-color', ['match', ['get', 'id'], region, color, ...colors, color])
+}
+
 function styleMap() {
   if (!map || !ready) return
   const regionVisible = props.level === 'region' || (props.level === 'auto' && zoom.value >= 4.5)
-  if ((regionVisible || props.administrationRegions.length) && !regionsRequested) {
+  if ((regionVisible || props.administrationRegions.length || props.occupations.length || props.cessions.length) && !regionsRequested) {
     regionsRequested = true
-    map.getSource<GeoJSONSource>('regions')?.setData(mapAsset('regions.geojson'))
-    map.getSource<GeoJSONSource>('region-labels')?.setData(mapAsset('region-labels.geojson'))
+    map.getSource<GeoJSONSource>('regions')?.setData(mapPath('regions.geojson'))
+    map.getSource<GeoJSONSource>('region-labels')?.setData(mapPath('region-labels.geojson'))
   }
-  const physical = props.scenario.map === 'earth' && props.basemap !== 'political'
-  if (physical && !landscapeRequested) {
+  const earth = props.scenario.map === 'earth'
+  const physical = earth && props.basemap !== 'political'
+  const landscapeVisible = physical && props.landscapeNames
+  const regionalLakesVisible = earth && props.lakes && zoom.value >= 4
+  const placesVisible = earth && props.showPlaces
+  if (landscapeVisible && !landscapeRequested) {
     landscapeRequested = true
     map.getSource<GeoJSONSource>('landscape-labels')?.setData(mapAsset('landscape-labels.geojson'))
+  }
+  if (regionalLakesVisible && !regionalLakesRequested) {
+    regionalLakesRequested = true
+    map.getSource<GeoJSONSource>('regional-lakes')?.setData(mapAsset('regional-lakes.geojson'))
+  }
+  if (placesVisible && !placesRequested) {
+    placesRequested = true
+    map.getSource<GeoJSONSource>('places')?.setData(mapAsset('places.geojson'))
   }
   const colorVisible = props.basemap !== 'physical' || props.metric !== 'none'
   const alpha = props.basemap === 'political' ? 1 : props.basemap === 'combined' ? props.opacity : 0.72
@@ -184,24 +247,36 @@ function styleMap() {
   if (props.scenario.hasPhysicalAtlas) {
     for (const layer of Object.keys(physicalLayers)) {
       map.setLayoutProperty(layer, 'visibility', props.physicalLayer === layer ? 'visible' : 'none')
+      map.setPaintProperty(layer, 'raster-opacity', props.metric === 'none' ? 0.88 : 0.36)
     }
   }
   map.setLayoutProperty('regions-fill', 'visibility', regionVisible ? 'visible' : 'none')
-  map.setLayoutProperty('regions-border', 'visibility', regionVisible ? 'visible' : 'none')
+  const bordersVisible = !physical || props.basemap === 'combined' || props.politicalBorders
+  map.setLayoutProperty('countries-border', 'visibility', bordersVisible ? 'visible' : 'none')
+  map.setLayoutProperty('regions-border', 'visibility', regionVisible && bordersVisible ? 'visible' : 'none')
   const administrationFilter: FilterSpecification = ['in', ['get', 'id'], ['literal', props.administrationRegions]]
   map.setFilter('administration-fill', administrationFilter)
   map.setFilter('administration-outline', administrationFilter)
+  styleTerritorialControl()
   for (const level of ['countries', 'regions', 'neutral']) {
     map.setFilter(level + '-selected', ['==', ['get', 'id'], props.selected])
   }
   for (const layer of riverLayers) {
     map.setLayoutProperty(layer.id, 'visibility', props.rivers ? 'visible' : 'none')
   }
+  map.setLayoutProperty('lakes', 'visibility', earth && props.lakes ? 'visible' : 'none')
+  map.setLayoutProperty('regional-lakes', 'visibility', regionalLakesVisible ? 'visible' : 'none')
+  map.setFilter('regional-lakes', ['<=', ['get', 'zoom'], zoom.value])
   map.setLayoutProperty('country-labels', 'visibility', !regionVisible && props.politicalNames ? 'visible' : 'none')
   map.setLayoutProperty('region-labels', 'visibility', regionVisible && props.politicalNames ? 'visible' : 'none')
   map.setLayoutProperty('territory-labels', 'visibility', props.politicalNames ? 'visible' : 'none')
-  map.setLayoutProperty('landscape-labels', 'visibility', physical ? 'visible' : 'none')
-  map.setFilter('landscape-labels', ['<=', ['get', 'zoom'], zoom.value])
+  map.setLayoutProperty('landscape-labels', 'visibility', landscapeVisible ? 'visible' : 'none')
+  const hiddenNames = [...(props.rivers ? [] : ['river']), ...(props.lakes ? [] : ['lake'])]
+  map.setFilter('landscape-labels', [
+    'all', ['<=', ['get', 'zoom'], zoom.value], ['!', ['in', ['get', 'kind'], ['literal', hiddenNames]]],
+  ])
+  map.setLayoutProperty('places', 'visibility', placesVisible ? 'visible' : 'none')
+  map.setFilter('places', ['<=', ['get', 'zoom'], zoom.value])
   paintLabelOpacity()
   const pixelsPerWorldPixel = 2 ** zoom.value
   map.setFilter('country-labels', ['>=', ['get', 'size'], 6.8 / pixelsPerWorldPixel])
@@ -219,10 +294,29 @@ function paintLabelOpacity() {
   const political = props.basemap === 'physical' ? 0.6 : 1
   for (const layer of labelLayers) map?.setPaintProperty(layer, 'text-opacity', labelsVisible ? political : 0)
   map?.setPaintProperty('landscape-labels', 'text-opacity', labelsVisible ? 1 : 0)
+  map?.setPaintProperty('places', 'text-opacity', labelsVisible ? 1 : 0)
 }
 
 function choose(id: string, name: string) {
   emit('select', id, name)
+}
+
+function drawNuclearReserves() {
+  if (!map || !ready) return
+  for (const marker of reserveMarkers) marker.remove()
+  reserveMarkers = props.nuclearReserves.map(({ territory, available }) => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'military-marker nuclear-reserve-marker'
+    button.textContent = '◆ ' + available
+    button.title = territory.name + ' · Fictional nuclear reserve · ' + available + ' game units'
+    button.setAttribute('aria-label', button.title)
+    button.addEventListener('click', event => {
+      event.stopPropagation()
+      choose(territory.id, territory.name)
+    })
+    return new Marker({ element: button }).setLngLat([territory.longitude, territory.latitude]).addTo(map!)
+  })
 }
 
 function routePosition(from: Position, to: Position, fraction: number): [number, number] {
@@ -340,19 +434,19 @@ function drawCivic() {
   }
 }
 
-function drawConflicts() {
-  for (const marker of conflictMarkers) marker.remove()
-  conflictMarkers = []
-  if (!map || !ready || !props.showConflicts) return
+function drawBattles() {
+  for (const marker of battleMapMarkers) marker.remove()
+  battleMapMarkers = []
+  if (!map || !ready || !props.showBattles) return
   for (const { id, territory, status, count, battles } of props.battleMarkers) {
-    const symbol = status === 'Ceasefire' ? 'Ⅱ' : status === 'Stalemate' ? '–' : '!'
+    const symbol = '⚔'
     const button = document.createElement('button')
     button.type = 'button'
-    button.className = 'conflict-marker'
+    button.className = 'battle-marker'
     button.dataset.status = status
     button.textContent = symbol
     button.title = `${territory.name} · ${status}`
-    button.setAttribute('aria-label', `Conflict in ${territory.name} · ${status}`)
+    button.setAttribute('aria-label', `Battle in ${territory.name} · ${status}`)
     button.addEventListener('click', event => {
       event.stopPropagation()
       emit('battle', id, territory.id, territory.name)
@@ -360,12 +454,12 @@ function drawConflicts() {
     let element: HTMLElement = button
     if (count > 1) {
       const details = document.createElement('details')
-      details.className = 'conflict-group'
+      details.className = 'battle-group'
       const summary = document.createElement('summary')
-      summary.className = 'conflict-marker'
+      summary.className = 'battle-marker'
       summary.dataset.status = status
-      summary.textContent = symbol + count
-      summary.setAttribute('aria-label', count + ' conflicts in ' + territory.name)
+      summary.textContent = symbol + ' ' + count
+      summary.setAttribute('aria-label', count + ' battles in ' + territory.name)
       details.append(summary)
       details.addEventListener('click', event => event.stopPropagation())
       for (const battle of battles) {
@@ -377,7 +471,7 @@ function drawConflicts() {
       }
       element = details
     }
-    conflictMarkers.push(new Marker({ element }).setLngLat([territory.longitude, territory.latitude]).addTo(map))
+    battleMapMarkers.push(new Marker({ element }).setLngLat([territory.longitude, territory.latitude]).addTo(map))
   }
 }
 
@@ -454,10 +548,18 @@ function drawMilitary() {
   const armies = props.showMilitary ? props.militaryMarkers.filter(item => !item.approximateSite && item.personnel > 0) : []
   armies.sort((a, b) => Number(b.territory.id === props.selected) - Number(a.territory.id === props.selected) ||
     Number(b.countryId === selectedCountry) - Number(a.countryId === selectedCountry) || b.personnel - a.personnel)
-  const reserved = props.showConflicts ? props.battleMarkers.map(item => project(item.territory)) : []
+  const byRegion = new Map<string, MilitaryMarker[]>()
+  for (const entry of armies) {
+    const group = byRegion.get(entry.territory.id) ?? []
+    group.push(entry)
+    byRegion.set(entry.territory.id, group)
+  }
+  const reserved = props.showBattles ? props.battleMarkers.map(item => project(item.territory)) : []
   const occupied: { x: number; y: number }[] = []
   const offsets = [[0, -14], [0, -36], [28, 12], [-28, 12], [0, 29]] as const
-  for (const entry of armies) {
+  for (const entries of byRegion.values()) {
+    const [entry] = entries
+    if (!entry) continue
     const { id, name, longitude, latitude } = entry.territory
     const { x, y } = project(entry.territory)
     if (x < -32 || x > width + 32 || y < -25 || y > height + 40) continue
@@ -471,10 +573,12 @@ function drawMilitary() {
     const button = document.createElement('button')
     button.type = 'button'
     button.className = 'military-marker'
+    button.dataset.armyRegion = id
     button.title = `${entry.country} · ${name} · ${militaryCount.format(entry.personnel)} personnel`
+    if (entries.length > 1) button.title = name + ' · Armies of ' + entries.length + ' countries'
     button.setAttribute('aria-label', button.title)
-    if (entry.flag) button.append(flagIcon(entry.flag))
-    button.append(compactMilitaryCount.format(entry.personnel).replace(/K$/, 'k'))
+    for (const army of entries.slice(0, 3)) if (army.flag) button.append(flagIcon(army.flag))
+    button.append(entries.length === 1 ? compactMilitaryCount.format(entry.personnel).replace(/K$/, 'k') : String(entries.length))
     button.addEventListener('click', event => {
       event.stopPropagation()
       emit('army', entry.countryId, id, name)
@@ -651,7 +755,9 @@ function focus(id: string) {
 
 function home(duration = 400) {
   if (!map) return
-  const bounds = map.cameraForBounds([[-179.999, -77], [179.999, 83.7]], { padding: 18 })
+  const bounds = fictionalBounds
+    ? map.cameraForBounds(fictionalBounds, { padding: { top: 135, bottom: 95, left: 48, right: 48 } })
+    : map.cameraForBounds([[-179.999, -77], [179.999, 83.7]], { padding: 18 })
   if (bounds?.center && bounds.zoom !== undefined) map.easeTo({ center: bounds.center, zoom: bounds.zoom, duration })
 }
 
@@ -661,7 +767,14 @@ function focusInfrastructure() {
   map.easeTo({ center: [site.longitude, site.latitude], zoom: Math.max(map.getZoom(), 8), duration: 450 })
 }
 
-defineExpose({ focus, home })
+function focusArmyMarker(regionId: string) {
+  const button = militaryMapMarkers.find(marker => marker.getElement().dataset.armyRegion === regionId)?.getElement()
+  if (!button?.isConnected) return false
+  button.focus({ preventScroll: true })
+  return true
+}
+
+defineExpose({ focus, home, focusArmyMarker })
 
 let motionPreference: MediaQueryList | undefined
 
@@ -686,13 +799,15 @@ onMounted(() => {
       style: {
         version: 8,
         sources: {
-          countries: source('countries', 0),
+          countries: { ...source('countries', 0), data: mapPath('countries.geojson') },
           neutral: props.scenario.map === 'earth' ? source('neutral', 0) :
             { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'country-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'territory-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'region-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'landscape-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          'regional-lakes': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          places: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           regions: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, tolerance: 0 },
           rivers: props.scenario.map === 'earth' ? source('rivers') :
             { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
@@ -718,7 +833,11 @@ onMounted(() => {
           { id: 'regions-fill', type: 'fill', source: 'regions', layout: { visibility: 'none' }, paint: { 'fill-color': 'rgba(0,0,0,0)' } },
           { id: 'administration-fill', type: 'fill', source: 'regions', filter: ['==', ['get', 'id'], ''],
             paint: { 'fill-color': '#f2d189', 'fill-opacity': 0.2 } },
-          { id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': '#284755', 'fill-opacity': 0.76 } },
+          { id: 'cession-fill', type: 'fill', source: 'regions', filter: ['==', ['get', 'id'], ''] },
+          { id: 'occupation-fill', type: 'fill', source: 'regions', filter: ['==', ['get', 'id'], ''] },
+          { id: 'lakes', type: 'fill', source: 'lakes', paint: { 'fill-color': waterColors.lakes, 'fill-opacity': 0.76 } },
+          { id: 'regional-lakes', type: 'fill', source: 'regional-lakes', layout: { visibility: 'none' },
+            paint: { 'fill-color': waterColors.lakes, 'fill-opacity': 0.76 } },
           ...riverLayers,
           { id: 'regions-border', type: 'line', source: 'regions', layout: { visibility: 'none' },
             paint: { 'line-color': '#dbe5e1', 'line-width': 0.65, 'line-opacity': 0.55 } },
@@ -746,8 +865,16 @@ onMounted(() => {
             'text-size': ['interpolate', ['linear'], ['zoom'], 0, 10, 4, 13, 8, 17],
             'symbol-sort-key': ['get', 'rank'], 'text-padding': 3,
           }, paint: {
-            'text-color': ['match', ['get', 'kind'], 'water', '#b6e4ff', 'desert', '#f4cf97', '#fff0d6'],
+            'text-color': ['match', ['get', 'kind'], ['water', 'river', 'lake'], '#b6e4ff', 'desert', '#f4cf97', '#fff0d6'],
             'text-halo-color': '#23323e', 'text-halo-width': 1.15, 'text-halo-blur': 0.25,
+            'text-opacity-transition': { duration: 0, delay: 0 },
+          } },
+          { id: 'places', type: 'symbol', source: 'places', layout: {
+            visibility: 'none', 'text-field': ['concat', '• ', ['get', 'name']], 'text-font': ['Arial', 'sans-serif'],
+            'text-size': ['interpolate', ['linear'], ['zoom'], 2, 10, 7, 13, 11, 16],
+            'symbol-sort-key': ['get', 'rank'], 'text-padding': 3,
+          }, paint: {
+            'text-color': '#f5f5ee', 'text-halo-color': '#18242d', 'text-halo-width': 1.2,
             'text-opacity-transition': { duration: 0, delay: 0 },
           } },
         ],
@@ -759,7 +886,20 @@ onMounted(() => {
     map.on('load', () => {
       ready = true
       zoom.value = map?.getZoom() ?? 2
-      map?.getSource<GeoJSONSource>('country-labels')?.setData(mapAsset('country-labels.geojson'))
+      map?.getSource<GeoJSONSource>('country-labels')?.setData(mapPath('country-labels.geojson'))
+      const countrySource = map?.getSource<GeoJSONSource>('countries')
+      void countrySource?.getData().then(async data => {
+        if (data.type !== 'FeatureCollection') return
+        for (const item of data.features) {
+          const { id, color } = item.properties ?? {}
+          if (typeof id === 'string' && typeof color === 'string') countryPalette.set(id, color)
+        }
+        styleTerritorialControl()
+        if (props.scenario.map === 'fiction') {
+          fictionalBounds = await countrySource.getBounds()
+          home(0)
+        }
+      })
       if (props.scenario.map === 'earth') {
         map?.getSource<GeoJSONSource>('territory-labels')?.setData(mapAsset('territory-labels.geojson'))
       }
@@ -768,8 +908,9 @@ onMounted(() => {
       drawPassengers()
       drawTerminals()
       drawCivic()
-      drawConflicts()
+      drawBattles()
       drawMilitary()
+      drawNuclearReserves()
       drawFlags()
       drawInfrastructure()
       focusInfrastructure()
@@ -802,6 +943,7 @@ onMounted(() => {
         const id = String(item.properties.id)
         const name = String(item.properties.name)
         if (item.layer.id === 'passenger-links') emit('passenger', id, name)
+        else if (item.layer.id === 'places') choose(id, String(item.properties.territory))
         else choose(id, name)
       }
     })
@@ -819,9 +961,10 @@ onMounted(() => {
 
 watch([
   () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity, () => props.rivers,
-  () => props.physicalLayer,
+  () => props.physicalLayer, () => props.lakes, () => props.landscapeNames, () => props.showPlaces, () => props.politicalBorders,
   () => props.politicalNames,
   () => props.administrationRegions.join(','),
+  () => JSON.stringify([props.occupations, props.cessions]),
   () => props.metric === 'none' ? props.countries.length : props.countries.flatMap(country => [country, ...country.regions])
     .map(item => metrics[props.metric].value(item)).join(','),
 ], styleMap)
@@ -835,8 +978,8 @@ watch([() => props.showTerminals, () => props.civilTransport?.terminals.map(item
 watch(() => props.infrastructureSites, drawInfrastructure)
 watch([() => props.showFlags, () => props.atlasCountries, () => props.selected], drawFlags)
 watch([() => props.showCivic, () => props.civicMarkers.map(item => [item.id, item.kind, item.status].join('/')).join(',')], drawCivic)
-watch([() => props.showConflicts, () => props.battleMarkers.flatMap(item => item.battles.map(battle => battle.id + '/' + battle.status)).join(',')], () => {
-  drawConflicts()
+watch([() => props.showBattles, () => props.battleMarkers.flatMap(item => item.battles.map(battle => battle.id + '/' + battle.status)).join(',')], () => {
+  drawBattles()
   drawMilitary()
 })
 watch([() => props.showMilitary, () => props.showMilitaryPorts, () => props.showMilitaryAirfields, () => props.showTerminals, () => props.selected,
@@ -846,11 +989,13 @@ watch([() => props.showMilitary, () => props.showMilitaryPorts, () => props.show
   if (props.militaryMarkers.some(item => item.sharedTerminalId)) drawTerminals()
 })
 watch(() => props.focusedInfrastructure, focusInfrastructure)
+watch(() => props.nuclearReserves.map(item => item.territory.id + '/' + item.available).join(','), drawNuclearReserves)
 watch(() => props.animateTraffic, restartMotion)
 onBeforeUnmount(() => {
   for (const marker of civicMapMarkers) marker.remove()
-  for (const marker of conflictMarkers) marker.remove()
+  for (const marker of battleMapMarkers) marker.remove()
   for (const marker of militaryMapMarkers) marker.remove()
+  for (const marker of reserveMarkers) marker.remove()
   for (const marker of flagMarkers.values()) marker.remove()
   cancelAnimationFrame(tradeFrame)
   motionPreference?.removeEventListener('change', restartMotion)

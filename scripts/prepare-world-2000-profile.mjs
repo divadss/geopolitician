@@ -7,6 +7,7 @@ import { applyTerritorialFlags, flagSpriteDocument, readFlagSymbols, sanitizeFla
 import { applyMonetaryEvidence } from './opening-monetary-evidence.mjs'
 import { applyOpeningOrganizations } from './opening-organizations.mjs'
 import { applyOpeningNptEvidence } from './opening-npt-evidence.mjs'
+import { crimeanRegions, ukraineConstitution } from './crimea-opening.mjs'
 import {
   assurances, currencyRevisions, euroCash, euroConversion, federalOwners, localCurrency, monetaryUnions,
   openingDate, openingPegs, openingTerritories, organizations, regionalFlags, regionNames, religionAliases,
@@ -49,6 +50,7 @@ source('sahara', 'UN decolonization register', 'https://www.un.org/dppa/decoloni
 source('palestine', 'Israeli-Palestinian Interim Agreement', 'https://peacemaker.un.org/en/node/9436', '1995')
 source('taiwan', 'UN General Assembly Resolution 2758', 'https://digitallibrary.un.org/record/192054', '1971')
 source('lawak', 'Philippines Presidential Decree No. 1596', 'https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/26/54412', '1978')
+sources.ukraineConstitution = ukraineConstitution
 source('freeAssociation', 'New Zealand Ministry of Foreign Affairs and Trade', 'https://www.mfat.govt.nz/en/countries-and-regions/australia-and-pacific', 'Pacific constitutional relationships')
 source('cldr', 'Unicode CLDR currency timelines', 'https://github.com/unicode-org/cldr-json/tree/48.0.0', '48.0.0', 'Unicode License v3', 'cldr.json')
 source('exchange', 'International Monetary Fund · Exchange arrangements and anchors', 'https://www.elibrary.imf.org/view/book/9781557758439/back-1.xml', 'As of 31 December 1999')
@@ -164,6 +166,7 @@ for (const country of world.countries) {
       ...(region.id === 'PGA' && {
         status: 'Disputed territory', administration: 'Philippine administration (Kalayaan, Palawan)', source: 'lawak',
       }),
+      ...crimeanRegions[region.id],
     }, spriteSymbols.has(regionFlag) ? regionFlag : '')
   }
 }

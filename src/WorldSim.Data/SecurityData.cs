@@ -24,6 +24,13 @@ internal static class SecurityData
             var path = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "catalogs", personnel);
             security = MilitaryDeployment.Apply(scenario, security, path);
         }
+        if (security?.VitalRatesCatalog is { } vitalRates)
+        {
+            if (vitalRates != Path.GetFileName(vitalRates) || string.IsNullOrWhiteSpace(vitalRates))
+                throw new InvalidDataException("A demographic rates catalog must be a filename.");
+            var path = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "catalogs", vitalRates);
+            security = HistoricalVitalRates.Apply(scenario, security, path);
+        }
         if (security?.VotingBodies is not { } bodies) return scenario with { Security = security };
         security = security with { VotingBodies = [.. bodies.Select(body =>
         {
@@ -31,7 +38,8 @@ internal static class SecurityData
             var opening = scenario.History?.Organizations.FirstOrDefault(item => item.Id == body.Id)
                 ?? throw new InvalidDataException($"Missing historical membership for {body.Id}.");
             return body with { Seats = [.. opening.Members.Select(id => new OrganizationSeat(id,
-                From: opening.MemberSince?.TryGetValue(id, out var since) == true ? since : opening.EffectiveSince))] };
+                From: opening.MemberSince?.TryGetValue(id, out var since) == true ? since : opening.EffectiveSince)),
+                .. (body.Seats.IsDefault ? [] : body.Seats)] };
         })] };
         return scenario with { Security = security };
     }
@@ -42,6 +50,13 @@ internal static class SecurityData
         var governments = scenario.Countries.Select(country => country.Id).ToHashSet(StringComparer.Ordinal);
         var regions = scenario.Countries.SelectMany(country => country.Regions.Select(region => (region.Id, country.Id)))
             .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
+        foreach (var permit in security.BasingPermits ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(permit.RegionId) || !regions.TryGetValue(permit.RegionId, out var host) ||
+                !governments.Contains(permit.CountryId) || host == permit.CountryId || permit.From >= permit.Until ||
+                string.IsNullOrWhiteSpace(permit.Basis))
+                throw new InvalidDataException("Invalid regional basing agreement.");
+        }
         if (security.Defense.IsDefault || security.Disputes.IsDefault ||
             security.Defense.Select(item => item.CountryId).Distinct(StringComparer.Ordinal).Count() != security.Defense.Length ||
             security.Defense.Any(item => !governments.Contains(item.CountryId) || item.ActivePersonnel < 0 || item.Reserves < 0 ||
@@ -55,7 +70,13 @@ internal static class SecurityData
                 policy.CommitmentMonths is <= 0 || string.IsNullOrWhiteSpace(policy.ServiceSystem)))
                 throw new InvalidDataException($"Invalid mobilization policy for {defense.CountryId}.");
             if (defense.Composition is { } composition) ValidateComposition(defense, composition, regions, scenario);
+            if (defense.BranchAssignments?.Any(item => item.Month.Day != 1 || item.Month < scenario.Start || item.From == item.To ||
+                item.Personnel <= 0 || !KnownBranch(item.From) || !KnownBranch(item.To)) == true)
+                throw new InvalidDataException($"Invalid service branch assignment for {defense.CountryId}.");
             ValidateDefenseRevisions(defense, scenario.Start);
+
+            bool KnownBranch(MilitaryBranch branch) => defense.Composition is { } services &&
+                (branch == MilitaryBranch.Unallocated || services.Services.Any(item => item.Branch == branch && item.Personnel is not null));
         }
         foreach (var item in security.Guarantees ?? [])
         {
@@ -117,8 +138,10 @@ internal static class SecurityData
                     throw new InvalidDataException($"Invalid conflict renewal for {dispute.Id}.");
             }
         }
+        ValidateMediation(security);
         ValidateVoting(security, scenario.Start, governments);
         ValidateMembership(security, scenario.Start, governments);
+        ValidateTradeCases(security, governments);
         ValidateAid(security, scenario.Start, regions);
         ValidateSanctions(security, scenario.Start, governments);
         ValidateAdministration(security, scenario, regions);
@@ -135,6 +158,97 @@ internal static class SecurityData
                     (!Between(casualties.DeathsPerHighIntensityDay, 0, int.MaxValue) ||
                     !Between(casualties.InjuriesPerHighIntensityDay, 0, int.MaxValue)))
                 throw new InvalidDataException($"Invalid civilian conflict effects for {item.RegionId}.");
+        }
+        ValidateStrategicIncidents(scenario, security, regions, impactIds);
+        ValidateRecoveryData(scenario, security, regions, governments, impactRegions);
+    }
+
+    private static void ValidateMediation(SecurityDefinition security)
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var channel in security.MediationChannels ?? [])
+            if (string.IsNullOrWhiteSpace(channel.Id) || !ids.Add(channel.Id) ||
+                !security.Disputes.Any(item => item.Id == channel.DisputeId && item.SideA != item.SideB) ||
+                string.IsNullOrWhiteSpace(channel.Mediator) || string.IsNullOrWhiteSpace(channel.Title) ||
+                channel.Until <= channel.From || !Between(channel.PoliticalSupport, 1, 25) ||
+                !Uri.TryCreate(channel.Source, UriKind.Absolute, out var source) || source.Scheme != Uri.UriSchemeHttps)
+                throw new InvalidDataException("Invalid diplomatic mediation channel.");
+    }
+
+    private static void ValidateRecoveryData(Scenario scenario, SecurityDefinition security, Dictionary<string, string> regions,
+        HashSet<string> governments, HashSet<string> contested)
+    {
+        var losses = new HashSet<(string, string, MilitaryBranch)>();
+        foreach (var loss in security.ServiceLosses ?? [])
+        {
+            if (scenario.Map != "fiction" || !governments.Contains(loss.CountryId) || !contested.Contains(loss.RegionId) ||
+                loss.PersonnelPerActiveDay <= 0 || !losses.Add((loss.CountryId, loss.RegionId, loss.Branch)) ||
+                security.Defense.FirstOrDefault(item => item.CountryId == loss.CountryId)?.Composition is not { } composition ||
+                !composition.Services.Any(item => item.Branch == loss.Branch && item.Personnel > 0))
+                throw new InvalidDataException("Invalid fictional service loss policy.");
+        }
+        var vitalRegions = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var rate in security.VitalRates ?? [])
+            if (string.IsNullOrWhiteSpace(rate.RegionId) || !regions.ContainsKey(rate.RegionId) || !vitalRegions.Add(rate.RegionId) ||
+                !Between(rate.AnnualBirthRate, 0, 1) || !Between(rate.AnnualOrdinaryDeathRate, 0, 1))
+                throw new InvalidDataException("Invalid regional vital rates.");
+        var grantIds = new HashSet<string>(StringComparer.Ordinal);
+        var grantRegions = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var grant in security.ReconstructionGrants ?? [])
+            if (string.IsNullOrWhiteSpace(grant.Id) || !grantIds.Add(grant.Id) || !contested.Contains(grant.RegionId) ||
+                !grantRegions.Add(grant.RegionId) || grant.AuthorizedOn > grant.FirstMonth || grant.FirstMonth.Day != 1 ||
+                !double.IsFinite(grant.PledgedMillionsUsd) || grant.PledgedMillionsUsd <= 0 ||
+                !double.IsFinite(grant.MonthlyLimitMillionsUsd) || grant.MonthlyLimitMillionsUsd <= 0 || string.IsNullOrWhiteSpace(grant.Source))
+                throw new InvalidDataException("Invalid reconstruction grant.");
+        foreach (var item in security.PeriodEvidence ?? [])
+            if (!governments.Contains(item.CountryId) || string.IsNullOrWhiteSpace(item.Kind) || string.IsNullOrWhiteSpace(item.Title) ||
+                !Uri.TryCreate(item.Source, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps)
+                throw new InvalidDataException("Invalid defense evidence.");
+        if (scenario.FoodMarket is null && security.Sanctions?.Any(item => item.Instrument == SanctionInstrument.Staples) == true)
+            throw new InvalidDataException("A commercial staple restriction requires a staple market.");
+    }
+
+    private static void ValidateStrategicIncidents(Scenario scenario, SecurityDefinition security,
+        Dictionary<string, string> owners, HashSet<string> affected)
+    {
+        if (security.StrategicIncidents is not { IsEmpty: false } && security.NuclearReserves is not { IsEmpty: false }) return;
+        if (scenario.Map != "fiction") throw new InvalidDataException("Strategic incidents and reserves require a fictional scenario.");
+        var reserves = new HashSet<(string Country, string Region)>();
+        foreach (var item in security.NuclearReserves ?? [])
+            if (string.IsNullOrWhiteSpace(item.RegionId) || string.IsNullOrWhiteSpace(item.CountryId) ||
+                owners.GetValueOrDefault(item.RegionId) != item.CountryId || item.GameUnits <= 0 ||
+                !reserves.Add((item.CountryId, item.RegionId)))
+                throw new InvalidDataException("Invalid fictional nuclear reserve.");
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in security.StrategicIncidents ?? [])
+        {
+            var dispute = security.Disputes.FirstOrDefault(row => row.Id == item.DisputeId);
+            var nuclear = item.Kind == StrategicIncidentKind.NuclearUse;
+            if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id) || string.IsNullOrWhiteSpace(item.RegionId) ||
+                item.On <= scenario.Start || !Enum.IsDefined(item.Kind) ||
+                dispute is null || dispute.DomesticOpposition is not null || item.CountryId != dispute.SideA && item.CountryId != dispute.SideB ||
+                owners.GetValueOrDefault(item.RegionId) == item.CountryId || !dispute.Fronts.Any(front => front.RegionId == item.RegionId) ||
+                !affected.Contains(item.RegionId) ||
+                (nuclear ? item.ReserveRegionId is null || !reserves.Contains((item.CountryId, item.ReserveRegionId))
+                    : item.ReserveRegionId is not null))
+                throw new InvalidDataException("Invalid fictional strategic incident.");
+        }
+    }
+
+    private static void ValidateTradeCases(SecurityDefinition security, HashSet<string> governments)
+    {
+        var bodies = (security.VotingBodies ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in security.TradeCases ?? [])
+        {
+            if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id) || string.IsNullOrWhiteSpace(item.Title) ||
+                !bodies.TryGetValue(item.BodyId, out var body) || item.Complainant == item.Respondent ||
+                !governments.Contains(item.Complainant) || !governments.Contains(item.Respondent) ||
+                !item.HistoricalRequest && item.Source is not null ||
+                item.HistoricalRequest && (!Uri.TryCreate(item.Source, UriKind.Absolute, out var source) || source.Scheme != Uri.UriSchemeHttps ||
+                    !body.Seats.Any(seat => seat.CountryId == item.Complainant && seat.IsHeld(item.AvailableOn)) ||
+                    !body.Seats.Any(seat => seat.CountryId == item.Respondent && seat.IsHeld(item.AvailableOn))))
+                throw new InvalidDataException($"Invalid trade case {item.Id}.");
         }
     }
 
@@ -219,11 +333,11 @@ internal static class SecurityData
             if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id) || string.IsNullOrWhiteSpace(item.Purpose) ||
                 !governments.Contains(item.Issuer) || !governments.Contains(item.Target) || item.Issuer == item.Target ||
                 item.ApprovedOn < start || item.BackedFrom <= item.ApprovedOn || item.ReviewOn < item.BackedFrom || item.EndsOn <= item.ReviewOn ||
-                item.RestrictedShare <= 0 || !Between(item.RestrictedShare, 0, 1) ||
+                !Enum.IsDefined(item.Instrument) || item.RestrictedShare <= 0 || !Between(item.RestrictedShare, 0, 1) ||
                 item.ProposalId is { } requirement &&
                 (!proposals.TryGetValue(requirement, out var proposal) || proposal.VoteOn > item.ApprovedOn) ||
                 item.EndIfDisputeSettled is { } dispute && !security.Disputes.Any(row => row.Id == dispute))
-                throw new InvalidDataException($"Invalid energy sanction {item.Id}.");
+                throw new InvalidDataException($"Invalid trade sanction {item.Id}.");
         }
     }
 

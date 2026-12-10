@@ -7,6 +7,7 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
 {
     private readonly Dictionary<string, EnergySanction> _definitions = definitions.ToDictionary(item => item.Id, StringComparer.Ordinal);
     private readonly (string From, string To)[] _owners = Routes(scenario);
+    private readonly (string From, string To)[] _stapleOwners = StapleRoutes(scenario);
 
     public SecurityState Advance(SecurityState security, DateOnly date, IReadOnlyDictionary<string, CountryState>? governments,
         ImmutableArray<WorldEvent>.Builder? events)
@@ -17,27 +18,29 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
             if (item.ProposalId is { } requirement &&
                 security.InternationalDecisions?.Any(vote => vote.ProposalId == requirement && vote.Adopted) != true) continue;
             records = records.Add(new(item.Id, date));
-            Report(events, item, date, "sanction_approved", "Energy restriction approved", item.Purpose);
+            Report(events, item, date, "sanction_approved", RestrictionName(item) + " approved", item.Purpose);
         }
         return security with { Sanctions = [.. records.Select(record => Update(record, security, date, governments, events))] };
     }
 
-    public SecurityState Settle(SecurityState security, DateOnly month, double[] energyFlows, out string?[]? routeCauses)
+    public SecurityState Settle(SecurityState security, DateOnly month, double[] flows, out string?[]? routeCauses,
+        SanctionInstrument instrument = SanctionInstrument.Energy)
     {
         routeCauses = null;
         if (security.Sanctions is not { IsEmpty: false } records) return security;
         var restricted = new Dictionary<string, double>(StringComparer.Ordinal);
-        var origins = new string?[energyFlows.Length];
+        var origins = new string?[flows.Length];
+        var owners = instrument == SanctionInstrument.Staples ? _stapleOwners : _owners;
         var days = DateTime.DaysInMonth(month.Year, month.Month);
-        var active = records.Where(item => item.ImplementedOn is { } implemented &&
+        var active = records.Where(item => _definitions[item.Id].Instrument == instrument && item.ImplementedOn is { } implemented &&
             implemented.DayNumber < month.DayNumber + days && (item.EndedOn is null || item.EndedOn > month))
             .OrderBy(item => item.ImplementedOn).ThenBy(item => item.Id, StringComparer.Ordinal)
             .ToLookup(item => (_definitions[item.Id].Issuer, _definitions[item.Id].Target));
-        for (var index = 0; index < _owners.Length; index++)
+        for (var index = 0; index < owners.Length; index++)
         {
-            var matches = active[_owners[index]].ToArray();
-            if (matches.Length == 0 || energyFlows[index] <= 0) continue;
-            var daily = energyFlows[index] / days;
+            var matches = active[owners[index]].ToArray();
+            if (matches.Length == 0 || flows[index] <= 0) continue;
+            var daily = flows[index] / days;
             double settled = 0;
             for (var offset = 0; offset < days; offset++)
             {
@@ -53,11 +56,11 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
                 }
                 settled += remaining;
             }
-            energyFlows[index] = settled;
+            flows[index] = settled;
         }
         routeCauses = origins;
-        return security with { Sanctions = [.. records.Select(item => item with { LastSettledMonth = month,
-            LastContractUnitsRestricted = restricted.GetValueOrDefault(item.Id) })] };
+        return security with { Sanctions = [.. records.Select(item => _definitions[item.Id].Instrument == instrument
+            ? item with { LastSettledMonth = month, LastContractUnitsRestricted = restricted.GetValueOrDefault(item.Id) } : item)] };
     }
 
     private SanctionState Update(SanctionState record, SecurityState security, DateOnly date,
@@ -69,18 +72,18 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
         if (record.ReviewedOn is null && input.ReviewOn == date)
         {
             record = record with { ReviewedOn = date };
-            Report(events, input, date, "sanction_reviewed", "Energy restriction reviewed",
+            Report(events, input, date, "sanction_reviewed", RestrictionName(input) + " reviewed",
                 settled ? "A peace agreement meets the condition for lifting this restriction." : "The restriction remains authorized until its scheduled end.");
         }
         if (date >= input.EndsOn || input.ReviewOn == date && settled)
         {
-            Report(events, input, date, "sanction_ended", "Energy restriction ends", input.Purpose);
+            Report(events, input, date, "sanction_ended", RestrictionName(input) + " ends", input.Purpose);
             return record with { EndedOn = date };
         }
         if (record.ImplementedOn is null && date >= input.BackedFrom && governments?.GetValueOrDefault(input.Issuer)?.Institutions?.HasState != false)
         {
-            Report(events, input, date, "sanction_in_effect", "Energy restriction takes effect",
-                "The national decision limits commercial energy deliveries. Humanitarian food assistance remains exempt.");
+            Report(events, input, date, "sanction_in_effect", RestrictionName(input) + " takes effect",
+                "The national decision limits contracted commercial deliveries. Humanitarian food assistance remains exempt.");
             return record with { ImplementedOn = date };
         }
         return record;
@@ -94,6 +97,16 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
     }
 
     private static string EventId(DateOnly date, string type, string id) => FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{id}");
+
+    private static (string From, string To)[] StapleRoutes(Scenario scenario)
+    {
+        if (scenario.FoodMarket is not { } market) return [];
+        var owners = ArmyFormations.RegionOwners(scenario);
+        return [.. market.Links.Select(link => (owners[link.FromRegionId], owners[link.ToRegionId]))];
+    }
+
+    private static string RestrictionName(EnergySanction restriction) =>
+        restriction.Instrument == SanctionInstrument.Staples ? "Commercial staple restriction" : "Energy restriction";
 
     private static void Report(ImmutableArray<WorldEvent>.Builder? events, EnergySanction input, DateOnly date,
         string type, string title, string reason) => events?.Add(new(EventId(date, type, input.Id),

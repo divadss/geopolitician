@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "id": "m4-laboratory",
+  "name": "Fictional conflict laboratory",
+  "map": "fiction",
+  "start": "2000-01-01",
+  "foodMarket": {
+    "referencePriceUsd": 0.02,
+    "regions": [
+      { "regionId": "ARV-01", "monthlyDemand": 60, "annualHarvest": 720, "harvestMonth": 8, "openingStock": 500 },
+      { "regionId": "LYD-01", "monthlyDemand": 80, "annualHarvest": 960, "harvestMonth": 8, "openingStock": 20 }
+    ],
+    "links": [{ "fromRegionId": "ARV-01", "toRegionId": "LYD-01", "monthlyCapacity": 55 }]
+  },
+  "security": {
+    "disableContestNoise": true,
+    "votingBodies": [
+      {
+        "id": "laboratory-trade-forum",
+        "name": "Fictional trade forum",
+        "source": "Fictional laboratory",
+        "seats": [{ "countryId": "ARV" }, { "countryId": "VES", "from": "2000-01-15" }]
+      }
+    ],
+    "tradeCases": [
+      {
+        "id": "bay-certification",
+        "title": "West Bay import certification",
+        "bodyId": "laboratory-trade-forum",
+        "complainant": "VES",
+        "respondent": "ARV",
+        "availableOn": "2000-01-03"
+      }
+    ],
+    "defense": [
+      {
+        "countryId": "ARV",
+        "activePersonnel": 4300,
+        "reserves": 500,
+        "budgetShare": 0.02,
+        "openingReadiness": 90,
+        "branchAssignments": [{ "month": "2000-02-01", "from": "Unallocated", "to": "Joint", "personnel": 90 }],
+        "composition": {
+          "source": "Fictional laboratory roster",
+          "evidence": "Estimated",
+          "services": [
+            { "branch": "Land", "personnel": 3000, "reserves": 300, "budgetShare": 0.72 },
+            { "branch": "Joint", "personnel": 700, "reserves": 50, "budgetShare": 0.18 }
+          ],
+          "presence": [
+            { "regionId": "ARV-01", "branch": "Land", "personnel": 1250 },
+            { "regionId": "ARV-02", "branch": "Land", "personnel": 900 },
+            { "regionId": "ARV-02", "branch": "Joint", "personnel": 500 }
+          ]
+        }
+      },
+      {
+        "countryId": "LYD",
+        "activePersonnel": 3200,
+        "reserves": 500,
+        "budgetShare": 0.02,
+        "openingReadiness": 40,
+        "composition": {
+          "source": "Fictional laboratory roster",
+          "evidence": "Estimated",
+          "services": [
+            { "branch": "Land", "personnel": 2500, "reserves": 350, "budgetShare": 0.8 }
+          ],
+          "presence": [
+            { "regionId": "LYD-01", "branch": "Land", "personnel": 1200 },
+            { "regionId": "LYD-02", "branch": "Land", "personnel": 800 }
+          ]
+        }
+      },
+      {
+        "countryId": "VES",
+        "activePersonnel": 400,
+        "budgetShare": 0.01,
+        "composition": {
+          "source": "Fictional laboratory roster",
+          "evidence": "Estimated",
+          "services": [{ "branch": "Land", "personnel": 400, "budgetShare": 1 }],
+          "presence": [{ "regionId": "VES-01", "branch": "Land", "personnel": 400 }]
+        }
+      }
+    ],
+    "disputes": [
+      {
+        "id": "laboratory-war",
+        "name": "Laboratory war",
+        "sideA": "ARV",
+        "sideB": "LYD",
+        "objectiveA": "Negotiate a territorial settlement",
+        "objectiveB": "Preserve the boundary",
+        "attitudeA": 0,
+        "attitudeB": 0,
+        "warSince": "2000-01-01",
+        "fronts": [
+          {
+            "regionId": "LYD-01",
+            "participationA": 1,
+            "participationB": 0.15,
+            "allowCessionInPeace": true
+          }
+        ]
+      }
+    ],
+    "basingPermits": [
+      { "countryId": "ARV", "regionId": "VES-01", "from": "2000-01-01", "until": "2001-01-01",
+        "basis": "Fictional regional stationing agreement" }
+    ],
+    "serviceLosses": [
+      { "countryId": "LYD", "regionId": "LYD-01", "branch": "Land", "personnelPerActiveDay": 5 }
+    ],
+    "vitalRates": [
+      { "regionId": "LYD-01", "annualBirthRate": 0.015, "annualOrdinaryDeathRate": 0.009 },
+      { "regionId": "ARV-01", "annualBirthRate": 0.011, "annualOrdinaryDeathRate": 0.008 }
+    ],
+    "reconstructionGrants": [
+      { "id": "valley-recovery", "regionId": "LYD-01", "authorizedOn": "2000-02-01", "firstMonth": "2000-02-01",
+        "pledgedMillionsUsd": 40, "monthlyLimitMillionsUsd": 15, "source": "Fictional international recovery fund" }
+    ],
+    "sanctions": [
+      { "id": "commercial-staple-limit", "issuer": "ARV", "target": "LYD", "approvedOn": "2000-01-02",
+        "backedFrom": "2000-01-03", "reviewOn": "2000-02-12", "endsOn": "2000-03-01", "restrictedShare": 0.4,
+        "purpose": "Fictional commercial trade restriction", "instrument": "Staples" }
+    ],
+    "foodAid": [
+      { "id": "valley-food-aid", "fromRegion": "ARV-01", "toRegion": "LYD-01", "pledgedOn": "2000-01-03",
+        "firstDeliveryMonth": "2000-01-01", "finalDeliveryMonth": "2000-02-01", "pledgedUnits": 30,
+        "monthlyCapacity": 15, "recipientConsent": true, "purpose": "Fictional humanitarian deliveries" }
+    ],
+    "nuclearReserves": [
+      {
+        "countryId": "ARV",
+        "regionId": "ARV-02",
+        "gameUnits": 2
+      }
+    ],
+    "strategicIncidents": [
+      {
+        "id": "bombardment",
+        "on": "2000-01-03",
+        "disputeId": "laboratory-war",
+        "countryId": "ARV",
+        "regionId": "LYD-01",
+        "kind": "Bombardment"
+      },
+      {
+        "id": "nuclear-incident",
+        "on": "2000-01-05",
+        "disputeId": "laboratory-war",
+        "countryId": "ARV",
+        "regionId": "LYD-01",
+        "kind": "NuclearUse",
+        "reserveRegionId": "ARV-02"
+      }
+    ],
+    "civilianImpacts": [
+      {
+        "regionId": "LYD-01",
+        "productionCapacityLoss": 0.3,
+        "treatmentCapacityLoss": 0.2,
+        "additionalCareDemand": 90,
+        "capitalDamageSharePerMonth": 0.1,
+        "source": "Fictional laboratory values"
+      }
+    ]
+  },
+  "countries": [
+    {"id":"ARV","name":"Arvenia","currencyId":"SOL","flag":"arvenia","regime":"Parliamentary democracy","incomeTaxRate":0.3,"salesTaxRate":0.17,"openingDebtMillions":27000,"regions":[{"id":"ARV-01","name":"North Coast","population":4500000,"areaKm2":122000,"industrialShare":0.41,"monthlyOutputMillions":3700,"energyProduction":143,"essentialEnergy":25,"industrialEnergy":42,"openingEnergyStock":0,"longitude":-28,"latitude":43},{"id":"ARV-02","name":"Highlands","population":900000,"areaKm2":56000,"industrialShare":0.22,"monthlyOutputMillions":720,"energyProduction":50,"essentialEnergy":20,"industrialEnergy":30,"openingEnergyStock":0,"longitude":-22,"latitude":35}]},
+    {"id":"LYD","name":"Lydia","currencyId":"CROWN","flag":"lydia","regime":"Parliamentary democracy","incomeTaxRate":0.3,"salesTaxRate":0.17,"openingDebtMillions":42000,"regions":[{"id":"LYD-01","name":"Industrial Valley","population":2200000,"areaKm2":84000,"industrialShare":0.57,"monthlyOutputMillions":2500,"energyProduction":40,"essentialEnergy":40,"industrialEnergy":60,"openingEnergyStock":20,"longitude":0,"latitude":43},{"id":"LYD-02","name":"Capital Shore","population":1800000,"areaKm2":26000,"industrialShare":0.12,"monthlyOutputMillions":3200,"energyProduction":50,"essentialEnergy":20,"industrialEnergy":30,"openingEnergyStock":0,"longitude":7,"latitude":37}]},
+    {"id":"VES","name":"Vesper","currencyId":"CROWN","flag":"vesper","regime":"Parliamentary democracy","incomeTaxRate":0.3,"salesTaxRate":0.17,"openingDebtMillions":13000,"regions":[{"id":"VES-01","name":"West Bay","population":990000,"areaKm2":62000,"industrialShare":0.25,"monthlyOutputMillions":1300,"energyProduction":24,"essentialEnergy":20,"industrialEnergy":20,"openingEnergyStock":5,"longitude":26,"latitude":41},{"id":"VES-02","name":"East Cape","population":750000,"areaKm2":44000,"industrialShare":0.32,"monthlyOutputMillions":1020,"energyProduction":50,"essentialEnergy":20,"industrialEnergy":30,"openingEnergyStock":0,"longitude":33,"latitude":34}]}
+  ],
+  "currencies": [
+    {
+      "id": "SOL",
+      "name": "Sol",
+      "referenceRate": 0.05,
+      "unitsPerDollar": 2
+    },
+    {
+      "id": "CROWN",
+      "name": "Union crown",
+      "referenceRate": 0.035,
+      "unitsPerDollar": 1.3
+    }
+  ],
+  "energyLinks": [
+    {
+      "fromRegionId": "ARV-01",
+      "toRegionId": "LYD-01",
+      "monthlyUnits": 60
+    },
+    {
+      "fromRegionId": "ARV-01",
+      "toRegionId": "VES-01",
+      "monthlyUnits": 16
+    }
+  ]
+}

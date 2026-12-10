@@ -10,7 +10,10 @@ internal readonly record struct DefenseAllocation(double Spending, double Payrol
 internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition definition)
 {
     private readonly CrisisDiplomacy _diplomacy = new(scenario.History, definition);
+    private readonly ILookup<string, MediationChannel> _mediation = (definition.MediationChannels ?? [])
+        .ToLookup(item => item.DisputeId, StringComparer.Ordinal);
     private readonly InternationalVoting _voting = new(definition);
+    private readonly TradeCaseCalendar? _trade = definition.TradeCases is { IsEmpty: false } ? new(definition) : null;
     private readonly OrganizationMembershipCalendar? _membership = definition.MembershipChanges is { IsEmpty: false }
         ? new(definition) : null;
     private readonly HumanitarianAid? _aid = definition.FoodAid is { IsEmpty: false } ? new(scenario, definition) : null;
@@ -19,11 +22,16 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         ? new(scenario, arrangements) : null;
     private readonly ConflictImpacts? _impacts = definition.CivilianImpacts is { IsEmpty: false } impacts
         ? new(scenario, impacts) : null;
+    private readonly StrategicIncidentCalendar? _strategic = definition.StrategicIncidents is { IsEmpty: false }
+        ? new(definition) : null;
+    private readonly ConflictRecoveryCalendar? _recovery = definition.ServiceLosses is { IsEmpty: false } ||
+        definition.VitalRates is { IsEmpty: false } ? new(scenario, definition) : null;
     private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
     private readonly Dictionary<string, DefenseDefinition> _defense = definition.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
     private readonly Dictionary<string, DisputeDefinition> _disputes = definition.Disputes.ToDictionary(item => item.Id, StringComparer.Ordinal);
     private readonly Dictionary<string, string> _administrators = scenario.Countries.SelectMany(country =>
         country.Regions.Select(region => (region.Id, country.Id))).ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
+    private TerritorialControl? _territorialControl;
     private readonly ILookup<DateOnly, (string RegionId, RegionalAccessRestriction Restriction, bool Starts)> _accessChanges =
         definition.Disputes.SelectMany(dispute => dispute.Fronts).SelectMany(front =>
                 (front.AccessRestrictions ?? []).Select(item => (front.RegionId, Restriction: item)))
@@ -84,6 +92,7 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         var stored = saved.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         bool NeedsDeployment(DefenseDefinition item) =>
             item.Composition?.Presence.Any(row => row.Personnel > 0) == true &&
+            stored.GetValueOrDefault(item.CountryId)?.Composition?.Formations is null &&
             stored.GetValueOrDefault(item.CountryId)?.Composition?.Presence.Any(row => row.Personnel > 0) != true;
         if (definition.Defense.All(item => stored.ContainsKey(item.CountryId) && !NeedsDeployment(item))) return saved;
 
@@ -129,6 +138,21 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
     public (SecurityState State, Dictionary<string, ConflictPressure>? Pressure) CloseConflictEffects(SecurityState security,
         DateOnly month, DateOnly date, ImmutableArray<WorldEvent>.Builder events) =>
         _impacts?.Close(security, month, date, events) ?? (security, null);
+
+    public SecurityState RestrictStaples(SecurityState security, DateOnly month, out double[]? capacities)
+    {
+        capacities = null;
+        if (_sanctions is null || scenario.FoodMarket is not { } market ||
+            definition.Sanctions?.Any(item => item.Instrument == SanctionInstrument.Staples) != true) return security;
+        capacities = [.. market.Links.Select(link => link.MonthlyCapacity)];
+        return _sanctions.Settle(security, month, capacities, out _, SanctionInstrument.Staples);
+    }
+
+    public WorldState OrderTrade(WorldState state, WorldCommand command) =>
+        _trade?.Order(state, command) ?? throw new InvalidOperationException("This world has no trade consultations.");
+
+    public SecurityState SettleVitalBalances(SecurityState security, DateOnly month) =>
+        _recovery?.SettleVitalBalances(security, month) ?? security;
 
     public (SecurityState State, Dictionary<string, DefenseAllocation> Regions) Close(SecurityState state, DateOnly month,
         WorldState world, IReadOnlyDictionary<string, RegionDefinition[]>? accountingRegions, Dictionary<string, long> presence)
@@ -206,14 +230,17 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
                     _countries[item.CountryId].Regions.Sum(region => region.MonthlyOutputMillions), date, events);
             var composition = input.Composition;
             var opening = item.Composition ?? MilitaryAccounting.Open(input, item.ApprovedMonthlyBudget);
-            var presence = MilitaryAccounting.Move(opening, composition, date);
+            var stationing = MilitaryAccounting.Move(opening, composition, date);
+            var presence = ArmyFormationOperations.Arrive(scenario, state, item, stationing, date, events);
             if (presence == opening) return presence == item.Composition ? item : item with { Composition = presence };
+            if (stationing == opening) return item with { Composition = presence };
             const string type = "military_presence_changed";
             events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{item.CountryId}"), type, date,
                 item.CountryId, null, "Regional military presence changed", "An aggregate reassignment took effect.", null));
             return item with { Composition = presence };
         }).ToImmutableArray();
         if (_membership is not null) state = _membership.Advance(state, date, events);
+        if (_trade is not null) state = _trade.Advance(state, date, events);
         (disputes, var decisions) = _voting.Advance(disputes, state.InternationalDecisions, state.Memberships, governments, date, events);
         state = state with { InternationalDecisions = decisions };
         if (_aid is not null) state = _aid.Pledge(state, date, events);
@@ -244,7 +271,10 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
 
         SecurityState FinishDay(SecurityState current)
         {
+            current = (_territorialControl ??= new(_administrators, _disputes)).Advance(current, date, events);
+            if (_strategic is not null) current = _strategic.Advance(current, date, events);
             if (_impacts is not null) current = _impacts.Accumulate(current, date);
+            if (_recovery is not null) current = _recovery.CountServiceLosses(current, date, events);
             return _administration?.Advance(current, date, governments, events) ?? current;
         }
     }
@@ -261,7 +291,16 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         if (dispute.Escalation is null || date.Day == 1 || dispute.MediationOfferedOn == date || _diplomacy.IsGuaranteeBoundary(date))
             dispute = _diplomacy.Review(dispute, date);
         var assessment = dispute.Escalation is { IsEmpty: false } reviews ? reviews[^1] : null;
-        var mediation = dispute.MediationOfferedOn is { } offered && date.DayNumber - offered.DayNumber < 45 ? 10 : 0;
+        var channels = _mediation[dispute.Id];
+        foreach (var channel in channels.Where(item => item.From == date))
+        {
+            const string type = "mediation_channel_opened";
+            events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{channel.Id}"), type, date, dispute.SideA, null,
+                "Mediation channel opens", $"{channel.Mediator} opened a channel for talks in {dispute.Name}.", null));
+        }
+        var votedMediation = dispute.MediationOfferedOn is { } offered && date.DayNumber - offered.DayNumber < 45 ? 10 : 0;
+        var directMediation = channels.Where(item => item.IsAvailable(date)).Select(item => item.PoliticalSupport).DefaultIfEmpty().Max();
+        var mediation = Math.Max(votedMediation, directMediation);
         var costA = (assessment?.ViewedByA.PoliticalCost ?? 0) + mediation;
         var costB = (assessment?.ViewedByB.PoliticalCost ?? 0) + mediation;
         var sideA = countries[dispute.SideA];

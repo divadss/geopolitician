@@ -89,6 +89,9 @@ const fiscal = computed(() => {
           <div><dt>Unrestored conflict damage</dt><dd>{{ money(accounts.capitalRecovery.unrestored, referenceUnitsPerDollar) }}</dd></div>
           <div><dt>Capital restored this month</dt><dd>{{ money(accounts.capitalRecovery.restored, referenceUnitsPerDollar) }}</dd></div>
           <div><dt>Reconstruction spending within fixed investment</dt><dd>{{ money(accounts.capitalRecovery.settledSpending, unitsPerDollar) }}</dd></div>
+          <div v-if="accounts.capitalRecovery.externalGrantSpending > 0">
+            <dt>Funded by reconstruction grants</dt><dd>{{ money(accounts.capitalRecovery.externalGrantSpending, unitsPerDollar) }}</dd>
+          </div>
         </template>
       </dl>
     </details>

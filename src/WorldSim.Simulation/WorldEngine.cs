@@ -133,6 +133,13 @@ public sealed class WorldEngine
         return ReferenceEquals(restored, state.Security) ? state : state with { Security = restored };
     }
 
+    public WorldState OrderArmy(WorldState state, WorldCommand command) => ArmyFormationOperations.Order(_scenario, state, command);
+
+    public WorldState NegotiatePeace(WorldState state, WorldCommand command) => PeaceNegotiations.Order(_scenario, state, command);
+
+    public WorldState OrderTrade(WorldState state, WorldCommand command) =>
+        _security?.OrderTrade(state, command) ?? throw new InvalidOperationException("This world has no trade consultations.");
+
     public WorldState Advance(WorldState state, bool shockEnabled, bool harvestShortfallEnabled = true,
         bool transportRestrictionEnabled = true, bool schoolStaffShortageEnabled = true, bool healthcareRestrictionEnabled = true,
         bool terminalDisruptionEnabled = true)
@@ -213,6 +220,9 @@ public sealed class WorldEngine
         string?[]? restrictedRoutes = null;
         var settledSecurityAccounts = aid.State is { } securityAccounts
             ? _security!.RestrictEnergy(securityAccounts, month, energyFlows, out restrictedRoutes) : null;
+        double[]? stapleCapacities = null;
+        if (settledSecurityAccounts is not null)
+            settledSecurityAccounts = _security!.RestrictStaples(settledSecurityAccounts, month, out stapleCapacities);
         var conflict = settledSecurityAccounts is { } afterRestrictions
             ? _security!.CloseConflictEffects(afterRestrictions, month, date, events) : default;
         energyFlows = terminals?.Settle(TerminalTraffic.Energy, energyFlows) ?? energyFlows;
@@ -236,7 +246,7 @@ public sealed class WorldEngine
         {
             events.AddRange(publishedServices.Events);
         }
-        var food = _foodMarket?.Close(state, month, harvestShortfallEnabled, terminals, aid.Regions);
+        var food = _foodMarket?.Close(state, month, harvestShortfallEnabled, terminals, aid.Regions, stapleCapacities);
         var harvest = _scenario.FoodMarket?.Shortfall;
         var harvestShock = harvestShortfallEnabled && harvest?.Month == month ? harvest : null;
         var harvestCause = harvestShock is null ? null : EventId(date, "harvest_shortfall", harvestShock.RegionId);
@@ -460,11 +470,42 @@ public sealed class WorldEngine
         var funded = conflict.State;
         if (funded is not null && serviceSettlement is { } care)
             funded = ConflictImpacts.SettleTreatment(funded, care.Reports, _regionIndex);
+        if (funded is not null) funded = _security!.SettleVitalBalances(funded, month);
+        if (funded is not null) funded = SettleReconstructionGrants(funded, state, regions, month, date, events);
         var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events) : null;
         var technology = _technology.Close(state, regions, month, energyFlows, movedRegions);
         return new(date, state.Revision + 1, [.. regions], settledCountries, currencies,
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, terminals?.Finish(), settledSecurity,
             technology);
+    }
+
+    private SecurityState SettleReconstructionGrants(SecurityState security, WorldState previous, RegionState[] regions,
+        DateOnly month, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    {
+        if (_scenario.Security?.ReconstructionGrants is not { IsEmpty: false } grants) return security;
+        var records = (security.ReconstructionGrants ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        foreach (var grant in grants.Where(item => item.FirstMonth <= month))
+        {
+            var old = records.GetValueOrDefault(grant.Id);
+            var committed = old?.SpentMillionsUsd ?? 0;
+            var index = _regionIndex[grant.RegionId];
+            var region = regions[index];
+            var local = previous.Currencies[_regionCurrencies[index]].UnitsPerDollar;
+            var recoveryAccounts = region.Accounts?.CapitalRecovery;
+            var eligible = recoveryAccounts is { } recorded
+                ? Math.Max(0, recorded.SettledSpending - recorded.ExternalGrantSpending) / local : 0;
+            var spent = Math.Min(eligible, Math.Min(grant.MonthlyLimitMillionsUsd, Math.Max(0, grant.PledgedMillionsUsd - committed)));
+            records[grant.Id] = new(grant.Id, committed + spent, spent, month);
+            if (spent <= 0 || region.Accounts is not { CapitalRecovery: { } recovery } accounts) continue;
+            regions[index] = region with { Accounts = accounts with { CapitalRecovery = recovery with { ExternalGrantSpending = recovery.ExternalGrantSpending + spent * local } } };
+            const string type = "reconstruction_grant_paid";
+            var authority = security.Administration?.FirstOrDefault(item => item.RegionId == region.Id)?.AccountingAuthority ??
+                _scenario.Countries.First(item => item.Regions.Any(entry => entry.Id == region.Id)).Id;
+            events.Add(new(EventId(date, type, grant.Id), type, date, authority, region.Id,
+                "Reconstruction grant paid", FormattableString.Invariant($"The grant funded {spent:N2} million USD of completed repairs."),
+                region.CauseId));
+        }
+        return security with { ReconstructionGrants = [.. records.Values] };
     }
 
     private int[][]? AccountingRegions(SecurityState? security)

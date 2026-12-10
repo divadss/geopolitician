@@ -22,6 +22,19 @@ internal static class MilitaryAccounting
         if (state is null || definition?.Transfers is not { } transfers) return state;
         var due = transfers.Where(transfer => transfer.On == date).ToArray();
         if (due.Length == 0) return state;
+        if (state.Formations is { } formations)
+        {
+            var groups = formations.ToBuilder();
+            foreach (var (transfer, ordinal) in due.Select((item, index) => (item, index)))
+            {
+                if (groups.Where(item => item.Branch == transfer.Branch && item.RegionId == transfer.FromRegionId &&
+                    item.Movement is null).Sum(item => item.Personnel) < transfer.Personnel) continue;
+                ConflictRecoveryCalendar.RemovePersonnel(groups, transfer.Branch, transfer.FromRegionId, transfer.Personnel, includeMoving: false);
+                groups.Add(new(FormattableString.Invariant($"schedule-{date:yyyy-MM-dd}-{ordinal}"),
+                    transfer.ToRegionId, transfer.Branch, transfer.Personnel));
+            }
+            return ArmyFormations.Apply(state, groups, date);
+        }
         var presence = state.Presence.ToDictionary(item => (item.Branch, item.RegionId));
         foreach (var transfer in due)
         {
@@ -128,6 +141,7 @@ internal static class MilitaryAccounting
                     SpentYearAgo = comparison?.BranchSpending.GetValueOrDefault(plan.Branch) };
             }).ToImmutableArray();
             composition = composition with { Services = services, UnassignedPersonnel = composition.UnassignedPersonnel + callups - releases };
+            if (hasAuthority && spending > 0) composition = AssignStaff(composition, definition, month);
         }
         return state with
         {
@@ -138,5 +152,36 @@ internal static class MilitaryAccounting
                 composition?.Services.ToDictionary(item => item.Plan.Branch, item => item.Spent) ?? [])).ToImmutableArray(),
             SpendingYearAgo = comparison?.Spending
         };
+    }
+
+    private static MilitaryCompositionState AssignStaff(MilitaryCompositionState composition, DefenseDefinition definition, DateOnly month)
+    {
+        var due = (definition.BranchAssignments ?? []).Where(item => item.Month == month).ToArray();
+        if (due.Length == 0) return composition;
+        var roster = composition.Services.ToDictionary(item => item.Plan.Branch);
+        var stationed = composition.Presence.GroupBy(item => item.Branch)
+            .ToDictionary(item => item.Key, item => item.Sum(row => row.Personnel));
+        var changed = false;
+        foreach (var item in due)
+        {
+            var source = roster[item.From];
+            var to = roster[item.To];
+            var available = (source.Plan.Personnel ?? 0) - stationed.GetValueOrDefault(item.From);
+            var count = Math.Min(available, item.Personnel);
+            if (count <= 0 || to.Plan.Personnel is null) continue;
+            var retained = source.Plan.Personnel.GetValueOrDefault() - count;
+            roster[item.From] = source with
+            {
+                Plan = source.Plan with
+                {
+                    Personnel = retained,
+                    Infantry = source.Plan.Infantry is { } infantry ? Math.Min(infantry, retained) : null,
+                    SubmarinePersonnel = source.Plan.SubmarinePersonnel is { } submarine ? Math.Min(submarine, retained) : null
+                }
+            };
+            roster[item.To] = to with { Plan = to.Plan with { Personnel = to.Plan.Personnel + count } };
+            changed = true;
+        }
+        return changed ? composition with { Services = [.. roster.Values], LastStaffingChange = month } : composition;
     }
 }

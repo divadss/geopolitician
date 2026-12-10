@@ -9,7 +9,19 @@ public sealed record SecurityDefinition(ImmutableArray<DefenseDefinition> Defens
     ImmutableArray<FoodAidOffer>? FoodAid = null, ImmutableArray<EnergySanction>? Sanctions = null,
     ImmutableArray<AdministrationAgreement>? AdministrationAgreements = null,
     ImmutableArray<ConflictImpactPolicy>? CivilianImpacts = null,
-    ImmutableArray<MembershipChange>? MembershipChanges = null, string? PersonnelCatalog = null);
+    ImmutableArray<MembershipChange>? MembershipChanges = null, string? PersonnelCatalog = null,
+    ImmutableArray<StrategicIncident>? StrategicIncidents = null, ImmutableArray<NuclearReserve>? NuclearReserves = null,
+    ImmutableArray<BasingPermit>? BasingPermits = null, ImmutableArray<ServiceLossPolicy>? ServiceLosses = null,
+    ImmutableArray<RegionalVitalRate>? VitalRates = null, ImmutableArray<ReconstructionGrant>? ReconstructionGrants = null,
+    ImmutableArray<DefenseEvidence>? PeriodEvidence = null,
+    ImmutableArray<MediationChannel>? MediationChannels = null, string? VitalRatesCatalog = null,
+    ImmutableArray<TradeCaseDefinition>? TradeCases = null);
+
+public sealed record MediationChannel(string Id, string DisputeId, string Mediator, string Title,
+    DateOnly From, DateOnly? Until, double PoliticalSupport, string Source)
+{
+    public bool IsAvailable(DateOnly date) => From <= date && (Until is null || date < Until);
+}
 
 public sealed record DeterrenceGuarantee(string Provider, string Recipient, DateOnly Since, DateOnly? Until,
     double Credibility, string Title, string Source);
@@ -21,7 +33,9 @@ public sealed record EscalationReview(DateOnly On, EscalationAssessment ViewedBy
 
 public sealed record DefenseDefinition(string CountryId, int? ActivePersonnel, int? Reserves, double? BudgetShare,
     double OpeningReadiness, MilitaryComposition? Composition = null, MobilizationPolicy? Mobilization = null,
-    ImmutableArray<DefenseBudgetRevision>? BudgetRevisions = null);
+    ImmutableArray<DefenseBudgetRevision>? BudgetRevisions = null, ImmutableArray<BranchAssignment>? BranchAssignments = null);
+
+public sealed record BranchAssignment(DateOnly Month, MilitaryBranch From, MilitaryBranch To, int Personnel);
 
 public sealed record DefenseBudgetRevision(string Id, DateOnly ApprovedOn, DateOnly EffectiveMonth, string Reason,
     double? BudgetShare = null, IReadOnlyDictionary<MilitaryBranch, double>? Allocations = null);
@@ -59,7 +73,7 @@ public sealed record MobilizationPolicy(int MonthlyCallups, int MonthlyReleases,
 
 public sealed record MilitaryCompositionState(ImmutableArray<ServiceAccounts> Services,
     ImmutableArray<MilitaryPresence> Presence, int? UnassignedPersonnel, string Source, EvidenceStatus Evidence,
-    DateOnly? LastPresenceChange = null);
+    DateOnly? LastPresenceChange = null, ImmutableArray<ArmyFormation>? Formations = null, DateOnly? LastStaffingChange = null);
 
 public sealed record ServiceAccounts(ServiceDefinition Plan, double? Approved, double? Spent = null,
     double? Payroll = null, double? Operations = null, double? Investment = null, double? SpentYearAgo = null);
@@ -81,7 +95,7 @@ public sealed record FrontDefinition(string RegionId, double ParticipationA, dou
     double ExhaustionA = 0, double ExhaustionB = 0, double Availability = 1,
     BattleIntensity OpeningIntensity = BattleIntensity.Medium, double? MoraleA = null, double? MoraleB = null,
     ImmutableArray<CoalitionMandate>? Coalition = null, OpeningCeasefire? Ceasefire = null,
-    ImmutableArray<RegionalAccessRestriction>? AccessRestrictions = null);
+    ImmutableArray<RegionalAccessRestriction>? AccessRestrictions = null, bool? AllowCessionInPeace = null);
 
 public sealed record RegionalAccessRestriction(string Id, DateOnly From, DateOnly Until,
     double Factor, string Reason);
@@ -130,12 +144,24 @@ public sealed record DisplacementLedger(string OriginRegionId, string HostRegion
         }
         foreach (var item in security?.CivilianCasualties ?? [])
             if (item.Deaths > 0) changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) - item.Deaths;
+        foreach (var item in security?.VitalBalances ?? [])
+            changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) + item.TotalBirths - item.TotalOrdinaryDeaths;
         return changes;
     }
 }
 
 public sealed record ConflictImpactState(string RegionId, double WeightedDays, ImmutableArray<string> BattleIds,
-    double LastExposure = 0, DateOnly? LastSettledMonth = null, string? LastCauseId = null);
+    double LastExposure = 0, DateOnly? LastSettledMonth = null, string? LastCauseId = null, string? IncidentCauseId = null);
+
+[JsonConverter(typeof(JsonStringEnumConverter<StrategicIncidentKind>))]
+public enum StrategicIncidentKind { Bombardment, NuclearUse }
+
+public sealed record StrategicIncident(string Id, DateOnly On, string DisputeId, string CountryId, string RegionId,
+    StrategicIncidentKind Kind, string? ReserveRegionId = null);
+
+public sealed record NuclearReserve(string CountryId, string RegionId, int GameUnits);
+
+public sealed record StrategicIncidentRecord(StrategicIncident Incident, string EventId);
 
 public sealed record SecurityState(ImmutableArray<DefenseState> Defense, ImmutableArray<DisputeState> Disputes,
     [property: JsonIgnore] ImmutableArray<BattleDay> BattleUpdates = default,
@@ -143,7 +169,11 @@ public sealed record SecurityState(ImmutableArray<DefenseState> Defense, Immutab
     ImmutableArray<SanctionState>? Sanctions = null, ImmutableArray<RegionalAdministration>? Administration = null,
     ImmutableArray<ConflictImpactState>? CivilianImpacts = null,
     ImmutableArray<OrganizationMembership>? Memberships = null, ImmutableArray<DisplacementLedger>? Displacement = null,
-    ImmutableArray<CivilianCasualtyLedger>? CivilianCasualties = null);
+    ImmutableArray<CivilianCasualtyLedger>? CivilianCasualties = null,
+    ImmutableArray<RegionalOccupation>? Occupations = null, ImmutableArray<StrategicIncidentRecord>? StrategicHistory = null,
+    ImmutableArray<ServiceLossAccount>? ServiceLosses = null, ImmutableArray<RegionalVitalBalance>? VitalBalances = null,
+    ImmutableArray<ReconstructionGrantAccount>? ReconstructionGrants = null,
+    ImmutableArray<TerritorialOffer>? TerritorialOffers = null, ImmutableArray<TradeCaseState>? TradeCases = null);
 
 public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
     double Readiness, int ActiveDaysThisMonth = 0, double? LastMonthlySpending = null, DateOnly? SettledMonth = null,

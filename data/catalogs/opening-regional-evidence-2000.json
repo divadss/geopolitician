@@ -6,8 +6,34 @@
       "basis": "2000 population census"
     }
   },
-  "censuses": {
+  "regionalReferences": {
+    "DEU": {
+      "kind": "population-estimate",
+      "date": "1999-12-31",
+      "source": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/SNHeft_derivate_00004531/2000_StatistischesJahrbuch_SN.pdf#page=655",
+      "basis": "Statistisches Bundesamt, year-end population by Land, Statistical Yearbook of Saxony 2000, section XXIII table 1",
+      "total": 82163475,
+      "regions": {
+        "DE-BW": 10475932,
+        "DE-BY": 12154967,
+        "DE-BE": 3386667,
+        "DE-BB": 2601207,
+        "DE-HB": 663065,
+        "DE-HH": 1704735,
+        "DE-HE": 6051966,
+        "DE-NI": 7898760,
+        "DE-MV": 1789322,
+        "DE-NW": 17999800,
+        "DE-RP": 4030773,
+        "DE-SL": 1071501,
+        "DE-SN": 4459686,
+        "DE-ST": 2648737,
+        "DE-SH": 2777275,
+        "DE-TH": 2449082
+      }
+    },
     "JPN": {
+      "kind": "census",
       "date": "2000-10-01",
       "source": "https://www.stat.go.jp/data/kokusei/2020/kekka/pdf/01-02-01.pdf#page=77",
       "basis": "Statistics Bureau of Japan, Population Census, population by prefecture",
@@ -63,6 +89,7 @@
       }
     },
     "USA": {
+      "kind": "census",
       "date": "2000-04-01",
       "source": "https://www2.census.gov/programs-surveys/decennial/tables/2000/2000-quick-facts/tab05.pdf#page=1",
       "basis": "U.S. Census Bureau, Census 2000 resident population of the 50 states and the District of Columbia",

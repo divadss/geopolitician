@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { colorizeCountries } from './political-colors.mjs'
 import { validateBoundary } from './atlas-topology.mjs'
+import { crimeanRegions } from './crimea-opening.mjs'
 
 const [input, output, mapshaper, scenarioPath = 'data/scenarios/00-world.json'] = process.argv.slice(2)
 if (!input || !output || !mapshaper) throw new Error('Provide input and output directories and the Mapshaper CLI path.')
@@ -57,9 +58,10 @@ try {
   }
   const subdivisions = new Map(countries.map(country => [country.properties.ADM0_A3, []]))
   const units = regions.map(({ geometry, properties }) => {
-    const { adm0_a3: countryId, iso_3166_2: iso, adm1_code: code } = properties
-    if (!countryIds.has(countryId)) throw new Error('Missing national parent for ' + code)
+    const { adm0_a3: sourceCountry, iso_3166_2: iso, adm1_code: code } = properties
     const id = czechCodes[iso] ?? (/^[A-Z]{2}-[A-Z0-9]+$/.test(iso) && isoCounts.get(iso).length === 1 ? iso : code)
+    const countryId = crimeanRegions[id]?.sovereign ?? sourceCountry
+    if (!countryIds.has(countryId)) throw new Error('Missing national parent for ' + code)
     if (usedIds.has(id)) throw new Error('Duplicate atlas code ' + id)
     usedIds.add(id)
     const model = modeledRegions.get(id)

@@ -71,5 +71,6 @@ public sealed record RunState(
     Guid RunId, Guid BranchId, string ScenarioId, bool ShockEnabled, WorldState World,
     int Speed, bool Paused, long ClockRemainder, int SaveGeneration = 0);
 
-public sealed record WorldCommand(Guid Id, string Kind, int? Speed);
+public sealed record WorldCommand(Guid Id, string Kind, int? Speed, ArmyOrder? Army = null, PeaceOrder? Peace = null,
+    TradeOrder? Trade = null);
 public sealed record CommandResult(Guid Id, long Revision, DateOnly Date);

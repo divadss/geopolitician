@@ -5,6 +5,10 @@ namespace WorldSim.Server;
 
 internal static class SecurityViews
 {
+    public static int AvailableReserve(NuclearReserve reserve, SecurityState? security) =>
+        reserve.GameUnits - (security?.StrategicHistory ?? []).Count(row =>
+            row.Incident.CountryId == reserve.CountryId && row.Incident.ReserveRegionId == reserve.RegionId);
+
     public static IReadOnlyList<MilitaryMarkerView> Markers(Scenario scenario, SecurityState? security,
         IReadOnlyDictionary<string, RouteEndpoint> territories)
     {
@@ -13,6 +17,7 @@ internal static class SecurityViews
         var administrators = scenario.Countries.SelectMany(country => country.Regions.Select(region => (region.Id, country.Id)))
             .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
         foreach (var item in security.Administration ?? []) administrators[item.RegionId] = item.Administrator;
+        foreach (var item in security.Occupations ?? []) administrators[item.RegionId] = item.Controller;
         var result = new List<MilitaryMarkerView>();
         var terminals = (scenario.CivilTransport?.Terminals ?? []).ToLookup(item => item.RegionId, StringComparer.Ordinal);
         foreach (var defense in security.Defense)
@@ -47,11 +52,20 @@ internal static class SecurityViews
         if (country is null || region is null || force?.Composition is not { } composition) return Results.NotFound();
         var units = composition.Presence.Where(item => item.RegionId == regionId && item.Personnel > 0)
             .OrderBy(item => item.Branch).Select(item => new { item.Branch, item.Personnel }).ToArray();
-        if (units.Length == 0) return Results.NotFound();
+        if (units.Length == 0 && runner.Scenario.Map != "fiction") return Results.NotFound();
+        var commands = runner.Scenario.Map == "fiction" && date is null;
+        var destinations = commands && run.World.Date != DateOnly.MaxValue
+            ? ArmyFormations.Destinations(runner.Scenario, security, countryId, regionId, run.World.Date.AddDays(1)) : [];
+        var allowed = destinations.ToHashSet(StringComparer.Ordinal);
         return Results.Ok(new
         {
-            run.World.Date, CountryId = country.Id, Country = country.Name, country.Flag, RegionId = region.Id, Region = region.Name,
-            Personnel = units.Sum(item => item.Personnel), NationalPersonnel = force.ActivePersonnel, Units = units
+            run.World.Date, run.World.Revision, CountryId = country.Id, Country = country.Name, country.Flag, RegionId = region.Id, Region = region.Name,
+            Personnel = units.Sum(item => item.Personnel), NationalPersonnel = force.ActivePersonnel, Units = units,
+            Commandable = commands,
+            Formations = commands || runner.Scenario.Map == "fiction"
+                ? ArmyFormations.For(composition).Where(item => item.RegionId == regionId) : [],
+            Destinations = runner.Scenario.Countries.SelectMany(item => item.Regions).Where(item => allowed.Contains(item.Id))
+                .OrderBy(item => item.Name, StringComparer.Ordinal).Select(item => new { item.Id, item.Name })
         });
     }
 
@@ -64,6 +78,8 @@ internal static class SecurityViews
         if (country is null) return Results.NotFound();
 
         var names = runner.Scenario.Countries.ToDictionary(item => item.Id, item => item.Name, StringComparer.Ordinal);
+        var regionNames = runner.Scenario.Countries.SelectMany(item => item.Regions)
+            .ToDictionary(item => item.Id, item => item.Name, StringComparer.Ordinal);
         var relations = security.Disputes.Where(dispute => dispute.SideA == country.Id || dispute.SideB == country.Id).Select(dispute =>
         {
             var first = dispute.SideA == country.Id;
@@ -88,7 +104,8 @@ internal static class SecurityViews
                 }),
                 dispute.LastConsultation,
                 OpeningSource = runner.Scenario.Security?.Disputes.FirstOrDefault(item => item.Id == dispute.Id)?.OpeningSource,
-                Battles = Battles(dispute).Select(item => new { item.Battle.Id, item.Battle.RegionId, item.Battle.Status,
+                Battles = Battles(dispute).Select(item => new { item.Battle.Id, item.Battle.RegionId,
+                    Region = regionNames[item.Battle.RegionId], item.Battle.Status,
                     item.Battle.CeasefireUntil, item.Battle.OpenedOn, item.WarId })
             };
         });
@@ -109,9 +126,10 @@ internal static class SecurityViews
             }
         }
         var defense = security.Defense.FirstOrDefault(row => row.CountryId == country.Id);
+        var canNegotiate = runner.Scenario.Map == "fiction" && date is null;
         return Results.Ok(new
         {
-            run.World.Date,
+            run.World.Date, run.World.Revision, CountryId = country.Id,
             country.CurrencyId,
             currency.UnitsPerDollar,
             Defense = defense,
@@ -131,29 +149,153 @@ internal static class SecurityViews
             Memberships = (security.Memberships ?? []).Where(item => item.CountryId == country.Id).Reverse()
                 .Select(item => new { Record = item, Organization = (runner.Scenario.Security?.VotingBodies ?? [])
                     .First(body => body.Id == item.BodyId).Name }),
+            Trade = TradeCases(runner.Scenario, run.World, security, country.Id, names, date is null),
             FoodAid = FoodAid(runner.Scenario, run.World.Date, country.Id, security, names),
             Sanctions = Sanctions(runner.Scenario, country.Id, security, names),
             Administration = (security.Administration ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
                 (item.RecognizedTerritory == country.Id || item.Administrator == country.Id || item.AccountingAuthority == country.Id))
                 .Select(item => new
                 {
-                    item.RegionId, Region = runner.Scenario.Countries.SelectMany(row => row.Regions).First(row => row.Id == item.RegionId).Name,
+                    item.RegionId, Region = regionNames[item.RegionId],
                     RecognizedTerritory = names[item.RecognizedTerritory], Administrator = names[item.Administrator],
-                    AccountingAuthority = names[item.AccountingAuthority], item.EffectiveOn, item.Basis
+                    AccountingAuthority = names[item.AccountingAuthority], item.EffectiveOn, item.Basis,
+                    Sovereign = names[item.Sovereign ?? item.RecognizedTerritory]
                 }),
+            Occupations = (security.Occupations ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
+                (item.Sovereign == country.Id || item.Controller == country.Id)).Select(item => new
+                {
+                    item.RegionId, Region = regionNames[item.RegionId], Sovereign = names[item.Sovereign],
+                    Controller = names[item.Controller], item.BattleId, item.Since, item.CessionOn,
+                    Negotiable = canNegotiate && item.CanNegotiate(security) &&
+                        (item.Sovereign == country.Id || item.Controller == country.Id) &&
+                        !run.World.Countries.Any(party => (party.Id == item.Sovereign || party.Id == item.Controller) &&
+                            party.Institutions is { HasState: false })
+                }),
+            MediationChannels = (runner.Scenario.Security?.MediationChannels ?? []).Where(item => item.From <= run.World.Date)
+                .Join(security.Disputes.Where(item => item.SideA == country.Id || item.SideB == country.Id),
+                    item => item.DisputeId, dispute => dispute.Id, (channel, dispute) => new
+                    {
+                        Channel = channel, Dispute = dispute.Name,
+                        Active = dispute.PeaceOn is null && channel.IsAvailable(run.World.Date)
+                    }),
+            TerritorialOffers = (security.TerritorialOffers ?? []).Reverse()
+                .Where(item => (territory == country.Id || item.RegionId == territory) &&
+                    (item.Proposer == country.Id || item.Recipient == country.Id))
+                .Select(item => new
+                {
+                    Offer = item, Region = regionNames[item.RegionId], Proposer = names[item.Proposer], Recipient = names[item.Recipient],
+                    Status = item.Accepted is false ? "Declined" : item.SettledOn is not null
+                        ? item.Accepted is true ? "Included in peace agreement" : "Closed at peace"
+                        : item.Accepted is true ? "Accepted" : "Awaiting response"
+                }),
+            NuclearReserves = (runner.Scenario.Security?.NuclearReserves ?? [])
+                .Where(item => item.RegionId == territory || territory == country.Id && item.CountryId == country.Id)
+                .Select(item => new
+                {
+                    item.RegionId, Region = regionNames[item.RegionId],
+                    Available = AvailableReserve(item, security)
+                }),
+            StrategicHistory = (security.StrategicHistory ?? []).Where(item => item.Incident.RegionId == territory ||
+                territory == country.Id && (item.Incident.CountryId == country.Id || regionIds.Contains(item.Incident.RegionId)))
+                .Select(item => new { item.Incident.Id, item.Incident.Kind, item.Incident.On, item.Incident.RegionId,
+                    Region = regionNames[item.Incident.RegionId], Country = names[item.Incident.CountryId] }),
             CivilianImpacts = (security.CivilianImpacts ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
                 regionIds.Contains(item.RegionId)),
             Displacement = (security.Displacement ?? []).Where(item => item.OriginRegionId == territory || item.HostRegionId == territory ||
                 territory == country.Id && (regionIds.Contains(item.OriginRegionId) || regionIds.Contains(item.HostRegionId))),
             CivilianCasualties = (security.CivilianCasualties ?? []).Where(item => item.RegionId == territory ||
                 territory == country.Id && regionIds.Contains(item.RegionId)),
+            ServiceLosses = territory == country.Id
+                ? (security.ServiceLosses ?? []).Where(item => item.CountryId == country.Id) : [],
+            PopulationBalance = PopulationBalance(runner.Scenario, run.World, territory, country),
+            VitalBalances = (security.VitalBalances ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
+                regionIds.Contains(item.RegionId)).Select(item => new { Region = regionNames[item.RegionId], Record = item }),
+            BasingPermits = (runner.Scenario.Security?.BasingPermits ?? []).Where(item => item.From <= run.World.Date &&
+                (item.RegionId == territory || territory == country.Id && (item.CountryId == country.Id || regionIds.Contains(item.RegionId))))
+                .Select(item => new { Country = names[item.CountryId], Region = regionNames[item.RegionId], item.From, item.Until, item.Basis,
+                    Active = item.Until > run.World.Date }),
+            ReconstructionGrants = (runner.Scenario.Security?.ReconstructionGrants ?? []).Where(item => item.AuthorizedOn <= run.World.Date &&
+                (item.RegionId == territory || territory == country.Id && (regionIds.Contains(item.RegionId) ||
+                    security.Administration?.Any(row => row.RegionId == item.RegionId && row.AccountingAuthority == country.Id) == true)))
+                .Select(item => new { item.Id, Region = regionNames[item.RegionId], item.AuthorizedOn, item.PledgedMillionsUsd, item.Source,
+                    Record = (security.ReconstructionGrants ?? []).FirstOrDefault(row => row.Id == item.Id) }),
+            PeriodEvidence = (runner.Scenario.Security?.PeriodEvidence ?? []).Where(item => item.CountryId == country.Id &&
+                territory == country.Id && item.On <= run.World.Date).OrderByDescending(item => item.On),
             CoalitionInvolvement = security.Disputes.SelectMany(dispute =>
                 Battles(dispute).SelectMany(item => (item.Battle.Coalition ?? []).Where(member => member.CountryId == country.Id)
-                    .Select(member => new { BattleId = item.Battle.Id, War = dispute.Name, item.Battle.RegionId, item.Battle.Status,
+                    .Select(member => new { BattleId = item.Battle.Id, War = dispute.Name, item.Battle.RegionId,
+                        Region = regionNames[item.Battle.RegionId], item.Battle.Status,
                         Ally = names[member.Side == ConflictSide.A ? dispute.SideA : dispute.SideB],
                         member.JoinedOn, member.LeftOn, member.Reason }))),
             Relations = relations
         });
+    }
+
+    private static object? TradeCases(Scenario scenario, WorldState world, SecurityState security, string country,
+        Dictionary<string, string> countries, bool live)
+    {
+        if (scenario.Security?.TradeCases is not { IsEmpty: false } cases) return null;
+        var ids = cases.Select(item => item.BodyId).ToHashSet(StringComparer.Ordinal);
+        var bodies = (scenario.Security.VotingBodies ?? []).Where(body => ids.Contains(body.Id))
+            .ToDictionary(body => body.Id, StringComparer.Ordinal);
+        string[] actions = ["trade-request", "trade-reply", "trade-talk", "trade-agree", "trade-panel"];
+        return new
+        {
+            Forums = bodies.Values.Where(body => body.UseHistoricalMembership || cases.Any(item => item.BodyId == body.Id &&
+                item.AvailableOn <= world.Date && (item.Complainant == country || item.Respondent == country))).Select(body =>
+            {
+                var member = body.EligibleSeats(world.Date, security.Memberships ?? []).FirstOrDefault(seat => seat.CountryId == country);
+                return new { body.Id, body.Name, Member = member is not null, MemberSince = member?.From,
+                    Source = body.UseHistoricalMembership ? body.Source : null };
+            }),
+            Cases = cases.Where(item => item.AvailableOn <= world.Date && (item.Complainant == country || item.Respondent == country))
+                .Select(item =>
+                {
+                    var forum = bodies[item.BodyId];
+                    var progress = TradeCaseState.On(item, security, world.Date);
+                    var standing = TradeCaseState.HaveStanding(forum, security, item, world.Date, world.Countries);
+                    var counterpart = country == item.Complainant ? item.Respondent : item.Complainant;
+                    return new
+                    {
+                        item.Id, item.Title, Forum = forum.Name, item.HistoricalRequest, item.Source, item.Complainant, item.Respondent,
+                        ComplainantName = countries[item.Complainant], RespondentName = countries[item.Respondent],
+                        CounterpartId = counterpart, Counterpart = countries[counterpart], Progress = progress, Standing = standing,
+                        Actions = live && standing ? actions.Where(action => TradeCaseState.Allows(action, item, progress, country, world.Date)) : []
+                    };
+                })
+        };
+    }
+
+    private static object? PopulationBalance(Scenario scenario, WorldState world, string territory, CountryDefinition country)
+    {
+        if (world.Security is not { } security || scenario.Security?.VitalRates is not { } configuredRates) return null;
+        var scope = territory == country.Id ? country.Regions.Select(item => item.Id).ToHashSet(StringComparer.Ordinal)
+            : new HashSet<string>(StringComparer.Ordinal) { territory };
+        if (territory == country.Id)
+        {
+            foreach (var item in security.Administration ?? [])
+            {
+                if (item.Sovereign == country.Id) scope.Add(item.RegionId);
+                else if (item.Sovereign is not null) scope.Remove(item.RegionId);
+            }
+        }
+        var rates = configuredRates.Where(item => scope.Contains(item.RegionId)).ToArray();
+        var balances = (security.VitalBalances ?? []).Where(item => scope.Contains(item.RegionId)).ToArray();
+        var month = balances.Length > 0 ? (DateOnly?)balances.Max(item => item.Month) : null;
+        var settled = balances.Where(item => item.Month == month).ToArray();
+        return new
+        {
+            Regions = scope.Count, CalibratedRegions = rates.Length, SettledRegions = settled.Length, Month = month,
+            Births = month.HasValue ? (long?)settled.Sum(item => item.LastMonthBirths) : null,
+            BaselineDeaths = month.HasValue ? (long?)settled.Sum(item => item.LastMonthDeaths) : null,
+            Baselines = rates.Where(item => item.Evidence is not null).GroupBy(item => item.Evidence!)
+                .OrderBy(item => item.Key.Area, StringComparer.Ordinal).Select(group => new
+                {
+                    Evidence = group.Key, Regions = group.Count(),
+                    BirthsPerThousand = Math.Round(group.First().AnnualBirthRate * 1_000, 6),
+                    DeathsPerThousand = Math.Round(group.First().AnnualOrdinaryDeathRate * 1_000, 6)
+                })
+        };
     }
 
     private static IEnumerable<object> Sanctions(Scenario scenario, string countryId, SecurityState security,
@@ -165,7 +307,7 @@ internal static class SecurityViews
             if (!records.TryGetValue(item.Id, out var record)) continue;
             yield return new
             {
-                Record = record, Issuer = names[item.Issuer], Target = names[item.Target], item.Purpose,
+                Record = record, Issuer = names[item.Issuer], Target = names[item.Target], item.Purpose, item.Instrument,
                 item.RestrictedShare, item.ReviewOn, ScheduledEnd = item.EndsOn,
                 Exemptions = "Humanitarian food deliveries"
             };

@@ -11,6 +11,326 @@ namespace WorldSim.Tests;
 public sealed class SecurityTests
 {
     [Fact]
+    public void WtoAccessionUnlocksConsultationsAndHistoricalRequestsUseTheirRecordedDate()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var body = scenario.Security!.VotingBodies!.Value.Single(item => item.Id == "WTO");
+        Assert.Equal(132, body.EligibleSeats(scenario.Start, []).Count());
+        Assert.Equal(137, body.EligibleSeats(new DateOnly(2000, 12, 31), []).Count());
+        var engine = new WorldEngine(scenario);
+        var june = new DateOnly(2000, 6, 13);
+        var previous = Advance(engine, june.AddDays(-1));
+        Assert.DoesNotContain(previous.Security!.TradeCases ?? [], item => item.CaseId == "ds202");
+        var requestDay = engine.Advance(previous, false);
+        var ds202 = Assert.Single(requestDay.Security!.TradeCases ?? []);
+        Assert.Equal(june, ds202.RequestedOn);
+        Assert.Equal("ds202", ds202.CaseId);
+        Assert.Contains(requestDay.Events, item => item.Id == "trade-case-ds202");
+        Assert.Throws<InvalidOperationException>(() => engine.OrderTrade(requestDay, new(Guid.NewGuid(), "trade-request", null,
+            Trade: new("GEO", "caucasus-certification", requestDay.Revision))));
+
+        var admission = engine.Advance(requestDay, false);
+        Assert.Contains(admission.Events, item => item.Type == "organization_admission" && item.CountryId == "GEO");
+        var georgia = engine.OrderTrade(admission, new(Guid.NewGuid(), "trade-request", null,
+            Trade: new("GEO", "caucasus-certification", admission.Revision)));
+        var request = georgia.Security!.TradeCases!.Value.Single(item => item.CaseId == "caucasus-certification");
+        Assert.Equal(new DateOnly(2000, 6, 14), request.RequestedOn);
+    }
+
+    [Theory]
+    [InlineData(-1, -1, 11)]
+    [InlineData(10, -1, 31)]
+    [InlineData(10, 30, 60)]
+    [InlineData(11, 12, 11)]
+    public void TradePanelEligibilityRespectsReplyAndConsultationDeadlines(int reply, int talks, int days)
+    {
+        var start = new DateOnly(2000, 1, 15);
+        var input = new TradeCaseDefinition("trade", "Trade case", "forum", "VES", "ARV", start);
+        var caseState = new TradeCaseState("trade", start, reply < 0 ? null : start.AddDays(reply), talks < 0 ? null : start.AddDays(talks));
+        Assert.Equal(start.AddDays(days), caseState.PanelEligibleOn);
+        Assert.False(TradeCaseState.Allows("trade-panel", input, caseState, input.Complainant, start.AddDays(days - 1)));
+        Assert.True(TradeCaseState.Allows("trade-panel", input, caseState, input.Complainant, start.AddDays(days)));
+        Assert.False(TradeCaseState.Allows("trade-panel", input, caseState, input.Respondent, start.AddDays(days)));
+    }
+
+    [Fact]
+    public void TradeConsultationsPreserveBilateralConsentInTheSavedWorld()
+    {
+        var scenario = StrategicFixture();
+        var directory = Directory.CreateTempSubdirectory("worldsim-trade-consultations-");
+        var path = Path.Combine(directory.FullName, "world.db");
+        try
+        {
+            using var store = new SqliteRunStore(path);
+            var runner = new WorldRunner(scenario, store, TimeProvider.System);
+            runner.Execute(new(Guid.NewGuid(), "month", null));
+            WorldCommand Order(WorldRunner branch, string kind, string country) =>
+                new(Guid.NewGuid(), kind, null, Trade: new(country, "bay-certification", branch.Current.World.Revision));
+
+            Assert.Throws<InvalidOperationException>(() => runner.Execute(Order(runner, "trade-request", "ARV")));
+            var request = Order(runner, "trade-request", "VES");
+            var result = runner.Execute(request);
+            Assert.Equal(result, runner.Execute(request));
+            Assert.Throws<InvalidOperationException>(() => runner.Execute(Order(runner, "trade-agree", "VES")));
+            runner.Execute(Order(runner, "trade-reply", "ARV"));
+            runner.Execute(Order(runner, "trade-talk", "VES"));
+            runner.Execute(Order(runner, "trade-agree", "VES"));
+
+            var reloaded = new WorldRunner(scenario, store, TimeProvider.System);
+            var partial = Assert.Single(reloaded.Current.World.Security!.TradeCases ?? []);
+            Assert.Null(partial.SettledOn);
+            Assert.Equal(result.Date, partial.ComplainantAgreedOn);
+            reloaded.Execute(Order(reloaded, "trade-agree", "ARV"));
+            var settled = Assert.Single(reloaded.Current.World.Security!.TradeCases ?? []);
+            Assert.Equal(result.Date, settled.SettledOn);
+            Assert.Null(settled.PanelRequestedOn);
+            Assert.Empty(reloaded.Checkpoint(scenario.Start)!.World.Security!.TradeCases ?? []);
+            Assert.Contains(reloaded.Events(result.Date), item => item.Title == "Trade dispute settled by agreement");
+        }
+        finally
+        {
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, DefaultTimeout = 5 }.ToString());
+            SqliteConnection.ClearPool(connection);
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void HistoricalBirthAndDeathEstimatesCoverTheAtlasAndSettleAgainstCurrentPopulation()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var rates = scenario.Security!.VitalRates!.Value.ToDictionary(item => item.RegionId, StringComparer.Ordinal);
+        Assert.Equal(scenario.Countries.Sum(country => country.Regions.Length), rates.Count);
+        Assert.All(rates.Values, item => Assert.Equal(2000, item.Evidence?.Year));
+        Assert.Equal("GRL", rates["GRL"].Evidence!.AreaId);
+        Assert.Equal("HKG", rates["HKG"].Evidence!.AreaId);
+        Assert.Equal("XKX", rates["KOS"].Evidence!.AreaId);
+        Assert.Equal("BES", rates["NL-BQ2"].Evidence!.AreaId);
+        Assert.Equal("SSD", rates["SS-EC"].Evidence!.AreaId);
+        var czechia = scenario.Countries.Single(item => item.Id == "CZE");
+        var region = czechia.Regions.First();
+        var rate = rates[region.Id];
+        Assert.Equal(8.838, rate.AnnualBirthRate * 1_000, 6);
+        Assert.Equal(10.663, rate.AnnualOrdinaryDeathRate * 1_000, 6);
+
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        Assert.Empty(opening.Security!.VitalBalances ?? []);
+        var january = Advance(engine, scenario.Start.AddMonths(1));
+        var first = january.Security!.VitalBalances!.Value.Single(item => item.RegionId == region.Id);
+        Assert.Equal(scenario.Start, first.Month);
+        Assert.Equal((long)Math.Floor(region.Population * rate.AnnualBirthRate / 12), first.LastMonthBirths);
+        Assert.Equal((long)Math.Floor(region.Population * rate.AnnualOrdinaryDeathRate / 12), first.LastMonthDeaths);
+        var residents = region.Population + first.TotalBirths - first.TotalOrdinaryDeaths;
+        Assert.Equal(residents - region.Population, DisplacementLedger.PresenceChanges(january.Security)[region.Id]);
+        var february = Advance(engine, scenario.Start.AddMonths(2));
+        var second = february.Security!.VitalBalances!.Value.Single(item => item.RegionId == region.Id);
+        Assert.Equal((long)Math.Floor(residents * rate.AnnualBirthRate / 12 + first.BirthRemainder), second.LastMonthBirths);
+        Assert.Equal((long)Math.Floor(residents * rate.AnnualOrdinaryDeathRate / 12 + first.DeathRemainder), second.LastMonthDeaths);
+        Assert.Equal(first.TotalBirths + second.LastMonthBirths, second.TotalBirths);
+        Assert.Equal(first.TotalOrdinaryDeaths + second.LastMonthDeaths, second.TotalOrdinaryDeaths);
+    }
+
+    [Fact]
+    public void FormationOrdersConservePersonnelAndSurviveRestart()
+    {
+        var scenario = StrategicFixture();
+        var directory = Directory.CreateTempSubdirectory("worldsim-formation-orders-");
+        var path = Path.Combine(directory.FullName, "world.db");
+        try
+        {
+            using var store = new SqliteRunStore(path);
+            var runner = new WorldRunner(scenario, store, TimeProvider.System);
+            var initial = ArvenianForce(runner.Current.World);
+            var orders = ArmyFormations.For(initial.Composition!);
+            var source = orders.Single(item => item.RegionId == "ARV-01" && item.Branch == MilitaryBranch.Land);
+
+            var split = new WorldCommand(Guid.NewGuid(), "army-split", null,
+                new("ARV", source.Id, runner.Current.World.Revision, Personnel: 250));
+            var first = runner.Execute(split);
+            Assert.Equal(first, runner.Execute(split));
+            Assert.Throws<InvalidOperationException>(() => runner.Execute(split with { Id = Guid.NewGuid() }));
+            var separated = ArmyFormations.For(ArvenianForce(runner.Current.World).Composition!);
+            Assert.Equal(orders.Length + 1, separated.Length);
+            Assert.Equal(orders.Sum(item => item.Personnel), separated.Sum(item => item.Personnel));
+
+            var detached = separated.Single(item => item.Id == split.Id.ToString("N"));
+            runner.Execute(new(Guid.NewGuid(), "army-merge", null,
+                new("ARV", source.Id, runner.Current.World.Revision, MergeWith: detached.Id)));
+            var revision = runner.Current.World.Revision;
+            Assert.Throws<InvalidOperationException>(() => runner.Execute(new(Guid.NewGuid(), "army-move", null,
+                new("ARV", source.Id, revision, DestinationRegionId: "LYD-02"))));
+            runner.Execute(new(Guid.NewGuid(), "army-move", null,
+                new("ARV", source.Id, revision, DestinationRegionId: "VES-01")));
+
+            var restored = new WorldRunner(scenario, store, TimeProvider.System);
+            var before = ArmyFormations.For(ArvenianForce(restored.Current.World).Composition!).Single(item => item.Id == source.Id);
+            Assert.Equal("ARV-01", before.RegionId);
+            Assert.Equal("VES-01", before.Movement?.DestinationRegionId);
+            restored.Execute(new(Guid.NewGuid(), "step", null));
+            var arrived = ArvenianForce(restored.Current.World);
+            Assert.Equal(initial.ActivePersonnel, arrived.ActivePersonnel);
+            Assert.Equal(initial.Composition!.Presence.Sum(item => item.Personnel), arrived.Composition!.Presence.Sum(item => item.Personnel));
+            Assert.Equal("VES-01", ArmyFormations.For(arrived.Composition).Single(item => item.Id == source.Id).RegionId);
+            Assert.Contains(restored.Current.World.Events, item => item.Type == "army_arrived" && item.CauseId is not null);
+            Assert.Null(ArvenianForce(restored.Checkpoint(scenario.Start)!.World).Composition!.Formations);
+        }
+        finally
+        {
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, DefaultTimeout = 5 }.ToString());
+            SqliteConnection.ClearPool(connection);
+            directory.Delete(recursive: true);
+        }
+
+        static DefenseState ArvenianForce(WorldState state) => state.Security!.Defense.Single(item => item.CountryId == "ARV");
+    }
+
+    [Fact]
+    public void FictionalRecoveryAccountsReconcileServiceLossesPopulationFundingAndFood()
+    {
+        var scenario = StrategicFixture();
+        var engine = new WorldEngine(scenario);
+        var january = Advance(engine, new DateOnly(2000, 2, 1));
+        var february = Advance(engine, new DateOnly(2000, 3, 1));
+        var opening = engine.Create().Security!.Defense.Single(item => item.CountryId == "LYD");
+        var losses = Assert.Single(january.Security!.ServiceLosses ?? []);
+        var force = january.Security.Defense.Single(item => item.CountryId == losses.CountryId);
+        Assert.True(losses.PersonnelUnavailable > 0);
+        Assert.Equal(opening.ActivePersonnel - losses.PersonnelUnavailable, force.ActivePersonnel);
+        Assert.Equal(force.ActivePersonnel, force.Composition!.Presence.Sum(item => item.Personnel) + force.Composition.UnassignedPersonnel);
+        var vital = january.Security.VitalBalances!.Value.Single(item => item.RegionId == "LYD-01");
+        Assert.True(vital.LastMonthBirths > vital.LastMonthDeaths);
+        Assert.Equal(vital.TotalBirths - vital.TotalOrdinaryDeaths, DisplacementLedger.PresenceChanges(january.Security)["LYD-01"]);
+        var staple = Assert.Single(january.FoodMarket!.Flows);
+        Assert.InRange(staple.Capacity, 30, 40);
+        Assert.True(january.Regions.Single(item => item.Id == "LYD-01").Accounts!.Food!.AidReceived > 0);
+
+        Assert.Equal(0, Assert.Single(february.Security!.ReconstructionGrants ?? []).SpentMillionsUsd);
+        var march = Advance(engine, new DateOnly(2000, 4, 1));
+        var grant = Assert.Single(march.Security!.ReconstructionGrants ?? []);
+        Assert.InRange(grant.SpentMillionsUsd, 0.0001, 15);
+        var repair = march.Regions.Single(item => item.Id == "LYD-01").Accounts!.CapitalRecovery!;
+        Assert.InRange(repair.ExternalGrantSpending, 0.0001, repair.SettledSpending);
+        var arv = february.Security.Defense.Single(item => item.CountryId == "ARV").Composition!;
+        Assert.Equal(790, arv.Services.Single(item => item.Plan.Branch == MilitaryBranch.Joint).Plan.Personnel);
+    }
+
+    [Fact]
+    public void AcceptedTerritorialClauseSurvivesRestartAndGovernsThePeaceAgreement()
+    {
+        var scenario = StrategicFixture();
+        var directory = Directory.CreateTempSubdirectory("worldsim-territorial-offer-");
+        var path = Path.Combine(directory.FullName, "world.db");
+        try
+        {
+            using var store = new SqliteRunStore(path);
+            var runner = new WorldRunner(scenario, store, TimeProvider.System);
+            runner.Execute(new(Guid.NewGuid(), "month", null));
+            var occupied = runner.Current.World;
+            Assert.Single(occupied.Security!.Occupations ?? []);
+            var offer = new WorldCommand(Guid.NewGuid(), "peace-propose", null, Peace:
+                new("LYD", "LYD-01", occupied.Revision, TerritorialTerm.ReturnControl));
+            var proposed = runner.Execute(offer);
+            Assert.Equal(proposed, runner.Execute(offer));
+            Assert.Throws<InvalidOperationException>(() => runner.Execute(offer with
+            {
+                Id = Guid.NewGuid(), Peace = offer.Peace! with { ExpectedRevision = proposed.Revision }
+            }));
+
+            var restored = new WorldRunner(scenario, store, TimeProvider.System);
+            var recorded = Assert.Single(restored.Current.World.Security!.TerritorialOffers ?? []);
+            Assert.True(recorded.CanRespond);
+            var response = new WorldCommand(Guid.NewGuid(), "peace-accept", null, Peace:
+                new("ARV", "LYD-01", proposed.Revision, OfferId: offer.Id));
+            Assert.Throws<InvalidOperationException>(() => restored.Execute(response with
+            {
+                Peace = response.Peace! with { CountryId = "LYD" }
+            }));
+            Assert.Throws<InvalidOperationException>(() => restored.Execute(response with
+            {
+                Peace = response.Peace! with { OfferId = Guid.NewGuid() }
+            }));
+            var accepted = restored.Execute(response);
+            Assert.Equal(accepted, restored.Execute(response));
+            Assert.Single(restored.Current.World.Security!.Occupations ?? []);
+
+            var negotiating = new WorldRunner(scenario, store, TimeProvider.System);
+            negotiating.Execute(new(Guid.NewGuid(), "month", null));
+            var peace = negotiating.Current.World.Security!;
+            Assert.Empty(peace.Occupations ?? []);
+            Assert.DoesNotContain(peace.Administration ?? [], item => item.RegionId == "LYD-01");
+            var settled = Assert.Single(peace.TerritorialOffers ?? []);
+            Assert.True(settled.Accepted);
+            Assert.Equal(peace.Disputes.Single().PeaceOn, settled.SettledOn);
+            Assert.Contains(negotiating.Events(negotiating.Current.World.Date),
+                item => item.Id == settled.ResponseEventId && item.CauseId == recorded.EventId);
+            Assert.Contains(negotiating.Events(negotiating.Current.World.Date),
+                item => item.Type == "occupation_ended" && item.CauseId == settled.ResponseEventId);
+            Assert.Null(negotiating.Checkpoint(scenario.Start)!.World.Security!.TerritorialOffers);
+        }
+        finally
+        {
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, DefaultTimeout = 5 }.ToString());
+            SqliteConnection.ClearPool(connection);
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OccupationChangesControlThenPeaceTransfersOrRestoresTheRegion(bool cede)
+    {
+        var fixture = StrategicFixture();
+        var security = fixture.Security!;
+        var dispute = Assert.Single(security.Disputes);
+        var front = Assert.Single(dispute.Fronts) with { AllowCessionInPeace = cede };
+        var engine = new WorldEngine(fixture with { Security = security with { Disputes = [dispute with { Fronts = [front] }] } });
+        var occupied = Advance(engine, new DateOnly(2000, 1, 25));
+        var control = Assert.Single(occupied.Security!.Occupations ?? []);
+        Assert.Equal("LYD-01", control.RegionId);
+        Assert.Equal("ARV", control.Controller);
+        Assert.Equal("LYD", control.Sovereign);
+        Assert.Null(control.CessionOn);
+        Assert.Empty(occupied.Security.Administration ?? []);
+
+        var resumed = JsonSerializer.Deserialize<WorldState>(
+            JsonSerializer.Serialize(occupied, ScenarioLoader.JsonOptions), ScenarioLoader.JsonOptions)!;
+        resumed = engine.RestoreSecurity(resumed);
+        while (resumed.Date < new DateOnly(2000, 4, 1)) resumed = engine.Advance(resumed, false);
+        Assert.NotNull(Dispute(resumed).PeaceOn);
+        Assert.Empty(resumed.Security!.Occupations ?? []);
+        if (cede)
+        {
+            var transfer = Assert.Single(resumed.Security.Administration ?? []);
+            Assert.Equal("LYD", transfer.RecognizedTerritory);
+            Assert.Equal("ARV", transfer.Sovereign);
+            Assert.Equal("ARV", transfer.AccountingAuthority);
+            Assert.Equal(1, transfer.EffectiveOn.Day);
+        }
+        else Assert.Empty(resumed.Security.Administration ?? []);
+    }
+
+    [Fact]
+    public void FictionalIncidentsSpendOneGameUnitAndFeedTheCivilianSettlement()
+    {
+        var fixture = StrategicFixture();
+        var engine = new WorldEngine(fixture);
+        var history = Advance(engine, new DateOnly(2000, 1, 5)).Security!.StrategicHistory ?? [];
+        Assert.Collection(history, item => Assert.Equal(StrategicIncidentKind.Bombardment, item.Incident.Kind),
+            item => Assert.Equal(StrategicIncidentKind.NuclearUse, item.Incident.Kind));
+
+        var quieter = new WorldEngine(fixture with { Security = fixture.Security! with { StrategicIncidents = [] } });
+        var settled = Advance(engine, new DateOnly(2000, 2, 1));
+        var without = Advance(quieter, settled.Date);
+        Assert.Equal(history.ToArray(), settled.Security!.StrategicHistory!.Value.ToArray());
+        var impact = Assert.Single(settled.Security.CivilianImpacts ?? []);
+        var baseline = Assert.Single(without.Security!.CivilianImpacts ?? []);
+        Assert.True(impact.LastExposure > baseline.LastExposure);
+        Assert.Contains(settled.Events, item => item.Type == "conflict_civilian_impacts" && item.CauseId == history[^1].EventId);
+    }
+
+    [Fact]
     public void PublishedPersonnelTotalsReconcileWithEveryRegionalDeploymentAndService()
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
@@ -276,6 +596,27 @@ public sealed class SecurityTests
         Assert.Equal(0, february.Countries[1].CrisisInvestmentRisk);
         var april = Advance(longCrisis, new(2000, 4, 1));
         Assert.True(april.Countries[0].CrisisInvestmentRisk < Advance(longCrisis, new(2000, 3, 1)).Countries[0].CrisisInvestmentRisk);
+    }
+
+    [Fact]
+    public void DirectMediationChangesWillingnessToAcceptACeasefireDuringItsMandate()
+    {
+        var scenario = StrategicFixture();
+        var original = scenario.Security!;
+        var on = scenario.Start.AddDays(7);
+        var previous = Advance(new WorldEngine(scenario), on.AddDays(-1));
+        var dispute = Dispute(previous);
+        var battle = Assert.Single(dispute.Battles) with { ActiveDays = 7, ExhaustionA = 57, ExhaustionB = 57, RecentScores = [] };
+        previous = previous with { Security = previous.Security! with { Disputes = [dispute with { Battles = [battle] }] } };
+        var channel = new MediationChannel("neutral-talks", dispute.Id, "Neutral council", "Direct talks", on, on.AddDays(7), 10,
+            "https://example.invalid/mediation");
+        var mediated = new WorldEngine(scenario with { Security = original with { MediationChannels = [channel] } }).Advance(previous, false);
+        Assert.NotNull(Dispute(mediated).Battles.Single().CeasefireUntil);
+        Assert.Contains(mediated.Events, item => item.Type == "mediation_channel_opened");
+        var expired = channel with { From = on.AddDays(-7), Until = on };
+        var comparison = new WorldEngine(scenario with { Security = original with { MediationChannels = [expired] } }).Advance(previous, false);
+        Assert.Null(Dispute(comparison).Battles.Single().CeasefireUntil);
+        Assert.DoesNotContain(comparison.Events, item => item.Type == "mediation_channel_opened");
     }
 
     [Theory]
@@ -697,6 +1038,9 @@ public sealed class SecurityTests
     }
 
     private static DisputeState Dispute(WorldState state) => Assert.Single(state.Security!.Disputes);
+
+    private static Scenario StrategicFixture() =>
+        ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
 
     private static WorldState Advance(WorldEngine engine, DateOnly through)
     {

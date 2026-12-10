@@ -33,6 +33,19 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             records[group.Key] = old with { WeightedDays = old.WeightedDays + weight,
                 BattleIds = [.. old.BattleIds.Union(group.Select(item => item.BattleId))] };
         }
+        foreach (var group in (state.StrategicHistory ?? []).Where(item => item.Incident.On == date &&
+            _policies.ContainsKey(item.Incident.RegionId)).GroupBy(item => item.Incident.RegionId))
+        {
+            var strongest = group.MaxBy(item => item.Incident.Kind)!;
+            var weight = strongest.Incident.Kind == StrategicIncidentKind.NuclearUse ? 8 : 2;
+            var old = records.GetValueOrDefault(group.Key) ?? new(group.Key, 0, []);
+            records[group.Key] = old with
+            {
+                WeightedDays = old.WeightedDays + weight - weights.GetValueOrDefault(group.Key),
+                IncidentCauseId = strongest.EventId
+            };
+            weights[group.Key] = weight;
+        }
         var movements = (state.Displacement ?? []).ToDictionary(item => item.OriginRegionId, StringComparer.Ordinal);
         var losses = (state.CivilianCasualties ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         foreach (var entry in definitions)
@@ -99,10 +112,10 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 effects.Add(item.RegionId, new(productionLoss, treatmentLoss, extraCare, id, damage));
                 events.Add(new(id, type, date, _regions[item.RegionId], item.RegionId, "Conflict constrains civilian activity",
                     FormattableString.Invariant($"Production capacity fell {productionLoss:P1}, treatment capacity fell {treatmentLoss:P1} and {extraCare} additional treatments were requested. The capital stock lost {damage:P1} of its opening value."),
-                    item.LastCauseId));
+                    item.IncidentCauseId ?? item.LastCauseId));
             }
             return item with { WeightedDays = 0, LastExposure = effective >= 0.0001 ? effective : 0,
-                LastSettledMonth = month, LastCauseId = report ? id : null };
+                LastSettledMonth = month, LastCauseId = report ? id : null, IncidentCauseId = null };
         }).ToImmutableArray();
         var movement = (state.Displacement ?? []).Select(item =>
         {

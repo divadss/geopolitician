@@ -447,7 +447,7 @@ public sealed class ElectionCalendarTests
             catalog.Remove("institutionEvidenceFile");
             File.WriteAllText(Path.Combine(catalogs.FullName, "competitive-calendars.json"), catalog.ToJsonString());
             foreach (var file in new[] { "competitive-ballots.json", "leadership-2000.json", "assemblies-2000-supplement.json",
-                "security-2000.json", "armed-forces-1999.json" })
+                "security-2000.json", "armed-forces-1999.json", "vital-rates-2000.json" })
             {
                 File.Copy(Path.Combine(Path.GetDirectoryName(catalogPath)!, file), Path.Combine(catalogs.FullName, file));
             }

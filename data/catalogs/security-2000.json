@@ -1,5 +1,55 @@
 {
   "personnelCatalog": "armed-forces-1999.json",
+  "vitalRatesCatalog": "vital-rates-2000.json",
+  "tradeCases": [
+    {
+      "id": "ds202",
+      "title": "DS202 · United States safeguard measure on Korean line pipe",
+      "bodyId": "WTO",
+      "complainant": "KOR",
+      "respondent": "USA",
+      "availableOn": "2000-06-13",
+      "historicalRequest": true,
+      "source": "https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds202_e.htm"
+    },
+    {
+      "id": "caucasus-certification",
+      "title": "Import certification dispute",
+      "bodyId": "WTO",
+      "complainant": "GEO",
+      "respondent": "TUR",
+      "availableOn": "2000-06-01"
+    }
+  ],
+  "mediationChannels": [
+    {
+      "id": "oau-framework",
+      "disputeId": "ethiopia-eritrea-border",
+      "mediator": "Organization of African Unity",
+      "title": "Framework Agreement and Modalities for Implementation",
+      "from": "1999-07-14",
+      "until": "2000-06-18",
+      "politicalSupport": 10,
+      "source": "https://peacemaker.un.org/sites/default/files/document/files/2024/05/er20et000618agreementcessationofhostilitiesethiopiaeritrea.pdf"
+    }
+  ],
+  "periodEvidence": [
+    { "countryId": "PAN", "on": "1999-12-31", "kind": "Infrastructure handover",
+      "title": "The Panama Canal treaties concluded the withdrawal of United States forces and transferred the remaining former military property.",
+      "source": "https://www.govinfo.gov/content/pkg/GAOREPORTS-GAO-01-32/html/GAOREPORTS-GAO-01-32.htm" },
+    { "countryId": "ETH", "on": "2000-06-18", "kind": "Historical cessation of hostilities",
+      "title": "Ethiopia and Eritrea signed the Agreement on Cessation of Hostilities. The historical date is shown for comparison with the simulation.",
+      "source": "https://peacemaker.un.org/sites/default/files/document/files/2024/05/er20et000618agreementcessationofhostilitiesethiopiaeritrea.pdf" },
+    { "countryId": "ERI", "on": "2000-06-18", "kind": "Historical cessation of hostilities",
+      "title": "Ethiopia and Eritrea signed the Agreement on Cessation of Hostilities. The historical date is shown for comparison with the simulation.",
+      "source": "https://peacemaker.un.org/sites/default/files/document/files/2024/05/er20et000618agreementcessationofhostilitiesethiopiaeritrea.pdf" },
+    { "countryId": "ETH", "on": "2000-12-12", "kind": "Historical peace agreement",
+      "title": "Ethiopia and Eritrea signed the Algiers Peace Agreement. Its historical date is shown for comparison with the simulation.",
+      "source": "https://unmee.unmissions.org/en/algiers-peace-agreement" },
+    { "countryId": "ERI", "on": "2000-12-12", "kind": "Historical peace agreement",
+      "title": "Ethiopia and Eritrea signed the Algiers Peace Agreement. Its historical date is shown for comparison with the simulation.",
+      "source": "https://unmee.unmissions.org/en/algiers-peace-agreement" }
+  ],
   "defense": [
     {
       "countryId": "ETH", "activePersonnel": 325500, "budgetShare": 0.095069426826, "openingReadiness": 60,
@@ -140,6 +190,19 @@
     }
   ],
   "votingBodies": [
+    {
+      "id": "WTO",
+      "name": "World Trade Organization",
+      "source": "https://www.wto.org/english/thewto_e/acc_e/newmemb_e.htm",
+      "useHistoricalMembership": true,
+      "seats": [
+        { "countryId": "JOR", "from": "2000-04-11" },
+        { "countryId": "GEO", "from": "2000-06-14" },
+        { "countryId": "ALB", "from": "2000-09-08" },
+        { "countryId": "OMN", "from": "2000-11-09" },
+        { "countryId": "HRV", "from": "2000-11-30" }
+      ]
+    },
     {
       "id": "unsc",
       "name": "UN Security Council",

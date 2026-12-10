@@ -1,5 +1,7 @@
 # Data sources and coverage
 
+Rešeršní dávky a seznam chybějících dat mají vlastní [předávací složku pro práci bez buildu](../data/research/README.md).
+
 | Dataset | Coverage | Status |
 | --- | --- | --- |
 | Earth governments | 198 live governments and five geographic areas derived from 258 Natural Earth units | Modern reference geography with year-2000 administrative assignments |
@@ -20,6 +22,8 @@ The atlas covers modern administrative geometry. Some borders, territory labels,
 ## M3 opening world
 
 The opening date is 1 January 2000. The historical catalog changes the simulated government roster without replacing stable geographic IDs. Montenegro is included in the Federal Republic of Yugoslavia and Southern Sudan is included in Sudan. Each qualifying region keeps its opening accounts, converted into its government's active currency at the opening exchange relationship. UNMIK and UNTAET remain selectable administrations. The source polygons for both federal assignments are dissolved and checked against the exact exterior edges of their input polygons. Czechia displays four statutory opening regional names over the reference geometry. Sources and case-level provenance are in [world-2000-profile.json](../data/catalogs/world-2000-profile.json).
+
+The Autonomous Republic of Crimea and the special-status city of Sevastopol are Ukrainian first-level regions at the opening. The atlas derives both national outlines from the corrected regional assignments. The two regions use the hryvnia and their opening geography and economy reconcile to the Ukrainian and Russian national totals. [Constitution of Ukraine, Articles 133–134](https://unece.org/fileadmin/DAM/hlm/prgm/cph/experts/ukraine/ukr.constitution.e.pdf#page=42)
 
 The Czech opening atlas reverses the transfer of 25 municipalities to South Moravia and three to Olomouc on 1 January 2005. It also reverses the 21 cadastral transfers between regions on 1 January 2016 under Section 7 of Act 15/2015. The reconstruction uses the December 2015 cadastral archive for Brdy, Březina, Hradiště and Libavá. This recovers six cadastral units excluded from the current register. Both extracts use ČÚZK RÚIAN open data under CC BY 4.0. The importer preserves the Czech exterior. Population, land area, terrain and production continue to use existing opening estimates. [Act No. 387/2004](https://e-sbirka.gov.cz/sb/2004/387) · [Act No. 15/2015](https://e-sbirka.gov.cz/sb/2015/15) · [December 2015 RÚIAN archive](https://services.cuzk.gov.cz/vfr/201512/) · [Regional boundary import](M3.md#rebuild)
 
@@ -127,6 +131,16 @@ The atlas shows the 500 longest named rivers in the Natural Earth 1:10m source b
 Download the [Natural Earth v5.1.2 river GeoJSON](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_rivers_lake_centerlines.geojson) and regenerate the river layer from the repository root.
 
     node scripts/prepare-rivers.mjs <river-source.geojson>
+
+## Landscape and settlement layers
+
+The physical and combined maps show mountains, plateaus, deserts, lowlands, islands and water names at zoom levels suited to their map extent. The additional lakes layer loads at regional zoom. Settlements use points joined against the final ADM1 boundaries. Selecting one opens its mapped administrative region. The label and lake geometry is generalized reference geography. Dated reservoirs built after 1999 are excluded where the input records a build year. [Natural Earth physical labels](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-physical-labels/) · [Lakes](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-lakes/) · [Populated places](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-populated-places/) · [Public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/)
+
+To rebuild, extract Natural Earth v5.0.0 files `ne_10m_geography_regions_polys`, `ne_10m_geography_regions_points` and `ne_10m_lakes` under `landscapes`, `regions` and `lakes` respectively. Extract `ne_50m_populated_places_simple` under `cities`. Run the following after building the final region and river files. The locally selected world and Czech labels are maintained in `data/inputs/landscape-labels.geojson`.
+
+```powershell
+node scripts/prepare-map-reference.mjs .local/map-reference .local/map-reference/node_modules/mapshaper/bin/mapshaper
+```
 
 ## Historical transport infrastructure
 
@@ -341,3 +355,15 @@ The political palette assigns a unique RGB color globally and prioritizes contra
 Source datasets and methods are recorded here. The application displays the current selected simulation state, with a separate optional layer for historical transport facilities.
 
 [World Bank indicator API](https://datahelpdesk.worldbank.org/knowledgebase/articles/898599-indicator-api-queries) · [Unicode CLDR](https://unicode.org/reports/tr35/tr35.html) · [Regimes of the World from Our World in Data](https://ourworldindata.org/grapher/political-regime) · [Taiwan GDP](https://ws.dgbas.gov.tw/001/Upload/464/relfile/10866/235856/nie.pdf#page=2) · [Taiwan economic indicators](https://www.moeaea.gov.tw/ecw/main/content/wHandMenuFile.ashx?file_id=1473#page=1)
+
+## Historical birth and death rates
+
+The offline catalog in `data/catalogs/vital-rates-2000.json` contains the 237 country and area estimates from the United Nations Department of Economic and Social Affairs, Population Division, *World Population Prospects 2024*. The catalog uses the 2000 values of CBR and CDR, which express annual births and deaths per 1,000 residents. Model regions with a separate statistical area use its series. Other regions use their government's series. Explicit aliases match model IDs to UN statistical areas, including the shared Caribbean Netherlands series and the Southern Sudan estimates within the opening Sudan government. These mappings select demographic sources. Sovereignty and population at the opening date come from the atlas and opening scenario. [UN data and documentation](https://population.un.org/wpp/) · [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/)
+
+Rebuild the catalog from the UN demographic indicators CSV or CSV.GZ file with the following command.
+
+```text
+node scripts/prepare-vital-rates-2000.mjs WPP2024_Demographic_Indicators_Medium.csv.gz
+```
+
+Monthly values in the game are modeled counts based on current residents and the fixed 2000 rates. Fractional counts carry over to the next month. Existing saves apply the catalog from the next monthly settlement. The opening audit checks demographic coverage and the first month's settlement.

@@ -106,6 +106,7 @@ internal sealed record ServiceIndicators(double? EducationCoverage, double? Heal
 
 internal sealed record RouteEndpoint(string Id, string Name, double Longitude, double Latitude);
 internal sealed record CivicMarkerView(string Id, RouteEndpoint Territory, string Kind, string Status);
+internal sealed record NuclearReserveView(RouteEndpoint Territory, int Available);
 internal sealed record BattleMarkerEntry(string Id, string War, string Status);
 internal sealed record BattleMarkerView(string Id, RouteEndpoint Territory, string Status, int Count, IReadOnlyList<BattleMarkerEntry> Battles);
 internal sealed record MilitaryMarkerView(string CountryId, string Country, string Flag, RouteEndpoint Territory,
@@ -125,7 +126,8 @@ internal sealed record WorldView(
     IReadOnlyList<EnergyRouteView> EnergyRoutes, FoodMarketView? FoodMarket, IReadOnlyList<PassengerRouteView> PassengerRoutes,
     IReadOnlyList<HealthcareRouteView> HealthcareRoutes, CivilTransportView? CivilTransport, IReadOnlyList<CivicMarkerView> CivicMarkers,
     IReadOnlyList<BattleMarkerView> BattleMarkers, IReadOnlyList<MilitaryMarkerView> MilitaryMarkers,
-    IReadOnlyList<RegionalAdministration> Administration);
+    IReadOnlyList<RegionalAdministration> Administration, IReadOnlyList<RegionalOccupation> Occupations,
+    IReadOnlyList<NuclearReserveView> NuclearReserves);
 
 internal static class WorldViews
 {
@@ -403,10 +405,11 @@ internal static class WorldViews
             .Select(group => group.OrderByDescending(issue => issue.Timeline[^1].Date).ThenBy(issue => issue.Id, StringComparer.Ordinal).First())
             .Select(issue => new CivicMarkerView(issue.Id, territories[issue.RegionId], issue.Timeline[^1].Kind, issue.Status)).ToArray();
         var battleMarkers = world.Security?.Disputes.SelectMany(dispute => dispute.Battles.Select(battle => (dispute.Name, Battle: battle)))
-            .Where(item => item.Battle.ClosedOn is null).GroupBy(item => item.Battle.RegionId, StringComparer.Ordinal)
+            .Where(item => item.Battle is { ClosedOn: null, CeasefireUntil: null, Suspended: false })
+            .GroupBy(item => item.Battle.RegionId, StringComparer.Ordinal)
             .Select(group =>
             {
-                var battles = group.OrderBy(item => item.Battle.CeasefireUntil is not null).ThenBy(item => item.Battle.Id, StringComparer.Ordinal)
+                var battles = group.OrderBy(item => item.Battle.IsStalemate).ThenBy(item => item.Battle.Id, StringComparer.Ordinal)
                     .Select(item => new BattleMarkerEntry(item.Battle.Id, item.Name, item.Battle.Status)).ToArray();
                 return new BattleMarkerView(battles[0].Id, territories[group.Key], battles[0].Status, battles.Length, battles);
             }).ToArray() ?? [];
@@ -414,7 +417,7 @@ internal static class WorldViews
         var administration = world.Security?.Administration ?? [];
         if (administration.Any(item => item.AccountingAuthority != item.RecognizedTerritory))
         {
-            var balances = countries.ToDictionary(item => item.Id, item => new AccountingTerritoryView(item.Population, item.NominalOutput, item.FoodStock),
+            var balances = countries.ToDictionary(item => item.Id, item => new AccountingTerritoryView(item.PresentPopulation, item.NominalOutput, item.FoodStock),
                 StringComparer.Ordinal);
             var population = scenario.Countries.SelectMany(item => item.Regions).ToDictionary(item => item.Id, item => item.Population, StringComparer.Ordinal);
             var entries = world.Regions.ToDictionary(item => item.Id, StringComparer.Ordinal);
@@ -424,7 +427,7 @@ internal static class WorldViews
             {
                 if (item.AccountingAuthority == item.RecognizedTerritory) continue;
                 var region = entries[item.RegionId];
-                var people = population[item.RegionId];
+                var people = Math.Max(0, population[item.RegionId] + presence.GetValueOrDefault(item.RegionId));
                 Adjust(item.RecognizedTerritory, -1);
                 Adjust(item.AccountingAuthority, 1);
                 void Adjust(string id, int sign)
@@ -442,7 +445,9 @@ internal static class WorldViews
         return new(run.RunId, run.BranchId, world.Date, world.Revision, historical, run.Paused, run.Speed,
             (double)run.ClockRemainder / SimulationClock.Day, achieved, countries,
             runner.Events(world.Date).Select(item => DescribeEvent(scenario, item)).ToArray(), routes, foodMarket,
-            passengerRoutes, healthcareRoutes, civilTransport, civicMarkers, battleMarkers, militaryMarkers, administration);
+            passengerRoutes, healthcareRoutes, civilTransport, civicMarkers, battleMarkers, militaryMarkers, administration,
+            world.Security?.Occupations ?? [], (scenario.Security?.NuclearReserves ?? []).Select(item =>
+                new NuclearReserveView(territories[item.RegionId], SecurityViews.AvailableReserve(item, world.Security))).ToArray());
 
         (RouteEndpoint From, RouteEndpoint To) Endpoints(string traffic, string source, string destination)
         {

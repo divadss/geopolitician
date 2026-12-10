@@ -80,10 +80,32 @@ public sealed class WorldRunner
 
     public static bool IsValid(WorldCommand command) => command.Id != Guid.Empty && command.Kind switch
     {
-        "speed" => command.Speed is { } speed && SimulationClock.IsValidSpeed(speed),
-        "play" or "pause" or "step" or "month" => command.Speed is null,
+        "speed" => command is { Army: null, Peace: null, Trade: null, Speed: { } speed } && SimulationClock.IsValidSpeed(speed),
+        "play" or "pause" or "step" or "month" => command is { Speed: null, Army: null, Peace: null, Trade: null },
+        "army-move" or "army-split" or "army-merge" => command is { Speed: null, Peace: null, Trade: null } && ValidArmyOrder(command),
+        "peace-propose" or "peace-accept" or "peace-decline" => command is { Speed: null, Army: null, Trade: null } && ValidPeaceOrder(command),
+        "trade-request" or "trade-reply" or "trade-talk" or "trade-agree" or "trade-panel" =>
+            command is { Speed: null, Army: null, Peace: null, Trade: { ExpectedRevision: >= 0 } order } &&
+            !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.CaseId),
         _ => false
     };
+
+    private static bool ValidArmyOrder(WorldCommand command) =>
+        command.Army is { } order && order.ExpectedRevision >= 0 &&
+        !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.FormationId) && command.Kind switch
+        {
+            "army-move" => !string.IsNullOrWhiteSpace(order.DestinationRegionId) && order.Personnel is null && order.MergeWith is null,
+            "army-split" => order.DestinationRegionId is null && order.Personnel > 0 && order.MergeWith is null,
+            "army-merge" => order.DestinationRegionId is null && order.Personnel is null && !string.IsNullOrWhiteSpace(order.MergeWith),
+            _ => false
+        };
+
+    private static bool ValidPeaceOrder(WorldCommand command) =>
+        command.Peace is { } order && order.ExpectedRevision >= 0 &&
+        !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.RegionId) &&
+        (command.Kind == "peace-propose"
+            ? order.Term is { } term && Enum.IsDefined(term) && order.OfferId is null
+            : order.Term is null && order.OfferId is { } id && id != Guid.Empty);
 
     public CommandResult Execute(WorldCommand command)
     {
@@ -102,6 +124,21 @@ public sealed class WorldRunner
                     throw new InvalidOperationException("The command identifier is already in use.");
                 }
                 return entry.Result;
+            }
+
+            if (command.Army is not null || command.Peace is not null || command.Trade is not null)
+            {
+                if (!_current.Paused) throw new InvalidOperationException("Pause the world before issuing an order or negotiating.");
+                var ordered = command switch
+                {
+                    { Army: not null } => _engine.OrderArmy(_current.World, command),
+                    { Peace: not null } => _engine.NegotiatePeace(_current.World, command),
+                    _ => _engine.OrderTrade(_current.World, command)
+                };
+                var next = _current with { World = ordered };
+                _store.Commit(next, [], ordered.Events, command);
+                _current = next;
+                return new(command.Id, ordered.Revision, ordered.Date);
             }
 
             if (!_current.Paused && command.Kind is "step" or "month")

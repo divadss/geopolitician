@@ -2090,3 +2090,13 @@ The institutional opening catalog covers 17 organizations. The UN, WTO, OAS and 
 The opening profile records 197 documented monetary authority situations and 15 separately documented banknote issuers. It distinguishes Singapore’s monetary authority from its note board and records the historical euro alongside period cash in Monaco, San Marino and Vatican City. The opening valuation and existing saves use the same currency definitions. [Opening monetary evidence](M3.md#rebuild)
 
 The opening economy uses published 2000 census shares for 47 Japanese prefectures and 51 U.S. jurisdictions. Regional population, workforce, opening output and modeled energy demand use the calibrated distribution. Save generation 10 starts on 1 January 2000 with the revised opening values. [Census sources and calibration](M3.md#rebuild)
+
+### 2026-12-10 · German opening population
+
+The opening economy uses official year-end 1999 population shares for all 16 German Länder. The allocation preserves the national opening estimate and recalibrates regional workforce, output and modeled energy demand. The offline audit checks the published estimates alongside the two census groups. Save generation 12 starts on 1 January 2000 with the revised opening values. [Population sources and calibration](M3.md#rebuild)
+
+### 2026-12-10 · M0 atlas layers and Crimea at the opening
+
+The physical atlas includes zoom-dependent landscape and hydrographic names and detailed lakes. The optional settlements layer opens the administrative region at a named point. The physical view can hide political borders and names independently. The layer controls leave time and territory selection in place. [Map sources and rebuild](DATA.md#landscape-and-settlement-layers)
+
+Crimea and Sevastopol open as Ukrainian regions in the map, atlas directory and economy. The national polygons use the original shared exterior edges, and the two regions have hryvnia accounts. Save generation 13 applies the corrected opening state. [Constitution of Ukraine, Articles 133–134](https://unece.org/fileadmin/DAM/hlm/prgm/cph/experts/ukraine/ukr.constitution.e.pdf#page=42)
