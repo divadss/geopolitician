@@ -20,6 +20,53 @@
     "minimumLiquidityRatio": 0.1,
     "monthlyPrincipalShare": 0.008,
     "monthlyDefaultShare": 0.002,
-    "monthlyWriteOffShare": 0.01
+    "monthlyWriteOffShare": 0.01,
+    "evidence": [
+      {
+        "on": "2000-06-14", "title": "Deposit run intensifies",
+        "detail": "IPB reported a decline in deposits totaling CZK 17,000 million from 12 to 14 June. Withdrawals included cash and transfers to other banks.",
+        "source": "https://www.cnb.cz/export/sites/cnb/cs/dohled-financni-trh/.galleries/download/Zprava_pro_PS_IPB_cerven_2000.pdf#page=24"
+      },
+      {
+        "on": "2000-06-16", "title": "IPB placed under conservatorship",
+        "detail": "The Czech National Bank appointed a conservator and guaranteed deposits and bond claims recorded on that date, including interest.",
+        "source": "https://www.cnb.cz/en/cnb-news/press-releases/Conservatorship-imposed-at-IPB"
+      },
+      {
+        "on": "2000-06-16", "title": "First emergency liquidity loan",
+        "detail": "The Czech National Bank provided IPB with CZK 7,352 million in short-term funding.",
+        "source": "https://uohs.gov.cz/cs/verejna-podpora/sbirky-rozhodnuti/detail-4569.html"
+      },
+      {
+        "on": "2000-06-18", "title": "Second liquidity agreement signed",
+        "detail": "The agreement authorized another short-term loan to support IPB's liquidity.",
+        "source": "https://uohs.gov.cz/cs/verejna-podpora/sbirky-rozhodnuti/detail-4569.html"
+      },
+      {
+        "on": "2000-06-19", "title": "Second emergency liquidity loan",
+        "detail": "The Czech National Bank provided the second loan, for CZK 3,200 million.",
+        "source": "https://uohs.gov.cz/cs/verejna-podpora/sbirky-rozhodnuti/detail-4569.html"
+      },
+      {
+        "on": "2000-06-19", "title": "ČSOB takes over IPB",
+        "detail": "ČSOB assumed operational control of IPB and received its assets and liabilities. The Czech National Bank agreed to indemnify ČSOB for specified claims related to the acquisition.",
+        "source": "https://www.cnb.cz/export/sites/cnb/en/about_cnb/.galleries/performance/annual_reports/download/vz_2000_en.pdf#page=24"
+      },
+      {
+        "on": "2000-06-19", "title": "Finance Ministry guarantees the transfer agreement",
+        "detail": "The Finance Ministry and ČSOB signed a state guarantee that included arrangements to transfer specified IPB assets to the consolidation bank.",
+        "source": "https://www.mfcr.cz/assets/attachments/Informace-zadost-106_2022-02-16_Info-106-99-MF-3498-2022-48.pdf#page=2"
+      },
+      {
+        "on": "2000-06-23", "title": "State guarantees specified indemnity losses",
+        "detail": "The government guaranteed specified losses of the Czech National Bank arising from indemnity claims for commitments missing from IPB's accounts.",
+        "source": "https://www.cnb.cz/export/sites/cnb/en/about_cnb/.galleries/performance/annual_reports/download/vz_2000_en.pdf#page=24"
+      },
+      {
+        "on": "2000-12-31", "title": "Year-end contingent liabilities",
+        "detail": "The CNB recorded CZK 54,200 million under its guarantee to IPB creditors and CZK 7,945 million in reported indemnity claims covered by a corresponding state guarantee.",
+        "source": "https://www.cnb.cz/export/sites/cnb/en/about_cnb/.galleries/performance/annual_reports/download/vz_2000_en.pdf#page=24"
+      }
+    ]
   }
 ]

@@ -464,8 +464,16 @@ public sealed class WorldEngine
                 : satisfaction - 8;
             var approval = Economy.Adjust(previous.GovernmentSupport, approvalTarget, 0.35);
             var interest = previous.Debt * (Math.Pow(1 + currency.PolicyRate, 1.0 / 12) - 1);
+            var bankIntervention = bank?.Intervention;
+            var equityPurchase = bankIntervention?.PublicEquityPurchase ?? 0;
             var budget = Economy.SettleBudget(incomeTax + salesTax, publicConsumption, transfers, interest,
-                previous.Debt, previous.Budget?.Cash ?? 0);
+                previous.Debt, (previous.Budget?.Cash ?? 0) - (bankIntervention?.TreasuryCashUsed ?? 0));
+            budget = budget with
+            {
+                NewBorrowing = budget.NewBorrowing + (bankIntervention?.TreasuryDebtIssued ?? 0),
+                BankEquityPurchase = equityPurchase,
+                PublicBankEquityCost = (previous.Budget?.PublicBankEquityCost ?? 0) + equityPurchase
+            };
             var updated = previous with { GovernmentSupport = approval, CrisisInvestmentRisk = investmentRisk };
             // Legislative ballots use the approval available before the accounting period closes.
             if (hasState) updated = ElectionCalendar.Advance(updated, definition, date, events, previous.GovernmentSupport);
@@ -516,6 +524,7 @@ public sealed class WorldEngine
             countries[index] = countries[index] with { Banking = accounts };
         }
         var settledCountries = countries.MoveToImmutable();
+        currencies = CloseMonetaryFacilities(currencies, settledCountries, date);
         var migration = _migration?.Close(state, funded, month, date, events) ?? state.Migration;
         var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration) : null;
         var technology = _technology.Close(state, regions, month, energyFlows, movedRegions);
@@ -546,14 +555,50 @@ public sealed class WorldEngine
             referenceOutput += reference * conversion;
             lostOutput += Math.Max(0, reference - current.RealOutput) * conversion;
         }
-        var previous = state.Countries[countryIndex].Banking ?? model.Open();
+        var government = state.Countries[countryIndex];
+        var previous = government.Banking ?? model.Open();
         var loss = referenceOutput > 0 ? Math.Clamp(lostOutput / referenceOutput, 0, 1) : 0;
-        return (model.Prepare(previous, month, currency.PolicyRate, totalSurplus, loss), surpluses, totalSurplus);
+        var treasuryCash = government.Institutions?.HasState == false ? (double?)null : government.Budget?.Cash ?? 0;
+        return (model.Prepare(previous, month, currency.PolicyRate, totalSurplus, loss, treasuryCash), surpluses, totalSurplus);
+    }
+
+    private ImmutableArray<CurrencyState> CloseMonetaryFacilities(ImmutableArray<CurrencyState> currencies,
+        ImmutableArray<CountryState> countries, DateOnly date)
+    {
+        var balances = new Dictionary<int, (double Principal, double InterestDue, double InterestPaid)>();
+        for (var index = 0; index < countries.Length; index++)
+        {
+            if (countries[index].Banking is not { Facility: { } facility } bank ||
+                bank.Balance.CentralBankBorrowing == 0 && bank.Balance.CentralBankInterestPayable == 0 &&
+                facility.InterestPaid == 0) continue;
+            var currency = _countryCurrencies[index];
+            var accession = _datedCurrencyConversions.LastOrDefault(item => item.Currency == currency && item.On <= date);
+            var (authority, ratio) = accession.Ratio > 0 ? (accession.Anchor, accession.Ratio) : (currency, 1d);
+            var total = balances.GetValueOrDefault(authority);
+            balances[authority] = (total.Principal + bank.Balance.CentralBankBorrowing / ratio,
+                total.InterestDue + bank.Balance.CentralBankInterestPayable / ratio, total.InterestPaid + facility.InterestPaid / ratio);
+        }
+        if (balances.Count == 0 && currencies.All(item => item.LiquidityFacility is null)) return currencies;
+        return [.. currencies.Select((currency, index) => currency with
+        {
+            LiquidityFacility = balances.TryGetValue(index, out var amount)
+                ? new(amount.Principal, amount.InterestDue, amount.Principal - amount.InterestPaid,
+                    amount.InterestPaid + amount.InterestDue) : null
+        })];
     }
 
     private static void PublishBankStress(CountryState country, BankingState bank, DateOnly date,
         ImmutableArray<WorldEvent>.Builder events)
     {
+        if (bank.Flows?.Intervention is { } support)
+        {
+            if (support.LiquidityDrawn > 0)
+                events.Add(new(EventId(date, "bank_facility_drawn", country.Id), "bank_facility_drawn", date,
+                    country.Id, null, "Banks draw central bank liquidity", "The monetary authority granted a secured loan to the banking sector.", null));
+            if (support.PublicEquityPurchase > 0)
+                events.Add(new(EventId(date, "bank_recapitalized", country.Id), "bank_recapitalized", date,
+                    country.Id, null, "Treasury acquires bank equity", "Treasury cash and authorized bond proceeds fund the equity purchase.", null));
+        }
         if (bank.CapitalConstrained && country.Banking?.CapitalConstrained != true)
             events.Add(new(EventId(date, "bank_capital_shortfall", country.Id), "bank_capital_shortfall", date,
                 country.Id, null, "Bank capital falls below the lending threshold",
@@ -566,6 +611,10 @@ public sealed class WorldEngine
             events.Add(new(EventId(date, "bank_liquidity_recovery", country.Id), "bank_liquidity_recovery", date,
                 country.Id, null, "Bank liquidity recovers",
                 "The sector can meet withdrawal requests and has liquidity available to support new credit.", null));
+        if (country.Banking is { CapitalConstrained: true } && !bank.CapitalConstrained)
+            events.Add(new(EventId(date, "bank_capital_recovery", country.Id), "bank_capital_recovery", date,
+                country.Id, null, "Bank capital recovers",
+                "Bank capital is above the lending threshold.", null));
     }
 
     private SecurityState SettleReconstructionGrants(SecurityState security, WorldState previous, RegionState[] regions,

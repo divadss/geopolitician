@@ -40,7 +40,8 @@ public sealed record CapitalRecoveryAccounts(double Unrestored, double Restored,
 
 public sealed record BudgetAccounts(
     double Revenue, double PublicConsumption, double Transfers, double Interest,
-    double NewBorrowing, double PrincipalRepaid, double Cash)
+    double NewBorrowing, double PrincipalRepaid, double Cash, double BankEquityPurchase = 0,
+    double PublicBankEquityCost = 0)
 {
     public double PrimaryBalance => Revenue - PublicConsumption - Transfers;
     public double Balance => PrimaryBalance - Interest;

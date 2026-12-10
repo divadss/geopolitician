@@ -1,0 +1,691 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-finance-events",
+  "batch_id": "cze-ipb-liquidity-and-guarantees",
+  "state": "ready",
+  "summary": "Doložená čerpání likvidity při krizi IPB, časová osa převzetí ČSOB, státní a centrální záruky a první vykázané platby za převedená aktiva a ze státních záruk.",
+  "sources": [
+    {
+      "id": "cnb-mf-ipb-report",
+      "publisher": "Česká národní banka a Ministerstvo financí ČR",
+      "title": "Zpráva pro Poslaneckou sněmovnu o příčinách nucené správy IPB a jejím prodeji ČSOB",
+      "url": "https://www.cnb.cz/export/sites/cnb/cs/dohled-financni-trh/.galleries/download/Zprava_pro_PS_IPB_cerven_2000.pdf#page=24",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cnb-conservatorship",
+      "publisher": "Česká národní banka",
+      "title": "Conservatorship imposed at IPB",
+      "url": "https://www.cnb.cz/en/cnb-news/press-releases/Conservatorship-imposed-at-IPB",
+      "published_on": "2000-06-16",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cnb-takeover",
+      "publisher": "Česká národní banka",
+      "title": "CSOB acquires IPB´s business",
+      "url": "https://www.cnb.cz/en/cnb-news/press-releases/CSOB-acquires-IPBs-business",
+      "published_on": "2000-06-19",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "uohs-liquidity",
+      "publisher": "Úřad pro ochranu hospodářské soutěže",
+      "title": "Rozhodnutí VP/S164/03-160 – ČNB, úvěr pro IPB",
+      "url": "https://uohs.gov.cz/cs/verejna-podpora/sbirky-rozhodnuti/detail-4569.html",
+      "published_on": "2004-03-31",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cnb-annual-2000",
+      "publisher": "Česká národní banka",
+      "title": "Annual Report 2000",
+      "url": "https://www.cnb.cz/export/sites/cnb/en/about_cnb/.galleries/performance/annual_reports/download/vz_2000_en.pdf#page=24",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "mf-ipb-payments",
+      "publisher": "Ministerstvo financí ČR",
+      "title": "Odpověď MF-3498/2022/48, převody a platby v souvislosti s IPB",
+      "url": "https://www.mfcr.cz/assets/attachments/Informace-zadost-106_2022-02-16_Info-106-99-MF-3498-2022-48.pdf#page=2",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "ipb-deposits-at-march-close",
+      "record_set": "ipb-liquidity-observations",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.primary-deposits",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-03-31",
+        "end": "2000-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 227200,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-mf-ipb-report",
+          "locator": "§ 5, objem primárních vkladů k 31. březnu 2000"
+        }
+      ]
+    },
+    {
+      "id": "ipb-early-deposit-decline",
+      "record_set": "ipb-liquidity-observations",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.primary-deposits.net-decline",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-20",
+        "end": "2000-03-12",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 23100,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-mf-ipb-report",
+          "locator": "§ 5.2, pokles primárních vkladů od 20. února do 12. března"
+        }
+      ]
+    },
+    {
+      "id": "ipb-deposit-decline-june-12",
+      "record_set": "ipb-liquidity-observations",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.deposits.net-decline",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-12",
+        "end": "2000-06-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4500,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-mf-ipb-report",
+          "locator": "§ 5.2, jednotlivý den 12. června"
+        }
+      ],
+      "notes": "Pokles vkladů na úrovni IPB zahrnuje hotovostní i bezhotovostní odliv. Nesmí se zaměnit se změnou vkladů celého bankovního sektoru."
+    },
+    {
+      "id": "ipb-deposit-decline-june-13",
+      "record_set": "ipb-liquidity-observations",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.deposits.net-decline",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-13",
+        "end": "2000-06-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6000,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-mf-ipb-report",
+          "locator": "§ 5.2, jednotlivý den 13. června"
+        }
+      ],
+      "notes": "Pokles vkladů na úrovni IPB zahrnuje hotovostní i bezhotovostní odliv. Nesmí se zaměnit se změnou vkladů celého bankovního sektoru."
+    },
+    {
+      "id": "ipb-deposit-decline-june-14",
+      "record_set": "ipb-liquidity-observations",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.deposits.net-decline",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-14",
+        "end": "2000-06-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6500,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-mf-ipb-report",
+          "locator": "§ 5.2, jednotlivý den 14. června"
+        }
+      ],
+      "notes": "Pokles vkladů na úrovni IPB zahrnuje hotovostní i bezhotovostní odliv. Nesmí se zaměnit se změnou vkladů celého bankovního sektoru."
+    },
+    {
+      "id": "ipb-cash-withdrawals-june-15",
+      "record_set": "ipb-liquidity-observations",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.deposits.cash-withdrawals",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-15",
+        "end": "2000-06-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1600,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-mf-ipb-report",
+          "locator": "§ 5.2, předběžně známá část hotovostních výběrů 15. června"
+        }
+      ],
+      "notes": "Předběžná částka. Bezhotovostní převody v tomto údaji chybí."
+    },
+    {
+      "id": "ipb-clearing-reserve-june-15",
+      "record_set": "ipb-liquidity-observations",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.clearing-account.balance",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-06-15",
+        "end": "2000-06-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3200,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-mf-ipb-report",
+          "locator": "§ 5.2, zůstatek clearingového účtu 15. června"
+        }
+      ]
+    },
+    {
+      "id": "ipb-conservatorship",
+      "record_set": "ipb-chronology",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.conservatorship",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-16",
+        "end": "2000-06-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "ČNB zavedla v IPB nucenou správu",
+      "citations": [
+        {
+          "source_id": "cnb-conservatorship",
+          "locator": "Tisková zpráva ze 16. června 2000"
+        }
+      ]
+    },
+    {
+      "id": "ipb-depositor-guarantee",
+      "record_set": "ipb-guarantees",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.guarantee.coverage",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-16",
+        "end": "2000-06-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 100,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "cnb-conservatorship",
+          "locator": "Rozsah záruky vyhlášené 16. června 2000"
+        }
+      ],
+      "notes": "Závazky z vkladů a evidovaných dluhopisů včetně příslušného úroku. Záruka je podmíněný závazek."
+    },
+    {
+      "id": "ipb-loan-i-disbursed",
+      "record_set": "ipb-loan-i",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.emergency-loan.disbursed",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-16",
+        "end": "2000-06-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7352,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "uohs-liquidity",
+          "locator": "§ IV.5 Druh a forma podpory, Smlouva o úvěru I"
+        }
+      ]
+    },
+    {
+      "id": "ipb-loan-ii-signed",
+      "record_set": "ipb-loan-ii",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.emergency-loan.agreement-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-18",
+        "end": "2000-06-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-06-18",
+      "citations": [
+        {
+          "source_id": "uohs-liquidity",
+          "locator": "§ IV.5 Druh a forma podpory, Smlouva o úvěru II"
+        }
+      ]
+    },
+    {
+      "id": "ipb-loan-ii-disbursed",
+      "record_set": "ipb-loan-ii",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.emergency-loan.disbursed",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-19",
+        "end": "2000-06-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3200,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "uohs-liquidity",
+          "locator": "§ IV.5 Druh a forma podpory, Smlouva o úvěru II"
+        }
+      ]
+    },
+    {
+      "id": "ipb-csob-takeover",
+      "record_set": "ipb-chronology",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.transfer.operational-control",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-19",
+        "end": "2000-06-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "ČSOB přebírá činnost, aktiva a pasiva IPB",
+      "citations": [
+        {
+          "source_id": "cnb-takeover",
+          "locator": "Rozhodné datum v oznámení z 19. června 2000"
+        }
+      ]
+    },
+    {
+      "id": "ipb-cnb-indemnity",
+      "record_set": "ipb-guarantees",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.indemnity.authorized",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-19",
+        "end": "2000-06-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "ČNB se zavázala odškodnit ČSOB za stanovené ztráty z převzetí IPB",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Hospodaření ČNB, Smlouva a slib odškodnění"
+        }
+      ]
+    },
+    {
+      "id": "ipb-mf-to-csob-guarantee",
+      "record_set": "ipb-guarantees",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.treasury-guarantee.authorized",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-19",
+        "end": "2000-06-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ministerstvo financí a ČSOB uzavřely Smlouvu a státní záruku",
+      "citations": [
+        {
+          "source_id": "mf-ipb-payments",
+          "locator": "Odstavec o smlouvě s ČSOB a převodu aktiv na KOB"
+        }
+      ]
+    },
+    {
+      "id": "ipb-mf-to-cnb-guarantee",
+      "record_set": "ipb-guarantees",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.treasury-guarantee.authorized",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-23",
+        "end": "2000-06-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Stát se zavázal krýt stanovenou část ztrát ČNB ze slibu odškodnění",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Hospodaření ČNB, státní záruka z 23. června"
+        }
+      ]
+    },
+    {
+      "id": "ipb-depositor-guarantee-outstanding",
+      "record_set": "ipb-guarantees",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.guarantee.outstanding",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 54200,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Hospodaření ČNB, podrozvahový stav záruky pro věřitele IPB"
+        }
+      ],
+      "notes": "Podmíněný závazek ke konci roku."
+    },
+    {
+      "id": "ipb-indemnity-reported-claims",
+      "record_set": "ipb-guarantees",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.indemnity.reported-claims",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7945,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Hospodaření ČNB, vykázané případy pod Slibem odškodnění"
+        }
+      ],
+      "notes": "Stejná částka je vykázána jako poskytnutá a přijatá záruka. Tyto dvě strany nelze sčítat."
+    },
+    {
+      "id": "ipb-asset-purchase-2000",
+      "record_set": "ipb-annual-outturns",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.asset-purchase.paid",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2970.8,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "mf-ipb-payments",
+          "locator": "Tabulka č. 1, rok 2000"
+        }
+      ],
+      "notes": "Výdaj ČKA/KOB vůči ČSOB výměnou za postoupená aktiva. Pro celkový fiskální dopad je potřeba dohledat také realizované výnosy z těchto aktiv."
+    },
+    {
+      "id": "ipb-asset-purchase-2001",
+      "record_set": "ipb-annual-outturns",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.asset-purchase.paid",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25746.4,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "mf-ipb-payments",
+          "locator": "Tabulka č. 1, rok 2001"
+        }
+      ],
+      "notes": "Výdaj ČKA/KOB vůči ČSOB výměnou za postoupená aktiva. Pro celkový fiskální dopad je potřeba dohledat také realizované výnosy z těchto aktiv."
+    },
+    {
+      "id": "ipb-asset-purchase-2002",
+      "record_set": "ipb-annual-outturns",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.asset-purchase.paid",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 84806.1,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "mf-ipb-payments",
+          "locator": "Tabulka č. 1, rok 2002"
+        }
+      ],
+      "notes": "Výdaj ČKA/KOB vůči ČSOB výměnou za postoupená aktiva. Pro celkový fiskální dopad je potřeba dohledat také realizované výnosy z těchto aktiv."
+    },
+    {
+      "id": "ipb-asset-purchase-2003",
+      "record_set": "ipb-annual-outturns",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.asset-purchase.paid",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 57569.4,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "mf-ipb-payments",
+          "locator": "Tabulka č. 1, rok 2003"
+        }
+      ],
+      "notes": "Výdaj ČKA/KOB vůči ČSOB výměnou za postoupená aktiva. Pro celkový fiskální dopad je potřeba dohledat také realizované výnosy z těchto aktiv."
+    },
+    {
+      "id": "ipb-guarantee-paid-csob-2003",
+      "record_set": "ipb-annual-outturns",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.treasury-guarantee.paid-to-bank",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.1,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "mf-ipb-payments",
+          "locator": "Tabulka č. 2, rok 2003"
+        }
+      ]
+    },
+    {
+      "id": "ipb-guarantee-paid-cnb-2003",
+      "record_set": "ipb-annual-outturns",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika, případ Investiční a Poštovní banky",
+        "mapping": "source-narrower"
+      },
+      "metric": "banking.treasury-guarantee.paid-to-authority",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2000,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "mf-ipb-payments",
+          "locator": "Tabulka č. 4, rok 2003"
+        }
+      ],
+      "notes": "Výpis pokračuje na následující straně; 2003 je první vykázaný rok, hodnota je 2 000 milionů Kč."
+    }
+  ],
+  "open_questions": [
+    "Ve veřejném rozhodnutí jsou anonymizované úrokové sazby a data splatnosti obou úvěrů. Doložit termíny, jistinu splátek, sazby a případné zajištění z účetní nebo smluvní dokumentace.",
+    "Doplnit denní tok po 14. červnu, měsíční součty a přeliv vkladů do ostatních bank. Čtvrteční zveřejněný údaj pokrývá jen hotovostní část. Zásah je veden u jednotlivé banky a sám neurčuje změnu bilance celého sektoru.",
+    "Doplnit přesná data realizovaných plateb, následné inkaso z převedených aktiv, zdroj financování ČKA/KOB a finanční náklady státu. Při výpočtu oddělit pořizovací cenu aktiv od čisté ztráty a průtok ČNB od dodatečného výdaje."
+  ]
+}

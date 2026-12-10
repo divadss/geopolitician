@@ -21,7 +21,13 @@
         "deposits": 18000, "otherFunding": 5800, "equity": 3200 },
       "referenceLoanRate": 0.07, "openingPortfolioRate": 0.075, "referenceDepositRate": 0.03,
       "investmentCreditShare": 0.35, "minimumCapitalRatio": 0.07, "minimumLiquidityRatio": 0.1,
-      "monthlyPrincipalShare": 0.012, "monthlyDefaultShare": 0.004, "monthlyWriteOffShare": 0.013
+      "monthlyPrincipalShare": 0.012, "monthlyDefaultShare": 0.004, "monthlyWriteOffShare": 0.013,
+      "shocks": [{ "month": "2000-09-01", "depositWithdrawalShare": 0.36, "extraDefaultShare": 0.14 }],
+      "liquidityFacility": {
+        "from": "2000-09-01", "until": "2000-11-01", "maximumOutstanding": 3900,
+        "collateralShare": 0.45, "rateSpread": 0.025, "monthlyRepaymentShare": 0.2
+      },
+      "recapitalizations": [{ "month": "2000-11-01", "targetCapitalRatio": 0.19, "cashLimit": 350, "debtLimit": 1000 }]
     },
     {
       "countryId": "LYD", "observedOn": "2000-01-01",

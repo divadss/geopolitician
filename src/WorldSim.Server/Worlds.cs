@@ -76,7 +76,10 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     AssemblyOpeningView? AssemblyOpening, SafetySummary? SafetySummary, SafetyDetail? Safety,
     double[] PoliticalAxes, InstitutionView? Institutions, bool IsState, bool UsesMoney, long PresentPopulation,
     AccountingTerritoryView? Accounting = null, TechnologyView? TechnologyProgress = null, MigrationView? Migration = null,
-    BankingState? Banking = null);
+    BankingState? Banking = null, AuthorityFacilityView? AuthorityFacility = null,
+    IReadOnlyList<BankingEvidence>? BankingEvidence = null);
+
+internal sealed record AuthorityFacilityView(string Currency, double UnitsPerDollar, MonetaryFacilityAccounts Accounts);
 
 internal sealed record MigrationView(DateOnly Month, long Arrivals, long Departures, double NetPerThousand);
 internal sealed record MigrationRouteView(string Id, string From, string To, int Requested, int Moved, string? CauseId);
@@ -136,6 +139,15 @@ internal sealed record WorldView(
 
 internal static class WorldViews
 {
+    private static AuthorityFacilityView? DescribeAuthorityFacility(CountryDefinition country, Scenario scenario, DateOnly date,
+        CurrencyState currency, Dictionary<string, CurrencyState> currencies)
+    {
+        var conversion = scenario.History?.MonetaryCalendar?.Countries.GetValueOrDefault(country.Id)?
+            .LastOrDefault(change => change.On <= date && change.Peg is not null)?.Peg;
+        var authority = conversion is null ? currency : currencies[conversion.Anchor];
+        return authority.LiquidityFacility is { } facility ? new(authority.Id, authority.UnitsPerDollar, facility) : null;
+    }
+
     private static MigrationView MigrationTotals(DateOnly month, long arrivals, long departures, long residents) =>
         new(month, arrivals, departures, (arrivals - departures) * 1_000.0 / Math.Max(1, residents));
 
@@ -387,7 +399,10 @@ internal static class WorldViews
                     migrationIn.Contains(state.Id) || migrationOut.Contains(state.Id))
                     ? MigrationTotals(migration.Month, migrationIn[state.Id].Sum(item => (long)item.Moved),
                         migrationOut[state.Id].Sum(item => (long)item.Moved), residents) : null,
-                Banking: selected && usesMoney ? state.Banking : null));
+                Banking: selected && usesMoney ? state.Banking : null,
+                AuthorityFacility: selected && usesMoney ? DescribeAuthorityFacility(definition, scenario, world.Date, currency, currencies) : null,
+                BankingEvidence: selected ? (scenario.Banking ?? []).FirstOrDefault(bank => bank.CountryId == definition.Id)?.Evidence
+                    ?.Where(entry => entry.On <= world.Date).OrderBy(entry => entry.On).ToArray() : null));
         }
 
         var territories = scenario.Countries.SelectMany(country => country.Regions).ToDictionary(region => region.Id,

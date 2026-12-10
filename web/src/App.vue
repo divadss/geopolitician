@@ -997,6 +997,7 @@ onUnmounted(() => {
                   v-else-if="tab === 'economy'" :currency="country.currency" :units-per-dollar="country.unitsPerDollar"
                   :reference-units-per-dollar="country.referenceUnitsPerDollar" :accounts="region?.accounts ?? null" :budget="country.budget" :regional="!!region"
                   :national-output="country.nominalOutput" :technology="(region ?? country).technologyProgress ?? null" :banking="country.banking"
+                  :authority-facility="country.authorityFacility" :banking-evidence="country.bankingEvidence"
                 />
                 <template v-else-if="tab === 'energy'">
                   <dl aria-label="Energy balance">

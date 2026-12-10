@@ -1756,3 +1756,52 @@ test('shows bank withdrawals, a lending freeze and the subsequent liquidity reco
   await expect(sector.getByText(opening, { exact: true })).toBeVisible()
   await expect(sector.getByText(/banking flows/)).toHaveCount(0)
 })
+
+test('shows monetary lending and treasury equity with dated Czech bank records', async ({ request, page }) => {
+  const laboratory = '/api/v1/worlds/m4-laboratory'
+  const world = '/api/v1/worlds/world-2000'
+  const country = async (url, territory, date) => {
+    const response = await request.get(url, { params: date ? { territory, date } : { territory } })
+    expect(response.ok()).toBeTruthy()
+    return (await response.json()).countries.find(item => item.id === territory)
+  }
+  const advance = async (url, through) => {
+    let { date } = await (await request.get(url)).json()
+    while (date < through) {
+      const step = date.slice(0, 7) === through.slice(0, 7)
+      const response = await request.post(url + '/commands', { data: { id: randomUUID(), kind: step ? 'step' : 'month' } })
+      expect(response.ok()).toBeTruthy()
+      date = (await response.json()).date
+    }
+  }
+  await advance(world, '2001-01-01')
+  expect((await country(world, 'CZE', '2000-01-01')).bankingEvidence).toEqual([])
+  const czech = await country(world, 'CZE', '2001-01-01')
+  expect(czech.bankingEvidence).toEqual(expect.arrayContaining([
+    expect.objectContaining({ on: '2000-06-14', title: 'Deposit run intensifies' }),
+    expect.objectContaining({ on: '2000-06-16', title: 'First emergency liquidity loan' }),
+    expect.objectContaining({ on: '2000-06-19', title: 'Second emergency liquidity loan' }),
+    expect.objectContaining({ on: '2000-06-23', title: 'State guarantees specified indemnity losses' }),
+  ]))
+
+  await advance(laboratory, '2000-10-01')
+  const relief = await country(laboratory, 'ARV')
+  expect(relief.banking.flows.intervention.liquidityDrawn).toBeGreaterThan(0)
+  expect(relief.authorityFacility.accounts.loansToBanks).toBe(relief.banking.balance.centralBankBorrowing)
+  expect(relief.budget.publicBankEquityCost).toBe(0)
+
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('ARV')
+  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Monetary authority liquidity facility' })).toBeVisible()
+  const banking = page.getByRole('region', { name: 'Banking sector' })
+  await expect(banking.getByText('Central bank loans outstanding', { exact: true })).toBeVisible()
+
+  await advance(laboratory, '2000-12-01')
+  const recap = await country(laboratory, 'ARV')
+  expect(recap.budget.publicBankEquityCost).toBeGreaterThan(0)
+  expect(recap.banking.flows.intervention.publicEquityPurchase).toBe(recap.budget.bankEquityPurchase)
+  await expect(page.getByRole('region', { name: 'National budget accounts' })
+    .getByText('Public bank equity at cost', { exact: true })).toBeVisible()
+})

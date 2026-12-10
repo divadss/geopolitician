@@ -96,6 +96,104 @@ public sealed class BankingTests
     }
 
     [Fact]
+    public void LiquiditySupportAndTreasuryEquityHaveSeparateCounterparts()
+    {
+        var engine = new WorldEngine(Load("10-m4-laboratory.json"));
+        var beforeDraw = Through(engine, engine.Create(), new(2000, 9, 30));
+        var drawn = engine.Advance(beforeDraw, false);
+        var finance = Bank(drawn, "ARV");
+        var draw = Assert.IsType<BankInterventionFlows>(finance.Flows!.Intervention);
+        Assert.InRange(draw.LiquidityDrawn, 1, 3900);
+        Assert.Equal(0, draw.PublicEquityPurchase);
+        Assert.Equal(Bank(beforeDraw, "ARV").Balance.CentralBankBorrowing + draw.LiquidityDrawn, finance.Balance.CentralBankBorrowing, 8);
+        Assert.Equal(finance.Balance.CentralBankBorrowing, Authority(drawn, "SOL").LoansToBanks, 8);
+        Assert.Equal(0, Government(drawn, "ARV").Budget!.PublicBankEquityCost);
+        Assert.Contains(drawn.Events, entry => entry.Type == "bank_facility_drawn" && entry.CountryId == "ARV");
+
+        var beforeEquity = Through(engine, drawn, new(2000, 11, 30));
+        var countryIndex = beforeEquity.Countries.IndexOf(Government(beforeEquity, "ARV"));
+        var opening = beforeEquity.Countries[countryIndex];
+        opening = opening with { Budget = opening.Budget! with { Cash = 120 } };
+        beforeEquity = beforeEquity with { Countries = beforeEquity.Countries.SetItem(countryIndex, opening) };
+        var closing = engine.Advance(beforeEquity, false);
+        var country = Government(closing, "ARV");
+        var budget = country.Budget!;
+        var bank = country.Banking!;
+        var old = opening.Banking!.Balance;
+        var flows = bank.Flows!;
+        var support = Assert.IsType<BankInterventionFlows>(flows.Intervention);
+        Assert.Equal(0, support.LiquidityDrawn);
+        Assert.Equal(120, support.TreasuryCashUsed, 8);
+        Assert.InRange(support.TreasuryDebtIssued, 1, 1000);
+        Assert.Equal(support.PublicEquityPurchase, budget.BankEquityPurchase, 8);
+        Assert.Equal(support.PublicEquityPurchase, budget.PublicBankEquityCost, 8);
+        Assert.True(budget.NewBorrowing >= support.TreasuryDebtIssued);
+        Assert.Equal(opening.Debt + budget.NewBorrowing - budget.PrincipalRepaid, country.Debt, 8);
+        Assert.Equal(120 + budget.Balance + budget.NewBorrowing - budget.PrincipalRepaid - budget.BankEquityPurchase, budget.Cash, 8);
+        Assert.Equal(old.Equity + flows.LoanInterestPaid - flows.DepositInterest - flows.WrittenOff - flows.AssetSaleLoss +
+            support.PublicEquityPurchase - support.FacilityInterestAccrued, bank.Balance.Equity, 8);
+        Assert.Equal(old.LiquidAssets + flows.AssetSaleProceeds + support.PublicEquityPurchase - flows.Withdrawals -
+            support.LiquidityRepaid - support.FacilityInterestPaid, bank.Balance.LiquidAssets, 8);
+        Assert.Equal(old.CentralBankInterestPayable + support.FacilityInterestAccrued - support.FacilityInterestPaid,
+            bank.Balance.CentralBankInterestPayable, 8);
+        Assert.Equal(bank.Balance.Assets, bank.Balance.LiabilitiesAndEquity, 8);
+        Assert.Contains(closing.Events, entry => entry.Type == "bank_recapitalized" && entry.CountryId == "ARV");
+
+        var authority = Authority(closing, "SOL");
+        Assert.Equal(bank.Balance.CentralBankInterestPayable, authority.InterestReceivable, 8);
+        Assert.Equal(old.CentralBankBorrowing - support.LiquidityRepaid, authority.LoansToBanks, 8);
+        Assert.True(support.LiquidityRepaid > 0);
+        Assert.True(support.FacilityInterestPaid > 0);
+        Assert.Equal(authority.LoansToBanks + authority.InterestReceivable,
+            authority.NetMonetaryLiabilities + authority.InterestIncome, 8);
+        var later = Through(engine, closing, new(2001, 1, 1));
+        Assert.Equal(budget.PublicBankEquityCost, Government(later, "ARV").Budget!.PublicBankEquityCost, 8);
+        Assert.Equal(0, Government(later, "ARV").Budget!.BankEquityPurchase);
+    }
+
+    [Fact]
+    public void AnInsolventBankCannotReplaceMissingTreasuryFundsWithCentralBankDebt()
+    {
+        var fixture = Load("10-m4-laboratory.json");
+        var arv = fixture.Banking!.Value.Single(item => item.CountryId == "ARV");
+        var undercapitalized = arv with
+        {
+            Opening = arv.Opening with { Equity = 0, OtherFunding = arv.Opening.OtherFunding + arv.Opening.Equity },
+            Shocks = [new(fixture.Start, 0.6, 0.1)],
+            LiquidityFacility = arv.LiquidityFacility! with { From = fixture.Start },
+            Recapitalizations = [new(fixture.Start, 0.15, 1000, 0)]
+        };
+        var engine = new WorldEngine(fixture with { Banking = fixture.Banking.Value.Replace(arv, undercapitalized) });
+        var closing = Through(engine, engine.Create(), new(2000, 2, 1));
+        var bank = Bank(closing, "ARV");
+        Assert.True(bank.CapitalConstrained);
+        Assert.True(bank.LiquidityConstrained);
+        Assert.True(bank.Flows!.UnpaidWithdrawals > 0);
+        Assert.Equal(0, bank.Flows.NewLoans);
+        Assert.Null(bank.Flows.Intervention);
+        Assert.Equal(0, bank.Balance.CentralBankBorrowing);
+        Assert.Equal(0, Government(closing, "ARV").Budget!.BankEquityPurchase);
+        Assert.Null(closing.Currencies.Single(currency => currency.Id == "SOL").LiquidityFacility);
+        Assert.Equal(bank.Balance.Assets, bank.Balance.LiabilitiesAndEquity, 8);
+    }
+
+    [Fact]
+    public void ASharedAuthorityCombinesMemberBankClaimsInOneAccount()
+    {
+        var fixture = Load("10-m4-laboratory.json");
+        var arv = fixture.Banking!.Value.Single(item => item.CountryId == "ARV");
+        var joined = fixture.Countries.Select(country => country.Id == "VES" ? country with { CurrencyId = "SOL" } : country);
+        var scenario = fixture with { Countries = [.. joined], Banking = fixture.Banking.Value.Add(arv with { CountryId = "VES" }) };
+        var engine = new WorldEngine(scenario);
+        var closing = Through(engine, engine.Create(), new(2000, 10, 1));
+        var arvenian = Bank(closing, "ARV").Balance.CentralBankBorrowing;
+        var vesper = Bank(closing, "VES").Balance.CentralBankBorrowing;
+        Assert.True(arvenian > 0 && vesper > 0);
+        Assert.Equal(arvenian + vesper, Authority(closing, "SOL").LoansToBanks, 8);
+        Assert.Null(closing.Currencies.Single(currency => currency.Id == "CROWN").LiquidityFacility);
+    }
+
+    [Fact]
     public void PrebankingSavesKeepTheirEarlierSettlementsAndNewAccountsSurviveRestart()
     {
         var scenario = Load("10-m4-laboratory.json");
@@ -145,7 +243,12 @@ public sealed class BankingTests
         ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", filename));
 
     private static BankingState Bank(WorldState value, string country) =>
-        Assert.IsType<BankingState>(value.Countries.Single(item => item.Id == country).Banking);
+        Assert.IsType<BankingState>(Government(value, country).Banking);
+
+    private static CountryState Government(WorldState value, string id) => value.Countries.Single(item => item.Id == id);
+
+    private static MonetaryFacilityAccounts Authority(WorldState value, string id) =>
+        Assert.IsType<MonetaryFacilityAccounts>(value.Currencies.Single(item => item.Id == id).LiquidityFacility);
 
     private static WorldState Through(WorldEngine engine, WorldState state, DateOnly date)
     {

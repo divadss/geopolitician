@@ -262,7 +262,8 @@ export interface BankingState {
   balanceOn: string
   balance: { assets: number; liabilitiesAndEquity: number; loans: number; nonperformingLoans: number;
     liquidAssets: number; otherAssets: number; deposits: number; otherFunding: number; equity: number;
-    nonperformingShare: number; capitalRatio: number; liquidityRatio: number | null }
+    nonperformingShare: number; capitalRatio: number; liquidityRatio: number | null;
+    centralBankBorrowing: number; centralBankInterestPayable: number }
   newLoanRate: number
   portfolioRate: number
   depositRate: number
@@ -270,7 +271,22 @@ export interface BankingState {
   liquidityConstrained: boolean
   flows: { month: string; creditAvailable: number; newLoans: number; principalPaid: number; loanInterestPaid: number;
     depositInterest: number; newNonperforming: number; writtenOff: number; withdrawals: number; unpaidWithdrawals: number;
-    assetSaleProceeds: number; assetSaleLoss: number } | null
+    assetSaleProceeds: number; assetSaleLoss: number;
+    intervention: { liquidityDrawn: number; liquidityRepaid: number; facilityInterestAccrued: number; facilityInterestPaid: number;
+      treasuryCashUsed: number; treasuryDebtIssued: number; publicEquityPurchase: number } | null } | null
+}
+
+export interface AuthorityFacility {
+  currency: string
+  unitsPerDollar: number
+  accounts: { loansToBanks: number; interestReceivable: number; netMonetaryLiabilities: number; interestIncome: number }
+}
+
+export interface BankingEvidence {
+  on: string
+  title: string
+  detail: string
+  source: string
 }
 
 export interface BudgetAccounts {
@@ -282,6 +298,8 @@ export interface BudgetAccounts {
   principalRepaid: number
   cash: number
   primaryBalance: number
+  bankEquityPurchase: number
+  publicBankEquityCost: number
 }
 
 export interface Region extends Territory {
@@ -429,6 +447,8 @@ export interface Country extends Territory {
   regions: Region[]
   budget: BudgetAccounts | null
   banking: BankingState | null
+  authorityFacility: AuthorityFacility | null
+  bankingEvidence: BankingEvidence[] | null
 }
 
 export interface SafetySummary {

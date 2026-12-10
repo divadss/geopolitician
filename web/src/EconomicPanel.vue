@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { BankingState, BudgetAccounts, MonthlyAccounts, TechnologyProgress } from './api'
+import type { AuthorityFacility, BankingEvidence, BankingState, BudgetAccounts, MonthlyAccounts, TechnologyProgress } from './api'
 import { formatMoney } from './money'
 
 const props = defineProps<{
@@ -10,6 +10,8 @@ const props = defineProps<{
   accounts: MonthlyAccounts | null
   budget: BudgetAccounts | null
   banking: BankingState | null
+  authorityFacility: AuthorityFacility | null
+  bankingEvidence: BankingEvidence[] | null
   regional: boolean
   nationalOutput: number
   technology: TechnologyProgress | null
@@ -104,6 +106,8 @@ const fiscal = computed(() => {
     <h3>Monthly budget accounts</h3>
     <dl>
       <div v-for="[label, value] in fiscal" :key="label"><dt>{{ label }}</dt><dd>{{ money(value) }}</dd></div>
+      <div v-if="budget.bankEquityPurchase > 0"><dt>Bank equity purchased this month</dt><dd>{{ money(budget.bankEquityPurchase) }}</dd></div>
+      <div v-if="budget.publicBankEquityCost > 0"><dt>Public bank equity at cost</dt><dd>{{ money(budget.publicBankEquityCost) }}</dd></div>
     </dl>
   </section>
   <p v-else-if="regional || !banking" class="comparison-note">Detailed accounts become available after the first month.</p>
@@ -118,6 +122,10 @@ const fiscal = computed(() => {
       <div><dt>Other assets</dt><dd>{{ money(banking.balance.otherAssets) }}</dd></div>
       <div><dt>Deposits</dt><dd>{{ money(banking.balance.deposits) }}</dd></div>
       <div><dt>Other funding</dt><dd>{{ money(banking.balance.otherFunding) }}</dd></div>
+      <div v-if="banking.balance.centralBankBorrowing > 0"><dt>Central bank loans outstanding</dt><dd>{{ money(banking.balance.centralBankBorrowing) }}</dd></div>
+      <div v-if="banking.balance.centralBankInterestPayable > 0">
+        <dt>Facility interest awaiting payment</dt><dd>{{ money(banking.balance.centralBankInterestPayable) }}</dd>
+      </div>
       <div><dt>Equity</dt><dd>{{ money(banking.balance.equity) }}</dd></div>
       <div><dt>Rate on new loans</dt><dd>{{ percent.format(banking.newLoanRate) }}</dd></div>
       <div><dt>Average rate on performing loans</dt><dd>{{ percent.format(banking.portfolioRate) }}</dd></div>
@@ -138,8 +146,50 @@ const fiscal = computed(() => {
         <div v-if="banking.flows.unpaidWithdrawals > 0"><dt>Withdrawals awaiting payment</dt><dd>{{ money(banking.flows.unpaidWithdrawals) }}</dd></div>
         <div v-if="banking.flows.assetSaleProceeds > 0"><dt>Proceeds from asset sales</dt><dd>{{ money(banking.flows.assetSaleProceeds) }}</dd></div>
         <div v-if="banking.flows.assetSaleLoss > 0"><dt>Loss on asset sales</dt><dd>{{ money(banking.flows.assetSaleLoss) }}</dd></div>
+        <template v-if="banking.flows.intervention">
+          <div v-if="banking.flows.intervention.liquidityDrawn > 0">
+            <dt>Central bank liquidity drawn</dt><dd>{{ money(banking.flows.intervention.liquidityDrawn) }}</dd>
+          </div>
+          <div v-if="banking.flows.intervention.liquidityRepaid > 0">
+            <dt>Central bank principal repaid</dt><dd>{{ money(banking.flows.intervention.liquidityRepaid) }}</dd>
+          </div>
+          <div v-if="banking.flows.intervention.facilityInterestAccrued > 0">
+            <dt>Central bank interest charged</dt><dd>{{ money(banking.flows.intervention.facilityInterestAccrued) }}</dd>
+          </div>
+          <div v-if="banking.flows.intervention.facilityInterestPaid > 0">
+            <dt>Central bank interest paid</dt><dd>{{ money(banking.flows.intervention.facilityInterestPaid) }}</dd>
+          </div>
+          <div v-if="banking.flows.intervention.treasuryCashUsed > 0">
+            <dt>Treasury cash invested</dt><dd>{{ money(banking.flows.intervention.treasuryCashUsed) }}</dd>
+          </div>
+          <div v-if="banking.flows.intervention.treasuryDebtIssued > 0">
+            <dt>Treasury borrowing for bank equity</dt><dd>{{ money(banking.flows.intervention.treasuryDebtIssued) }}</dd>
+          </div>
+        </template>
       </dl>
     </details>
+  </section>
+  <section v-if="authorityFacility && !regional" aria-label="Monetary authority liquidity facility">
+    <h3>Monetary authority liquidity facility</h3>
+    <dl>
+      <div><dt>Loans to banks in the monetary area</dt>
+        <dd>{{ formatMoney(authorityFacility.accounts.loansToBanks, authorityFacility.currency, authorityFacility.unitsPerDollar) }}</dd></div>
+      <div><dt>Net effect on monetary liabilities</dt>
+        <dd>{{ formatMoney(authorityFacility.accounts.netMonetaryLiabilities, authorityFacility.currency, authorityFacility.unitsPerDollar) }}</dd></div>
+      <div><dt>Interest receivable</dt>
+        <dd>{{ formatMoney(authorityFacility.accounts.interestReceivable, authorityFacility.currency, authorityFacility.unitsPerDollar) }}</dd></div>
+      <div><dt>Interest earned since opening</dt>
+        <dd>{{ formatMoney(authorityFacility.accounts.interestIncome, authorityFacility.currency, authorityFacility.unitsPerDollar) }}</dd></div>
+    </dl>
+  </section>
+  <section v-if="bankingEvidence?.length && !regional" aria-label="Historical banking records">
+    <h3>Historical banking records</h3>
+    <dl>
+      <div v-for="entry in bankingEvidence" :key="entry.on + entry.title">
+        <dt>{{ entry.on }} · {{ entry.title }}</dt>
+        <dd>{{ entry.detail }} <a :href="entry.source" target="_blank" rel="noopener noreferrer">Source</a></dd>
+      </div>
+    </dl>
   </section>
   <section v-if="technology" aria-label="Technology">
     <h3>Technology</h3>
