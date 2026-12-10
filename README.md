@@ -30,6 +30,8 @@ Open an active battle marker to inspect the parties, the daily balance and the r
 
 In **Diplomacy → Trade dispute settlement**, WTO membership determines access to consultations. The fictional laboratory lets you try each step with the West Bay case under Vesper and Arvenia. Confirm a settlement from both governments or request a panel after the applicable deadline.
 
+In the **Fictional conflict laboratory**, advance a month and open Vesper or West Bay to inspect permanent arrivals, departures and confirmed route totals. The **Net migration per 1,000 residents** map indicator shows the settled monthly balance.
+
 Click an army marker to open its own panel on the right. In the **Fictional conflict laboratory**, pause the world to issue orders. Split a formation by personnel, merge stationary formations from the same service in the same region, or choose a destination. Advance one day from the army panel to carry out movement orders.
 
 Select **Fictional conflict laboratory** in the scenario picker to follow an occupation and a peace settlement. At the opening, the Highlands marker shows two nuclear game units. Advance to 1 February 2000 to inspect the incident dispatches, remaining reserve and occupied Industrial Valley. Use **Diplomacy** during the occupation to propose returning or ceding Industrial Valley. Open the other government's diplomacy view to accept or decline. After peace, a cession appears on the map when it takes effect at the monthly boundary.

@@ -55,7 +55,7 @@ public sealed class EconomicAccountsTests
         for (var month = 0; month < 24; month++)
         {
             var next = AdvanceMonth(engine, state, true);
-            var presence = DisplacementLedger.PresenceChanges(state.Security);
+            var presence = DisplacementLedger.PresenceChanges(state.Security, state.Migration);
 
             for (var index = 0; index < definitions.Length; index++)
             {

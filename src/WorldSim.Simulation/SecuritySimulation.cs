@@ -151,8 +151,8 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
     public WorldState OrderTrade(WorldState state, WorldCommand command) =>
         _trade?.Order(state, command) ?? throw new InvalidOperationException("This world has no trade consultations.");
 
-    public SecurityState SettleVitalBalances(SecurityState security, DateOnly month) =>
-        _recovery?.SettleVitalBalances(security, month) ?? security;
+    public SecurityState SettleVitalBalances(SecurityState security, DateOnly month, MigrationState? migration) =>
+        _recovery?.SettleVitalBalances(security, month, migration) ?? security;
 
     public (SecurityState State, Dictionary<string, DefenseAllocation> Regions) Close(SecurityState state, DateOnly month,
         WorldState world, IReadOnlyDictionary<string, RegionDefinition[]>? accountingRegions, Dictionary<string, long> presence)
@@ -207,7 +207,7 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
     }
 
     public SecurityState Advance(SecurityState state, ImmutableArray<CountryState> countries, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<WorldEvent>.Builder events, MigrationState? migration = null)
     {
         var existing = state.Disputes.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
         foreach (var (region, restriction, starts) in _accessChanges[date])
@@ -273,7 +273,7 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         {
             current = (_territorialControl ??= new(_administrators, _disputes)).Advance(current, date, events);
             if (_strategic is not null) current = _strategic.Advance(current, date, events);
-            if (_impacts is not null) current = _impacts.Accumulate(current, date);
+            if (_impacts is not null) current = _impacts.Accumulate(current, date, migration);
             if (_recovery is not null) current = _recovery.CountServiceLosses(current, date, events);
             return _administration?.Advance(current, date, governments, events) ?? current;
         }

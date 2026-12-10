@@ -72,6 +72,7 @@ api.MapGet("/worlds", (Worlds worlds) => worlds.All.Select(runner => new
     HasPhysicalAtlas = runner.Scenario.History?.PhysicalAtlas is not null,
     HasCivilTransport = runner.Scenario.CivilTransport is not null,
     HasSecurity = runner.Scenario.Security is not null,
+    HasMigration = runner.Scenario.Migration is not null,
     HasPublicSafety = runner.Scenario.Map == "earth" || runner.Scenario.Countries.Any(country => country.Safety is not null) ||
         runner.Scenario.CivicInputs is { Count: > 0 }
 }));

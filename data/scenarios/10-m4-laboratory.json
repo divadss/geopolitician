@@ -4,6 +4,16 @@
   "name": "Fictional conflict laboratory",
   "map": "fiction",
   "start": "2000-01-01",
+  "migration": {
+    "regions": [
+      { "regionId": "ARV-01", "housingCapacity": 4520000, "monthlyDepartureShare": 0.001 },
+      { "regionId": "VES-01", "housingCapacity": 994000, "monthlyDepartureShare": 0.001 }
+    ],
+    "routes": [
+      { "id": "north-coast-west-bay", "fromRegionId": "ARV-01", "toRegionId": "VES-01", "monthlyCapacity": 12000 }
+    ],
+    "entryRules": [{ "countryId": "VES", "from": "2000-01-01", "monthlyAdmissions": 80 }]
+  },
   "foodMarket": {
     "referencePriceUsd": 0.02,
     "regions": [
@@ -170,7 +180,7 @@
   "countries": [
     {"id":"ARV","name":"Arvenia","currencyId":"SOL","flag":"arvenia","regime":"Parliamentary democracy","incomeTaxRate":0.3,"salesTaxRate":0.17,"openingDebtMillions":27000,"regions":[{"id":"ARV-01","name":"North Coast","population":4500000,"areaKm2":122000,"industrialShare":0.41,"monthlyOutputMillions":3700,"energyProduction":143,"essentialEnergy":25,"industrialEnergy":42,"openingEnergyStock":0,"longitude":-28,"latitude":43},{"id":"ARV-02","name":"Highlands","population":900000,"areaKm2":56000,"industrialShare":0.22,"monthlyOutputMillions":720,"energyProduction":50,"essentialEnergy":20,"industrialEnergy":30,"openingEnergyStock":0,"longitude":-22,"latitude":35}]},
     {"id":"LYD","name":"Lydia","currencyId":"CROWN","flag":"lydia","regime":"Parliamentary democracy","incomeTaxRate":0.3,"salesTaxRate":0.17,"openingDebtMillions":42000,"regions":[{"id":"LYD-01","name":"Industrial Valley","population":2200000,"areaKm2":84000,"industrialShare":0.57,"monthlyOutputMillions":2500,"energyProduction":40,"essentialEnergy":40,"industrialEnergy":60,"openingEnergyStock":20,"longitude":0,"latitude":43},{"id":"LYD-02","name":"Capital Shore","population":1800000,"areaKm2":26000,"industrialShare":0.12,"monthlyOutputMillions":3200,"energyProduction":50,"essentialEnergy":20,"industrialEnergy":30,"openingEnergyStock":0,"longitude":7,"latitude":37}]},
-    {"id":"VES","name":"Vesper","currencyId":"CROWN","flag":"vesper","regime":"Parliamentary democracy","incomeTaxRate":0.3,"salesTaxRate":0.17,"openingDebtMillions":13000,"regions":[{"id":"VES-01","name":"West Bay","population":990000,"areaKm2":62000,"industrialShare":0.25,"monthlyOutputMillions":1300,"energyProduction":24,"essentialEnergy":20,"industrialEnergy":20,"openingEnergyStock":5,"longitude":26,"latitude":41},{"id":"VES-02","name":"East Cape","population":750000,"areaKm2":44000,"industrialShare":0.32,"monthlyOutputMillions":1020,"energyProduction":50,"essentialEnergy":20,"industrialEnergy":30,"openingEnergyStock":0,"longitude":33,"latitude":34}]}
+    {"id":"VES","name":"Vesper","currencyId":"CROWN","flag":"vesper","regime":"Parliamentary democracy","incomeTaxRate":0.3,"salesTaxRate":0.17,"openingDebtMillions":13000,"regions":[{"id":"VES-01","name":"West Bay","opening":{"employment":0.985,"laborForceShare":0.5,"purchasingPower":112,"satisfaction":65,"educationCoverage":0.9,"healthCoverage":0.93,"governmentSupport":58},"population":990000,"areaKm2":62000,"industrialShare":0.25,"monthlyOutputMillions":1300,"energyProduction":24,"essentialEnergy":20,"industrialEnergy":20,"openingEnergyStock":5,"longitude":26,"latitude":41},{"id":"VES-02","name":"East Cape","population":750000,"areaKm2":44000,"industrialShare":0.32,"monthlyOutputMillions":1020,"energyProduction":50,"essentialEnergy":20,"industrialEnergy":30,"openingEnergyStock":0,"longitude":33,"latitude":34}]}
   ],
   "currencies": [
     {

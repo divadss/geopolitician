@@ -21,6 +21,7 @@ public sealed class WorldEngine
     private readonly PublicServiceModel? _publicServices;
     private readonly CivilTransportNetwork? _civilTransport;
     private readonly SecuritySimulation? _security;
+    private readonly MigrationMarket? _migration;
     private readonly TechnologyModel _technology;
     private readonly PublicSafetyModel?[] _safety;
     private readonly InstitutionCalendar[] _institutions;
@@ -65,6 +66,7 @@ public sealed class WorldEngine
         _publicServices = scenario.PublicServices is { } services ? new PublicServiceModel(scenario, services, regionIndex) : null;
         _civilTransport = scenario.CivilTransport is { } transport ? new CivilTransportNetwork(scenario, transport) : null;
         _security = scenario.Security is { } security ? new SecuritySimulation(scenario, security) : null;
+        _migration = scenario.Migration is { } migration ? new(scenario, migration, regionIndex) : null;
         _technology = new(scenario);
         var civicByRegion = (scenario.CivicInputs ?? []).ToLookup(input => input.RegionId, StringComparer.Ordinal);
         _safety = [.. scenario.Countries.Select(country =>
@@ -172,7 +174,8 @@ public sealed class WorldEngine
             var dayCountries = updated?.ToImmutable() ?? state.Countries;
             var security = state.Security;
             if (_security is not null && security is not null)
-                security = _security.Advance(security, dayCountries, date, electionEvents ??= ImmutableArray.CreateBuilder<WorldEvent>());
+                security = _security.Advance(security, dayCountries, date,
+                    electionEvents ??= ImmutableArray.CreateBuilder<WorldEvent>(), state.Migration);
             return state with
             {
                 Date = date,
@@ -200,7 +203,7 @@ public sealed class WorldEngine
 
         // At the first instant of the new month, settle production in the month that just ended.
         var month = new DateOnly(state.Date.Year, state.Date.Month, 1);
-        var presence = DisplacementLedger.PresenceChanges(state.Security);
+        var presence = DisplacementLedger.PresenceChanges(state.Security, state.Migration);
         var movedRegions = AccountingRegions(state.Security);
         var defenseRegions = movedRegions?.Select((indexes, index) => (_scenario.Countries[index].Id, Regions: indexes.Select(i => _regions[i]).ToArray()))
             .ToDictionary(item => item.Id, item => item.Regions, StringComparer.Ordinal);
@@ -470,13 +473,14 @@ public sealed class WorldEngine
         var funded = conflict.State;
         if (funded is not null && serviceSettlement is { } care)
             funded = ConflictImpacts.SettleTreatment(funded, care.Reports, _regionIndex);
-        if (funded is not null) funded = _security!.SettleVitalBalances(funded, month);
+        if (funded is not null) funded = _security!.SettleVitalBalances(funded, month, state.Migration);
         if (funded is not null) funded = SettleReconstructionGrants(funded, state, regions, month, date, events);
-        var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events) : null;
+        var migration = _migration?.Close(state, funded, month, date, events) ?? state.Migration;
+        var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration) : null;
         var technology = _technology.Close(state, regions, month, energyFlows, movedRegions);
         return new(date, state.Revision + 1, [.. regions], settledCountries, currencies,
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, terminals?.Finish(), settledSecurity,
-            technology);
+            technology, migration);
     }
 
     private SecurityState SettleReconstructionGrants(SecurityState security, WorldState previous, RegionState[] regions,

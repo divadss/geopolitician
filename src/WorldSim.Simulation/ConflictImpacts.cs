@@ -14,7 +14,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
     private readonly Dictionary<string, long> _population = scenario.Countries.SelectMany(country => country.Regions)
         .ToDictionary(item => item.Id, item => item.Population, StringComparer.Ordinal);
 
-    public SecurityState Accumulate(SecurityState state, DateOnly date)
+    public SecurityState Accumulate(SecurityState state, DateOnly date, MigrationState? migration)
     {
         var days = state.BattleUpdates.Where(item => item.Intensity is > BattleIntensity.Quiet &&
             item.RegionId is { } region && _policies.ContainsKey(region)).ToLookup(item => item.RegionId!, StringComparer.Ordinal);
@@ -50,13 +50,18 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         var losses = (state.CivilianCasualties ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         foreach (var entry in definitions)
         {
+            if (entry.Casualties is null && entry.Displacement is null) continue;
+            var migrationBalance = migration?.Regions.FirstOrDefault(item => item.RegionId == entry.RegionId);
+            var vitalBalance = state.VitalBalances?.FirstOrDefault(item => item.RegionId == entry.RegionId);
+            var homePopulation = _population[entry.RegionId] + (migrationBalance?.TotalArrivals ?? 0)
+                - (migrationBalance?.TotalDepartures ?? 0) + (vitalBalance?.TotalBirths ?? 0) - (vitalBalance?.TotalOrdinaryDeaths ?? 0);
             var weight = weights.GetValueOrDefault(entry.RegionId);
             var ledger = movements.GetValueOrDefault(entry.RegionId);
             var casualties = losses.GetValueOrDefault(entry.RegionId);
             if (entry.Casualties is { } estimates && weight > 0)
             {
                 casualties ??= new(entry.RegionId);
-                var residents = Math.Max(0, _population[entry.RegionId] - casualties.Deaths - casualties.AwaitingCare - (ledger?.Away ?? 0) - 1);
+                var residents = Math.Max(0, homePopulation - casualties.Deaths - casualties.AwaitingCare - (ledger?.Away ?? 0) - 1);
                 var expectedDeaths = weight * estimates.DeathsPerHighIntensityDay + casualties.DeathRemainder;
                 var expectedInjuries = weight * estimates.InjuriesPerHighIntensityDay + casualties.InjuryRemainder;
                 var deaths = Math.Min(residents, (long)Math.Floor(expectedDeaths));
@@ -74,7 +79,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             if (ledger is null && weight == 0) continue;
             ledger ??= new(entry.RegionId, policy.HostRegionId);
             var limit = (int)Math.Min(policy.ShelterCapacity,
-                Math.Max(0, _population[entry.RegionId] - (casualties?.Deaths ?? 0) - (casualties?.AwaitingCare ?? 0) - 1));
+                Math.Max(0, homePopulation - (casualties?.Deaths ?? 0) - (casualties?.AwaitingCare ?? 0) - 1));
             var arrivals = weight > 0 ? Math.Min(Math.Max(0, limit - ledger.Away), (int)Math.Round(weight * policy.DailyArrivalsAtHighIntensity)) : 0;
             var returning = weight == 0 && ledger.LastActiveOn is { } last && date.DayNumber - last.DayNumber >= policy.MinimumQuietDays
                 ? Math.Min(ledger.Away, policy.DailyReturnCapacity) : 0;

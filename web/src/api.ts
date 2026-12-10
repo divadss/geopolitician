@@ -11,6 +11,7 @@ export interface Scenario {
   hasCivilTransport: boolean
   hasPublicSafety: boolean
   hasSecurity: boolean
+  hasMigration: boolean
 }
 
 export interface AtlasRegion {
@@ -94,6 +95,7 @@ export interface TechnologyProgress {
 
 export interface Territory {
   presentPopulation?: number
+  migration?: { month: string; arrivals: number; departures: number; netPerThousand: number } | null
   technologyProgress?: TechnologyProgress | null
   id: string
   name: string
@@ -575,6 +577,7 @@ export interface CivicMarker {
 export interface World {
   civicMarkers: CivicMarker[]
   battleMarkers: BattleMarker[]
+  migrationRoutes: { id: string; from: string; to: string; requested: number; moved: number; causeId: string | null }[]
   militaryMarkers: MilitaryMarker[]
   administration: RegionalAdministration[]
   occupations: RegionalOccupation[]

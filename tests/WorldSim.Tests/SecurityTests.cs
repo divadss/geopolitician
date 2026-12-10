@@ -96,6 +96,81 @@ public sealed class SecurityTests
     }
 
     [Fact]
+    public void MigrationBalancesResidentsAndSurvivesAStoreRestart()
+    {
+        var scenario = StrategicFixture();
+        var directory = Directory.CreateTempSubdirectory("worldsim-migration-");
+        var path = Path.Combine(directory.FullName, "world.db");
+        try
+        {
+            using var store = new SqliteRunStore(path);
+            var runner = new WorldRunner(scenario, store, TimeProvider.System);
+            Assert.Null(runner.Current.World.Migration);
+            runner.Execute(new(Guid.NewGuid(), "month", null));
+            var state = runner.Current.World;
+            var migration = Assert.IsType<MigrationState>(state.Migration);
+            var flow = Assert.Single(migration.Flows);
+            Assert.True(flow.Requested > 80);
+            Assert.Equal(80, flow.Moved);
+            Assert.Equal(80, migration.Regions.Single(item => item.RegionId == "ARV-01").Departures);
+            Assert.Equal(80, migration.Regions.Single(item => item.RegionId == "VES-01").Arrivals);
+            var beforeMoves = DisplacementLedger.PresenceChanges(state.Security);
+            var afterMoves = DisplacementLedger.PresenceChanges(state.Security, migration);
+            Assert.Equal(beforeMoves.Values.Sum(), afterMoves.Values.Sum());
+            Assert.Equal(beforeMoves["ARV-01"] - 80, afterMoves["ARV-01"]);
+            Assert.Equal(80, afterMoves["VES-01"]);
+            Assert.Contains(runner.Events(state.Date), item => item.Id == flow.CauseId);
+            var restored = new WorldRunner(scenario, store, TimeProvider.System);
+            Assert.Equal(flow, Assert.Single(restored.Current.World.Migration!.Flows));
+            Assert.Null(restored.Checkpoint(scenario.Start)!.World.Migration);
+            restored.Execute(new(Guid.NewGuid(), "step", null));
+            Assert.Equal(flow, Assert.Single(restored.Current.World.Migration!.Flows));
+            restored.Execute(new(Guid.NewGuid(), "month", null));
+            var destination = restored.Current.World.Regions.Single(item => item.Id == "VES-01");
+            var workers = (990_000 + afterMoves["VES-01"]) * 0.5;
+            var jobs = destination.Accounts!.Production.Industry.Jobs + destination.Accounts.Production.Services.Jobs
+                + destination.Accounts.DefensePersonnel;
+            Assert.Equal(jobs / workers, destination.Employment, 8);
+            var next = restored.Current.World.Migration!;
+            Assert.Equal(80 + next.Regions.Single(item => item.RegionId == "VES-01").Arrivals,
+                next.Regions.Single(item => item.RegionId == "VES-01").TotalArrivals);
+        }
+        finally
+        {
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, DefaultTimeout = 5 }.ToString());
+            SqliteConnection.ClearPool(connection);
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void CompetingMigrationRoutesShareHousingAndApplyAdmissionsOnlyAtTheBorder()
+    {
+        var scenario = StrategicFixture();
+        var policy = scenario.Migration!;
+        var configured = policy with
+        {
+            Regions = [policy.Regions[0], new("ARV-02", 920_000, 0.001), new("VES-01", 990_031, 0.001), new("VES-02", 760_000, 0.001)],
+            Routes = [policy.Routes[0], new("highlands-west-bay", "ARV-02", "VES-01", 12000)],
+            EntryRules = [new("VES", scenario.Start, null, 51)]
+        };
+        var world = Advance(new WorldEngine(scenario with { Migration = configured }), scenario.Start.AddMonths(1));
+        Assert.Equal(31, world.Migration!.Flows.Sum(item => item.Moved));
+        Assert.Equal(31, world.Migration.Regions.Single(item => item.RegionId == "VES-01").Arrivals);
+        Assert.All(world.Migration.Flows, item => Assert.True(item.Moved > 0));
+        Assert.Equal(31, world.Migration.Regions.Sum(item => item.Departures));
+        var domestic = configured with
+        {
+            Routes = configured.Routes.Add(new("east-cape-west-bay", "VES-02", "VES-01", 12000)),
+            EntryRules = [new("VES", scenario.Start, null, 0)]
+        };
+        var restricted = Advance(new WorldEngine(scenario with { Migration = domestic }), scenario.Start.AddMonths(1));
+        Assert.Equal(31, restricted.Migration!.Flows.Single(item => item.FromCountryId == item.ToCountryId).Moved);
+        Assert.All(restricted.Migration.Flows.Where(item => item.FromCountryId != item.ToCountryId),
+            item => Assert.Equal(0, item.Moved));
+    }
+
+    [Fact]
     public void HistoricalBirthAndDeathEstimatesCoverTheAtlasAndSettleAgainstCurrentPopulation()
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));

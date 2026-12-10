@@ -1438,3 +1438,31 @@ test('opens trade consultations and records both governments agreeing to a settl
   const archived = await (await request.get('/api/v1/worlds/m4-laboratory/security?territory=VES&date=2000-01-01')).json()
   expect(archived.trade.cases).toHaveLength(0)
 })
+
+test('shows settled migration and reconciles arrival and departure totals', async ({ request, page }) => {
+  const opening = await (await request.get('/api/v1/worlds/m4-laboratory?date=2000-01-01')).json()
+  expect(opening.countries.find(item => item.id === 'VES').migration).toBeNull()
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
+  const date = page.getByTestId('simulation-date')
+  await expect(date).toHaveText(/\d+ \w+ \d{4}/)
+  if (await date.textContent() === '1 January 2000') {
+    await page.getByRole('button', { name: 'Next month' }).click()
+    await expect(date).toHaveText('1 February 2000')
+  }
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('VES')
+  const details = page.getByRole('complementary', { name: 'Territory details' })
+  await expect(details.getByText('Arrivals', { exact: true })).toBeVisible()
+  await details.getByText('Migration routes', { exact: true }).click()
+  await expect(details.getByText(/North Coast → West Bay/)).toBeVisible()
+  const snapshot = await (await request.get('/api/v1/worlds/m4-laboratory?territory=VES-01&regionalMetrics=true')).json()
+  const arv = snapshot.countries.find(item => item.id === 'ARV')
+  const vesper = snapshot.countries.find(item => item.id === 'VES')
+  expect(snapshot.migrationRoutes).toHaveLength(1)
+  expect(arv.migration.departures).toBe(vesper.migration.arrivals)
+  expect(vesper.regions.find(item => item.id === 'VES-01').migration.arrivals).toBe(vesper.migration.arrivals)
+  if (snapshot.migrationRoutes[0].moved > 0) {
+    await details.getByRole('button', { name: 'View dispatch' }).click()
+    await expect(page.getByText('Residents relocate', { exact: true })).toBeVisible()
+  }
+})

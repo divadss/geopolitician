@@ -2,7 +2,7 @@ import type { Territory } from './api'
 import { politicalAxes } from './political-axes'
 import type { PoliticalAxis } from './political-axes'
 
-export type Metric = 'none' | 'density' | 'gdp' | 'unemployment' | 'regime'
+export type Metric = 'none' | 'density' | 'gdp' | 'unemployment' | 'regime' | 'migration'
   | 'tourismNights' | 'tourismOccupancy' | 'tourismReceipts' | 'tourismShare'
   | 'industryTechnology' | 'servicesTechnology'
   | 'educationCoverage' | 'healthcareCoverage' | 'crimeRate' | `politics-${PoliticalAxis}`
@@ -24,6 +24,10 @@ export const metrics: Record<Metric, AxisMetric> = {
   density: {
     label: 'Population density', legend: ['< 50', '50–99', '100–199', '200–999', '1,000+'],
     bounds: [50, 100, 200, 1000], value: item => (item.presentPopulation ?? item.population) / item.areaKm2,
+  },
+  migration: {
+    label: 'Net migration per 1,000 residents', legend: ['< −1', '−1 to −0.1', '−0.1 to 0.1', '0.1 to 1', '1+'],
+    bounds: [-1, -0.1, 0.1, 1], value: item => item.migration?.netPerThousand ?? null,
   },
   gdp: {
     label: 'GDP per capita', legend: ['< $5k', '$5k–10k', '$10k–20k', '$20k–40k', '$40k+'],

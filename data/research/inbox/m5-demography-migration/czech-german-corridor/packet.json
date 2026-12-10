@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-demography-migration",
+  "batch_id": "czech-german-corridor",
+  "state": "draft",
+  "summary": "Podklady pro první historickou kalibraci domácí a přeshraniční migrace. Hledaná období 1999–2001.",
+  "sources": [
+    {
+      "id": "unsd-migration",
+      "publisher": "United Nations Statistics Division",
+      "title": "International Migration Statistics",
+      "url": "https://unstats.un.org/unsd/demographic-social/sconcerns/migration/",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "csu-foreign-migration",
+      "publisher": "Český statistický úřad",
+      "title": "9-2 Zahraniční stěhování v letech 1950–2020",
+      "url": "https://csu.gov.cz/docs/107508/a960ae4a-b9fe-f526-107d-a6ad1041462e/130055210902.pdf?version=1.0",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "bilateral-residence-flows",
+      "record_set": "czech-german-migration-calibration",
+      "subject": {
+        "kind": "route",
+        "id": null,
+        "source_label": "Česko ↔ Německo",
+        "mapping": "unresolved"
+      },
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "metric": "migration.residence.bilateral-flows",
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "csu-foreign-migration",
+          "locator": "Tabulka 9-2, roky 1999–2001 jako kontrolní součet"
+        },
+        {
+          "source_id": "unsd-migration",
+          "locator": "Doporučení OSN z roku 1998"
+        }
+      ],
+      "notes": "Hledat roční změny obvyklého pobytu po směrech Česko → Německo a Německo → Česko. Celostátní součty slouží ke kontrole pokrytí. Rozlišit zemi předchozího pobytu a státní občanství i změny metodiky okolo roku 2001."
+    },
+    {
+      "id": "regional-housing-capacity",
+      "record_set": "czech-german-migration-calibration",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "metric": "housing.occupied-capacity",
+      "status": "unresolved",
+      "value": null,
+      "citations": [],
+      "notes": "Zjistit počty obydlených a neobydlených bytů po cílových spolkových zemích, definici prázdného bytu a průměr domácnosti pro odhad kapacity v osobách."
+    },
+    {
+      "id": "migration-admission-period",
+      "record_set": "czech-german-migration-calibration",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "metric": "migration.policy.applicable-dates",
+      "status": "unresolved",
+      "value": null,
+      "citations": [],
+      "notes": "Zjistit dobové podmínky dlouhodobého pobytu pro osoby přicházející z Česka, účinnost změn a doložené počty skutečných přijetí. Znění pravidla a jeho statistický dopad evidovat odděleně."
+    }
+  ],
+  "open_questions": [
+    "Jsou směrové počty k dispozici ve srovnatelné definici od obou národních úřadů?",
+    "Existuje regionální rozpad bydliště bez smíchání krátkodobého pobytu a turistických toků?"
+  ]
+}

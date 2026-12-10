@@ -231,6 +231,7 @@ function choosePhysicalLayer(layer: PhysicalLayer | '') {
 }
 
 function metricAvailable(key: Metric) {
+  if (key === 'migration') return !!scenario.value?.hasMigration
   if (key === 'crimeRate') return !!scenario.value?.hasPublicSafety
   if (key.startsWith('tourism')) return !!scenario.value?.hasTourism
   if (key === 'educationCoverage' || key === 'healthcareCoverage') return !!scenario.value?.hasPublicServices
@@ -833,6 +834,12 @@ onUnmounted(() => {
                   <dl>
                     <div><dt>Population</dt><dd>{{ numbers.format(territory.presentPopulation) }}</dd></div>
                     <div v-if="territory.presentPopulation !== territory.population"><dt>Opening population</dt><dd>{{ numbers.format(territory.population) }}</dd></div>
+                    <template v-if="territory.migration">
+                      <div><dt>Migration month</dt><dd>{{ territory.migration.month.slice(0, 7) }}</dd></div>
+                      <div><dt>Arrivals</dt><dd>{{ numbers.format(territory.migration.arrivals) }}</dd></div>
+                      <div><dt>Departures</dt><dd>{{ numbers.format(territory.migration.departures) }}</dd></div>
+                      <div><dt>Net migration</dt><dd>{{ numbers.format(territory.migration.arrivals - territory.migration.departures) }}</dd></div>
+                    </template>
                     <div v-if="country.usesMoney"><dt>GDP per capita</dt><dd>${{ numbers.format(territory.gdpPerCapita) }}</dd></div>
                     <div v-else-if="region?.stapleCoverage != null"><dt>Staple needs covered</dt><dd>{{ percent(region.stapleCoverage) }}</dd></div>
                     <div v-if="region"><dt>Industrial energy coverage</dt><dd>{{ percent(region.energyCoverage) }}</dd></div>
@@ -906,6 +913,15 @@ onUnmounted(() => {
                     </template>
                     <div v-if="country.usesMoney && country.isState"><dt>Policy rate <small>{{ country.currency }}</small></dt><dd>{{ percent(country.policyRate) }}</dd></div>
                   </dl>
+                  <details v-if="world?.migrationRoutes.length" class="security-relation">
+                    <summary>Migration routes</summary>
+                    <ul>
+                      <li v-for="route in world.migrationRoutes" :key="route.id">
+                        {{ route.from }} → {{ route.to }} · {{ numbers.format(route.moved) }} of {{ numbers.format(route.requested) }} requested
+                        <button v-if="route.causeId" type="button" class="text-button" @click="openCause(route.causeId)">View dispatch</button>
+                      </li>
+                    </ul>
+                  </details>
                   <template v-if="!region">
                     <details v-if="country.assembly" class="ballot assembly">
                       <summary>{{ country.assembly.chamber }} seats</summary>

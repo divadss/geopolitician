@@ -65,11 +65,11 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
         return requested - remaining;
     }
 
-    public SecurityState SettleVitalBalances(SecurityState state, DateOnly month)
+    public SecurityState SettleVitalBalances(SecurityState state, DateOnly month, MigrationState? migration)
     {
         if (definition.VitalRates is not { IsEmpty: false } rates) return state;
         var previous = (state.VitalBalances ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
-        var changes = DisplacementLedger.PresenceChanges(state);
+        var changes = DisplacementLedger.PresenceChanges(state, migration);
         return state with { VitalBalances = [.. rates.Select(rate =>
         {
             var old = previous.GetValueOrDefault(rate.RegionId);

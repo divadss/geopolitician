@@ -35,7 +35,8 @@ public sealed record Scenario(
     CivilTransportDefinition? CivilTransport = null, int SaveGeneration = 0, string? ElectionCatalog = null,
     IReadOnlyList<CivicInput>? CivicInputs = null, IReadOnlyList<InstitutionalReform>? InstitutionalReforms = null,
     string? HistoricalCatalog = null, HistoricalWorld? History = null, string? RegionalCalibration = null,
-    SecurityDefinition? Security = null, string? SecurityCatalog = null, TechnologyDefinition? Technology = null);
+    SecurityDefinition? Security = null, string? SecurityCatalog = null, TechnologyDefinition? Technology = null,
+    MigrationDefinition? Migration = null);
 
 public sealed record RegionState(
     string Id, double EnergyStock, double EnergyCoverage, double EnergyImports, double EnergyExports,
@@ -65,7 +66,7 @@ public sealed record WorldState(
     ImmutableArray<CountryState> Countries, ImmutableArray<CurrencyState> Currencies, ImmutableArray<double> EnergyFlows,
     ImmutableArray<WorldEvent> Events, FoodMarketState? FoodMarket = null, TourismState? Tourism = null,
     PublicServicesState? PublicServices = null, CivilTransportState? CivilTransport = null, SecurityState? Security = null,
-    TechnologyState? Technology = null);
+    TechnologyState? Technology = null, MigrationState? Migration = null);
 
 public sealed record RunState(
     Guid RunId, Guid BranchId, string ScenarioId, bool ShockEnabled, WorldState World,

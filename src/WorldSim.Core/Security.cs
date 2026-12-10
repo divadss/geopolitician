@@ -133,7 +133,7 @@ public sealed record DisplacementPolicy(string HostRegionId, int DailyArrivalsAt
 public sealed record DisplacementLedger(string OriginRegionId, string HostRegionId, int Away = 0, long DisplacedThisMonth = 0,
     long ReturnedThisMonth = 0, long LastMonthDisplaced = 0, long LastMonthReturned = 0, DateOnly? LastActiveOn = null)
 {
-    public static Dictionary<string, long> PresenceChanges(SecurityState? security)
+    public static Dictionary<string, long> PresenceChanges(SecurityState? security, MigrationState? migration = null)
     {
         var changes = new Dictionary<string, long>(StringComparer.Ordinal);
         foreach (var item in security?.Displacement ?? [])
@@ -146,6 +146,8 @@ public sealed record DisplacementLedger(string OriginRegionId, string HostRegion
             if (item.Deaths > 0) changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) - item.Deaths;
         foreach (var item in security?.VitalBalances ?? [])
             changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) + item.TotalBirths - item.TotalOrdinaryDeaths;
+        foreach (var item in migration?.Regions ?? [])
+            changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) + item.TotalArrivals - item.TotalDepartures;
         return changes;
     }
 }
