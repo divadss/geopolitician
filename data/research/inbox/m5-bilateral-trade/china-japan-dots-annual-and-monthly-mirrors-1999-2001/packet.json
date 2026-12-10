@@ -1,0 +1,4470 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-bilateral-trade",
+  "batch_id": "china-japan-dots-annual-and-monthly-mirrors-1999-2001",
+  "state": "ready",
+  "summary": "Měsíční a roční obchod se zbožím mezi Čínou a Japonskem podle IMF DOTS, z obou vykazujících stran. Roční údaje souhlasí se součty všech dvanácti měsíců.",
+  "sources": [
+    {
+      "id": "imf-dots-cn-jp",
+      "publisher": "International Monetary Fund, DBnomics archive",
+      "title": "Direction of Trade Statistics (DOTS), China and Japan, eight series, annual and monthly",
+      "url": "https://api.db.nomics.world/v22/series?series_ids=IMF%2FDOT%2FA.CN.TMG_CIF_USD.JP%2CIMF%2FDOT%2FA.CN.TXG_FOB_USD.JP%2CIMF%2FDOT%2FA.JP.TMG_CIF_USD.CN%2CIMF%2FDOT%2FA.JP.TXG_FOB_USD.CN%2CIMF%2FDOT%2FM.CN.TMG_CIF_USD.JP%2CIMF%2FDOT%2FM.CN.TXG_FOB_USD.JP%2CIMF%2FDOT%2FM.JP.TMG_CIF_USD.CN%2CIMF%2FDOT%2FM.JP.TXG_FOB_USD.CN&observations=1",
+      "accessed_on": "2026-12-10",
+      "edition": "Archivní dataset IMF/DOT, export FOB a import CIF."
+    }
+  ],
+  "records": [
+    {
+      "id": "dots-cn-jp-imports-a-1999",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 33768.248,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.CN.TMG_CIF_USD.JP, period=1999, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-a-2000",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41520.272,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.CN.TMG_CIF_USD.JP, period=2000, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-a-2001",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 42810.264,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.CN.TMG_CIF_USD.JP, period=2001, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-a-1999",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 32399.074,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.CN.TXG_FOB_USD.JP, period=1999, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-a-2000",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41611.046,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.CN.TXG_FOB_USD.JP, period=2000, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-a-2001",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 45078.177,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.CN.TXG_FOB_USD.JP, period=2001, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-a-1999",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 43070.01279218,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.JP.TMG_CIF_USD.CN, period=1999, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-a-2000",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 55155.856656,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.JP.TMG_CIF_USD.CN, period=2000, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-a-2001",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 57780.150706,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.JP.TMG_CIF_USD.CN, period=2001, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-a-1999",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 23450.0728356734,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.JP.TXG_FOB_USD.CN, period=1999, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-a-2000",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 30356.160347,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.JP.TXG_FOB_USD.CN, period=2000, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-a-2001",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 30948.150554,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.JP.TXG_FOB_USD.CN, period=2001, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-1999-01",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1947.908,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=1999-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-1999-02",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-02-01",
+        "end": "1999-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1817.269,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=1999-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-1999-03",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-01",
+        "end": "1999-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2890.101,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=1999-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-1999-04",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-04-01",
+        "end": "1999-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2937.85574805271,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=1999-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-1999-05",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-05-01",
+        "end": "1999-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2399.49334377499,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=1999-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-1999-06",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "1999-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2889.497,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=1999-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-1999-07",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-01",
+        "end": "1999-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2836.229,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=1999-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-1999-08",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-08-01",
+        "end": "1999-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2680.509,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=1999-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-1999-09",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-01",
+        "end": "1999-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2938.194,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=1999-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-1999-10",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "1999-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3095.67790817231,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=1999-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-1999-11",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-11-01",
+        "end": "1999-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3547.576,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=1999-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-1999-12",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3787.938,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=1999-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2000-01",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2949.422,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2000-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2000-02",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2619.42,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2000-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2000-03",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3265.649,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2000-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2000-04",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3553.058,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2000-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2000-05",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3078.752,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2000-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2000-06",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3640.143,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2000-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2000-07",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3480.891,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2000-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2000-08",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3674.634,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2000-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2000-09",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3757.018,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2000-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2000-10",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3590.446,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2000-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2000-11",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3961.583,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2000-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2000-12",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3949.256,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2000-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2001-01",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2564.241,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2001-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2001-02",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3589.268,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2001-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2001-03",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3841.696,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2001-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2001-04",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3988.874,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2001-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2001-05",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3290.621,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2001-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2001-06",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3753.99,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2001-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2001-07",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3622.967,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2001-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2001-08",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-08-01",
+        "end": "2001-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3654.468,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2001-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2001-09",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3690.398,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2001-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2001-10",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2001-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3295.802,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2001-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2001-11",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3628.121,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2001-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-imports-m-2001-12",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-12-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3889.818,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TMG_CIF_USD.JP, period=2001-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-1999-01",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1781.479,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=1999-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-1999-02",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-02-01",
+        "end": "1999-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2001.008,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=1999-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-1999-03",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-01",
+        "end": "1999-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2812.343,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=1999-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-1999-04",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-04-01",
+        "end": "1999-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2784.2497287613,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=1999-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-1999-05",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-05-01",
+        "end": "1999-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2283.29908981534,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=1999-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-1999-06",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "1999-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2274.621,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=1999-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-1999-07",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-01",
+        "end": "1999-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2564.168,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=1999-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-1999-08",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-08-01",
+        "end": "1999-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2779.274,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=1999-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-1999-09",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-01",
+        "end": "1999-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3122.777,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=1999-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-1999-10",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "1999-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3082.65018142336,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=1999-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-1999-11",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-11-01",
+        "end": "1999-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3356.433,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=1999-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-1999-12",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3556.772,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=1999-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2000-01",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2526.322,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2000-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2000-02",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2579.449,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2000-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2000-03",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3479.416,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2000-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2000-04",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3647.193,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2000-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2000-05",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3153.879,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2000-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2000-06",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3401.141,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2000-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2000-07",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3274.833,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2000-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2000-08",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3794.508,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2000-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2000-09",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3874.201,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2000-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2000-10",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3956.289,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2000-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2000-11",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3960.13,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2000-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2000-12",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3963.685,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2000-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2001-01",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2607.846,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2001-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2001-02",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3599.934,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2001-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2001-03",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4348.188,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2001-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2001-04",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4097.85,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2001-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2001-05",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3408.691,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2001-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2001-06",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3448.595,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2001-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2001-07",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3566.031,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2001-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2001-08",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-08-01",
+        "end": "2001-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3741.065,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2001-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2001-09",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4043.975,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2001-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2001-10",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2001-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3823.389,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2001-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2001-11",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4200.013,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2001-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-exports-m-2001-12",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-12-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4192.6,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.CN.TXG_FOB_USD.JP, period=2001-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje China, partner Japan. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-1999-01",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3255.42574485747,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=1999-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-1999-02",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-02-01",
+        "end": "1999-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3006.3720003007,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=1999-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-1999-03",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-01",
+        "end": "1999-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2941.25285186673,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=1999-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-1999-04",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-04-01",
+        "end": "1999-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3696.40807864497,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=1999-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-1999-05",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-05-01",
+        "end": "1999-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3031.33914834251,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=1999-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-1999-06",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "1999-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3111.01845282395,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=1999-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-1999-07",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-01",
+        "end": "1999-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3414.23111291328,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=1999-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-1999-08",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-08-01",
+        "end": "1999-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3869.00702837761,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=1999-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-1999-09",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-01",
+        "end": "1999-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4104.32591346221,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=1999-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-1999-10",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "1999-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4092.56860709803,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=1999-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-1999-11",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-11-01",
+        "end": "1999-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4365.43432485994,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=1999-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-1999-12",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4182.62952863264,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=1999-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2000-01",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3995.03374,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2000-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2000-02",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3378.507499,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2000-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2000-03",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4732.380686,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2000-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2000-04",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4727.683677,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2000-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2000-05",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4100.15096,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2000-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2000-06",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4306.318385,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2000-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2000-07",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4277.570952,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2000-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2000-08",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4988.558201,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2000-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2000-09",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5106.13285,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2000-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2000-10",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5413.269895,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2000-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2000-11",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5219.202985,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2000-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2000-12",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4911.046826,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2000-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2001-01",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5008.402834,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2001-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2001-02",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3633.164066,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2001-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2001-03",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5211.738546,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2001-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2001-04",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5054.417072,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2001-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2001-05",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4711.230624,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2001-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2001-06",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4287.182445,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2001-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2001-07",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4615.265559,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2001-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2001-08",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-08-01",
+        "end": "2001-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5028.158716,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2001-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2001-09",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4859.342085,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2001-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2001-10",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2001-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5416.175511,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2001-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2001-11",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5386.416452,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2001-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-imports-m-2001-12",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.imports.value.cif",
+      "period": {
+        "kind": "interval",
+        "start": "2001-12-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4568.656796,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TMG_CIF_USD.CN, period=2001-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění CIF. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-1999-01",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1536.78338379084,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=1999-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-1999-02",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-02-01",
+        "end": "1999-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1501.5594351928,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=1999-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-1999-03",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-01",
+        "end": "1999-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2093.81677471624,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=1999-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-1999-04",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-04-01",
+        "end": "1999-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1969.00781635261,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=1999-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-1999-05",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-05-01",
+        "end": "1999-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1608.18690717222,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=1999-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-1999-06",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "1999-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1929.47016016798,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=1999-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-1999-07",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-01",
+        "end": "1999-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2008.92196199263,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=1999-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-1999-08",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-08-01",
+        "end": "1999-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1857.42548248725,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=1999-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-1999-09",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-01",
+        "end": "1999-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2161.52122076944,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=1999-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-1999-10",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "1999-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2074.7832844215,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=1999-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-1999-11",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-11-01",
+        "end": "1999-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2116.24945691528,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=1999-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-1999-12",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2592.34695169459,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=1999-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2000-01",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1475.395071,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2000-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2000-02",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2016.130461,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2000-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2000-03",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2652.692443,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2000-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2000-04",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2324.963957,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2000-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2000-05",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2305.689986,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2000-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2000-06",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2730.940666,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2000-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2000-07",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2661.169884,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2000-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2000-08",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2641.150818,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2000-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2000-09",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2808.308191,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2000-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2000-10",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2837.752744,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2000-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2000-11",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2725.541236,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2000-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2000-12",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3176.42489,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2000-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2001-01",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1976.364312,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2001-01, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2001-02",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2583.973042,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2001-02, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2001-03",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2984.142801,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2001-03, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2001-04",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2580.595667,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2001-04, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2001-05",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2659.968728,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2001-05, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2001-06",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2663.45263,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2001-06, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2001-07",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2519.749346,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2001-07, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2001-08",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-08-01",
+        "end": "2001-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2547.878858,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2001-08, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2001-09",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2485.805125,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2001-09, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2001-10",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2001-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2689.487288,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2001-10, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2001-11",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2542.856941,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2001-11, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-jp-cn-exports-m-2001-12",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.value.fob",
+      "period": {
+        "kind": "interval",
+        "start": "2001-12-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2713.875816,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "M.JP.TXG_FOB_USD.CN, period=2001-12, unit=million USD"
+        }
+      ],
+      "notes": "Vykazuje Japan, partner China. Obchod se zbožím v milionech běžných USD a ocenění FOB. IMF DOTS může doplňovat hlášené hodnoty odhady. Archivní řada neuvádí původ každého bodu na úrovni jednotlivého hlášení."
+    },
+    {
+      "id": "dots-cn-jp-mirror-residual-1999",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.mirror-import-minus-export",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 10670.938792,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.CN.TXG_FOB_USD.JP, 1999, exporter FOB"
+        },
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.JP.TMG_CIF_USD.CN, 1999, importer CIF"
+        }
+      ],
+      "estimation": {
+        "search": "Roční řady IMF DOTS vývozce a zrcadlový výkaz dovozce.",
+        "method": "Odečtení vývozu FOB od vykázaného zrcadlového dovozu CIF.",
+        "assumptions": [
+          "Shodný kalendářní rok, dvojice zemí a rozsah veškerého zboží."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Vývozce China, protistrana Japan. Výsledek zachovává odlišné ocenění, pokrytí a praxi dvou vykazujících zemí."
+    },
+    {
+      "id": "dots-jp-cn-mirror-residual-1999",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.mirror-import-minus-export",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 10318.175164,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.JP.TXG_FOB_USD.CN, 1999, exporter FOB"
+        },
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.CN.TMG_CIF_USD.JP, 1999, importer CIF"
+        }
+      ],
+      "estimation": {
+        "search": "Roční řady IMF DOTS vývozce a zrcadlový výkaz dovozce.",
+        "method": "Odečtení vývozu FOB od vykázaného zrcadlového dovozu CIF.",
+        "assumptions": [
+          "Shodný kalendářní rok, dvojice zemí a rozsah veškerého zboží."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Vývozce Japan, protistrana China. Výsledek zachovává odlišné ocenění, pokrytí a praxi dvou vykazujících zemí."
+    },
+    {
+      "id": "dots-cn-jp-mirror-residual-2000",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.mirror-import-minus-export",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 13544.810656,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.CN.TXG_FOB_USD.JP, 2000, exporter FOB"
+        },
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.JP.TMG_CIF_USD.CN, 2000, importer CIF"
+        }
+      ],
+      "estimation": {
+        "search": "Roční řady IMF DOTS vývozce a zrcadlový výkaz dovozce.",
+        "method": "Odečtení vývozu FOB od vykázaného zrcadlového dovozu CIF.",
+        "assumptions": [
+          "Shodný kalendářní rok, dvojice zemí a rozsah veškerého zboží."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Vývozce China, protistrana Japan. Výsledek zachovává odlišné ocenění, pokrytí a praxi dvou vykazujících zemí."
+    },
+    {
+      "id": "dots-jp-cn-mirror-residual-2000",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.mirror-import-minus-export",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 11164.111653,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.JP.TXG_FOB_USD.CN, 2000, exporter FOB"
+        },
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.CN.TMG_CIF_USD.JP, 2000, importer CIF"
+        }
+      ],
+      "estimation": {
+        "search": "Roční řady IMF DOTS vývozce a zrcadlový výkaz dovozce.",
+        "method": "Odečtení vývozu FOB od vykázaného zrcadlového dovozu CIF.",
+        "assumptions": [
+          "Shodný kalendářní rok, dvojice zemí a rozsah veškerého zboží."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Vývozce Japan, protistrana China. Výsledek zachovává odlišné ocenění, pokrytí a praxi dvou vykazujících zemí."
+    },
+    {
+      "id": "dots-cn-jp-mirror-residual-2001",
+      "record_set": "dots-cn-jp",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.mirror-import-minus-export",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 12701.973706,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.CN.TXG_FOB_USD.JP, 2001, exporter FOB"
+        },
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.JP.TMG_CIF_USD.CN, 2001, importer CIF"
+        }
+      ],
+      "estimation": {
+        "search": "Roční řady IMF DOTS vývozce a zrcadlový výkaz dovozce.",
+        "method": "Odečtení vývozu FOB od vykázaného zrcadlového dovozu CIF.",
+        "assumptions": [
+          "Shodný kalendářní rok, dvojice zemí a rozsah veškerého zboží."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Vývozce China, protistrana Japan. Výsledek zachovává odlišné ocenění, pokrytí a praxi dvou vykazujících zemí."
+    },
+    {
+      "id": "dots-jp-cn-mirror-residual-2001",
+      "record_set": "dots-jp-cn",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "trade.goods.exports.mirror-import-minus-export",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 11862.113446,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.JP.TXG_FOB_USD.CN, 2001, exporter FOB"
+        },
+        {
+          "source_id": "imf-dots-cn-jp",
+          "locator": "A.CN.TMG_CIF_USD.JP, 2001, importer CIF"
+        }
+      ],
+      "estimation": {
+        "search": "Roční řady IMF DOTS vývozce a zrcadlový výkaz dovozce.",
+        "method": "Odečtení vývozu FOB od vykázaného zrcadlového dovozu CIF.",
+        "assumptions": [
+          "Shodný kalendářní rok, dvojice zemí a rozsah veškerého zboží."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Vývozce Japan, protistrana China. Výsledek zachovává odlišné ocenění, pokrytí a praxi dvou vykazujících zemí."
+    }
+  ],
+  "open_questions": [
+    "Doplnit původní čínské celní tabulky pro rozpad HS, hmotnost, reexport, původ a poslední odeslání.",
+    "Ověřit rozdíly ocenění a pokrytí včetně případného přesměrování zboží přes třetí vykazující území. Samotná zrcadlová odchylka příčinu neurčuje.",
+    "Doplnit efektivní sazby a účetní podklady k civilním přepravním koridorům."
+  ]
+}
