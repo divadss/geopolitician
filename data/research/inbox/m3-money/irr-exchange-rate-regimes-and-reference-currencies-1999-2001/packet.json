@@ -1,0 +1,697 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-money",
+  "batch_id": "irr-exchange-rate-regimes-and-reference-currencies-1999-2001",
+  "state": "ready",
+  "summary": "Dekódovaná měsíční klasifikace IRR a referenční měny pro cílené měnové mezery v letech 1999–2001. Měsíce se shodnou hodnotou jsou spojeny do souvislých intervalů.",
+  "sources": [
+    {
+      "id": "irr-monthly-classification",
+      "publisher": "Ethan Ilzetzki, Carmen M. Reinhart and Kenneth S. Rogoff",
+      "title": "Exchange rate regime classification, monthly, 1940–2025",
+      "url": "https://www.ilzetzki.com/_files/ugd/b3763a_3ca6759e41694e34a7c8d2be1f03f6d2.xlsx?dn=ERA_Classification_Monthly_1940-2025.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Aktualizace 5. října 2026 podle listu Cover."
+    },
+    {
+      "id": "irr-monthly-anchors",
+      "publisher": "Ethan Ilzetzki, Carmen M. Reinhart and Kenneth S. Rogoff",
+      "title": "Anchor currency, monthly, 1946–2025",
+      "url": "https://www.ilzetzki.com/_files/ugd/b3763a_4c0cbdb614a54dbda4ce87db5e20a0ee.xlsx?dn=Anchor_monthly_1946-2025.xlsx",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "irr-afg-1999-2001-regime-irr-fine-1999m1",
+      "record_set": "irr-afg-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.regime.irr-fine",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 15,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Fine!C716:C751, měsíce 1999M1–2001M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Dvojí trh s chybějícími údaji o paralelním trhu. Shodná klasifikace v každém měsíci zobrazeného období."
+    },
+    {
+      "id": "irr-lie-1999-2001-regime-irr-fine-1999m1",
+      "record_set": "irr-lie-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.regime.irr-fine",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Fine!CY716:CY751, měsíce 1999M1–2001M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Bez vlastního zákonného platidla nebo měnová unie podle metodiky IRR. Shodná klasifikace v každém měsíci zobrazeného období."
+    },
+    {
+      "id": "irr-mco-1999-2001-regime-irr-fine-1999m1",
+      "record_set": "irr-mco-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Monaco",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.regime.irr-fine",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Fine!DP716:DP751, měsíce 1999M1–2001M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Bez vlastního zákonného platidla nebo měnová unie podle metodiky IRR. Shodná klasifikace v každém měsíci zobrazeného období."
+    },
+    {
+      "id": "irr-srb-1999-2001-regime-irr-fine-1999m1",
+      "record_set": "irr-srb-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia in the historical exchange-rate series",
+        "mapping": "source-narrower"
+      },
+      "metric": "money.exchange.regime.irr-fine",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 14,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Fine!EX716:EX739, měsíce 1999M1–2000M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Freely falling, období výrazně znehodnocující měny podle klasifikace IRR. Shodná klasifikace v každém měsíci zobrazeného období. Historický rozsah pozorování odpovídá záznamu pro Srbsko. Přiřazení ke společnému státu je územně užší."
+    },
+    {
+      "id": "irr-srb-1999-2001-regime-irr-fine-2001m1",
+      "record_set": "irr-srb-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia in the historical exchange-rate series",
+        "mapping": "source-narrower"
+      },
+      "metric": "money.exchange.regime.irr-fine",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Fine!EX740:EX751, měsíce 2001M1–2001M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Bez vlastního zákonného platidla nebo měnová unie podle metodiky IRR. Shodná klasifikace v každém měsíci zobrazeného období. Historický rozsah pozorování odpovídá záznamu pro Srbsko. Přiřazení ke společnému státu je územně užší."
+    },
+    {
+      "id": "irr-som-1999-2001-regime-irr-fine-1999m1",
+      "record_set": "irr-som-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SOM",
+        "source_label": "Somalia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.regime.irr-fine",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Fine!FE716:FE739, měsíce 1999M1–2000M12."
+        }
+      ],
+      "notes": "V této části období jsou zdrojové buňky prázdné nebo výslovně nevyhodnocené."
+    },
+    {
+      "id": "irr-som-1999-2001-regime-irr-fine-2001m1",
+      "record_set": "irr-som-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SOM",
+        "source_label": "Somalia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.regime.irr-fine",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 14,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Fine!FE740:FE751, měsíce 2001M1–2001M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Freely falling, období výrazně znehodnocující měny podle klasifikace IRR. Shodná klasifikace v každém měsíci zobrazeného období."
+    },
+    {
+      "id": "irr-psx-1999-2001-regime-irr-fine-1999m1",
+      "record_set": "irr-psx-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "West Bank and Gaza",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.regime.irr-fine",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Fine!GK716:GK751, měsíce 1999M1–2001M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Bez vlastního zákonného platidla nebo měnová unie podle metodiky IRR. Shodná klasifikace v každém měsíci zobrazeného období."
+    },
+    {
+      "id": "irr-afg-1999-2001-regime-irr-coarse-1999m1",
+      "record_set": "irr-afg-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.regime.irr-coarse",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 6,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Coarse!C644:C679, měsíce 1999M1–2001M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Dvojí trh s chybějícími údaji o paralelním trhu. Shodná klasifikace v každém měsíci zobrazeného období."
+    },
+    {
+      "id": "irr-lie-1999-2001-regime-irr-coarse-1999m1",
+      "record_set": "irr-lie-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.regime.irr-coarse",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Coarse!CY644:CY679, měsíce 1999M1–2001M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Měnová unie, žádné vlastní zákonné platidlo nebo pevný či úzký režim. Shodná klasifikace v každém měsíci zobrazeného období."
+    },
+    {
+      "id": "irr-mco-1999-2001-regime-irr-coarse-1999m1",
+      "record_set": "irr-mco-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Monaco",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.regime.irr-coarse",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Coarse!DP644:DP679, měsíce 1999M1–2001M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Měnová unie, žádné vlastní zákonné platidlo nebo pevný či úzký režim. Shodná klasifikace v každém měsíci zobrazeného období."
+    },
+    {
+      "id": "irr-srb-1999-2001-regime-irr-coarse-1999m1",
+      "record_set": "irr-srb-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia in the historical exchange-rate series",
+        "mapping": "source-narrower"
+      },
+      "metric": "money.exchange.regime.irr-coarse",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 5,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Coarse!EX644:EX667, měsíce 1999M1–2000M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Freely falling, období výrazně znehodnocující měny. Shodná klasifikace v každém měsíci zobrazeného období. Historický rozsah pozorování odpovídá záznamu pro Srbsko. Přiřazení ke společnému státu je územně užší."
+    },
+    {
+      "id": "irr-srb-1999-2001-regime-irr-coarse-2001m1",
+      "record_set": "irr-srb-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia in the historical exchange-rate series",
+        "mapping": "source-narrower"
+      },
+      "metric": "money.exchange.regime.irr-coarse",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Coarse!EX668:EX679, měsíce 2001M1–2001M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Měnová unie, žádné vlastní zákonné platidlo nebo pevný či úzký režim. Shodná klasifikace v každém měsíci zobrazeného období. Historický rozsah pozorování odpovídá záznamu pro Srbsko. Přiřazení ke společnému státu je územně užší."
+    },
+    {
+      "id": "irr-som-1999-2001-regime-irr-coarse-1999m1",
+      "record_set": "irr-som-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SOM",
+        "source_label": "Somalia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.regime.irr-coarse",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Coarse!FE644:FE667, měsíce 1999M1–2000M12."
+        }
+      ],
+      "notes": "V této části období jsou zdrojové buňky prázdné nebo výslovně nevyhodnocené."
+    },
+    {
+      "id": "irr-som-1999-2001-regime-irr-coarse-2001m1",
+      "record_set": "irr-som-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SOM",
+        "source_label": "Somalia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.regime.irr-coarse",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 5,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Coarse!FE668:FE679, měsíce 2001M1–2001M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Freely falling, období výrazně znehodnocující měny. Shodná klasifikace v každém měsíci zobrazeného období."
+    },
+    {
+      "id": "irr-psx-1999-2001-regime-irr-coarse-1999m1",
+      "record_set": "irr-psx-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "West Bank and Gaza",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.regime.irr-coarse",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1,
+      "unit": "classification_code",
+      "citations": [
+        {
+          "source_id": "irr-monthly-classification",
+          "locator": "Coarse!GK644:GK679, měsíce 1999M1–2001M12. Legenda na listu Classification."
+        }
+      ],
+      "notes": "Měnová unie, žádné vlastní zákonné platidlo nebo pevný či úzký režim. Shodná klasifikace v každém měsíci zobrazeného období."
+    },
+    {
+      "id": "irr-afg-1999-2001-anchor-irr-1999m1",
+      "record_set": "irr-afg-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AFG",
+        "source_label": "Afghanistan",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.anchor.irr",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": "INR",
+      "citations": [
+        {
+          "source_id": "irr-monthly-anchors",
+          "locator": "Master!B647:B682, měsíce 1999M1–2001M12."
+        }
+      ],
+      "notes": "Referenční měna z analytické řady IRR, shodná ve všech uvedených měsících. Zákonné platidlo se dokládá samostatným pramenem."
+    },
+    {
+      "id": "irr-and-1999-2001-anchor-irr-1999m1",
+      "record_set": "irr-and-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.anchor.irr",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "irr-monthly-anchors",
+          "locator": "Master!E647:E682, měsíce 1999M1–2001M12."
+        }
+      ],
+      "notes": "Referenční měna z analytické řady IRR, shodná ve všech uvedených měsících. Zákonné platidlo se dokládá samostatným pramenem."
+    },
+    {
+      "id": "irr-lie-1999-2001-anchor-irr-1999m1",
+      "record_set": "irr-lie-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.anchor.irr",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": "CHF",
+      "citations": [
+        {
+          "source_id": "irr-monthly-anchors",
+          "locator": "Master!CY647:CY682, měsíce 1999M1–2001M12."
+        }
+      ],
+      "notes": "Referenční měna z analytické řady IRR, shodná ve všech uvedených měsících. Zákonné platidlo se dokládá samostatným pramenem."
+    },
+    {
+      "id": "irr-mco-1999-2001-anchor-irr-1999m1",
+      "record_set": "irr-mco-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Monaco",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.anchor.irr",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "irr-monthly-anchors",
+          "locator": "Master!DP647:DP682, měsíce 1999M1–2001M12."
+        }
+      ],
+      "notes": "Referenční měna z analytické řady IRR, shodná ve všech uvedených měsících. Zákonné platidlo se dokládá samostatným pramenem."
+    },
+    {
+      "id": "irr-nru-1999-2001-anchor-irr-1999m1",
+      "record_set": "irr-nru-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.anchor.irr",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": "AUD",
+      "citations": [
+        {
+          "source_id": "irr-monthly-anchors",
+          "locator": "Master!DW647:DW682, měsíce 1999M1–2001M12."
+        }
+      ],
+      "notes": "Referenční měna z analytické řady IRR, shodná ve všech uvedených měsících. Zákonné platidlo se dokládá samostatným pramenem."
+    },
+    {
+      "id": "irr-srb-1999-2001-anchor-irr-1999m1",
+      "record_set": "irr-srb-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia in the historical exchange-rate series",
+        "mapping": "source-narrower"
+      },
+      "metric": "money.exchange.anchor.irr",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "irr-monthly-anchors",
+          "locator": "Master!EX647:EX670, měsíce 1999M1–2000M12."
+        }
+      ],
+      "notes": "V této části období jsou zdrojové buňky prázdné nebo výslovně nevyhodnocené. Historický rozsah pozorování odpovídá záznamu pro Srbsko. Přiřazení ke společnému státu je územně užší."
+    },
+    {
+      "id": "irr-srb-1999-2001-anchor-irr-2001m1",
+      "record_set": "irr-srb-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia in the historical exchange-rate series",
+        "mapping": "source-narrower"
+      },
+      "metric": "money.exchange.anchor.irr",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "irr-monthly-anchors",
+          "locator": "Master!EX671:EX682, měsíce 2001M1–2001M12."
+        }
+      ],
+      "notes": "Referenční měna z analytické řady IRR, shodná ve všech uvedených měsících. Zákonné platidlo se dokládá samostatným pramenem. Historický rozsah pozorování odpovídá záznamu pro Srbsko. Přiřazení ke společnému státu je územně užší."
+    },
+    {
+      "id": "irr-som-1999-2001-anchor-irr-1999m1",
+      "record_set": "irr-som-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SOM",
+        "source_label": "Somalia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.anchor.irr",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "irr-monthly-anchors",
+          "locator": "Master!FE647:FE682, měsíce 1999M1–2001M12."
+        }
+      ],
+      "notes": "V této části období jsou zdrojové buňky prázdné nebo výslovně nevyhodnocené."
+    },
+    {
+      "id": "irr-tuv-1999-2001-anchor-irr-1999m1",
+      "record_set": "irr-tuv-1999-2001",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.anchor.irr",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": "AUD",
+      "citations": [
+        {
+          "source_id": "irr-monthly-anchors",
+          "locator": "Master!GA647:GA682, měsíce 1999M1–2001M12."
+        }
+      ],
+      "notes": "Referenční měna z analytické řady IRR, shodná ve všech uvedených měsících. Zákonné platidlo se dokládá samostatným pramenem."
+    }
+  ],
+  "open_questions": [
+    "Doložit režimy a skutečnou hotovost pro zbylé mezery, včetně Kuby, KLDR, Tchaj-wanu a Západní Sahary.",
+    "Zvlášť doložit platidla a administrativní vymezení Kosova a Černé Hory vůči historickému státu.",
+    "Ověřit geografický rozsah směny a oběhu platidel uvnitř palestinských území a Somálska."
+  ]
+}
