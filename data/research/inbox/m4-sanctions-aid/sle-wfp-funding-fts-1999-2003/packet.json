@@ -1,0 +1,1965 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-sanctions-aid",
+  "batch_id": "sle-wfp-funding-fts-1999-2003",
+  "state": "ready",
+  "summary": "Sierra Leone: lokálně přiřaditelné toky Financial Tracking Service pro World Food Programme v letech 1999–2003. Stav, dárce, operace, měna a jednotka jsou převzaty ze záznamů FTS.",
+  "sources": [
+    {
+      "id": "fts-sle-2000",
+      "publisher": "United Nations OCHA, Financial Tracking Service",
+      "title": "Humanitarian funding flows: Sierra Leone, 2000",
+      "url": "https://api.hpc.tools/v1/public/fts/flow?countryISO3=SLE&year=2000",
+      "accessed_on": "2026-12-10",
+      "edition": "Public FTS API, snapshot accessed 2026-12-10"
+    },
+    {
+      "id": "fts-sle-2001",
+      "publisher": "United Nations OCHA, Financial Tracking Service",
+      "title": "Humanitarian funding flows: Sierra Leone, 2001",
+      "url": "https://api.hpc.tools/v1/public/fts/flow?countryISO3=SLE&year=2001",
+      "accessed_on": "2026-12-10",
+      "edition": "Public FTS API, snapshot accessed 2026-12-10"
+    },
+    {
+      "id": "fts-sle-2002",
+      "publisher": "United Nations OCHA, Financial Tracking Service",
+      "title": "Humanitarian funding flows: Sierra Leone, 2002",
+      "url": "https://api.hpc.tools/v1/public/fts/flow?countryISO3=SLE&year=2002",
+      "accessed_on": "2026-12-10",
+      "edition": "Public FTS API, snapshot accessed 2026-12-10"
+    },
+    {
+      "id": "fts-sle-2003",
+      "publisher": "United Nations OCHA, Financial Tracking Service",
+      "title": "Humanitarian funding flows: Sierra Leone, 2003",
+      "url": "https://api.hpc.tools/v1/public/fts/flow?countryISO3=SLE&year=2003",
+      "accessed_on": "2026-12-10",
+      "edition": "Public FTS API, snapshot accessed 2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "fts-sle-flow-508-amount",
+      "record_set": "fts-sle-flow-508",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 581395,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 508, status=paid, contributionType=financial, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Norway, Government of. Příjemce World Food Programme, země Sierra Leone. Program N28: Rehabilitation/reconstruction of specific roads in 5 districts; N29: Provision of mobile workshop and vehicle recovery capacity; N30: Rehabilitation of Freetown Port facilities; N31: Helicopter support. Popis FTS: Logistics and emergency support (road rehabilitation). Stav FTS: paid, druh financial, rozpočtový rok 2000."
+    },
+    {
+      "id": "fts-sle-flow-511-amount",
+      "record_set": "fts-sle-flow-511",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 319489,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 511, status=paid, contributionType=financial, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Norway, Government of. Příjemce World Food Programme, země Sierra Leone. Program N28: Rehabilitation/reconstruction of specific roads in 5 districts; N29: Provision of mobile workshop and vehicle recovery capacity; N30: Rehabilitation of Freetown Port facilities; N31: Helicopter support. Popis FTS: Logistics and emergency support (road rehabilitation). Stav FTS: paid, druh financial, rozpočtový rok 2000."
+    },
+    {
+      "id": "fts-sle-flow-536-amount",
+      "record_set": "fts-sle-flow-536",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 236967,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 536, status=paid, contributionType=financial, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Sweden, Government of. Příjemce World Food Programme, země Sierra Leone. Program N28: Rehabilitation/reconstruction of specific roads in 5 districts; N29: Provision of mobile workshop and vehicle recovery capacity; N30: Rehabilitation of Freetown Port facilities; N31: Helicopter support. Popis FTS: Logistics and emergency support (helicopter support). Stav FTS: paid, druh financial, rozpočtový rok 2000."
+    },
+    {
+      "id": "fts-sle-flow-539-amount",
+      "record_set": "fts-sle-flow-539",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 231481,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 539, status=paid, contributionType=financial, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Sweden, Government of. Příjemce World Food Programme, země Sierra Leone. Program N28: Rehabilitation/reconstruction of specific roads in 5 districts; N29: Provision of mobile workshop and vehicle recovery capacity; N30: Rehabilitation of Freetown Port facilities; N31: Helicopter support. Popis FTS: Logistics and emergency support (helicopter support). Stav FTS: paid, druh financial, rozpočtový rok 2000."
+    },
+    {
+      "id": "fts-sle-flow-540-amount",
+      "record_set": "fts-sle-flow-540",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 205500,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 540, status=paid, contributionType=financial, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Sierra Leone. Program N28: Rehabilitation/reconstruction of specific roads in 5 districts; N29: Provision of mobile workshop and vehicle recovery capacity; N30: Rehabilitation of Freetown Port facilities; N31: Helicopter support. Popis FTS: Logistics and emergency support (road rehabilitation). Stav FTS: paid, druh financial, rozpočtový rok 2000."
+    },
+    {
+      "id": "fts-sle-flow-557-amount",
+      "record_set": "fts-sle-flow-557",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 750000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 557, status=paid, contributionType=financial, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program N28: Rehabilitation/reconstruction of specific roads in 5 districts; N29: Provision of mobile workshop and vehicle recovery capacity; N30: Rehabilitation of Freetown Port facilities; N31: Helicopter support. Popis FTS: Logistics and emergency support (helicopter support). Stav FTS: paid, druh financial, rozpočtový rok 2000."
+    },
+    {
+      "id": "fts-sle-flow-591-amount",
+      "record_set": "fts-sle-flow-591",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 27,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 591, status=paid, contributionType=financial, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Private (individuals & organizations). Příjemce World Food Programme, země Sierra Leone. Program N28: Rehabilitation/reconstruction of specific roads in 5 districts; N29: Provision of mobile workshop and vehicle recovery capacity; N30: Rehabilitation of Freetown Port facilities; N31: Helicopter support. Popis FTS: Logistics and emergency support (helicopter support). Stav FTS: paid, druh financial, rozpočtový rok 2000."
+    },
+    {
+      "id": "fts-sle-flow-598-amount",
+      "record_set": "fts-sle-flow-598",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1267566,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 598, status=paid, contributionType=in kind, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel France, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food aid provision programme. Popis FTS: Cereals. Stav FTS: paid, druh in kind, rozpočtový rok 2000. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-601-amount",
+      "record_set": "fts-sle-flow-601",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 452819,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 601, status=paid, contributionType=in kind, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Germany, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food aid provision programme. Popis FTS: Pulp beans. Stav FTS: paid, druh in kind, rozpočtový rok 2000. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-604-amount",
+      "record_set": "fts-sle-flow-604",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 707477,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 604, status=paid, contributionType=in kind, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Japan, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food aid provision programme. Popis FTS: Biscuits. Stav FTS: paid, druh in kind, rozpočtový rok 2000. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-606-amount",
+      "record_set": "fts-sle-flow-606",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 248139,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 606, status=paid, contributionType=in kind, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Norway, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food aid provision programme. Popis FTS: Cereals. Stav FTS: paid, druh in kind, rozpočtový rok 2000. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-612-amount",
+      "record_set": "fts-sle-flow-612",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5302136,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 612, status=paid, contributionType=in kind, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food aid provision programme. Popis FTS: 750 MTs CSB; 8,450 MTs cereals. Stav FTS: paid, druh in kind, rozpočtový rok 2000. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-615-amount",
+      "record_set": "fts-sle-flow-615",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5343,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 615, status=paid, contributionType=in kind, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel World Food Programme. Příjemce World Food Programme, země Sierra Leone. Program Food aid provision programme. Popis FTS: Pulp beans. Stav FTS: paid, druh in kind, rozpočtový rok 2000. Peněžní ocenění věcné pomoci podle FTS. Vazby FTS pro kontrolu překryvů: parentFlowId=620, childFlowIds=None. Zdroj i příjemce jsou WFP podle evidence FTS."
+    },
+    {
+      "id": "fts-sle-flow-630-amount",
+      "record_set": "fts-sle-flow-630",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 489897,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 630, status=paid, contributionType=in kind, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel World Food Programme. Příjemce World Food Programme, země Sierra Leone. Program Food aid provision programme. Popis FTS: 1,060 MTs cereals and 10 MTs pulp beans. Stav FTS: paid, druh in kind, rozpočtový rok 2000. Peněžní ocenění věcné pomoci podle FTS. Vazby FTS pro kontrolu překryvů: parentFlowId=636, childFlowIds=None. Zdroj i příjemce jsou WFP podle evidence FTS."
+    },
+    {
+      "id": "fts-sle-flow-634-amount",
+      "record_set": "fts-sle-flow-634",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 16838209,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2000",
+          "locator": "data.flows, id 634, status=paid, contributionType=in kind, date=2000-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel World Food Programme. Příjemce World Food Programme, země Sierra Leone. Program Food aid provision programme. Popis FTS: Food aid - various. Stav FTS: paid, druh in kind, rozpočtový rok 2000. Peněžní ocenění věcné pomoci podle FTS. Převod dříve evidované pomoci do nového roku. FTS označuje newMoney=false. Zdroj i příjemce jsou WFP podle evidence FTS."
+    },
+    {
+      "id": "fts-sle-flow-3327-amount",
+      "record_set": "fts-sle-flow-3327",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-06",
+        "end": "2000-12-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6070700,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 3327, status=commitment, contributionType=financial, date=2000-12-06, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: In kind - 8,300 MTs bulgur, yellow split peas, vegetable oil; DSC, ISC and other direct operation (FFP assistance) [other emergency]. Stav FTS: commitment, druh financial, rozpočtový rok 2001."
+    },
+    {
+      "id": "fts-sle-flow-3327-food-quantity-1",
+      "record_set": "fts-sle-flow-3327",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.commitment.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-06",
+        "end": "2000-12-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8300,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 3327, description and status"
+        }
+      ],
+      "notes": "Komodita mixed bulgur, yellow split peas and vegetable oil. Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: In kind - 8,300 MTs bulgur, yellow split peas, vegetable oil; DSC, ISC and other direct operation (FFP assistance) [other emergency]. Stav FTS: commitment, druh financial, rozpočtový rok 2001. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-sle-flow-55-amount",
+      "record_set": "fts-sle-flow-55",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2001-01-02",
+        "end": "2001-01-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 350000,
+      "unit": "DEM_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 55, status=paid, contributionType=financial, date=2001-01-02, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Germany, Government of. Příjemce World Food Programme, země Sierra Leone. Program Special operation for the provision of helicopter support to humanitarian operations. Popis FTS: Special operation for the provision of helicopter support to humanitarian operations (SOP 10060.0). Stav FTS: paid, druh financial, rozpočtový rok 2001."
+    },
+    {
+      "id": "fts-sle-flow-59-amount",
+      "record_set": "fts-sle-flow-59",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2001-01-19",
+        "end": "2001-01-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2000000,
+      "unit": "SEK_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 59, status=paid, contributionType=financial, date=2001-01-19, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Sweden, Government of. Příjemce World Food Programme, země Sierra Leone. Program Special operation for the provision of helicopter support to humanitarian operations. Popis FTS: Special operation for the provision of helicopter support to humanitarian operations (SOP 10060.0). Stav FTS: paid, druh financial, rozpočtový rok 2001."
+    },
+    {
+      "id": "fts-sle-flow-804-amount",
+      "record_set": "fts-sle-flow-804",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-01",
+        "end": "2001-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 250000,
+      "unit": "IEP_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 804, status=paid, contributionType=in kind, date=2001-03-01, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Ireland, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: In kind - 90 MTs salt; 259 MTs sugar [PRRO 6271.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-1652-amount",
+      "record_set": "fts-sle-flow-1652",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 750000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 1652, status=paid, contributionType=financial, date=2001-03-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Special operation for the provision of helicopter support to humanitarian operations. Popis FTS: Special operation for the provision of helicopter support of humanitarian operations (SOP 10060.0). Stav FTS: paid, druh financial, rozpočtový rok 2001."
+    },
+    {
+      "id": "fts-sle-flow-1654-amount",
+      "record_set": "fts-sle-flow-1654",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2991453,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 1654, status=paid, contributionType=in kind, date=2001-03-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Japan, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: In kind - 2,500 MTs maize meal; 310 MTs YSP [PRRO 6271.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-1654-food-quantity-1",
+      "record_set": "fts-sle-flow-1654",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2500,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 1654, description and status"
+        }
+      ],
+      "notes": "Komodita maize meal. Poskytovatel Japan, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: In kind - 2,500 MTs maize meal; 310 MTs YSP [PRRO 6271.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-sle-flow-1654-food-quantity-2",
+      "record_set": "fts-sle-flow-1654",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 310,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 1654, description and status"
+        }
+      ],
+      "notes": "Komodita YSP. Poskytovatel Japan, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: In kind - 2,500 MTs maize meal; 310 MTs YSP [PRRO 6271.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-sle-flow-1475-amount",
+      "record_set": "fts-sle-flow-1475",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2001-04-03",
+        "end": "2001-04-03",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4000000,
+      "unit": "NOK_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 1475, status=paid, contributionType=financial, date=2001-04-03, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Norway, Government of. Příjemce World Food Programme, země Sierra Leone. Program Special operation for the provision of helicopter support to humanitarian operations. Popis FTS: Special operations for the provision of helicopter support to humanitarian operations (SOP 6229.01 and SOP 10060.0). Stav FTS: paid, druh financial, rozpočtový rok 2001."
+    },
+    {
+      "id": "fts-sle-flow-1653-amount",
+      "record_set": "fts-sle-flow-1653",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2001-04-17",
+        "end": "2001-04-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 350000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 1653, status=paid, contributionType=financial, date=2001-04-17, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Sierra Leone. Program Special operation for the provision of helicopter support to humanitarian operations. Popis FTS: Special operation for the provision of helicopter support of humanitarian operations (SOP 10060.0). Stav FTS: paid, druh financial, rozpočtový rok 2001."
+    },
+    {
+      "id": "fts-sle-flow-4141-amount",
+      "record_set": "fts-sle-flow-4141",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-15",
+        "end": "2001-06-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 401220,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 4141, status=paid, contributionType=in kind, date=2001-06-15, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Netherlands, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: In kind - 417 MTs vegetable oil [PRRO 6271.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-4141-food-quantity-1",
+      "record_set": "fts-sle-flow-4141",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-15",
+        "end": "2001-06-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 417,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 4141, description and status"
+        }
+      ],
+      "notes": "Komodita vegetable oil. Poskytovatel Netherlands, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: In kind - 417 MTs vegetable oil [PRRO 6271.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-sle-flow-4712-amount",
+      "record_set": "fts-sle-flow-4712",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-08-13",
+        "end": "2001-08-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 210794,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 4712, status=paid, contributionType=in kind, date=2001-08-13, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Luxembourg, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: In kind - 195.50 MTs salt; 107.50 MTs yellow split peas; 64.50 sugar [PRRO 6271.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-4713-amount",
+      "record_set": "fts-sle-flow-4713",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-08-13",
+        "end": "2001-08-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 249890,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 4713, status=paid, contributionType=in kind, date=2001-08-13, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: In kind - 430 MTs CSB [PRRO 6271.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-5233-amount",
+      "record_set": "fts-sle-flow-5233",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-09-14",
+        "end": "2001-09-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 11864920,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 5233, status=paid, contributionType=in kind, date=2001-09-14, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: In kind - 16,000 MTs wheat; 1,800 MTs oil [PRRO 6271.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-5543-amount",
+      "record_set": "fts-sle-flow-5543",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-10-01",
+        "end": "2001-10-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 300000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 5543, status=paid, contributionType=in kind, date=2001-10-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: In kind - 620 MTs maize meal [PRRO 6271.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-5544-amount",
+      "record_set": "fts-sle-flow-5544",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-10-01",
+        "end": "2001-10-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 368995,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 5544, status=paid, contributionType=in kind, date=2001-10-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: Inkind - 426 MTs pulses; 200 MTs CSB [PRRO 6271.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-5545-amount",
+      "record_set": "fts-sle-flow-5545",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-10-01",
+        "end": "2001-10-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1500000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 5545, status=paid, contributionType=in kind, date=2001-10-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: Food aid [PRRO 6271.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-6125-amount",
+      "record_set": "fts-sle-flow-6125",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2001-10-14",
+        "end": "2001-10-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 188596,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 6125, status=paid, contributionType=financial, date=2001-10-14, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Norway, Government of. Příjemce World Food Programme, země Sierra Leone. Program Rehabilitation of Freetown Port and key secondary and tertiary roads. Popis FTS: Rehabilitation of Freetown Port and key secondary and tertiary roads. Stav FTS: paid, druh financial, rozpočtový rok 2001."
+    },
+    {
+      "id": "fts-sle-flow-5970-amount",
+      "record_set": "fts-sle-flow-5970",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-12",
+        "end": "2001-11-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5208593,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 5970, status=paid, contributionType=in kind, date=2001-11-12, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: In kind - 5,000 MTs WBG; 800 MTs oil; 2,500 MTs pulses [PRRO 6271.00]. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-6734-amount",
+      "record_set": "fts-sle-flow-6734",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-12-31",
+        "end": "2001-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 221276,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 6734, status=paid, contributionType=in kind, date=2001-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Italy, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: In kind - 363 MTs SPY [PRRO 6271.00]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-6735-amount",
+      "record_set": "fts-sle-flow-6735",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-12-31",
+        "end": "2001-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2327,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2001",
+          "locator": "data.flows, id 6735, status=paid, contributionType=in kind, date=2001-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Netherlands, Government of. Příjemce World Food Programme, země Sierra Leone. Program Food provision to war affected populations. Popis FTS: Food aid - Transport. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-7214-amount",
+      "record_set": "fts-sle-flow-7214",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-02-02",
+        "end": "2002-02-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 298013,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2002",
+          "locator": "data.flows, id 7214, status=paid, contributionType=financial, date=2002-02-02, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Norway, Government of. Příjemce World Food Programme, země Sierra Leone. Program Special operation for the provision of helicopter support to humanitarian operation. Popis FTS: Special operation for the provision of helicopter support to humanitarian operation [SO 10060.1]. Stav FTS: paid, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-sle-flow-8230-amount",
+      "record_set": "fts-sle-flow-8230",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-31",
+        "end": "2002-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 95238,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2002",
+          "locator": "data.flows, id 8230, status=paid, contributionType=financial, date=2002-03-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Sweden, Government of. Příjemce World Food Programme, země Sierra Leone. Program Special operation for the provision of helicopter support to humanitarian operation. Popis FTS: Special operation for the provision of helicopter support to humanitarian operation [SO 10060.1]. Stav FTS: paid, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-sle-flow-9710-amount",
+      "record_set": "fts-sle-flow-9710",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-06-30",
+        "end": "2002-06-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 500000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2002",
+          "locator": "data.flows, id 9710, status=paid, contributionType=financial, date=2002-06-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Special operation for the provision of helicopter support to humanitarian operation. Popis FTS: Special operation for the provision of helicopter support to humanitarian operation [SO 10060.1]. Stav FTS: paid, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-sle-flow-14645-amount",
+      "record_set": "fts-sle-flow-14645",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 268528,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14645, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Ireland, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 285.1 MTs vegetable oil [Sierra Leone]; 33 MTs salt [Guinea]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14647-amount",
+      "record_set": "fts-sle-flow-14647",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2542761,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14647, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Japan, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 2,148 MTs bulgur wheat [Sierra Leone]; 2,050 MTs [Guinea]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14648-amount",
+      "record_set": "fts-sle-flow-14648",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 943997,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14648, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Japan, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 1,558 MTs bulgur wheat [Sierra Leone]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14650-amount",
+      "record_set": "fts-sle-flow-14650",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 63982,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14650, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Japan, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 100 MTs salt [Sierra Leone]; 100 MTs [Liberia]; 19 MTs [Guinea]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14651-amount",
+      "record_set": "fts-sle-flow-14651",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1498910,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14651, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 900 MTs bulgur wheat [Guinea]; 2,100 MTs [Sierra Leone]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14652-amount",
+      "record_set": "fts-sle-flow-14652",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 11474500,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14652, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 7,940 MTs bulgur wheat [Sierra Leone]; 5,830, MTs [Guinea]; 3,080 MTs [Liberia], 280 MTs CSB [Sierra Leone]; 730 MTs [Guinea], 480 MTs vegetable oil [Sierra Leone]; 70 MTs [Liberia]; 30 MTs [CIV], 1,090 MTs pulses [Sierra Leone]; 160 MTs [Guinea]; 310 MTs [Liberia]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14653-amount",
+      "record_set": "fts-sle-flow-14653",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 35000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14653, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: Food Security Assessment. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14654-amount",
+      "record_set": "fts-sle-flow-14654",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8665312,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14654, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel European Commission. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 2,625 MTs MML [Guinea]; 5,500 MTs [Liberia]; 1,236 MTs [Sierra Leone], 700 MTs vegetable oil [Sierra Leone]; 450 MTs [Guinea]; 1,150 MTs [Liberia], 1,000 MTs pulse [Guinea]; 1,850 MTs [Liberia];. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14655-amount",
+      "record_set": "fts-sle-flow-14655",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1110373,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14655, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel European Commission. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 1,125 MTs CSB [Sierra Leone]; 990 MTs [Liberia]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14656-amount",
+      "record_set": "fts-sle-flow-14656",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 757800,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14656, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Netherlands, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 491 MTs bulgur wheat [Sierra Leone]; 456 MTs [Liberia], 200 MTs salt [Sierra Leone]; 72 MTs [Guinea]; 218 MTs [Liberia]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14657-amount",
+      "record_set": "fts-sle-flow-14657",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 600000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14657, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 962 MTs bulgur wheat [ Sierra Leone]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14658-amount",
+      "record_set": "fts-sle-flow-14658",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2152853,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14658, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Germany, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 1,610 MTs bulgur wheat [Liberia]; 850 MTs [Sierra Leone], 448 MTs pulses [Sierra Leone]; 168 MTs [Guinea], 250 MTs vegetable oil [Sierra Leone]; 56 MTs [Guinea]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14659-amount",
+      "record_set": "fts-sle-flow-14659",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3333334,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14659, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Japan, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 1,300 MTs bulgur wheat [Sierra Leone]; 1,319 MTs [Liberia]; 997.5 MTs [Guinea], 147 MTs canned fish [Sierra Leone]; 70 MTs [Liberia]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14738-amount",
+      "record_set": "fts-sle-flow-14738",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-05-23",
+        "end": "2003-05-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 400000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14738, status=paid, contributionType=in kind, date=2003-05-23, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 462 MTs bulgur wheat; 67.5 MTs CSB; 83 MTs vegetable oil [Sierra Leone]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-14739-amount",
+      "record_set": "fts-sle-flow-14739",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-05-23",
+        "end": "2003-05-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 462130,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 14739, status=paid, contributionType=in kind, date=2003-05-23, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Sweden, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 222.5 MTs CSB [Sierra Leone]; 247.5 MTs [Guinea], 21 MTs biscuits [Guinea], 147 MTs vegetable oil [Guinea]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-16462-amount",
+      "record_set": "fts-sle-flow-16462",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-31",
+        "end": "2003-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8746500,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 16462, status=paid, contributionType=in kind, date=2003-08-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 11,600 MTs bulgur; 380 MTs CSB; 940 MTs vegatable oil; 1,660 MTs pulse-spy [Liberia]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-16463-amount",
+      "record_set": "fts-sle-flow-16463",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-31",
+        "end": "2003-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1730600,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 16463, status=paid, contributionType=in kind, date=2003-08-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 2,080 MTs bulgur wheat; 170 MTs CSB; 170 MTs vegetable oil; 480 MTs pulses-spy [Sierra Leone]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-16464-amount",
+      "record_set": "fts-sle-flow-16464",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-31",
+        "end": "2003-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1720700,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 16464, status=paid, contributionType=in kind, date=2003-08-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 2,280 MTs bulgur wheat; 350 MTs CSB; 70 MTs vegetable oil; 320 MTs pulses-spy [Guinea]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-16465-amount",
+      "record_set": "fts-sle-flow-16465",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-31",
+        "end": "2003-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 539569,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 16465, status=paid, contributionType=in kind, date=2003-08-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Canada, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 1,036 MTs pulses-spy [Liberia]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-16466-amount",
+      "record_set": "fts-sle-flow-16466",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-31",
+        "end": "2003-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 15043056,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 16466, status=paid, contributionType=in kind, date=2003-08-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 20,310 MTs bulgur wheat; 4,060 MTs mix-CSB; 160 MTs salt; 43 MTs sugar; 100 MTs mix-heb; 1,520 MTs vegetable oil; 990 MTs pulses-peas. Stav FTS: paid, druh in kind, rozpočtový rok 2004. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-16467-amount",
+      "record_set": "fts-sle-flow-16467",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-31",
+        "end": "2003-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7981756,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 16467, status=paid, contributionType=in kind, date=2003-08-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel European Commission. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 12,099 MTs MML; 1,130 MTs vegetable oil; 850 MTs pulses-spy [Liberia]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-16468-amount",
+      "record_set": "fts-sle-flow-16468",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-31",
+        "end": "2003-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 768049,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 16468, status=paid, contributionType=in kind, date=2003-08-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Denmark, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 613 MTs MML; 50 MTs salt; 43 MTs sugar; 350 MTs mix-CSB; 300 MTs pulses-spy [Liberia]. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-16508-amount",
+      "record_set": "fts-sle-flow-16508",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-31",
+        "end": "2003-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 16508, status=paid, contributionType=in kind, date=2003-08-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United Nations Development Programme. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-17045-amount",
+      "record_set": "fts-sle-flow-17045",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-11",
+        "end": "2003-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 89441,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 17045, status=paid, contributionType=in kind, date=2003-11-11, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 143 MTs bulgur [Sierra Leone]. Stav FTS: paid, druh in kind, rozpočtový rok 2004. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-17046-amount",
+      "record_set": "fts-sle-flow-17046",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-11",
+        "end": "2003-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 646650,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 17046, status=paid, contributionType=in kind, date=2003-11-11, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 80 MTs vegetable oil. Stav FTS: paid, druh in kind, rozpočtový rok 2004. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-17427-amount",
+      "record_set": "fts-sle-flow-17427",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-09",
+        "end": "2003-12-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 91163,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 17427, status=paid, contributionType=in kind, date=2003-12-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2004. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-18176-amount",
+      "record_set": "fts-sle-flow-18176",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 870731,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 18176, status=paid, contributionType=in kind, date=2003-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-18177-amount",
+      "record_set": "fts-sle-flow-18177",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3363189,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 18177, status=paid, contributionType=in kind, date=2003-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 4,650 MTs bulgur wheat; 1,000 MTs mix-CSB; 400 MTs pulses-peas [LIBERIA]. Stav FTS: paid, druh in kind, rozpočtový rok 2004. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-18178-amount",
+      "record_set": "fts-sle-flow-18178",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2091479,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 18178, status=paid, contributionType=in kind, date=2003-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 2,700 MTs bulgur wheat; 740 MTs mix-CSB; 300 MTs pulses-peas [GUINEA]. Stav FTS: paid, druh in kind, rozpočtový rok 2004. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-sle-flow-18179-amount",
+      "record_set": "fts-sle-flow-18179",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4402181,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-sle-2003",
+          "locator": "data.flows, id 18179, status=paid, contributionType=in kind, date=2003-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Sierra Leone. Program Targeted food assistance for relief and recovery of refugees, IDPs and returnees in Sierra Leone and Liberia; extended relief and recovery interventions-Coastal region of West Africa (PRRO 10064.1). Popis FTS: In kind - 6,000 MTs bulgur wheat; 740 MTs mix-CSB; 450 MTs vegetable oil; 300 MTs pulses-peas [SIERRA LEONE]. Stav FTS: paid, druh in kind, rozpočtový rok 2004. Peněžní ocenění věcné pomoci podle FTS."
+    }
+  ],
+  "open_questions": [
+    "Skutečné naložení zásilky a příjem ověřovat z provozních výkazů WFP a dárců. Stav paid je stav ve finanční evidenci a sám neurčuje okamžik dodání zboží.",
+    "Před součty vyloučit dvojí započtení převodů, vztahů rodič–potomek a věcných položek s oceněním. Dávka pokrývá toky evidované pro WFP v dané zemi.",
+    "V dotazech pro rok 1999 nejsou další samostatné toky splňující uvedená kritéria. Některé prostředky jsou evidované jako přechod do následujícího roku."
+  ]
+}

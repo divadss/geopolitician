@@ -1,0 +1,1344 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-sanctions-aid",
+  "batch_id": "eth-wfp-funding-fts-1999-2003",
+  "state": "ready",
+  "summary": "Ethiopia: lokálně přiřaditelné toky Financial Tracking Service pro World Food Programme v letech 1999–2003. Stav, dárce, operace, měna a jednotka jsou převzaty ze záznamů FTS.",
+  "sources": [
+    {
+      "id": "fts-eth-2000",
+      "publisher": "United Nations OCHA, Financial Tracking Service",
+      "title": "Humanitarian funding flows: Ethiopia, 2000",
+      "url": "https://api.hpc.tools/v1/public/fts/flow?countryISO3=ETH&year=2000",
+      "accessed_on": "2026-12-10",
+      "edition": "Public FTS API, snapshot accessed 2026-12-10"
+    },
+    {
+      "id": "fts-eth-2001",
+      "publisher": "United Nations OCHA, Financial Tracking Service",
+      "title": "Humanitarian funding flows: Ethiopia, 2001",
+      "url": "https://api.hpc.tools/v1/public/fts/flow?countryISO3=ETH&year=2001",
+      "accessed_on": "2026-12-10",
+      "edition": "Public FTS API, snapshot accessed 2026-12-10"
+    },
+    {
+      "id": "fts-eth-2002",
+      "publisher": "United Nations OCHA, Financial Tracking Service",
+      "title": "Humanitarian funding flows: Ethiopia, 2002",
+      "url": "https://api.hpc.tools/v1/public/fts/flow?countryISO3=ETH&year=2002",
+      "accessed_on": "2026-12-10",
+      "edition": "Public FTS API, snapshot accessed 2026-12-10"
+    },
+    {
+      "id": "fts-eth-2003",
+      "publisher": "United Nations OCHA, Financial Tracking Service",
+      "title": "Humanitarian funding flows: Ethiopia, 2003",
+      "url": "https://api.hpc.tools/v1/public/fts/flow?countryISO3=ETH&year=2003",
+      "accessed_on": "2026-12-10",
+      "edition": "Public FTS API, snapshot accessed 2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "fts-eth-flow-10017-amount",
+      "record_set": "fts-eth-flow-10017",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4970000,
+      "unit": "DKK_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2000",
+          "locator": "data.flows, id 10017, status=commitment, contributionType=financial, date=2000-12-31, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Denmark, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Food aid to the victims of drought. Stav FTS: commitment, druh financial, rozpočtový rok 2000."
+    },
+    {
+      "id": "fts-eth-flow-899-amount",
+      "record_set": "fts-eth-flow-899",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-01",
+        "end": "2001-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 250000,
+      "unit": "IEP_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 899, status=paid, contributionType=in kind, date=2001-03-01, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Ireland, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance for Ethiopians IDPs by the Ethiopia-Eritrea border conflict. Popis FTS: In kind - 845 MTs cereals [EMOP 10030.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-1663-amount",
+      "record_set": "fts-eth-flow-1663",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 609752,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 1663, status=paid, contributionType=in kind, date=2001-03-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Austria, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance for Ethiopians IDPs by the Ethiopia-Eritrea border conflict. Popis FTS: In kind - 2,142 MTs cereals [EMOP 10030.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-1663-food-quantity-1",
+      "record_set": "fts-eth-flow-1663",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2142,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 1663, description and status"
+        }
+      ],
+      "notes": "Komodita cereals. Poskytovatel Austria, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance for Ethiopians IDPs by the Ethiopia-Eritrea border conflict. Popis FTS: In kind - 2,142 MTs cereals [EMOP 10030.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-eth-flow-1664-amount",
+      "record_set": "fts-eth-flow-1664",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 249555,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 1664, status=paid, contributionType=in kind, date=2001-03-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance to victims of natural disaster. Popis FTS: In kind - 447 MTs CSB [EMOP 6218.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-1664-food-quantity-1",
+      "record_set": "fts-eth-flow-1664",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 447,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 1664, description and status"
+        }
+      ],
+      "notes": "Komodita CSB. Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance to victims of natural disaster. Popis FTS: In kind - 447 MTs CSB [EMOP 6218.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-eth-flow-1665-amount",
+      "record_set": "fts-eth-flow-1665",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 17640200,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 1665, status=paid, contributionType=in kind, date=2001-03-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance to victims of natural disaster. Popis FTS: In kind - 42,000 MTs wheatflour [EMOP 6218.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-1665-food-quantity-1",
+      "record_set": "fts-eth-flow-1665",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 42000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 1665, description and status"
+        }
+      ],
+      "notes": "Komodita wheat flour. Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance to victims of natural disaster. Popis FTS: In kind - 42,000 MTs wheatflour [EMOP 6218.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-eth-flow-1494-amount",
+      "record_set": "fts-eth-flow-1494",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-04-04",
+        "end": "2001-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3000000,
+      "unit": "FIM_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 1494, status=paid, contributionType=in kind, date=2001-04-04, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Finland, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance for Ethiopians IDPs by the Ethiopia-Eritrea border conflict. Popis FTS: In kind - 1,365 MTs cereals [EMOP 10030.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-1494-food-quantity-1",
+      "record_set": "fts-eth-flow-1494",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-04-04",
+        "end": "2001-04-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1365,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 1494, description and status"
+        }
+      ],
+      "notes": "Komodita cereals. Poskytovatel Finland, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance for Ethiopians IDPs by the Ethiopia-Eritrea border conflict. Popis FTS: In kind - 1,365 MTs cereals [EMOP 10030.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-eth-flow-3937-amount",
+      "record_set": "fts-eth-flow-3937",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-08",
+        "end": "2001-06-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1000000,
+      "unit": "CAD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 3937, status=paid, contributionType=in kind, date=2001-06-08, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Canada, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance for Ethiopians IDPs by the Ethiopia-Eritrea border conflict. Popis FTS: In kind - 1,460 MTs wheat [EMOP 10030]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-3937-food-quantity-1",
+      "record_set": "fts-eth-flow-3937",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-08",
+        "end": "2001-06-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1460,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 3937, description and status"
+        }
+      ],
+      "notes": "Komodita wheat. Poskytovatel Canada, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance for Ethiopians IDPs by the Ethiopia-Eritrea border conflict. Popis FTS: In kind - 1,460 MTs wheat [EMOP 10030]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-eth-flow-4252-amount",
+      "record_set": "fts-eth-flow-4252",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-15",
+        "end": "2001-06-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 42827,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 4252, status=paid, contributionType=in kind, date=2001-06-15, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance for Ethiopians IDPs by the Ethiopia-Eritrea border conflict. Popis FTS: In kind - 74 MTs CSB [EMOP 10030.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-4253-amount",
+      "record_set": "fts-eth-flow-4253",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-15",
+        "end": "2001-06-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1447794,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 4253, status=paid, contributionType=in kind, date=2001-06-15, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel France, Government of. Příjemce World Food Programme, země Ethiopia. Program Food assistance for refugees in Ethiopia and for refugee repatriation. Popis FTS: In kind - 4,000 MTs wheatflour [PRRO 6180.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-4258-amount",
+      "record_set": "fts-eth-flow-4258",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-15",
+        "end": "2001-06-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 700968,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 4258, status=paid, contributionType=in kind, date=2001-06-15, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Sweden, Government of. Příjemce World Food Programme, země Ethiopia. Program Food assistance for refugees in Ethiopia and for refugee repatriation. Popis FTS: In kind - 250 MTs salt; 495 MTs sugar; 386 MTs vegetable oil [PRRO 6180.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-4449-amount",
+      "record_set": "fts-eth-flow-4449",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 34109900,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 4449, status=paid, contributionType=in kind, date=2001-07-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance for Ethiopians IDPs by the Ethiopia-Eritrea border conflict. Popis FTS: In kind - 78,000 MTs wheatflour [EMOP 10030.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-4450-amount",
+      "record_set": "fts-eth-flow-4450",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 360000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 4450, status=paid, contributionType=financial, date=2001-07-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program Air Bridge. Popis FTS: Air bridge [SO 6247.0]. Stav FTS: paid, druh financial, rozpočtový rok 2001."
+    },
+    {
+      "id": "fts-eth-flow-4755-amount",
+      "record_set": "fts-eth-flow-4755",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-08-09",
+        "end": "2001-08-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1140000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 4755, status=paid, contributionType=in kind, date=2001-08-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program Food assistance for refugees in Ethiopia and for refugee repatriation. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-4756-amount",
+      "record_set": "fts-eth-flow-4756",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-08-09",
+        "end": "2001-08-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4571000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 4756, status=paid, contributionType=in kind, date=2001-08-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program Food assistance for refugees in Ethiopia and for refugee repatriation. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-5259-amount",
+      "record_set": "fts-eth-flow-5259",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-09-14",
+        "end": "2001-09-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 147574,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 5259, status=paid, contributionType=in kind, date=2001-09-14, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance for Ethiopians IDPs by the Ethiopia-Eritrea border conflict. Popis FTS: DSC [EMOP 10030.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-5261-amount",
+      "record_set": "fts-eth-flow-5261",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-09-14",
+        "end": "2001-09-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1343147,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 5261, status=paid, contributionType=in kind, date=2001-09-14, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Germany, Government of. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance for Ethiopians IDPs by the Ethiopia-Eritrea border conflict. Popis FTS: In kind - 4,252 MTs cereals [EMOP 10030.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-5553-amount",
+      "record_set": "fts-eth-flow-5553",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-10-01",
+        "end": "2001-10-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6862127,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 5553, status=paid, contributionType=in kind, date=2001-10-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program Food assistance for refugees in Ethiopia and for refugee repatriation. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-9776-amount",
+      "record_set": "fts-eth-flow-9776",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2001-10-24",
+        "end": "2001-10-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7119100,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2002",
+          "locator": "data.flows, id 9776, status=commitment, contributionType=financial, date=2001-10-24, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: In kind - 15,680 MTs wheat/soft white bulk; DSC; ISC. Stav FTS: commitment, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-eth-flow-6752-amount",
+      "record_set": "fts-eth-flow-6752",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-12-31",
+        "end": "2001-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3650,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2001",
+          "locator": "data.flows, id 6752, status=paid, contributionType=in kind, date=2001-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel WPD. Příjemce World Food Programme, země Ethiopia. Program Relief food assistance to victims of natural disaster. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eth-flow-9666-amount",
+      "record_set": "fts-eth-flow-9666",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-02-07",
+        "end": "2002-02-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 9668600,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2002",
+          "locator": "data.flows, id 9666, status=commitment, contributionType=financial, date=2002-02-07, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Various food aid. Stav FTS: commitment, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-eth-flow-15727-amount",
+      "record_set": "fts-eth-flow-15727",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1000000,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2002",
+          "locator": "data.flows, id 15727, status=commitment, contributionType=financial, date=2002-03-01, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel United Kingdom, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Contribution to 2002 UN appeal to employment generation schemes. Stav FTS: commitment, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-eth-flow-15729-amount",
+      "record_set": "fts-eth-flow-15729",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 147810,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2002",
+          "locator": "data.flows, id 15729, status=commitment, contributionType=financial, date=2002-03-01, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel United Kingdom, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Provide food assistance to refugees/repatriates. Stav FTS: commitment, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-eth-flow-15730-amount",
+      "record_set": "fts-eth-flow-15730",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 162665,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2002",
+          "locator": "data.flows, id 15730, status=commitment, contributionType=financial, date=2002-03-01, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel United Kingdom, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Contribution towards UN 2002 appeal, and support early warning development and implementation in the Somali region. Stav FTS: commitment, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-eth-flow-15731-amount",
+      "record_set": "fts-eth-flow-15731",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1000000,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2002",
+          "locator": "data.flows, id 15731, status=commitment, contributionType=financial, date=2002-03-01, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel United Kingdom, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Contribution towards UN 2002 appeal, and support economic generation schemes. Stav FTS: commitment, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-eth-flow-16215-amount",
+      "record_set": "fts-eth-flow-16215",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-07",
+        "end": "2002-08-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2952756,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2002",
+          "locator": "data.flows, id 16215, status=commitment, contributionType=financial, date=2002-08-07, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Italy, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Intervene with food distribution to the victims of the crisis. Stav FTS: commitment, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-eth-flow-13051-amount",
+      "record_set": "fts-eth-flow-13051",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-30",
+        "end": "2002-09-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 64800,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2002",
+          "locator": "data.flows, id 13051, status=commitment, contributionType=financial, date=2002-09-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Food aid. Stav FTS: commitment, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-eth-flow-11680-amount",
+      "record_set": "fts-eth-flow-11680",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-28",
+        "end": "2002-10-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 306000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2002",
+          "locator": "data.flows, id 11680, status=commitment, contributionType=financial, date=2002-10-28, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: For full cost recovery. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-11681-amount",
+      "record_set": "fts-eth-flow-11681",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-28",
+        "end": "2002-10-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1700000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2002",
+          "locator": "data.flows, id 11681, status=commitment, contributionType=financial, date=2002-10-28, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: For the purchase of food to meet shortfalls in refugee programmes. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-11580-amount",
+      "record_set": "fts-eth-flow-11580",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-18",
+        "end": "2002-11-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 204000,
+      "unit": "EUR_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2002",
+          "locator": "data.flows, id 11580, status=commitment, contributionType=financial, date=2002-11-18, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Spain, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Relief food assistance to small-scale farmers and drought-affected pastoralists (WFP EMOP 10030.1). Stav FTS: commitment, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-eth-flow-11695-amount",
+      "record_set": "fts-eth-flow-11695",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-25",
+        "end": "2002-11-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 540000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2002",
+          "locator": "data.flows, id 11695, status=commitment, contributionType=financial, date=2002-11-25, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Norway, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Support to hungerstricken population. Stav FTS: commitment, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-eth-flow-14938-amount",
+      "record_set": "fts-eth-flow-14938",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-16",
+        "end": "2002-12-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 51019000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 14938, status=commitment, contributionType=financial, date=2002-12-16, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Food aid. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-15696-amount",
+      "record_set": "fts-eth-flow-15696",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-02-01",
+        "end": "2003-02-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8000000,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 15696, status=commitment, contributionType=financial, date=2003-02-01, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel United Kingdom, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Relief food assistance in Ethiopia. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-12739-amount",
+      "record_set": "fts-eth-flow-12739",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-02-14",
+        "end": "2003-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7000000,
+      "unit": "NOK_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 12739, status=commitment, contributionType=financial, date=2003-02-14, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Norway, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Food aid. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-15695-amount",
+      "record_set": "fts-eth-flow-15695",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-03-01",
+        "end": "2003-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2000000,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 15695, status=commitment, contributionType=financial, date=2003-03-01, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel United Kingdom, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Contribution towards UN 2003 appeal and relief assistance to small scale farmers and drought-affected pastoralists in Ethiopia. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-15697-amount",
+      "record_set": "fts-eth-flow-15697",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-03-01",
+        "end": "2003-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8000000,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 15697, status=commitment, contributionType=financial, date=2003-03-01, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel United Kingdom, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Relief food assistance in Ethiopia. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-19076-amount",
+      "record_set": "fts-eth-flow-19076",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-03-26",
+        "end": "2003-03-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1750000,
+      "unit": "EUR_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 19076, status=commitment, contributionType=financial, date=2003-03-26, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Germany, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Food aid. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-19077-amount",
+      "record_set": "fts-eth-flow-19077",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-03-26",
+        "end": "2003-03-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 250000,
+      "unit": "EUR_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 19077, status=commitment, contributionType=financial, date=2003-03-26, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Germany, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Food aid. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-14395-amount",
+      "record_set": "fts-eth-flow-14395",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-30",
+        "end": "2003-04-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 800000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 14395, status=commitment, contributionType=financial, date=2003-04-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Food aid for WFP PRRO 10127. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-18447-amount",
+      "record_set": "fts-eth-flow-18447",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-05-06",
+        "end": "2003-05-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 96453000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 18447, status=commitment, contributionType=financial, date=2003-05-06, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Food aid. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-15698-amount",
+      "record_set": "fts-eth-flow-15698",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-06-01",
+        "end": "2003-06-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8000000,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 15698, status=commitment, contributionType=financial, date=2003-06-01, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel United Kingdom, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Relief food assistance to Ethiopia. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-22864-amount",
+      "record_set": "fts-eth-flow-22864",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-05",
+        "end": "2003-08-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 611500,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 22864, status=commitment, contributionType=financial, date=2003-08-05, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Nutrition (USAID/OFDA). Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-17228-amount",
+      "record_set": "fts-eth-flow-17228",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-08",
+        "end": "2003-11-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1000000,
+      "unit": "EUR_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 17228, status=commitment, contributionType=financial, date=2003-11-08, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Belgium, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Food aid (EMOP 10030.2). Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eth-flow-17853-amount",
+      "record_set": "fts-eth-flow-17853",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-22",
+        "end": "2003-11-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10900000,
+      "unit": "CAD_current",
+      "citations": [
+        {
+          "source_id": "fts-eth-2003",
+          "locator": "data.flows, id 17853, status=commitment, contributionType=financial, date=2003-11-22, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Canada, Government of. Příjemce World Food Programme, země Ethiopia. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: MERET food for work project. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    }
+  ],
+  "open_questions": [
+    "Skutečné naložení zásilky a příjem ověřovat z provozních výkazů WFP a dárců. Stav paid je stav ve finanční evidenci a sám neurčuje okamžik dodání zboží.",
+    "Před součty vyloučit dvojí započtení převodů, vztahů rodič–potomek a věcných položek s oceněním. Dávka pokrývá toky evidované pro WFP v dané zemi.",
+    "V dotazech pro rok 1999 nejsou další samostatné toky splňující uvedená kritéria. Některé prostředky jsou evidované jako přechod do následujícího roku."
+  ]
+}

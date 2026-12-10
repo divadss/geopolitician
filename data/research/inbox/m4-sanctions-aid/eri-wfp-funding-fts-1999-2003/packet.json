@@ -1,0 +1,2883 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-sanctions-aid",
+  "batch_id": "eri-wfp-funding-fts-1999-2003",
+  "state": "ready",
+  "summary": "Eritrea: lokálně přiřaditelné toky Financial Tracking Service pro World Food Programme v letech 1999–2003. Stav, dárce, operace, měna a jednotka jsou převzaty ze záznamů FTS.",
+  "sources": [
+    {
+      "id": "fts-eri-2000",
+      "publisher": "United Nations OCHA, Financial Tracking Service",
+      "title": "Humanitarian funding flows: Eritrea, 2000",
+      "url": "https://api.hpc.tools/v1/public/fts/flow?countryISO3=ERI&year=2000",
+      "accessed_on": "2026-12-10",
+      "edition": "Public FTS API, snapshot accessed 2026-12-10"
+    },
+    {
+      "id": "fts-eri-2001",
+      "publisher": "United Nations OCHA, Financial Tracking Service",
+      "title": "Humanitarian funding flows: Eritrea, 2001",
+      "url": "https://api.hpc.tools/v1/public/fts/flow?countryISO3=ERI&year=2001",
+      "accessed_on": "2026-12-10",
+      "edition": "Public FTS API, snapshot accessed 2026-12-10"
+    },
+    {
+      "id": "fts-eri-2002",
+      "publisher": "United Nations OCHA, Financial Tracking Service",
+      "title": "Humanitarian funding flows: Eritrea, 2002",
+      "url": "https://api.hpc.tools/v1/public/fts/flow?countryISO3=ERI&year=2002",
+      "accessed_on": "2026-12-10",
+      "edition": "Public FTS API, snapshot accessed 2026-12-10"
+    },
+    {
+      "id": "fts-eri-2003",
+      "publisher": "United Nations OCHA, Financial Tracking Service",
+      "title": "Humanitarian funding flows: Eritrea, 2003",
+      "url": "https://api.hpc.tools/v1/public/fts/flow?countryISO3=ERI&year=2003",
+      "accessed_on": "2026-12-10",
+      "edition": "Public FTS API, snapshot accessed 2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "fts-eri-flow-10016-amount",
+      "record_set": "fts-eri-flow-10016",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1000000,
+      "unit": "DKK_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2000",
+          "locator": "data.flows, id 10016, status=commitment, contributionType=financial, date=2000-12-31, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Denmark, Government of. Příjemce World Food Programme, země Eritrea. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Food aid to 330,000 people. Stav FTS: commitment, druh financial, rozpočtový rok 2000."
+    },
+    {
+      "id": "fts-eri-flow-216-amount",
+      "record_set": "fts-eri-flow-216",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2001-01-22",
+        "end": "2001-01-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 148000,
+      "unit": "CHF_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 216, status=commitment, contributionType=financial, date=2001-01-22, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Secondment of emergency coordinator. Stav FTS: commitment, druh financial, rozpočtový rok 2001."
+    },
+    {
+      "id": "fts-eri-flow-1491-amount",
+      "record_set": "fts-eri-flow-1491",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.cash",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-27",
+        "end": "2001-03-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 288462,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 1491, status=paid, contributionType=financial, date=2001-03-27, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Sweden, Government of. Příjemce World Food Programme, země Eritrea. Program Special operations in support of immediate intervention and augmentation of logistics capacity of 2001 EMOPs. Popis FTS: Special operations in support of immediate intervention and augmentation of logistics capacity of 2001 EMOPs. Stav FTS: paid, druh financial, rozpočtový rok 2001."
+    },
+    {
+      "id": "fts-eri-flow-1597-amount",
+      "record_set": "fts-eri-flow-1597",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1249980,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 1597, status=paid, contributionType=in kind, date=2001-03-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Japan, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 4,560 MTs cereals [EMOP 10049.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-1597-food-quantity-1",
+      "record_set": "fts-eri-flow-1597",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4560,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 1597, description and status"
+        }
+      ],
+      "notes": "Komodita cereals. Poskytovatel Japan, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 4,560 MTs cereals [EMOP 10049.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-eri-flow-4249-amount",
+      "record_set": "fts-eri-flow-4249",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-15",
+        "end": "2001-06-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 57685,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4249, status=paid, contributionType=in kind, date=2001-06-15, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 14 MTs DSE [EMOP 10049.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4250-amount",
+      "record_set": "fts-eri-flow-4250",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-15",
+        "end": "2001-06-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 20377299,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4250, status=paid, contributionType=in kind, date=2001-06-15, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 53,000 MTs wheatflour; 945 MTs CSM; 2,300 MTs vegetable oil [EMOP 10049.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4250-food-quantity-1",
+      "record_set": "fts-eri-flow-4250",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-15",
+        "end": "2001-06-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 53000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4250, description and status"
+        }
+      ],
+      "notes": "Komodita wheat flour. Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 53,000 MTs wheatflour; 945 MTs CSM; 2,300 MTs vegetable oil [EMOP 10049.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-eri-flow-4250-food-quantity-2",
+      "record_set": "fts-eri-flow-4250",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-15",
+        "end": "2001-06-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 945,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4250, description and status"
+        }
+      ],
+      "notes": "Komodita CSM. Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 53,000 MTs wheatflour; 945 MTs CSM; 2,300 MTs vegetable oil [EMOP 10049.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-eri-flow-4250-food-quantity-3",
+      "record_set": "fts-eri-flow-4250",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-15",
+        "end": "2001-06-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2300,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4250, description and status"
+        }
+      ],
+      "notes": "Komodita vegetable oil. Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 53,000 MTs wheatflour; 945 MTs CSM; 2,300 MTs vegetable oil [EMOP 10049.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-eri-flow-4451-amount",
+      "record_set": "fts-eri-flow-4451",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 649351,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4451, status=paid, contributionType=in kind, date=2001-07-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Canada, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 1,406 MTs pulses [EMOP 10049.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4451-food-quantity-1",
+      "record_set": "fts-eri-flow-4451",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.reported-paid.quantity",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1406,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4451, description and status"
+        }
+      ],
+      "notes": "Komodita pulses. Poskytovatel Canada, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 1,406 MTs pulses [EMOP 10049.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS. Datum fyzické expedice a převzetí FTS neuvádí."
+    },
+    {
+      "id": "fts-eri-flow-4452-amount",
+      "record_set": "fts-eri-flow-4452",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 442550,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4452, status=paid, contributionType=in kind, date=2001-07-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Italy, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 1,008 MTs pulses [EMOP 10049.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4453-amount",
+      "record_set": "fts-eri-flow-4453",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 811685,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4453, status=paid, contributionType=in kind, date=2001-07-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Sweden, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 461 MTs oil; 989 MTs pulses [EMOP 10049.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4454-amount",
+      "record_set": "fts-eri-flow-4454",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 82331,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4454, status=paid, contributionType=in kind, date=2001-07-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 20 MTs milk [EMOP 10052.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4455-amount",
+      "record_set": "fts-eri-flow-4455",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2704411,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4455, status=paid, contributionType=in kind, date=2001-07-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel France, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 10,000 MTs cereals [EMOP 6044.1]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4456-amount",
+      "record_set": "fts-eri-flow-4456",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1281952,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4456, status=paid, contributionType=in kind, date=2001-07-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Japan, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 4,274 MTs cereals [EMOP 6044.1]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4457-amount",
+      "record_set": "fts-eri-flow-4457",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 499658,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4457, status=paid, contributionType=in kind, date=2001-07-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 1,628 MTs cereals [EMOP 6044.1]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4459-amount",
+      "record_set": "fts-eri-flow-4459",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4560800,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4459, status=paid, contributionType=in kind, date=2001-07-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 15,000 MTs cereals [EMOP 6044.1]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4460-amount",
+      "record_set": "fts-eri-flow-4460",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 24041,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4460, status=paid, contributionType=in kind, date=2001-07-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United Kingdom, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - food aid [EMOP 6044.1]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4462-amount",
+      "record_set": "fts-eri-flow-4462",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-09",
+        "end": "2001-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 199497,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4462, status=paid, contributionType=in kind, date=2001-07-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 340 MTs pulses [EMOP 6044.1]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4737-amount",
+      "record_set": "fts-eri-flow-4737",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-08-09",
+        "end": "2001-08-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 49336,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4737, status=paid, contributionType=in kind, date=2001-08-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Japan, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 59 MTs oil [EMOP 10052.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4738-amount",
+      "record_set": "fts-eri-flow-4738",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-08-09",
+        "end": "2001-08-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 190031,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4738, status=paid, contributionType=in kind, date=2001-08-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Luxembourg, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-4739-amount",
+      "record_set": "fts-eri-flow-4739",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-08-09",
+        "end": "2001-08-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12615100,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 4739, status=paid, contributionType=in kind, date=2001-08-09, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-5264-amount",
+      "record_set": "fts-eri-flow-5264",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-09-14",
+        "end": "2001-09-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1119290,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 5264, status=paid, contributionType=in kind, date=2001-09-14, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Germany, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 1,088 MTs oil, 897 MTs pulses [EMOP 10052.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-5265-amount",
+      "record_set": "fts-eri-flow-5265",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-09-14",
+        "end": "2001-09-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 82331,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 5265, status=paid, contributionType=in kind, date=2001-09-14, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 20 MTs milk [EMOP 10052.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-5266-amount",
+      "record_set": "fts-eri-flow-5266",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-09-14",
+        "end": "2001-09-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7656,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 5266, status=paid, contributionType=in kind, date=2001-09-14, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: DSC [EMOP 10052.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-5267-amount",
+      "record_set": "fts-eri-flow-5267",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-09-14",
+        "end": "2001-09-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2593300,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 5267, status=paid, contributionType=in kind, date=2001-09-14, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 11,000 MTs cereals [EMOP 10052.0]. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-5551-amount",
+      "record_set": "fts-eri-flow-5551",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-10-01",
+        "end": "2001-10-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 22198,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 5551, status=paid, contributionType=in kind, date=2001-10-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Luxembourg, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-6753-amount",
+      "record_set": "fts-eri-flow-6753",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2001-12-31",
+        "end": "2001-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 182274,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2001",
+          "locator": "data.flows, id 6753, status=paid, contributionType=in kind, date=2001-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Luxembourg, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea. Popis FTS: In kind - 428 MTs wheat. Stav FTS: paid, druh in kind, rozpočtový rok 2001. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-8255-amount",
+      "record_set": "fts-eri-flow-8255",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-01-14",
+        "end": "2002-01-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 89286,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 8255, status=commitment, contributionType=financial, date=2002-01-14, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Secondment as Emergency Coordinator/Adviser. Stav FTS: commitment, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-eri-flow-7674-amount",
+      "record_set": "fts-eri-flow-7674",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-02-22",
+        "end": "2002-02-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 478500,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 7674, status=paid, contributionType=in kind, date=2002-02-22, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-8335-amount",
+      "record_set": "fts-eri-flow-8335",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-08",
+        "end": "2002-03-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 200000,
+      "unit": "EUR_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 8335, status=paid, contributionType=in kind, date=2002-03-08, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Finland, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-9194-amount",
+      "record_set": "fts-eri-flow-9194",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-12",
+        "end": "2002-03-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 300000,
+      "unit": "EUR_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 9194, status=paid, contributionType=in kind, date=2002-03-12, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Ireland, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-8257-amount",
+      "record_set": "fts-eri-flow-8257",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-31",
+        "end": "2002-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 149701,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 8257, status=paid, contributionType=in kind, date=2002-03-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-9209-amount",
+      "record_set": "fts-eri-flow-9209",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-03",
+        "end": "2002-05-03",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 90000,
+      "unit": "CHF_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 9209, status=commitment, contributionType=in kind, date=2002-05-03, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: In kind - support with a construction expert for storing houses. Stav FTS: commitment, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-9197-amount",
+      "record_set": "fts-eri-flow-9197",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-30",
+        "end": "2002-05-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1311145,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 9197, status=paid, contributionType=in kind, date=2002-05-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Sweden, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-10504-amount",
+      "record_set": "fts-eri-flow-10504",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-30",
+        "end": "2002-08-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8575,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 10504, status=paid, contributionType=in kind, date=2002-08-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Eritrea, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-10505-amount",
+      "record_set": "fts-eri-flow-10505",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-30",
+        "end": "2002-08-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 294406,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 10505, status=paid, contributionType=in kind, date=2002-08-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Luxembourg, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-10506-amount",
+      "record_set": "fts-eri-flow-10506",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-30",
+        "end": "2002-08-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 200000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 10506, status=paid, contributionType=in kind, date=2002-08-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-10507-amount",
+      "record_set": "fts-eri-flow-10507",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-08-30",
+        "end": "2002-08-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4002400,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 10507, status=paid, contributionType=in kind, date=2002-08-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-11113-amount",
+      "record_set": "fts-eri-flow-11113",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-04",
+        "end": "2002-10-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5347,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 11113, status=paid, contributionType=in kind, date=2002-10-04, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Japan, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-11114-amount",
+      "record_set": "fts-eri-flow-11114",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-04",
+        "end": "2002-10-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 53901,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 11114, status=paid, contributionType=in kind, date=2002-10-04, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel World Food Programme. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS. Vazby FTS pro kontrolu překryvů: parentFlowId=11119, childFlowIds=None. Zdroj i příjemce jsou WFP podle evidence FTS."
+    },
+    {
+      "id": "fts-eri-flow-11426-amount",
+      "record_set": "fts-eri-flow-11426",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-07",
+        "end": "2002-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 118410,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 11426, status=paid, contributionType=in kind, date=2002-11-07, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Denmark, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-11427-amount",
+      "record_set": "fts-eri-flow-11427",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-07",
+        "end": "2002-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 983284,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 11427, status=paid, contributionType=in kind, date=2002-11-07, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Germany, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-11428-amount",
+      "record_set": "fts-eri-flow-11428",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-07",
+        "end": "2002-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 332435,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 11428, status=paid, contributionType=in kind, date=2002-11-07, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Saudi Arabia (Kingdom of), Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-11429-amount",
+      "record_set": "fts-eri-flow-11429",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-07",
+        "end": "2002-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 979300,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 11429, status=paid, contributionType=in kind, date=2002-11-07, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-11430-amount",
+      "record_set": "fts-eri-flow-11430",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-07",
+        "end": "2002-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5423,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 11430, status=paid, contributionType=in kind, date=2002-11-07, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel World Food Programme. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS. Vazby FTS pro kontrolu překryvů: parentFlowId=11435, childFlowIds=None. Zdroj i příjemce jsou WFP podle evidence FTS."
+    },
+    {
+      "id": "fts-eri-flow-12321-amount",
+      "record_set": "fts-eri-flow-12321",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-16",
+        "end": "2002-12-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 100000,
+      "unit": "CHF_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 12321, status=commitment, contributionType=financial, date=2002-12-16, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Secondment as Programme Adviser. Stav FTS: commitment, druh financial, rozpočtový rok 2002."
+    },
+    {
+      "id": "fts-eri-flow-12662-amount",
+      "record_set": "fts-eri-flow-12662",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-31",
+        "end": "2002-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 316456,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 12662, status=paid, contributionType=in kind, date=2002-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Canada, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-12668-amount",
+      "record_set": "fts-eri-flow-12668",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-31",
+        "end": "2002-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 50000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 12668, status=paid, contributionType=in kind, date=2002-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Korea, Republic of, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-12669-amount",
+      "record_set": "fts-eri-flow-12669",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-31",
+        "end": "2002-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 983284,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 12669, status=paid, contributionType=in kind, date=2002-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Netherlands, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-12670-amount",
+      "record_set": "fts-eri-flow-12670",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-31",
+        "end": "2002-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5070200,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 12670, status=paid, contributionType=in kind, date=2002-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-12671-amount",
+      "record_set": "fts-eri-flow-12671",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-31",
+        "end": "2002-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 245474,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 12671, status=paid, contributionType=in kind, date=2002-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Asian Development Bank. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-12674-amount",
+      "record_set": "fts-eri-flow-12674",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-31",
+        "end": "2002-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 991080,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 12674, status=paid, contributionType=in kind, date=2002-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Germany, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-12678-amount",
+      "record_set": "fts-eri-flow-12678",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-31",
+        "end": "2002-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1474926,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 12678, status=paid, contributionType=in kind, date=2002-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Italy, Government of. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-12679-amount",
+      "record_set": "fts-eri-flow-12679",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-31",
+        "end": "2002-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 601943,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2002",
+          "locator": "data.flows, id 12679, status=paid, contributionType=in kind, date=2002-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel World Food Programme. Příjemce World Food Programme, země Eritrea. Program Emergency food assistance to food deficit drought and war-affected rural populations of Eritrea (EMOP 10052 and 10049) [Beneficiary numbers since October 2001 have been reduced by the Eritrea Government by 50%]. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2002. Peněžní ocenění věcné pomoci podle FTS. Vazby FTS pro kontrolu překryvů: parentFlowId=12685, childFlowIds=None. Zdroj i příjemce jsou WFP podle evidence FTS."
+    },
+    {
+      "id": "fts-eri-flow-15825-amount",
+      "record_set": "fts-eri-flow-15825",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-01",
+        "end": "2003-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 806452,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 15825, status=paid, contributionType=in kind, date=2003-01-01, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Australia, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-12457-amount",
+      "record_set": "fts-eri-flow-12457",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-24",
+        "end": "2003-01-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 313153,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 12457, status=paid, contributionType=in kind, date=2003-01-24, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel France, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-12591-amount",
+      "record_set": "fts-eri-flow-12591",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.commitment.cash",
+      "period": {
+        "kind": "event",
+        "start": "2003-02-10",
+        "end": "2003-02-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 70000,
+      "unit": "CHF_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 12591, status=commitment, contributionType=financial, date=2003-02-10, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program program uvedený v popisu FTS, pokud je znám. Popis FTS: Support of a reconstruction expert in Eritrea. Stav FTS: commitment, druh financial, rozpočtový rok 2003."
+    },
+    {
+      "id": "fts-eri-flow-12761-amount",
+      "record_set": "fts-eri-flow-12761",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-02-14",
+        "end": "2003-02-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5000000,
+      "unit": "NOK_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 12761, status=paid, contributionType=in kind, date=2003-02-14, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Norway, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-13979-amount",
+      "record_set": "fts-eri-flow-13979",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-10",
+        "end": "2003-04-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 555556,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 13979, status=paid, contributionType=in kind, date=2003-04-10, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Australia, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-13980-amount",
+      "record_set": "fts-eri-flow-13980",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-10",
+        "end": "2003-04-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 40000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 13980, status=paid, contributionType=in kind, date=2003-04-10, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Poland, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-13981-amount",
+      "record_set": "fts-eri-flow-13981",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-10",
+        "end": "2003-04-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 305480,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 13981, status=paid, contributionType=in kind, date=2003-04-10, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Norway, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-13982-amount",
+      "record_set": "fts-eri-flow-13982",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-10",
+        "end": "2003-04-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2083950,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 13982, status=paid, contributionType=in kind, date=2003-04-10, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Netherlands, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-13983-amount",
+      "record_set": "fts-eri-flow-13983",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-10",
+        "end": "2003-04-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1076426,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 13983, status=paid, contributionType=in kind, date=2003-04-10, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Germany, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-13985-amount",
+      "record_set": "fts-eri-flow-13985",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-10",
+        "end": "2003-04-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 600000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 13985, status=paid, contributionType=in kind, date=2003-04-10, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel World Food Programme. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS. Vazby FTS pro kontrolu překryvů: parentFlowId=13991, childFlowIds=None. Zdroj i příjemce jsou WFP podle evidence FTS."
+    },
+    {
+      "id": "fts-eri-flow-14508-amount",
+      "record_set": "fts-eri-flow-14508",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 400500,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14508, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-14509-amount",
+      "record_set": "fts-eri-flow-14509",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 680272,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14509, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Canada, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-14510-amount",
+      "record_set": "fts-eri-flow-14510",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 538213,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14510, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Finland, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-14512-amount",
+      "record_set": "fts-eri-flow-14512",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14512, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Indonesia, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-14514-amount",
+      "record_set": "fts-eri-flow-14514",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1400000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14514, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel OPEC Fund for International Development. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-14515-amount",
+      "record_set": "fts-eri-flow-14515",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-18",
+        "end": "2003-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1564945,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14515, status=paid, contributionType=in kind, date=2003-04-18, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United Kingdom, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-14660-amount",
+      "record_set": "fts-eri-flow-14660",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-05-19",
+        "end": "2003-05-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 22600000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14660, status=paid, contributionType=in kind, date=2003-05-19, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel World Food Programme. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS. Převod dříve evidované pomoci do nového roku. FTS označuje newMoney=false. Zdroj i příjemce jsou WFP podle evidence FTS."
+    },
+    {
+      "id": "fts-eri-flow-14725-amount",
+      "record_set": "fts-eri-flow-14725",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-05-23",
+        "end": "2003-05-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 322928,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14725, status=paid, contributionType=in kind, date=2003-05-23, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Ireland, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-14726-amount",
+      "record_set": "fts-eri-flow-14726",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-05-23",
+        "end": "2003-05-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 467041,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14726, status=paid, contributionType=in kind, date=2003-05-23, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Sweden, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-14727-amount",
+      "record_set": "fts-eri-flow-14727",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-05-23",
+        "end": "2003-05-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1088723,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14727, status=paid, contributionType=in kind, date=2003-05-23, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Austria, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-14728-amount",
+      "record_set": "fts-eri-flow-14728",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-05-23",
+        "end": "2003-05-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1614640,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14728, status=paid, contributionType=in kind, date=2003-05-23, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Italy, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-14732-amount",
+      "record_set": "fts-eri-flow-14732",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-05-23",
+        "end": "2003-05-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 21082100,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14732, status=paid, contributionType=in kind, date=2003-05-23, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-14734-amount",
+      "record_set": "fts-eri-flow-14734",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-05-23",
+        "end": "2003-05-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 500000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14734, status=paid, contributionType=in kind, date=2003-05-23, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Asian Development Bank. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-15826-amount",
+      "record_set": "fts-eri-flow-15826",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-05-28",
+        "end": "2003-05-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7000000,
+      "unit": "NOK_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 15826, status=paid, contributionType=in kind, date=2003-05-28, originalAmount/originalCurrency"
+        }
+      ],
+      "notes": "Poskytovatel Norway, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-14513-amount",
+      "record_set": "fts-eri-flow-14513",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-06-30",
+        "end": "2003-06-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 500000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 14513, status=paid, contributionType=in kind, date=2003-06-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Japan, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-15821-amount",
+      "record_set": "fts-eri-flow-15821",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-06-30",
+        "end": "2003-06-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 119364,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 15821, status=paid, contributionType=in kind, date=2003-06-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-15822-amount",
+      "record_set": "fts-eri-flow-15822",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-06-30",
+        "end": "2003-06-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 287356,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 15822, status=paid, contributionType=in kind, date=2003-06-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel New Zealand, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-15824-amount",
+      "record_set": "fts-eri-flow-15824",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-06-30",
+        "end": "2003-06-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 414172,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 15824, status=paid, contributionType=in kind, date=2003-06-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Switzerland, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-15948-amount",
+      "record_set": "fts-eri-flow-15948",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-06-30",
+        "end": "2003-06-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2204297,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 15948, status=paid, contributionType=in kind, date=2003-06-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-15949-amount",
+      "record_set": "fts-eri-flow-15949",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-06-30",
+        "end": "2003-06-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 9905708,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 15949, status=paid, contributionType=in kind, date=2003-06-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Norway, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-13984-amount",
+      "record_set": "fts-eri-flow-13984",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-31",
+        "end": "2003-07-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 615385,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 13984, status=paid, contributionType=in kind, date=2003-07-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Denmark, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-15958-amount",
+      "record_set": "fts-eri-flow-15958",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-31",
+        "end": "2003-07-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 330447,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 15958, status=paid, contributionType=in kind, date=2003-07-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Finland, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-15959-amount",
+      "record_set": "fts-eri-flow-15959",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-31",
+        "end": "2003-07-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1020293,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 15959, status=paid, contributionType=in kind, date=2003-07-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Netherlands, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-16526-amount",
+      "record_set": "fts-eri-flow-16526",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-31",
+        "end": "2003-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1865850,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 16526, status=paid, contributionType=in kind, date=2003-08-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-16527-amount",
+      "record_set": "fts-eri-flow-16527",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-31",
+        "end": "2003-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 964500,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 16527, status=paid, contributionType=in kind, date=2003-08-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-16531-amount",
+      "record_set": "fts-eri-flow-16531",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-31",
+        "end": "2003-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1142857,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 16531, status=paid, contributionType=in kind, date=2003-08-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Italy, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-16900-amount",
+      "record_set": "fts-eri-flow-16900",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-30",
+        "end": "2003-09-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 58895,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 16900, status=paid, contributionType=in kind, date=2003-09-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Finland, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-17085-amount",
+      "record_set": "fts-eri-flow-17085",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-11",
+        "end": "2003-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 13662,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 17085, status=paid, contributionType=in kind, date=2003-11-11, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel WPD. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-17086-amount",
+      "record_set": "fts-eri-flow-17086",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-11",
+        "end": "2003-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4349715,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 17086, status=paid, contributionType=in kind, date=2003-11-11, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel European Commission. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-17087-amount",
+      "record_set": "fts-eri-flow-17087",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-11",
+        "end": "2003-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1675665,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 17087, status=paid, contributionType=in kind, date=2003-11-11, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Netherlands, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-17501-amount",
+      "record_set": "fts-eri-flow-17501",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-30",
+        "end": "2003-11-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2698810,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 17501, status=paid, contributionType=in kind, date=2003-11-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2004. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-17502-amount",
+      "record_set": "fts-eri-flow-17502",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-30",
+        "end": "2003-11-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 108928,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 17502, status=paid, contributionType=in kind, date=2003-11-30, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Eritrea, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-18195-amount",
+      "record_set": "fts-eri-flow-18195",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 330568,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 18195, status=paid, contributionType=in kind, date=2003-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Austria, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-18196-amount",
+      "record_set": "fts-eri-flow-18196",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 151564,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 18196, status=paid, contributionType=in kind, date=2003-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-18197-amount",
+      "record_set": "fts-eri-flow-18197",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7234,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 18197, status=paid, contributionType=in kind, date=2003-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Ireland, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-18198-amount",
+      "record_set": "fts-eri-flow-18198",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 33396,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 18198, status=paid, contributionType=in kind, date=2003-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Germany, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-18199-amount",
+      "record_set": "fts-eri-flow-18199",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 656706,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 18199, status=paid, contributionType=in kind, date=2003-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel United States of America, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    },
+    {
+      "id": "fts-eri-flow-18200-amount",
+      "record_set": "fts-eri-flow-18200",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian-funding.reported-paid.in-kind-valuation",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 230675,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "fts-eri-2003",
+          "locator": "data.flows, id 18200, status=paid, contributionType=in kind, date=2003-12-31, amountUSD"
+        }
+      ],
+      "notes": "Poskytovatel Italy, Government of. Příjemce World Food Programme, země Eritrea. Program Food assistance to war and drought-affected persons in Eritrea. Popis FTS: Food aid. Stav FTS: paid, druh in kind, rozpočtový rok 2003. Peněžní ocenění věcné pomoci podle FTS."
+    }
+  ],
+  "open_questions": [
+    "Skutečné naložení zásilky a příjem ověřovat z provozních výkazů WFP a dárců. Stav paid je stav ve finanční evidenci a sám neurčuje okamžik dodání zboží.",
+    "Před součty vyloučit dvojí započtení převodů, vztahů rodič–potomek a věcných položek s oceněním. Dávka pokrývá toky evidované pro WFP v dané zemi.",
+    "V dotazech pro rok 1999 nejsou další samostatné toky splňující uvedená kritéria. Některé prostředky jsou evidované jako přechod do následujícího roku."
+  ]
+}
