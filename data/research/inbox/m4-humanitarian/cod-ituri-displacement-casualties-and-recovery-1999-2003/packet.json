@@ -1,0 +1,619 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-humanitarian",
+  "batch_id": "cod-ituri-displacement-casualties-and-recovery-1999-2003",
+  "state": "ready",
+  "summary": "Dobová evidence dopadu konfliktu na obyvatele Ituri a DR Kongo, včetně rozpětí vysídlení, civilních obětí a předávání opravených veřejných služeb.",
+  "sources": [
+    {
+      "id": "monuc-may-2003",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/566: Second special report of the Secretary-General on the United Nations Organization Mission in the Democratic Republic of the Congo",
+      "url": "https://digitallibrary.un.org/record/495992/files/S_2003_566-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-05-27"
+    },
+    {
+      "id": "monuc-nov-2003",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/1098: Fourteenth report of the Secretary-General on the United Nations Organization Mission in the Democratic Republic of the Congo",
+      "url": "https://digitallibrary.un.org/record/507055/files/S_2003_1098-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-11-17"
+    }
+  ],
+  "records": [
+    {
+      "id": "cod-ituri-humanitarian-2003-population",
+      "record_set": "cod-ituri-humanitarian-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "demography.resident-population-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-05-27",
+        "end": "2003-05-27",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 4600000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 3, odst. 10"
+        }
+      ],
+      "notes": "Celkové obyvatelstvo Ituri jako referenční výchozí rozsah."
+    },
+    {
+      "id": "cod-ituri-humanitarian-2003-idp-lower",
+      "record_set": "cod-ituri-humanitarian-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "displacement.internally-displaced-stock-lower-bound",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-05-27",
+        "end": "2003-05-27",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 500000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 3, odst. 10"
+        }
+      ],
+      "notes": "Dolní hranice odhadu OCHA 500–600 tisíc. Mnozí obyvatelé se ukrývali."
+    },
+    {
+      "id": "cod-ituri-humanitarian-2003-idp-upper",
+      "record_set": "cod-ituri-humanitarian-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "displacement.internally-displaced-stock-upper-bound",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-05-27",
+        "end": "2003-05-27",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 600000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 3, odst. 10"
+        }
+      ],
+      "notes": "Horní hranice odhadu OCHA 500–600 tisíc. Mnozí obyvatelé se ukrývali."
+    },
+    {
+      "id": "cod-ituri-humanitarian-2003-refugees",
+      "record_set": "cod-ituri-humanitarian-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "displacement.refugees-from-uganda-and-sudan-stock",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-05-27",
+        "end": "2003-05-27",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 100000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 3, odst. 10"
+        }
+      ],
+      "notes": "Téměř 100 000 příchozích uprchlíků z Ugandy a Súdánu v Ituri. Odlišná populace od vnitřně vysídlených."
+    },
+    {
+      "id": "cod-ituri-humanitarian-2003-health-centres",
+      "record_set": "cod-ituri-humanitarian-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "reconstruction.health-centres-estimated-total",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-05-27",
+        "end": "2003-05-27",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 400,
+      "unit": "facilities",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 3, odst. 10"
+        }
+      ],
+      "notes": "Přibližný celkový počet zdravotních středisek, včetně zavřených."
+    },
+    {
+      "id": "cod-ituri-humanitarian-2003-centres-closed",
+      "record_set": "cod-ituri-humanitarian-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "reconstruction.health-centres-closed",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-05-27",
+        "end": "2003-05-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 212,
+      "unit": "facilities",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 3, odst. 10"
+        }
+      ],
+      "notes": "Uzavřená zdravotní střediska z přibližně 400."
+    },
+    {
+      "id": "cod-ituri-humanitarian-2003-schools-destroyed",
+      "record_set": "cod-ituri-humanitarian-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "reconstruction.schools-destroyed",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-05-27",
+        "end": "2003-05-27",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 200,
+      "unit": "facilities",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 3, odst. 10"
+        }
+      ],
+      "notes": "Odhad zničených škol v Ituri."
+    },
+    {
+      "id": "cod-ituri-humanitarian-2003-deaths-lower",
+      "record_set": "cod-ituri-humanitarian-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "conflict.deaths-lower-bound",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "2003-05-27",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 60000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 3, odst. 10"
+        }
+      ],
+      "notes": "Hrubý odhad OSN od počátku hlavní vlny násilí v červnu 1999. Počet převyšoval 60 000. Zpráva neodděluje všechny kategorie obětí."
+    },
+    {
+      "id": "cod-ituri-casualties-bogoro-reported",
+      "record_set": "cod-ituri-casualties-bogoro",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Bogoro",
+        "mapping": "source-narrower"
+      },
+      "metric": "conflict.reported-deaths",
+      "period": {
+        "kind": "interval",
+        "start": "2003-01-17",
+        "end": "2003-03-06",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 330,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 3, odst. 9"
+        }
+      ],
+      "notes": "Výpovědi svědků v souhrnu OSN o událostech v uvedeném období. V Bogoru jde výslovně o civilisty."
+    },
+    {
+      "id": "cod-ituri-casualties-mandro-reported",
+      "record_set": "cod-ituri-casualties-mandro",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Mandro",
+        "mapping": "source-narrower"
+      },
+      "metric": "conflict.reported-deaths",
+      "period": {
+        "kind": "interval",
+        "start": "2003-01-17",
+        "end": "2003-03-06",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 160,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 3, odst. 9"
+        }
+      ],
+      "notes": "Výpovědi svědků v souhrnu OSN o událostech v uvedeném období. Pro Mandro zdroj uvádí počet zemřelých bez úplného rozlišení statusu."
+    },
+    {
+      "id": "cod-ituri-casualties-kachele-civilian-deaths",
+      "record_set": "cod-ituri-casualties-kachele",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Kachele and neighbouring villages",
+        "mapping": "source-narrower"
+      },
+      "metric": "conflict.reported-civilian-deaths",
+      "period": {
+        "kind": "event",
+        "start": "2003-10-06",
+        "end": "2003-10-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 65,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 1–2, odst. 3"
+        }
+      ],
+      "notes": "Civilní oběti v Kachele a okolních obcích. Děti jsou podskupinou celkového počtu civilních obětí."
+    },
+    {
+      "id": "cod-ituri-casualties-kachele-children-within-total",
+      "record_set": "cod-ituri-casualties-kachele",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Kachele and neighbouring villages",
+        "mapping": "source-narrower"
+      },
+      "metric": "conflict.reported-child-deaths",
+      "period": {
+        "kind": "event",
+        "start": "2003-10-06",
+        "end": "2003-10-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 42,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 1–2, odst. 3"
+        }
+      ],
+      "notes": "Civilní oběti v Kachele a okolních obcích. Děti jsou podskupinou celkového počtu civilních obětí."
+    },
+    {
+      "id": "cod-rwa-repatriation-2003-unhcr",
+      "record_set": "cod-rwa-repatriation-2003",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "displacement.refugees-repatriated-by-unhcr",
+      "period": {
+        "kind": "interval",
+        "start": "2003-01-01",
+        "end": "2003-05-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 3021,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 6, odst. 20"
+        }
+      ],
+      "notes": "Rwandští uprchlíci, jimž UNHCR pomohl s návratem z DR Kongo."
+    },
+    {
+      "id": "cod-displacement-nov-2003-stock-lower",
+      "record_set": "cod-displacement-nov-2003",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "displacement.internally-displaced-stock-lower-bound",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-11-17",
+        "end": "2003-11-17",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3400000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 14, odst. 47"
+        }
+      ],
+      "notes": "Celostátní stav podle nejnovějších údajů. Zpráva uvádí více než 3,4 milionu."
+    },
+    {
+      "id": "cod-displacement-nov-2003-growth-people",
+      "record_set": "cod-displacement-nov-2003",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "displacement.internally-displaced-stock-change",
+      "period": {
+        "kind": "interval",
+        "start": "2002-12-01",
+        "end": "2003-11-17",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 662000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 14, odst. 47"
+        }
+      ],
+      "notes": "Přibližná změna celkového stavu od prosince 2002. Největší růst v Orientale a obou Kivu."
+    },
+    {
+      "id": "cod-displacement-nov-2003-growth-rate",
+      "record_set": "cod-displacement-nov-2003",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "displacement.internally-displaced-stock-growth-rate",
+      "period": {
+        "kind": "interval",
+        "start": "2002-12-01",
+        "end": "2003-11-17",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 22,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 14, odst. 47"
+        }
+      ],
+      "notes": "Procentní změna celkového stavu proti prosinci 2002."
+    },
+    {
+      "id": "cod-ituri-public-repairs-2003-bunias-start",
+      "record_set": "cod-ituri-public-repairs-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Bunia",
+        "mapping": "source-narrower"
+      },
+      "metric": "reconstruction.public-services-rehabilitation-started",
+      "period": {
+        "kind": "interval",
+        "start": "2003-08-01",
+        "end": "2003-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "Road, health and school facilities",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 15–16, odst. 55"
+        }
+      ],
+      "notes": "Projekty na podporu přechodné správy Ituri byly zahájeny v srpnu. Zpráva neuvádí termín dokončení ani výši platby."
+    },
+    {
+      "id": "cod-kindu-public-repairs-2003-handover",
+      "record_set": "cod-kindu-public-repairs-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-MA",
+        "source_label": "Kindu",
+        "mapping": "source-narrower"
+      },
+      "metric": "reconstruction.rehabilitated-public-facilities-handover-reported",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-11-17",
+        "end": "2003-11-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Handover ceremony reported",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 15–16, odst. 55"
+        }
+      ],
+      "notes": "OSN zmiňuje předání rekonstruovaných veřejných zařízení v tomto městě. Typy zařízení (školy, nemocnice, voda, mosty) uvádí společně za pět měst."
+    },
+    {
+      "id": "cod-kisangani-public-repairs-2003-handover",
+      "record_set": "cod-kisangani-public-repairs-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Kisangani",
+        "mapping": "source-narrower"
+      },
+      "metric": "reconstruction.rehabilitated-public-facilities-handover-reported",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-11-17",
+        "end": "2003-11-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Handover ceremony reported",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 15–16, odst. 55"
+        }
+      ],
+      "notes": "OSN zmiňuje předání rekonstruovaných veřejných zařízení v tomto městě. Typy zařízení (školy, nemocnice, voda, mosty) uvádí společně za pět měst."
+    },
+    {
+      "id": "cod-kole-public-repairs-2003-handover",
+      "record_set": "cod-kole-public-repairs-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-KE",
+        "source_label": "Kole",
+        "mapping": "source-narrower"
+      },
+      "metric": "reconstruction.rehabilitated-public-facilities-handover-reported",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-11-17",
+        "end": "2003-11-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Handover ceremony reported",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 15–16, odst. 55"
+        }
+      ],
+      "notes": "OSN zmiňuje předání rekonstruovaných veřejných zařízení v tomto městě. Typy zařízení (školy, nemocnice, voda, mosty) uvádí společně za pět měst."
+    },
+    {
+      "id": "cod-kalemie-public-repairs-2003-handover",
+      "record_set": "cod-kalemie-public-repairs-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-KA",
+        "source_label": "Kalemie",
+        "mapping": "source-narrower"
+      },
+      "metric": "reconstruction.rehabilitated-public-facilities-handover-reported",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-11-17",
+        "end": "2003-11-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Handover ceremony reported",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 15–16, odst. 55"
+        }
+      ],
+      "notes": "OSN zmiňuje předání rekonstruovaných veřejných zařízení v tomto městě. Typy zařízení (školy, nemocnice, voda, mosty) uvádí společně za pět měst."
+    },
+    {
+      "id": "cod-bukavu-public-repairs-2003-handover",
+      "record_set": "cod-bukavu-public-repairs-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-SK",
+        "source_label": "Bukavu",
+        "mapping": "source-narrower"
+      },
+      "metric": "reconstruction.rehabilitated-public-facilities-handover-reported",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-11-17",
+        "end": "2003-11-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Handover ceremony reported",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 15–16, odst. 55"
+        }
+      ],
+      "notes": "OSN zmiňuje předání rekonstruovaných veřejných zařízení v tomto městě. Typy zařízení (školy, nemocnice, voda, mosty) uvádí společně za pět měst."
+    }
+  ],
+  "open_questions": [
+    "Dohledat úplnější a metodicky srovnatelné místní soupisy obětí a vnitřního vysídlení. U Ituri je agregátní počet obětí hrubý dobový odhad.",
+    "Ověřit datum, cenu, poskytovatele a skutečnou platbu jednotlivých civilních staveb. MONUC dokládá předání v pěti městech bez počtu zařízení po městech."
+  ]
+}
