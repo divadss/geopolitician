@@ -1,0 +1,1315 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-physical",
+  "batch_id": "small-island-climate-and-land-cover-1999-2000",
+  "state": "ready",
+  "summary": "Prověřeny všechny čtyři mezery v klimatu a třináct mezer v pokryvu souše. Porovnání zdrojových rastrů, návrhy klimatických tříd a kvalitativní opora pro vybrané ostrovy.",
+  "sources": [
+    {
+      "id": "kg3",
+      "publisher": "Beck et al. / Figshare",
+      "title": "High-resolution (1 km) Köppen–Geiger maps for 1901–2099 based on constrained CMIP6 projections",
+      "url": "https://doi.org/10.6084/m9.figshare.21789074.v2",
+      "accessed_on": "2026-12-10",
+      "edition": "Version 3, 1961–1990, 0.1° and 0.00833333° GeoTIFFs, revision January 2026",
+      "license": "GloH2O describes CC BY 4.0 in prose and links to CC BY-NC 4.0. The evidence packet cites derived counts."
+    },
+    {
+      "id": "kg-method",
+      "publisher": "Beck et al. / Scientific Data",
+      "title": "High-resolution (1 km) Köppen-Geiger maps for 1901–2099 based on constrained CMIP6 projections",
+      "url": "https://doi.org/10.1038/s41597-023-02549-6",
+      "accessed_on": "2026-12-10",
+      "edition": "Scientific Data 10, 724 (2023), Table 1"
+    },
+    {
+      "id": "cci-land-cover",
+      "publisher": "European Space Agency CCI and archive authors",
+      "title": "Fraction of global land cover classes (1992–2022) derived from ESA CCI land cover",
+      "url": "https://doi.org/10.5281/zenodo.11407287",
+      "accessed_on": "2026-12-10",
+      "edition": "A050 ByYear, 1999, 500 arcseconds",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "glc-fcs30d",
+      "publisher": "Zhang et al. / Zenodo",
+      "title": "GLC_FCS30D: global 30-m land-cover dynamic monitoring product from 1985 to 2022",
+      "url": "https://doi.org/10.5281/zenodo.8239305",
+      "accessed_on": "2026-12-10",
+      "edition": "Annual tiles, band 1 (2000), User Guide",
+      "license": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    {
+      "id": "factbook1999",
+      "publisher": "Central Intelligence Agency",
+      "title": "The World Factbook 1999",
+      "url": "https://www.gutenberg.org/cache/epub/27676/pg27676.txt",
+      "accessed_on": "2026-12-10",
+      "edition": "1999 edition, Project Gutenberg transcription"
+    },
+    {
+      "id": "ashmore-ris-2002",
+      "publisher": "Australian Government / Ramsar Convention",
+      "title": "Information Sheet on Ramsar Wetlands: Ashmore Reef",
+      "url": "https://rsis.ramsar.org/RISapp/files/RISrep/AU1220RISformer2002.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "2002 information sheet, terrestrial observations cite Pike and Leach 1997"
+    },
+    {
+      "id": "alacranes-ris",
+      "publisher": "CONANP / Ramsar Convention",
+      "title": "Ficha Informativa de los Humedales de Ramsar: Parque Nacional Arrecife Alacranes",
+      "url": "https://rsis.ramsar.org/RISapp/files/RISrep/MX1820RIS.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "2008 Ramsar listing, includes 1990s literature and 2004 Isla Pérez meteorological station"
+    },
+    {
+      "id": "nz-subantarctic-1998",
+      "publisher": "UNESCO World Heritage Committee and New Zealand",
+      "title": "New Zealand Sub-Antarctic Islands, nomination and technical evaluation",
+      "url": "https://whc.unesco.org/uploads/nominations/877.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Inscribed 5 December 1998"
+    },
+    {
+      "id": "antipodes-doc",
+      "publisher": "New Zealand Department of Conservation",
+      "title": "Antipodes Islands",
+      "url": "https://www.doc.govt.nz/parks-and-recreation/places-to-go/southland/places/subantarctic-islands/antipodes-islands/",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "malpelo-nomination",
+      "publisher": "Government of Colombia / UNESCO World Heritage Centre",
+      "title": "Gorgona and Malpelo Islands: nomination documentation",
+      "url": "https://whc.unesco.org/uploads/nominations/1216.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "World Heritage nomination, includes references to observations from 1975 and 1990"
+    },
+    {
+      "id": "bouvet-npi",
+      "publisher": "Norwegian Polar Institute",
+      "title": "Bouvetøya (Bouvet Island)",
+      "url": "https://www.npolar.no/en/bouvetoya/",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "power-atc",
+      "publisher": "NASA POWER / NASA Global Modeling and Assimilation Office",
+      "title": "NASA POWER monthly MERRA-2, T2M and PRECTOTCORR",
+      "url": "https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=T2M%2CPRECTOTCORR&community=AG&longitude=123.58626&latitude=-12.43166&start=1981&end=2010&format=JSON",
+      "accessed_on": "2026-12-10",
+      "edition": "NASA POWER API v2.10.1, 1981–2010; native meteorological resolution 0.5° latitude × 0.625° longitude"
+    },
+    {
+      "id": "power-alacranes",
+      "publisher": "NASA POWER / NASA Global Modeling and Assimilation Office",
+      "title": "NASA POWER monthly MERRA-2, T2M and PRECTOTCORR",
+      "url": "https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=T2M%2CPRECTOTCORR&community=AG&longitude=-89.65831&latitude=22.43185&start=1981&end=2010&format=JSON",
+      "accessed_on": "2026-12-10",
+      "edition": "NASA POWER API v2.10.1, 1981–2010; native meteorological resolution 0.5° latitude × 0.625° longitude"
+    },
+    {
+      "id": "power-lawak",
+      "publisher": "NASA POWER / NASA Global Modeling and Assimilation Office",
+      "title": "NASA POWER monthly MERRA-2, T2M and PRECTOTCORR",
+      "url": "https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=T2M%2CPRECTOTCORR&community=AG&longitude=115.82062&latitude=10.73105&start=1981&end=2010&format=JSON",
+      "accessed_on": "2026-12-10",
+      "edition": "NASA POWER API v2.10.1, 1981–2010; native meteorological resolution 0.5° latitude × 0.625° longitude"
+    },
+    {
+      "id": "power-aves",
+      "publisher": "NASA POWER / NASA Global Modeling and Assimilation Office",
+      "title": "NASA POWER monthly MERRA-2, T2M and PRECTOTCORR",
+      "url": "https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=T2M%2CPRECTOTCORR&community=AG&longitude=-63.63792&latitude=15.70021&start=1981&end=2010&format=JSON",
+      "accessed_on": "2026-12-10",
+      "edition": "NASA POWER API v2.10.1, 1981–2010; native meteorological resolution 0.5° latitude × 0.625° longitude"
+    }
+  ],
+  "records": [
+    {
+      "id": "physical-antipodes-cci-water-cell",
+      "record_set": "physical-antipodes",
+      "subject": {
+        "kind": "region",
+        "id": "NZL-5477",
+        "source_label": "Antipodes Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100.0,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 2583, row 1005"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-tuvalu-cci-water-cell",
+      "record_set": "physical-tuvalu",
+      "subject": {
+        "kind": "region",
+        "id": "TUV+00?",
+        "source_label": "Tuvalu",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100.0,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 2586, row 709"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-bouvet-cci-water-cell",
+      "record_set": "physical-bouvet",
+      "subject": {
+        "kind": "region",
+        "id": "BVT+00?",
+        "source_label": "Bouvet Island",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100.0,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 1320, row 1039"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-paracel-cci-water-cell",
+      "record_set": "physical-paracel",
+      "subject": {
+        "kind": "region",
+        "id": "PFA+00?",
+        "source_label": "Paracel Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100.0,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 2096, row 534"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-paracel-glc30-nonwater-pixels",
+      "record_set": "physical-paracel",
+      "subject": {
+        "kind": "region",
+        "id": "PFA+00?",
+        "source_label": "Paracel Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-2000-nonwater-pixel-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 148,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "glc-fcs30d",
+          "locator": "GLC_FCS30D_20002022_E110N20_Annual.tif, band 1 (2000), pixel window [4439, 15624, 4481, 15677]"
+        }
+      ],
+      "notes": "Centroidový vzorek 30m buněk uvnitř polygonu atlasu. Celkem 931 buněk. Kódy a počty od vydavatele: 183=139, 190=9, 210=783. Kód 210 je voda. Počty jsou výsledek klasifikace, která může zaměňovat přílivové plochy a vegetaci."
+    },
+    {
+      "id": "physical-tokelau-cci-water-cell",
+      "record_set": "physical-tokelau",
+      "subject": {
+        "kind": "region",
+        "id": "NZL-5472",
+        "source_label": "Tokelau",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100.0,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 54, row 709"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-malpelo-cci-water-cell",
+      "record_set": "physical-malpelo",
+      "subject": {
+        "kind": "region",
+        "id": "COL+99?",
+        "source_label": "Malpelo Island",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 99.92,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 708, row 619"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-aves-cci-water-cell",
+      "record_set": "physical-aves",
+      "subject": {
+        "kind": "region",
+        "id": "VEN+99?",
+        "source_label": "Aves Island",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100.0,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 837, row 534"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-aves-climate-coarse-cells",
+      "record_set": "physical-aves",
+      "subject": {
+        "kind": "region",
+        "id": "VEN+99?",
+        "source_label": "Aves Island",
+        "mapping": "partial"
+      },
+      "metric": "climate.koppen-land-pixel-count",
+      "period": {
+        "kind": "interval",
+        "start": "1961-01-01",
+        "end": "1990-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "kg3",
+          "locator": "1961_1990/koppen_geiger_0p1.tif, band 1, atlas geometry VEN+99?"
+        }
+      ],
+      "notes": "Hodnota třídy 0 znamená moře nebo chybějící údaj. Test středů buněk uvnitř polygonu v EPSG:4326. Počet všech středů buněk v polygonu: 0."
+    },
+    {
+      "id": "physical-aves-climate-fine-cells",
+      "record_set": "physical-aves",
+      "subject": {
+        "kind": "region",
+        "id": "VEN+99?",
+        "source_label": "Aves Island",
+        "mapping": "partial"
+      },
+      "metric": "climate.koppen-land-pixel-count",
+      "period": {
+        "kind": "interval",
+        "start": "1961-01-01",
+        "end": "1990-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "kg3",
+          "locator": "1961_1990/koppen_geiger_0p00833333.tif, band 1, atlas geometry VEN+99?"
+        }
+      ],
+      "notes": "Hodnota třídy 0 znamená moře nebo chybějící údaj. Test středů buněk uvnitř polygonu v EPSG:4326. Počet všech středů buněk v polygonu: 0."
+    },
+    {
+      "id": "physical-alacranes-cci-water-cell",
+      "record_set": "physical-alacranes",
+      "subject": {
+        "kind": "region",
+        "id": "MEX+99?",
+        "source_label": "Alacranes Reef",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100.0,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 650, row 486"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-alacranes-climate-coarse-cells",
+      "record_set": "physical-alacranes",
+      "subject": {
+        "kind": "region",
+        "id": "MEX+99?",
+        "source_label": "Alacranes Reef",
+        "mapping": "partial"
+      },
+      "metric": "climate.koppen-land-pixel-count",
+      "period": {
+        "kind": "interval",
+        "start": "1961-01-01",
+        "end": "1990-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "kg3",
+          "locator": "1961_1990/koppen_geiger_0p1.tif, band 1, atlas geometry MEX+99?"
+        }
+      ],
+      "notes": "Hodnota třídy 0 znamená moře nebo chybějící údaj. Test středů buněk uvnitř polygonu v EPSG:4326. Počet všech středů buněk v polygonu: 1."
+    },
+    {
+      "id": "physical-alacranes-climate-fine-cells",
+      "record_set": "physical-alacranes",
+      "subject": {
+        "kind": "region",
+        "id": "MEX+99?",
+        "source_label": "Alacranes Reef",
+        "mapping": "partial"
+      },
+      "metric": "climate.koppen-land-pixel-count",
+      "period": {
+        "kind": "interval",
+        "start": "1961-01-01",
+        "end": "1990-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "kg3",
+          "locator": "1961_1990/koppen_geiger_0p00833333.tif, band 1, atlas geometry MEX+99?"
+        }
+      ],
+      "notes": "Hodnota třídy 0 znamená moře nebo chybějící údaj. Test středů buněk uvnitř polygonu v EPSG:4326. Počet všech středů buněk v polygonu: 61."
+    },
+    {
+      "id": "physical-alacranes-glc30-nonwater-pixels",
+      "record_set": "physical-alacranes",
+      "subject": {
+        "kind": "region",
+        "id": "MEX+99?",
+        "source_label": "Alacranes Reef",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-2000-nonwater-pixel-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "glc-fcs30d",
+          "locator": "GLC_FCS30D_20002022_W90N25_Annual.tif, band 1 (2000), pixel window [1121, 9380, 1448, 9756]"
+        }
+      ],
+      "notes": "Centroidový vzorek 30m buněk uvnitř polygonu atlasu. Celkem 58309 buněk. Kódy a počty od vydavatele: 183=4, 210=58305. Kód 210 je voda. Počty jsou výsledek klasifikace, která může zaměňovat přílivové plochy a vegetaci."
+    },
+    {
+      "id": "physical-snares-cci-water-cell",
+      "record_set": "physical-snares",
+      "subject": {
+        "kind": "region",
+        "id": "NZL-5480",
+        "source_label": "Snares Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100.0,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 2495, row 993"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-snares-glc30-nonwater-pixels",
+      "record_set": "physical-snares",
+      "subject": {
+        "kind": "region",
+        "id": "NZL-5480",
+        "source_label": "Snares Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-2000-nonwater-pixel-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5802,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "glc-fcs30d",
+          "locator": "GLC_FCS30D_20002022_E165S45_Annual.tif, band 1 (2000), pixel window [5819, 11107, 6075, 11280]"
+        }
+      ],
+      "notes": "Centroidový vzorek 30m buněk uvnitř polygonu atlasu. Celkem 17322 buněk. Kódy a počty od vydavatele: 10=1124, 51=163, 52=2044, 61=33, 71=17, 81=20, 91=46, 120=359, 130=645, 181=98, 182=229, 183=467, 186=47, 187=500, 190=1, 200=9, 210=11520. Kód 210 je voda. Počty jsou výsledek klasifikace, která může zaměňovat přílivové plochy a vegetaci."
+    },
+    {
+      "id": "physical-snares-glc30-cropland-discrepancy",
+      "record_set": "physical-snares",
+      "subject": {
+        "kind": "region",
+        "id": "NZL-5480",
+        "source_label": "Snares Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-classification-conflict",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "GLC_FCS30D assigns rainfed cropland to pixels on the Snares, where the 1998 evaluation describes largely unmodified vegetation",
+      "citations": [
+        {
+          "source_id": "glc-fcs30d",
+          "locator": "GLC_FCS30D_20002022_E165S45_Annual.tif, band 1 (2000), pixel window [5819, 11107, 6075, 11280]"
+        },
+        {
+          "source_id": "nz-subantarctic-1998",
+          "locator": "IUCN technical evaluation, printed p. 21, summary of natural values"
+        }
+      ],
+      "notes": "Zhodnocení přirozené vegetace Snares zpochybňuje zemědělský kód v rastru. Procenta tříd pro ostrovy vyžadují podrobnější ověření."
+    },
+    {
+      "id": "physical-coral-sea-cci-water-cell",
+      "record_set": "physical-coral-sea",
+      "subject": {
+        "kind": "region",
+        "id": "CSI",
+        "source_label": "Coral Sea Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100.0,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 2376, row 764"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-lawak-cci-water-cell",
+      "record_set": "physical-lawak",
+      "subject": {
+        "kind": "region",
+        "id": "PGA",
+        "source_label": "Lawak Island",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100.0,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 2129, row 570"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-lawak-climate-coarse-cells",
+      "record_set": "physical-lawak",
+      "subject": {
+        "kind": "region",
+        "id": "PGA",
+        "source_label": "Lawak Island",
+        "mapping": "partial"
+      },
+      "metric": "climate.koppen-land-pixel-count",
+      "period": {
+        "kind": "interval",
+        "start": "1961-01-01",
+        "end": "1990-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "kg3",
+          "locator": "1961_1990/koppen_geiger_0p1.tif, band 1, atlas geometry PGA"
+        }
+      ],
+      "notes": "Hodnota třídy 0 znamená moře nebo chybějící údaj. Test středů buněk uvnitř polygonu v EPSG:4326. Počet všech středů buněk v polygonu: 0."
+    },
+    {
+      "id": "physical-lawak-climate-fine-cells",
+      "record_set": "physical-lawak",
+      "subject": {
+        "kind": "region",
+        "id": "PGA",
+        "source_label": "Lawak Island",
+        "mapping": "partial"
+      },
+      "metric": "climate.koppen-land-pixel-count",
+      "period": {
+        "kind": "interval",
+        "start": "1961-01-01",
+        "end": "1990-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "kg3",
+          "locator": "1961_1990/koppen_geiger_0p00833333.tif, band 1, atlas geometry PGA"
+        }
+      ],
+      "notes": "Hodnota třídy 0 znamená moře nebo chybějící údaj. Test středů buněk uvnitř polygonu v EPSG:4326. Počet všech středů buněk v polygonu: 1."
+    },
+    {
+      "id": "physical-lawak-glc30-nonwater-pixels",
+      "record_set": "physical-lawak",
+      "subject": {
+        "kind": "region",
+        "id": "PGA",
+        "source_label": "Lawak Island",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-2000-nonwater-pixel-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1349,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "glc-fcs30d",
+          "locator": "GLC_FCS30D_20002022_E115N15_Annual.tif, band 1 (2000), pixel window [3022, 15827, 3083, 15879]"
+        }
+      ],
+      "notes": "Centroidový vzorek 30m buněk uvnitř polygonu atlasu. Celkem 1501 buněk. Kódy a počty od vydavatele: 183=1349, 210=152. Kód 210 je voda. Počty jsou výsledek klasifikace, která může zaměňovat přílivové plochy a vegetaci."
+    },
+    {
+      "id": "physical-clipperton-cci-water-cell",
+      "record_set": "physical-clipperton",
+      "subject": {
+        "kind": "region",
+        "id": "CLP",
+        "source_label": "Clipperton Island",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100.0,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 509, row 573"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-ashmore-cci-water-cell",
+      "record_set": "physical-ashmore",
+      "subject": {
+        "kind": "region",
+        "id": "ATC",
+        "source_label": "Ashmore and Cartier Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-label-cell-water-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100.0,
+      "unit": "percent_of_raster_cell",
+      "citations": [
+        {
+          "source_id": "cci-land-cover",
+          "locator": "ByYear/ESA-LCCS-1992-2022_A050_AllClasses_1999.tif, band 24 (class 210), zero-based column 2185, row 737"
+        }
+      ],
+      "notes": "Hodnota popisuje jedinou buňku s bodem štítku atlasu. Rozlišení je 500″ (0,138889°). Buňka zachycuje hlavně okolní moře a není podkladem pro podíly na souši."
+    },
+    {
+      "id": "physical-ashmore-climate-coarse-cells",
+      "record_set": "physical-ashmore",
+      "subject": {
+        "kind": "region",
+        "id": "ATC",
+        "source_label": "Ashmore and Cartier Islands",
+        "mapping": "partial"
+      },
+      "metric": "climate.koppen-land-pixel-count",
+      "period": {
+        "kind": "interval",
+        "start": "1961-01-01",
+        "end": "1990-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "kg3",
+          "locator": "1961_1990/koppen_geiger_0p1.tif, band 1, atlas geometry ATC"
+        }
+      ],
+      "notes": "Hodnota třídy 0 znamená moře nebo chybějící údaj. Test středů buněk uvnitř polygonu v EPSG:4326. Počet všech středů buněk v polygonu: 0."
+    },
+    {
+      "id": "physical-ashmore-climate-fine-cells",
+      "record_set": "physical-ashmore",
+      "subject": {
+        "kind": "region",
+        "id": "ATC",
+        "source_label": "Ashmore and Cartier Islands",
+        "mapping": "partial"
+      },
+      "metric": "climate.koppen-land-pixel-count",
+      "period": {
+        "kind": "interval",
+        "start": "1961-01-01",
+        "end": "1990-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "kg3",
+          "locator": "1961_1990/koppen_geiger_0p00833333.tif, band 1, atlas geometry ATC"
+        }
+      ],
+      "notes": "Hodnota třídy 0 znamená moře nebo chybějící údaj. Test středů buněk uvnitř polygonu v EPSG:4326. Počet všech středů buněk v polygonu: 5."
+    },
+    {
+      "id": "physical-ashmore-glc30-nonwater-pixels",
+      "record_set": "physical-ashmore",
+      "subject": {
+        "kind": "region",
+        "id": "ATC",
+        "source_label": "Ashmore and Cartier Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.raster-2000-nonwater-pixel-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "raster_pixels",
+      "citations": [
+        {
+          "source_id": "glc-fcs30d",
+          "locator": "GLC_FCS30D_20002022_E120S10_Annual.tif, band 1 (2000), pixel window [13265, 9004, 13350, 9049]"
+        }
+      ],
+      "notes": "Centroidový vzorek 30m buněk uvnitř polygonu atlasu. Celkem 3051 buněk. Kódy a počty od vydavatele: 210=3051. Kód 210 je voda. Počty jsou výsledek klasifikace, která může zaměňovat přílivové plochy a vegetaci."
+    },
+    {
+      "id": "physical-ashmore-regional-climate-estimate",
+      "record_set": "physical-ashmore",
+      "subject": {
+        "kind": "region",
+        "id": "ATC",
+        "source_label": "Ashmore and Cartier Islands",
+        "mapping": "source-broader"
+      },
+      "metric": "climate.koppen-regional-estimate",
+      "period": {
+        "kind": "interval",
+        "start": "1981-01-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": "Aw",
+      "citations": [
+        {
+          "source_id": "power-atc",
+          "locator": "properties.parameter, T2M and PRECTOTCORR, YYYYMM 198101–200012"
+        },
+        {
+          "source_id": "kg-method",
+          "locator": "Table 1, definitions of A and B climates"
+        },
+        {
+          "source_id": "ashmore-ris-2002",
+          "locator": "section 14, Physical features, climate paragraph"
+        }
+      ],
+      "estimation": {
+        "search": "Atlasová polygonová geometrie, 0,1° a 30″ rastry Köppen–Geiger a meteorologická reanalýza NASA POWER.",
+        "method": "Průměr měsíčních teplot a měsíčních úhrnů srážek za 1981–2000. Denní průměr srážek násoben počtem dní v měsíci. Minimum teplot 25.60 °C, srážky 1077.94 mm/rok, minimum srážek 7.38 mm/měsíc a hranice suchého klimatu 830.50 mm/rok. Rozhodovací pravidla Beck et al., tabulka 1.",
+        "assumptions": [
+          "Za teplou polovinu roku bereme duben až září na severní polokouli a říjen až březen na jižní.",
+          "Široká mřížka MERRA-2 je náhradní podklad pro místní dlouhodobý režim kolem výchozího data.",
+          "Citlivost na jiná období nepostihuje chybu srážek na pevnině malé rozlohy."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Pracovní klasifikace pro hrubou mřížku v okolí ostrůvku. Použitelnost pro samotnou souš závisí na místních srážkách a teplotě. Kontrolní okna: 1981–2010 Aw, 1991–2010 Aw."
+    },
+    {
+      "id": "physical-alacranes-regional-climate-estimate",
+      "record_set": "physical-alacranes",
+      "subject": {
+        "kind": "region",
+        "id": "MEX+99?",
+        "source_label": "Alacranes Reef",
+        "mapping": "source-broader"
+      },
+      "metric": "climate.koppen-regional-estimate",
+      "period": {
+        "kind": "interval",
+        "start": "1981-01-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": "BSh",
+      "citations": [
+        {
+          "source_id": "power-alacranes",
+          "locator": "properties.parameter, T2M and PRECTOTCORR, YYYYMM 198101–200012"
+        },
+        {
+          "source_id": "kg-method",
+          "locator": "Table 1, definitions of A and B climates"
+        },
+        {
+          "source_id": "alacranes-ris",
+          "locator": "section 16, Clima, Isla Pérez"
+        }
+      ],
+      "estimation": {
+        "search": "Atlasová polygonová geometrie, 0,1° a 30″ rastry Köppen–Geiger a meteorologická reanalýza NASA POWER.",
+        "method": "Průměr měsíčních teplot a měsíčních úhrnů srážek za 1981–2000. Denní průměr srážek násoben počtem dní v měsíci. Minimum teplot 23.16 °C, srážky 611.47 mm/rok, minimum srážek 23.66 mm/měsíc a hranice suchého klimatu 657.69 mm/rok. Rozhodovací pravidla Beck et al., tabulka 1.",
+        "assumptions": [
+          "Za teplou polovinu roku bereme duben až září na severní polokouli a říjen až březen na jižní.",
+          "Široká mřížka MERRA-2 je náhradní podklad pro místní dlouhodobý režim kolem výchozího data.",
+          "Citlivost na jiná období nepostihuje chybu srážek na pevnině malé rozlohy."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Pracovní klasifikace pro hrubou mřížku v okolí ostrůvku. Použitelnost pro samotnou souš závisí na místních srážkách a teplotě. Kontrolní okna: 1981–2010 BSh, 1991–2010 BSh."
+    },
+    {
+      "id": "physical-lawak-regional-climate-estimate",
+      "record_set": "physical-lawak",
+      "subject": {
+        "kind": "region",
+        "id": "PGA",
+        "source_label": "Lawak Island",
+        "mapping": "source-broader"
+      },
+      "metric": "climate.koppen-regional-estimate",
+      "period": {
+        "kind": "interval",
+        "start": "1981-01-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": "Am",
+      "citations": [
+        {
+          "source_id": "power-lawak",
+          "locator": "properties.parameter, T2M and PRECTOTCORR, YYYYMM 198101–200012"
+        },
+        {
+          "source_id": "kg-method",
+          "locator": "Table 1, definitions of A and B climates"
+        }
+      ],
+      "estimation": {
+        "search": "Atlasová polygonová geometrie, 0,1° a 30″ rastry Köppen–Geiger a meteorologická reanalýza NASA POWER.",
+        "method": "Průměr měsíčních teplot a měsíčních úhrnů srážek za 1981–2000. Denní průměr srážek násoben počtem dní v měsíci. Minimum teplot 26.65 °C, srážky 1819.10 mm/rok, minimum srážek 27.82 mm/měsíc a hranice suchého klimatu 693.53 mm/rok. Rozhodovací pravidla Beck et al., tabulka 1.",
+        "assumptions": [
+          "Za teplou polovinu roku bereme duben až září na severní polokouli a říjen až březen na jižní.",
+          "Široká mřížka MERRA-2 je náhradní podklad pro místní dlouhodobý režim kolem výchozího data.",
+          "Citlivost na jiná období nepostihuje chybu srážek na pevnině malé rozlohy."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Pracovní klasifikace pro hrubou mřížku v okolí ostrůvku. Použitelnost pro samotnou souš závisí na místních srážkách a teplotě. Kontrolní okna: 1981–2010 Am, 1991–2010 Am."
+    },
+    {
+      "id": "physical-aves-regional-climate-estimate",
+      "record_set": "physical-aves",
+      "subject": {
+        "kind": "region",
+        "id": "VEN+99?",
+        "source_label": "Aves Island",
+        "mapping": "source-broader"
+      },
+      "metric": "climate.koppen-regional-estimate",
+      "period": {
+        "kind": "interval",
+        "start": "1981-01-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": "BSh",
+      "citations": [
+        {
+          "source_id": "power-aves",
+          "locator": "properties.parameter, T2M and PRECTOTCORR, YYYYMM 198101–200012"
+        },
+        {
+          "source_id": "kg-method",
+          "locator": "Table 1, definitions of A and B climates"
+        }
+      ],
+      "estimation": {
+        "search": "Atlasová polygonová geometrie, 0,1° a 30″ rastry Köppen–Geiger a meteorologická reanalýza NASA POWER.",
+        "method": "Průměr měsíčních teplot a měsíčních úhrnů srážek za 1981–2000. Denní průměr srážek násoben počtem dní v měsíci. Minimum teplot 25.60 °C, srážky 520.11 mm/rok, minimum srážek 16.37 mm/měsíc a hranice suchého klimatu 678.35 mm/rok. Rozhodovací pravidla Beck et al., tabulka 1.",
+        "assumptions": [
+          "Za teplou polovinu roku bereme duben až září na severní polokouli a říjen až březen na jižní.",
+          "Široká mřížka MERRA-2 je náhradní podklad pro místní dlouhodobý režim kolem výchozího data.",
+          "Citlivost na jiná období nepostihuje chybu srážek na pevnině malé rozlohy."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Pracovní klasifikace pro hrubou mřížku v okolí ostrůvku. Použitelnost pro samotnou souš závisí na místních srážkách a teplotě. Kontrolní okna: 1981–2010 BSh, 1991–2010 BSh."
+    },
+    {
+      "id": "physical-ashmore-independent-description",
+      "record_set": "physical-ashmore",
+      "subject": {
+        "kind": "region",
+        "id": "ATC",
+        "source_label": "Ashmore and Cartier Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.terrestrial-description",
+      "period": {
+        "kind": "interval",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Vegetated West, Middle and East Islands, with shrub, herbs and grass; unvegetated sand cays",
+      "citations": [
+        {
+          "source_id": "ashmore-ris-2002",
+          "locator": "section 16, Terrestrial Habitats; cites Pike and Leach 1997"
+        }
+      ],
+      "notes": "Podklad pokrývá Ashmore Reef. Cartier má samostatné místní podmínky."
+    },
+    {
+      "id": "physical-bouvet-independent-description",
+      "record_set": "physical-bouvet",
+      "subject": {
+        "kind": "region",
+        "id": "BVT+00?",
+        "source_label": "Bouvet Island",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.terrestrial-description",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Predominant ice and snow",
+      "citations": [
+        {
+          "source_id": "bouvet-npi",
+          "locator": "opening description of the island"
+        }
+      ],
+      "estimation": {
+        "search": "opening description of the island; rastr ESA CCI 1999 v okolí atlasového polygonu nerozlišuje souš.",
+        "method": "Použití doložené obecné charakteristiky z novějšího popisu ohledně převažujícího typu.",
+        "assumptions": [
+          "Převládající typ mohl kolem roku 2000 odpovídat pozdější charakteristice. Přesný podíl k výchozímu datu zůstává otevřený."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Podíl podle Norsk Polarinstitutt bez uvedeného roku. Klima a převahu ledu v dobovém kontextu dokládá také CIA; přesný historický podíl se může lišit."
+    },
+    {
+      "id": "physical-clipperton-independent-description",
+      "record_set": "physical-clipperton",
+      "subject": {
+        "kind": "region",
+        "id": "CLP",
+        "source_label": "Clipperton Island",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.terrestrial-description",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Coral atoll; terrestrial classes are not broken down",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Clipperton Island → Geography → Terrain and Land use"
+        }
+      ],
+      "notes": "Označení all coral v prameni je obecná dobová kategorie, která nerozlišuje výměru laguny, pláží a vegetace."
+    },
+    {
+      "id": "physical-malpelo-independent-description",
+      "record_set": "physical-malpelo",
+      "subject": {
+        "kind": "region",
+        "id": "COL+99?",
+        "source_label": "Malpelo Island",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.terrestrial-description",
+      "period": {
+        "kind": "interval",
+        "start": "2005-01-01",
+        "end": "2005-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Predominantly exposed rock, with sparse vegetation",
+      "citations": [
+        {
+          "source_id": "malpelo-nomination",
+          "locator": "printed pp. 33–34, physical setting and vegetation; cites Prahl 1990"
+        }
+      ],
+      "notes": "Kvalitativní popis dokládá skalnatý ostrůvek. Dobové procento pokryvu není ve zdroji vyčíslené."
+    },
+    {
+      "id": "physical-coral-sea-independent-description",
+      "record_set": "physical-coral-sea",
+      "subject": {
+        "kind": "region",
+        "id": "CSI",
+        "source_label": "Coral Sea Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.terrestrial-description",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Sand and coral cays, mostly grass or scrub in the territorial land-use description",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Coral Sea Islands → Geography → Terrain and Land use"
+        }
+      ],
+      "notes": "Zdroj pokrývá širší skupinu než jediný atlasový polygon."
+    },
+    {
+      "id": "physical-alacranes-independent-description",
+      "record_set": "physical-alacranes",
+      "subject": {
+        "kind": "region",
+        "id": "MEX+99?",
+        "source_label": "Alacranes Reef",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.terrestrial-description",
+      "period": {
+        "kind": "interval",
+        "start": "2008-01-01",
+        "end": "2008-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Coastal dune vegetation and mangroves, with coral sand substrate",
+      "citations": [
+        {
+          "source_id": "alacranes-ris",
+          "locator": "sections 16 and 19; cites the 1984 survey and literature from the 1990s"
+        }
+      ],
+      "notes": "Popis klasifikace vegetace uvádí pozdější inventář a dobové prameny. Podíly ostrovní souše se dynamicky mění."
+    },
+    {
+      "id": "physical-tokelau-independent-description",
+      "record_set": "physical-tokelau",
+      "subject": {
+        "kind": "region",
+        "id": "NZL-5472",
+        "source_label": "Tokelau",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.terrestrial-description",
+      "period": {
+        "kind": "interval",
+        "start": "1993-01-01",
+        "end": "1993-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Low coral atolls with lagoons and thin soils",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Tokelau → Geography → Terrain and Land use, 1993 estimate"
+        }
+      ],
+      "notes": "Dobová slovní charakteristika a zemědělská statistika pro celé Tokelau. Neposkytuje podíly tříd pro zobrazený polygon."
+    },
+    {
+      "id": "physical-antipodes-independent-description",
+      "record_set": "physical-antipodes",
+      "subject": {
+        "kind": "region",
+        "id": "NZL-5477",
+        "source_label": "Antipodes Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.terrestrial-description",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Predominantly tussock vegetation, with ferns and megaherbs in wetter parts",
+      "citations": [
+        {
+          "source_id": "antipodes-doc",
+          "locator": "Nature and conservation, plants"
+        }
+      ],
+      "estimation": {
+        "search": "Nature and conservation, plants; rastr ESA CCI 1999 v okolí atlasového polygonu nerozlišuje souš.",
+        "method": "Použití doložené obecné charakteristiky z novějšího popisu ohledně převažujícího typu.",
+        "assumptions": [
+          "Převládající typ mohl kolem roku 2000 odpovídat pozdější charakteristice. Přesný podíl k výchozímu datu zůstává otevřený."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Popis DOC bez roku měření. Předscénářové hodnocení UNESCO potvrzuje přírodní vegetaci subantarktického souostroví."
+    },
+    {
+      "id": "physical-snares-independent-description",
+      "record_set": "physical-snares",
+      "subject": {
+        "kind": "region",
+        "id": "NZL-5480",
+        "source_label": "Snares Islands",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.terrestrial-description",
+      "period": {
+        "kind": "as-of",
+        "start": "1998-12-05",
+        "end": "1998-12-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Vegetation described as unmodified by humans or alien species",
+      "citations": [
+        {
+          "source_id": "nz-subantarctic-1998",
+          "locator": "IUCN technical evaluation, printed p. 21, summary of natural values"
+        }
+      ],
+      "notes": "Dobový kvalitativní doklad. Zvláště je třeba ověřit, které třídy jemnější rastr zaměňuje."
+    },
+    {
+      "id": "physical-tuvalu-independent-description",
+      "record_set": "physical-tuvalu",
+      "subject": {
+        "kind": "region",
+        "id": "TUV+00?",
+        "source_label": "Tuvalu",
+        "mapping": "partial"
+      },
+      "metric": "land-cover.terrestrial-description",
+      "period": {
+        "kind": "interval",
+        "start": "1993-01-01",
+        "end": "1993-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Low and narrow coral atolls; terrestrial classes are not broken down",
+      "citations": [
+        {
+          "source_id": "factbook1999",
+          "locator": "@Tuvalu → Geography → Terrain and Land use, 1993 estimate"
+        }
+      ],
+      "notes": "Statistika pro celý stát. Zakládá geomorfologický kontext, nikoliv podíl vegetace na jednom polygonu."
+    }
+  ],
+  "open_questions": [
+    "Doložit podíly druhů pokryvu souše pomocí dobových leteckých či satelitních snímků tam, kde raster nerozlišuje ostrovy nebo mají třídy rozpory.",
+    "Ověřit místní meteorologické řady pro Ashmore, Lawak a Aves. Třídy z mřížky MERRA-2 se vztahují k širšímu okolí.",
+    "Ověřit celé znění licenčních podmínek konkrétního balíku Köppen–Geiger V3 před převzetím rastru. Tato dávka obsahuje údaje a odkazy."
+  ]
+}
