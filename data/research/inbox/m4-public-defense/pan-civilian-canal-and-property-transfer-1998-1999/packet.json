@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-public-defense",
+  "batch_id": "pan-civilian-canal-and-property-transfer-1998-1999",
+  "state": "ready",
+  "summary": "Civilní stránka ukončení americké obranné přítomnosti v Panamě. Správa průplavu a veřejné souhrny převodů podle GAO.",
+  "sources": [
+    {
+      "id": "gao-01-32",
+      "publisher": "United States General Accounting Office",
+      "title": "Defense Inventory: Most Excess Property in Panama Was Disposed of Properly, but Some Control Weaknesses Existed",
+      "url": "https://www.gao.gov/assets/gao-01-32.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "GAO-01-32",
+      "published_on": "2000-11-09"
+    },
+    {
+      "id": "us-office-of-historian-panama",
+      "publisher": "Office of the Historian, U.S. Department of State",
+      "title": "Milestones in the History of U.S. Foreign Relations: The Panama Canal and the Torrijos-Carter Treaties",
+      "url": "https://history.state.gov/milestones/1977-1980/panama-canal",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "pan-civil-handover-canal-administration",
+      "record_set": "pan-civil-handover",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Panama",
+        "mapping": "exact"
+      },
+      "metric": "defense.transition.canal-civil-administration-transfer-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-12-31",
+      "citations": [
+        {
+          "source_id": "us-office-of-historian-panama",
+          "locator": "Závěrečné odstavce o Panamské průplavové smlouvě a jejím provedení"
+        }
+      ],
+      "notes": "Smluvní datum předání Panamského průplavu. Úřad historika uvádí, že Panama po převodu převzala správu průplavu."
+    },
+    {
+      "id": "pan-civil-handover-without-charge",
+      "record_set": "pan-civil-handover",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Panama",
+        "mapping": "exact"
+      },
+      "metric": "defense.transition.former-defense-real-estate-without-charge",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "gao-01-32",
+          "locator": "s. 6, Background"
+        }
+      ],
+      "notes": "Podmínka smluvního bezúplatného převodu dřívějšího amerického nemovitého majetku panamské vládě."
+    },
+    {
+      "id": "pan-civil-handover-real-estate-valuation",
+      "record_set": "pan-civil-handover",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Panama",
+        "mapping": "exact"
+      },
+      "metric": "defense.transition.real-estate-transfer-market-valuation",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3800000000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "gao-01-32",
+          "locator": "s. 6, Background, stav k 31. prosinci 1999"
+        }
+      ],
+      "notes": "Kumulativní odhad tržní hodnoty nemovitostí převedených na panamskou vládu. Platba při převodu podle smlouvy se liší od jejich ocenění."
+    },
+    {
+      "id": "pan-civil-exchanges-market-value",
+      "record_set": "pan-civil-exchanges",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Panama",
+        "mapping": "exact"
+      },
+      "metric": "defense.transition.property-exchanged-for-civil-services-market-valuation",
+      "period": {
+        "kind": "interval",
+        "start": "1998-01-01",
+        "end": "1999-12-31",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 2700000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "gao-01-32",
+          "locator": "s. 4, Results in Brief, a oddíl Excess Property Was Transferred to the Panamanian Government in Exchange for Services"
+        }
+      ],
+      "notes": "Odhad obvyklé hodnoty věcí směněných s panamskými úřady za služby. Samostatný oceňovací základ vůči evidenčním hodnotám."
+    },
+    {
+      "id": "pan-civil-exchanges-bundles",
+      "record_set": "pan-civil-exchanges",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Panama",
+        "mapping": "exact"
+      },
+      "metric": "defense.transition.civil-services-exchange-approvals",
+      "period": {
+        "kind": "interval",
+        "start": "1998-01-01",
+        "end": "1999-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 14,
+      "unit": "approvals",
+      "citations": [
+        {
+          "source_id": "gao-01-32",
+          "locator": "Oddíl Excess Property Was Transferred to the Panamanian Government in Exchange for Services"
+        }
+      ],
+      "notes": "Počet schválených směnných balíčků v posledních dvou letech podle GAO. Ukazatel sleduje schválení dohod."
+    },
+    {
+      "id": "pan-civil-transfers-usaid-value",
+      "record_set": "pan-civil-transfers",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Panama",
+        "mapping": "exact"
+      },
+      "metric": "defense.transition.usaid-panama-property-transfers-recorded-value",
+      "period": {
+        "kind": "interval",
+        "start": "1998-01-01",
+        "end": "1999-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 491000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "gao-01-32",
+          "locator": "s. 11, rozdělení majetku zprostředkované dodavatelem"
+        }
+      ],
+      "notes": "Evidenční hodnota majetku poskytnutého panamské kanceláři USAID v dílčí distribuční evidenci. Hodnota nesleduje celkové převody této kanceláři."
+    }
+  ],
+  "open_questions": [
+    "Kde jsou panamské účetní výkazy ocenění a konečného civilního využití převedených veřejných nemovitostí?"
+  ]
+}

@@ -1,0 +1,272 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-mobilization",
+  "batch_id": "fin-civilian-service-law-and-duration-1992-2008",
+  "state": "ready",
+  "summary": "Dobová pravidla finské civilní služby podle Finlexu. Výchozí režim k 1. lednu 2000, civilní dohled, délka a pozdější změna.",
+  "sources": [
+    {
+      "id": "finlex-original-1723-1991",
+      "publisher": "Finlex, Suomen säädöskokoelma",
+      "title": "Siviilipalveluslaki 1723/1991",
+      "url": "https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/1991/1723",
+      "accessed_on": "2026-12-10",
+      "edition": "Původní vyhlášené znění."
+    },
+    {
+      "id": "finlex-consolidated-1723-1991",
+      "publisher": "Finlex",
+      "title": "Siviilipalveluslaki 1723/1991, ajantasaistettu lainsäädäntö",
+      "url": "https://www.finlex.fi/fi/lainsaadanto/1991/1723",
+      "accessed_on": "2026-12-10",
+      "edition": "Archivní konsolidace, včetně poznámek a posloupnosti novel."
+    },
+    {
+      "id": "finlex-amendment-1222-1998",
+      "publisher": "Finlex, Suomen säädöskokoelma",
+      "title": "Laki siviilipalveluslain muuttamisesta 1222/1998",
+      "url": "https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/1998/1222",
+      "accessed_on": "2026-12-10",
+      "edition": "Původní vyhlášené znění novely."
+    },
+    {
+      "id": "finlex-original-1446-2007",
+      "publisher": "Finlex, Suomen säädöskokoelma",
+      "title": "Siviilipalveluslaki 1446/2007",
+      "url": "https://www.finlex.fi/fi/lainsaadanto/saadoskokoelma/2007/1446",
+      "accessed_on": "2026-12-10",
+      "edition": "Původní vyhlášené znění."
+    }
+  ],
+  "records": [
+    {
+      "id": "fin-civil-service-1992-effective",
+      "record_set": "fin-civil-service-1992",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Suomi",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.legislation.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1992-01-01",
+        "end": "1992-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1992-01-01",
+      "citations": [
+        {
+          "source_id": "finlex-original-1723-1991",
+          "locator": "§ 66, závěrečné ustanovení o účinnosti"
+        }
+      ],
+      "notes": "Původní zákon nabyl účinnosti 1. ledna 1992."
+    },
+    {
+      "id": "fin-civil-service-2000-basis",
+      "record_set": "fin-civil-service-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Suomi",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.legal-basis",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1723/1991",
+      "citations": [
+        {
+          "source_id": "finlex-original-1723-1991",
+          "locator": "§ 1 a § 66"
+        },
+        {
+          "source_id": "finlex-consolidated-1723-1991",
+          "locator": "Přehled novel a data účinnosti"
+        },
+        {
+          "source_id": "finlex-original-1446-2007",
+          "locator": "§ 106, zrušení starého zákona"
+        }
+      ],
+      "notes": "Dobový právní základ civilní služby a ochrany přesvědčení podle finské sbírky."
+    },
+    {
+      "id": "fin-civil-service-2000-recognized",
+      "record_set": "fin-civil-service-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Suomi",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.recognized",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "finlex-original-1723-1991",
+          "locator": "§ 1, Siviilipalvelusvelvollisuus"
+        }
+      ],
+      "notes": "Zákon umožňoval civilní službu z vážných důvodů svědomí vyplývajících z náboženského nebo etického přesvědčení."
+    },
+    {
+      "id": "fin-civil-service-2000-term",
+      "record_set": "fin-civil-service-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Suomi",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.standard-duration",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 395,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "finlex-original-1723-1991",
+          "locator": "§ 3, Siviilipalvelusaika"
+        },
+        {
+          "source_id": "finlex-consolidated-1723-1991",
+          "locator": "§ 3 a přehled novel"
+        }
+      ],
+      "notes": "Původní i konsolidované znění § 3 stanoví 395 dní civilní služby."
+    },
+    {
+      "id": "fin-civil-service-2000-supervision",
+      "record_set": "fin-civil-service-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Suomi",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.supervising-civil-authority",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Työministeriö",
+      "citations": [
+        {
+          "source_id": "finlex-original-1723-1991",
+          "locator": "§ 4, Siviilipalvelusviranomaiset"
+        },
+        {
+          "source_id": "finlex-consolidated-1723-1991",
+          "locator": "§ 4 a přehled novel"
+        }
+      ],
+      "notes": "Řízení a dohled vykonávalo tehdejší finské ministerstvo práce."
+    },
+    {
+      "id": "fin-civil-service-1999-appeal-amendment",
+      "record_set": "fin-civil-service-1999",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Suomi",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.legislation.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-01-01",
+      "citations": [
+        {
+          "source_id": "finlex-amendment-1222-1998",
+          "locator": "Výčet dotčených ustanovení, § 58 o správním soudním přezkumu a závěrečné ustanovení o účinnosti"
+        }
+      ],
+      "notes": "Novela 1222/1998 změnila mimo jiné předpis pro správní soudní přezkum. § 3 o délce civilní služby novela neměnila."
+    },
+    {
+      "id": "fin-civil-service-2008-replacement",
+      "record_set": "fin-civil-service-2008",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Suomi",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.legislation.repeal-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-01-01",
+        "end": "2008-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-01-01",
+      "citations": [
+        {
+          "source_id": "finlex-original-1446-2007",
+          "locator": "§§ 105–106, účinnost a zrušení dosavadního zákona"
+        }
+      ],
+      "notes": "Nový zákon 1446/2007 nabyl účinnosti a zrušil zákon 1723/1991 ve znění novel."
+    },
+    {
+      "id": "fin-civil-service-2008-new-term",
+      "record_set": "fin-civil-service-2008",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Suomi",
+        "mapping": "exact"
+      },
+      "metric": "government.civil-service.standard-duration",
+      "period": {
+        "kind": "as-of",
+        "start": "2008-01-01",
+        "end": "2008-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 362,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "finlex-original-1446-2007",
+          "locator": "§ 4, Siviilipalvelusaika, a § 105"
+        }
+      ],
+      "notes": "Standardní délka civilní služby po změně. Přechodná ustanovení upravují probíhající případy."
+    }
+  ],
+  "open_questions": [
+    "Kde jsou roční souhrny nástupů, dokončení a obsazených míst v civilní službě v letech 1999–2001?"
+  ]
+}

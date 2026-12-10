@@ -1,0 +1,1111 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-conflict-calibration",
+  "batch_id": "un-demobilization-and-civilian-reintegration-2001-2003",
+  "state": "ready",
+  "summary": "Dobová měření OSN o ukončení odzbrojování, veřejných demobilizačních programech a civilní reintegraci v Sieře Leone, Angole a DR Kongo. Souhrny zajatecké repatriace a právních rozhodnutí pro Etiopii a Eritreu.",
+  "sources": [
+    {
+      "id": "un-2002-267",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2002/267: Thirteenth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/459947/files/S_2002_267-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-03-14"
+    },
+    {
+      "id": "un-2002-679",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2002/679: Fourteenth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/467378/files/S_2002_679-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-06-19"
+    },
+    {
+      "id": "un-2003-663",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/663: Eighteenth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/498111/files/S_2003_663-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-06-23"
+    },
+    {
+      "id": "un-2003-1201",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/1201: 20th report of the Secretary-General on the United Nations Mission in Sierra Leone (UNAMSIL)",
+      "url": "https://digitallibrary.un.org/record/509814/files/S_2003_1201-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-12-23"
+    },
+    {
+      "id": "un-2001-843",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2001/843: Report of the Secretary-General on Ethiopia and Eritrea",
+      "url": "https://digitallibrary.un.org/record/447940/files/S_2001_843-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-09-05"
+    },
+    {
+      "id": "un-2003-858",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/858: Progress report of the Secretary-General on Ethiopia and Eritrea",
+      "url": "https://digitallibrary.un.org/record/501455/files/S_2003_858-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-09-04"
+    },
+    {
+      "id": "un-2002-1353",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2002/1353: Interim report of the Secretary-General on the United Nations Mission in Angola",
+      "url": "https://digitallibrary.un.org/record/481305/files/S_2002_1353-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-12-12"
+    },
+    {
+      "id": "un-2003-158",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/158: Report of the Secretary-General on the United Nations Mission in Angola",
+      "url": "https://digitallibrary.un.org/record/487126/files/S_2003_158-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-02-07"
+    },
+    {
+      "id": "un-2003-566",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/566: Second special report of the Secretary-General on the United Nations Organization Mission in the Democratic Republic of the Congo",
+      "url": "https://digitallibrary.un.org/record/495992/files/S_2003_566-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-05-27"
+    }
+  ],
+  "records": [
+    {
+      "id": "sle-un-2002-267-phase-final",
+      "record_set": "sle-un-2002-267",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.disarmed-personnel-during-final-phase",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-18",
+        "end": "2002-01-17",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 47076,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "s. 3, odst. 13"
+        }
+      ],
+      "notes": "Přírůstek v závěrečné fázi programu od jeho obnovení, podle UNAMSIL."
+    },
+    {
+      "id": "sle-un-2002-267-initial-support",
+      "record_set": "sle-un-2002-267",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.initial-reinsertion-payments-complete",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "s. 3, odst. 15"
+        }
+      ],
+      "notes": "Podle zprávy obdrželi všichni odzbrojení účastníci první příspěvek na návrat do komunity."
+    },
+    {
+      "id": "sle-un-2002-267-early-project-participants",
+      "record_set": "sle-un-2002-267",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration-project-participants",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 17951,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "s. 3, odst. 15"
+        }
+      ],
+      "notes": "Dosud zapojení do krátkodobých civilních projektů dle dobové zprávy."
+    },
+    {
+      "id": "sle-un-2002-267-project-agriculture",
+      "record_set": "sle-un-2002-267",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration-participants.agriculture",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4552,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "s. 3, odst. 15"
+        }
+      ],
+      "notes": "Podskupina souhrnu 17 951 účastníků podle druhu civilního programu."
+    },
+    {
+      "id": "sle-un-2002-267-project-vocational-training",
+      "record_set": "sle-un-2002-267",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration-participants.vocational-training",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5331,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "s. 3, odst. 15"
+        }
+      ],
+      "notes": "Podskupina souhrnu 17 951 účastníků podle druhu civilního programu."
+    },
+    {
+      "id": "sle-un-2002-267-project-formal-education",
+      "record_set": "sle-un-2002-267",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration-participants.formal-education",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3871,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "s. 3, odst. 15"
+        }
+      ],
+      "notes": "Podskupina souhrnu 17 951 účastníků podle druhu civilního programu."
+    },
+    {
+      "id": "sle-un-2002-267-project-apprenticeships",
+      "record_set": "sle-un-2002-267",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration-participants.apprenticeships",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3240,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "s. 3, odst. 15"
+        }
+      ],
+      "notes": "Podskupina souhrnu 17 951 účastníků podle druhu civilního programu."
+    },
+    {
+      "id": "sle-un-2002-267-project-public-works",
+      "record_set": "sle-un-2002-267",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration-participants.public-works",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 589,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "s. 3, odst. 15"
+        }
+      ],
+      "notes": "Podskupina souhrnu 17 951 účastníků podle druhu civilního programu."
+    },
+    {
+      "id": "sle-un-2002-267-project-child-reintegration",
+      "record_set": "sle-un-2002-267",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration-participants.child-reintegration",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 368,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "s. 3, odst. 15"
+        }
+      ],
+      "notes": "Podskupina souhrnu 17 951 účastníků podle druhu civilního programu."
+    },
+    {
+      "id": "sle-un-2002-267-budget-shortfall",
+      "record_set": "sle-un-2002-267",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration-funding-shortfall",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13480000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "s. 3, odst. 15"
+        }
+      ],
+      "notes": "Dobový odhad chybějících finančních prostředků pro rok 2002."
+    },
+    {
+      "id": "sle-un-2002-679-completed",
+      "record_set": "sle-un-2002-679",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.completed",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-06-19",
+        "end": "2002-06-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6490,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "s. 4, odst. 20"
+        }
+      ],
+      "notes": "Dosud dokončili reintegraci podle dobového vymezení."
+    },
+    {
+      "id": "sle-un-2002-679-participating",
+      "record_set": "sle-un-2002-679",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.participating",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-06-19",
+        "end": "2002-06-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 20628,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "s. 4, odst. 20"
+        }
+      ],
+      "notes": "Aktuálně zapojení do civilních projektů."
+    },
+    {
+      "id": "sle-un-2002-679-children-participating",
+      "record_set": "sle-un-2002-679",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.children-participating",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-06-19",
+        "end": "2002-06-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 566,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "s. 4, odst. 20"
+        }
+      ],
+      "notes": "Účastníci projektů pro děti, podskupina z 20 628."
+    },
+    {
+      "id": "sle-un-2002-679-funding",
+      "record_set": "sle-un-2002-679",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration-funding-shortfall",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-06-19",
+        "end": "2002-06-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 13400000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "s. 4, odst. 20"
+        }
+      ],
+      "notes": "Červnový dobový údaj o finančním schodku programu."
+    },
+    {
+      "id": "sle-un-2003-663-new-opportunities-lower-bound",
+      "record_set": "sle-un-2003-663",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.additional-project-beneficiaries-exclusive-lower-bound",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-06-23",
+        "end": "2003-06-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-663",
+          "locator": "s. 5, odst. 18"
+        }
+      ],
+      "notes": "Zpráva uvádí více než 5 500 nových příjemců od předchozí zprávy. Číslo je otevřená spodní mez, přičemž přesný přírůstek zůstává neurčen."
+    },
+    {
+      "id": "sle-un-2003-663-unserved",
+      "record_set": "sle-un-2003-663",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.remaining-caseload",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-06-23",
+        "end": "2003-06-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 9100,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-663",
+          "locator": "s. 5, odst. 18"
+        }
+      ],
+      "notes": "K červnu 2003 podle národního výboru, osoby bez podpory z reintegračního projektu."
+    },
+    {
+      "id": "sle-un-2003-663-overall-supported",
+      "record_set": "sle-un-2003-663",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.reported-reintegrated",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-06-23",
+        "end": "2003-06-23",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 48000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-663",
+          "locator": "s. 15, odst. 65"
+        }
+      ],
+      "notes": "Přibližný údaj OSN. Formulaci „reintegrated“ nelze automaticky ztotožnit s absolvováním výcviku v pozdějším výkazu."
+    },
+    {
+      "id": "sle-un-2003-663-overall-denominator",
+      "record_set": "sle-un-2003-663",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.reported-denominator",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-06-23",
+        "end": "2003-06-23",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 57000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-663",
+          "locator": "s. 15, odst. 65"
+        }
+      ],
+      "notes": "Zaokrouhlený jmenovatel zprávy u údaje přibližně 48 000. Celkový rozsah se liší od závěrečné fáze 2001–2002."
+    },
+    {
+      "id": "sle-un-2003-663-trust-fund-gap",
+      "record_set": "sle-un-2003-663",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration-trust-fund-shortfall",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-06-23",
+        "end": "2003-06-23",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3000000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "un-2003-663",
+          "locator": "s. 5, odst. 18"
+        }
+      ],
+      "notes": "Tehdejší odhad schodku dárcovského svěřenského fondu spravovaného Světovou bankou."
+    },
+    {
+      "id": "sle-un-2003-1201-registered",
+      "record_set": "sle-un-2003-1201",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-12-23",
+        "end": "2003-12-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 56751,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-1201",
+          "locator": "s. 6, odst. 27"
+        }
+      ],
+      "notes": "Administrativní rozklad účastníků podle prosincové zprávy národního výboru."
+    },
+    {
+      "id": "sle-un-2003-1201-training-completed",
+      "record_set": "sle-un-2003-1201",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.training-completed",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-12-23",
+        "end": "2003-12-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 32892,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-1201",
+          "locator": "s. 6, odst. 27"
+        }
+      ],
+      "notes": "Administrativní rozklad účastníků podle prosincové zprávy národního výboru."
+    },
+    {
+      "id": "sle-un-2003-1201-participating",
+      "record_set": "sle-un-2003-1201",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.participating",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-12-23",
+        "end": "2003-12-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 15322,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-1201",
+          "locator": "s. 6, odst. 27"
+        }
+      ],
+      "notes": "Administrativní rozklad účastníků podle prosincové zprávy národního výboru."
+    },
+    {
+      "id": "sle-un-2003-1201-other",
+      "record_set": "sle-un-2003-1201",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.other",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-12-23",
+        "end": "2003-12-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8537,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-1201",
+          "locator": "s. 6, odst. 27"
+        }
+      ],
+      "notes": "Administrativní rozklad účastníků podle prosincové zprávy národního výboru."
+    },
+    {
+      "id": "sle-un-2003-1201-remaining-caseload-estimate",
+      "record_set": "sle-un-2003-1201",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.remaining-caseload-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-12-23",
+        "end": "2003-12-23",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 4500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-1201",
+          "locator": "s. 6, odst. 27"
+        }
+      ],
+      "notes": "Administrativní rozklad účastníků podle prosincové zprávy národního výboru. Odhad zbývajícího počtu uvnitř skupiny 8 537 osob mimo dokončené a běžící projekty."
+    },
+    {
+      "id": "sle-un-2003-1201-completion-target",
+      "record_set": "sle-un-2003-1201",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.completion-target-date",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-12-23",
+        "end": "2003-12-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-12-31",
+      "citations": [
+        {
+          "source_id": "un-2003-1201",
+          "locator": "s. 6, odst. 27"
+        }
+      ],
+      "notes": "Cílový termín potvrzený vládou. Stav ke dni vydání zprávy měl stále otevřené případy."
+    },
+    {
+      "id": "sle-un-2003-1201-closed-programme-forecast",
+      "record_set": "sle-un-2003-1201",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.beneficiaries-forecast",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-12-23",
+        "end": "2003-12-23",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 52000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-1201",
+          "locator": "s. 6, odst. 27"
+        }
+      ],
+      "notes": "Odhad pro plánované ukončení činnosti národního výboru v březnu 2004."
+    },
+    {
+      "id": "ago-un-2002-1353-reported-demobilized",
+      "record_set": "ago-un-2002-1353",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.demobilized-personnel-reported",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-08-03",
+        "end": "2002-08-03",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 80000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-1353",
+          "locator": "s. 2, odst. 4"
+        }
+      ],
+      "notes": "Přibližný počet bývalých účastníků UNITA. Oznámení vlády z 3. srpna 2002 uvádělo ukončený společný proces evidence, odzbrojení a demobilizace."
+    },
+    {
+      "id": "ago-un-2002-1353-registered-dependants",
+      "record_set": "ago-un-2002-1353",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.demobilized-programme-dependants-reported",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-08-03",
+        "end": "2002-08-03",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 300000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-1353",
+          "locator": "s. 2, odst. 4"
+        }
+      ],
+      "notes": "Přibližný počet rodinných příslušníků a dalších závislých osob, uvedený samostatně mimo účastníky."
+    },
+    {
+      "id": "ago-un-2003-158-civil-ministry-transfer",
+      "record_set": "ago-un-2003-158",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration-ministry-responsibility-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-02",
+        "end": "2002-10-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-10-02",
+      "citations": [
+        {
+          "source_id": "un-2003-158",
+          "locator": "s. 3–4, odst. 15"
+        }
+      ],
+      "notes": "Převzetí odpovědnosti angolským ministerstvem sociálních věcí a reintegrace."
+    },
+    {
+      "id": "ago-un-2003-158-january-registered",
+      "record_set": "ago-un-2003-158",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.ex-combatants-reintegration-registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-01-31",
+        "end": "2003-01-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 90000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-158",
+          "locator": "s. 3, odst. 12"
+        }
+      ],
+      "notes": "Přibližný počet registrací do konce ledna 2003. Administrativní rozsah a fáze se liší od srpnového oznámení."
+    },
+    {
+      "id": "ago-un-2003-158-benefits-target",
+      "record_set": "ago-un-2003-158",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration-benefits-planned-recipients",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-02-07",
+        "end": "2003-02-07",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 108000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-158",
+          "locator": "s. 4, odst. 16"
+        }
+      ],
+      "notes": "Předpokládaný počet bývalých účastníků s reintegrační dávkou v připravovaném programu Světové banky."
+    },
+    {
+      "id": "ago-un-2003-158-planned-demobilization",
+      "record_set": "ago-un-2003-158",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.demobilization-programme-planned-recipients",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-02-07",
+        "end": "2003-02-07",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 167000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-158",
+          "locator": "s. 4, odst. 16"
+        }
+      ],
+      "notes": "Plánovaný celkový rozsah demobilizační části připravovaného programu."
+    },
+    {
+      "id": "cod-un-2003-566-rwandan-returns-lower-bound",
+      "record_set": "cod-un-2003-566",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.mixed-repatriation-exclusive-lower-bound",
+      "period": {
+        "kind": "interval",
+        "start": "2002-10-01",
+        "end": "2003-05-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-566",
+          "locator": "s. 5–6, odst. 20"
+        }
+      ],
+      "notes": "Zpráva MONUC uvádí více než 1 500 repatriovaných Rwanďanů od října 2002, společně bývalých účastníků a jejich rodinných příslušníků. Rozpad chybí."
+    },
+    {
+      "id": "cod-un-2003-566-unhcr-civilian-returns",
+      "record_set": "cod-un-2003-566",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-refugee-repatriation",
+      "period": {
+        "kind": "interval",
+        "start": "2003-01-01",
+        "end": "2003-05-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 3021,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2003-566",
+          "locator": "s. 5–6, odst. 20"
+        }
+      ],
+      "notes": "Samostatná statistika UNHCR o rwandských uprchlících od začátku roku 2003. Zpráva nedokládá překryv s výkazem MONUC."
+    },
+    {
+      "id": "eth-un-2001-843-pow-remaining",
+      "record_set": "eth-un-2001-843",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.prisoners-of-war-remaining-in-repatriation-process",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1800,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2001-843",
+          "locator": "s. 5, odst. 30"
+        }
+      ],
+      "notes": "Odhad Mezinárodního výboru Červeného kříže citovaný OSN. Subjekt označuje stát, v němž lidé ještě zůstávali."
+    },
+    {
+      "id": "eth-un-2003-858-pow-claims-findings",
+      "record_set": "eth-un-2003-858",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.prisoner-of-war-international-law-liability-findings",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-01",
+        "end": "2003-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8,
+      "unit": "findings",
+      "citations": [
+        {
+          "source_id": "un-2003-858",
+          "locator": "s. 4, odst. 15"
+        }
+      ],
+      "notes": "Počet právních nálezů proti danému státu ve věci zacházení s válečnými zajatci podle zprávy OSN."
+    },
+    {
+      "id": "eri-un-2001-843-pow-remaining",
+      "record_set": "eri-un-2001-843",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.prisoners-of-war-remaining-in-repatriation-process",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 400,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2001-843",
+          "locator": "s. 5, odst. 30"
+        }
+      ],
+      "notes": "Odhad Mezinárodního výboru Červeného kříže citovaný OSN. Subjekt označuje stát, v němž lidé ještě zůstávali."
+    },
+    {
+      "id": "eri-un-2003-858-pow-claims-findings",
+      "record_set": "eri-un-2003-858",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.prisoner-of-war-international-law-liability-findings",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-01",
+        "end": "2003-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12,
+      "unit": "findings",
+      "citations": [
+        {
+          "source_id": "un-2003-858",
+          "locator": "s. 4, odst. 15"
+        }
+      ],
+      "notes": "Počet právních nálezů proti danému státu ve věci zacházení s válečnými zajatci podle zprávy OSN."
+    }
+  ],
+  "open_questions": [
+    "Kde jsou závěrečné auditované počty a rozpad jejich odlišných definic v sierraleonském programu?",
+    "Kolik příjemců v Angole skutečně obdrželo dávku z připravovaného programu a jak se evidovali účastníci jednotlivých fází?",
+    "Kde statistika MONUC odděluje repatriované účastníky od jejich rodin?"
+  ]
+}

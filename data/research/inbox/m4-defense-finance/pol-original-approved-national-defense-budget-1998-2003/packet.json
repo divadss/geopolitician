@@ -1,0 +1,912 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-defense-finance",
+  "batch_id": "pol-original-approved-national-defense-budget-1998-2003",
+  "state": "ready",
+  "summary": "Původní polské zákony o rozpočtu, oddíl Obrona narodowa. Schválené částky za 1998 a 2000–2003 v tisících PLN a čtyři souhrnné účetní kategorie. Samostatně evidovaná chybějící tabulka za 1999.",
+  "sources": [
+    {
+      "id": "pol-eli-budget-act-1998",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej, Elektroniczny Dziennik Ustaw",
+      "title": "Ustawa budżetowa na rok 1998 z dnia 19 lutego 1998 r.",
+      "url": "https://eli.gov.pl/api/acts/DU/1998/156/text/O/D19980156.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Dz.U. 1998 nr 28 poz. 156, původní vyhlášené znění."
+    },
+    {
+      "id": "pol-eli-budget-act-1999",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej, Elektroniczny Dziennik Ustaw",
+      "title": "Ustawa budżetowa na rok 1999 z dnia 17 lutego 1999 r.",
+      "url": "https://eli.gov.pl/api/acts/DU/1999/154/text/O/D19990154.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Dz.U. 1999 nr 17 poz. 154, původní vyhlášené znění."
+    },
+    {
+      "id": "pol-sejm-budget-act-1999-html",
+      "publisher": "Sejm Rzeczypospolitej Polskiej, API ELI",
+      "title": "Ustawa budżetowa na rok 1999, HTML",
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/1999/154/text.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "pol-eli-budget-act-2000",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej, Elektroniczny Dziennik Ustaw",
+      "title": "Ustawa budżetowa na rok 2000 z dnia 21 stycznia 2000 r.",
+      "url": "https://eli.gov.pl/api/acts/DU/2000/85/text/O/D20000085.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Dz.U. 2000 nr 7 poz. 85, původní vyhlášené znění."
+    },
+    {
+      "id": "pol-eli-budget-act-2001",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej, Elektroniczny Dziennik Ustaw",
+      "title": "Ustawa budżetowa na rok 2001 z dnia 1 marca 2001 r.",
+      "url": "https://eli.gov.pl/api/acts/DU/2001/246/text/O/D20010246.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Dz.U. 2001 nr 21 poz. 246, původní vyhlášené znění."
+    },
+    {
+      "id": "pol-eli-budget-act-2002",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej, Elektroniczny Dziennik Ustaw",
+      "title": "Ustawa budżetowa na rok 2002 z dnia 14 marca 2002 r.",
+      "url": "https://eli.gov.pl/api/acts/DU/2002/275/text/O/D20020275_01.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Dz.U. 2002 nr 30 poz. 275, původní vyhlášené znění."
+    },
+    {
+      "id": "pol-eli-budget-act-2003",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej, Elektroniczny Dziennik Ustaw",
+      "title": "Ustawa budżetowa na rok 2003 z dnia 18 grudnia 2002 r.",
+      "url": "https://eli.gov.pl/api/acts/DU/2002/1981/text/O/D20021981.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Dz.U. 2002 nr 235 poz. 1981, původní vyhlášené znění."
+    }
+  ],
+  "records": [
+    {
+      "id": "pol-defense-budget-1998-approved",
+      "record_set": "pol-defense-budget-1998",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8263923,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-1998",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 13, dział 98 Obrona narodowa"
+        }
+      ],
+      "notes": "Plan na rok, celkový schválený plán v původním zákoně. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-1998-grants",
+      "record_set": "pol-defense-budget-1998",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.grants-and-subsidies",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 480502,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-1998",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 13, dział 98 Obrona narodowa"
+        }
+      ],
+      "notes": "Dotacje i subwencje, dotace a subvencované transfery. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-1998-benefits",
+      "record_set": "pol-defense-budget-1998",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.benefits-to-individuals",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 602866,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-1998",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 13, dział 98 Obrona narodowa"
+        }
+      ],
+      "notes": "Świadczenia na rzecz osób fizycznych, plnění fyzickým osobám. Z této souhrnné kategorie nelze samostatně vyčíst penze. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-1998-current",
+      "record_set": "pol-defense-budget-1998",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.current-budget-unit-expenditure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5706745,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-1998",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 13, dział 98 Obrona narodowa"
+        }
+      ],
+      "notes": "Wydatki bieżące jednostek budżetowych, běžné výdaje rozpočtových jednotek. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-1998-capital",
+      "record_set": "pol-defense-budget-1998",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.capital-expenditure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1473810,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-1998",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 13, dział 98 Obrona narodowa"
+        }
+      ],
+      "notes": "Wydatki majątkowe, kapitálové výdaje ve fiskální klasifikaci. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-1998-reconciliation",
+      "record_set": "pol-defense-budget-1998",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.validation.components-minus-approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-1998",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 13, dział 98 Obrona narodowa"
+        }
+      ],
+      "notes": "Součet čtyř nenulových kategorií minus schválený plán. Nulový rozdíl potvrzuje úplnost součtu."
+    },
+    {
+      "id": "pol-defense-budget-1999-approved",
+      "record_set": "pol-defense-budget-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-1999",
+          "locator": "Art. 1 ust. 2, odkaz na załącznik nr 2"
+        },
+        {
+          "source_id": "pol-sejm-budget-act-1999-html",
+          "locator": "Załącznik nr 2, Wydatki budżetu państwa na rok 1999, odkaz „patrz oryginał“"
+        }
+      ],
+      "notes": "Obě veřejné podoby dokládají existenci přílohy. V dostupných souborech chybí číselné tabulky přílohy. Řada SIPRI měří výdaje s odlišnou definicí a neurčuje prvotní schválenou částku."
+    },
+    {
+      "id": "pol-defense-budget-2000-approved",
+      "record_set": "pol-defense-budget-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10297266,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2000",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 98 Obrona narodowa"
+        }
+      ],
+      "notes": "Plan na rok, celkový schválený plán v původním zákoně. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2000-grants",
+      "record_set": "pol-defense-budget-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.grants-and-subsidies",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 513015,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2000",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 98 Obrona narodowa"
+        }
+      ],
+      "notes": "Dotacje i subwencje, dotace a subvencované transfery. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2000-benefits",
+      "record_set": "pol-defense-budget-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.benefits-to-individuals",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 728484,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2000",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 98 Obrona narodowa"
+        }
+      ],
+      "notes": "Świadczenia na rzecz osób fizycznych, plnění fyzickým osobám. Z této souhrnné kategorie nelze samostatně vyčíst penze. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2000-current",
+      "record_set": "pol-defense-budget-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.current-budget-unit-expenditure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7397242,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2000",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 98 Obrona narodowa"
+        }
+      ],
+      "notes": "Wydatki bieżące jednostek budżetowych, běžné výdaje rozpočtových jednotek. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2000-capital",
+      "record_set": "pol-defense-budget-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.capital-expenditure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1658525,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2000",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 98 Obrona narodowa"
+        }
+      ],
+      "notes": "Wydatki majątkowe, kapitálové výdaje ve fiskální klasifikaci. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2000-reconciliation",
+      "record_set": "pol-defense-budget-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.validation.components-minus-approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2000",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 98 Obrona narodowa"
+        }
+      ],
+      "notes": "Součet čtyř nenulových kategorií minus schválený plán. Nulový rozdíl potvrzuje úplnost součtu."
+    },
+    {
+      "id": "pol-defense-budget-2001-approved",
+      "record_set": "pol-defense-budget-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9546002,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2001",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Plan na rok, celkový schválený plán v původním zákoně. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2001-grants",
+      "record_set": "pol-defense-budget-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.grants-and-subsidies",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7794,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2001",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Dotacje i subwencje, dotace a subvencované transfery. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2001-benefits",
+      "record_set": "pol-defense-budget-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.benefits-to-individuals",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 670779,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2001",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Świadczenia na rzecz osób fizycznych, plnění fyzickým osobám. Z této souhrnné kategorie nelze samostatně vyčíst penze. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2001-current",
+      "record_set": "pol-defense-budget-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.current-budget-unit-expenditure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7284044,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2001",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Wydatki bieżące jednostek budżetowych, běžné výdaje rozpočtových jednotek. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2001-capital",
+      "record_set": "pol-defense-budget-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.capital-expenditure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1583385,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2001",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Wydatki majątkowe, kapitálové výdaje ve fiskální klasifikaci. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2001-reconciliation",
+      "record_set": "pol-defense-budget-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.validation.components-minus-approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2001",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Součet čtyř nenulových kategorií minus schválený plán. Nulový rozdíl potvrzuje úplnost součtu."
+    },
+    {
+      "id": "pol-defense-budget-2002-approved",
+      "record_set": "pol-defense-budget-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9093171,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2002",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Plan na rok, celkový schválený plán v původním zákoně. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2002-grants",
+      "record_set": "pol-defense-budget-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.grants-and-subsidies",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15582,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2002",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Dotacje i subwencje, dotace a subvencované transfery. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2002-benefits",
+      "record_set": "pol-defense-budget-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.benefits-to-individuals",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 681078,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2002",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Świadczenia na rzecz osób fizycznych, plnění fyzickým osobám. Z této souhrnné kategorie nelze samostatně vyčíst penze. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2002-current",
+      "record_set": "pol-defense-budget-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.current-budget-unit-expenditure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6813360,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2002",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Wydatki bieżące jednostek budżetowych, běžné výdaje rozpočtových jednotek. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2002-capital",
+      "record_set": "pol-defense-budget-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.capital-expenditure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1583151,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2002",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Wydatki majątkowe, kapitálové výdaje ve fiskální klasifikaci. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2002-reconciliation",
+      "record_set": "pol-defense-budget-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.validation.components-minus-approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2002",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Součet čtyř nenulových kategorií minus schválený plán. Nulový rozdíl potvrzuje úplnost součtu."
+    },
+    {
+      "id": "pol-defense-budget-2003-approved",
+      "record_set": "pol-defense-budget-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9864091,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2003",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Plan na rok, celkový schválený plán v původním zákoně. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2003-grants",
+      "record_set": "pol-defense-budget-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.grants-and-subsidies",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15926,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2003",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Dotacje i subwencje, dotace a subvencované transfery. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2003-benefits",
+      "record_set": "pol-defense-budget-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.benefits-to-individuals",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 748248,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2003",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Świadczenia na rzecz osób fizycznych, plnění fyzickým osobám. Z této souhrnné kategorie nelze samostatně vyčíst penze. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2003-current",
+      "record_set": "pol-defense-budget-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.current-budget-unit-expenditure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7135859,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2003",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Wydatki bieżące jednostek budżetowych, běžné výdaje rozpočtových jednotek. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2003-capital",
+      "record_set": "pol-defense-budget-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.capital-expenditure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1964058,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2003",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Wydatki majątkowe, kapitálové výdaje ve fiskální klasifikaci. Funkční oddíl Obrona narodowa napříč dotčenými kapitolami státního rozpočtu."
+    },
+    {
+      "id": "pol-defense-budget-2003-reconciliation",
+      "record_set": "pol-defense-budget-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.validation.components-minus-approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-2003",
+          "locator": "Załącznik nr 2, Zestawienie zbiorcze według działów, strana PDF 26, dział 752 Obrona narodowa"
+        }
+      ],
+      "notes": "Součet čtyř nenulových kategorií minus schválený plán. Nulový rozdíl potvrzuje úplnost součtu."
+    }
+  ],
+  "open_questions": [
+    "Kde je úplná původní příloha č. 2 ke státnímu rozpočtu za rok 1999?",
+    "Kde jsou závěrečné účty a změny rozpočtu ve stejné funkční definici a údaje o rozsahu penzí?",
+    "Jak sladit veřejné účetní souhrny se stejnou definicí v Česku, Slovensku, Jižní Koreji a Spojeném království?"
+  ]
+}
