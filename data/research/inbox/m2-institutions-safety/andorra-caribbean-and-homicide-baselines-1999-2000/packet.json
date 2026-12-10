@@ -1,0 +1,1605 @@
+{
+  "schema_version": 1,
+  "task_id": "m2-institutions-safety",
+  "batch_id": "andorra-caribbean-and-homicide-baselines-1999-2000",
+  "state": "ready",
+  "summary": "Ústavní pravomoci a parlamentní kontrola Andorry a pěti karibských států kolem roku 2000. Harmonizované dobové míry úmyslných zabití pro dostupné země z cílového seznamu.",
+  "sources": [
+    {
+      "id": "andorra-constitution-1993",
+      "publisher": "Portal Jurídic d’Andorra",
+      "title": "Constitució del Principat d’Andorra",
+      "url": "https://www.portaljuridicandorra.ad/Constitucio",
+      "accessed_on": "2026-12-10",
+      "edition": "Ústava přijatá v referendu 14. března 1993, promulgovaná 28. dubna 1993"
+    },
+    {
+      "id": "atg-constitution-1981",
+      "publisher": "Comparative Constitutions Project, Constitute",
+      "title": "Antigua and Barbuda Constitution of 1981",
+      "url": "https://www.constituteproject.org/constitution/Antigua_and_Barbuda_1981",
+      "accessed_on": "2026-12-10",
+      "edition": "Publikované znění ústavy z roku 1981"
+    },
+    {
+      "id": "bhs-constitution-1973",
+      "publisher": "Comparative Constitutions Project, Constitute",
+      "title": "The Bahamas Constitution of 1973",
+      "url": "https://www.constituteproject.org/constitution/Bahamas_1973",
+      "accessed_on": "2026-12-10",
+      "edition": "Publikované znění ústavy z roku 1973"
+    },
+    {
+      "id": "lca-constitution-1978",
+      "publisher": "Comparative Constitutions Project, Constitute",
+      "title": "Saint Lucia Constitution of 1978",
+      "url": "https://www.constituteproject.org/constitution/St_Lucia_1978",
+      "accessed_on": "2026-12-10",
+      "edition": "Publikované znění ústavy z roku 1978"
+    },
+    {
+      "id": "vct-constitution-1979",
+      "publisher": "Comparative Constitutions Project, Constitute",
+      "title": "Saint Vincent and the Grenadines Constitution of 1979",
+      "url": "https://www.constituteproject.org/constitution/St_Vincent_and_the_Grenadines_1979",
+      "accessed_on": "2026-12-10",
+      "edition": "Publikované znění ústavy z roku 1979"
+    },
+    {
+      "id": "kna-constitution-1983",
+      "publisher": "Comparative Constitutions Project, Constitute",
+      "title": "Saint Kitts and Nevis Constitution of 1983",
+      "url": "https://www.constituteproject.org/constitution/St_Kitts_and_Nevis_1983",
+      "accessed_on": "2026-12-10",
+      "edition": "Publikované znění ústavy z roku 1983"
+    },
+    {
+      "id": "wdi-intentional-homicides",
+      "publisher": "World Bank, World Development Indicators, zdroj UNODC",
+      "title": "Intentional homicides (per 100,000 people)",
+      "url": "https://api.worldbank.org/v2/country/AND;ATG;BHS;BLZ;BRN;DMA;FSM;GRD;KIR;KNA;LCA;LIE;MCO;MHL;NRU;PLW;PSE;SMR;TON;TUV;VCT;WSM/indicator/VC.IHR.PSRC.P5?format=json&date=1999:2000&per_page=100",
+      "accessed_on": "2026-12-10",
+      "edition": "VC.IHR.PSRC.P5, WDI aktualizace 2026-11-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "and-opening-institutions-legislature",
+      "record_set": "and-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Consell General",
+      "citations": [
+        {
+          "source_id": "andorra-constitution-1993",
+          "locator": "Čl. 50–52"
+        }
+      ],
+      "notes": "Jednokomorový Consell General zastupuje občany, schvaluje rozpočty a kontroluje politiku vlády."
+    },
+    {
+      "id": "and-opening-institutions-legislature-ordinary-term",
+      "record_set": "and-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.ordinary.term",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "andorra-constitution-1993",
+          "locator": "Čl. 51 odst. 1–2"
+        }
+      ],
+      "notes": "Mandát končí po čtyřech letech od voleb nebo rozpuštěním Consellu."
+    },
+    {
+      "id": "and-opening-institutions-executive-mandate",
+      "record_set": "and-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.mandate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Cap de Govern and ministers",
+      "citations": [
+        {
+          "source_id": "andorra-constitution-1993",
+          "locator": "Čl. 72 odst. 1–3"
+        }
+      ],
+      "notes": "Vláda pod vedením Cap de Govern řídí veřejnou správu a domácí i zahraniční politiku."
+    },
+    {
+      "id": "and-opening-institutions-executive-appointment",
+      "record_set": "and-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.appointment",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Election by Consell General and appointment by co-princes",
+      "citations": [
+        {
+          "source_id": "andorra-constitution-1993",
+          "locator": "Čl. 68 odst. 1–5 a čl. 73"
+        }
+      ],
+      "notes": "Kandidáta navrhuje pětina poslanců. První kolo vyžaduje absolutní většinu. Do druhého kola postupují dva nejúspěšnější a vítězí vyšší počet hlasů."
+    },
+    {
+      "id": "and-opening-institutions-cabinet-accountability",
+      "record_set": "and-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "institutions.cabinet.accountability",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Collective political responsibility to the Consell General",
+      "citations": [
+        {
+          "source_id": "andorra-constitution-1993",
+          "locator": "Čl. 69 odst. 1"
+        }
+      ],
+      "notes": "Politickou odpovědnost nese vláda společně."
+    },
+    {
+      "id": "and-opening-institutions-no-confidence-rule",
+      "record_set": "and-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "institutions.no.confidence.rule",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Absolute majority of the Consell General",
+      "citations": [
+        {
+          "source_id": "andorra-constitution-1993",
+          "locator": "Čl. 69 odst. 2–6"
+        }
+      ],
+      "notes": "Návrh podává nejméně pětina členů. Po schválení končí mandát předsedy vlády a znovu se volí podle čl. 68."
+    },
+    {
+      "id": "and-opening-institutions-confidence-rule",
+      "record_set": "and-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "institutions.confidence.rule",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Simple majority of the Consell General",
+      "citations": [
+        {
+          "source_id": "andorra-constitution-1993",
+          "locator": "Čl. 70 odst. 1–2"
+        }
+      ],
+      "notes": "Předseda vlády může požádat o důvěru ve vymezených otázkách. Při nepřijetí podává demisi."
+    },
+    {
+      "id": "atg-opening-institutions-legislature",
+      "record_set": "atg-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "ATG",
+        "source_label": "Antigua and Barbuda",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Senate and House of Representatives",
+      "citations": [
+        {
+          "source_id": "atg-constitution-1981",
+          "locator": "Ústava, odd. 27"
+        }
+      ],
+      "notes": "Komorové složení parlamentu podle ústavy. Součástí Parlamentu je podle ústavy také panovník."
+    },
+    {
+      "id": "atg-opening-institutions-legislature-ordinary-term",
+      "record_set": "atg-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "ATG",
+        "source_label": "Antigua and Barbuda",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.ordinary.term",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "atg-constitution-1981",
+          "locator": "Ústava, odd. 60 odst. 2"
+        }
+      ],
+      "notes": "Obvyklá maximální doba od prvního zasedání po rozpuštění s ústavními výjimkami."
+    },
+    {
+      "id": "atg-opening-institutions-executive-mandate",
+      "record_set": "atg-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "ATG",
+        "source_label": "Antigua and Barbuda",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.mandate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Crown, exercised by the Governor-General",
+      "citations": [
+        {
+          "source_id": "atg-constitution-1981",
+          "locator": "Ústava, odd. 68 odst. 1–3"
+        }
+      ],
+      "notes": "Výkonná moc náleží panovnici. Jejím jménem ji podle ústavy vykonává generální guvernér přímo nebo prostřednictvím podřízených."
+    },
+    {
+      "id": "atg-opening-institutions-executive-appointment",
+      "record_set": "atg-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "ATG",
+        "source_label": "Antigua and Barbuda",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.appointment",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Governor-General appoints the Prime Minister",
+      "citations": [
+        {
+          "source_id": "atg-constitution-1981",
+          "locator": "Ústava, odd. 69 odst. 1–2"
+        }
+      ],
+      "notes": "Generální guvernér jmenuje vůdce strany s podporou většiny členů sněmovny nebo člena sněmovny, který má největší šanci tuto podporu získat."
+    },
+    {
+      "id": "atg-opening-institutions-cabinet-accountability",
+      "record_set": "atg-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "ATG",
+        "source_label": "Antigua and Barbuda",
+        "mapping": "exact"
+      },
+      "metric": "institutions.cabinet.accountability",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Parliament",
+      "citations": [
+        {
+          "source_id": "atg-constitution-1981",
+          "locator": "Ústava, odd. 70 odst. 1–2"
+        }
+      ],
+      "notes": "Kolektivní odpovědnost kabinetu vůči uvedenému orgánu podle ústavy."
+    },
+    {
+      "id": "atg-opening-institutions-no-confidence-rule",
+      "record_set": "atg-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "ATG",
+        "source_label": "Antigua and Barbuda",
+        "mapping": "exact"
+      },
+      "metric": "institutions.no.confidence.rule",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Nedůvěra premiérovi vyžaduje většinu všech členů sněmovny. Bez demise či návrhu na rozpuštění do sedmi dnů generální guvernér premiéra odvolá. Samostatnou proceduru o nedůvěře vládě upravuje oddíl 60.",
+      "citations": [
+        {
+          "source_id": "atg-constitution-1981",
+          "locator": "Ústava, odd. 73 odst. 1 a 60 odst. 4"
+        }
+      ],
+      "notes": "Ústavní postup vyslovení nedůvěry a důsledky pro výkon funkce předsedy vlády."
+    },
+    {
+      "id": "bhs-opening-institutions-legislature",
+      "record_set": "bhs-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "BHS",
+        "source_label": "The Bahamas",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Senate and House of Assembly",
+      "citations": [
+        {
+          "source_id": "bhs-constitution-1973",
+          "locator": "Ústava, odd. 38"
+        }
+      ],
+      "notes": "Komorové složení parlamentu podle ústavy. Součástí Parlamentu je podle ústavy také panovník."
+    },
+    {
+      "id": "bhs-opening-institutions-legislature-ordinary-term",
+      "record_set": "bhs-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "BHS",
+        "source_label": "The Bahamas",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.ordinary.term",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "bhs-constitution-1973",
+          "locator": "Ústava, odd. 66 odst. 3"
+        }
+      ],
+      "notes": "Obvyklá maximální doba od prvního zasedání po rozpuštění s ústavními výjimkami."
+    },
+    {
+      "id": "bhs-opening-institutions-executive-mandate",
+      "record_set": "bhs-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "BHS",
+        "source_label": "The Bahamas",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.mandate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Crown, exercised by the Governor-General",
+      "citations": [
+        {
+          "source_id": "bhs-constitution-1973",
+          "locator": "Ústava, odd. 71 odst. 1–3"
+        }
+      ],
+      "notes": "Výkonná moc náleží panovnici. Jejím jménem ji podle ústavy vykonává generální guvernér přímo nebo prostřednictvím podřízených."
+    },
+    {
+      "id": "bhs-opening-institutions-executive-appointment",
+      "record_set": "bhs-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "BHS",
+        "source_label": "The Bahamas",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.appointment",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Governor-General appoints the Prime Minister",
+      "citations": [
+        {
+          "source_id": "bhs-constitution-1973",
+          "locator": "Ústava, odd. 73 odst. 1"
+        }
+      ],
+      "notes": "Generální guvernér jmenuje vůdce strany s podporou většiny členů sněmovny nebo člena sněmovny, který má největší šanci tuto podporu získat a je ochoten funkci přijmout."
+    },
+    {
+      "id": "bhs-opening-institutions-cabinet-accountability",
+      "record_set": "bhs-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "BHS",
+        "source_label": "The Bahamas",
+        "mapping": "exact"
+      },
+      "metric": "institutions.cabinet.accountability",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Parliament",
+      "citations": [
+        {
+          "source_id": "bhs-constitution-1973",
+          "locator": "Ústava, odd. 72 odst. 1–2"
+        }
+      ],
+      "notes": "Kolektivní odpovědnost kabinetu vůči uvedenému orgánu podle ústavy."
+    },
+    {
+      "id": "bhs-opening-institutions-no-confidence-rule",
+      "record_set": "bhs-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "BHS",
+        "source_label": "The Bahamas",
+        "mapping": "exact"
+      },
+      "metric": "institutions.no.confidence.rule",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Nedůvěra premiérovi vyžaduje většinu všech členů sněmovny. Bez demise či návrhu na rozpuštění do sedmi dnů generální guvernér premiéra odvolá.",
+      "citations": [
+        {
+          "source_id": "bhs-constitution-1973",
+          "locator": "Ústava, odd. 74 odst. 1"
+        }
+      ],
+      "notes": "Ústavní postup vyslovení nedůvěry a důsledky pro výkon funkce předsedy vlády."
+    },
+    {
+      "id": "lca-opening-institutions-legislature",
+      "record_set": "lca-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "Saint Lucia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Senate and House of Assembly",
+      "citations": [
+        {
+          "source_id": "lca-constitution-1978",
+          "locator": "Ústava, odd. 22"
+        }
+      ],
+      "notes": "Komorové složení parlamentu podle ústavy. Součástí Parlamentu je podle ústavy také panovník."
+    },
+    {
+      "id": "lca-opening-institutions-legislature-ordinary-term",
+      "record_set": "lca-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "Saint Lucia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.ordinary.term",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "lca-constitution-1978",
+          "locator": "Ústava, odd. 55 odst. 2"
+        }
+      ],
+      "notes": "Obvyklá maximální doba od prvního zasedání po rozpuštění s ústavními výjimkami."
+    },
+    {
+      "id": "lca-opening-institutions-executive-mandate",
+      "record_set": "lca-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "Saint Lucia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.mandate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Crown, exercised by the Governor-General",
+      "citations": [
+        {
+          "source_id": "lca-constitution-1978",
+          "locator": "Ústava, odd. 59 odst. 1–3"
+        }
+      ],
+      "notes": "Výkonná moc náleží panovnici. Jejím jménem ji podle ústavy vykonává generální guvernér přímo nebo prostřednictvím podřízených."
+    },
+    {
+      "id": "lca-opening-institutions-executive-appointment",
+      "record_set": "lca-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "Saint Lucia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.appointment",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Governor-General appoints the Prime Minister",
+      "citations": [
+        {
+          "source_id": "lca-constitution-1978",
+          "locator": "Ústava, odd. 60 odst. 1–2"
+        }
+      ],
+      "notes": "Generální guvernér jmenuje člena sněmovny, který má podle jeho úsudku pravděpodobně podporu většiny členů sněmovny."
+    },
+    {
+      "id": "lca-opening-institutions-cabinet-accountability",
+      "record_set": "lca-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "Saint Lucia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.cabinet.accountability",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Parliament",
+      "citations": [
+        {
+          "source_id": "lca-constitution-1978",
+          "locator": "Ústava, odd. 61 odst. 1–3"
+        }
+      ],
+      "notes": "Kolektivní odpovědnost kabinetu vůči uvedenému orgánu podle ústavy."
+    },
+    {
+      "id": "lca-opening-institutions-no-confidence-rule",
+      "record_set": "lca-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "Saint Lucia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.no.confidence.rule",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Po nedůvěře vládě ve sněmovně má premiér tři dny na demisi nebo návrh na rozpuštění. Poté ho generální guvernér odvolá.",
+      "citations": [
+        {
+          "source_id": "lca-constitution-1978",
+          "locator": "Ústava, odd. 60 odst. 6"
+        }
+      ],
+      "notes": "Ústavní postup vyslovení nedůvěry a důsledky pro výkon funkce předsedy vlády."
+    },
+    {
+      "id": "vct-opening-institutions-legislature",
+      "record_set": "vct-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "Saint Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "House of Assembly",
+      "citations": [
+        {
+          "source_id": "vct-constitution-1979",
+          "locator": "Ústava, odd. 23–24"
+        }
+      ],
+      "notes": "Komorové složení parlamentu podle ústavy. Součástí Parlamentu je podle ústavy také panovník."
+    },
+    {
+      "id": "vct-opening-institutions-legislature-ordinary-term",
+      "record_set": "vct-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "Saint Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.ordinary.term",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "vct-constitution-1979",
+          "locator": "Ústava, odd. 48 odst. 2"
+        }
+      ],
+      "notes": "Obvyklá maximální doba od prvního zasedání po rozpuštění s ústavními výjimkami."
+    },
+    {
+      "id": "vct-opening-institutions-executive-mandate",
+      "record_set": "vct-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "Saint Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.mandate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Crown, exercised by the Governor-General",
+      "citations": [
+        {
+          "source_id": "vct-constitution-1979",
+          "locator": "Ústava, odd. 50 odst. 1–3"
+        }
+      ],
+      "notes": "Výkonná moc náleží panovnici. Jejím jménem ji podle ústavy vykonává generální guvernér přímo nebo prostřednictvím podřízených."
+    },
+    {
+      "id": "vct-opening-institutions-executive-appointment",
+      "record_set": "vct-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "Saint Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.appointment",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Governor-General appoints the Prime Minister",
+      "citations": [
+        {
+          "source_id": "vct-constitution-1979",
+          "locator": "Ústava, odd. 51 odst. 1–2"
+        }
+      ],
+      "notes": "Generální guvernér jmenuje voleného zástupce, který má podle jeho úsudku pravděpodobně podporu většiny volených zástupců."
+    },
+    {
+      "id": "vct-opening-institutions-cabinet-accountability",
+      "record_set": "vct-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "Saint Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "institutions.cabinet.accountability",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "House of Assembly",
+      "citations": [
+        {
+          "source_id": "vct-constitution-1979",
+          "locator": "Ústava, odd. 52 odst. 1–3"
+        }
+      ],
+      "notes": "Kolektivní odpovědnost kabinetu vůči uvedenému orgánu podle ústavy."
+    },
+    {
+      "id": "vct-opening-institutions-no-confidence-rule",
+      "record_set": "vct-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "Saint Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "institutions.no.confidence.rule",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Pro nedůvěru vládě je nutná většina všech volených zástupců. Bez demise či návrhu na rozpuštění do tří dnů generální guvernér premiéra odvolá.",
+      "citations": [
+        {
+          "source_id": "vct-constitution-1979",
+          "locator": "Ústava, odd. 41 odst. 1 a 51 odst. 6"
+        }
+      ],
+      "notes": "Ústavní postup vyslovení nedůvěry a důsledky pro výkon funkce předsedy vlády."
+    },
+    {
+      "id": "kna-opening-institutions-legislature",
+      "record_set": "kna-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "Saint Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "National Assembly",
+      "citations": [
+        {
+          "source_id": "kna-constitution-1983",
+          "locator": "Ústava, odd. 25–26"
+        }
+      ],
+      "notes": "Komorové složení parlamentu podle ústavy. Součástí Parlamentu je podle ústavy také panovník."
+    },
+    {
+      "id": "kna-opening-institutions-legislature-ordinary-term",
+      "record_set": "kna-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "Saint Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.ordinary.term",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "kna-constitution-1983",
+          "locator": "Ústava, odd. 47 odst. 2"
+        }
+      ],
+      "notes": "Obvyklá maximální doba od prvního zasedání po rozpuštění s ústavními výjimkami."
+    },
+    {
+      "id": "kna-opening-institutions-executive-mandate",
+      "record_set": "kna-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "Saint Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.mandate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Crown, exercised by the Governor-General",
+      "citations": [
+        {
+          "source_id": "kna-constitution-1983",
+          "locator": "Ústava, odd. 51 odst. 1–3"
+        }
+      ],
+      "notes": "Výkonná moc náleží panovnici. Jejím jménem ji podle ústavy vykonává generální guvernér přímo nebo prostřednictvím podřízených."
+    },
+    {
+      "id": "kna-opening-institutions-executive-appointment",
+      "record_set": "kna-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "Saint Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.appointment",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Governor-General appoints the Prime Minister",
+      "citations": [
+        {
+          "source_id": "kna-constitution-1983",
+          "locator": "Ústava, odd. 52 odst. 1–2"
+        }
+      ],
+      "notes": "Generální guvernér jmenuje voleného zástupce, který má podle jeho úsudku pravděpodobně podporu většiny volených zástupců."
+    },
+    {
+      "id": "kna-opening-institutions-cabinet-accountability",
+      "record_set": "kna-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "Saint Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "institutions.cabinet.accountability",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "National Assembly",
+      "citations": [
+        {
+          "source_id": "kna-constitution-1983",
+          "locator": "Ústava, odd. 53 odst. 1–3"
+        }
+      ],
+      "notes": "Kolektivní odpovědnost kabinetu vůči uvedenému orgánu podle ústavy."
+    },
+    {
+      "id": "kna-opening-institutions-no-confidence-rule",
+      "record_set": "kna-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "Saint Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "institutions.no.confidence.rule",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Pro nedůvěru vládě je nutná většina všech volených zástupců. Bez demise či návrhu na rozpuštění do tří dnů generální guvernér premiéra odvolá.",
+      "citations": [
+        {
+          "source_id": "kna-constitution-1983",
+          "locator": "Ústava, odd. 41 odst. 1 a 52 odst. 6"
+        }
+      ],
+      "notes": "Ústavní postup vyslovení nedůvěry a důsledky pro výkon funkce předsedy vlády."
+    },
+    {
+      "id": "atg-opening-institutions-public-accounts-oversight",
+      "record_set": "atg-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "ATG",
+        "source_label": "Antigua and Barbuda",
+        "mapping": "exact"
+      },
+      "metric": "institutions.public.accounts.oversight",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Public Accounts Committee",
+      "citations": [
+        {
+          "source_id": "atg-constitution-1981",
+          "locator": "Ústava, odd. 98 odst. 1"
+        }
+      ],
+      "notes": "Sněmovna ustanovuje výbor na začátku každého zasedání. Výbor přezkoumává veřejné účty a zprávu auditora."
+    },
+    {
+      "id": "vct-opening-institutions-public-accounts-oversight",
+      "record_set": "vct-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "Saint Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "institutions.public.accounts.oversight",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Public Accounts Committee",
+      "citations": [
+        {
+          "source_id": "vct-constitution-1979",
+          "locator": "Ústava, odd. 76 odst. 1"
+        }
+      ],
+      "notes": "Sněmovna ustanovuje výbor na začátku každého zasedání. Výbor přezkoumává veřejné účty a zprávu auditora."
+    },
+    {
+      "id": "atg-homicide-2000-rate",
+      "record_set": "atg-homicide-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ATG",
+        "source_label": "Antigua and Barbuda",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.67449807774455,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=ATG, date=2000"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "bhs-homicide-2000-rate",
+      "record_set": "bhs-homicide-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BHS",
+        "source_label": "Bahamas, The",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22.8511433291645,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=BHS, date=2000"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "blz-homicide-2000-rate",
+      "record_set": "blz-homicide-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BLZ",
+        "source_label": "Belize",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17.026648781764,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=BLZ, date=2000"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "brn-homicide-2000-rate",
+      "record_set": "brn-homicide-2000",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunei Darussalam",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.22540009313041,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=BRN, date=2000"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "brn-homicide-1999-rate",
+      "record_set": "brn-homicide-1999",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunei Darussalam",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.25230306360291,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=BRN, date=1999"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "dma-homicide-2000-rate",
+      "record_set": "dma-homicide-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DMA",
+        "source_label": "Dominica",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.91923924625243,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=DMA, date=2000"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "dma-homicide-1999-rate",
+      "record_set": "dma-homicide-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DMA",
+        "source_label": "Dominica",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.1641510392844,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=DMA, date=1999"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "grd-homicide-2000-rate",
+      "record_set": "grd-homicide-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GRD",
+        "source_label": "Grenada",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.9598514671804,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=GRD, date=2000"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "kir-homicide-2000-rate",
+      "record_set": "kir-homicide-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.38550776974033,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=KIR, date=2000"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "kna-homicide-2000-rate",
+      "record_set": "kna-homicide-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "St. Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.63020056356705,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=KNA, date=2000"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "kna-homicide-1999-rate",
+      "record_set": "kna-homicide-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "St. Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.4526131701083,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=KNA, date=1999"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "lca-homicide-2000-rate",
+      "record_set": "lca-homicide-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "St. Lucia",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14.500428708327,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=LCA, date=2000"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "lca-homicide-1999-rate",
+      "record_set": "lca-homicide-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "St. Lucia",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.2104631721356,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=LCA, date=1999"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "lie-homicide-1999-rate",
+      "record_set": "lie-homicide-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.05558101873071,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=LIE, date=1999"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "psx-homicide-2000-rate",
+      "record_set": "psx-homicide-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "West Bank and Gaza",
+        "mapping": "partial"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.33257503468264,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=PSE, date=2000"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku. Zdroj pokrývá Západní břeh a Gazu v územním vymezení WDI. Rozsah není totožný s jurisdikcí Palestinské samosprávy v dobových oblastech A/B/C."
+    },
+    {
+      "id": "psx-homicide-1999-rate",
+      "record_set": "psx-homicide-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "West Bank and Gaza",
+        "mapping": "partial"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.76687000941022,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=PSE, date=1999"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku. Zdroj pokrývá Západní břeh a Gazu v územním vymezení WDI. Rozsah není totožný s jurisdikcí Palestinské samosprávy v dobových oblastech A/B/C."
+    },
+    {
+      "id": "ton-homicide-2000-rate",
+      "record_set": "ton-homicide-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Tonga",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0.973923206155195,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=TON, date=2000"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "vct-homicide-2000-rate",
+      "record_set": "vct-homicide-2000",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "St. Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17.614161786076,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=VCT, date=2000"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    },
+    {
+      "id": "vct-homicide-1999-rate",
+      "record_set": "vct-homicide-1999",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "St. Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "safety.intentional-homicide.victim-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.3493816488189,
+      "unit": "victims_per_100000_people",
+      "citations": [
+        {
+          "source_id": "wdi-intentional-homicides",
+          "locator": "VC.IHR.PSRC.P5, countryiso3code=VCT, date=1999"
+        }
+      ],
+      "notes": "Harmonizovaná míra obětí úmyslného zabití ze série UNODC. Jmenovatelem je populace, ukazatel je za kalendářní rok. WDI v tomto výpisu neuvádí původní počty ani zdroj evidence jednotlivého roku."
+    }
+  ],
+  "open_questions": [
+    "Potvrdit případné dobové změny ústav v úředních sbírkách. Karibská pravidla jsou z archivních vydání z let 1973–1983.",
+    "U míry úmyslných zabití dohledat metadata původního národního vykazování a počet obětí, pokud existuje.",
+    "Doplnit ústavní podklady pro zbývající vlády v targets.tsv a oddělené dobové policejní a soudní údaje, viktimizační průzkumy a průzkumy důvěry."
+  ]
+}
