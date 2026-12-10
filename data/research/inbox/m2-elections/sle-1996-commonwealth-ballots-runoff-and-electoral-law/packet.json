@@ -1,0 +1,1693 @@
+{
+  "schema_version": 1,
+  "task_id": "m2-elections",
+  "batch_id": "sle-1996-commonwealth-ballots-runoff-and-electoral-law",
+  "state": "ready",
+  "summary": "Dobová zpráva Commonwealthu k volbám v Sieře Leone roku 1996. Doloženy nominace, prvokolové souhrny, přepočtené celkové i provinční výsledky druhého kola a rozhodná volební pravidla. Seznam ECSL potvrzuje název zákona z roku 2002.",
+  "sources": [
+    {
+      "id": "commonwealth-sle-observers-1996",
+      "publisher": "Commonwealth Secretariat",
+      "title": "The Presidential and Parliamentary Elections in Sierra Leone, 26–27 February 1996 and second-round supplement",
+      "url": "https://comsec-web-static.s3.eu-west-1.amazonaws.com/s3fs-public/ilibrary/pdfs/5275.pdf?VersionId=lKzw_4anGU_06SCasiRqmlyW1AbqkbPg",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ipu-sle-parliament-1996",
+      "publisher": "Inter-Parliamentary Union",
+      "title": "Sierra Leone parliamentary elections, 1996",
+      "url": "https://data.ipu.org/election-summary/HTML/2281_96.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ecsl-laws-acts-list",
+      "publisher": "Electoral Commission for Sierra Leone",
+      "title": "Laws & Acts, The Electoral Laws Act 2002",
+      "url": "https://ec.gov.sl/laws-acts/",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "sle-presidential-1996-round-one-candidate-count",
+      "record_set": "sle-presidential-1996-round-one",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.candidates-participating",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 13,
+      "unit": "candidates",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 31, Second Round supplement, Background"
+        }
+      ],
+      "notes": "Pozorovatelská zpráva uvádí počet hlasů pro prezidentskou volbu a zaokrouhlené podíly dvou postupujících."
+    },
+    {
+      "id": "sle-presidential-1996-round-one-national-ballots",
+      "record_set": "sle-presidential-1996-round-one",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.votes-reported-by-observers",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 748846,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 31, Second Round supplement, Background"
+        }
+      ],
+      "notes": "Pozorovatelská zpráva uvádí počet hlasů pro prezidentskou volbu a zaokrouhlené podíly dvou postupujících."
+    },
+    {
+      "id": "sle-presidential-1996-round-one-kabbah-share",
+      "record_set": "sle-presidential-1996-round-one",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.candidate-vote-share.ahmad-tejan-kabbah",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 35.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 31, Second Round supplement, Background"
+        }
+      ],
+      "notes": "Pozorovatelská zpráva uvádí počet hlasů pro prezidentskou volbu a zaokrouhlené podíly dvou postupujících."
+    },
+    {
+      "id": "sle-presidential-1996-round-one-karefa-smart-share",
+      "record_set": "sle-presidential-1996-round-one",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.candidate-vote-share.john-karefa-smart",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 22.9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 31, Second Round supplement, Background"
+        }
+      ],
+      "notes": "Pozorovatelská zpráva uvádí počet hlasů pro prezidentskou volbu a zaokrouhlené podíly dvou postupujících."
+    },
+    {
+      "id": "sle-presidential-1996-round-one-sample-ballot-entries",
+      "record_set": "sle-presidential-1996-round-one",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.sample-ballot-listed-entries",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 15,
+      "unit": "entries",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 59, Annex X, sample ballot"
+        },
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6 and 31, nominations and actual candidates"
+        }
+      ],
+      "notes": "Ukázkový lístek v příloze má 15 řádků. Text uvádí sloučení CPP s NADP, nepodání kandidatury NRP a 13 skutečně soutěžících kandidátů."
+    },
+    {
+      "id": "sle-parliament-1996-nominations-sample-ballot-entries",
+      "record_set": "sle-parliament-1996-nominations",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.parliamentary.sample-ballot-listed-entries",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 15,
+      "unit": "entries",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 58, Annex IX, sample ballot"
+        },
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, parties and candidates"
+        }
+      ],
+      "notes": "Rozsah reprodukovaného vzoru lístku. Při nominaci zpráva uvádí 13 stran nebo společných kandidátek."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-dcp-party",
+      "record_set": "sle-presidential-1996-nominations-dcp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Democratic Centre Party",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, Democratic Centre Party"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-dcp-candidate",
+      "record_set": "sle-presidential-1996-nominations-dcp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Abu Aiah Koroma",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, Democratic Centre Party"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-nup-party",
+      "record_set": "sle-presidential-1996-nominations-nup",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "National Unity Party",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, National Unity Party"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-nup-candidate",
+      "record_set": "sle-presidential-1996-nominations-nup",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "John Karimu",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, National Unity Party"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-ppp-party",
+      "record_set": "sle-presidential-1996-nominations-ppp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "People’s Progressive Party",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, People’s Progressive Party"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-ppp-candidate",
+      "record_set": "sle-presidential-1996-nominations-ppp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Abass Chernor Bundu",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, People’s Progressive Party"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-pnc-party",
+      "record_set": "sle-presidential-1996-nominations-pnc",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "People’s National Convention",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, People’s National Convention"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-pnc-candidate",
+      "record_set": "sle-presidential-1996-nominations-pnc",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Edward John Kargbo",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, People’s National Convention"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-unpp-party",
+      "record_set": "sle-presidential-1996-nominations-unpp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "United National People’s Party",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, United National People’s Party"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-unpp-candidate",
+      "record_set": "sle-presidential-1996-nominations-unpp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "John Karefa-Smart",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, United National People’s Party"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-nda-party",
+      "record_set": "sle-presidential-1996-nominations-nda",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "National Democratic Alliance",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, National Democratic Alliance"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-nda-candidate",
+      "record_set": "sle-presidential-1996-nominations-nda",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Amadu M. B. Jalloh",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, National Democratic Alliance"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-apc-party",
+      "record_set": "sle-presidential-1996-nominations-apc",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "All People’s Congress",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, All People’s Congress"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-apc-candidate",
+      "record_set": "sle-presidential-1996-nominations-apc",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Edward Mohamed Turay",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, All People’s Congress"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-nadp-party",
+      "record_set": "sle-presidential-1996-nominations-nadp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "National Alliance Democratic Party",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, National Alliance Democratic Party"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-nadp-candidate",
+      "record_set": "sle-presidential-1996-nominations-nadp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Mohamed Yahya Sillah",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, National Alliance Democratic Party"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-num-party",
+      "record_set": "sle-presidential-1996-nominations-num",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "National Unity Movement",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, National Unity Movement"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-num-candidate",
+      "record_set": "sle-presidential-1996-nominations-num",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Desmond Luke",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, National Unity Movement"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-npp-party",
+      "record_set": "sle-presidential-1996-nominations-npp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "National People’s Party",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, National People’s Party"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-npp-candidate",
+      "record_set": "sle-presidential-1996-nominations-npp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Andrew Turay",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, National People’s Party"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-slpp-party",
+      "record_set": "sle-presidential-1996-nominations-slpp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Sierra Leone People’s Party",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, Sierra Leone People’s Party"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-slpp-candidate",
+      "record_set": "sle-presidential-1996-nominations-slpp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Ahmad Tejan Kabbah",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, Sierra Leone People’s Party"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-sdp-party",
+      "record_set": "sle-presidential-1996-nominations-sdp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Social Democratic Party",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, Social Democratic Party"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-sdp-candidate",
+      "record_set": "sle-presidential-1996-nominations-sdp",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Andrew Victor Lungay",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, Social Democratic Party"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-pdp-sorbeh-party",
+      "record_set": "sle-presidential-1996-nominations-pdp-sorbeh",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.party",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "People’s Democratic Party (Sorbeh)",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, People’s Democratic Party (Sorbeh)"
+        }
+      ],
+      "notes": "Strana v soupisu nominací pozorovatelské mise na konci ledna. Datum nominací bylo 26. ledna."
+    },
+    {
+      "id": "sle-presidential-1996-nominations-pdp-sorbeh-candidate",
+      "record_set": "sle-presidential-1996-nominations-pdp-sorbeh",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.nominations.candidate",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-26",
+        "end": "1996-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Thaimu Bangura",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 5–6, The Political Parties and Presidential Candidates, People’s Democratic Party (Sorbeh)"
+        }
+      ],
+      "notes": "Kandidát podle dobového soupisu stran a prezidentů. Karefa-Smart je zápis Commonwealthu."
+    },
+    {
+      "id": "sle-1996-party-nomination-agreements-cpp-nadp-cooperation",
+      "record_set": "sle-1996-party-nomination-agreements",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.parties.nomination-alliance",
+      "period": {
+        "kind": "interval",
+        "start": "1996-01-01",
+        "end": "1996-01-26",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Coalition for Progress Party and National Alliance Democratic Party",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 5, pre-nomination alliances"
+        }
+      ],
+      "notes": "Zpráva popisuje spojení před nominačním dnem. Přesný den a znění dohody neuvádí."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-sl-s-ahmad-tejan-kabbah",
+      "record_set": "sle-presidential-1996-round-two-sl-s",
+      "subject": {
+        "kind": "region",
+        "id": "SL-S",
+        "source_label": "Southern Province",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-candidate-votes.ahmad-tejan-kabbah",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 209462,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Konečný počet hlasů v dobové oblasti po přepočtu a doplnění výsledků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-sl-s-john-karefa-smart",
+      "record_set": "sle-presidential-1996-round-two-sl-s",
+      "subject": {
+        "kind": "region",
+        "id": "SL-S",
+        "source_label": "Southern Province",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-candidate-votes.john-karefa-smart",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 18831,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Konečný počet hlasů v dobové oblasti po přepočtu a doplnění výsledků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-sl-e-ahmad-tejan-kabbah",
+      "record_set": "sle-presidential-1996-round-two-sl-e",
+      "subject": {
+        "kind": "region",
+        "id": "SL-E",
+        "source_label": "Eastern Province",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-candidate-votes.ahmad-tejan-kabbah",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 232084,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Konečný počet hlasů v dobové oblasti po přepočtu a doplnění výsledků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-sl-e-john-karefa-smart",
+      "record_set": "sle-presidential-1996-round-two-sl-e",
+      "subject": {
+        "kind": "region",
+        "id": "SL-E",
+        "source_label": "Eastern Province",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-candidate-votes.john-karefa-smart",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 26984,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Konečný počet hlasů v dobové oblasti po přepočtu a doplnění výsledků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-sl-w-ahmad-tejan-kabbah",
+      "record_set": "sle-presidential-1996-round-two-sl-w",
+      "subject": {
+        "kind": "region",
+        "id": "SL-W",
+        "source_label": "Western Area",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-candidate-votes.ahmad-tejan-kabbah",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 84635,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Konečný počet hlasů v dobové oblasti po přepočtu a doplnění výsledků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-sl-w-john-karefa-smart",
+      "record_set": "sle-presidential-1996-round-two-sl-w",
+      "subject": {
+        "kind": "region",
+        "id": "SL-W",
+        "source_label": "Western Area",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-candidate-votes.john-karefa-smart",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 72397,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Konečný počet hlasů v dobové oblasti po přepočtu a doplnění výsledků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-sl-n-ahmad-tejan-kabbah",
+      "record_set": "sle-presidential-1996-round-two-sl-n",
+      "subject": {
+        "kind": "region",
+        "id": "SL-N",
+        "source_label": "Northern Province",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-candidate-votes.ahmad-tejan-kabbah",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 83344,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Konečný počet hlasů v dobové oblasti po přepočtu a doplnění výsledků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-sl-n-john-karefa-smart",
+      "record_set": "sle-presidential-1996-round-two-sl-n",
+      "subject": {
+        "kind": "region",
+        "id": "SL-N",
+        "source_label": "Northern Province",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-candidate-votes.john-karefa-smart",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 301114,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Konečný počet hlasů v dobové oblasti po přepočtu a doplnění výsledků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-kabbah-votes",
+      "record_set": "sle-presidential-1996-round-two",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-candidate-votes.ahmad-tejan-kabbah",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 609525,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Dobový konečný součet se přesně shoduje se čtyřmi oblastmi. Celkové lístky jsou součtem 1 028 851 hlasů a 15 802 odmítnutých či znehodnocených lístků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-kabbah-share",
+      "record_set": "sle-presidential-1996-round-two",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-candidate-share.ahmad-tejan-kabbah",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 59.24,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Dobový konečný součet se přesně shoduje se čtyřmi oblastmi. Celkové lístky jsou součtem 1 028 851 hlasů a 15 802 odmítnutých či znehodnocených lístků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-karefa-smart-votes",
+      "record_set": "sle-presidential-1996-round-two",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-candidate-votes.john-karefa-smart",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 419326,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Dobový konečný součet se přesně shoduje se čtyřmi oblastmi. Celkové lístky jsou součtem 1 028 851 hlasů a 15 802 odmítnutých či znehodnocených lístků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-karefa-smart-share",
+      "record_set": "sle-presidential-1996-round-two",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-candidate-share.john-karefa-smart",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 40.76,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Dobový konečný součet se přesně shoduje se čtyřmi oblastmi. Celkové lístky jsou součtem 1 028 851 hlasů a 15 802 odmítnutých či znehodnocených lístků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-valid-votes",
+      "record_set": "sle-presidential-1996-round-two",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-valid-votes",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1028851,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Dobový konečný součet se přesně shoduje se čtyřmi oblastmi. Celkové lístky jsou součtem 1 028 851 hlasů a 15 802 odmítnutých či znehodnocených lístků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-rejected-or-spoiled",
+      "record_set": "sle-presidential-1996-round-two",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-rejected-or-spoiled-ballots",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 15802,
+      "unit": "ballots",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Dobový konečný součet se přesně shoduje se čtyřmi oblastmi. Celkové lístky jsou součtem 1 028 851 hlasů a 15 802 odmítnutých či znehodnocených lístků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-ballots-with-count-or-rejection",
+      "record_set": "sle-presidential-1996-round-two",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-ballots-with-count-or-rejection",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1044653,
+      "unit": "ballots",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Dobový konečný součet se přesně shoduje se čtyřmi oblastmi. Celkové lístky jsou součtem 1 028 851 hlasů a 15 802 odmítnutých či znehodnocených lístků."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-initial-administration-announcement",
+      "record_set": "sle-presidential-1996-round-two",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-result-announcement-date",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-17",
+        "end": "1996-03-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1996-03-17",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        }
+      ],
+      "notes": "Výsledek oznámil předseda INEC James Jonah. Konečný součet navíc zahrnuje dvě zpočátku nedoručené volební místnosti."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-registration-eligibility",
+      "record_set": "sle-presidential-1996-round-two",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-supplementary-registration-rule",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "supplementary-register-voters-excluded-from-runoff",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 32, The Supplementary Register and INEC release of 14 March"
+        }
+      ],
+      "notes": "Rozhodnutí vlády dopadlo na dodatečně registrované mezi 19. a 23. únorem. Tato změna je podstatná pro jmenovatel účasti."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-turnout",
+      "record_set": "sle-presidential-1996-round-two",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.runoff-turnout",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 35, Second Round supplement, Turnout and Result"
+        },
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 32, The Supplementary Register"
+        }
+      ],
+      "notes": "Zpráva potvrzuje počet sečtených i odmítnutých lístků. Přesný počet voličů oprávněných ve druhém kole po vyloučení dodatečného seznamu není doložen."
+    },
+    {
+      "id": "sle-presidential-1996-round-one-polling-places",
+      "record_set": "sle-presidential-1996-round-one",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.polling-stations",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 1900,
+      "unit": "stations",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 31, Second Round supplement, Deployment"
+        }
+      ],
+      "notes": "Zpráva uvádí přibližně 1 900 místností v prvním kole."
+    },
+    {
+      "id": "sle-presidential-1996-round-two-polling-places",
+      "record_set": "sle-presidential-1996-round-two",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential.polling-stations",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2200,
+      "unit": "stations",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed p. 31, Second Round supplement, Deployment"
+        }
+      ],
+      "notes": "Zpráva uvádí 2 200 místností ve druhém kole."
+    },
+    {
+      "id": "sle-election-law-1996-president-first-round-threshold",
+      "record_set": "sle-election-law-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.law.presidential.first-round-winning-threshold",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 55,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 9–11, Parliament, The President, Paramount Chiefs and Proportional Representation"
+        }
+      ],
+      "notes": "Pravidlo dobově popsané misí Commonwealthu podle ústavy z roku 1991 a příslušného dekretu."
+    },
+    {
+      "id": "sle-election-law-1996-president-runoff-window",
+      "record_set": "sle-election-law-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.law.presidential.maximum-days-to-runoff-after-first-round-announcement",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 14,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 9–11, Parliament, The President, Paramount Chiefs and Proportional Representation"
+        }
+      ],
+      "notes": "Pravidlo dobově popsané misí Commonwealthu podle ústavy z roku 1991 a příslušného dekretu."
+    },
+    {
+      "id": "sle-election-law-1996-president-term",
+      "record_set": "sle-election-law-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.law.presidential.term-length",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 9–11, Parliament, The President, Paramount Chiefs and Proportional Representation"
+        }
+      ],
+      "notes": "Pravidlo dobově popsané misí Commonwealthu podle ústavy z roku 1991 a příslušného dekretu."
+    },
+    {
+      "id": "sle-election-law-1996-president-term-limit",
+      "record_set": "sle-election-law-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.law.presidential.term-limit",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "terms",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 9–11, Parliament, The President, Paramount Chiefs and Proportional Representation"
+        }
+      ],
+      "notes": "Pravidlo dobově popsané misí Commonwealthu podle ústavy z roku 1991 a příslušného dekretu."
+    },
+    {
+      "id": "sle-election-law-1996-parliament-published-threshold",
+      "record_set": "sle-election-law-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.law.parliamentary.prescribed-party-threshold",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 9–11, Parliament, The President, Paramount Chiefs and Proportional Representation"
+        },
+        {
+          "source_id": "ipu-sle-parliament-1996",
+          "locator": "Statistics, Democratic Centre Party, 4.75 percent shown and three seats"
+        }
+      ],
+      "notes": "Pravidlo dobově popsané misí Commonwealthu podle ústavy z roku 1991 a příslušného dekretu. Tabulka IPU zároveň uvádí u DCP 4,75 procenta a tři mandáty. Použitý jmenovatel podílu a přidělení vyžadují původní výkaz INEC."
+    },
+    {
+      "id": "sle-election-law-1996-parliament-final-seat-allocation",
+      "record_set": "sle-election-law-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.law.parliamentary.prescribed-seat-rule",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "proportional-party-lists-with-largest-remainders",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 9–11, Parliament, The President, Paramount Chiefs and Proportional Representation"
+        }
+      ],
+      "notes": "Pravidlo dobově popsané misí Commonwealthu podle ústavy z roku 1991 a příslušného dekretu."
+    },
+    {
+      "id": "sle-election-law-1996-ordinary-members-order-publication",
+      "record_set": "sle-election-law-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.law.parliament.ordinary-members-order-publication-date",
+      "period": {
+        "kind": "event",
+        "start": "1996-02-08",
+        "end": "1996-02-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1996-02-08",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 9–11, Parliament, The President, Paramount Chiefs and Proportional Representation"
+        }
+      ],
+      "notes": "Dobová zpráva datuje zveřejnění předpisu pro 68 přímo volených mandátů."
+    },
+    {
+      "id": "sle-election-law-1996-chiefs-poll-scheduled",
+      "record_set": "sle-election-law-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.law.parliament.paramount-chiefs-scheduled-election-date",
+      "period": {
+        "kind": "event",
+        "start": "1996-02-24",
+        "end": "1996-02-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1996-02-24",
+      "citations": [
+        {
+          "source_id": "commonwealth-sle-observers-1996",
+          "locator": "printed pp. 9–11, Parliament, The President, Paramount Chiefs and Proportional Representation"
+        }
+      ],
+      "notes": "Zpráva uvádí plán pro samostatnou volbu 12 Paramount Chiefs. Skutečné provedení tímto tvrzením není doloženo."
+    },
+    {
+      "id": "sle-election-law-2002-commission-register-entry",
+      "record_set": "sle-election-law-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.law.acting-title-listed-by-commission",
+      "period": {
+        "kind": "interval",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "The Electoral Laws Act 2002",
+      "citations": [
+        {
+          "source_id": "ecsl-laws-acts-list",
+          "locator": "Laws & Acts, document listing The Electoral Laws Act 2002"
+        }
+      ],
+      "notes": "Komise vede tento název v seznamu zákonů. Plné znění je odkazováno v prohlížeči a záznam seznamu neuvádí den promulgace."
+    }
+  ],
+  "open_questions": [
+    "Dohledat originální tabulky INEC pro celé první prezidentské kolo, přesný způsobilý seznam pro druhé kolo a vyjasnění parlamentního prahu.",
+    "Získat originální znění a datum promulgace zákona 2002 a výsledky voleb roku 2002 od NEC."
+  ]
+}
