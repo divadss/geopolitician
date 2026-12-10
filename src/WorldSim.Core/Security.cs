@@ -16,7 +16,10 @@ public sealed record SecurityDefinition(ImmutableArray<DefenseDefinition> Defens
     ImmutableArray<DefenseEvidence>? PeriodEvidence = null,
     ImmutableArray<MediationChannel>? MediationChannels = null, string? VitalRatesCatalog = null,
     ImmutableArray<TradeCaseDefinition>? TradeCases = null, ImmutableArray<HistoricalTradeCase>? TradeArchive = null,
-    string? RegionalVitalRatesCatalog = null);
+    string? RegionalVitalRatesCatalog = null, ImmutableArray<NavalInventory>? NavalInventories = null);
+
+public sealed record NavalInventory(string CountryId, DateOnly EffectiveOn, int? SurfaceFleet, int? Submarines,
+    EvidenceStatus Evidence, string Source, DateOnly? ObservedOn = null, int? AircraftCarriers = null);
 
 public sealed record MediationChannel(string Id, string DisputeId, string Mediator, string Title,
     DateOnly From, DateOnly? Until, double PoliticalSupport, string Source)

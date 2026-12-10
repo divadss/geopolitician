@@ -1,5 +1,15 @@
 {
   "personnelCatalog": "armed-forces-1999.json",
+  "navalInventories": [
+    {
+      "countryId": "AUS",
+      "effectiveOn": "2000-01-01",
+      "observedOn": "1999-06-30",
+      "submarines": 4,
+      "evidence": "Estimated",
+      "source": "https://www.govinfo.gov/content/pkg/GOVPUB-D-PURL-LPS31261/pdf/GOVPUB-D-PURL-LPS31261.pdf#page=39"
+    }
+  ],
   "vitalRatesCatalog": "vital-rates-2000.json",
   "regionalVitalRatesCatalog": "regional-vital-rates-2000.json",
   "tradeCases": [

@@ -619,7 +619,7 @@ export interface BattleMarker {
 export interface MilitaryMarker {
   countryId: string; country: string; flag: string; territory: RouteEndpoint; service: string
   personnel: number; national: boolean; approximateSite: boolean; administrator: string | null
-  sharedTerminalId: string | null; siteName: string | null
+  sharedTerminalId: string | null; siteName: string | null; submarines: number | null
 }
 export interface RegionalArmy {
   countryId: string; country: string; flag: string; regionId: string; region: string; date: string
@@ -662,6 +662,8 @@ export interface TradeDocket {
 export type TerritorialTerm = 'ReturnControl' | 'Cede'
 
 export interface SecurityProfile {
+  navalInventory: { effectiveOn: string; observedOn: string | null; surfaceFleet: number | null;
+    submarines: number | null; aircraftCarriers: number | null; evidence: string; source: string }[]
   date: string
   revision: number
   countryId: string

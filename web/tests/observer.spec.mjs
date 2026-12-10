@@ -1639,3 +1639,39 @@ test('applies monetary changes to the live profile and retains earlier cash in a
   const cash = report.getByText('Cash currencies', { exact: true }).locator('..').getByRole('definition')
   await expect(cash).toHaveText('IDR')
 })
+
+test('opens a national naval summary and separates current fleet counts from the archive', async ({ request, page }) => {
+  const world = '/api/v1/worlds/m4-laboratory'
+  const historical = await (await request.get('/api/v1/worlds/world-2000/security?territory=AUS&date=2000-01-01')).json()
+  expect(historical.navalInventory).toMatchObject([{ submarines: 4, aircraftCarriers: null, observedOn: '1999-06-30' }])
+
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
+  await page.getByLabel('Saved snapshot').selectOption('2000-01-01')
+  const marker = page.getByRole('button', { name: 'Lydia · Navy · Submarines 2', exact: true })
+  await expect(marker).toBeVisible()
+  await marker.click()
+  const fleet = page.getByRole('region', { name: 'Naval fleet' })
+  const value = label => fleet.getByText(label, { exact: true }).locator('..').getByRole('definition')
+  await expect(value('Surface fleet')).toHaveText('6')
+  await expect(value('Of which aircraft carriers')).toHaveText('1')
+  await expect(value('Submarines')).toHaveText('2')
+  await expect(fleet.getByRole('table', { name: 'Fleet history' })).toHaveCount(0)
+
+  let { date } = await (await request.get(world)).json()
+  while (date < '2000-03-01') {
+    const advance = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    expect(advance.ok()).toBeTruthy()
+    date = (await advance.json()).date
+  }
+  await page.getByLabel('Saved snapshot').selectOption('')
+  await expect(fleet.getByRole('table', { name: 'Fleet history' }).getByRole('row')).toHaveCount(3)
+  await expect(page.getByRole('button', { name: 'Lydia · Navy · Submarines 3', exact: true })).toBeVisible()
+  await expect(value('Of which submarine spending')).toBeVisible()
+  const state = await (await request.get(world + '/security?territory=LYD')).json()
+  const navy = state.defense.composition.services.find(service => service.plan.branch === 'Navy')
+  expect(navy.plan.submarinePersonnel).toBe(45)
+  expect(navy.plan.personnel).toBe(150)
+  const spending = state.defense.composition.services.reduce((total, service) => total + service.spent, 0)
+  expect(spending).toBeCloseTo(state.defense.lastMonthlySpending, 9)
+})

@@ -52,7 +52,7 @@ const showAdministration = ref(true)
 const selectedBattle = ref('')
 const armyTarget = ref<{ countryId: string; regionId: string; name: string }>()
 const armyCountries = computed(() => world.value?.militaryMarkers.filter(item =>
-  !item.approximateSite && item.personnel > 0 && item.territory.id === armyTarget.value?.regionId) ?? [])
+  !item.national && !item.approximateSite && item.personnel > 0 && item.territory.id === armyTarget.value?.regionId) ?? [])
 let closingArmy = false
 const battleReturn = ref<{ id: string; region: string; name: string }>()
 const historicalProfile = shallowRef<TerritoryProfile>()

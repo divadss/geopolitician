@@ -59,6 +59,10 @@
         }
       }
     ],
+    "navalInventories": [
+      { "countryId": "LYD", "effectiveOn": "2000-01-01", "surfaceFleet": 6, "aircraftCarriers": 1, "submarines": 2, "evidence": "Reported", "source": "Fictional laboratory fleet register" },
+      { "countryId": "LYD", "effectiveOn": "2000-03-01", "surfaceFleet": 6, "aircraftCarriers": 1, "submarines": 3, "evidence": "Reported", "source": "Fictional laboratory fleet register" }
+    ],
     "defense": [
       {
         "countryId": "ARV",
@@ -91,7 +95,8 @@
           "source": "Fictional laboratory roster",
           "evidence": "Estimated",
           "services": [
-            { "branch": "Land", "personnel": 2500, "reserves": 350, "budgetShare": 0.8 }
+            { "branch": "Land", "personnel": 2500, "reserves": 350, "budgetShare": 0.8 },
+            { "branch": "Navy", "personnel": 150, "budgetShare": 0.06, "submarinePersonnel": 45, "includedSubmarineShare": 0.25 }
           ],
           "presence": [
             { "regionId": "LYD-01", "branch": "Land", "personnel": 1200 },

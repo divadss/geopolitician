@@ -545,7 +545,7 @@ function drawMilitary() {
     view.project([longitude + 360 * Math.round((center - longitude) / 360), latitude])
   const selectedCountry = props.atlasCountries.find(country => country.id === props.selected ||
     country.regions.some(region => region.id === props.selected))?.id ?? props.selected
-  const armies = props.showMilitary ? props.militaryMarkers.filter(item => !item.approximateSite && item.personnel > 0) : []
+  const armies = props.showMilitary ? props.militaryMarkers.filter(item => !item.national && !item.approximateSite && item.personnel > 0) : []
   armies.sort((a, b) => Number(b.territory.id === props.selected) - Number(a.territory.id === props.selected) ||
     Number(b.countryId === selectedCountry) - Number(a.countryId === selectedCountry) || b.personnel - a.personnel)
   const byRegion = new Map<string, MilitaryMarker[]>()
@@ -585,6 +585,39 @@ function drawMilitary() {
     })
     militaryMapMarkers.push(new Marker({ element: button, offset: [...offset], anchor: 'bottom' })
       .setLngLat([longitude, latitude]).addTo(view))
+  }
+  const fleets = props.showMilitary ? props.militaryMarkers.filter(item => item.national && item.service === 'Navy') : []
+  const fleetOffsets = [[32, 18], [-32, 18], [0, 34]] as const
+  for (const fleet of fleets) {
+    const { x, y } = project(fleet.territory)
+    if (x < 0 || x > width || y < 0 || y > height) continue
+    const blocks = (point: { x: number; y: number }, dx: number, dy: number) =>
+      Math.abs(point.x - x - dx) < 38 && Math.abs(point.y - y - dy + 9) < 17
+    const offset = fleetOffsets.find(([dx, dy]) =>
+      !occupied.some(point => blocks(point, dx, dy)) && !reserved.some(point => blocks(point, dx, dy)))
+    if (!offset) continue
+    occupied.push({ x: x + offset[0], y: y + offset[1] - 9 })
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'military-marker naval-summary'
+    button.dataset.navalCountry = fleet.countryId
+    button.title = fleet.country + ' · Navy' +
+      (fleet.submarines != null ? ' · Submarines ' + militaryCount.format(fleet.submarines) : '')
+    button.setAttribute('aria-label', button.title)
+    if (fleet.flag) button.append(flagIcon(fleet.flag))
+    button.append('⚓')
+    if (fleet.submarines != null && fleet.submarines > 0) {
+      const submarines = document.createElement('span')
+      submarines.className = 'submarine-badge'
+      submarines.textContent = 'SUB'
+      button.append(submarines)
+    }
+    button.addEventListener('click', event => {
+      event.stopPropagation()
+      emit('military', fleet.countryId, fleet.country)
+    })
+    militaryMapMarkers.push(new Marker({ element: button, offset: [...offset], anchor: 'bottom' })
+      .setLngLat([fleet.territory.longitude, fleet.territory.latitude]).addTo(view))
   }
   for (const entry of props.militaryMarkers) {
     if (!militarySiteVisible(entry) || (entry.sharedTerminalId && props.showTerminals)) continue
@@ -984,7 +1017,7 @@ watch([() => props.showBattles, () => props.battleMarkers.flatMap(item => item.b
 })
 watch([() => props.showMilitary, () => props.showMilitaryPorts, () => props.showMilitaryAirfields, () => props.showTerminals, () => props.selected,
   () => props.militaryMarkers.map(item =>
-    [item.countryId, item.territory.id, item.service, item.personnel, item.approximateSite, item.sharedTerminalId].join('/')).join(',')], () => {
+    [item.countryId, item.territory.id, item.service, item.personnel, item.approximateSite, item.sharedTerminalId, item.submarines].join('/')).join(',')], () => {
   drawMilitary()
   if (props.militaryMarkers.some(item => item.sharedTerminalId)) drawTerminals()
 })

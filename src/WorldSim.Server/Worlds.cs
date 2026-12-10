@@ -115,7 +115,7 @@ internal sealed record BattleMarkerEntry(string Id, string War, string Status);
 internal sealed record BattleMarkerView(string Id, RouteEndpoint Territory, string Status, int Count, IReadOnlyList<BattleMarkerEntry> Battles);
 internal sealed record MilitaryMarkerView(string CountryId, string Country, string Flag, RouteEndpoint Territory,
     string Service, int Personnel, bool National, bool ApproximateSite, string? Administrator,
-    string? SharedTerminalId = null, string? SiteName = null);
+    string? SharedTerminalId = null, string? SiteName = null, int? Submarines = null);
 internal sealed record EnergyRouteView(RouteEndpoint From, RouteEndpoint To, double Contracted, double Delivered);
 internal sealed record FoodRouteView(RouteEndpoint From, RouteEndpoint To, double Capacity, double Delivered);
 internal sealed record FoodMarketView(double UnitPriceUsd, IReadOnlyList<FoodRouteView> Routes);
@@ -431,7 +431,7 @@ internal static class WorldViews
                     .Select(item => new BattleMarkerEntry(item.Battle.Id, item.Name, item.Battle.Status)).ToArray();
                 return new BattleMarkerView(battles[0].Id, territories[group.Key], battles[0].Status, battles.Length, battles);
             }).ToArray() ?? [];
-        var militaryMarkers = SecurityViews.Markers(scenario, world.Security, territories);
+        var militaryMarkers = SecurityViews.Markers(scenario, world.Security, territories, world.Date);
         var administration = world.Security?.Administration ?? [];
         if (administration.Any(item => item.AccountingAuthority != item.RecognizedTerritory))
         {

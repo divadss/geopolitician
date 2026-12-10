@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-public-defense",
+  "batch_id": "aus-national-naval-inventory-1999",
+  "state": "ready",
+  "summary": "Dobový celostátní počet ponorek Austrálie a odhad pro začátek scénáře.",
+  "sources": [
+    {
+      "id": "govinfo-australia-navy",
+      "publisher": "U.S. Government Publishing Office (archivní vydání)",
+      "title": "A Comparison of the Defense Acquisition Systems of Australia, Japan, South Korea, Singapore and the United States",
+      "url": "https://www.govinfo.gov/content/pkg/GOVPUB-D-PURL-LPS31261/pdf/GOVPUB-D-PURL-LPS31261.pdf#page=39",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "aus-submarines-1999-06-30",
+      "record_set": "aus-submarines-opening",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Royal Australian Navy",
+        "mapping": "exact"
+      },
+      "metric": "defense.navy.submarines.count",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-06-30",
+        "end": "1999-06-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "vessels",
+      "citations": [
+        {
+          "source_id": "govinfo-australia-navy",
+          "locator": "Díl 1, Australia, Australian Defence Force, s. 1-23 (PDF s. 39), stav k 30. červnu 1999."
+        }
+      ]
+    },
+    {
+      "id": "aus-submarines-opening-estimate",
+      "record_set": "aus-submarines-opening",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Royal Australian Navy",
+        "mapping": "exact"
+      },
+      "metric": "defense.navy.submarines.count",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 4,
+      "unit": "vessels",
+      "citations": [
+        {
+          "source_id": "govinfo-australia-navy",
+          "locator": "Díl 1, Australia, Australian Defence Force, s. 1-23 (PDF s. 39), stav k 30. červnu 1999."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobový vládní přehled australských sil a parlamentní roční přehled za 1999–2000. Nejbližší přímo doložený součet v získaných podkladech je ze 30. června 1999.",
+        "method": "Přenesení souhrnu z 30. června 1999 o půl roku na začátek scénáře.",
+        "assumptions": [
+          "V období mezi zdrojovým a herním datem se celkový stav pro odhad považuje za stabilní."
+        ],
+        "confidence": "medium"
+      }
+    }
+  ],
+  "open_questions": [
+    "Potvrdit stav k 1. lednu 2000, srovnatelný počet hladinových lodí a letadlových lodí, zahrnutí rezervy a samostatný podíl nákladů námořnictva."
+  ]
+}

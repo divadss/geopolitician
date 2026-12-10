@@ -10,7 +10,7 @@ internal static class SecurityViews
             row.Incident.CountryId == reserve.CountryId && row.Incident.ReserveRegionId == reserve.RegionId);
 
     public static IReadOnlyList<MilitaryMarkerView> Markers(Scenario scenario, SecurityState? security,
-        IReadOnlyDictionary<string, RouteEndpoint> territories)
+        IReadOnlyDictionary<string, RouteEndpoint> territories, DateOnly date)
     {
         if (security is null || security.Defense.IsEmpty) return [];
         var countries = scenario.Countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
@@ -20,9 +20,25 @@ internal static class SecurityViews
         foreach (var item in security.Occupations ?? []) administrators[item.RegionId] = item.Controller;
         var result = new List<MilitaryMarkerView>();
         var terminals = (scenario.CivilTransport?.Terminals ?? []).ToLookup(item => item.RegionId, StringComparer.Ordinal);
+        var inventories = (scenario.Security?.NavalInventories ?? []).Where(item => item.EffectiveOn <= date)
+            .GroupBy(item => item.CountryId, StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.MaxBy(item => item.EffectiveOn)!, StringComparer.Ordinal);
         foreach (var defense in security.Defense)
         {
             var country = countries[defense.CountryId];
+            var inventory = inventories.GetValueOrDefault(country.Id);
+            var navy = defense.Composition?.Services.FirstOrDefault(item => item.Plan.Branch == MilitaryBranch.Navy)?.Plan;
+            var submarines = inventory is null ? navy?.Submarines : inventory.Submarines;
+            var surfaceFleet = inventory is null ? navy?.SurfaceFleet : inventory.SurfaceFleet;
+            if (navy?.Personnel is > 0 || inventory?.AircraftCarriers is > 0 || surfaceFleet is > 0 || submarines is > 0)
+            {
+                var navalRegion = defense.Composition?.Presence.Where(item =>
+                        item.Branch == MilitaryBranch.Navy && country.Regions.Any(region => region.Id == item.RegionId))
+                    .MaxBy(item => item.Personnel)?.RegionId;
+                var anchor = territories[navalRegion ?? country.Regions.MaxBy(region => region.Population)!.Id];
+                result.Add(new(country.Id, country.Name, country.Flag, anchor, "Navy", navy?.Personnel ?? 0,
+                    National: true, ApproximateSite: false, Administrator: null, Submarines: submarines));
+            }
             if (defense.Composition is not { } composition) continue;
             result.AddRange(composition.Presence.Where(item => item.Personnel > 0).GroupBy(item => item.RegionId)
                 .Select(group => new MilitaryMarkerView(country.Id, country.Name, country.Flag, territories[group.Key], "Regional",
@@ -133,6 +149,9 @@ internal static class SecurityViews
             country.CurrencyId,
             currency.UnitsPerDollar,
             Defense = defense,
+            NavalInventory = (runner.Scenario.Security?.NavalInventories ?? [])
+                .Where(item => item.CountryId == country.Id && item.EffectiveOn <= run.World.Date)
+                .OrderBy(item => item.EffectiveOn).ToArray(),
             SpendingShare = output > 0 ? defense?.LastMonthlySpending / output : null,
             CivilianControl = countryState.Institutions?.Practice.Axes.CivilianControl,
             countryState.CrisisInvestmentRisk,

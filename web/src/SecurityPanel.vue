@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, shallowRef, watch } from 'vue'
+import { computed, ref, shallowRef, watch } from 'vue'
 import { request } from './api'
 import type { BattleDay, BattleDetail, SecurityProfile, TerritorialTerm } from './api'
 import { formatMoney } from './money'
@@ -14,6 +14,8 @@ const props = defineProps<{
 const emit = defineEmits<{ battle: [id: string, regionId?: string]; back: []; economy: []; country: [id: string, name: string];
   diplomat: [id: string, name: string]; updated: [] }>()
 const profile = shallowRef<SecurityProfile>()
+const navy = computed(() => profile.value?.defense?.composition?.services.find(service => service.plan.branch === 'Navy'))
+const fleet = computed(() => profile.value?.navalInventory.at(-1))
 const battle = shallowRef<BattleDetail>()
 const history = shallowRef<BattleDay[]>([])
 const replayDate = ref('')
@@ -308,6 +310,32 @@ async function showDay(date: string) {
         <div v-if="profile.spendingShare != null"><dt>Share of monthly GDP</dt><dd>{{ percent.format(profile.spendingShare) }}</dd></div>
       </dl>
       <p v-else>Defense accounts unavailable.</p>
+      <section v-if="navy || fleet" aria-label="Naval fleet">
+        <h3>Navy</h3>
+        <dl>
+          <div><dt>Naval personnel</dt><dd>{{ count(navy?.plan.personnel ?? null, navy?.plan.personnelEvidence) }}</dd></div>
+          <div><dt>Surface fleet</dt><dd>{{ count(fleet ? fleet.surfaceFleet : navy?.plan.surfaceFleet ?? null) }}</dd></div>
+          <div><dt>Of which aircraft carriers</dt><dd>{{ count(fleet?.aircraftCarriers ?? null) }}</dd></div>
+          <div><dt>Submarines</dt><dd>{{ count(fleet ? fleet.submarines : navy?.plan.submarines ?? null, fleet?.evidence ?? navy?.plan.submarineEvidence) }}</dd></div>
+          <div v-if="navy?.plan.submarinePersonnel != null"><dt>Of which submarine personnel</dt><dd>{{ count(navy.plan.submarinePersonnel) }}</dd></div>
+          <div v-if="navy?.plan.includedSubmarineShare != null && navy.spent != null">
+            <dt>Of which submarine spending</dt><dd>{{ amount(navy.spent * navy.plan.includedSubmarineShare, profile) }}</dd>
+          </div>
+          <div v-if="fleet?.observedOn">
+            <dt>Fleet reference</dt>
+            <dd><a :href="fleet.source" target="_blank" rel="noopener noreferrer">{{ fleet.observedOn }}</a></dd>
+          </div>
+        </dl>
+        <table v-if="profile.navalInventory.length > 1" aria-label="Fleet history">
+          <thead><tr><th scope="col">Date</th><th scope="col">Surface fleet</th><th scope="col">Aircraft carriers</th><th scope="col">Submarines</th></tr></thead>
+          <tbody>
+            <tr v-for="inventory in profile.navalInventory" :key="inventory.effectiveOn">
+              <th scope="row">{{ inventory.effectiveOn }}</th>
+              <td>{{ count(inventory.surfaceFleet) }}</td><td>{{ count(inventory.aircraftCarriers) }}</td><td>{{ count(inventory.submarines) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
       <template v-if="profile.defense?.composition">
         <h3>Service branches</h3>
         <details v-for="service in profile.defense.composition.services" :key="service.plan.branch" class="security-relation">
@@ -315,12 +343,6 @@ async function showDay(date: string) {
           <dl>
             <div><dt>Reserves</dt><dd>{{ count(service.plan.reserves) }}</dd></div>
             <div v-if="service.plan.branch === 'Land'"><dt>Of which infantry</dt><dd>{{ count(service.plan.infantry) }}</dd></div>
-            <template v-if="service.plan.branch === 'Navy'">
-              <div><dt>Surface fleet</dt><dd>{{ count(service.plan.surfaceFleet) }}</dd></div>
-              <div><dt>Submarines</dt><dd>{{ count(service.plan.submarines, service.plan.submarineEvidence) }}</dd></div>
-              <div><dt>Of which submarine personnel</dt><dd>{{ count(service.plan.submarinePersonnel, service.plan.submarineEvidence) }}</dd></div>
-              <div v-if="service.plan.includedSubmarineShare != null"><dt>Included submarine spending</dt><dd>{{ amount(service.spent == null ? null : service.spent * service.plan.includedSubmarineShare, profile) }}</dd></div>
-            </template>
             <div v-if="service.plan.branch === 'Air'"><dt>Aircraft</dt><dd>{{ count(service.plan.aircraft) }}</dd></div>
             <div v-if="service.plan.branch === 'Strategic'"><dt>Public status</dt><dd>{{ service.plan.strategicStatus ?? 'Unknown' }}</dd></div>
             <div><dt>Approved</dt><dd>{{ amount(service.approved, profile) }} · {{ percent.format(service.plan.budgetShare) }}</dd></div>

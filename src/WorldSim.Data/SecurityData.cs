@@ -67,6 +67,21 @@ internal static class SecurityData
                 item.BudgetShare is { } share && !Between(share, 0, 1) || !Between(item.OpeningReadiness, 0, 100)))
             throw new InvalidDataException("Invalid opening defense records.");
 
+        var inventoryDates = new HashSet<(string Country, DateOnly On)>();
+        foreach (var item in security.NavalInventories ?? [])
+        {
+            if (!governments.Contains(item.CountryId) || !security.Defense.Any(force => force.CountryId == item.CountryId) ||
+                !inventoryDates.Add((item.CountryId, item.EffectiveOn)) || item.EffectiveOn < scenario.Start ||
+                item.EffectiveOn.Year >= 9999 || item.ObservedOn > item.EffectiveOn ||
+                item.SurfaceFleet is < 0 || item.Submarines is < 0 || item.AircraftCarriers is < 0 ||
+                item.AircraftCarriers > item.SurfaceFleet ||
+                item is { SurfaceFleet: null, Submarines: null, AircraftCarriers: null } ||
+                item.Evidence is not (EvidenceStatus.Reported or EvidenceStatus.Estimated) ||
+                string.IsNullOrWhiteSpace(item.Source) ||
+                scenario.Map != "fiction" && (!Uri.TryCreate(item.Source, UriKind.Absolute, out var url) || url.Scheme != Uri.UriSchemeHttps))
+                throw new InvalidDataException($"Invalid naval inventory for {item.CountryId}.");
+        }
+
         foreach (var defense in security.Defense)
         {
             if (defense.Mobilization is { } policy && (defense.ActivePersonnel is not > 0 || defense.Reserves is null ||
