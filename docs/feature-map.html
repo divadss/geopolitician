@@ -1,0 +1,1346 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa funkcí · World 2000</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --base: #0c131e;
+      --panel: #121d2b;
+      --raised: #192738;
+      --field: #101927;
+      --border: #2a3d50;
+      --muted-border: #203143;
+      --text: #ebf2fa;
+      --muted: #a5b7c9;
+      --cyan: #7bdcdb;
+      --green: #83dcb8;
+      --amber: #ffcd8b;
+      --blue: #a1c8ff;
+      --violet: #c8b3fb;
+      --red: #ffab9d;
+      --radius: 12px;
+      font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--text); background: var(--base); }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.7rem, 3vw, 2.45rem); letter-spacing: -.055em; line-height: 1.06; }
+    h2 { font-size: 1rem; letter-spacing: -.015em; }
+    h3 { font-size: .94rem; }
+    a { color: var(--cyan); text-underline-offset: .2em; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .48; cursor: default; }
+    button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible,
+    select:focus-visible, textarea:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    input, select, textarea {
+      width: 100%; min-width: 0; padding: 8px 10px; border: 1px solid var(--border);
+      border-radius: 7px; background: var(--field);
+    }
+    textarea { resize: vertical; }
+    code { color: var(--blue); overflow-wrap: anywhere; }
+    .muted, .hint { color: var(--muted); }
+    .hint { font-size: .82rem; }
+    .spaced { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: .35rem; padding: .48rem .78rem;
+      border-radius: 8px; border: 1px solid var(--border); background: var(--raised); text-decoration: none; font-weight: 600;
+    }
+    .button:hover { border-color: var(--cyan); }
+    .button.primary { background: var(--cyan); color: #0e222a; border-color: transparent; }
+    .button.small { padding: .32rem .55rem; font-size: .82rem; }
+    .button.danger { color: var(--red); }
+    .top {
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(ellipse at 30% 0%, #213847 0%, #152334 45%, #111a28 100%);
+    }
+    .top-inner { max-width: 1740px; margin: auto; padding: 1.5rem 1.8rem; align-items: end; }
+    .brand { display: flex; align-items: center; gap: .75rem; margin-bottom: .6rem; color: var(--cyan); font-weight: 680; }
+    .brand-mark {
+      display: grid; place-items: center; width: 2rem; height: 2rem; border: 1px solid #47717e;
+      border-radius: 7px; background: #19313f; color: var(--cyan);
+    }
+    .top p { margin-top: .5rem; color: var(--muted); }
+    .top-actions { display: grid; justify-items: end; gap: .45rem; }
+    .file-menu { position: relative; }
+    .file-menu summary { list-style: none; cursor: pointer; }
+    .file-menu summary::-webkit-details-marker { display: none; }
+    .file-menu nav {
+      position: absolute; z-index: 4; right: 0; top: calc(100% + 6px); min-width: 170px; padding: .5rem;
+      display: grid; gap: .4rem; border: 1px solid var(--border); border-radius: 9px;
+      background: var(--panel); box-shadow: 0 10px 24px #0006;
+    }
+    .layout {
+      display: grid; grid-template-columns: minmax(225px, .75fr) minmax(0, 2.35fr) minmax(265px, .95fr);
+      gap: .9rem; max-width: 1740px; margin: 0 auto; padding: 1rem 1.3rem 1.4rem; align-items: start;
+    }
+    .panel { border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); min-width: 0; overflow: hidden; }
+    .panel-head { padding: .9rem 1rem; border-bottom: 1px solid var(--muted-border); }
+    .panel-body { padding: 1rem; }
+    .tree-controls { display: grid; gap: .5rem; margin-top: .75rem; }
+    .tree-actions { display: flex; gap: .5rem; margin-top: .65rem; }
+    .flat {
+      text-align: left; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: .18rem .28rem;
+      color: var(--muted);
+    }
+    .flat:hover { color: var(--text); }
+    .tree { padding: .55rem .65rem 1rem; }
+    .tree, .inspector-scroll { max-height: calc(100vh - 295px); overflow: auto; scrollbar-color: #3b5064 transparent; }
+    .tree ul { margin: 0; padding: 0; list-style: none; }
+    .tree ul ul { margin-left: .78rem; padding-left: .45rem; border-left: 1px solid var(--border); }
+    .tree-row { display: flex; align-items: center; gap: .18rem; margin-bottom: .1rem; }
+    .tree > ul > li + li { margin-top: .28rem; }
+    .branch-toggle { width: 1.35rem; flex: 0 0 1.35rem; text-align: center; }
+    .branch-space { width: .32rem; flex: 0 0 .32rem; }
+    .tree-node {
+      display: flex; gap: .5rem; align-items: center; flex: 1; min-width: 0; padding: .39rem .45rem;
+      border: 1px solid transparent; border-radius: 7px; background: transparent; text-align: left; font-size: .86rem;
+    }
+    .tree-node:hover { background: #1b2b3b; }
+    .tree-node[aria-current="true"] { border-color: #467280; background: #1c3644; color: #d3ffff; }
+    .tree-node .name { flex: 1; overflow-wrap: anywhere; }
+    .branch > .tree-row .name { font-weight: 650; }
+    .dot { width: .49rem; height: .49rem; border-radius: 50%; flex: 0 0 .49rem; background: var(--muted); }
+    [data-state="live"] { --state: var(--green); }
+    [data-state="partial"] { --state: var(--blue); }
+    [data-state="lab"] { --state: var(--amber); }
+    [data-state="evidence"] { --state: var(--violet); }
+    [data-state="planned"] { --state: var(--muted); }
+    .dot[data-state] { background: var(--state); }
+    .status-tag { font-size: .75rem; display: inline-block; padding: .16rem .45rem; border-radius: 5px;
+      color: var(--state); background: color-mix(in srgb, var(--state) 10%, transparent); }
+    .count { color: var(--muted); font-size: .76rem; font-variant-numeric: tabular-nums; }
+    .map-head { display: grid; gap: .7rem; }
+    .map-tools { flex-wrap: wrap; }
+    .map-tools .mode { display: flex; gap: .22rem; }
+    .mode button[aria-pressed="true"] { color: var(--cyan); background: #1a3440; border-color: #38606a; }
+    .trail { color: var(--muted); font-size: .82rem; }
+    .trail button { font-size: inherit; }
+    .graph {
+      position: relative; min-height: 250px; padding: 1.05rem .95rem 1.2rem; isolation: isolate;
+      background: radial-gradient(circle, #34465b 1px, transparent 1px) 1px 5px / 17px 17px, #0f1926;
+    }
+    .diagram {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr);
+      align-items: center; gap: clamp(.85rem, 2.2vw, 2.5rem); position: relative; z-index: 1;
+    }
+    .graph canvas { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+    .lane { display: grid; gap: .65rem; min-width: 0; }
+    .lane h3 { color: #b7c7d7; font-size: .77rem; font-weight: 670; }
+    .lane h3 span { color: var(--muted); }
+    .graph-card {
+      display: grid; gap: .18rem; width: 100%; min-width: 0; min-height: 56px; padding: .55rem .64rem;
+      border: 1px solid #35495e; border-radius: 8px; background: var(--raised); text-align: left; overflow-wrap: anywhere;
+    }
+    .graph-card:hover { border-color: var(--cyan); background: #203549; }
+    .graph-card strong { font-size: .86rem; line-height: 1.25; }
+    .graph-card small { color: var(--muted); font-size: .72rem; }
+    .focus-card {
+      display: grid; gap: .55rem; border: 1px solid #568c91; border-radius: 12px; padding: .9rem .75rem;
+      min-height: 120px; background: linear-gradient(150deg, #22414b, #1a2e3c); box-shadow: 0 0 0 4px #60d1ce15;
+      overflow-wrap: anywhere;
+    }
+    .focus-card strong { font-size: clamp(1rem, 1.35vw, 1.3rem); line-height: 1.24; }
+    .focus-card .status-tag { justify-self: start; }
+    .chain-toolbar { padding: .65rem .95rem; border-top: 1px solid var(--muted-border); }
+    .chain-toolbar .actions { gap: .4rem; }
+    .chain-choice { border-color: #31465b; background: #142337; font-size: .79rem; }
+    .legend { padding: .7rem .95rem; display: flex; flex-wrap: wrap; gap: .42rem .85rem; border-top: 1px solid var(--muted-border); }
+    .legend span { display: inline-flex; align-items: center; gap: .27rem; font-size: .74rem; color: var(--muted); }
+    .effect { font-weight: 750; color: var(--effect, var(--text)); }
+    [data-effect="up"] { --effect: var(--green); }
+    [data-effect="down"] { --effect: var(--red); }
+    [data-effect="gate"] { --effect: var(--amber); }
+    [data-effect="flow"] { --effect: var(--blue); }
+    [data-effect="context"] { --effect: var(--violet); }
+    [data-effect="mixed"] { --effect: var(--cyan); }
+    .chain-view { padding: 1rem; display: grid; gap: .75rem; }
+    .chain-view ol { padding: 0; margin: 0; list-style: none; display: grid; gap: .55rem; }
+    .chain-view li { padding: .64rem .75rem; border-radius: 7px; border: 1px solid var(--muted-border); background: var(--field); }
+    .chain-view li p { margin-top: .3rem; color: var(--muted); font-size: .83rem; }
+    .chain-title { align-items: start; }
+    .chain-title strong { display: block; }
+    .edge-title { padding: 0; color: var(--text); font-weight: 650; }
+    .inspector-scroll { max-height: calc(100vh - 205px); }
+    .inspector-top { display: grid; gap: .55rem; padding: .85rem 1rem; border-bottom: 1px solid var(--muted-border); }
+    .inspector-top h3 { font-size: 1.23rem; line-height: 1.26; }
+    .inspector-top p { color: var(--muted); font-size: .92rem; }
+    .scope, .sources { margin: 0; font-size: .82rem; }
+    .sources { padding-left: .95rem; }
+    .meta { display: flex; align-items: center; flex-wrap: wrap; gap: .48rem; }
+    .link-list { padding: .78rem 1rem; }
+    .link-list h3 { margin-bottom: .48rem; }
+    .link-list ul { display: grid; gap: .5rem; list-style: none; padding: 0; margin: 0; }
+    .link-item { padding: .48rem .55rem; border: 1px solid var(--muted-border); border-radius: 7px; background: var(--field); }
+    .link-item .effect { display: inline-block; min-width: 1.35rem; }
+    .link-item p { color: var(--muted); font-size: .81rem; margin-top: .2rem; overflow-wrap: anywhere; }
+    .link-item .horizon { color: #a8c0d8; font-size: .75rem; margin-top: .31rem; }
+    .link-node { color: var(--text); padding: 0; font-weight: 620; overflow-wrap: anywhere; }
+    .link-item .spaced { align-items: start; }
+    .empty { color: var(--muted); font-size: .88rem; padding: .5rem; }
+    dialog {
+      color: var(--text); background: var(--panel); border: 1px solid #395569; border-radius: var(--radius);
+      padding: 0; width: min(590px, calc(100% - 1.5rem)); max-height: calc(100% - 1.5rem);
+    }
+    dialog::backdrop { background: #030811cc; }
+    dialog form { display: grid; gap: .8rem; padding: 1.05rem; }
+    dialog form label { display: grid; gap: .23rem; color: var(--muted); font-size: .85rem; }
+    dialog .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+    dialog .form-status { color: var(--red); font-size: .84rem; }
+    dialog .foot { display: flex; gap: .45rem; justify-content: flex-end; flex-wrap: wrap; }
+    dialog .danger { margin-right: auto; }
+    #notification { min-height: 1.25rem; text-align: right; }
+    #notification[data-error="true"] { color: var(--red); }
+    .visually-hidden { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+
+    @media (max-width: 1150px) {
+      .layout { grid-template-columns: minmax(200px, 1fr) minmax(0, 2.65fr); }
+      .inspector { grid-column: 2; }
+      .inspector-scroll { max-height: none; }
+      .layout > nav { grid-row: span 2; }
+    }
+    @media (max-width: 720px) {
+      .top-inner { padding: 1.1rem; display: grid; align-items: start; }
+      .top-actions { justify-items: start; }
+      #notification { text-align: left; }
+      .layout { grid-template-columns: 1fr; padding: .75rem; }
+      .inspector { grid-column: auto; }
+      .layout > nav { grid-row: auto; }
+      .tree { max-height: 270px; }
+      .diagram { gap: .5rem; }
+      .graph-card { padding: .38rem; }
+      .graph-card strong { font-size: .73rem; }
+      .focus-card { padding: .5rem; }
+    }
+    @media (max-width: 390px) {
+      .diagram { grid-template-columns: 1fr; }
+      .diagram .selected { grid-row: 1; }
+      .graph canvas { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner spaced">
+      <div>
+        <div class="brand"><span class="brand-mark" aria-hidden="true">⌘</span> World 2000</div>
+        <h1>Mapa funkcí</h1>
+        <p>Mechaniky, statistiky a dohody v jedné simulaci.</p>
+      </div>
+      <div class="top-actions">
+        <div class="actions">
+          <button type="button" class="button primary" id="download-html">Stáhnout HTML</button>
+          <details class="file-menu" id="file-menu">
+            <summary class="button">Soubor <span aria-hidden="true">▾</span></summary>
+            <nav aria-label="Přenos katalogu">
+              <button type="button" class="button small" id="download-json">Stáhnout JSON</button>
+              <button type="button" class="button small" id="import-json">Načíst JSON</button>
+            </nav>
+          </details>
+          <input type="file" id="import-file" accept=".json,application/json" hidden>
+        </div>
+        <div id="notification" class="hint" role="status">Úpravy se ukládají v tomto prohlížeči.</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <nav class="panel" aria-labelledby="tree-title">
+      <div class="panel-head">
+        <div class="spaced"><h2 id="tree-title">Strom funkcí</h2><span class="count" id="tree-count"></span></div>
+        <div class="tree-controls">
+          <label class="visually-hidden" for="search">Hledat funkce</label>
+          <input type="search" id="search" placeholder="Hledat položku…">
+          <label class="visually-hidden" for="state-filter">Stav položky</label>
+          <select id="state-filter"><option value="">Všechny stavy</option></select>
+        </div>
+        <div class="tree-actions">
+          <button type="button" class="button small" id="new-node">Přidat položku</button>
+          <button type="button" class="flat hint" id="toggle-branches">Rozbalit vše</button>
+        </div>
+      </div>
+      <div class="tree" id="tree"></div>
+    </nav>
+
+    <section class="panel" aria-labelledby="map-title">
+      <div class="panel-head map-head">
+        <div class="spaced map-tools">
+          <div class="actions"><h2 id="map-title">Vazby v simulaci</h2><span class="count" id="link-count"></span></div>
+          <div class="mode" role="group" aria-label="Zobrazení vazeb">
+            <button type="button" class="button small" id="direct-mode" aria-pressed="true">Přímé vazby</button>
+            <button type="button" class="button small" id="path-mode" aria-pressed="false">Řetězce dopadů</button>
+          </div>
+        </div>
+        <div class="trail" id="trail" aria-label="Umístění ve stromu"></div>
+      </div>
+      <div class="graph" id="graph">
+        <canvas id="arrows" aria-hidden="true"></canvas>
+        <div class="diagram" id="diagram"></div>
+      </div>
+      <div class="chain-view" id="chain-view" hidden></div>
+      <div class="chain-toolbar">
+        <div class="actions" id="examples" aria-label="Příklady řetězců"></div>
+      </div>
+      <div class="legend" id="legend" aria-label="Význam typů vazeb"></div>
+    </section>
+
+    <aside class="panel inspector" aria-labelledby="detail-title">
+      <div class="panel-head spaced">
+        <h2 id="detail-title">Detail položky</h2>
+        <button type="button" class="button small" id="new-link">Přidat vazbu</button>
+      </div>
+      <div class="inspector-scroll" id="inspector"></div>
+    </aside>
+  </main>
+
+  <dialog id="node-dialog" aria-labelledby="node-dialog-title">
+    <form id="node-form">
+      <h2 id="node-dialog-title">Položka</h2>
+      <label>Název<input name="title" required maxlength="100" autofocus></label>
+      <div class="form-grid">
+        <label>Nadřazená položka<select name="parent"></select></label>
+        <label>Typ<select name="type"></select></label>
+        <label>Stav<select name="state"></select></label>
+        <label>Rozsah<input name="scope" placeholder="Např. region · měsíčně" maxlength="160"></label>
+      </div>
+      <label>Popis<textarea name="description" rows="4" maxlength="1400"></textarea></label>
+      <label>Zdroje v repozitáři, každý na vlastním řádku
+        <textarea name="sources" rows="3" placeholder="../src/WorldSim.Simulation/WorldEngine.cs" maxlength="1800"></textarea>
+      </label>
+      <p class="form-status" role="alert"></p>
+      <div class="foot">
+        <button type="button" class="button danger" id="delete-node">Odebrat položku</button>
+        <button type="button" class="button" data-close-dialog>Zrušit</button>
+        <button type="submit" class="button primary">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="link-dialog" aria-labelledby="link-dialog-title">
+    <form id="link-form">
+      <h2 id="link-dialog-title">Vazba</h2>
+      <div class="form-grid">
+        <label>Odkud<select name="from" required autofocus></select></label>
+        <label>Kam<select name="to" required></select></label>
+        <label>Účinek<select name="effect"></select></label>
+        <label>Stav vazby<select name="state"></select></label>
+      </div>
+      <label>Kdy se projeví<input name="timing" placeholder="Např. při měsíční uzávěrce" maxlength="160"></label>
+      <label>Pravidlo nebo podmínka<textarea name="note" rows="4" required maxlength="1400"></textarea></label>
+      <p class="form-status" role="alert"></p>
+      <div class="foot">
+        <button type="button" class="button danger" id="delete-link">Odebrat vazbu</button>
+        <button type="button" class="button" data-close-dialog>Zrušit</button>
+        <button type="submit" class="button primary">Uložit</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="application/json" id="catalog-data">
+{
+  "version": 1,
+  "nodes": [
+    {"id":"engine","parent":null,"title":"Svět a rozhraní","type":"group","state":"live","description":"Simulační čas, mapy, historie a informace pro pozorovatele.","scope":"Celý svět","sources":["ARCHITECTURE.md"]},
+    {"id":"economy","parent":null,"title":"Hospodářství a finance","type":"group","state":"live","description":"Regionální výroba, příjmy domácností, účetnictví státu a peníze.","scope":"Stát a region","sources":["ARCHITECTURE.md"]},
+    {"id":"finance","parent":"economy","title":"Rozpočet, měna a banky","type":"group","state":"partial","description":"Daně, rozpočet, měnová pravidla a finanční zprostředkování.","scope":"Stát a měnová oblast","sources":["M5.md"]},
+    {"id":"transport","parent":null,"title":"Energie, obchod a doprava","type":"group","state":"partial","description":"Fyzické dodávky, přepravní kapacita a jejich dopad na ceny a příjmy.","scope":"Region a přeshraniční vazba","sources":["ARCHITECTURE.md"]},
+    {"id":"people","parent":null,"title":"Obyvatelstvo a služby","type":"group","state":"partial","description":"Populace, přesuny, kapacity veřejných služeb a bezpečnost obyvatel.","scope":"Region a stát","sources":["ARCHITECTURE.md"]},
+    {"id":"politics","parent":null,"title":"Politika a instituce","type":"group","state":"live","description":"Volby, složení vlád, pravidla institucí a společenská odezva.","scope":"Stát a region","sources":["M2.md"]},
+    {"id":"diplomacy","parent":null,"title":"Diplomacie a smlouvy","type":"group","state":"partial","description":"Vztahy, členství, obchodní pravidla a dohody mezi aktéry.","scope":"Stát a mezinárodní vazba","sources":["M4.md"]},
+    {"id":"agreements","parent":"diplomacy","title":"Příměří, mír a území","type":"group","state":"live","description":"Dohody o ukončení bojů a účinné převody správy či území.","scope":"Konflikt a region","sources":["M4.md"]},
+    {"id":"defense","parent":null,"title":"Armáda a konflikty","type":"group","state":"partial","description":"Ozbrojené síly, mandáty, rozpočet, bitvy a omezení civilního života.","scope":"Stát a region","sources":["M4.md"]},
+    {"id":"deployment","parent":"defense","title":"Nasazení a kapacity","type":"group","state":"partial","description":"Přítomnost formací, financování a udržitelnost nasazení.","scope":"Stát a region","sources":["M4.md"]},
+    {"id":"growth","parent":null,"title":"Dlouhodobý vývoj","type":"group","state":"partial","description":"Technologie, migrace, krize a obnova.","scope":"Stát a region","sources":["M5.md"]},
+    {"id":"data","parent":null,"title":"Historické podklady","type":"group","state":"partial","description":"Původ, kalibrace a pokrytí vstupních dat World 2000.","scope":"Vstupy scénáře","sources":["DATA.md"]},
+    {"id":"calendar","parent":"engine","title":"Simulační čas a uzávěrky","type":"mechanic","state":"live","description":"Simulace postupuje po dnech. Měsíční účetnictví se potvrzuje na začátku následujícího měsíce.","scope":"Den · měsíční uzávěrka","sources":["ARCHITECTURE.md","../src/WorldSim.Simulation/WorldEngine.cs"]},
+    {"id":"atlas","parent":"engine","title":"Atlas a tematické mapy","type":"mechanic","state":"live","description":"Mapy vybírají stát nebo region a zobrazují jeho ukazatele, hranice, infrastrukturu a živé vrstvy.","scope":"Mapa · ADM1 a státy","sources":["M3.md","../web/src/MapCanvas.vue"]},
+    {"id":"history","parent":"engine","title":"Snímky a historie běhu","type":"mechanic","state":"live","description":"Roční kontrolní body uchovávají výsledky. Denní historie regionálních bitev je v samostatném deníku.","scope":"Roční snímek · denní kronika","sources":["ARCHITECTURE.md"]},
+    {"id":"dispatches","parent":"engine","title":"Zprávy a příčiny změn","type":"mechanic","state":"live","description":"Události z denních pravidel a uzávěrek se zapisují se stabilními ID. Vybrané výsledky odkazují na svou příčinu.","scope":"Stát a region · po potvrzení změny","sources":["SPECIFICATION.md","ARCHITECTURE.md"]},
+    {"id":"events","parent":"engine","title":"Katalog 60 událostí","type":"data","state":"partial","description":"Server importuje a ověřuje definice. Vyhodnocení celého katalogu v živém běhu je otevřená část M5.","scope":"Podle typu události","sources":["STATUS.md","../src/WorldSim.Data/EventCatalog.cs"]},
+    {"id":"branches","parent":"engine","title":"Alternativní větve běhu","type":"mechanic","state":"planned","description":"Samostatně pokračovat z minulého stavu a porovnat výsledek s původním během. Roční archiv již existuje.","scope":"Plán M6","sources":["STATUS.md","SPECIFICATION.md"]},
+    {"id":"accounts","parent":"engine","title":"Sdílené světy a hráčské zásahy","type":"mechanic","state":"planned","description":"Účty, oprávnění a kreditní zásahy tvoří navazující etapy M7 a M8.","scope":"Plán M7–M8","sources":["SPECIFICATION.md"]},
+    {"id":"production","parent":"economy","title":"Výroba a služby","type":"mechanic","state":"live","description":"Výstup průmyslu omezují práce, kapitál, energie a objednávky. Služby se účtují podle skutečně dodaného objemu.","scope":"Region · měsíčně","sources":["ARCHITECTURE.md","../src/WorldSim.Simulation/RegionalEconomy.cs"]},
+    {"id":"jobs","parent":"economy","title":"Pracovní místa a zaměstnanost","type":"indicator","state":"live","description":"Odvětví vykazují pracovní místa a odpracované hodiny. Státní míra zaměstnanosti používá váhy pracovní síly.","scope":"Region a stát · měsíčně","sources":["ARCHITECTURE.md"]},
+    {"id":"wages","parent":"economy","title":"Mzdy a příjmy domácností","type":"indicator","state":"live","description":"Domácnostem plynou mzdy a další příjmy. Daně, transfery a úspory ovlivňují dostupný rozpočet.","scope":"Region · měsíčně","sources":["../src/WorldSim.Simulation/RegionalEconomy.cs"]},
+    {"id":"prices","parent":"economy","title":"Ceny a inflace","type":"indicator","state":"live","description":"Ceny reagují na poměr poptávky a nabídky. Index cen vstupuje do kupní síly a měnového vypořádání.","scope":"Region a měnová oblast · měsíčně","sources":["ARCHITECTURE.md"]},
+    {"id":"purchasing","parent":"economy","title":"Kupní síla domácností","type":"indicator","state":"live","description":"Je odvozena z disponibilního příjmu a spotřebitelských cen oproti výchozí hodnotě.","scope":"Region · měsíčně","sources":["../src/WorldSim.Simulation/RegionalEconomy.cs"]},
+    {"id":"gdp","parent":"economy","title":"HDP a HDP na obyvatele","type":"indicator","state":"live","description":"HDP má výrobní a výdajový výpočet. Na mapě je reálný produkt na obyvatele v referenčních cenách a kurzech.","scope":"Region a stát · měsíčně","sources":["ARCHITECTURE.md"]},
+    {"id":"investment","parent":"economy","title":"Fixní investice a produktivní kapitál","type":"mechanic","state":"live","description":"Dodané investiční statky zvyšují kapitál. Běžné opotřebení a škody ve válce jej snižují.","scope":"Region · měsíčně","sources":["ARCHITECTURE.md","../src/WorldSim.Simulation/RegionalEconomy.cs"]},
+    {"id":"tax","parent":"finance","title":"Daně a daňový základ","type":"mechanic","state":"live","description":"Daň z příjmů a prodeje se odvozuje ze skutečného základu. Základ se přizpůsobuje změnám sazby se zpožděním.","scope":"Stát a region · měsíčně","sources":["ARCHITECTURE.md"]},
+    {"id":"budget","parent":"finance","title":"Rozpočet a státní pokladna","type":"indicator","state":"live","description":"Příjmy, veřejná spotřeba, transfery a úroky určují fiskální výsledek a financování.","scope":"Stát · měsíčně","sources":["ARCHITECTURE.md"]},
+    {"id":"debt","parent":"finance","title":"Veřejný dluh a úroky","type":"indicator","state":"live","description":"Schodek nejprve kryje dostupná pokladna a poté dluh. Přebytek může dluh splácet.","scope":"Stát · měsíčně","sources":["ARCHITECTURE.md"]},
+    {"id":"currency","parent":"finance","title":"Měna, kurz a měnová politika","type":"mechanic","state":"partial","description":"Model pracuje s kurzem, sazbou a měnovou oblastí. Historické měnové přechody mají různý rozsah simulace a kalibrace.","scope":"Měnová oblast · měsíc a datum přechodu","sources":["ARCHITECTURE.md","M3.md"]},
+    {"id":"currency-union","parent":"finance","title":"Měnová unie","type":"treaty","state":"live","description":"Členové měnové oblasti sdílejí jednu sazbu a kurz. Příslušnost může změnit datovaný vstup.","scope":"Mezistátní pravidlo · podle účinnosti","sources":["ARCHITECTURE.md","../src/WorldSim.Simulation/WorldEngine.cs"]},
+    {"id":"bank","parent":"finance","title":"Bankovní likvidita a úvěry","type":"mechanic","state":"partial","description":"V nastavených zemích bilance sledují úvěry, vklady, likviditu a kapitál. Historický výchozí stav je kalibrován například pro Česko.","scope":"Stát · měsíčně","sources":["M5.md","../src/WorldSim.Simulation/BankingModel.cs"]},
+    {"id":"bank-support","parent":"finance","title":"Likviditní pomoc a rekapitalizace","type":"mechanic","state":"lab","description":"Centrální banka může půjčit proti zajištění. Pokladna může po schválení pořídit kapitálový podíl s odděleným účetním zápisem.","scope":"Fiktivní laboratoř · měsíčně","sources":["M5.md"]},
+    {"id":"energy","parent":"transport","title":"Energetická bilance","type":"indicator","state":"live","description":"Výroba, dovozy, vývozy a zásoby se vypořádají společně. Domácnosti mají přednost před průmyslem.","scope":"Region · měsíčně","sources":["ARCHITECTURE.md"]},
+    {"id":"energy-trade","parent":"transport","title":"Dodávky energie","type":"mechanic","state":"live","description":"Účtují se skutečně dodané objemy podle smluv, omezení a přepravní kapacity. Obě strany toku sdílejí referenční cenu.","scope":"Směrovaná regionální vazba · měsíčně","sources":["ARCHITECTURE.md","../src/WorldSim.Simulation/WorldEngine.cs"]},
+    {"id":"food","parent":"transport","title":"Sklizeň, zásoby a ceny potravin","type":"mechanic","state":"partial","description":"Zásoby a sklizeň přednostně pokrývají místní potřebu. Vývoz vzniká z přebytků, dovoz míří do oblastí s nedostatkem.","scope":"Nastavené regiony · měsíčně a sezonní sklizeň","sources":["ARCHITECTURE.md","../src/WorldSim.Simulation/FoodMarket.cs"]},
+    {"id":"terminal","parent":"transport","title":"Kapacita civilních terminálů","type":"mechanic","state":"lab","description":"Přístavy a letiště sdílejí kapacitu mezi trasami. Příjem i odeslání zatěžují kapacitu ve své kategorii.","scope":"Fiktivní scénáře s terminály · měsíčně","sources":["ARCHITECTURE.md","../src/WorldSim.Simulation/CivilTransportNetwork.cs"]},
+    {"id":"delay","parent":"transport","title":"Odložená energie","type":"mechanic","state":"lab","description":"Nevypravený objem zůstává u vývozce. Část čekajících smluv lze vypořádat po uvolnění kapacity z dostupného přebytku.","scope":"Fiktivní laboratoř · další uzávěrky","sources":["M4.md","../src/WorldSim.Simulation/CivilTransportNetwork.cs"]},
+    {"id":"receipts","parent":"transport","title":"Objem přepravy a hrubé příjmy","type":"indicator","state":"lab","description":"Terminál ukazuje potvrzený průtok, běžnou kapacitu, ekvivalentní prodlevu a odhad výpadku hrubých příjmů v referenčních cenách.","scope":"Přepravní vazba · měsíčně","sources":["M4.md","../src/WorldSim.Simulation/CivilTransportNetwork.cs"]},
+    {"id":"travel","parent":"transport","title":"Cestující, jízdné a cestovní ruch","type":"mechanic","state":"partial","description":"Trasy se vypořádají podle poptávky, sedadel, lůžek, služeb a rozpočtu cestujících. Jízdné dostává konkrétní provozovatel.","scope":"Nastavené regiony · měsíčně","sources":["ARCHITECTURE.md","../src/WorldSim.Simulation/TourismMarket.cs"]},
+    {"id":"population","parent":"people","title":"Počet a rozmístění obyvatel","type":"indicator","state":"live","description":"Počty vycházejí z regionů. Bilance zohledňuje přirozený vývoj, přesuny a ve scénářích také doložené ztráty.","scope":"Region a stát · denní změny a měsíční bilance","sources":["M4.md","../src/WorldSim.Core/Security.cs"]},
+    {"id":"births","parent":"people","title":"Narození a běžná úmrtí","type":"indicator","state":"partial","description":"Měsíční bilance počítá s výchozí oblastní sazbou a aktuální populací. Místní sazby jsou doložené pro část regionů.","scope":"Region · měsíčně","sources":["M4.md","DATA.md"]},
+    {"id":"labor","parent":"people","title":"Civilní pracovní síla","type":"indicator","state":"live","description":"Výchozí podíl pracovní síly se přepočítává podle přítomného obyvatelstva a dostupnosti lidí pro civilní práci.","scope":"Region · měsíčně","sources":["../src/WorldSim.Simulation/RegionalEconomy.cs"]},
+    {"id":"services","parent":"people","title":"Veřejné služby","type":"mechanic","state":"partial","description":"Rozpočty, pracovníci a fyzické kapacity určují dostupný objem služeb v nastavených regionech.","scope":"Region · měsíčně a podle typu služby","sources":["ARCHITECTURE.md"]},
+    {"id":"school","parent":"people","title":"Školní kapacita a přístup ke vzdělání","type":"indicator","state":"lab","description":"Roční přijímání žáků omezují financovaná místa, kapacity a pracovníci. Přijaté počty zůstávají do dalšího cyklu.","scope":"Fiktivní scénáře · září","sources":["ARCHITECTURE.md"]},
+    {"id":"care","parent":"people","title":"Zdravotní péče a předání pacientů","type":"mechanic","state":"lab","description":"Místní péče dostává přednost. Další pacienty mohou převzít poskytovatelé s volnou kapacitou a dostupným spojením.","scope":"Nastavené regiony · měsíčně","sources":["ARCHITECTURE.md","../src/WorldSim.Simulation/PublicServiceModel.cs"]},
+    {"id":"displacement","parent":"people","title":"Vysídlení a návraty","type":"mechanic","state":"partial","description":"Model přesune obyvatele mezi původní a hostitelskou oblastí. Návrat závisí na klidu a nastavených kapacitách.","scope":"Zasažené regiony · denní stav","sources":["M4.md","../src/WorldSim.Simulation/ConflictImpacts.cs"]},
+    {"id":"safety","parent":"people","title":"Kriminalita, policie a soudy","type":"mechanic","state":"partial","description":"Model odděluje výskyt, oznámení a evidenci a sleduje kapacitu policie a soudů. Výchozí sazby jsou místy ilustrativní.","scope":"Především stát · měsíční výkazy","sources":["M2.md"]},
+    {"id":"support","parent":"politics","title":"Spokojenost a podpora vlády","type":"indicator","state":"live","description":"Kupní síla, nedostatek energie a regionální spokojenost vstupují do hodnocení podpory vlády.","scope":"Region a stát · měsíčně","sources":["../src/WorldSim.Simulation/RegionalEconomy.cs","../src/WorldSim.Simulation/WorldEngine.cs"]},
+    {"id":"election","parent":"politics","title":"Volby a nástupnictví","type":"mechanic","state":"live","description":"Volby a předání úřadu se řídí pravidly scénáře. Výsledky ovlivňuje model preferencí a politické podpory.","scope":"Stát a volební region · podle kalendáře","sources":["M2.md"]},
+    {"id":"assembly","parent":"politics","title":"Mandáty, koalice a důvěra","type":"mechanic","state":"live","description":"Hlasy se převádějí na mandáty. Koaliční většina, dohody o důvěře a jejich ztráta ovlivňují složení kabinetu.","scope":"Stát · volby a politické události","sources":["M2.md"]},
+    {"id":"government","parent":"politics","title":"Vláda a její pravomoci","type":"mechanic","state":"live","description":"Sleduje úřady, vládu s důvěrou, úřednické vedení a skutečný výkon státních pravomocí.","scope":"Stát · denně","sources":["M2.md"]},
+    {"id":"reforms","parent":"politics","title":"Institucionální reformy","type":"mechanic","state":"live","description":"Rozlišují schválení, účinnost a postupný přechod k vykonávaným pravidlům. Mohou měnit financování či vlastnictví.","scope":"Stát · rozhodnutí a postupná změna","sources":["M2.md","../src/WorldSim.Simulation/InstitutionCalendar.cs"]},
+    {"id":"civic","parent":"politics","title":"Protesty, stávky a závazky","type":"mechanic","state":"partial","description":"Sledují se shromáždění, reakce vlády, dohody a kontrola jejich plnění. Stávky mají evidenci absence.","scope":"Stát a region · podle události","sources":["M2.md","../src/WorldSim.Simulation/CivicAccounting.cs"]},
+    {"id":"relations","parent":"diplomacy","title":"Bilaterální vztahy a krize","type":"mechanic","state":"live","description":"Každá strana může vnímat tentýž spor jinak. Napětí, očekávání a náklady eskalace vstupují do rozhodování.","scope":"Dvojice států · podle krize","sources":["M4.md","../src/WorldSim.Simulation/CrisisDiplomacy.cs"]},
+    {"id":"deterrence","parent":"diplomacy","title":"Odstrašení a riziko eskalace","type":"mechanic","state":"partial","description":"Veřejné postavení a záruky mění vnímané politické náklady eskalace. Historické pokrytí je dílčí.","scope":"Stát a spor · revize rizika","sources":["M4.md"]},
+    {"id":"guarantee","parent":"diplomacy","title":"Bezpečnostní záruky","type":"treaty","state":"partial","description":"Směrované a datované závazky poskytovatele vůči příjemci mají vlastní věrohodnost a účinnost.","scope":"Dvojice států · datum účinnosti","sources":["M4.md"]},
+    {"id":"npt","parent":"diplomacy","title":"NPT a jaderný smluvní status","type":"treaty","state":"partial","description":"Eviduje účast na smlouvě odděleně od veřejného postavení. Podrobnost historických a živých vazeb se liší.","scope":"Stát · datovaný podklad","sources":["M3.md","M4.md"]},
+    {"id":"organizations","parent":"diplomacy","title":"Organizace, členství a hlasování","type":"mechanic","state":"partial","description":"Datovaná členství mění hlasovací oprávnění a vybrané diplomatické možnosti. Přijaté návrhy mají určené následky.","scope":"Stát v organizaci · datum účinnosti","sources":["M4.md"]},
+    {"id":"mediation","parent":"diplomacy","title":"Mediace a konzultace","type":"mechanic","state":"live","description":"Dostupný prostředník nebo schválené dobré služby mohou zvýšit ochotu jednat.","scope":"Konkrétní spor · datum nebo týdenní revize","sources":["M4.md"]},
+    {"id":"wto","parent":"diplomacy","title":"Členství ve WTO","type":"treaty","state":"partial","description":"Účinné členství otevírá přístup ke konzultacím a k řízení o obchodním sporu.","scope":"Stát · datum účinnosti","sources":["M4.md"]},
+    {"id":"trade-case","parent":"diplomacy","title":"Obchodní spor a kontrola plnění","type":"mechanic","state":"lab","description":"Fiktivní řízení pokrývá konzultace, panel, odvolání, přijetí a kontrolu plnění. Historické případy mají vlastní časovou osu.","scope":"Dvojice členů · procesní lhůty","sources":["M4.md"]},
+    {"id":"sanctions","parent":"diplomacy","title":"Obchodní sankce","type":"mechanic","state":"partial","description":"Datované rozhodnutí omezuje určené komerční energetické nebo potravinové toky. U humanitární pomoci platí vlastní pravidla.","scope":"Obchodní vazba · účinnost a uzávěrka","sources":["M4.md","../src/WorldSim.Simulation/EnergySanctions.cs"]},
+    {"id":"aid","parent":"diplomacy","title":"Humanitární potravinová pomoc","type":"mechanic","state":"partial","description":"Slib se stává dodávkou až při souhlasu příjemce a dostupnosti zásob a distribuční kapacity.","scope":"Dárce a příjemce · měsíčně","sources":["M4.md","../src/WorldSim.Simulation/HumanitarianAid.cs"]},
+    {"id":"basing","parent":"diplomacy","title":"Dohoda o zahraniční přítomnosti","type":"treaty","state":"lab","description":"Datovaný souhlas umožní přítomnost v cizím regionu. Model při přesunu ověřuje jeho platnost a správu území.","scope":"Stát a hostitelský region · v době přesunu","sources":["M4.md","../src/WorldSim.Core/ArmyFormations.cs"]},
+    {"id":"ceasefire","parent":"agreements","title":"Příměří","type":"treaty","state":"live","description":"Dohoda má územní působnost a dobu platnosti. Může pozastavit konkrétní bitvu i během pokračující války.","scope":"Konflikt nebo vybraný region · účinnost","sources":["M4.md","../src/WorldSim.Simulation/CeasefireNegotiations.cs"]},
+    {"id":"peace","parent":"agreements","title":"Mírová dohoda","type":"treaty","state":"live","description":"Ukončuje ozbrojenou epizodu. Může obnovit původní kontrolu, změnit civilní správu nebo schválit postoupení území.","scope":"Konflikt a region · účinnost","sources":["M4.md"]},
+    {"id":"administration","parent":"agreements","title":"Správa, suverenita a účty regionu","type":"mechanic","state":"live","description":"Rozlišuje správce, suveréna a fiskální příslušnost. Při převodu účtů se používá měsíční hranice.","scope":"Region · datum změny a uzávěrka","sources":["M4.md","../src/WorldSim.Simulation/AdministrationCalendar.cs"]},
+    {"id":"forces","parent":"deployment","title":"Personál a složky armády","type":"indicator","state":"partial","description":"Evidence rozlišuje aktivní personál, zálohy, složky a regionální přítomnost. Regionální historické odhady mají různou kvalitu.","scope":"Stát a region · denní stav","sources":["M4.md"]},
+    {"id":"defense-budget","parent":"deployment","title":"Rozpočet obrany a provoz","type":"indicator","state":"live","description":"Schválené a skutečné výdaje se sledují po složkách. Mzdy, provoz a investice mají oddělené položky.","scope":"Stát · měsíčně","sources":["M4.md","../src/WorldSim.Simulation/MilitaryAccounting.cs"]},
+    {"id":"mandate","parent":"deployment","title":"Civilní kontrola a vojenský mandát","type":"mechanic","state":"lab","description":"Oprávnění exekutivy či většiny ovlivňuje jmenování a nové mandáty. Dočasná vojenská správa může účast pozastavit.","scope":"Fiktivní laboratoř · denně","sources":["M4.md","../src/WorldSim.Simulation/MilitaryGovernance.cs"]},
+    {"id":"navy","parent":"deployment","title":"Loďstvo a námořní inventář","type":"indicator","state":"partial","description":"Hráč sleduje agregovanou evidenci plavidel, regionální přítomnost a datovaná pozorování. Historické údaje mají dílčí pokrytí.","scope":"Stát a region · podle data","sources":["M4.md"]},
+    {"id":"readiness","parent":"deployment","title":"Připravenost, údržba a kapacity","type":"indicator","state":"partial","description":"Základní připravenost existuje v živém světě. Laboratoř přidává výcvik, údržbu a zpožděné investice s opotřebením vybavení.","scope":"Stát · měsíční revize","sources":["M4.md","../src/WorldSim.Simulation/DefenseReadiness.cs"]},
+    {"id":"formations","parent":"deployment","title":"Formace, přesuny a návraty","type":"mechanic","state":"live","description":"Formace se samostatně přiřazují k frontám a vracejí se po skončení mise. Přesuny se opírají o vazby regionů a oprávnění.","scope":"Regionální souhrny · denně","sources":["../src/WorldSim.Simulation/FormationDeployments.cs"]},
+    {"id":"logistics","parent":"deployment","title":"Zásobování nasazených formací","type":"mechanic","state":"lab","description":"Sdílená kapacita dopravy a provozní peníze omezují vzdálené nasazení. Trvající nedostatek se projeví stažením.","scope":"Fiktivní laboratoř · denní kapacita, měsíční výdaje","sources":["M4.md","../src/WorldSim.Simulation/DeploymentLogistics.cs"]},
+    {"id":"war","parent":"defense","title":"Ozbrojený konflikt a koaliční účast","type":"mechanic","state":"live","description":"Ozbrojená epizoda určuje účastníky a jejich regionální cíle. Nová krize může znovu otevřít ukončený spor.","scope":"Konflikt · denně a revize mandátu","sources":["M4.md"]},
+    {"id":"battle","parent":"defense","title":"Denní průběh regionální bitvy","type":"mechanic","state":"live","description":"Výpočet používá účast, připravenost, morálku, vyčerpání a dostupnost. Výsledek se ukládá do denní historie.","scope":"Region · denní vypořádání","sources":["M4.md","../src/WorldSim.Simulation/SecuritySimulation.cs"]},
+    {"id":"occupation","parent":"defense","title":"Vojenská kontrola a okupace","type":"mechanic","state":"live","description":"Výsledek může založit vojenskou kontrolu. Uznaná příslušnost a fiskální správa se mění samostatným rozhodnutím.","scope":"Region · potvrzený stav","sources":["M4.md"]},
+    {"id":"blockade","parent":"defense","title":"Námořní blokáda","type":"mechanic","state":"lab","description":"Datovaná blokáda civilního přístavu je vázaná na ozbrojený spor, oprávnění a námořní personál vyhlašujícího státu. Omezuje komerční kapacitu po dobu účinnosti.","scope":"Fiktivní laboratoř · stav denně, dopad při uzávěrce","sources":["M4.md","../src/WorldSim.Simulation/ConflictTransportCalendar.cs","../data/scenarios/10-m4-laboratory.json"]},
+    {"id":"civil-disruption","parent":"defense","title":"Omezení civilní dopravy boji","type":"mechanic","state":"lab","description":"Boje v regionu mohou omezit konkrétní civilní terminál. Jeden den se v terminálu použije největší účinné omezení.","scope":"Fiktivní laboratoř · denní záznam","sources":["M4.md","../src/WorldSim.Simulation/ConflictTransportCalendar.cs"]},
+    {"id":"military-loss","parent":"defense","title":"Ztráty, rekonvalescence a veteráni","type":"mechanic","state":"lab","description":"Ztráty se rozlišují na úmrtí a zranění. Rekonvalescence končí návratem do služby nebo do civilu a může založit podporu.","scope":"Fiktivní laboratoř · denní stav a měsíční platba","sources":["M4.md","../src/WorldSim.Simulation/ConflictRecoveryCalendar.cs"]},
+    {"id":"civil-loss","parent":"defense","title":"Civilní oběti a škody na kapitálu","type":"mechanic","state":"partial","description":"Podle nastavení konfliktu vznikají zranění, úmrtí, výpadky výroby a fyzické škody. Sdílené regionální následky se omezují na jeden souhrn.","scope":"Zasažený region · denní expozice, měsíční dopad","sources":["M4.md"]},
+    {"id":"migration","parent":"growth","title":"Dobrovolná migrace","type":"mechanic","state":"lab","description":"Směrované přesuny se řídí rozdílem v zaměstnanosti, kupní síle a bezpečnosti. Kapacita bydlení a přijetí omezují skutečný tok.","scope":"Fiktivní scénáře · měsíčně","sources":["M5.md","../src/WorldSim.Simulation/MigrationMarket.cs"]},
+    {"id":"technology","parent":"growth","title":"Výzkum a zavádění technologií","type":"mechanic","state":"partial","description":"Financovaný výzkum dozrává se zpožděním. Znalosti se šíří obchodem a zavádějí podle regionálních podmínek.","scope":"Stát a region · měsíční adopce, roční výzkum","sources":["ARCHITECTURE.md","../src/WorldSim.Simulation/TechnologyModel.cs"]},
+    {"id":"repair","parent":"growth","title":"Obnova a rekonstrukční granty","type":"mechanic","state":"partial","description":"Investice mohou obnovit poškozený kapitál nad rámec běžného opotřebení. Účelový grant platí potvrzenou část opravy do stanoveného limitu.","scope":"Region · měsíčně","sources":["M4.md"]},
+    {"id":"drought","parent":"growth","title":"Sucho a hospodaření s vodou","type":"mechanic","state":"planned","description":"Specifikace počítá s výpadkem srážek, zásobami vody a dopadem na výnosy. Pro slovenské sucho jsou připravené rešeršní podklady.","scope":"Plán M5 · region a povodí","sources":["SPECIFICATION.md","../data/research/PROGRESS.tsv"]},
+    {"id":"opening-data","parent":"data","title":"Výchozí stav roku 2000","type":"data","state":"partial","description":"Katalogy předávají historické hranice, obyvatelstvo, instituce, měny, obchodní ukazatele a infrastrukturu. Mezery jsou místy kryté odhady.","scope":"Počáteční stav scénáře","sources":["M3.md","DATA.md"]},
+    {"id":"research","parent":"data","title":"Rešeršní balíčky a mezery","type":"data","state":"evidence","description":"Předávací složka obsahuje zdroje, pozorování, odhady a otevřené otázky k budoucí integraci.","scope":"Podklady k samostatné kalibraci","sources":["../data/research/README.md","../data/research/PROGRESS.tsv"]},
+    {"id":"historical-defense","parent":"data","title":"Historické stavy ozbrojených sil","type":"data","state":"partial","description":"Doložené státní souhrny a vybrané inventáře doplňují scénář. Posádky, připravenost a vybavení mají neúplné historické pokrytí.","scope":"Historické vstupy pro M4","sources":["M4.md","../data/research/BACKLOG.md"]},
+    {"id":"agreement-evidence","parent":"data","title":"Evidence smluv a členství","type":"data","state":"partial","description":"Právní a historický podklad určuje subjekty, datum a účinnost. Vazba na živou mechaniku se ověřuje zvlášť.","scope":"Historický katalog a kalibrace","sources":["M3.md","M4.md"]}
+  ],
+  "links": [
+    {"from":"calendar","to":"history","effect":"flow","state":"live","timing":"Každý 1. leden","note":"Potvrzené datum vyvolá pravidelný archivní snímek."},
+    {"from":"calendar","to":"production","effect":"gate","state":"live","timing":"Na konci měsíce","note":"Výroba a regionální účty se vypořádávají v jedné měsíční uzávěrce."},
+    {"from":"calendar","to":"election","effect":"gate","state":"live","timing":"Podle volebního kalendáře","note":"Termín spouští volby, přepočet mandátů nebo předání úřadu."},
+    {"from":"calendar","to":"battle","effect":"gate","state":"live","timing":"Denně","note":"Aktivní bitvy se vyhodnotí jednou za herní den."},
+    {"from":"history","to":"atlas","effect":"flow","state":"live","timing":"Při výběru data","note":"Archiv se otevře stejnou projekcí jako živá mapa."},
+    {"from":"history","to":"branches","effect":"context","state":"planned","timing":"Plán M6","note":"Uložený stav je zamýšlený výchozí bod pro samostatnou pokračující větev."},
+    {"from":"events","to":"dispatches","effect":"context","state":"planned","timing":"Plán M5","note":"Obecné spuštění všech definic má vést k potvrzeným účinkům a vysvětlení v kronice."},
+    {"from":"events","to":"drought","effect":"context","state":"planned","timing":"Plán M5","note":"Katalog definuje dlouhé sucho v povodí. Živý spuštěč je plánovaný."},
+    {"from":"production","to":"gdp","effect":"up","state":"live","timing":"Při měsíční uzávěrce","note":"Skutečně dodaná přidaná hodnota průmyslu a služeb vstupuje do výrobního HDP."},
+    {"from":"production","to":"jobs","effect":"mixed","state":"live","timing":"Měsíčně","note":"Výrobní možnosti, nedostatek energie a objednávky se promítají do plánování práce."},
+    {"from":"labor","to":"jobs","effect":"gate","state":"live","timing":"Měsíčně","note":"Civilní pracovní síla omezuje počet obsaditelných míst."},
+    {"from":"jobs","to":"wages","effect":"up","state":"live","timing":"Měsíčně","note":"Mzdy vycházejí ze skutečných odvětvových pracovních účtů."},
+    {"from":"wages","to":"purchasing","effect":"up","state":"live","timing":"Měsíčně","note":"Vyšší disponibilní příjem při stejných cenách zvyšuje kupní sílu."},
+    {"from":"prices","to":"purchasing","effect":"down","state":"live","timing":"Měsíčně","note":"Vyšší spotřebitelské ceny snižují reálnou hodnotu stejného příjmu."},
+    {"from":"purchasing","to":"support","effect":"up","state":"live","timing":"Při měsíční uzávěrce","note":"Kupní síla vstupuje do spokojenosti regionů, která posouvá podporu vlády."},
+    {"from":"purchasing","to":"production","effect":"up","state":"live","timing":"Další měsíc","note":"Předchozí disponibilní příjem ovlivňuje poptávku domácností a objednávky."},
+    {"from":"prices","to":"currency","effect":"mixed","state":"live","timing":"Měsíčně","note":"Změny regionálních cen vstupují do měnového vypořádání společné oblasti."},
+    {"from":"currency-union","to":"currency","effect":"gate","state":"live","timing":"Od účinnosti členství","note":"Členové jedné měnové oblasti používají stejný kurz a sazbu."},
+    {"from":"currency","to":"travel","effect":"mixed","state":"live","timing":"Měsíčně","note":"Kurz mění relativní cenu cesty a hodnotu příjmů po převodu."},
+    {"from":"currency","to":"bank","effect":"mixed","state":"live","timing":"Při měsíční uzávěrce","note":"Sazba centrální banky vstupuje do ceny nových úvěrů."},
+    {"from":"currency","to":"gdp","effect":"context","state":"live","timing":"Při zobrazení","note":"Běžný kurz převádí nominální peněžní údaje pro zobrazení. Reálné HDP používá referenční metodiku."},
+    {"from":"wages","to":"tax","effect":"up","state":"live","timing":"Měsíčně","note":"Mzdový základ podléhá dani z příjmu podle sazby a výtěžnosti."},
+    {"from":"tax","to":"budget","effect":"flow","state":"live","timing":"Při měsíční uzávěrce","note":"Vymožená daň z příjmu a prodeje se připíše mezi státní příjmy."},
+    {"from":"budget","to":"debt","effect":"mixed","state":"live","timing":"Při měsíční uzávěrce","note":"Přebytek splácí dluh. Nekrytá část schodku se financuje výpůjčkou."},
+    {"from":"debt","to":"budget","effect":"down","state":"live","timing":"Měsíčně","note":"Dluh vytváří úrokový výdaj a snižuje fiskální saldo."},
+    {"from":"budget","to":"services","effect":"flow","state":"live","timing":"Měsíčně","note":"Financování veřejných služeb vstupuje do jejich provozního přídělu."},
+    {"from":"budget","to":"bank-support","effect":"gate","state":"lab","timing":"Při schválení nákupu kapitálu","note":"Nákup podílu vyžaduje prostor v pokladně nebo schválené financování."},
+    {"from":"bank-support","to":"bank","effect":"flow","state":"lab","timing":"Při skutečném vypořádání","note":"Úvěr zvýší likviditu a závazek banky. Nákup kapitálu se zapíše na obou stranách."},
+    {"from":"bank-support","to":"debt","effect":"mixed","state":"lab","timing":"Při skutečném vypořádání","note":"Část nákupu kapitálu lze pokrýt schváleným vydáním dluhu."},
+    {"from":"bank","to":"investment","effect":"up","state":"live","timing":"Měsíčně","note":"Dostupnost úvěru omezuje financovanou část dodaných fixních investic."},
+    {"from":"investment","to":"production","effect":"up","state":"live","timing":"V následujících obdobích","note":"Dodané investiční statky rozšiřují produktivní kapitál po odečtení opotřebení."},
+    {"from":"energy-trade","to":"energy","effect":"flow","state":"live","timing":"Při měsíční uzávěrce","note":"Jedna uskutečněná dodávka zvýší dovoz odběratele a vývoz dodavatele."},
+    {"from":"energy","to":"production","effect":"up","state":"live","timing":"V téže uzávěrce","note":"Průmysl může vyrábět jen v rozsahu energie, která zůstane po krytí domácností."},
+    {"from":"food","to":"prices","effect":"mixed","state":"live","timing":"Při měsíční uzávěrce","note":"Nedostatek potravin zvyšuje tržní cenu a mění potravinové výdaje domácností."},
+    {"from":"terminal","to":"energy-trade","effect":"gate","state":"lab","timing":"Měsíčně","note":"Kapacita na obou koncích trasy omezuje skutečně odbavený objem energie."},
+    {"from":"terminal","to":"food","effect":"gate","state":"lab","timing":"Měsíčně","note":"Směrovaný potravinový tok je omezen kapacitou přístavů nebo letišť, pokud je trasa na terminály navázaná."},
+    {"from":"terminal","to":"travel","effect":"gate","state":"lab","timing":"Měsíčně","note":"Kapacita terminálů určuje potvrzenou část požadovaných cest."},
+    {"from":"terminal","to":"delay","effect":"gate","state":"lab","timing":"Při měsíční uzávěrce","note":"Neodbavená část energetických dodávek se může evidovat jako čekající závazek."},
+    {"from":"delay","to":"energy-trade","effect":"up","state":"lab","timing":"Po uvolnění kapacity","note":"Závazek se doručí, jen když má vývozce přebytek a oba terminály volný prostor."},
+    {"from":"terminal","to":"receipts","effect":"flow","state":"lab","timing":"Měsíčně","note":"Skutečné a obvyklé objemy slouží k výpočtu odhadované prodlevy a hrubých příjmů."},
+    {"from":"energy-trade","to":"gdp","effect":"flow","state":"live","timing":"Při měsíční uzávěrce","note":"Vývoz a dovoz se jednou promítnou do výdajového účtu každého účastníka."},
+    {"from":"travel","to":"gdp","effect":"up","state":"live","timing":"Při měsíční uzávěrce","note":"Příjmy z návštěv a jízdného účtuje region, který službu poskytl."},
+    {"from":"travel","to":"receipts","effect":"flow","state":"lab","timing":"Měsíčně","note":"U potvrzených cest je vedle tržeb z návštěvy zvlášť evidováno jízdné provozovatele."},
+    {"from":"travel","to":"dispatches","effect":"flow","state":"live","timing":"Při potvrzené ztrátě kapacity","note":"Dotčené spoje a regiony mohou připojit zprávu o omezení k výsledku."},
+    {"from":"births","to":"population","effect":"mixed","state":"live","timing":"Měsíčně","note":"Narození přičítají a běžná úmrtí odečítají obyvatele oblasti."},
+    {"from":"population","to":"labor","effect":"up","state":"live","timing":"Při měsíční uzávěrce","note":"Regionální kapacita práce se odvozuje od přítomného počtu obyvatel."},
+    {"from":"population","to":"gdp","effect":"context","state":"live","timing":"Při porovnání území","note":"Počet obyvatel je jmenovatelem ukazatele HDP na obyvatele."},
+    {"from":"population","to":"services","effect":"mixed","state":"live","timing":"Měsíční poptávka a roční přijímání","note":"Přítomné obyvatelstvo vstupuje do poptávky po škole a zdravotní péči."},
+    {"from":"services","to":"school","effect":"gate","state":"lab","timing":"Při přijímání žáků","note":"Škola přijme nanejvýš počet daný financováním, kapacitou a personálem."},
+    {"from":"services","to":"care","effect":"gate","state":"lab","timing":"Měsíčně","note":"Dostupná péče podléhá současně fyzickým, personálním a finančním mezím."},
+    {"from":"displacement","to":"population","effect":"flow","state":"live","timing":"Při přesunu a návratu","note":"Přesun odečte obyvatele v původním regionu a přičte je v hostitelském regionu."},
+    {"from":"civil-loss","to":"care","effect":"down","state":"lab","timing":"Měsíčně","note":"Škody mohou omezit kapacitu zařízení, zatímco zranění zvyšují potřebu péče."},
+    {"from":"civil-loss","to":"population","effect":"down","state":"partial","timing":"Při potvrzení ztrát","note":"Civilní úmrtí se odečtou v populační bilanci příslušného regionu."},
+    {"from":"civic","to":"labor","effect":"down","state":"planned","timing":"Po dobu stávky · plán M5","note":"Evidence čisté stávkové absence je připravená. Její přímé promítnutí do odvětvových účtů zbývá doplnit."},
+    {"from":"safety","to":"civic","effect":"mixed","state":"partial","timing":"Při zpracování incidentu","note":"Bezpečnostní evidence může být podkladem pro samostatně sledovaný veřejný děj."},
+    {"from":"support","to":"election","effect":"mixed","state":"live","timing":"Při volbách","note":"Model politické podpory vstupuje do projekce volebního výsledku."},
+    {"from":"election","to":"assembly","effect":"flow","state":"live","timing":"Po přepočtu mandátů","note":"Hlasování určí mandáty podle volebního pravidla a regionálních výsledků."},
+    {"from":"assembly","to":"government","effect":"gate","state":"live","timing":"Při vzniku či ztrátě většiny","note":"Koalice, důvěra a její ztráta určí kabinet nebo vládu v demisi."},
+    {"from":"government","to":"reforms","effect":"gate","state":"live","timing":"Při jednání a schválení","note":"Instituce určují postup přijetí a zavedení reformy."},
+    {"from":"reforms","to":"services","effect":"mixed","state":"live","timing":"Po účinnosti a během náběhu","note":"Změna financování a poskytování služeb se promítá postupně do praxe."},
+    {"from":"government","to":"mandate","effect":"gate","state":"lab","timing":"Při schválení a každý den","note":"Pravomoc exekutivy či většiny je podmínkou nového mandátu a jmenování."},
+    {"from":"assembly","to":"mandate","effect":"gate","state":"lab","timing":"Po účinnosti parlamentní dohody","note":"Pokud je vyžadována většina, započtou se jen účinné dohody o důvěře."},
+    {"from":"guarantee","to":"deterrence","effect":"mixed","state":"live","timing":"Při revizi krize","note":"Věrohodnost a účinnost záruky ovlivňují hodnocení eskalace."},
+    {"from":"npt","to":"deterrence","effect":"context","state":"partial","timing":"Podle historického data","note":"Smluvní status je kontext pro posouzení jaderné politiky, samostatný vedle veřejného postavení."},
+    {"from":"deterrence","to":"relations","effect":"mixed","state":"live","timing":"Podle revize sporu","note":"Vyšší očekávaná cena eskalace zvyšuje relativní přitažlivost konzultací."},
+    {"from":"relations","to":"investment","effect":"down","state":"live","timing":"Při zvýšeném riziku a uzávěrce","note":"Krizové riziko snižuje plánované investiční objednávky."},
+    {"from":"relations","to":"war","effect":"gate","state":"live","timing":"Při týdenní revizi","note":"Otevření sporu závisí na postojech, politických nákladech a mandátu stran."},
+    {"from":"organizations","to":"mediation","effect":"flow","state":"live","timing":"Po přijetí příslušného návrhu","note":"Přijaté dobré služby mohou vytvořit další možnost vyjednávání."},
+    {"from":"organizations","to":"aid","effect":"flow","state":"live","timing":"Po schválení příslušného návrhu","note":"Schválený návrh může založit příslib. Doručení podléhá samostatné uzávěrce."},
+    {"from":"mediation","to":"ceasefire","effect":"up","state":"live","timing":"Při jednání","note":"Dostupný prostředník může zvýšit ochotu stran uzavřít příměří."},
+    {"from":"wto","to":"trade-case","effect":"gate","state":"live","timing":"Od účinnosti členství","note":"Členství je podmínkou přístupu ke konzultacím a k žádosti o panel."},
+    {"from":"trade-case","to":"sanctions","effect":"mixed","state":"lab","timing":"Po účinné implementaci nálezu","note":"Změna opatření nastane až skutečným plněním; laboratorní případ propojí výsledek s omezením toku."},
+    {"from":"sanctions","to":"food","effect":"down","state":"partial","timing":"Podle platnosti a uzávěrky","note":"Opatření zužuje kapacitu zasažené komerční potravinové vazby."},
+    {"from":"sanctions","to":"energy-trade","effect":"down","state":"live","timing":"Podle platnosti a uzávěrky","note":"Omezení se započítá za dny platnosti a snižuje komerční dodávky."},
+    {"from":"aid","to":"food","effect":"flow","state":"live","timing":"Při potvrzení skutečné dodávky","note":"Dárce odečte zboží ze zásob, příjemce obdrží stejný fyzický objem."},
+    {"from":"aid","to":"relations","effect":"up","state":"live","timing":"Po skutečné dodávce","note":"Doručená pomoc zvyšuje důvěru příjemce. Její vliv v čase slábne."},
+    {"from":"basing","to":"formations","effect":"gate","state":"lab","timing":"Při plánování a při příchodu","note":"Vstup do hostitelského území podléhá platnosti dohody a situaci v regionu."},
+    {"from":"ceasefire","to":"battle","effect":"down","state":"live","timing":"V den účinnosti","note":"V příslušném regionu se pozastaví aktivní výpočet a zachová dosavadní stav."},
+    {"from":"ceasefire","to":"peace","effect":"up","state":"live","timing":"Po souvislém klidu a jednání","note":"Pauza může vytvořit podmínky pro mír, pokud strany souhlasí."},
+    {"from":"peace","to":"war","effect":"down","state":"live","timing":"V den účinnosti","note":"Platná dohoda ukončí aktuální ozbrojenou epizodu."},
+    {"from":"peace","to":"administration","effect":"flow","state":"live","timing":"Při účinnosti schválené doložky","note":"Doložka může přiřadit civilní správu, suveréna nebo odpovědnost za účty."},
+    {"from":"administration","to":"budget","effect":"flow","state":"live","timing":"Od měsíční hranice převodu","note":"Daňové a výdajové účty přecházejí ke schválenému správci účtů."},
+    {"from":"administration","to":"atlas","effect":"flow","state":"live","timing":"Od data potvrzení","note":"Mapa a detail ukazují novou správu či suverenitu podle typu převodu."},
+    {"from":"forces","to":"labor","effect":"down","state":"live","timing":"Při měsíční uzávěrce","note":"Aktivní služba ubírá dostupnou civilní pracovní sílu. Záloha se může s civilní prací překrývat."},
+    {"from":"forces","to":"navy","effect":"flow","state":"live","timing":"Při výkazu složek","note":"Námořní personál je součástí státního personálu a je vykázán v jedné složce."},
+    {"from":"defense-budget","to":"budget","effect":"flow","state":"live","timing":"Při měsíční uzávěrce","note":"Skutečně čerpaná obrana je součástí státních výdajů."},
+    {"from":"defense-budget","to":"readiness","effect":"up","state":"live","timing":"Měsíčně, investice se zpožděním","note":"Provoz ovlivňuje připravenost. V laboratoři jsou výcvik a údržba oddělené od postupného zavádění investic."},
+    {"from":"defense-budget","to":"logistics","effect":"gate","state":"lab","timing":"Denní příděl v měsíci","note":"Podpora má limit uvnitř již schváleného provozního rozpočtu."},
+    {"from":"mandate","to":"war","effect":"gate","state":"lab","timing":"Při otevření či obnovení účasti","note":"Bez oprávnění k novému mandátu se ozbrojená účast nepovolí."},
+    {"from":"mandate","to":"blockade","effect":"gate","state":"lab","timing":"Při zahájení a znovu při pokračování","note":"Vyhlašující stát musí splnit pravidlo oprávnění. Stav bez mandátu může blokádu ukončit."},
+    {"from":"navy","to":"blockade","effect":"gate","state":"lab","timing":"Po dobu účinnosti","note":"Scénář požaduje existenci námořního personálu u vyhlašujícího státu."},
+    {"from":"formations","to":"battle","effect":"up","state":"live","timing":"Po příchodu nebo přidělení","note":"Skutečně dostupná přítomnost a podpora vstupují do souhrnné účasti."},
+    {"from":"formations","to":"logistics","effect":"gate","state":"lab","timing":"Denně za nasazené formace","note":"Vzdálená mise vytváří potřebu podpory a zatěžuje sdílenou kapacitu."},
+    {"from":"logistics","to":"formations","effect":"mixed","state":"lab","timing":"Po trvajícím nedostatku","note":"Nízké pokrytí snižuje dostupnou účast a může spustit dočasné stažení."},
+    {"from":"logistics","to":"readiness","effect":"down","state":"lab","timing":"Při měsíční uzávěrce","note":"Zaplacená podpora se hradí z provozu a zmenšuje část dostupnou pro výcvik a údržbu."},
+    {"from":"readiness","to":"battle","effect":"up","state":"live","timing":"Při denním výpočtu","note":"Připravenost je jednou ze složek souhrnného regionálního výsledku."},
+    {"from":"war","to":"blockade","effect":"gate","state":"lab","timing":"Jen během aktivního konfliktu","note":"Blokáda je vázaná na ozbrojený spor a své datum. Příměří či ukončení bojů ji může zneplatnit."},
+    {"from":"war","to":"battle","effect":"gate","state":"live","timing":"Při otevření či revizi účasti","note":"Bitva patří ke konkrétní ozbrojené epizodě a regionu."},
+    {"from":"battle","to":"occupation","effect":"mixed","state":"live","timing":"Po potvrzení převzetí","note":"Výsledek bitvy může vést k vojenské kontrole. Potřebuje samostatné potvrzení změny."},
+    {"from":"occupation","to":"atlas","effect":"flow","state":"live","timing":"Po potvrzení údaje","note":"Mapa odlišuje vojenskou kontrolu šrafováním."},
+    {"from":"battle","to":"history","effect":"flow","state":"live","timing":"Po denním potvrzení","note":"Denní výpočet, účast a mezníky se uloží do kroniky."},
+    {"from":"battle","to":"dispatches","effect":"flow","state":"live","timing":"Při meznících","note":"Založení, potvrzený obrat a uzavření vyvolávají zprávy v historii běhu."},
+    {"from":"battle","to":"military-loss","effect":"flow","state":"lab","timing":"Na aktivních dnech podle pravidla","note":"Scénář účtuje ztráty příslušné složky a plánuje návraty z rekonvalescence."},
+    {"from":"battle","to":"civil-loss","effect":"mixed","state":"live","timing":"Denní expozice, měsíční dopad","note":"Intenzita vstupuje do sdíleného regionálního souhrnu dopadů."},
+    {"from":"battle","to":"displacement","effect":"mixed","state":"partial","timing":"Podle tlaku a klidového období","note":"Zasažené oblasti mohou vysídlovat obyvatele. Po uklidnění se rozběhnou návraty."},
+    {"from":"battle","to":"civil-disruption","effect":"gate","state":"lab","timing":"Po dobu bojů v regionu","note":"Aktivní boj v regionu spustí zadané omezení místního terminálu."},
+    {"from":"blockade","to":"terminal","effect":"down","state":"lab","timing":"Denní expozice → měsíční uzávěrka","note":"Omezení snižuje dostupnou kapacitu přístavu pro komerční pohyb. Souběžné omezení ji nezmenší pod nejsilnější denní zásah."},
+    {"from":"civil-disruption","to":"terminal","effect":"down","state":"lab","timing":"Denní expozice → měsíční uzávěrka","note":"Dny účinnosti se promítnou do skutečně dostupné měsíční kapacity."},
+    {"from":"civil-disruption","to":"logistics","effect":"down","state":"lab","timing":"Při dalším denním plánování","note":"Regionální přepravní omezení může zúžit prostor pro podporu vzdálené mise."},
+    {"from":"military-loss","to":"forces","effect":"mixed","state":"lab","timing":"Při ztrátě a po rekonvalescenci","note":"Ztráty odečtou personál. Návrat do služby jej přidá zpět do příslušné složky."},
+    {"from":"military-loss","to":"labor","effect":"mixed","state":"lab","timing":"Při měsíční uzávěrce","note":"Rekonvalescence omezuje civilní práci. Propuštění do civilu pracovní kapacitu obnovuje."},
+    {"from":"military-loss","to":"population","effect":"down","state":"lab","timing":"Při potvrzení úmrtí","note":"Úmrtí se zapíší jednou k oblasti bydliště, bez ohledu na místo bitvy."},
+    {"from":"military-loss","to":"budget","effect":"down","state":"lab","timing":"Po zahájení výplaty veteránům","note":"Příspěvky se evidují jako transfer domácnostem ve státním rozpočtu."},
+    {"from":"civil-loss","to":"repair","effect":"gate","state":"live","timing":"Po skončení nové destrukce","note":"Ničení vytváří zásobu škod, proti níž se vypořádává následná obnova."},
+    {"from":"repair","to":"investment","effect":"mixed","state":"live","timing":"Při měsíční uzávěrce","note":"Dodané investice po běžném opotřebení obnovují škody. Započtený grant je část téhož výdaje."},
+    {"from":"jobs","to":"migration","effect":"mixed","state":"lab","timing":"Podle předchozího měsíce","note":"Relativní šance na práci vstupuje do atraktivity cílového regionu."},
+    {"from":"purchasing","to":"migration","effect":"mixed","state":"lab","timing":"Podle předchozího měsíce","note":"Kupní síla pomáhá určit rozdíl mezi původní a cílovou oblastí."},
+    {"from":"migration","to":"population","effect":"flow","state":"lab","timing":"Při měsíční uzávěrce","note":"Potvrzený tok se shodně zapíše do odchodů a příchodů."},
+    {"from":"energy-trade","to":"technology","effect":"up","state":"live","timing":"Při výpočtu difuze","note":"Potvrzené obchodní vazby umožní přenos části znalostí mezi zeměmi."},
+    {"from":"school","to":"technology","effect":"context","state":"partial","timing":"Při regionálním zavádění","note":"Vzdělanostní podklady ovlivňují zavádění. Počet nově přijatých žáků zatím nemá samostatnou přímou vazbu."},
+    {"from":"investment","to":"technology","effect":"up","state":"live","timing":"Při regionálním zavádění","note":"Investice pomáhají regionu zavést dosaženou technologickou úroveň."},
+    {"from":"technology","to":"production","effect":"up","state":"live","timing":"Od dalšího hospodářského období","note":"Výroba používá již zavedenou úroveň znalostí na začátku období."},
+    {"from":"drought","to":"food","effect":"down","state":"planned","timing":"Sezona sklizně · plán M5","note":"Dlouhodobý deficit srážek má snížit výnos a dostupnou nabídku."},
+    {"from":"opening-data","to":"population","effect":"flow","state":"live","timing":"Při založení světa","note":"Počáteční počty a regionální podíly jsou převzaty ze scénáře."},
+    {"from":"opening-data","to":"atlas","effect":"flow","state":"live","timing":"Při načtení scénáře","note":"Hranice, názvy, vlajky a infrastruktura mají vlastní datované historické podklady."},
+    {"from":"opening-data","to":"wages","effect":"context","state":"partial","timing":"Kalibrace výchozího stavu","note":"Doložené mzdy a zaměstnanci mohou zpřesnit odhady otevření."},
+    {"from":"research","to":"opening-data","effect":"context","state":"evidence","timing":"Po integraci a ověření dat","note":"Rešeršní položka získá účinek v živém světě až po zapojení do scénáře."},
+    {"from":"research","to":"drought","effect":"context","state":"evidence","timing":"Podklady pro M5","note":"Srážky, odhady škod a podpory pro Slovensko tvoří podklad ke kalibraci."},
+    {"from":"historical-defense","to":"forces","effect":"flow","state":"partial","timing":"Při načtení doložených údajů","note":"Dostupné státní souhrny stanovují počty aktivních osob, regionální přítomnost je zčásti modelovaná."},
+    {"from":"historical-defense","to":"navy","effect":"flow","state":"partial","timing":"Podle data pozorování","note":"Doložené inventáře se zobrazují podle účinnosti příslušného pozorování."},
+    {"from":"agreement-evidence","to":"wto","effect":"flow","state":"partial","timing":"Datum účinnosti členství","note":"Doložené datum vstupu lze použít v živém kalendáři způsobilosti."},
+    {"from":"agreement-evidence","to":"guarantee","effect":"context","state":"partial","timing":"Při integraci","note":"Doložený poskytovatel, příjemce a platnost umožní připojit pravidlo k posouzení krize."},
+    {"from":"agreement-evidence","to":"npt","effect":"flow","state":"partial","timing":"Podle historického data","note":"Katalogové záznamy určují datovaný smluvní status."}
+  ]
+}
+  </script>
+  <script>
+    "use strict";
+    // The catalog is embedded above. Updates keep stable node IDs so links survive renames.
+    const states = {
+      live: "V simulaci",
+      partial: "Částečně",
+      lab: "Laboratoř",
+      evidence: "Podklady",
+      planned: "V plánu",
+    };
+    const types = {
+      group: "Větev",
+      mechanic: "Mechanika",
+      indicator: "Ukazatel",
+      treaty: "Smlouva nebo závazek",
+      data: "Datový podklad",
+    };
+    const effects = {
+      up: { mark: "+", label: "Zvyšuje", color: "--green" },
+      down: { mark: "−", label: "Snižuje", color: "--red" },
+      gate: { mark: "▸", label: "Podmiňuje", color: "--amber" },
+      flow: { mark: "→", label: "Předává stav", color: "--blue" },
+      mixed: { mark: "↕", label: "Mění podle stavu", color: "--cyan" },
+      context: { mark: "◇", label: "Dokládá nebo vysvětluje", color: "--violet" },
+    };
+    const examples = [
+      { title: "Blokáda a průmysl", ids: ["blockade", "terminal", "energy-trade", "energy", "production"] },
+      { title: "Příměří a státní účty", ids: ["ceasefire", "peace", "administration", "budget"] },
+      { title: "Volby a veřejné služby", ids: ["election", "assembly", "government", "reforms", "services"] },
+      { title: "Úvěry a výroba", ids: ["bank", "investment", "production", "gdp"] },
+      { title: "Pracovní síla po bitvě", ids: ["battle", "military-loss", "labor", "jobs"] },
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const original = document.documentElement.cloneNode(true);
+    const embedded = $("catalog-data").textContent;
+    const initial = JSON.parse(embedded);
+    let fingerprint = 2166136261;
+    for (const character of embedded) {
+      fingerprint = Math.imul(fingerprint ^ character.codePointAt(0), 16777619);
+    }
+    const storageKey = "world-2000-feature-map-" + (fingerprint >>> 0).toString(16);
+    const expanded = new Set();
+    let model = initial;
+    let selected = "";
+    let mode = "direct";
+    let currentPath = null;
+    let editedNode = null;
+    let editedLink = null;
+    let index = new Map();
+    let incoming = new Map();
+    let outgoing = new Map();
+    let children = new Map();
+    let connectors = [];
+    let drawFrame = 0;
+
+    function element(tag, classes = "", content) {
+      const item = document.createElement(tag);
+      if (classes) item.className = classes;
+      if (content !== undefined) item.textContent = content;
+      return item;
+    }
+
+    function button(label, classes, action) {
+      const item = element("button", classes, label);
+      item.type = "button";
+      item.addEventListener("click", action);
+      return item;
+    }
+
+    function normalize(value) {
+      return value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+    }
+
+    function linkKey(link) {
+      return [link.from, link.to, link.effect].join("|");
+    }
+
+    function validSource(value) {
+      if (typeof value !== "string" || value.length > 360) return false;
+      if (/^(?:\.\.?\/)*[a-z\d][a-z\d_./#-]*$/i.test(value)) return true;
+      try {
+        return new URL(value).protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    function assertText(value, limit, required = false) {
+      return typeof value === "string" && value.length <= limit && (!required || value.trim() !== "");
+    }
+
+    function validate(candidate) {
+      if (candidate?.version !== 1 || !Array.isArray(candidate.nodes) || !candidate.nodes.length ||
+          !Array.isArray(candidate.links)) {
+        throw new Error("Soubor musí obsahovat katalog verze 1 s položkami a vazbami.");
+      }
+      const seen = new Map();
+      for (const node of candidate.nodes) {
+        if (!node || !assertText(node.id, 100, true) || !/^[a-z0-9][a-z0-9-]*$/.test(node.id) || seen.has(node.id) ||
+            !assertText(node.title, 100, true) || !Object.hasOwn(types, node.type) || !Object.hasOwn(states, node.state) ||
+            !assertText(node.description, 1400) || !assertText(node.scope, 160) || !Array.isArray(node.sources) ||
+            !node.sources.every(validSource)) {
+          throw new Error("Některá položka má neplatný formát, ID, stav nebo zdroj.");
+        }
+        seen.set(node.id, node);
+      }
+      for (const node of candidate.nodes) {
+        const ancestors = new Set([node.id]);
+        let parent = node.parent;
+        while (parent !== null) {
+          if (!seen.has(parent) || ancestors.has(parent)) {
+            throw new Error("Strom obsahuje chybějícího rodiče nebo cyklus.");
+          }
+          ancestors.add(parent);
+          parent = seen.get(parent).parent;
+        }
+      }
+      const seenLinks = new Set();
+      for (const link of candidate.links) {
+        if (!link || link.from === link.to || !seen.has(link.from) || !seen.has(link.to) ||
+            !Object.hasOwn(effects, link.effect) || !Object.hasOwn(states, link.state) ||
+            !assertText(link.note, 1400, true) || !assertText(link.timing, 160) || seenLinks.has(linkKey(link))) {
+          throw new Error("Některá vazba je neplatná, duplicitní nebo odkazuje na neznámou položku.");
+        }
+        seenLinks.add(linkKey(link));
+      }
+    }
+
+    function notify(message, error = false) {
+      $("notification").textContent = message;
+      $("notification").dataset.error = String(error);
+    }
+
+    function rebuild() {
+      index = new Map(model.nodes.map(node => [node.id, node]));
+      incoming = new Map(model.nodes.map(node => [node.id, []]));
+      outgoing = new Map(model.nodes.map(node => [node.id, []]));
+      children = new Map([[null, []], ...model.nodes.map(node => [node.id, []])]);
+      for (const node of model.nodes) children.get(node.parent).push(node);
+      for (const link of model.links) {
+        incoming.get(link.to).push(link);
+        outgoing.get(link.from).push(link);
+      }
+    }
+
+    function loadDraft() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          const draft = JSON.parse(saved);
+          validate(draft);
+          model = draft;
+          notify("Načtena úprava uložená v tomto prohlížeči.");
+        }
+      } catch {
+        notify("Otevřený je katalog ze souboru.");
+      }
+    }
+
+    function save(candidate) {
+      validate(candidate);
+      model = candidate;
+      rebuild();
+      if (!index.has(selected)) selected = initialSelection();
+      if (currentPath && !resolvePath(currentPath.ids)) currentPath = null;
+      showAncestors(selected);
+      render();
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(model));
+        notify("Úpravy jsou uložené v tomto prohlížeči. Pro přenos stáhněte HTML.");
+      } catch {
+        notify("Úpravy jsou otevřené v této kartě. Uložte je stažením HTML.", true);
+      }
+    }
+
+    function initialSelection() {
+      const hash = location.hash.slice(1);
+      if (index.has(hash)) return hash;
+      return index.has("blockade") ? "blockade" : model.nodes[0].id;
+    }
+
+    function ancestors(id) {
+      const result = [];
+      let node = index.get(id);
+      while (node?.parent !== null && node?.parent !== undefined) {
+        node = index.get(node.parent);
+        result.unshift(node);
+      }
+      return result;
+    }
+
+    function showAncestors(id) {
+      for (const parent of ancestors(id)) expanded.add(parent.id);
+    }
+
+    function select(id, scrollTree = false) {
+      if (!index.has(id)) return;
+      selected = id;
+      mode = "direct";
+      currentPath = null;
+      showAncestors(id);
+      try {
+        history.replaceState(null, "", "#" + id);
+      } catch {
+        // Navigation and editing remain available if the browser blocks file URL changes.
+      }
+      render();
+      if (scrollTree && !$("search").value && !$("state-filter").value) {
+        $("tree").querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+      if (scrollTree) $("diagram").querySelector(".focus-card")?.focus({ preventScroll: true });
+    }
+
+    function statusTag(state) {
+      const item = element("span", "status-tag", states[state]);
+      item.dataset.state = state;
+      return item;
+    }
+
+    function renderTree() {
+      const tree = $("tree");
+      const scroll = tree.scrollTop;
+      const query = normalize($("search").value.trim()).split(/\s+/).filter(Boolean);
+      const state = $("state-filter").value;
+      const filtered = query.length > 0 || state !== "";
+      const visible = new Set();
+      let matches = 0;
+      for (const node of model.nodes) {
+        const haystack = normalize([node.title, node.description, node.scope, types[node.type]].join(" "));
+        if ((state && node.state !== state) || !query.every(word => haystack.includes(word))) continue;
+        matches++;
+        visible.add(node.id);
+        for (const ancestor of ancestors(node.id)) visible.add(ancestor.id);
+      }
+      $("tree-count").textContent = filtered ? matches + " z " + model.nodes.length : model.nodes.length + " položek";
+
+      function branch(parent) {
+        const list = element("ul");
+        for (const node of children.get(parent).filter(item => visible.has(item.id))) {
+          const item = element("li");
+          const row = element("div", "tree-row");
+          const hasChildren = children.get(node.id).some(child => visible.has(child.id));
+          const open = expanded.has(node.id) || filtered;
+          if (hasChildren) {
+            item.className = "branch";
+            if (filtered) {
+              const indicator = element("span", "branch-toggle muted", "▾");
+              indicator.setAttribute("aria-hidden", "true");
+              row.append(indicator);
+            } else {
+              const toggle = button(open ? "▾" : "▸", "flat branch-toggle", event => {
+                if (open) expanded.delete(node.id);
+                else expanded.add(node.id);
+                renderTree();
+                $("tree").querySelector('[data-branch="' + node.id + '"]')?.focus({ preventScroll: true });
+                event.stopPropagation();
+              });
+              toggle.dataset.branch = node.id;
+              toggle.setAttribute("aria-expanded", String(open));
+              toggle.setAttribute("aria-label", (open ? "Sbalit " : "Rozbalit ") + node.title);
+              row.append(toggle);
+            }
+          } else {
+            row.append(element("span", "branch-space"));
+          }
+          const itemButton = button("", "tree-node", () => {
+            select(node.id);
+            $("tree").querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
+          });
+          itemButton.title = types[node.type] + " · " + states[node.state];
+          if (node.id === selected) itemButton.setAttribute("aria-current", "true");
+          const dot = element("span", "dot");
+          dot.dataset.state = node.state;
+          dot.setAttribute("aria-hidden", "true");
+          itemButton.append(dot, element("span", "name", node.title));
+          row.append(itemButton);
+          item.append(row);
+          if (hasChildren && open) item.append(branch(node.id));
+          list.append(item);
+        }
+        return list;
+      }
+
+      tree.replaceChildren(matches > 0 ? branch(null) : element("p", "empty", "Žádná položka neodpovídá filtru."));
+      tree.scrollTop = scroll;
+      const parents = model.nodes.filter(node => children.get(node.id).length > 0);
+      const allOpen = parents.every(node => expanded.has(node.id));
+      $("toggle-branches").textContent = allOpen ? "Sbalit vše" : "Rozbalit vše";
+      $("toggle-branches").disabled = filtered || parents.length === 0;
+    }
+
+    function renderTrail() {
+      const trail = $("trail");
+      trail.replaceChildren();
+      for (const parent of ancestors(selected)) {
+        trail.append(button(parent.title, "flat", () => select(parent.id, true)), document.createTextNode(" / "));
+      }
+      trail.append(document.createTextNode(index.get(selected).title));
+    }
+
+    function lane(title, links, input) {
+      const target = element("div", "lane");
+      const header = element("h3", "", title + " ");
+      header.append(element("span", "", "(" + links.length + ")"));
+      target.append(header);
+      const grouped = new Map();
+      for (const link of links) {
+        const id = input ? link.from : link.to;
+        if (!grouped.has(id)) grouped.set(id, []);
+        grouped.get(id).push(link);
+      }
+      for (const [id, edges] of grouped) {
+        const node = index.get(id);
+        const card = button("", "graph-card", () => select(id, true));
+        card.append(element("strong", "", node.title),
+          element("small", "", [...new Set(edges.map(edge => effects[edge.effect].mark + " " + effects[edge.effect].label))].join(" · ")));
+        target.append(card);
+        connectors.push({ card, edge: edges[0], input });
+      }
+      if (!grouped.size) target.append(element("p", "empty", input ? "Bez zaznamenaných vstupů." : "Bez zaznamenaných dopadů."));
+      return target;
+    }
+
+    function renderDirect() {
+      const node = index.get(selected);
+      const center = element("div", "lane selected");
+      const focus = element("div", "focus-card");
+      focus.tabIndex = -1;
+      focus.append(element("span", "hint", types[node.type]), element("strong", "", node.title), statusTag(node.state));
+      center.append(focus);
+      connectors = [];
+      const outputs = outgoing.get(selected);
+      const inputs = incoming.get(selected);
+      $("diagram").replaceChildren(lane("Co ji ovlivňuje", inputs, true), center, lane("Co ovlivňuje", outputs, false));
+      if (!inputs.length && !outputs.length && children.get(selected).length > 0) {
+        center.append(element("p", "empty", "Vazby najdete u jednotlivých položek této větve."));
+      }
+      scheduleDraw();
+    }
+
+    function scheduleDraw() {
+      if (drawFrame) cancelAnimationFrame(drawFrame);
+      drawFrame = requestAnimationFrame(drawArrows);
+    }
+
+    function drawArrows() {
+      drawFrame = 0;
+      const canvas = $("arrows");
+      if ($("graph").hidden || getComputedStyle(canvas).display === "none") return;
+      const bounds = $("graph").getBoundingClientRect();
+      const focus = $("diagram").querySelector(".focus-card")?.getBoundingClientRect();
+      if (!focus || !bounds.width || !bounds.height) return;
+      const scale = window.devicePixelRatio || 1;
+      canvas.width = Math.round(bounds.width * scale);
+      canvas.height = Math.round(bounds.height * scale);
+      canvas.style.width = bounds.width + "px";
+      canvas.style.height = bounds.height + "px";
+      const context = canvas.getContext("2d");
+      context.setTransform(scale, 0, 0, scale, 0, 0);
+      const theme = getComputedStyle(document.documentElement);
+      for (const { card, edge, input } of connectors) {
+        const item = card.getBoundingClientRect();
+        const a = input ? item : focus;
+        const b = input ? focus : item;
+        const x1 = a.right - bounds.left;
+        const y1 = a.top + a.height / 2 - bounds.top;
+        const x2 = b.left - bounds.left - 4;
+        const y2 = b.top + b.height / 2 - bounds.top;
+        const bend = Math.max(5, (x2 - x1) / 2);
+        context.strokeStyle = theme.getPropertyValue(effects[edge.effect].color).trim();
+        context.fillStyle = context.strokeStyle;
+        context.globalAlpha = edge.state === "planned" ? 0.6 : 0.85;
+        context.setLineDash(edge.effect === "context" || edge.state === "planned" ? [3, 4] : []);
+        context.lineWidth = 1.4;
+        context.beginPath();
+        context.moveTo(x1, y1);
+        context.bezierCurveTo(x1 + bend, y1, x2 - bend, y2, x2, y2);
+        context.stroke();
+        context.beginPath();
+        context.moveTo(x2 + 3, y2);
+        context.lineTo(x2 - 3, y2 - 3.2);
+        context.lineTo(x2 - 3, y2 + 3.2);
+        context.fill();
+      }
+    }
+
+    function resolvePath(ids) {
+      const path = [];
+      for (let step = 1; step < ids.length; step++) {
+        const edge = outgoing.get(ids[step - 1])?.find(item => item.to === ids[step]);
+        if (!edge) return null;
+        path.push(edge);
+      }
+      return path;
+    }
+
+    function reachable() {
+      const seen = new Set([selected]);
+      const results = [];
+      const queue = [[selected]];
+      for (let index = 0; index < queue.length; index++) {
+        const path = queue[index];
+        if (path.length >= 4) continue;
+        for (const edge of outgoing.get(path.at(-1))) {
+          if (seen.has(edge.to)) continue;
+          seen.add(edge.to);
+          const next = [...path, edge.to];
+          queue.push(next);
+          if (next.length >= 3) results.push(next);
+        }
+      }
+      return results;
+    }
+
+    function showPath(path) {
+      selected = path.ids[0];
+      mode = "paths";
+      currentPath = path;
+      showAncestors(selected);
+      render();
+    }
+
+    function renderPaths() {
+      const view = $("chain-view");
+      view.replaceChildren();
+      if (currentPath) {
+        const path = resolvePath(currentPath.ids);
+        if (!path) {
+          currentPath = null;
+          renderPaths();
+          return;
+        }
+        const header = element("div", "spaced chain-title");
+        header.append(element("h3", "", currentPath.title),
+          button("Další cesty", "button small", () => { currentPath = null; renderPaths(); }));
+        const steps = element("ol");
+        for (const edge of path) {
+          const item = element("li");
+          const line = element("div", "actions");
+          line.append(button(index.get(edge.from).title, "flat edge-title", () => select(edge.from, true)),
+            effectMark(edge), button(index.get(edge.to).title, "flat edge-title", () => select(edge.to, true)),
+            statusTag(edge.state));
+          item.append(line, element("p", "", edge.note));
+          if (edge.timing) item.append(element("p", "hint", edge.timing));
+          steps.append(item);
+        }
+        view.append(header, steps);
+        return;
+      }
+      const paths = reachable();
+      view.append(element("h3", "", "Nepřímé dopady · až tři vazby"));
+      if (!paths.length) {
+        view.append(element("p", "empty", "Od této položky zatím nevede zaznamenaný nepřímý řetězec."));
+        return;
+      }
+      const pathsList = element("ol");
+      for (const ids of paths) {
+        const item = element("li");
+        const title = index.get(ids.at(-1)).title;
+        const link = button(title + " · " + (ids.length - 1) + " kroky", "flat edge-title", () => showPath({ title, ids }));
+        item.append(link, element("p", "", ids.map(id => index.get(id).title).join(" → ")));
+        pathsList.append(item);
+      }
+      view.append(pathsList);
+    }
+
+    function effectMark(edge) {
+      const mark = element("span", "effect", effects[edge.effect].mark);
+      mark.dataset.effect = edge.effect;
+      mark.title = effects[edge.effect].label;
+      mark.setAttribute("aria-label", effects[edge.effect].label);
+      return mark;
+    }
+
+    function renderLinkList(links, input) {
+      const section = element("section", "link-list");
+      section.append(element("h3", "", input ? "Vstupní vazby" : "Navazující dopady"));
+      if (!links.length) {
+        section.append(element("p", "empty", "Žádná zaznamenaná vazba."));
+        return section;
+      }
+      const list = element("ul");
+      for (const edge of links) {
+        const destination = index.get(input ? edge.from : edge.to);
+        const item = element("li", "link-item");
+        const line = element("div", "spaced");
+        const heading = element("div");
+        heading.append(effectMark(edge), button(destination.title, "flat link-node", () => select(destination.id, true)));
+        const edit = button("Upravit", "flat hint", () => openLink(edge));
+        edit.setAttribute("aria-label", "Upravit vazbu s položkou " + destination.title);
+        line.append(heading, edit);
+        item.append(line, element("p", "", edge.note));
+        const meta = element("div", "meta horizon");
+        if (edge.timing) meta.append(element("span", "", edge.timing));
+        meta.append(statusTag(edge.state));
+        item.append(meta);
+        list.append(item);
+      }
+      section.append(list);
+      return section;
+    }
+
+    function renderInspector() {
+      const node = index.get(selected);
+      const top = element("section", "inspector-top");
+      const meta = element("div", "spaced");
+      const tags = element("div", "meta");
+      tags.append(element("span", "hint", types[node.type]), statusTag(node.state));
+      meta.append(tags, button("Upravit", "button small", () => openNode(node)));
+      top.append(meta, element("h3", "", node.title));
+      if (node.description) top.append(element("p", "", node.description));
+      if (node.scope) top.append(element("p", "scope", node.scope));
+      if (node.sources.length) {
+        const sourceList = element("ul", "sources");
+        for (const path of node.sources) {
+          const row = element("li");
+          const link = element("a", "", path.startsWith("https:") ? path : path.split("/").at(-1));
+          link.href = path;
+          link.title = path;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          row.append(link);
+          sourceList.append(row);
+        }
+        top.append(sourceList);
+      }
+      $("inspector").replaceChildren(top, renderLinkList(incoming.get(selected), true), renderLinkList(outgoing.get(selected), false));
+      $("new-link").disabled = model.nodes.length < 2;
+    }
+
+    function renderExamples() {
+      $("examples").replaceChildren(...examples.filter(example => resolvePath(example.ids))
+        .map(example => button(example.title, "button small chain-choice", () => showPath(example))));
+      $("examples").parentElement.hidden = !$("examples").childElementCount;
+    }
+
+    function renderMap() {
+      renderTrail();
+      $("link-count").textContent = model.links.length + " vazeb";
+      $("graph").hidden = mode !== "direct";
+      $("chain-view").hidden = mode !== "paths";
+      $("direct-mode").setAttribute("aria-pressed", String(mode === "direct"));
+      $("path-mode").setAttribute("aria-pressed", String(mode === "paths"));
+      if (mode === "direct") renderDirect();
+      else renderPaths();
+    }
+
+    function render() {
+      renderTree();
+      renderMap();
+      renderInspector();
+      renderExamples();
+    }
+
+    function populate(select, values) {
+      select.replaceChildren(...values.map(([value, label]) => {
+        const option = element("option", "", label);
+        option.value = value;
+        return option;
+      }));
+    }
+
+    function nodeOptions(exclude = new Set()) {
+      return model.nodes.filter(node => !exclude.has(node.id))
+        .map(node => [node.id, Array(ancestors(node.id).length + 1).join("– ") + node.title]);
+    }
+
+    function formError(form, error) {
+      form.querySelector(".form-status").textContent = error?.message ?? "";
+    }
+
+    function openNode(node) {
+      editedNode = node;
+      const form = $("node-form");
+      form.reset();
+      formError(form);
+      const input = form.elements;
+      const banned = new Set(model.nodes.filter(item => node &&
+        (item.id === node.id || ancestors(item.id).some(parent => parent.id === node.id))).map(item => item.id));
+      populate(input.parent, [["", "Kořen stromu"], ...nodeOptions(banned)]);
+      populate(input.type, Object.entries(types));
+      populate(input.state, Object.entries(states));
+      input.parent.value = node?.parent ?? (node ? "" : selected);
+      input.title.value = node?.title ?? "";
+      input.type.value = node?.type ?? "mechanic";
+      input.state.value = node?.state ?? "planned";
+      input.scope.value = node?.scope ?? "";
+      input.description.value = node?.description ?? "";
+      input.sources.value = node?.sources.join("\n") ?? "";
+      $("node-dialog-title").textContent = node ? "Upravit položku" : "Nová položka";
+      $("delete-node").hidden = !node;
+      $("delete-node").disabled = model.nodes.length <= 1;
+      $("node-dialog").showModal();
+    }
+
+    function openLink(link) {
+      editedLink = link;
+      const form = $("link-form");
+      form.reset();
+      formError(form);
+      const input = form.elements;
+      const options = nodeOptions();
+      populate(input.from, options);
+      populate(input.to, options);
+      populate(input.effect, Object.entries(effects).map(([id, effect]) => [id, effect.mark + " " + effect.label]));
+      populate(input.state, Object.entries(states));
+      input.from.value = link?.from ?? selected;
+      input.to.value = link?.to ?? (options.find(([id]) => id !== selected)?.[0] ?? "");
+      input.effect.value = link?.effect ?? "flow";
+      input.state.value = link?.state ?? "planned";
+      input.timing.value = link?.timing ?? "";
+      input.note.value = link?.note ?? "";
+      $("link-dialog-title").textContent = link ? "Upravit vazbu" : "Nová vazba";
+      $("delete-link").hidden = !link;
+      $("link-dialog").showModal();
+    }
+
+    function makeId(title) {
+      const slug = normalize(title).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 84) || "polozka";
+      let id = slug;
+      for (let suffix = 2; index.has(id); suffix++) id = slug + "-" + suffix;
+      return id;
+    }
+
+    function exportFile(name, content, mediaType) {
+      const url = URL.createObjectURL(new Blob([content], { type: mediaType }));
+      const link = element("a");
+      link.href = url;
+      link.download = name;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function downloadHtml() {
+      const copy = original.cloneNode(true);
+      const compact = model.nodes.map(node => "    " + JSON.stringify(node)).join(",\n");
+      const links = model.links.map(link => "    " + JSON.stringify(link)).join(",\n");
+      const json = '{\n  "version": 1,\n  "nodes": [\n' + compact + '\n  ],\n  "links": [\n' + links + '\n  ]\n}';
+      copy.querySelector("#catalog-data").textContent = "\n" + json.replaceAll("<", "\\u003c") + "\n  ";
+      exportFile("feature-map.html", "<!doctype html>\n" + copy.outerHTML, "text/html;charset=utf-8");
+      notify("Stažené HTML obsahuje aktuální strom i vazby.");
+    }
+
+    $("search").addEventListener("input", renderTree);
+    $("state-filter").addEventListener("change", renderTree);
+    populate($("state-filter"), [["", "Všechny stavy"], ...Object.entries(states)]);
+    $("toggle-branches").addEventListener("click", () => {
+      const parents = model.nodes.filter(node => children.get(node.id).length > 0);
+      if (parents.every(node => expanded.has(node.id))) expanded.clear();
+      else for (const node of parents) expanded.add(node.id);
+      renderTree();
+    });
+    $("direct-mode").addEventListener("click", () => { mode = "direct"; currentPath = null; renderMap(); });
+    $("path-mode").addEventListener("click", () => { mode = "paths"; currentPath = null; renderMap(); });
+    $("download-html").addEventListener("click", downloadHtml);
+    $("download-json").addEventListener("click", () => {
+      exportFile("world-2000-features.json", JSON.stringify(model, null, 2), "application/json;charset=utf-8");
+      $("file-menu").open = false;
+      notify("Datový katalog byl stažen.");
+    });
+    $("import-json").addEventListener("click", () => { $("file-menu").open = false; $("import-file").click(); });
+    $("import-file").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      event.target.value = "";
+      if (!file) return;
+      try {
+        const candidate = JSON.parse(await file.text());
+        validate(candidate);
+        if (confirm("Načíst " + candidate.nodes.length + " položek a " + candidate.links.length +
+            " vazeb místo otevřeného katalogu?")) {
+          save(candidate);
+          notify("Katalog načten. Změny můžete stáhnout v HTML.");
+        }
+      } catch (error) {
+        notify("Import se nepodařil. " + error.message, true);
+      }
+    });
+    $("new-node").addEventListener("click", () => openNode(null));
+    $("new-link").addEventListener("click", () => openLink(null));
+    for (const closer of document.querySelectorAll("[data-close-dialog]")) {
+      closer.addEventListener("click", () => closer.closest("dialog").close());
+    }
+
+    $("node-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const fields = new FormData(form);
+      const title = fields.get("title").trim();
+      const node = {
+        id: editedNode?.id ?? makeId(title), parent: fields.get("parent") || null,
+        title, type: fields.get("type"), state: fields.get("state"),
+        scope: fields.get("scope").trim(), description: fields.get("description").trim(),
+        sources: fields.get("sources").split("\n").map(line => line.trim()).filter(Boolean),
+      };
+      try {
+        const nodes = editedNode ? model.nodes.map(item => item.id === node.id ? node : item) : [...model.nodes, node];
+        save({ ...model, nodes });
+        $("node-dialog").close();
+        select(node.id, true);
+      } catch (error) {
+        formError(form, error);
+      }
+    });
+    $("link-form").addEventListener("submit", event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const fields = new FormData(form);
+      const edge = {
+        from: fields.get("from"), to: fields.get("to"), effect: fields.get("effect"), state: fields.get("state"),
+        timing: fields.get("timing").trim(), note: fields.get("note").trim(),
+      };
+      try {
+        const links = editedLink ? model.links.map(item => linkKey(item) === linkKey(editedLink) ? edge : item)
+          : [...model.links, edge];
+        save({ ...model, links });
+        $("link-dialog").close();
+      } catch (error) {
+        formError(form, error);
+      }
+    });
+    $("delete-node").addEventListener("click", () => {
+      if (!editedNode) return;
+      const ids = new Set(model.nodes.filter(node => node.id === editedNode.id ||
+        ancestors(node.id).some(parent => parent.id === editedNode.id)).map(node => node.id));
+      const nodes = model.nodes.filter(node => !ids.has(node.id));
+      const links = model.links.filter(link => !ids.has(link.from) && !ids.has(link.to));
+      if (!nodes.length) {
+        formError($("node-form"), new Error("V katalogu musí zůstat alespoň jedna položka."));
+        return;
+      }
+      if (!confirm("Odebrat položku „" + editedNode.title + "“? Celkem se odstraní " + ids.size +
+          " položek v této větvi a " + (model.links.length - links.length) + " vazeb.")) return;
+      try {
+        const parent = editedNode.parent;
+        save({ ...model, nodes, links });
+        $("node-dialog").close();
+        select(index.has(parent) ? parent : selected);
+      } catch (error) {
+        formError($("node-form"), error);
+      }
+    });
+    $("delete-link").addEventListener("click", () => {
+      if (!editedLink || !confirm("Odebrat tuto vazbu?")) return;
+      save({ ...model, links: model.links.filter(item => linkKey(item) !== linkKey(editedLink)) });
+      $("link-dialog").close();
+    });
+    for (const [key, effect] of Object.entries(effects)) {
+      const label = element("span");
+      label.append(effectMark({ effect: key }), document.createTextNode(effect.label));
+      $("legend").append(label);
+    }
+    window.addEventListener("hashchange", () => {
+      const id = location.hash.slice(1);
+      if (id !== selected) select(id, true);
+    });
+    new ResizeObserver(scheduleDraw).observe($("graph"));
+    window.addEventListener("resize", scheduleDraw);
+    validate(initial);
+    loadDraft();
+    rebuild();
+    selected = initialSelection();
+    showAncestors(selected);
+    render();
+  </script>
+</body>
+</html>
