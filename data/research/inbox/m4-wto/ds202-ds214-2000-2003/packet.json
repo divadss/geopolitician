@@ -1,0 +1,798 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-wto",
+  "batch_id": "ds202-ds214-2000-2003",
+  "state": "ready",
+  "summary": "Americká ochranná opatření na dovoz trubek a drátu. Chronologie WTO, historický výsledek DS202 a proklamovaný režim příplatku.",
+  "sources": [
+    {
+      "id": "wto-ds202",
+      "publisher": "World Trade Organization",
+      "title": "DS202: United States — Definitive Safeguard Measures on Imports of Circular Welded Carbon Quality Line Pipe from Korea",
+      "url": "https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds202_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-ds202-ab",
+      "publisher": "World Trade Organization",
+      "title": "WT/DS202/AB/R, Appellate Body Report",
+      "url": "https://www.wto.org/english/tratop_e/dispu_e/202abr_e.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-02-15"
+    },
+    {
+      "id": "wto-ds202-summary",
+      "publisher": "World Trade Organization",
+      "title": "WTO Dispute Settlement: One-Page Case Summaries, DS202",
+      "url": "https://www.wto.org/english/tratop_e/dispu_e/cases_e/1pagesum_e/ds202sum_e.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "us-proclamation-7274",
+      "publisher": "President of the United States / Federal Register",
+      "title": "Proclamation 7274 — To Facilitate Positive Adjustment to Competition From Imports of Certain Circular Welded Carbon Quality Line Pipe",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2000-02-23/pdf/00-4428.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-02-23",
+      "edition": "65 FR 9193–9196"
+    },
+    {
+      "id": "wto-ds214",
+      "publisher": "World Trade Organization",
+      "title": "DS214: United States — Definitive Safeguard Measures on Imports of Steel Wire Rod and Circular Welded Carbon Quality Line Pipe",
+      "url": "https://www.wto.org/english/tratop_e/dispu_e/cases_e/ds214_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-dispute-dates",
+      "publisher": "World Trade Organization",
+      "title": "WTO Dispute Settlement — Key facts data for DS202 and DS214",
+      "url": "https://www.wto.org/library/disputes/ds_dates_array.js",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "ds202-measure-proclaimed",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.proclamation-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-02-18",
+        "end": "2000-02-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-02-18",
+      "citations": [
+        {
+          "source_id": "us-proclamation-7274",
+          "locator": "65 FR 9194, attestation"
+        }
+      ]
+    },
+    {
+      "id": "ds202-measure-effective",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-01",
+        "end": "2000-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-03-01",
+      "citations": [
+        {
+          "source_id": "us-proclamation-7274",
+          "locator": "65 FR 9194, operative paragraph 7"
+        }
+      ]
+    },
+    {
+      "id": "ds202-consultation-request",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.consultation-request-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-13",
+        "end": "2000-06-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-06-13",
+      "citations": [
+        {
+          "source_id": "wto-ds202-ab",
+          "locator": "paragraph 8, note 19 (WT/DS202/1 circulated 15 June)"
+        }
+      ]
+    },
+    {
+      "id": "ds202-consultation-held",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.consultation-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-07-28",
+        "end": "2000-07-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-07-28",
+      "citations": [
+        {
+          "source_id": "wto-ds202-ab",
+          "locator": "paragraph 8"
+        }
+      ]
+    },
+    {
+      "id": "ds202-panel-request",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.panel-request-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-09-14",
+        "end": "2000-09-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-09-14",
+      "citations": [
+        {
+          "source_id": "wto-ds202-ab",
+          "locator": "paragraph 8, note 20 (WT/DS202/4 circulated 15 September)"
+        }
+      ]
+    },
+    {
+      "id": "ds202-panel-established",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.panel-establishment-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-10-23",
+        "end": "2000-10-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-10-23",
+      "citations": [
+        {
+          "source_id": "wto-ds202-ab",
+          "locator": "paragraph 9"
+        }
+      ]
+    },
+    {
+      "id": "ds202-panel-circulated",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.panel-report-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-10-29",
+        "end": "2001-10-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-10-29",
+      "citations": [
+        {
+          "source_id": "wto-ds202-ab",
+          "locator": "paragraph 10"
+        }
+      ]
+    },
+    {
+      "id": "ds202-appeal-circulated",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.appellate-report-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-02-15",
+        "end": "2002-02-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-02-15",
+      "citations": [
+        {
+          "source_id": "wto-ds202-summary",
+          "locator": "p. 80, Timeline of the Dispute"
+        }
+      ]
+    },
+    {
+      "id": "ds202-reports-adopted",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.report-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-08",
+        "end": "2002-03-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-03-08",
+      "citations": [
+        {
+          "source_id": "wto-ds202",
+          "locator": "Panel and Appellate Body proceedings, final paragraph"
+        }
+      ]
+    },
+    {
+      "id": "ds202-implementation-deadline",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.implementation-deadline",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-01",
+        "end": "2002-09-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-09-01",
+      "citations": [
+        {
+          "source_id": "wto-ds202",
+          "locator": "Implementation of adopted reports, 29 July joint notification"
+        }
+      ]
+    },
+    {
+      "id": "ds202-measure-terminated",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.termination-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-03-01",
+        "end": "2003-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-03-01",
+      "citations": [
+        {
+          "source_id": "wto-ds202",
+          "locator": "Implementation of adopted reports, 18 March 2003 DSB meeting"
+        }
+      ]
+    },
+    {
+      "id": "ds202-termination-reported",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.termination-reported-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-03-18",
+        "end": "2003-03-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-03-18",
+      "citations": [
+        {
+          "source_id": "wto-ds202",
+          "locator": "Implementation of adopted reports, 18 March 2003 DSB meeting"
+        }
+      ]
+    },
+    {
+      "id": "ds202-panel-composed-narrative",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.panel-composition-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-01-22",
+        "end": "2001-01-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-01-22",
+      "citations": [
+        {
+          "source_id": "wto-ds202",
+          "locator": "Panel and Appellate Body proceedings, first paragraph"
+        }
+      ],
+      "notes": "Datum z textové chronologie WTO. Odlišný údaj v tabulce WTO je uveden samostatně, oba ponechat k ověření proti oznámení o složení panelu."
+    },
+    {
+      "id": "ds202-panel-composed-table",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.panel-composition-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-22",
+        "end": "2001-06-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-06-22",
+      "citations": [
+        {
+          "source_id": "wto-dispute-dates",
+          "locator": "ds_dates_array[202].panel_comp"
+        }
+      ],
+      "notes": "Datum ze zdrojových dat tabulky Key facts. Odlišný údaj v textové chronologii WTO je uveden samostatně."
+    },
+    {
+      "id": "ds202-product",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.product",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-13",
+        "end": "2000-06-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "circular welded carbon quality line pipe",
+      "citations": [
+        {
+          "source_id": "wto-ds202",
+          "locator": "Consultations, first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "ds202-hts-73061010",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.tariff-line",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-01",
+        "end": "2000-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "7306.10.10",
+      "citations": [
+        {
+          "source_id": "us-proclamation-7274",
+          "locator": "65 FR 9194, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "ds202-hts-73061050",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.tariff-line",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-01",
+        "end": "2000-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "7306.10.50",
+      "citations": [
+        {
+          "source_id": "us-proclamation-7274",
+          "locator": "65 FR 9194, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "ds202-ruling",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.historical-outcome",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-08",
+        "end": "2002-03-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "DSB adopted the Appellate Body report and the Panel report as modified by the Appellate Body.",
+      "citations": [
+        {
+          "source_id": "wto-ds202",
+          "locator": "Panel and Appellate Body proceedings, final paragraph"
+        },
+        {
+          "source_id": "wto-ds202-summary",
+          "locator": "p. 80, Summary of Key Panel/AB Findings"
+        }
+      ],
+      "notes": "Přijatá zjištění zahrnula mj. nesoulad s čl. 2 a 4 (paralelismus), čl. 4.2(b) (příčinná souvislost), čl. 5.1 a čl. 9.1 Dohody o ochranných opatřeních."
+    },
+    {
+      "id": "ds202-threshold",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.annual-duty-exempt-volume",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-01",
+        "end": "2000-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 9000,
+      "unit": "short_tons_per_supplier_country_per_year",
+      "citations": [
+        {
+          "source_id": "us-proclamation-7274",
+          "locator": "65 FR 9193, recital 4"
+        },
+        {
+          "source_id": "wto-ds202-ab",
+          "locator": "paragraph 6"
+        }
+      ],
+      "notes": "Objem, na který se nevztahovala mimořádná přirážka. Zboží původem z Kanady a Mexika bylo z opatření vyloučeno."
+    },
+    {
+      "id": "ds202-additional-duty-year-1",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.additional-duty-rate",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2001-02-28",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 19,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "wto-ds202-ab",
+          "locator": "paragraph 6"
+        },
+        {
+          "source_id": "us-proclamation-7274",
+          "locator": "65 FR 9193–9196, recital 4 and Annex"
+        }
+      ],
+      "notes": "Proklamovaný plán pro 7306.10.10 a 7306.10.50 nad 9 000 short tons ročně na dodavatelskou zemi. Jde o procentní body nad běžným clem, bez pevné měnové částky. Pozdější korejské úpravy vyžadují vlastní časovou řadu."
+    },
+    {
+      "id": "ds202-additional-duty-year-2",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.additional-duty-rate",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2002-02-28",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 15,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "wto-ds202-ab",
+          "locator": "paragraph 6"
+        },
+        {
+          "source_id": "us-proclamation-7274",
+          "locator": "65 FR 9193–9196, recital 4 and Annex"
+        }
+      ],
+      "notes": "Proklamovaný plán pro 7306.10.10 a 7306.10.50 nad 9 000 short tons ročně na dodavatelskou zemi. Jde o procentní body nad běžným clem, bez pevné měnové částky. Pozdější korejské úpravy vyžadují vlastní časovou řadu."
+    },
+    {
+      "id": "ds202-additional-duty-year-3",
+      "record_set": "ds202",
+      "subject": {
+        "kind": "event",
+        "id": "ds202",
+        "source_label": "United States — Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-safeguard.additional-duty-rate",
+      "period": {
+        "kind": "interval",
+        "start": "2002-03-01",
+        "end": "2003-03-01",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 11,
+      "unit": "percent_of_customs_value",
+      "citations": [
+        {
+          "source_id": "wto-ds202-ab",
+          "locator": "paragraph 6"
+        },
+        {
+          "source_id": "us-proclamation-7274",
+          "locator": "65 FR 9193–9196, recital 4 and Annex"
+        }
+      ],
+      "notes": "Proklamovaný plán pro 7306.10.10 a 7306.10.50 nad 9 000 short tons ročně na dodavatelskou zemi. Jde o procentní body nad běžným clem, bez pevné měnové částky. Pozdější korejské úpravy vyžadují vlastní časovou řadu."
+    },
+    {
+      "id": "ds214-consultation-request",
+      "record_set": "ds214",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "United States — Steel Wire Rod and Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.consultation-request-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-11-30",
+        "end": "2000-11-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-11-30",
+      "citations": [
+        {
+          "source_id": "wto-ds214",
+          "locator": "Consultations, first substantive paragraph"
+        }
+      ],
+      "notes": "Žadatelem byla Evropská společenství."
+    },
+    {
+      "id": "ds214-panel-request",
+      "record_set": "ds214",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "United States — Steel Wire Rod and Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.panel-request-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-08-08",
+        "end": "2001-08-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-08-08",
+      "citations": [
+        {
+          "source_id": "wto-dispute-dates",
+          "locator": "ds_dates_array[214].panel_req"
+        }
+      ]
+    },
+    {
+      "id": "ds214-panel-established",
+      "record_set": "ds214",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "United States — Steel Wire Rod and Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.panel-establishment-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-09-10",
+        "end": "2001-09-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-09-10",
+      "citations": [
+        {
+          "source_id": "wto-ds214",
+          "locator": "Panel and Appellate Body proceedings"
+        }
+      ]
+    },
+    {
+      "id": "ds214-wire-rod-product",
+      "record_set": "ds214",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "United States — Steel Wire Rod and Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.product",
+      "period": {
+        "kind": "event",
+        "start": "2000-11-30",
+        "end": "2000-11-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "certain steel wire rod",
+      "citations": [
+        {
+          "source_id": "wto-ds214",
+          "locator": "Consultations, first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "ds214-line-pipe-product",
+      "record_set": "ds214",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "United States — Steel Wire Rod and Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.product",
+      "period": {
+        "kind": "event",
+        "start": "2000-11-30",
+        "end": "2000-11-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "certain circular welded carbon quality line pipe",
+      "citations": [
+        {
+          "source_id": "wto-ds214",
+          "locator": "Consultations, first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "ds214-panel-report",
+      "record_set": "ds214",
+      "subject": {
+        "kind": "event",
+        "id": "ds214",
+        "source_label": "United States — Steel Wire Rod and Line Pipe",
+        "mapping": "exact"
+      },
+      "metric": "trade-dispute.panel-report-circulation-date",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-10",
+        "end": "2026-12-10",
+        "precision": "range"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "wto-ds214",
+          "locator": "Panel and Appellate Body proceedings"
+        },
+        {
+          "source_id": "wto-dispute-dates",
+          "locator": "ds_dates_array[214].panel_comp, panel_circ, rpt_adopt, panel_lapse and mas"
+        }
+      ],
+      "notes": "Ve veřejném přehledu WTO je panel dosud nesložený a pole pro zprávu, přijetí, zánik pravomoci a dohodu zůstávají prázdná. Datum zprávy či procesního ukončení nelze odvodit z konce amerického opatření."
+    }
+  ],
+  "open_questions": [
+    "Dohledat primární oznámení WT/DS202/5 a ověřit, zda následoval jiný úkon ke složení panelu. Dva oficiální výstupy WTO uvádějí různá data.",
+    "Ověřit použitou základní sazbu USA pro korejské výrobky pod 7306.10.10 a 7306.10.50 v dobových vydáních HTS a změny režimu pro Koreu po jednáních v roce 2002.",
+    "Doplnit položky a sazby americké kvóty pro ocelový drát a ověřit, zda existuje samostatné procesní ukončení DS214."
+  ]
+}

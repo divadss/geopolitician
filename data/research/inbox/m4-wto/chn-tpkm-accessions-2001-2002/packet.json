@@ -1,0 +1,336 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-wto",
+  "batch_id": "chn-tpkm-accessions-2001-2002",
+  "state": "ready",
+  "summary": "Vstup Číny a samostatného celního území Chinese Taipei do WTO. Rozhodnutí, přijetí protokolu a členství jsou samostatné milníky.",
+  "sources": [
+    {
+      "id": "wto-accession-chn",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: China",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_chine_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-tpkm",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Chinese Taipei",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_taipei_chinois_e.htm",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "wto-accession-chn-decision",
+      "record_set": "wto-accession-chn",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-10",
+        "end": "2001-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-11-10",
+      "citations": [
+        {
+          "source_id": "wto-accession-chn",
+          "locator": "V, Ministerial Conference/General Council Decision on the Accession"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-chn-protocol",
+      "record_set": "wto-accession-chn",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-10",
+        "end": "2001-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/432",
+      "citations": [
+        {
+          "source_id": "wto-accession-chn",
+          "locator": "V, Protocol of Accession"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-chn-acceptance",
+      "record_set": "wto-accession-chn",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-11",
+        "end": "2001-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-11-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-chn",
+          "locator": "VII, Instrument of Acceptance, WT/LET/408"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-chn-membership",
+      "record_set": "wto-accession-chn",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-12-11",
+        "end": "2001-12-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-12-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-chn",
+          "locator": "VIII, Date of Membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-chn-member-order",
+      "record_set": "wto-accession-chn",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2001-12-11",
+        "end": "2001-12-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 143,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-chn",
+          "locator": "VIII, Date of Membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-chn-goods",
+      "record_set": "wto-accession-chn",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "accession.goods-schedule-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-10",
+        "end": "2001-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/ACC/CHN/49/Add.1",
+      "citations": [
+        {
+          "source_id": "wto-accession-chn",
+          "locator": "V, Goods Schedule"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-tpkm-decision",
+      "record_set": "wto-accession-tpkm",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Separate Customs Territory of Taiwan, Penghu, Kinmen and Matsu (Chinese Taipei)",
+        "mapping": "partial"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-11",
+        "end": "2001-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-11-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-tpkm",
+          "locator": "V, Ministerial Conference/General Council Decision on the Accession"
+        }
+      ],
+      "notes": "Mapování TWN slouží evidenci členství ve WTO. Členem je samostatné celní území uvedené ve WTO pod názvem Chinese Taipei."
+    },
+    {
+      "id": "wto-accession-tpkm-protocol",
+      "record_set": "wto-accession-tpkm",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Separate Customs Territory of Taiwan, Penghu, Kinmen and Matsu (Chinese Taipei)",
+        "mapping": "partial"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-11",
+        "end": "2001-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/433",
+      "citations": [
+        {
+          "source_id": "wto-accession-tpkm",
+          "locator": "V, Protocol of Accession"
+        }
+      ],
+      "notes": "Mapování TWN slouží evidenci členství ve WTO. Členem je samostatné celní území uvedené ve WTO pod názvem Chinese Taipei."
+    },
+    {
+      "id": "wto-accession-tpkm-acceptance",
+      "record_set": "wto-accession-tpkm",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Separate Customs Territory of Taiwan, Penghu, Kinmen and Matsu (Chinese Taipei)",
+        "mapping": "partial"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-12-02",
+        "end": "2001-12-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-12-02",
+      "citations": [
+        {
+          "source_id": "wto-accession-tpkm",
+          "locator": "VII, Instrument of Acceptance, WT/LET/411"
+        }
+      ],
+      "notes": "Mapování TWN slouží evidenci členství ve WTO. Členem je samostatné celní území uvedené ve WTO pod názvem Chinese Taipei."
+    },
+    {
+      "id": "wto-accession-tpkm-membership",
+      "record_set": "wto-accession-tpkm",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Separate Customs Territory of Taiwan, Penghu, Kinmen and Matsu (Chinese Taipei)",
+        "mapping": "partial"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-01-01",
+      "citations": [
+        {
+          "source_id": "wto-accession-tpkm",
+          "locator": "VIII, Date of Membership"
+        }
+      ],
+      "notes": "Mapování TWN slouží evidenci členství ve WTO. Členem je samostatné celní území uvedené ve WTO pod názvem Chinese Taipei."
+    },
+    {
+      "id": "wto-accession-tpkm-member-order",
+      "record_set": "wto-accession-tpkm",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Separate Customs Territory of Taiwan, Penghu, Kinmen and Matsu (Chinese Taipei)",
+        "mapping": "partial"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 144,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-tpkm",
+          "locator": "VIII, Date of Membership"
+        }
+      ],
+      "notes": "Mapování TWN slouží evidenci členství ve WTO. Členem je samostatné celní území uvedené ve WTO pod názvem Chinese Taipei."
+    },
+    {
+      "id": "wto-accession-tpkm-goods",
+      "record_set": "wto-accession-tpkm",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Separate Customs Territory of Taiwan, Penghu, Kinmen and Matsu (Chinese Taipei)",
+        "mapping": "partial"
+      },
+      "metric": "accession.goods-schedule-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-11",
+        "end": "2001-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/ACC/TPKM/18/Add.1",
+      "citations": [
+        {
+          "source_id": "wto-accession-tpkm",
+          "locator": "V, Goods Schedule"
+        }
+      ],
+      "notes": "Mapování TWN slouží evidenci členství ve WTO. Členem je samostatné celní území uvedené ve WTO pod názvem Chinese Taipei."
+    }
+  ],
+  "open_questions": [
+    "Pro případný import jednotlivých koncesí vybrat celní položky a porovnat závazné sazby s tehdy skutečně uplatňovanými sazbami."
+  ]
+}
