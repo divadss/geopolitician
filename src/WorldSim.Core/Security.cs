@@ -109,7 +109,8 @@ public sealed record FrontDefinition(string RegionId, double ParticipationA, dou
     double ExhaustionA = 0, double ExhaustionB = 0, double Availability = 1,
     BattleIntensity OpeningIntensity = BattleIntensity.Medium, double? MoraleA = null, double? MoraleB = null,
     ImmutableArray<CoalitionMandate>? Coalition = null, OpeningCeasefire? Ceasefire = null,
-    ImmutableArray<RegionalAccessRestriction>? AccessRestrictions = null, bool? AllowCessionInPeace = null);
+    ImmutableArray<RegionalAccessRestriction>? AccessRestrictions = null, bool? AllowCessionInPeace = null,
+    bool IncludesNavalEquipment = false);
 
 public sealed record RegionalAccessRestriction(string Id, DateOnly From, DateOnly Until,
     double Factor, string Reason);

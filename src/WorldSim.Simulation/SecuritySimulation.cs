@@ -486,7 +486,8 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         var limits = (front.AccessRestrictions ?? []).Where(item => item.From <= date && item.Until > date).ToArray();
         var availability = limits.Aggregate(front.Availability, (current, item) => current * item.Factor);
         var equipment = scenario.Map == "fiction"
-            ? FictionalEquipmentContest.Compare(a, b, _defense, definition.NavalInventories ?? [], definition.EquipmentMatches ?? [], date)
+            ? FictionalEquipmentContest.Compare(a, b, _defense, definition.NavalInventories ?? [], definition.EquipmentMatches ?? [],
+                front.IncludesNavalEquipment, date)
             : null;
         var calculation = new BattleCalculation(battle.Score, participation, readiness, morale, exhaustion, noise, availability,
             BaseChange: 0, front.Availability, limits, equipment);

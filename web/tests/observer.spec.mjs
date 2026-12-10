@@ -1703,5 +1703,10 @@ test('opens a national naval summary and separates current fleet counts from the
   expect(calculation?.equipment).toEqual(expect.arrayContaining([
     expect.objectContaining({ category: 'Tanks', opposingCategory: 'Aircraft' }),
     expect.objectContaining({ category: 'Aircraft', opposingCategory: 'Tanks' }),
+    expect.objectContaining({ category: 'Aircraft', opposingCategory: 'AircraftCarriers' }),
+    expect.objectContaining({ category: 'SurfaceShips', opposingCategory: 'Submarines' }),
   ]))
+  expect(calculation?.equipment).not.toContainEqual(
+    expect.objectContaining({ category: 'Submarines', opposingCategory: 'SurfaceShips' }),
+  )
 })

@@ -520,15 +520,54 @@ public sealed class SecurityTests
             Defense =
             [
                 first with { Equipment = [new(EquipmentCategory.Tanks, 80, 40)] },
-                input.Defense[1] with { Equipment = [new(EquipmentCategory.Tanks, 20, 40)] }
+                input.Defense[1] with { Equipment = [new(EquipmentCategory.Tanks, 0, 40)] }
             ]
         };
         var upgraded = new WorldEngine(fixture with { Security = upgradedRules });
         var after = Assert.Single(upgraded.Advance(upgraded.Create(), false).Security!.BattleUpdates);
         var calculation = Assert.IsType<BattleCalculation>(after.Calculation);
-        Assert.Equal(EquipmentCategory.Tanks, Assert.Single(calculation.Equipment!).Category);
-        Assert.Equal(2.4, calculation.EquipmentAdjustment, 10);
+        var tanks = Assert.Single(calculation.Equipment!);
+        Assert.Equal(EquipmentCategory.Tanks, tanks.Category);
+        Assert.Equal(34, tanks.SideA, 10);
+        Assert.Equal(10, tanks.SideB, 10);
+        Assert.Equal(4 * (34d - 10) / (34 + 10), calculation.EquipmentAdjustment, 10);
         Assert.True(after.Score > before.Score);
+    }
+
+    [Fact]
+    public void FictionalNavalMatchupsRequireTheFrontAndBothOpposingCategories()
+    {
+        var scenario = StrategicFixture();
+        var security = scenario.Security!;
+        var dispute = Assert.Single(security.Disputes);
+        var front = Assert.Single(dispute.Fronts);
+
+        var withFleet = Calculate(scenario);
+        var surfaceVsSubmarine = Assert.Single(withFleet.Equipment!, row =>
+            row is { Category: EquipmentCategory.SurfaceShips, OpposingCategory: EquipmentCategory.Submarines });
+        Assert.Equal(4 * (0.25 + 0.75 * 0.45), surfaceVsSubmarine.SideA, 10);
+        Assert.Equal(2 * (0.25 + 0.75 * 0.62), surfaceVsSubmarine.SideB, 10);
+        Assert.DoesNotContain(withFleet.Equipment!, row =>
+            row is { Category: EquipmentCategory.Submarines, OpposingCategory: EquipmentCategory.SurfaceShips });
+        Assert.Contains(withFleet.Equipment!, row =>
+            row is { Category: EquipmentCategory.Aircraft, OpposingCategory: EquipmentCategory.AircraftCarriers });
+
+        var landOnly = Calculate(scenario with
+        {
+            Security = security with { Disputes = [dispute with { Fronts = [front with { IncludesNavalEquipment = false }] }] }
+        });
+        Assert.DoesNotContain(landOnly.Equipment!, row => FictionalEquipment.UsesFleetRegister(row.Category) ||
+            row.OpposingCategory is { } opponent && FictionalEquipment.UsesFleetRegister(opponent));
+        Assert.Contains(landOnly.Equipment!, row =>
+            row is { Category: EquipmentCategory.Tanks, OpposingCategory: EquipmentCategory.Aircraft });
+        Assert.NotEqual(landOnly.EquipmentAdjustment, withFleet.EquipmentAdjustment);
+
+        static BattleCalculation Calculate(Scenario input)
+        {
+            var engine = new WorldEngine(input);
+            var active = engine.Advance(engine.Create(), false);
+            return Assert.IsType<BattleCalculation>(Assert.Single(active.Security!.BattleUpdates).Calculation);
+        }
     }
 
     [Fact]

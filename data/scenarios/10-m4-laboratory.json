@@ -68,8 +68,13 @@
         }
       }
     ],
-    "equipmentMatches": [{ "first": "Tanks", "second": "Aircraft" }],
+    "equipmentMatches": [
+      { "first": "Tanks", "second": "Aircraft" },
+      { "first": "Aircraft", "second": "AircraftCarriers" },
+      { "first": "SurfaceShips", "second": "Submarines" }
+    ],
     "navalInventories": [
+      { "countryId": "ARV", "effectiveOn": "2000-01-01", "surfaceFleet": 4, "aircraftCarriers": 0, "submarines": 0, "evidence": "Reported", "source": "Fictional laboratory fleet register" },
       { "countryId": "LYD", "effectiveOn": "2000-01-01", "surfaceFleet": 6, "aircraftCarriers": 1, "submarines": 2, "evidence": "Reported", "source": "Fictional laboratory fleet register" },
       { "countryId": "LYD", "effectiveOn": "2000-03-01", "surfaceFleet": 6, "aircraftCarriers": 1, "submarines": 3, "evidence": "Reported", "source": "Fictional laboratory fleet register" }
     ],
@@ -79,7 +84,8 @@
         "equipment": [
           { "category": "Tanks", "count": 40, "level": 60 },
           { "category": "ArmoredVehicles", "count": 48, "level": 50 },
-          { "category": "Aircraft", "count": 8, "level": 50 }
+          { "category": "Aircraft", "count": 8, "level": 50 },
+          { "category": "SurfaceShips", "level": 45 }
         ],
         "activePersonnel": 4300,
         "reserves": 500,
@@ -91,7 +97,8 @@
           "evidence": "Estimated",
           "services": [
             { "branch": "Land", "personnel": 3000, "reserves": 300, "budgetShare": 0.72 },
-            { "branch": "Joint", "personnel": 700, "reserves": 50, "budgetShare": 0.18 }
+            { "branch": "Joint", "personnel": 700, "reserves": 50, "budgetShare": 0.18 },
+            { "branch": "Navy", "personnel": 150, "budgetShare": 0.03 }
           ],
           "presence": [
             { "regionId": "ARV-01", "branch": "Land", "personnel": 1250 },
@@ -129,6 +136,10 @@
       },
       {
         "countryId": "VES",
+        "equipment": [
+          { "category": "ArmoredVehicles", "count": 10, "level": 45 },
+          { "category": "Aircraft", "count": 3, "level": 38 }
+        ],
         "activePersonnel": 400,
         "budgetShare": 0.01,
         "composition": {
@@ -155,6 +166,7 @@
             "regionId": "LYD-01",
             "participationA": 1,
             "participationB": 0.15,
+            "includesNavalEquipment": true,
             "allowCessionInPeace": true
           }
         ]

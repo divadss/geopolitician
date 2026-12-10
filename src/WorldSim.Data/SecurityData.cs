@@ -142,6 +142,7 @@ internal static class SecurityData
             {
                 if (!ids.Add($"{dispute.Id}-{front.RegionId}") || !regions.TryGetValue(front.RegionId, out var owner) ||
                     owner != dispute.SideA && owner != dispute.SideB || front.ParticipationA <= 0 || front.ParticipationB <= 0 ||
+                    front.IncludesNavalEquipment && scenario.Map != "fiction" ||
                     !Between(front.ParticipationA, 0, 1) || !Between(front.ParticipationB, 0, 1) || !Between(front.Availability, 0, 1) ||
                     !Between(front.ExhaustionA, 0, 100) || !Between(front.ExhaustionB, 0, 100) ||
                     front.MoraleA is { } moraleA && !Between(moraleA, 0, 100) || front.MoraleB is { } moraleB && !Between(moraleB, 0, 100) ||
