@@ -162,6 +162,9 @@ public sealed class WorldEngine
 
     public WorldState NegotiatePeace(WorldState state, WorldCommand command) => PeaceNegotiations.Order(_scenario, state, command);
 
+    public WorldState NegotiateCeasefire(WorldState state, WorldCommand command) =>
+        CeasefireNegotiations.Order(_scenario, state, command);
+
     public WorldState OrderTrade(WorldState state, WorldCommand command) =>
         _security?.OrderTrade(state, command) ?? throw new InvalidOperationException("This world has no trade consultations.");
 

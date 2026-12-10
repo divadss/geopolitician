@@ -117,16 +117,27 @@ public sealed class WorldRunner
 
     public static bool IsValid(WorldCommand command) => command.Id != Guid.Empty && command.Kind switch
     {
-        "speed" => command is { Army: null, Peace: null, Trade: null, Speed: { } speed } && SimulationClock.IsValidSpeed(speed),
-        "play" or "pause" or "step" or "month" => command is { Speed: null, Army: null, Peace: null, Trade: null },
-        "army-move" or "army-split" or "army-merge" => command is { Speed: null, Peace: null, Trade: null } && ValidArmyOrder(command),
-        "peace-propose" or "peace-accept" or "peace-decline" => command is { Speed: null, Army: null, Trade: null } && ValidPeaceOrder(command),
+        "speed" => command is { Army: null, Peace: null, Trade: null, Ceasefire: null, Speed: { } speed } &&
+            SimulationClock.IsValidSpeed(speed),
+        "play" or "pause" or "step" or "month" => command is { Speed: null, Army: null, Peace: null, Trade: null, Ceasefire: null },
+        "army-move" or "army-split" or "army-merge" =>
+            command is { Speed: null, Peace: null, Trade: null, Ceasefire: null } && ValidArmyOrder(command),
+        "peace-propose" or "peace-accept" or "peace-decline" =>
+            command is { Speed: null, Army: null, Trade: null, Ceasefire: null } && ValidPeaceOrder(command),
         "trade-request" or "trade-reply" or "trade-talk" or "trade-agree" or "trade-panel" or "trade-appeal"
             or "trade-implement" or "trade-review" =>
-            command is { Speed: null, Army: null, Peace: null, Trade: { ExpectedRevision: >= 0 } order } &&
+            command is { Speed: null, Army: null, Peace: null, Ceasefire: null, Trade: { ExpectedRevision: >= 0 } order } &&
             !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.CaseId),
+        "ceasefire-propose" or "ceasefire-accept" or "ceasefire-decline" => ValidCeasefireOrder(command),
         _ => false
     };
+
+    private static bool ValidCeasefireOrder(WorldCommand command) =>
+        command is { Speed: null, Army: null, Peace: null, Trade: null, Ceasefire: { ExpectedRevision: >= 0 } order } &&
+        !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.DisputeId) &&
+        (command.Kind == "ceasefire-propose"
+            ? CeasefireOrder.IsDuration(order.Days) && order.OfferId is null
+            : order.Days is null && order.OfferId is { } id && id != Guid.Empty);
 
     private static bool ValidArmyOrder(WorldCommand command) =>
         command.Army is { } order && order.ExpectedRevision >= 0 &&
@@ -164,13 +175,14 @@ public sealed class WorldRunner
                 return entry.Result;
             }
 
-            if (command.Army is not null || command.Peace is not null || command.Trade is not null)
+            if (command.Army is not null || command.Peace is not null || command.Trade is not null || command.Ceasefire is not null)
             {
                 if (!_current.Paused) throw new InvalidOperationException("Pause the world before issuing an order or negotiating.");
                 var ordered = command switch
                 {
                     { Army: not null } => _engine.OrderArmy(_current.World, command),
                     { Peace: not null } => _engine.NegotiatePeace(_current.World, command),
+                    { Ceasefire: not null } => _engine.NegotiateCeasefire(_current.World, command),
                     _ => _engine.OrderTrade(_current.World, command)
                 };
                 var next = _current with { World = ordered };

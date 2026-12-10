@@ -701,6 +701,17 @@ export interface TradeDocket {
 
 export type TerritorialTerm = 'ReturnControl' | 'Cede'
 
+export interface CeasefireCase {
+  id: string
+  name: string
+  counterpartId: string
+  counterpart: string
+  canPropose: boolean
+  offers: { offer: { id: string; days: number; proposedOn: string; respondBy: string;
+    startsOn: string | null; endsOn: string | null }; proposer: string; recipient: string;
+    status: string; canRespond: boolean }[]
+}
+
 export interface SecurityProfile {
   equipment: { category: string; count: number | null; level: number }[]
   navalInventory: { effectiveOn: string; observedOn: string | null; surfaceFleet: number | null;
@@ -753,6 +764,7 @@ export interface SecurityProfile {
     lastMonthTreated: number }[]
   serviceLosses: { branch: string; personnelUnavailable: number; lastRecordedOn: string }[]
   trade: TradeDocket | null
+  ceasefires: CeasefireCase[]
   populationBalance: { regions: number; calibratedRegions: number; settledRegions: number; month: string | null;
     births: number | null; baselineDeaths: number | null;
     baselines: { evidence: { areaId: string; area: string; year: number; source: string; regional: boolean;

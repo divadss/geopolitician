@@ -6,6 +6,7 @@ import { formatMoney } from './money'
 import { flagAsset } from './map-assets'
 import BattleHistoryChart from './BattleHistoryChart.vue'
 import TradePanel from './TradePanel.vue'
+import CeasefirePanel from './CeasefirePanel.vue'
 
 const props = defineProps<{
   worldId: string; territoryId: string; archiveDate: string; currentDate: string
@@ -525,6 +526,12 @@ async function showDay(date: string) {
           </li>
         </ul>
       </template>
+      <CeasefirePanel
+        v-if="profile.ceasefires.length" :key="'ceasefire-' + profile.countryId"
+        :cases="profile.ceasefires" :country-id="profile.countryId" :world-id="worldId"
+        :revision="profile.revision" :editable="paused && profile.revision === revision"
+        @updated="emit('updated')" @country="(id, name) => emit('diplomat', id, name)"
+      />
       <TradePanel
         v-if="profile.trade && (profile.trade.forums.length || profile.trade.cases.length || profile.trade.archive.length)"
         :key="profile.countryId" :docket="profile.trade" :country-id="profile.countryId" :world-id="worldId"

@@ -172,6 +172,7 @@ internal static class SecurityViews
                 .Select(item => new { Record = item, Organization = (runner.Scenario.Security?.VotingBodies ?? [])
                     .First(body => body.Id == item.BodyId).Name }),
             Trade = TradeCases(runner.Scenario, run.World, security, country.Id, names, date is null),
+            Ceasefires = territory == country.Id ? Ceasefires(run.World, security, country.Id, names, canNegotiate) : [],
             FoodAid = FoodAid(runner.Scenario, run.World.Date, country.Id, security, names),
             Sanctions = Sanctions(runner.Scenario, country.Id, security, names),
             Administration = (security.Administration ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
@@ -251,6 +252,37 @@ internal static class SecurityViews
                         member.JoinedOn, member.LeftOn, member.Reason }))),
             Relations = relations
         });
+    }
+
+    private static IEnumerable<object> Ceasefires(WorldState world, SecurityState security, string country,
+        Dictionary<string, string> names, bool editable)
+    {
+        var offers = security.CeasefireOffers ?? [];
+        foreach (var dispute in security.Disputes.Where(item => item.DomesticOpposition is null &&
+            (item.SideA == country || item.SideB == country)))
+        {
+            var canNegotiate = editable && CeasefireAccords.CanNegotiate(dispute, world.Countries);
+            var records = offers.Where(item => item.DisputeId == dispute.Id && item.ProposedOn <= world.Date).Reverse().ToArray();
+            if (!canNegotiate && records.Length == 0) continue;
+            var other = dispute.SideA == country ? dispute.SideB : dispute.SideA;
+            yield return new
+            {
+                dispute.Id,
+                dispute.Name,
+                CounterpartId = other,
+                Counterpart = names[other],
+                CanPropose = canNegotiate && CeasefireAccords.CanPropose(offers, dispute, world.Date),
+                Offers = records.Select(item => new
+                {
+                    Offer = item,
+                    Proposer = names[item.Proposer],
+                    Recipient = names[item.Recipient],
+                    Status = item.ImplementedOn is not null && item.IsFor(dispute) && dispute.PeaceOn <= world.Date
+                        ? "Ended at peace" : item.StatusOn(world.Date),
+                    CanRespond = canNegotiate && item.IsFor(dispute) && item.Recipient == country && item.CanRespond(world.Date)
+                })
+            };
+        }
     }
 
     private static object? TradeCases(Scenario scenario, WorldState world, SecurityState security, string country,

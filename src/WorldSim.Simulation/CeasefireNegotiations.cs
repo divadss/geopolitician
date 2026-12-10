@@ -1,0 +1,115 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal static class CeasefireNegotiations
+{
+    private const string InEffect = "Negotiated ceasefire in effect";
+
+    public static WorldState Order(Scenario scenario, WorldState world, WorldCommand command)
+    {
+        if (scenario.Map != "fiction" || world.Security is not { } security || command.Ceasefire is not { } order)
+            throw new InvalidOperationException("Ceasefire negotiations are available in the fictional scenario.");
+        if (world.Revision != order.ExpectedRevision)
+            throw new InvalidOperationException("The world has changed. Review the current ceasefire proposal.");
+
+        var dispute = security.Disputes.FirstOrDefault(item => item.Id == order.DisputeId);
+        if (dispute is null || (order.CountryId != dispute.SideA && order.CountryId != dispute.SideB) ||
+            !CeasefireAccords.CanNegotiate(dispute, world.Countries))
+            throw new InvalidOperationException("Only a party to the current war can negotiate a ceasefire.");
+
+        var offers = security.CeasefireOffers ?? [];
+        WorldEvent entry;
+        if (command.Kind == "ceasefire-propose" && order.Days is { } days && CeasefireOrder.IsDuration(days))
+        {
+            if (!CeasefireAccords.CanPropose(offers, dispute, world.Date))
+                throw new InvalidOperationException("An unanswered or scheduled ceasefire proposal already exists.");
+            var other = order.CountryId == dispute.SideA ? dispute.SideB : dispute.SideA;
+            var offer = new CeasefireOffer(command.Id, dispute.Id, dispute.WarSince!.Value, order.CountryId,
+                other, days, world.Date, world.Date.AddDays(10));
+            offers = offers.Add(offer);
+            entry = new(offer.EventId, command.Kind, world.Date, order.CountryId, null, "Ceasefire proposed",
+                FormattableString.Invariant($"The offer would suspend the contests in {dispute.Name} for {days} days."), null);
+        }
+        else if (command.Kind is "ceasefire-accept" or "ceasefire-decline")
+        {
+            var offer = offers.FirstOrDefault(item => item.Id == order.OfferId && item.IsFor(dispute));
+            if (offer is null || offer.Recipient != order.CountryId || !offer.CanRespond(world.Date))
+                throw new InvalidOperationException("The recipient must respond to an open ceasefire proposal.");
+            var accepted = command.Kind == "ceasefire-accept";
+            if (accepted && world.Date.DayNumber > DateOnly.MaxValue.DayNumber - offer.Days - 1)
+                throw new InvalidOperationException("The calendar cannot contain the full ceasefire period.");
+            DateOnly? startsOn = accepted ? world.Date.AddDays(1) : null;
+            var responseId = $"ceasefire-response-{command.Id:N}";
+            offers = offers.Replace(offer, offer with
+            {
+                Accepted = accepted,
+                RespondedOn = world.Date,
+                StartsOn = startsOn,
+                EndsOn = startsOn?.AddDays(offer.Days),
+                ResponseEventId = responseId
+            });
+            entry = new(responseId, command.Kind, world.Date, order.CountryId, null,
+                accepted ? "Ceasefire accepted" : "Ceasefire declined",
+                startsOn is { } start ? FormattableString.Invariant($"The agreed ceasefire begins on {start:yyyy-MM-dd}.")
+                    : "Either party can make another offer.", offer.EventId);
+        }
+        else throw new InvalidOperationException("Unknown ceasefire order.");
+
+        return world with
+        {
+            Revision = checked(world.Revision + 1),
+            Security = security with { CeasefireOffers = offers },
+            Events = [entry]
+        };
+    }
+
+    public static (ImmutableArray<DisputeState> Disputes, ImmutableArray<CeasefireOffer>? Offers) Advance(
+        ImmutableArray<DisputeState> disputes, ImmutableArray<CeasefireOffer>? offers, Dictionary<string, CountryState> countries,
+        DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    {
+        if (offers is not { IsEmpty: false } records) return (disputes, offers);
+        for (var index = 0; index < records.Length; index++)
+        {
+            var offer = records[index];
+            if (offer.VoidedOn is not null || offer.Accepted == false || offer.EndsOn < date ||
+                offer.Accepted is null && offer.RespondBy <= date) continue;
+            var dispute = disputes.FirstOrDefault(offer.IsFor);
+            if (offer.ImplementedOn is not null)
+            {
+                if (offer.EndsOn == date && dispute is { PeaceOn: null })
+                {
+                    if (dispute.Decision == InEffect &&
+                        !dispute.Battles.Any(battle => battle.ClosedOn is null && battle.CeasefireUntil > date))
+                        disputes = disputes.Replace(dispute, dispute with { Decision = "Awaiting both mandates to resume" });
+                    events.Add(new($"ceasefire-ended-{offer.Id:N}", "ceasefire_term_ended", date, offer.Proposer, null,
+                        "Agreed ceasefire term ends", "Any resumption remains subject to government mandates.", $"ceasefire-effective-{offer.Id:N}"));
+                }
+                continue;
+            }
+            if (dispute is null || !CeasefireAccords.CanNegotiate(dispute, countries.Values))
+            {
+                records = records.SetItem(index, offer with { VoidedOn = date });
+                continue;
+            }
+            if (offer.StartsOn is not { } starts || offer.EndsOn is not { } ends || date < starts || date >= ends) continue;
+
+            var revised = dispute with
+            {
+                Battles = [.. dispute.Battles.Select(battle => battle.ClosedOn is null ? battle with
+                {
+                    CeasefireUntil = battle.CeasefireUntil > ends ? battle.CeasefireUntil : ends,
+                    RecentScores = [], CandidateSide = 0, LeadingStreak = 0, Suspended = false
+                } : battle)],
+                Decision = InEffect
+            };
+            disputes = disputes.Replace(dispute, revised);
+            records = records.SetItem(index, offer with { ImplementedOn = date });
+            events.Add(new($"ceasefire-effective-{offer.Id:N}", "ceasefire_effective", date, offer.Proposer, null,
+                "Negotiated ceasefire begins", FormattableString.Invariant($"{dispute.Name}: contests are suspended until {ends:yyyy-MM-dd}."),
+                offer.ResponseEventId));
+        }
+        return (disputes, records);
+    }
+}

@@ -191,7 +191,7 @@ public sealed record SecurityState(ImmutableArray<DefenseState> Defense, Immutab
     ImmutableArray<ServiceLossAccount>? ServiceLosses = null, ImmutableArray<RegionalVitalBalance>? VitalBalances = null,
     ImmutableArray<ReconstructionGrantAccount>? ReconstructionGrants = null,
     ImmutableArray<TerritorialOffer>? TerritorialOffers = null, ImmutableArray<TradeCaseState>? TradeCases = null,
-    ImmutableArray<TradeImpact>? TradeImpacts = null);
+    ImmutableArray<TradeImpact>? TradeImpacts = null, ImmutableArray<CeasefireOffer>? CeasefireOffers = null);
 
 public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
     double Readiness, int ActiveDaysThisMonth = 0, double? LastMonthlySpending = null, DateOnly? SettledMonth = null,

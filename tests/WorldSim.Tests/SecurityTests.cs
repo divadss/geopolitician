@@ -601,6 +601,84 @@ public sealed class SecurityTests
     }
 
     [Fact]
+    public void NegotiatedCeasefireSurvivesRestartAndSuspendsContestsForTheAgreedTerm()
+    {
+        var scenario = StrategicFixture();
+        var directory = Directory.CreateTempSubdirectory("worldsim-ceasefire-");
+        var path = Path.Combine(directory.FullName, "world.db");
+        try
+        {
+            using var store = new SqliteRunStore(path);
+            var runner = new WorldRunner(scenario, store, TimeProvider.System);
+            var opening = runner.Current.World;
+            var dispute = Dispute(opening);
+            var initial = Assert.Single(dispute.Battles);
+            var proposal = new WorldCommand(Guid.NewGuid(), "ceasefire-propose", null, Ceasefire:
+                new("ARV", dispute.Id, opening.Revision, Days: 7));
+            var proposed = runner.Execute(proposal);
+            Assert.Equal(proposed, runner.Execute(proposal));
+            var restored = new WorldRunner(scenario, store, TimeProvider.System);
+            var offer = Assert.Single(restored.Current.World.Security!.CeasefireOffers ?? []);
+            Assert.True(offer.CanRespond(opening.Date));
+
+            var accept = new WorldCommand(Guid.NewGuid(), "ceasefire-accept", null, Ceasefire:
+                new("LYD", dispute.Id, proposed.Revision, OfferId: proposal.Id));
+            Assert.Throws<InvalidOperationException>(() => restored.Execute(accept with
+            {
+                Ceasefire = accept.Ceasefire! with { CountryId = "ARV" }
+            }));
+            Assert.Throws<InvalidOperationException>(() => restored.Execute(accept with
+            {
+                Ceasefire = accept.Ceasefire! with { ExpectedRevision = opening.Revision }
+            }));
+            Assert.Throws<InvalidOperationException>(() => restored.Execute(proposal with
+            {
+                Id = Guid.NewGuid(), Ceasefire = proposal.Ceasefire! with { ExpectedRevision = proposed.Revision }
+            }));
+            var accepted = restored.Execute(accept);
+            Assert.Equal(accepted, restored.Execute(accept));
+            Assert.Null(Assert.Single(Dispute(restored.Current.World).Battles).CeasefireUntil);
+
+            var resumed = new WorldRunner(scenario, store, TimeProvider.System);
+            var start = opening.Date.AddDays(1);
+            var end = start.AddDays(7);
+            while (resumed.Current.World.Date < end.AddDays(-1))
+                resumed.Execute(new(Guid.NewGuid(), "step", null));
+
+            var inEffect = resumed.Current.World;
+            var implemented = Assert.Single(inEffect.Security!.CeasefireOffers ?? []);
+            Assert.Equal(start, implemented.ImplementedOn);
+            Assert.Equal(end, implemented.EndsOn);
+            Assert.Equal("In effect", implemented.StatusOn(inEffect.Date));
+            Assert.Empty(inEffect.Security.StrategicHistory ?? []);
+            var battle = Assert.Single(Dispute(inEffect).Battles);
+            Assert.Equal(end, battle.CeasefireUntil);
+            Assert.Equal(initial.ActiveDays, battle.ActiveDays);
+            Assert.Equal(initial.Score, battle.Score);
+            var quietDays = resumed.BattleHistory(resumed.Current.BranchId, battle.Id, inEffect.Date, 7);
+            Assert.Equal(7, quietDays.Count);
+            Assert.All(quietDays, day =>
+            {
+                Assert.Equal("Ceasefire", day.Status);
+                Assert.Null(day.Calculation);
+            });
+            Assert.Null(resumed.Checkpoint(opening.Date)!.World.Security!.CeasefireOffers);
+            resumed.Execute(new(Guid.NewGuid(), "step", null));
+            Assert.Equal("Ended", implemented.StatusOn(resumed.Current.World.Date));
+            var events = resumed.Events(end);
+            var effective = Assert.Single(events, item => item.Type == "ceasefire_effective");
+            Assert.Equal(implemented.ResponseEventId, effective.CauseId);
+            Assert.Contains(events, item => item.Type == "ceasefire_term_ended" && item.CauseId == effective.Id);
+        }
+        finally
+        {
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, DefaultTimeout = 5 }.ToString());
+            SqliteConnection.ClearPool(connection);
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void AcceptedTerritorialClauseSurvivesRestartAndGovernsThePeaceAgreement()
     {
         var scenario = StrategicFixture();

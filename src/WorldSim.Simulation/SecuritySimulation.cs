@@ -253,6 +253,8 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         if (_sanctions is not null) state = _sanctions.Advance(state, date, governments, events);
         disputes = [.. disputes.Select(dispute => ReviewRenewal(dispute, _disputes[dispute.Id], state.Administration,
             governments, date, events))];
+        (disputes, var ceasefireOffers) = CeasefireNegotiations.Advance(disputes, state.CeasefireOffers, governments, date, events);
+        state = state with { CeasefireOffers = ceasefireOffers };
         if (disputes.All(dispute => dispute.PeaceOn is not null))
             return FinishDay(state with { Defense = forces, Disputes = disputes, BattleUpdates = [] });
         var defense = forces.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
