@@ -1,0 +1,1913 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-local-demography",
+  "batch_id": "cze-period-boundary-vital-rates-2001",
+  "state": "ready",
+  "summary": "Dobová česká krajská bilance 2001. Srovnání původních regionů s přepočtem na hranice z roku 2009 u čtyř dotčených krajů, národní čísla a bilance přírůstku.",
+  "sources": [
+    {
+      "id": "czso-yearbook-2002",
+      "publisher": "Český statistický úřad, Krajská reprezentace Ostrava",
+      "title": "Statistická ročenka Moravskoslezského kraje 2002",
+      "url": "https://csu.gov.cz/docs/107508/7cbb9e59-da10-6832-11d8-fd97ab43a9d9/13-810102.pdf?version=1.0#page=92",
+      "accessed_on": "2026-12-10",
+      "edition": "Prosinec 2002, kód 13-8101-02, údaje k 30. 9. 2002"
+    }
+  ],
+  "records": [
+    {
+      "id": "cz-vital-2001-period-boundary-cze-population",
+      "record_set": "cz-vital-2001-period-boundary-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10224192,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Česká republika, 1. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Stav obyvatel ČSÚ k 1. červenci 2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cze-births",
+      "record_set": "cz-vital-2001-period-boundary-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 90715,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Česká republika, 4. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Živě narození podle regionální bilance. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cze-deaths",
+      "record_set": "cz-vital-2001-period-boundary-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 107755,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Česká republika, 6. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Zemřelí podle regionální bilance. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cze-birth-rate",
+      "record_set": "cz-vital-2001-period-boundary-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.9,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, dokončení tabulky, řádek Česká republika, 4. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Na 1 000 obyvatel ze středního stavu, zveřejněno na jedno desetinné místo. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cze-death-rate",
+      "record_set": "cz-vital-2001-period-boundary-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.5,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, dokončení tabulky, řádek Česká republika, 5. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Na 1 000 obyvatel ze středního stavu, zveřejněno na jedno desetinné místo. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cze-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -17040,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Česká republika, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cze-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -8551,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Česká republika, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cze-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -25591,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Česká republika, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-10-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -3529,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Hl. m. Praha, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-10-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -6829,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Hl. m. Praha, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-10-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -10358,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Hl. m. Praha, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-20-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -2517,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Středočeský, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-20-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4857,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Středočeský, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-20-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2340,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Středočeský, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-31-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -819,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Jihočeský, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-31-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 94,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Jihočeský, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-31-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -725,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Jihočeský, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-32-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1143,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Plzeňský, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-32-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -61,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Plzeňský, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-32-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1204,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Plzeňský, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-41-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -207,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Karlovarský, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-41-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -512,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Karlovarský, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-41-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -719,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Karlovarský, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-42-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -947,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Ústecký, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-42-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Ústecký, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-42-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -930,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Ústecký, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-51-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -342,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Liberecký, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-51-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -509,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Liberecký, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-51-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -851,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Liberecký, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-52-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -851,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Královéhradecký, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-52-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -712,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Královéhradecký, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-52-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1563,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Královéhradecký, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-53-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -587,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Pardubický, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-53-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -498,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Pardubický, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-53-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1085,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Pardubický, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-63-population",
+      "record_set": "cz-vital-2001-period-boundary-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 518953,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Vysočina, 1. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Stav obyvatel ČSÚ k 1. červenci 2001. Pozdější řada v hranicích k 1. 1. 2009 uvádí 511888 v dávce cze-regional-vital-rates-1999-2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-63-births",
+      "record_set": "cz-vital-2001-period-boundary-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4568,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Vysočina, 4. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Živě narození podle regionální bilance. Pozdější řada v hranicích k 1. 1. 2009 uvádí 4509 v dávce cze-regional-vital-rates-1999-2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-63-deaths",
+      "record_set": "cz-vital-2001-period-boundary-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5191,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Vysočina, 6. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Zemřelí podle regionální bilance. Pozdější řada v hranicích k 1. 1. 2009 uvádí 5121 v dávce cze-regional-vital-rates-1999-2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-63-birth-rate",
+      "record_set": "cz-vital-2001-period-boundary-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.8,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, dokončení tabulky, řádek Vysočina, 4. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Na 1 000 obyvatel ze středního stavu, zveřejněno na jedno desetinné místo. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-63-death-rate",
+      "record_set": "cz-vital-2001-period-boundary-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.0,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, dokončení tabulky, řádek Vysočina, 5. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Na 1 000 obyvatel ze středního stavu, zveřejněno na jedno desetinné místo. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-63-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -623,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Vysočina, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-63-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -353,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Vysočina, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-63-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -976,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Vysočina, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-64-population",
+      "record_set": "cz-vital-2001-period-boundary-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1126962,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Jihomoravský, 1. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Stav obyvatel ČSÚ k 1. červenci 2001. Pozdější řada v hranicích k 1. 1. 2009 uvádí 1134027 v dávce cze-regional-vital-rates-1999-2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-64-births",
+      "record_set": "cz-vital-2001-period-boundary-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9626,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Jihomoravský, 4. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Živě narození podle regionální bilance. Pozdější řada v hranicích k 1. 1. 2009 uvádí 9685 v dávce cze-regional-vital-rates-1999-2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-64-deaths",
+      "record_set": "cz-vital-2001-period-boundary-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11656,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Jihomoravský, 6. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Zemřelí podle regionální bilance. Pozdější řada v hranicích k 1. 1. 2009 uvádí 11726 v dávce cze-regional-vital-rates-1999-2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-64-birth-rate",
+      "record_set": "cz-vital-2001-period-boundary-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.5,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, dokončení tabulky, řádek Jihomoravský, 4. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Na 1 000 obyvatel ze středního stavu, zveřejněno na jedno desetinné místo. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-64-death-rate",
+      "record_set": "cz-vital-2001-period-boundary-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.3,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, dokončení tabulky, řádek Jihomoravský, 5. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Na 1 000 obyvatel ze středního stavu, zveřejněno na jedno desetinné místo. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-64-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -2030,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Jihomoravský, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-64-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1464,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Jihomoravský, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-64-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -3494,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Jihomoravský, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-71-population",
+      "record_set": "cz-vital-2001-period-boundary-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 639176,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Olomoucký, 1. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Stav obyvatel ČSÚ k 1. červenci 2001. Pozdější řada v hranicích k 1. 1. 2009 uvádí 643608 v dávce cze-regional-vital-rates-1999-2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-71-births",
+      "record_set": "cz-vital-2001-period-boundary-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5716,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Olomoucký, 4. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Živě narození podle regionální bilance. Pozdější řada v hranicích k 1. 1. 2009 uvádí 5756 v dávce cze-regional-vital-rates-1999-2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-71-deaths",
+      "record_set": "cz-vital-2001-period-boundary-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6619,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Olomoucký, 6. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Zemřelí podle regionální bilance. Pozdější řada v hranicích k 1. 1. 2009 uvádí 6662 v dávce cze-regional-vital-rates-1999-2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-71-birth-rate",
+      "record_set": "cz-vital-2001-period-boundary-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.9,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, dokončení tabulky, řádek Olomoucký, 4. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Na 1 000 obyvatel ze středního stavu, zveřejněno na jedno desetinné místo. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-71-death-rate",
+      "record_set": "cz-vital-2001-period-boundary-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.4,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, dokončení tabulky, řádek Olomoucký, 5. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Na 1 000 obyvatel ze středního stavu, zveřejněno na jedno desetinné místo. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-71-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -903,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Olomoucký, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-71-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -323,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Olomoucký, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-71-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1226,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Olomoucký, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-72-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -845,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Zlínský, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-72-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -118,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Zlínský, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-72-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -963,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Zlínský, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-80-population",
+      "record_set": "cz-vital-2001-period-boundary-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1268603,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Moravskoslezský, 1. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Stav obyvatel ČSÚ k 1. červenci 2001. Pozdější řada v hranicích k 1. 1. 2009 uvádí 1264171 v dávce cze-regional-vital-rates-1999-2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-80-births",
+      "record_set": "cz-vital-2001-period-boundary-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11332,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Moravskoslezský, 4. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Živě narození podle regionální bilance. Pozdější řada v hranicích k 1. 1. 2009 uvádí 11292 v dávce cze-regional-vital-rates-1999-2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-80-deaths",
+      "record_set": "cz-vital-2001-period-boundary-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13029,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Moravskoslezský, 6. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Zemřelí podle regionální bilance. Pozdější řada v hranicích k 1. 1. 2009 uvádí 12986 v dávce cze-regional-vital-rates-1999-2001. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-80-birth-rate",
+      "record_set": "cz-vital-2001-period-boundary-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.9,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, dokončení tabulky, řádek Moravskoslezský, 4. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Na 1 000 obyvatel ze středního stavu, zveřejněno na jedno desetinné místo. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-80-death-rate",
+      "record_set": "cz-vital-2001-period-boundary-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.3,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, dokončení tabulky, řádek Moravskoslezský, 5. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Na 1 000 obyvatel ze středního stavu, zveřejněno na jedno desetinné místo. Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-80-natural-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1697,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Moravskoslezský, 7. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-80-net-migration",
+      "record_set": "cz-vital-2001-period-boundary-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -2140,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Moravskoslezský, 8. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    },
+    {
+      "id": "cz-vital-2001-period-boundary-cz-80-total-change",
+      "record_set": "cz-vital-2001-period-boundary-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -3837,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 3-12, s. 92, řádek Moravskoslezský, 9. sloupec s údaji. Metodika s. 78."
+        }
+      ],
+      "notes": "Dobová územní definice všech 14 krajů CZ-NUTS3 podle předmluvy na s. 3–4. Čísla sledují změnu za celý rok včetně záporných hodnot."
+    }
+  ],
+  "open_questions": [
+    "Doložit dobové regionální bilance roku 1999. U zahrnutí cizinců s dlouhodobým pobytem ověřit změnu v roce 2001 podle pramenné statistiky daného roku.",
+    "Při integraci použít pro čtyři dotčené kraje hodnoty v dobových hranicích. U ostatních deseti se počty narozených, zemřelých a střední stavy shodují s pozdějším přepočtem."
+  ]
+}
