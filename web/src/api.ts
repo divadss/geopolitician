@@ -59,6 +59,8 @@ export interface TerritoryProfile {
     historicalAuthority: string | null
     openingCashIssuer: string | null
     cash: string[]
+    officialCurrency: string | null
+    paymentsAuthority: string | null
     deviation: string | null
     policyRate: number
     unitsPerDollar: number

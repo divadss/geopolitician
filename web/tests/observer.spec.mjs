@@ -1577,3 +1577,65 @@ test('takes a trade panel from a request to an adopted finding', async ({ reques
     await expect(docket.getByText('Measure withdrawn', { exact: true })).toHaveCount(0)
   }
 })
+
+test('applies monetary changes to the live profile and retains earlier cash in archives', async ({ request, page }) => {
+  test.setTimeout(120_000)
+  const world = '/api/v1/worlds/world-2000'
+  const profile = async (id, date) => {
+    const response = await request.get(world + '/profile', { params: { territory: id, ...(date ? { date } : {}) } })
+    expect(response.ok()).toBeTruthy()
+    return (await response.json()).currency
+  }
+  const advance = async (date, through) => {
+    while (date < through) {
+      const step = date.slice(0, 7) === through.slice(0, 7)
+      const response = await request.post(world + '/commands', { data: { id: randomUUID(), kind: step ? 'step' : 'month' } })
+      expect(response.ok()).toBeTruthy()
+      date = (await response.json()).date
+    }
+    return date
+  }
+  const opening = '2000-01-01'
+  const timorAtOpening = { officialCurrency: null, cash: ['IDR'], paymentsAuthority: null }
+  expect(await profile('TLS', opening)).toMatchObject(timorAtOpening)
+  let { date } = await (await request.get(world)).json()
+  if (date <= '2000-01-23') {
+    date = await advance(date, '2000-01-23')
+    expect(await profile('TLS')).toMatchObject({
+      officialCurrency: null, cash: ['IDR'], paymentsAuthority: 'Central Payments Office of East Timor',
+    })
+  }
+  date = await advance(date, '2000-01-24')
+  expect(await profile('TLS')).toMatchObject({
+    officialCurrency: 'USD', cash: ['IDR', 'USD'], paymentsAuthority: 'Central Payments Office of East Timor',
+  })
+
+  const adopted = '2001-01-01'
+  const changeover = '2002-01-01'
+  date = await advance(date, changeover)
+  expect(await profile('GRC', opening)).toMatchObject({ officialCurrency: null, peg: null, cash: ['GRD'] })
+  const greek = await profile('GRC', adopted)
+  const german = await profile('DEU', adopted)
+  expect(greek).toMatchObject({ officialCurrency: 'EUR', peg: { anchor: 'EUR', ratio: 340.75 }, cash: ['GRD'] })
+  expect(greek.unitsPerDollar).toBeCloseTo(german.unitsPerDollar * 340.75, 8)
+  expect(greek.policyRate).toBe(german.policyRate)
+  expect(german.members).toHaveLength(12)
+  expect(await profile('DEU', changeover)).toMatchObject({ cash: ['DEM', 'EUR'] })
+  expect(await profile('KOS', changeover)).toMatchObject({ cash: ['DEM', 'EUR'] })
+  expect(await profile('NLD', changeover)).toMatchObject({ cash: ['NLG', 'EUR'] })
+  date = await advance(date, '2002-01-29')
+  expect(await profile('NLD')).toMatchObject({ cash: ['EUR'] })
+  date = await advance(date, '2002-03-01')
+  expect(await profile('KOS')).toMatchObject({ cash: ['EUR'] })
+
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('TLS')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
+  const report = page.getByRole('region', { name: 'Territory profile' })
+  const official = report.getByText('Official currency', { exact: true }).locator('..').getByRole('definition')
+  await expect(official).toHaveText('USD')
+  await page.getByLabel('Saved snapshot').selectOption(opening)
+  await expect(official).toHaveCount(0)
+  const cash = report.getByText('Cash currencies', { exact: true }).locator('..').getByRole('definition')
+  await expect(cash).toHaveText('IDR')
+})

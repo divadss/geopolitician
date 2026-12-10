@@ -55,6 +55,7 @@ source('freeAssociation', 'New Zealand Ministry of Foreign Affairs and Trade', '
 source('cldr', 'Unicode CLDR currency timelines', 'https://github.com/unicode-org/cldr-json/tree/48.0.0', '48.0.0', 'Unicode License v3', 'cldr.json')
 source('exchange', 'International Monetary Fund · Exchange arrangements and anchors', 'https://www.elibrary.imf.org/view/book/9781557758439/back-1.xml', 'As of 31 December 1999')
 source('euro', 'European Central Bank · Economic and Monetary Union', 'https://www.ecb.europa.eu/ecb/history-arts-culture/history/emu/html/index.en.html', 'Initial 1999 membership')
+source('euroConversion', 'Council Regulation (EC) No 2866/98', 'https://eur-lex.europa.eu/eli/reg/1998/2866/oj/eng', 'Article 1, irrevocable conversion rates')
 source('eccb', 'Eastern Caribbean Central Bank Agreement', 'https://www.eccb-centralbank.org/viewPDF/documents/2022-05-13-07-32-13-ECCB-Agreement---31-Jan-2016.pdf', '1983 agreement')
 source('bceao', 'Central Bank of West African States', 'https://www.bceao.int/en/content/history-west-african-monetary-union', 'History of the West African Monetary Union')
 source('beac', 'Bank of Central African States', 'https://www.beac.int/beac/la-beac/historique-de-la-beac/', 'History of the Bank')
@@ -98,9 +99,9 @@ function currencyProfile(country) {
   const code = revision?.historicalCode ?? union?.id ?? currencyId
   const activeId = revision?.virtual ? 'SIM-' + id : code
   const original = byCurrency.get(currencyId)
-  const [anchor, ratio] = openingPegs[union?.id ?? id] ?? []
+  const euroRatio = euroConversion[code]
+  const [anchor, ratio] = openingPegs[union?.id ?? id] ?? (euroRatio ? ['EUR', euroRatio] : [])
   let exchange = byCurrency.get(code)?.unitsPerDollar ?? original.unitsPerDollar
-  if (euroConversion[code]) exchange = byCurrency.get('EUR').unitsPerDollar * euroConversion[code]
   if (id === 'MDG') exchange = original.unitsPerDollar * 5
   if (anchor) exchange = byCurrency.get(anchor).unitsPerDollar * ratio
   const originalName = byCurrency.get(code)?.name
@@ -119,7 +120,7 @@ function currencyProfile(country) {
     quality: revision?.quality ?? (cldrMatch || union ? 'Dated historical assignment' :
       revision ? 'Documented reconstruction' : 'Opening assignment to review'),
     source: revision?.source ?? union?.source ?? 'cldr', activeId, unitsPerDollar: exchange, cash, minorUnits,
-    ...(anchor && { peg: { anchor, ratio }, pegSource: 'exchange' }),
+    ...(anchor && { peg: { anchor, ratio }, pegSource: euroRatio ? 'euroConversion' : 'exchange' }),
     ...(revision?.virtual && { deviation: 'The simulation uses an independent accounting currency. Historical circulation: ' + cash.join(', ') + '.' }),
   }
 }

@@ -1,0 +1,409 @@
+{
+  "opening": "2000-01-01",
+  "sources": {
+    "euroCash": {
+      "name": "European Central Bank · cash changeovers by country",
+      "url": "https://www.ecb.europa.eu/euro/shared/files/185803_PRESSKIT_10_B-DAY_EURO_EN-MT_SPECIMEN.pdf#page=6",
+      "version": "2011 press kit, page 6",
+      "license": "Public factual records"
+    },
+    "germanCash": {
+      "name": "Deutsche Bundesbank · annual report 2001",
+      "url": "https://www.bundesbank.de/resource/blob/702940/b9a7199c2cac9edb6d2f9e3c57f9612b/mL/2001-annual-report-data.pdf#page=20",
+      "version": "2001 annual report",
+      "license": "Public factual records"
+    },
+    "greeceConversion": {
+      "name": "Bank of Greece · successful introduction of the euro",
+      "url": "https://www.bankofgreece.gr/en/news-and-media/press-office/news-list/news?announcement=d426d8d5-f4d9-49f6-8a56-620b01114021",
+      "version": "January 2001",
+      "license": "Public factual records"
+    },
+    "andorraCash": {
+      "name": "Council of the European Union · Decision 2004/548/EC",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32004D0548",
+      "version": "June 2004, recital 5",
+      "license": "Public factual records"
+    },
+    "monacoAgreement": {
+      "name": "Monaco · Ordonnance Souveraine n° 15.185",
+      "url": "https://journaldemonaco.gouv.mc/fr/Journaux/2002/Journal-7530/Ordonnance-Souveraine-n-15.185-du-14-janvier-2002-rendant-executoire-la-Convention-sous-forme-d-echange-de-lettres-denommee-Convention-monetaire-entre-le-Gouvernement-de-la-Republique-Francaise-au-nom-de-la-Communaute-Europeenne-et-le-Gouvernement-de",
+      "version": "January 2002",
+      "license": "Public factual records"
+    },
+    "sanMarinoAgreement": {
+      "name": "San Marino · monetary agreement",
+      "url": "https://www.esteri.sm/pub1/dam/jcr%3A12b046f5-218b-4c7b-866b-9313809411fe/UE.04.pdf#page=5",
+      "version": "November 2000, Article 3",
+      "license": "Public factual records"
+    },
+    "vaticanAgreement": {
+      "name": "Vatican City · monetary agreement",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=oj%3AJOC_2001_299_R_0001_01",
+      "version": "December 2000, Article 1",
+      "license": "Public factual records"
+    },
+    "kosovoConversion": {
+      "name": "Central Bank of the Republic of Kosovo · conversion into euro",
+      "url": "https://bqk-kos.org/operacionet-bankare/paraja-ne-qarkullim/konvertimi-ne-euro/?lang=en",
+      "version": "Official retrospective",
+      "license": "Public factual records"
+    },
+    "timorPayments": {
+      "name": "UNTAET · Regulation 2000/6",
+      "url": "https://mj.gov.tl/jornal/lawsTL/UNTAET-Law/Regulations%20English/Reg2000-06.pdf",
+      "version": "22 January 2000",
+      "license": "Public factual records"
+    },
+    "timorDollar": {
+      "name": "UNTAET · Regulation 2000/7",
+      "url": "https://mj.gov.tl/jornal/lawsTL/UNTAET-Law/Regulations%20English/Reg2000-07.pdf",
+      "version": "24 January 2000",
+      "license": "Public factual records"
+    }
+  },
+  "countries": {
+    "AND": [
+      {
+        "on": "2002-01-01",
+        "source": "andorraCash",
+        "locator": "Recital 5, de facto use of the euro",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "AUT": [
+      {
+        "on": "2002-01-01",
+        "source": "euroCash",
+        "locator": "Page 6, AUT row",
+        "cash": [
+          "ATS",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-03-01",
+        "source": "euroCash",
+        "locator": "Page 6, AUT row, day after last legal tender date",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "BEL": [
+      {
+        "on": "2002-01-01",
+        "source": "euroCash",
+        "locator": "Page 6, BEL row",
+        "cash": [
+          "BEF",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-03-01",
+        "source": "euroCash",
+        "locator": "Page 6, BEL row, day after last legal tender date",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "DEU": [
+      {
+        "on": "2002-01-01",
+        "source": "germanCash",
+        "locator": "Cash changeover and joint declaration",
+        "cash": [
+          "DEM",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-03-01",
+        "source": "germanCash",
+        "locator": "End of the joint declaration's cash acceptance period",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "ESP": [
+      {
+        "on": "2002-01-01",
+        "source": "euroCash",
+        "locator": "Page 6, ESP row",
+        "cash": [
+          "ESP",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-03-01",
+        "source": "euroCash",
+        "locator": "Page 6, ESP row, day after last legal tender date",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "FIN": [
+      {
+        "on": "2002-01-01",
+        "source": "euroCash",
+        "locator": "Page 6, FIN row",
+        "cash": [
+          "FIM",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-03-01",
+        "source": "euroCash",
+        "locator": "Page 6, FIN row, day after last legal tender date",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "FRA": [
+      {
+        "on": "2002-01-01",
+        "source": "euroCash",
+        "locator": "Page 6, FRA row",
+        "cash": [
+          "FRF",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-02-18",
+        "source": "euroCash",
+        "locator": "Page 6, FRA row, day after last legal tender date",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "GRC": [
+      {
+        "on": "2001-01-01",
+        "source": "greeceConversion",
+        "locator": "Euro adoption date and irrevocable rate",
+        "officialCurrency": "EUR",
+        "peg": {
+          "anchor": "EUR",
+          "ratio": 340.75
+        }
+      },
+      {
+        "on": "2002-01-01",
+        "source": "euroCash",
+        "locator": "Page 6, GRC row",
+        "cash": [
+          "GRD",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-03-01",
+        "source": "euroCash",
+        "locator": "Page 6, GRC row, day after last legal tender date",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "IRL": [
+      {
+        "on": "2002-01-01",
+        "source": "euroCash",
+        "locator": "Page 6, IRL row",
+        "cash": [
+          "IEP",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-02-10",
+        "source": "euroCash",
+        "locator": "Page 6, IRL row, day after last legal tender date",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "ITA": [
+      {
+        "on": "2002-01-01",
+        "source": "euroCash",
+        "locator": "Page 6, ITA row",
+        "cash": [
+          "ITL",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-03-01",
+        "source": "euroCash",
+        "locator": "Page 6, ITA row, day after last legal tender date",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "KOS": [
+      {
+        "on": "2002-01-01",
+        "source": "kosovoConversion",
+        "locator": "Account conversion and January–February circulation",
+        "cash": [
+          "DEM",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-03-01",
+        "source": "kosovoConversion",
+        "locator": "End of January–February dual circulation",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "LUX": [
+      {
+        "on": "2002-01-01",
+        "source": "euroCash",
+        "locator": "Page 6, LUX row",
+        "cash": [
+          "LUF",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-03-01",
+        "source": "euroCash",
+        "locator": "Page 6, LUX row, day after last legal tender date",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "MCO": [
+      {
+        "on": "2002-01-01",
+        "source": "monacoAgreement",
+        "locator": "Monetary agreement, Article 2, same timetable as France",
+        "cash": [
+          "FRF",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-02-18",
+        "source": "monacoAgreement",
+        "locator": "Monetary agreement, Article 2, same timetable as France; ECB changeover table for France",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "NLD": [
+      {
+        "on": "2002-01-01",
+        "source": "euroCash",
+        "locator": "Page 6, NLD row",
+        "cash": [
+          "NLG",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-01-29",
+        "source": "euroCash",
+        "locator": "Page 6, NLD row, day after last legal tender date",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "PRT": [
+      {
+        "on": "2002-01-01",
+        "source": "euroCash",
+        "locator": "Page 6, PRT row",
+        "cash": [
+          "PTE",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-03-01",
+        "source": "euroCash",
+        "locator": "Page 6, PRT row, day after last legal tender date",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "SMR": [
+      {
+        "on": "2002-01-01",
+        "source": "sanMarinoAgreement",
+        "locator": "Article 3, introduction and withdrawal timetable aligned with Italy",
+        "cash": [
+          "ITL",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-03-01",
+        "source": "sanMarinoAgreement",
+        "locator": "Article 3, introduction and withdrawal timetable aligned with Italy; ECB changeover table for Italy",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ],
+    "TLS": [
+      {
+        "on": "2000-01-22",
+        "source": "timorPayments",
+        "locator": "Sections 1 and 43, institution and effective date",
+        "paymentsAuthority": "Central Payments Office of East Timor"
+      },
+      {
+        "on": "2000-01-24",
+        "source": "timorDollar",
+        "locator": "Sections 1–3 and 6, official currency and transitional use of rupiah",
+        "officialCurrency": "USD",
+        "cash": [
+          "IDR",
+          "USD"
+        ]
+      }
+    ],
+    "VAT": [
+      {
+        "on": "2002-01-01",
+        "source": "vaticanAgreement",
+        "locator": "Article 1, euro legal tender and timetable for withdrawing Vatican lira",
+        "cash": [
+          "ITL",
+          "EUR"
+        ]
+      },
+      {
+        "on": "2002-03-01",
+        "source": "vaticanAgreement",
+        "locator": "Article 1, euro legal tender and timetable for withdrawing Vatican lira; ECB changeover table for Italy",
+        "cash": [
+          "EUR"
+        ]
+      }
+    ]
+  }
+}

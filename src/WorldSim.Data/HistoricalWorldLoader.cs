@@ -25,7 +25,8 @@ internal static class HistoricalWorldLoader
                 PhysicalAtlas = ReadCatalog<PhysicalAtlas>(catalog, "physical-atlas-2000.json"),
                 NuclearFreeZones = ReadCatalog<NuclearFreeZoneCatalog>(catalog, "nuclear-free-zones-2000.json"),
                 FlagReferences = ReadCatalog<FlagReferenceCatalog>(catalog, "flag-reference-1999.json"),
-                OpeningAdministration = ReadCatalog<OpeningAdministrationCatalog>(catalog, "opening-civil-authority-2000.json")
+                OpeningAdministration = ReadCatalog<OpeningAdministrationCatalog>(catalog, "opening-civil-authority-2000.json"),
+                MonetaryCalendar = ReadCatalog<OpeningMonetaryCalendar>(catalog, "monetary-calendar-2000.json")
             };
 
         var governments = scenario.Countries.Where(country =>
@@ -91,6 +92,9 @@ internal static class HistoricalWorldLoader
                 throw new InvalidDataException($"Invalid opening exchange-rate commitment for {currency.Id}.");
         }
 
+        if (history.MonetaryCalendar is { } monetaryCalendar)
+            ValidateMonetaryCalendar(monetaryCalendar, scenario.Start, countries, currencies);
+
         var openingScenario = scenario with { Countries = [.. countries], Currencies = [.. currencies.Values], History = history };
         return file == "world-2000-profile.json" &&
             ReadCatalog<HistoricalRegionalOutput.Catalog>(catalog, "regional-output-2000.json") is { } output
@@ -122,6 +126,53 @@ internal static class HistoricalWorldLoader
         sources["landCover"] = new("European Commission, Joint Research Centre · Global Land Cover 2000 database",
             "https://forobs.jrc.ec.europa.eu/glc2000", "1.1 (2003)", "Local summaries from the GLC2000 data");
         return history with { Terrain = terrain, Sources = sources };
+    }
+
+    private static void ValidateMonetaryCalendar(OpeningMonetaryCalendar calendar, DateOnly start,
+        IReadOnlyList<CountryDefinition> countries, Dictionary<string, CurrencyDefinition> currencies)
+    {
+        if (calendar.Opening != start || calendar.Countries is not { Count: > 0 } ||
+            calendar.Sources is not { Count: > 0 } || calendar.Sources.Values.Any(source =>
+                string.IsNullOrWhiteSpace(source.Name) || !Uri.TryCreate(source.Url, UriKind.Absolute, out var url) ||
+                url.Scheme != Uri.UriSchemeHttps))
+            throw new InvalidDataException("A monetary calendar must match the opening and cite usable sources.");
+
+        var datedCurrencies = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var (id, changes) in calendar.Countries)
+        {
+            var country = countries.SingleOrDefault(country => country.Id == id);
+            if (country is null || changes is not { Count: > 0 })
+                throw new InvalidDataException($"Missing monetary calendar area or entries for {id}.");
+
+            var previous = start.AddDays(-1);
+            foreach (var change in changes)
+            {
+                if (change.On <= previous || change.On.Year >= 9999 || !calendar.Sources.ContainsKey(change.Source) ||
+                    string.IsNullOrWhiteSpace(change.Locator) ||
+                    change is { Cash: null, OfficialCurrency: null, PaymentsAuthority: null, Peg: null } ||
+                    change.Cash is { } cash && (cash.Count == 0 || cash.Any(code => !CurrencyCode(code)) ||
+                        cash.Distinct(StringComparer.Ordinal).Count() != cash.Count) ||
+                    change.OfficialCurrency is { } official && !CurrencyCode(official) ||
+                    change.PaymentsAuthority is not null && string.IsNullOrWhiteSpace(change.PaymentsAuthority))
+                    throw new InvalidDataException($"Invalid monetary change for {id} on {change.On}.");
+
+                if (change.Peg is { } peg && (change.On <= start || change.On.Day != 1 ||
+                    !double.IsFinite(peg.Ratio) || peg.Ratio <= 0 ||
+                    !currencies.TryGetValue(peg.Anchor, out var anchor) || anchor.Peg is not null ||
+                    peg.Anchor == country.CurrencyId || peg.Anchor != change.OfficialCurrency ||
+                    currencies[country.CurrencyId].Peg is not null ||
+                    countries.Count(member => member.CurrencyId == country.CurrencyId) != 1 ||
+                    !datedCurrencies.Add(country.CurrencyId)))
+                    throw new InvalidDataException($"Invalid dated currency conversion for {id}.");
+                previous = change.On;
+            }
+        }
+
+        if (calendar.Countries.Values.SelectMany(changes => changes)
+            .Any(change => change.Peg is { } peg && datedCurrencies.Contains(peg.Anchor)))
+            throw new InvalidDataException("A dated currency conversion cannot anchor another conversion.");
+
+        static bool CurrencyCode(string code) => code is { Length: 3 } && code.All(char.IsAsciiLetterUpper);
     }
 
     private static void ValidateOpeningAdministration(OpeningAdministrationCatalog catalog, DateOnly start,
@@ -159,6 +210,7 @@ internal static class HistoricalWorldLoader
             string.IsNullOrWhiteSpace(currency.HistoricalCode) || string.IsNullOrWhiteSpace(currency.ActiveName) ||
             string.IsNullOrWhiteSpace(currency.Authority) || !history.Sources.ContainsKey(currency.Source) ||
             currency.AuthoritySource is { } authority && !history.Sources.ContainsKey(authority) ||
+            currency.PegSource is { } pegSource && !history.Sources.ContainsKey(pegSource) ||
             !ValidMonetaryInstitution(currency.HistoricalAuthority) || !ValidMonetaryInstitution(currency.OpeningCashIssuer) ||
             (currency.HistoricalRegimeSource is not null) != !string.IsNullOrWhiteSpace(currency.HistoricalRegime) ||
             currency.HistoricalRegimeSource is { } regime && !history.Sources.ContainsKey(regime)) ||

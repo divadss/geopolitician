@@ -19,8 +19,16 @@ internal static class HistoricalViews
 
         var governmentId = country.Id;
         var openingCurrency = history.Currencies[governmentId];
+        var monetaryChanges = (history.MonetaryCalendar?.Countries.GetValueOrDefault(governmentId) ?? [])
+            .Where(change => change.On <= world.Date).ToArray();
+        var datedConversion = monetaryChanges.LastOrDefault(change => change.Peg is not null)?.Peg;
         var activeCurrency = world.Currencies.Single(currency => currency.Id == country.CurrencyId);
-        var memberCountries = scenario.Countries.Where(candidate => candidate.CurrencyId == country.CurrencyId);
+        var monetaryArea = datedConversion?.Anchor ?? country.CurrencyId;
+        var memberCountries = scenario.Countries.Where(candidate => candidate.CurrencyId == monetaryArea ||
+            history.MonetaryCalendar?.Countries.GetValueOrDefault(candidate.Id)?.Any(change =>
+                change.On <= world.Date && change.Peg?.Anchor == monetaryArea) == true);
+        var authority = datedConversion is null ? openingCurrency.Authority :
+            history.Currencies[memberCountries.First(member => member.CurrencyId == monetaryArea).Id].Authority;
         var religion = territoryId == governmentId ? history.Religions.GetValueOrDefault(governmentId) : null;
         var policy = history.NuclearPolicies[governmentId];
         var ctbt = history.Ctbt?.Parties.GetValueOrDefault(governmentId);
@@ -46,17 +54,19 @@ internal static class HistoricalViews
                 activeCurrency.PolicyRate,
                 activeCurrency.UnitsPerDollar,
                 openingCurrency.ActiveName,
-                openingCurrency.Authority,
+                Authority = authority,
                 HistoricalAuthority = openingCurrency.HistoricalAuthority?.Name,
                 OpeningCashIssuer = openingCurrency.OpeningCashIssuer?.Name,
-                openingCurrency.Regime,
-                openingCurrency.HistoricalRegime,
+                Regime = datedConversion is not null ? "Shared monetary policy" : openingCurrency.Regime,
+                HistoricalRegime = datedConversion is null ? openingCurrency.HistoricalRegime : null,
                 openingCurrency.HistoricalCode,
                 openingCurrency.HistoricalName,
-                openingCurrency.Cash,
+                Cash = monetaryChanges.LastOrDefault(change => change.Cash is not null)?.Cash ?? openingCurrency.Cash,
+                OfficialCurrency = monetaryChanges.LastOrDefault(change => change.OfficialCurrency is not null)?.OfficialCurrency,
+                PaymentsAuthority = monetaryChanges.LastOrDefault(change => change.PaymentsAuthority is not null)?.PaymentsAuthority,
                 openingCurrency.Deviation,
                 openingCurrency.MinorUnits,
-                openingCurrency.Peg,
+                Peg = datedConversion ?? openingCurrency.Peg,
                 Members = memberCountries.Select(candidate => candidate.Name).Order(StringComparer.Ordinal)
             },
             Religion = religion?.Shares,

@@ -12,6 +12,7 @@ public sealed class WorldEngine
     private readonly int[] _countryCurrencies;
     private readonly int[] _regionCurrencies;
     private readonly int[] _currencyAnchors;
+    private readonly (int Currency, int Anchor, DateOnly On, double Ratio)[] _datedCurrencyConversions;
     private readonly (int[] RegionIndexes, double Satisfaction)[] _countryRegions;
     private readonly Dictionary<string, int> _regionIndex;
     private readonly Dictionary<string, int> _countryIndex;
@@ -39,6 +40,11 @@ public sealed class WorldEngine
         _countryCurrencies = [.. scenario.Countries.Select(country => currencies[country.CurrencyId])];
         _regionCurrencies = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => _countryCurrencies[index]))];
         _currencyAnchors = [.. scenario.Currencies.Select(currency => currency.Peg is { } peg ? currencies[peg.Anchor] : -1)];
+        _datedCurrencyConversions = scenario.History?.MonetaryCalendar is { } calendar
+            ? [.. scenario.Countries.SelectMany(country => calendar.Countries.GetValueOrDefault(country.Id) ?? [],
+                (country, change) => (country.CurrencyId, Change: change)).Where(item => item.Change.Peg is not null)
+                .Select(item => (currencies[item.CurrencyId], currencies[item.Change.Peg!.Anchor], item.Change.On, item.Change.Peg.Ratio))]
+            : [];
         _economies = [.. scenario.Countries.SelectMany(country => country.Regions.Select(region =>
             new RegionalEconomy(region, scenario.Currencies[currencies[country.CurrencyId]].UnitsPerDollar,
                 region.Opening ?? country.Opening)))];
@@ -468,7 +474,7 @@ public sealed class WorldEngine
             countries.Add(_institutions[index].Advance(closed, date, events));
         }
 
-        var currencies = CloseCurrencies(state, inflation);
+        var currencies = CloseCurrencies(state, date, inflation);
         var settledCountries = countries.MoveToImmutable();
         var funded = conflict.State;
         if (funded is not null && food is not null)
@@ -529,7 +535,7 @@ public sealed class WorldEngine
         return [.. assigned.Select(indexes => indexes.ToArray())];
     }
 
-    private ImmutableArray<CurrencyState> CloseCurrencies(WorldState state,
+    private ImmutableArray<CurrencyState> CloseCurrencies(WorldState state, DateOnly date,
         Dictionary<string, (double WeightedChange, double Weight)> inflation)
     {
         var currencies = state.Currencies.ToBuilder();
@@ -552,6 +558,16 @@ public sealed class WorldEngine
             if (_currencyAnchors[index] < 0 || _scenario.Currencies[index].Peg is not { } peg) continue;
             var anchor = currencies[_currencyAnchors[index]];
             currencies[index] = currencies[index] with { UnitsPerDollar = anchor.UnitsPerDollar * peg.Ratio };
+        }
+        foreach (var conversion in _datedCurrencyConversions)
+        {
+            if (date < conversion.On) continue;
+            var anchor = currencies[conversion.Anchor];
+            currencies[conversion.Currency] = currencies[conversion.Currency] with
+            {
+                UnitsPerDollar = anchor.UnitsPerDollar * conversion.Ratio,
+                PolicyRate = anchor.PolicyRate
+            };
         }
         return currencies.MoveToImmutable();
     }

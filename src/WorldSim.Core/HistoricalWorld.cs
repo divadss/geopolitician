@@ -15,7 +15,15 @@ public sealed record HistoricalWorld(
     PhysicalAtlas? PhysicalAtlas = null,
     NuclearFreeZoneCatalog? NuclearFreeZones = null,
     FlagReferenceCatalog? FlagReferences = null,
-    OpeningAdministrationCatalog? OpeningAdministration = null);
+    OpeningAdministrationCatalog? OpeningAdministration = null,
+    OpeningMonetaryCalendar? MonetaryCalendar = null);
+
+public sealed record OpeningMonetaryCalendar(DateOnly Opening, IReadOnlyDictionary<string, HistoricalSource> Sources,
+    IReadOnlyDictionary<string, IReadOnlyList<MonetaryChange>> Countries);
+
+public sealed record MonetaryChange(DateOnly On, string Source, string Locator,
+    IReadOnlyList<string>? Cash = null, string? OfficialCurrency = null, string? PaymentsAuthority = null,
+    CurrencyPeg? Peg = null);
 
 public sealed record OpeningAdministrationCatalog(DateOnly Opening, IReadOnlyList<OpeningAdministrationCase> Cases,
     IReadOnlyDictionary<string, HistoricalSource> Sources);

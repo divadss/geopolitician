@@ -1,0 +1,1167 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-money",
+  "batch_id": "eu-kos-tls-monetary-calendar-2000-2002",
+  "state": "ready",
+  "summary": "Přechod na eurovou hotovost v dvanácti členských zemích, čtyřech mikrostátech a Kosovu. Datovaný přepočet řecké drachmy a zavedení USD ve Východním Timoru.",
+  "sources": [
+    {
+      "id": "andorra-cash",
+      "publisher": "Council of the European Union",
+      "title": "Council of the European Union · Decision 2004/548/EC",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32004D0548",
+      "accessed_on": "2026-12-10",
+      "edition": "June 2004, recital 5"
+    },
+    {
+      "id": "euro-cash",
+      "publisher": "European Central Bank",
+      "title": "European Central Bank · cash changeovers by country",
+      "url": "https://www.ecb.europa.eu/euro/shared/files/185803_PRESSKIT_10_B-DAY_EURO_EN-MT_SPECIMEN.pdf#page=6",
+      "accessed_on": "2026-12-10",
+      "edition": "2011 press kit, page 6"
+    },
+    {
+      "id": "german-cash",
+      "publisher": "Deutsche Bundesbank",
+      "title": "Deutsche Bundesbank · annual report 2001",
+      "url": "https://www.bundesbank.de/resource/blob/702940/b9a7199c2cac9edb6d2f9e3c57f9612b/mL/2001-annual-report-data.pdf#page=20",
+      "accessed_on": "2026-12-10",
+      "edition": "2001 annual report"
+    },
+    {
+      "id": "greece-conversion",
+      "publisher": "Bank of Greece",
+      "title": "Bank of Greece · successful introduction of the euro",
+      "url": "https://www.bankofgreece.gr/en/news-and-media/press-office/news-list/news?announcement=d426d8d5-f4d9-49f6-8a56-620b01114021",
+      "accessed_on": "2026-12-10",
+      "edition": "January 2001"
+    },
+    {
+      "id": "kosovo-conversion",
+      "publisher": "Central Bank of the Republic of Kosovo",
+      "title": "Central Bank of the Republic of Kosovo · conversion into euro",
+      "url": "https://bqk-kos.org/operacionet-bankare/paraja-ne-qarkullim/konvertimi-ne-euro/?lang=en",
+      "accessed_on": "2026-12-10",
+      "edition": "Official retrospective"
+    },
+    {
+      "id": "monaco-agreement",
+      "publisher": "Monaco",
+      "title": "Monaco · Ordonnance Souveraine n° 15.185",
+      "url": "https://journaldemonaco.gouv.mc/fr/Journaux/2002/Journal-7530/Ordonnance-Souveraine-n-15.185-du-14-janvier-2002-rendant-executoire-la-Convention-sous-forme-d-echange-de-lettres-denommee-Convention-monetaire-entre-le-Gouvernement-de-la-Republique-Francaise-au-nom-de-la-Communaute-Europeenne-et-le-Gouvernement-de",
+      "accessed_on": "2026-12-10",
+      "edition": "January 2002"
+    },
+    {
+      "id": "san-marino-agreement",
+      "publisher": "San Marino",
+      "title": "San Marino · monetary agreement",
+      "url": "https://www.esteri.sm/pub1/dam/jcr%3A12b046f5-218b-4c7b-866b-9313809411fe/UE.04.pdf#page=5",
+      "accessed_on": "2026-12-10",
+      "edition": "November 2000, Article 3"
+    },
+    {
+      "id": "timor-payments",
+      "publisher": "UNTAET",
+      "title": "UNTAET · Regulation 2000/6",
+      "url": "https://mj.gov.tl/jornal/lawsTL/UNTAET-Law/Regulations%20English/Reg2000-06.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "22 January 2000"
+    },
+    {
+      "id": "timor-dollar",
+      "publisher": "UNTAET",
+      "title": "UNTAET · Regulation 2000/7",
+      "url": "https://mj.gov.tl/jornal/lawsTL/UNTAET-Law/Regulations%20English/Reg2000-07.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "24 January 2000"
+    },
+    {
+      "id": "timor-currency-circulation",
+      "publisher": "IMF",
+      "title": "IMF · selected issues for Timor-Leste",
+      "url": "https://www.elibrary.imf.org/view/journals/002/2005/250/article-A003-en.xml",
+      "accessed_on": "2026-12-10",
+      "edition": "2005, history of dollarization"
+    },
+    {
+      "id": "vatican-agreement",
+      "publisher": "Vatican City",
+      "title": "Vatican City · monetary agreement",
+      "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=oj%3AJOC_2001_299_R_0001_01",
+      "accessed_on": "2026-12-10",
+      "edition": "December 2000, Article 1"
+    },
+    {
+      "id": "german-tender",
+      "publisher": "Bundesministerium der Justiz",
+      "title": "Bundesministerium der Justiz · DM-Beendigungsgesetz",
+      "url": "https://www.gesetze-im-internet.de/dmbeendg/__1.html",
+      "accessed_on": "2026-12-10",
+      "edition": "§ 1"
+    }
+  ],
+  "records": [
+    {
+      "id": "and-2002-01-01-cash",
+      "record_set": "and-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "andorra-cash",
+          "locator": "Recital 5, de facto use of the euro"
+        }
+      ]
+    },
+    {
+      "id": "aut-2002-01-01-cash",
+      "record_set": "aut-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "ATS, EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Austria row"
+        }
+      ]
+    },
+    {
+      "id": "aut-2002-03-01-cash",
+      "record_set": "aut-2002-03-01",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Austria",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Austria row, day after last legal tender date"
+        }
+      ]
+    },
+    {
+      "id": "bel-2002-01-01-cash",
+      "record_set": "bel-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "BEF, EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Belgium row"
+        }
+      ]
+    },
+    {
+      "id": "bel-2002-03-01-cash",
+      "record_set": "bel-2002-03-01",
+      "subject": {
+        "kind": "government",
+        "id": "BEL",
+        "source_label": "Belgium",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Belgium row, day after last legal tender date"
+        }
+      ]
+    },
+    {
+      "id": "deu-2002-01-01-cash",
+      "record_set": "deu-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "DEM, EUR",
+      "citations": [
+        {
+          "source_id": "german-cash",
+          "locator": "Cash changeover and joint declaration"
+        }
+      ]
+    },
+    {
+      "id": "deu-2002-03-01-cash",
+      "record_set": "deu-2002-03-01",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "german-cash",
+          "locator": "End of the joint declaration's cash acceptance period"
+        }
+      ]
+    },
+    {
+      "id": "esp-2002-01-01-cash",
+      "record_set": "esp-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "ESP, EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Spain row"
+        }
+      ]
+    },
+    {
+      "id": "esp-2002-03-01-cash",
+      "record_set": "esp-2002-03-01",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Spain row, day after last legal tender date"
+        }
+      ]
+    },
+    {
+      "id": "fin-2002-01-01-cash",
+      "record_set": "fin-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "FIM, EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Finland row"
+        }
+      ]
+    },
+    {
+      "id": "fin-2002-03-01-cash",
+      "record_set": "fin-2002-03-01",
+      "subject": {
+        "kind": "government",
+        "id": "FIN",
+        "source_label": "Finland",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Finland row, day after last legal tender date"
+        }
+      ]
+    },
+    {
+      "id": "fra-2002-01-01-cash",
+      "record_set": "fra-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "FRF, EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, France row"
+        }
+      ]
+    },
+    {
+      "id": "fra-2002-02-18-cash",
+      "record_set": "fra-2002-02-18",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-02-18",
+        "end": "2002-02-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, France row, day after last legal tender date"
+        }
+      ]
+    },
+    {
+      "id": "grc-2001-01-01-official",
+      "record_set": "grc-2001-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.official",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "greece-conversion",
+          "locator": "Euro adoption date and irrevocable rate"
+        }
+      ]
+    },
+    {
+      "id": "grc-2001-01-01-conversion",
+      "record_set": "grc-2001-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parity",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 340.75,
+      "unit": "GRD_per_EUR",
+      "citations": [
+        {
+          "source_id": "greece-conversion",
+          "locator": "Euro adoption date and irrevocable rate"
+        }
+      ]
+    },
+    {
+      "id": "grc-2002-01-01-cash",
+      "record_set": "grc-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "GRD, EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Greece row"
+        }
+      ]
+    },
+    {
+      "id": "grc-2002-03-01-cash",
+      "record_set": "grc-2002-03-01",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Greece",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Greece row, day after last legal tender date"
+        }
+      ]
+    },
+    {
+      "id": "irl-2002-01-01-cash",
+      "record_set": "irl-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "IEP, EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Ireland row"
+        }
+      ]
+    },
+    {
+      "id": "irl-2002-02-10-cash",
+      "record_set": "irl-2002-02-10",
+      "subject": {
+        "kind": "government",
+        "id": "IRL",
+        "source_label": "Ireland",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-02-10",
+        "end": "2002-02-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Ireland row, day after last legal tender date"
+        }
+      ]
+    },
+    {
+      "id": "ita-2002-01-01-cash",
+      "record_set": "ita-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "ITL, EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Italy row"
+        }
+      ]
+    },
+    {
+      "id": "ita-2002-03-01-cash",
+      "record_set": "ita-2002-03-01",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Italy row, day after last legal tender date"
+        }
+      ]
+    },
+    {
+      "id": "kos-2002-01-01-cash",
+      "record_set": "kos-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "DEM, EUR",
+      "citations": [
+        {
+          "source_id": "kosovo-conversion",
+          "locator": "Account conversion and January–February circulation"
+        }
+      ]
+    },
+    {
+      "id": "kos-2002-03-01-cash",
+      "record_set": "kos-2002-03-01",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "kosovo-conversion",
+          "locator": "End of January–February dual circulation"
+        }
+      ]
+    },
+    {
+      "id": "lux-2002-01-01-cash",
+      "record_set": "lux-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "Luxembourg",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "LUF, EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Luxembourg row"
+        }
+      ]
+    },
+    {
+      "id": "lux-2002-03-01-cash",
+      "record_set": "lux-2002-03-01",
+      "subject": {
+        "kind": "government",
+        "id": "LUX",
+        "source_label": "Luxembourg",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Luxembourg row, day after last legal tender date"
+        }
+      ]
+    },
+    {
+      "id": "mco-2002-01-01-cash",
+      "record_set": "mco-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Principauté de Monaco",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "FRF, EUR",
+      "citations": [
+        {
+          "source_id": "monaco-agreement",
+          "locator": "Monetary agreement, Article 2, same timetable as France"
+        }
+      ]
+    },
+    {
+      "id": "mco-2002-02-18-cash",
+      "record_set": "mco-2002-02-18",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Principauté de Monaco",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-02-18",
+        "end": "2002-02-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "monaco-agreement",
+          "locator": "Monetary agreement, Article 2, same timetable as France; ECB changeover table for France"
+        },
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, France row"
+        }
+      ]
+    },
+    {
+      "id": "nld-2002-01-01-cash",
+      "record_set": "nld-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "The Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "NLG, EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, The Netherlands row"
+        }
+      ]
+    },
+    {
+      "id": "nld-2002-01-29-cash",
+      "record_set": "nld-2002-01-29",
+      "subject": {
+        "kind": "government",
+        "id": "NLD",
+        "source_label": "The Netherlands",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-29",
+        "end": "2002-01-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, The Netherlands row, day after last legal tender date"
+        }
+      ]
+    },
+    {
+      "id": "prt-2002-01-01-cash",
+      "record_set": "prt-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "PTE, EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Portugal row"
+        }
+      ]
+    },
+    {
+      "id": "prt-2002-03-01-cash",
+      "record_set": "prt-2002-03-01",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugal",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Portugal row, day after last legal tender date"
+        }
+      ]
+    },
+    {
+      "id": "smr-2002-01-01-cash",
+      "record_set": "smr-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "SMR",
+        "source_label": "Repubblica di San Marino",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "ITL, EUR",
+      "citations": [
+        {
+          "source_id": "san-marino-agreement",
+          "locator": "Article 3, introduction and withdrawal timetable aligned with Italy"
+        }
+      ]
+    },
+    {
+      "id": "smr-2002-03-01-cash",
+      "record_set": "smr-2002-03-01",
+      "subject": {
+        "kind": "government",
+        "id": "SMR",
+        "source_label": "Repubblica di San Marino",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "san-marino-agreement",
+          "locator": "Article 3, introduction and withdrawal timetable aligned with Italy; ECB changeover table for Italy"
+        },
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Italy row"
+        }
+      ]
+    },
+    {
+      "id": "tls-2000-01-22-payments-office",
+      "record_set": "tls-2000-01-22",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "money.authority.payments-and-banking",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-22",
+        "end": "2000-01-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Central Payments Office of East Timor",
+      "citations": [
+        {
+          "source_id": "timor-payments",
+          "locator": "Sections 1 and 43, institution and effective date"
+        }
+      ]
+    },
+    {
+      "id": "tls-2000-01-24-cash",
+      "record_set": "tls-2000-01-24",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-24",
+        "end": "2000-01-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "IDR, USD",
+      "citations": [
+        {
+          "source_id": "timor-dollar",
+          "locator": "Sections 1–3 and 6, official currency and transitional use of rupiah"
+        },
+        {
+          "source_id": "timor-currency-circulation",
+          "locator": "History of Dollarization in Timor-Leste, cash circulation during 2000–2002"
+        }
+      ],
+      "notes": "USD má status zákonného platidla. Nařízení zachovává přechodné použití IDR. Rešerše eviduje také AUD a PTE za širší období bez určeného prvního dne."
+    },
+    {
+      "id": "tls-2000-01-24-official",
+      "record_set": "tls-2000-01-24",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.official",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-24",
+        "end": "2000-01-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "USD",
+      "citations": [
+        {
+          "source_id": "timor-dollar",
+          "locator": "Sections 1–3 and 6, official currency and transitional use of rupiah"
+        },
+        {
+          "source_id": "timor-currency-circulation",
+          "locator": "History of Dollarization in Timor-Leste, cash circulation during 2000–2002"
+        }
+      ]
+    },
+    {
+      "id": "vat-2002-01-01-cash",
+      "record_set": "vat-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "VAT",
+        "source_label": "Vatican City State",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "ITL, EUR",
+      "citations": [
+        {
+          "source_id": "vatican-agreement",
+          "locator": "Article 1, euro legal tender and timetable for withdrawing Vatican lira"
+        }
+      ]
+    },
+    {
+      "id": "vat-2002-03-01-cash",
+      "record_set": "vat-2002-03-01",
+      "subject": {
+        "kind": "government",
+        "id": "VAT",
+        "source_label": "Vatican City State",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-01",
+        "end": "2002-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "vatican-agreement",
+          "locator": "Article 1, euro legal tender and timetable for withdrawing Vatican lira; ECB changeover table for Italy"
+        },
+        {
+          "source_id": "euro-cash",
+          "locator": "Page 6, Italy row"
+        }
+      ]
+    },
+    {
+      "id": "kos-2002-01-01-conversion",
+      "record_set": "kos-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parity",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1.95583,
+      "unit": "DEM_per_EUR",
+      "citations": [
+        {
+          "source_id": "kosovo-conversion",
+          "locator": "Conversion into Euro, customer accounts"
+        }
+      ],
+      "notes": "Přepočet v bankách. V lednu a únoru probíhal souběh hotovosti."
+    },
+    {
+      "id": "kos-2000-01-01-opening-payments",
+      "record_set": "kos-2000-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.preferred-for-official-payments",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "DEM",
+      "citations": [
+        {
+          "source_id": "kosovo-conversion",
+          "locator": "Regulation 1999/04 and Administrative Instruction 1999/02"
+        }
+      ],
+      "notes": "Oficiální účty a veřejné platby. Povolení používání cizích měn má širší rozsah."
+    },
+    {
+      "id": "deu-2002-01-01-legal-tender",
+      "record_set": "deu-2002-01-01",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.legal-tender",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-01-01",
+        "end": "2002-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "german-tender",
+          "locator": "§ 1, odst. 1"
+        },
+        {
+          "source_id": "german-cash",
+          "locator": "The German changeover and the Joint Declaration"
+        }
+      ],
+      "notes": "DEM dál do 28. února přijímaly zapojené obchody, banky a další provozy podle dohody."
+    }
+  ],
+  "open_questions": [
+    "Pro Východní Timor dohledat datovanou změnu pravidla o použití rupie pro povinné platby, přesné datum poplatku a konkrétní pokrytí průzkumů oběhu USD, IDR, AUD a PTE.",
+    "Pro Kosovo dohledat původní znění směrnice o povinném použití EUR a regionální rozsah používání dináru. Údaj o přepočtu bankovních účtů pochází z Centrální banky Kosova.",
+    "Pro Andorru upřesnit místní přijímání peset a franků po zavedení eura. Datum 1. ledna popisuje přechod v rozhodnutí Rady."
+  ]
+}

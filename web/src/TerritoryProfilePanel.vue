@@ -74,10 +74,12 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
         <div><dt>Policy rate</dt><dd>{{ percentages.format(profile.currency.policyRate) }}</dd></div>
         <div><dt>Units per USD</dt><dd>{{ exchange.format(profile.currency.unitsPerDollar) }}</dd></div>
         <div v-if="profile.currency.peg"><dt>Exchange-rate peg</dt><dd>{{ exchange.format(profile.currency.peg.ratio) }} per {{ profile.currency.peg.anchor }}</dd></div>
-        <div v-if="profile.currency.deviation && !profile.currency.cash.includes(profile.currency.historicalCode)">
+        <div v-if="profile.currency.deviation && !profile.currency.officialCurrency && !profile.currency.cash.includes(profile.currency.historicalCode)">
           <dt>Opening monetary unit</dt><dd>{{ profile.currency.historicalName }}</dd>
         </div>
-        <div><dt>Opening cash in circulation</dt><dd>{{ profile.currency.cash.join(', ') }}</dd></div>
+        <div v-if="profile.currency.officialCurrency"><dt>Official currency</dt><dd>{{ profile.currency.officialCurrency }}</dd></div>
+        <div v-if="profile.currency.paymentsAuthority"><dt>Payments authority</dt><dd>{{ profile.currency.paymentsAuthority }}</dd></div>
+        <div><dt>Cash currencies</dt><dd>{{ profile.currency.cash.join(', ') }}</dd></div>
         <div v-if="profile.currency.openingCashIssuer">
           <dt>Opening banknote issuer</dt><dd>{{ profile.currency.openingCashIssuer }}</dd>
         </div>

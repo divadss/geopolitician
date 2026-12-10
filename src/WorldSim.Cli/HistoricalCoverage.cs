@@ -16,6 +16,7 @@ internal static partial class HistoricalCoverage
     private static readonly string[] PhysicalLayers = ["climate", "land-cover"];
     private static readonly string[] CrimeanRegions = ["UA-43", "UA-40"];
     private static readonly string[] OpeningRegionalGdpCountries = ["CZE", "SVK"];
+    private static readonly string[] AdditionalMonetaryChanges = ["GRC", "AND", "MCO", "KOS", "SMR", "VAT", "TLS"];
     private static readonly string[] OpeningAdministrationAreas = ["KOS", "TLS", "PSX", "PS-WBK", "PS-GZZ", "SAH", "SDS"];
     private const string CensusAllocation = "Census regional share reconciled to national population";
     private const string EstimateAllocation = "Published regional population share reconciled to national population";
@@ -140,6 +141,12 @@ internal static partial class HistoricalCoverage
             issues.Add("The three regional nuclear-free treaties require 53 opening states parties.");
         var tiles = VerifyPhysicalTiles(history.PhysicalAtlas, publicDirectory, issues);
 
+        var monetaryCalendar = history.MonetaryCalendar;
+        if (monetaryCalendar is null || scenario.Countries.Any(country => country.CurrencyId == "EUR" &&
+                !monetaryCalendar.Countries.ContainsKey(country.Id)) ||
+            AdditionalMonetaryChanges.Any(id => !monetaryCalendar.Countries.ContainsKey(id)))
+            issues.Add("The World 2000 monetary calendar requires the euro cash changeover and the East Timor adoption.");
+
         var engine = new WorldEngine(scenario);
         var state = engine.Create();
         var originalRegionalOutput = scenario.OriginalRegionalOutput;
@@ -225,6 +232,7 @@ internal static partial class HistoricalCoverage
                     currency.HistoricalAuthority is not null || currency.Deviation is null && currency.AuthoritySource is not null),
                 OpeningBanknoteIssuers = history.Currencies.Values.Count(currency => currency.OpeningCashIssuer is not null),
                 HistoricalExchangeArrangements = history.Currencies.Count(row => row.Value.HistoricalRegimeSource is not null),
+                MonetaryCalendarAreas = monetaryCalendar?.Countries.Count ?? 0,
                 GovernmentFlagAssets = countries.Keys.Count(id => flags[id]),
                 PeriodGovernmentFlagDescriptions = history.FlagReferences?.Territories.Count ?? 0,
                 ComparedGovernmentFlagArtwork = artworkRows.Count,

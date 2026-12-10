@@ -106,6 +106,35 @@ public sealed class WorldTests : IDisposable
     }
 
     [Fact]
+    public void EuroConversionStartsOnTheGreekAdoptionDate()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var drachma = Assert.Single(opening.Currencies, currency => currency.Id == "GRD");
+        var euro = Assert.Single(opening.Currencies, currency => currency.Id == "EUR");
+        Assert.NotEqual(euro.UnitsPerDollar * 340.75, drachma.UnitsPerDollar);
+        var december = opening with { Date = new DateOnly(2000, 12, 30) };
+        var before = engine.Advance(december, shockEnabled: false);
+        Assert.Equal(drachma, Assert.Single(before.Currencies, currency => currency.Id == "GRD"));
+
+        var adopted = engine.Advance(before, shockEnabled: false);
+        Assert.Equal(new DateOnly(2001, 1, 1), adopted.Date);
+        var settledEuro = Assert.Single(adopted.Currencies, currency => currency.Id == "EUR");
+        var settledDrachma = Assert.Single(adopted.Currencies, currency => currency.Id == "GRD");
+        Assert.Equal(settledEuro.UnitsPerDollar * 340.75, settledDrachma.UnitsPerDollar, 10);
+        Assert.Equal(settledEuro.PolicyRate, settledDrachma.PolicyRate);
+        string[] legacyUnits = ["SIM-AND", "SIM-MCO", "SIM-SMR", "SIM-VAT"];
+        foreach (var id in legacyUnits)
+        {
+            var definition = Assert.Single(scenario.Currencies, currency => currency.Id == id);
+            var fixedRate = Assert.IsType<CurrencyPeg>(definition.Peg);
+            var currency = Assert.Single(adopted.Currencies, currency => currency.Id == id);
+            Assert.Equal(settledEuro.UnitsPerDollar * fixedRate.Ratio, currency.UnitsPerDollar, 10);
+        }
+    }
+
+    [Fact]
     public void EnergyDisruptionPreservesStocksAndExposesForeignEffects()
     {
         using var store = Store();
