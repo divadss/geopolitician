@@ -1,0 +1,925 @@
+{
+  "schema_version": 1,
+  "task_id": "m2-party-platforms",
+  "batch_id": "cze-ods-1998-opening-platform-and-2000-electoral-manifesto",
+  "state": "ready",
+  "summary": "Oficiální sněmovní program ODS z roku 1998 s Poděbradskými artikuly a identifikace pozdějšího senátního a krajského manifestu. Pro výchozí den scénáře jsou vyhodnoceny všechny požadované politické osy včetně složek. Čtrnáct z 22 položek má zdůvodněný odhad s rozpětím.",
+  "sources": [
+    {
+      "id": "ods-platform-1998",
+      "publisher": "Občanská demokratická strana",
+      "title": "Hlavu vzhůru, volební program pro volby do Poslanecké sněmovny PČR 1998",
+      "url": "https://www.ods.cz/docs/programy/program_1998.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ods-podebrady-articles-1998",
+      "publisher": "Občanská demokratická strana",
+      "title": "Čtyři poděbradské artikuly, součást volebního programu ODS Hlavu vzhůru",
+      "url": "https://www.ods.cz/docs/programy/ctyri-podebradske-artikuly-1998.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ods-senate-and-region-manifesto-2000",
+      "publisher": "Občanská demokratická strana",
+      "title": "Manifest srdce a rozumu, volební manifest pro senátní a krajské volby 2000",
+      "url": "https://www.ods.cz/docs/programy/program_2000s.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ods-programme-archive",
+      "publisher": "Občanská demokratická strana",
+      "title": "Archiv programových dokumentů ODS",
+      "url": "https://www.ods.cz/program/archiv",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-cz5-platform-2000-01-01-economic-business-entry",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.business-entry",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 87,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 10–12, §4.2 a §4.3, deregulace, náklady vstupu a bariéry soutěže"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 78,
+          "upper": 95
+        }
+      },
+      "notes": "Program prosazuje srozumitelnější pravidla, odstranění nadbytečných úřadů a otevřené prostředí pro vznik a činnost podniků."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-economic-contracts",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.contracts",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 85,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 8, §4.1, princip smluvního vztahu a změny pracovního práva"
+        },
+        {
+          "source_id": "ods-podebrady-articles-1998",
+          "locator": "§1, posílení role soukromého práva a smluvní volnosti"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 75,
+          "upper": 93
+        }
+      },
+      "notes": "Program výslovně prosazuje posílení smluvního principu, větší volnost při sjednávání pracovních vztahů a rychlejší vymáhání práva."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-economic-trade",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.trade",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 85,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 15–16, §5, vzájemně otevřené trhy a část Spojíme prosperitu"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 75,
+          "upper": 95
+        }
+      },
+      "notes": "Strana podporuje volný obchod, přístup na trhy a mezinárodní konkurenci za vzájemně rovných podmínek."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-economic-property-rights",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.property-rights",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 89,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 8, §4.1, posílení vlastnického vztahu"
+        },
+        {
+          "source_id": "ods-podebrady-articles-1998",
+          "locator": "§1, soukromé vlastnictví a soudní vymahatelnost"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 80,
+          "upper": 96
+        }
+      },
+      "notes": "Program zdůrazňuje soukromé vlastnictví, jeho právní ochranu a možnost vymáhat majetková práva."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-economic-choice",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.choice",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 80,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 13–14, §4.4, cílená pomoc a vztah příjemce ke službě"
+        },
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 19–20, §7.1, prostor rodiny a volba ve vzdělávání"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 67,
+          "upper": 91
+        }
+      },
+      "notes": "Program přisuzuje domácnostem významnou možnost volby a soukromé iniciativě prostor v poskytování služeb. Zachovává veřejné financování části služeb."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-axis-economic-freedom",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.economic-freedom",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 85,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 8, 10–16 a 19–20, smlouvy, podnikání, obchod, vlastnictví a volba"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Nevážený aritmetický průměr pěti doložených dílčích skóre zaokrouhlený na celé číslo. Meze vycházejí z průměru mezí dílčích položek.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 75,
+          "upper": 94
+        }
+      },
+      "notes": "Hodnota vychází z doložených dílčích skóre 87, 85, 85, 89 a 80."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-axis-competition",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.competition",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 85,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 5–6, §3, politická soutěž a výběr podle voličů"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 74,
+          "upper": 95
+        }
+      },
+      "notes": "ODS prosazuje výběr mezi stabilními stranami a otevřený střet programů před občany. Výchozí skóre hodnotí tuto deklaraci."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-axis-executive-checks",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.executive-checks",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 66,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 7–9, §4.1, soudní odpovědnost, procesní práva, kontrola správních rozhodnutí a jmenování soudců"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 48,
+          "upper": 80
+        }
+      },
+      "notes": "Program prosazuje účinné soudy, veřejnou odpovědnost a procesní kontrolu. U navrhovaných změn v jmenování a správě soudů je přesná míra institucionální nezávislosti méně konkrétní."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-axis-civil-liberties",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.civil-liberties",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 7–9, §4.1, ochrana soukromí a meze zásahů"
+        },
+        {
+          "source_id": "ods-podebrady-articles-1998",
+          "locator": "§1, zásada nedotknutelného soukromí"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 62,
+          "upper": 88
+        }
+      },
+      "notes": "Ochrana soukromí a přesné meze úředních zásahů jsou výslovné. Trestněprávní část programu zároveň klade důraz na pořádek a přísnější postihy."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-axis-decentralization",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.decentralization",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 51,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 10–11, §4.2, kraje, obce a okresní úřady"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 35,
+          "upper": 67
+        }
+      },
+      "notes": "ODS chrání pravomoci obcí při zřizování krajů a chce zachovat funkční okresní správu. Program dává přednost konkrétním kompetencím a kontroluje rozsah krajské vrstvy."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-axis-market-coordination",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.market-coordination",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 87,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 11–13, §4.3, privatizace, trh, hospodářská soutěž a role cen"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 77,
+          "upper": 95
+        }
+      },
+      "notes": "Program staví koordinaci hospodářství na tržních cenách, soukromém vlastnictví, privatizaci a regulaci monopolů."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-axis-redistribution",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.redistribution",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 27,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 10, §4.2, nižší přerozdělování a daně"
+        },
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 13–14, §4.4, solidarita a adresná pomoc"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 17,
+          "upper": 40
+        }
+      },
+      "notes": "Program prosazuje snížení celkového přerozdělování a cílené sociální transfery pro situace, které domácnosti samy nezvládnou."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-axis-international-openness",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.international-openness",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 77,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 15–16, §5, evropská integrace, vzájemně otevřené trhy a spolupráce"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 64,
+          "upper": 88
+        }
+      },
+      "notes": "Program podporuje účast v evropské integraci a otevřený obchod, přičemž klade důraz na podmínky vzájemného přístupu a státní suverenitu."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-social-family-choices",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.social.family-choices",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 32,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 18–19, §7 a §7.1, úplná rodina a meze vstupu státu"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřen sněmovní program 1998 a jeho rozpracování ve Čtyřech poděbradských artikulech.",
+        "method": "Porovnání konkrétních návrhů s kotvami osy 0, 25, 50, 75 a 100.",
+        "assumptions": [
+          "Oficiální sněmovní program z roku 1998 slouží jako nejbližší předchozí doklad pro stav k 1. lednu 2000.",
+          "Odhad vyjadřuje prosazované uspořádání. Jde o výklad programu podle kotev v pořadníku."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 20,
+          "upper": 46
+        }
+      },
+      "notes": "Program upřednostňuje úplnou rodinu ve výchově a současně omezené zásahy státu do jejího fungování. Jsou doloženy i návrhy péče o děti při rozpadu rodiny."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-axis-social-progress",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.social-progress",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 18–22, §7, rodina a generace"
+        }
+      ],
+      "notes": "Rodinné stanovisko je doložené. Pro celkový průměr sociálních složek chybí dostatečně přesné postoje k dalším osobním a společenským volbám."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-axis-direct-participation",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.direct-participation",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 5–6 a 16, volba a informované veřejné rozhodnutí o evropské integraci"
+        }
+      ],
+      "notes": "Program popisuje zastupitelskou soutěž a veřejné rozhodnutí o jednom integračním tématu. Používání závazných přímých nástrojů v běžném rozhodování vyžaduje další doklady."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-axis-secularity",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.secularity",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 22, §7.3, ochrana náboženských svobod"
+        }
+      ],
+      "notes": "Zmínka o svobodě vyznání poskytuje doklad o právu jednotlivců. Návrh institucionálního vztahu veřejné moci a církví vzhledem ke škále chybí."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-axis-civilian-control",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.civilian-control",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 16–18, §5 a §6, zahraniční a bezpečnostní politika"
+        }
+      ],
+      "notes": "Státní odpovědnost a spojenecká politika jsou v programu doloženy. Konkrétní pravidla civilního jmenování a parlamentní kontroly rozpočtu vyžadují dobový právní nebo stranický podklad."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-social-gender-roles",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.social.gender-roles",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 18–22, §7, rodina, výchova a generace"
+        }
+      ],
+      "notes": "Podpora rodinné péče neposkytuje jednoznačné stanovisko k právům žen, rovnosti a dělbě rolí pro tuto osu."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-social-personal-choices",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.social.personal-choices",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 7–9 a 18–19, §4.1 a §7.1, soukromí a rodina"
+        }
+      ],
+      "notes": "Doložena je ochrana soukromí a obecná osobní odpovědnost. Konkrétní právní postoje k řadě osobních voleb se ze znění nedají vyčíst."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-social-social-change",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.social.social-change",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 5–6 a 18–22, §3 a §7, hodnoty a rodinné závazky"
+        }
+      ],
+      "notes": "Program se definuje jako liberálně konzervativní, což bez srovnatelných konkrétních závazků v této složce nepodporuje jedinou hodnotu."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-war-willingness",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.war-willingness",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 15–18, §5 a §6, členství v NATO a spojenecké závazky"
+        }
+      ],
+      "notes": "Členství v alianci a kolektivní obrana mají oporu v textu. Pro obecnou ochotu k použití síly mimo bezprostřední obranu chybí zde srovnatelné případy a doložené postoje klubu."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-national-programme",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.programme.document",
+      "period": {
+        "kind": "interval",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Hlavu vzhůru",
+      "citations": [
+        {
+          "source_id": "ods-programme-archive",
+          "locator": "1998, Hlavu vzhůru, program pro volby do PS PČR 1998"
+        },
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "titulní strana a preambule"
+        }
+      ],
+      "notes": "Publikační rok programu podle stranického archivu. Přesný den vydání zde doložen není."
+    },
+    {
+      "id": "cze-cz5-senate-regions-2000-electoral-manifesto",
+      "record_set": "cze-cz5-senate-regions-2000",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.programme.document",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Manifest srdce a rozumu",
+      "citations": [
+        {
+          "source_id": "ods-programme-archive",
+          "locator": "2000, Manifest srdce a rozumu"
+        },
+        {
+          "source_id": "ods-senate-and-region-manifesto-2000",
+          "locator": "s. 1–2, titul a volby do krajských zastupitelstev a Senátu"
+        }
+      ],
+      "notes": "Pozdější manifest pro senátní a krajské volby. Jeho časový a volební kontext je jiný než u sněmovního programu 1998."
+    },
+    {
+      "id": "cze-cz5-platform-2000-01-01-regions-municipal-authority",
+      "record_set": "cze-cz5-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "CZE/CZ5",
+        "source_label": "Občanská demokratická strana",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.programme.regional-government-position",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "protect-municipal-powers-in-regional-transition",
+      "citations": [
+        {
+          "source_id": "ods-platform-1998",
+          "locator": "s. 11, §4.2, Ve veřejné správě profesionální přístup"
+        }
+      ],
+      "notes": "ODS se vyslovila proti přesunu pravomocí k novým krajům na úkor obcí."
+    }
+  ],
+  "open_questions": [
+    "Doplnit přesné znění a datum navazujících smluv a příslušná hlasování. Ověřit zejména přímou účast, sekularitu, různé oblasti sociálních postojů a civilní parlamentní kontrolu.",
+    "Krajský a senátní manifest 2000 a program 2002 mají vlastní politické kontexty. Jejich pozdější herní profily potřebují samostatné doložení."
+  ]
+}
