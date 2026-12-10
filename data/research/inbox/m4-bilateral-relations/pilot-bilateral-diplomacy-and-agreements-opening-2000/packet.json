@@ -1,0 +1,1909 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-bilateral-relations",
+  "batch_id": "pilot-bilateral-diplomacy-and-agreements-opening-2000",
+  "state": "ready",
+  "summary": "Česko–Slovensko, Česko–Německo, Rusko–Ukrajina a Etiopie–Eritrea. Samostatné směry zastoupení, výchozí smluvní nebo jednací stav a datované změny.",
+  "sources": [
+    {
+      "id": "cow-diplomatic-exchange",
+      "publisher": "Reşat Bayer, Correlates of War",
+      "title": "Diplomatic Exchange v2006.1",
+      "url": "https://correlatesofwar.org/wp-content/uploads/Diplomatic_Exchange_2006v1.csv",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cow-diplomatic-codebook",
+      "publisher": "Reşat Bayer, Correlates of War",
+      "title": "Diplomatic Exchange v2006.1, documentation",
+      "url": "https://correlatesofwar.org/wp-content/uploads/Diplomatic_Exchange_2006v1_codebook.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cow-state-codes",
+      "publisher": "Correlates of War",
+      "title": "State System Membership v2016",
+      "url": "https://correlatesofwar.org/wp-content/uploads/states2016.csv",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cze-mfa-slovakia",
+      "publisher": "Ministerstvo zahraničních věcí ČR",
+      "title": "Slovensko – mezinárodní smlouvy",
+      "url": "https://mzv.gov.cz/jnp/cz/encyklopedie_statu/evropa/slovensko/smlouvy/index.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cze-mfa-germany",
+      "publisher": "Ministerstvo zahraničních věcí ČR",
+      "title": "Německo – mezinárodní smlouvy",
+      "url": "https://mzv.gov.cz/jnp/cz/encyklopedie_statu/evropa/nemecko/smlouvy/index.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ukr-rus-friendship-text",
+      "publisher": "Verchovna rada Ukrajiny",
+      "title": "Treaty on Friendship, Cooperation and Partnership between Ukraine and the Russian Federation",
+      "url": "https://zakon.rada.gov.ua/laws/show/643_006/print",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ukr-rus-termination",
+      "publisher": "Verchovna rada Ukrajiny",
+      "title": "Law 2643-VIII terminating the treaty on friendship, cooperation and partnership",
+      "url": "https://zakon.rada.gov.ua/laws/show/2643-19#Text",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ukr-rus-border-treaty",
+      "publisher": "Verchovna rada Ukrajiny",
+      "title": "Treaty between Ukraine and the Russian Federation on the state border",
+      "url": "https://zakon.rada.gov.ua/laws/show/643_157/print",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "eth-eri-oau-1999",
+      "publisher": "Organization of African Unity, PA-X",
+      "title": "Modalities for the Implementation of the OAU Framework Agreement",
+      "url": "https://www.peaceagreements.org/media/documents/ag1290_570b7da5c573f.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "eth-eri-cessation",
+      "publisher": "United Nations Treaty Series",
+      "title": "Agreement on Cessation of Hostilities between Ethiopia and Eritrea, 18 June 2000",
+      "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%202138/v2138.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "eth-eri-algiers",
+      "publisher": "Permanent Court of Arbitration",
+      "title": "Agreement between the Government of the Federal Democratic Republic of Ethiopia and the Government of the State of Eritrea",
+      "url": "https://pcacases.com/web/sendAttach/786",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-deu-representation-1995-deu-to-cze",
+      "record_set": "cze-deu-representation-1995",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1995-01-01",
+        "end": "1995-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=255 | ccode2=316 | year=1995 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=255 and 316"
+        }
+      ],
+      "notes": "Germany → Czech Republic. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "cze-deu-representation-1995-cze-to-deu",
+      "record_set": "cze-deu-representation-1995",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1995-01-01",
+        "end": "1995-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=255 | ccode2=316 | year=1995 | DR_at_1=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=316 and 255"
+        }
+      ],
+      "notes": "Czech Republic → Germany. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "cze-deu-representation-2000-deu-to-cze",
+      "record_set": "cze-deu-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=255 | ccode2=316 | year=2000 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=255 and 316"
+        }
+      ],
+      "notes": "Germany → Czech Republic. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "cze-deu-representation-2000-cze-to-deu",
+      "record_set": "cze-deu-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=255 | ccode2=316 | year=2000 | DR_at_1=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=316 and 255"
+        }
+      ],
+      "notes": "Czech Republic → Germany. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "cze-deu-representation-2005-deu-to-cze",
+      "record_set": "cze-deu-representation-2005",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2005-01-01",
+        "end": "2005-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=255 | ccode2=316 | year=2005 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=255 and 316"
+        }
+      ],
+      "notes": "Germany → Czech Republic. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "cze-deu-representation-2005-cze-to-deu",
+      "record_set": "cze-deu-representation-2005",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2005-01-01",
+        "end": "2005-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=255 | ccode2=316 | year=2005 | DR_at_1=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=316 and 255"
+        }
+      ],
+      "notes": "Czech Republic → Germany. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "cze-svk-representation-1995-cze-to-svk",
+      "record_set": "cze-svk-representation-1995",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1995-01-01",
+        "end": "1995-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=316 | ccode2=317 | year=1995 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=316 and 317"
+        }
+      ],
+      "notes": "Czech Republic → Slovakia. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "cze-svk-representation-1995-svk-to-cze",
+      "record_set": "cze-svk-representation-1995",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1995-01-01",
+        "end": "1995-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=316 | ccode2=317 | year=1995 | DR_at_1=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=317 and 316"
+        }
+      ],
+      "notes": "Slovakia → Czech Republic. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "cze-svk-representation-2000-cze-to-svk",
+      "record_set": "cze-svk-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=316 | ccode2=317 | year=2000 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=316 and 317"
+        }
+      ],
+      "notes": "Czech Republic → Slovakia. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "cze-svk-representation-2000-svk-to-cze",
+      "record_set": "cze-svk-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=316 | ccode2=317 | year=2000 | DR_at_1=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=317 and 316"
+        }
+      ],
+      "notes": "Slovakia → Czech Republic. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "cze-svk-representation-2005-cze-to-svk",
+      "record_set": "cze-svk-representation-2005",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2005-01-01",
+        "end": "2005-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=316 | ccode2=317 | year=2005 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=316 and 317"
+        }
+      ],
+      "notes": "Czech Republic → Slovakia. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "cze-svk-representation-2005-svk-to-cze",
+      "record_set": "cze-svk-representation-2005",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2005-01-01",
+        "end": "2005-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=316 | ccode2=317 | year=2005 | DR_at_1=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=317 and 316"
+        }
+      ],
+      "notes": "Slovakia → Czech Republic. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "rus-ukr-representation-1995-rus-to-ukr",
+      "record_set": "rus-ukr-representation-1995",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1995-01-01",
+        "end": "1995-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=365 | ccode2=369 | year=1995 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=365 and 369"
+        }
+      ],
+      "notes": "Russia → Ukraine. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "rus-ukr-representation-1995-ukr-to-rus",
+      "record_set": "rus-ukr-representation-1995",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1995-01-01",
+        "end": "1995-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=365 | ccode2=369 | year=1995 | DR_at_1=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=369 and 365"
+        }
+      ],
+      "notes": "Ukraine → Russia. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "rus-ukr-representation-2000-rus-to-ukr",
+      "record_set": "rus-ukr-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=365 | ccode2=369 | year=2000 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=365 and 369"
+        }
+      ],
+      "notes": "Russia → Ukraine. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "rus-ukr-representation-2000-ukr-to-rus",
+      "record_set": "rus-ukr-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=365 | ccode2=369 | year=2000 | DR_at_1=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=369 and 365"
+        }
+      ],
+      "notes": "Ukraine → Russia. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "rus-ukr-representation-2005-rus-to-ukr",
+      "record_set": "rus-ukr-representation-2005",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2005-01-01",
+        "end": "2005-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=365 | ccode2=369 | year=2005 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=365 and 369"
+        }
+      ],
+      "notes": "Russia → Ukraine. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "rus-ukr-representation-2005-ukr-to-rus",
+      "record_set": "rus-ukr-representation-2005",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2005-01-01",
+        "end": "2005-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=365 | ccode2=369 | year=2005 | DR_at_1=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=369 and 365"
+        }
+      ],
+      "notes": "Ukraine → Russia. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "eth-eri-representation-1995-eth-to-eri",
+      "record_set": "eth-eri-representation-1995",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1995-01-01",
+        "end": "1995-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=530 | ccode2=531 | year=1995 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=530 and 531"
+        }
+      ],
+      "notes": "Ethiopia → Eritrea. Kód 3 zahrnuje úroveň velvyslance, včetně dočasně neobsazeného úřadu. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "eth-eri-representation-1995-eri-to-eth",
+      "record_set": "eth-eri-representation-1995",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1995-01-01",
+        "end": "1995-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=530 | ccode2=531 | year=1995 | DR_at_1=0"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=531 and 530"
+        }
+      ],
+      "notes": "Eritrea → Ethiopia. Kód 0 značí nedostatek důkazu o zastoupení, případně výslovný doklad absence, které tabulka nerozlišuje. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "eth-eri-representation-2000-eth-to-eri",
+      "record_set": "eth-eri-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "chargé-d-affaires-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=530 | ccode2=531 | year=2000 | DR_at_2=1"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=530 and 531"
+        }
+      ],
+      "notes": "Ethiopia → Eritrea. Kód 1 zahrnuje chargé d’affaires, radu nebo stav po stažení či vyhoštění velvyslance. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "eth-eri-representation-2000-eri-to-eth",
+      "record_set": "eth-eri-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "chargé-d-affaires-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=530 | ccode2=531 | year=2000 | DR_at_1=1"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=531 and 530"
+        }
+      ],
+      "notes": "Eritrea → Ethiopia. Kód 1 zahrnuje chargé d’affaires, radu nebo stav po stažení či vyhoštění velvyslance. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "eth-eri-representation-2005-eth-to-eri",
+      "record_set": "eth-eri-representation-2005",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2005-01-01",
+        "end": "2005-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "chargé-d-affaires-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=530 | ccode2=531 | year=2005 | DR_at_2=1"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=530 and 531"
+        }
+      ],
+      "notes": "Ethiopia → Eritrea. Kód 1 zahrnuje chargé d’affaires, radu nebo stav po stažení či vyhoštění velvyslance. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "eth-eri-representation-2005-eri-to-eth",
+      "record_set": "eth-eri-representation-2005",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2005-01-01",
+        "end": "2005-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "chargé-d-affaires-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=530 | ccode2=531 | year=2005 | DR_at_1=1"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, coding rules"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=531 and 530"
+        }
+      ],
+      "notes": "Eritrea → Ethiopia. Kód 1 zahrnuje chargé d’affaires, radu nebo stav po stažení či vyhoštění velvyslance. Roční pozorování; konkrétní den sběru se neuvádí."
+    },
+    {
+      "id": "cze-svk-civil-agreement-timeline-cze-svk-neighbourhood-signature",
+      "record_set": "cze-svk-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-svk-neighbourhood",
+        "source_label": "Smlouva o dobrém sousedství, přátelských vztazích a spolupráci",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1992-11-23",
+        "end": "1992-11-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1992-11-23",
+      "citations": [
+        {
+          "source_id": "cze-mfa-slovakia",
+          "locator": "#447201, 235/1993 Sb."
+        }
+      ]
+    },
+    {
+      "id": "cze-svk-civil-agreement-timeline-cze-svk-neighbourhood-effective",
+      "record_set": "cze-svk-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-svk-neighbourhood",
+        "source_label": "Smlouva o dobrém sousedství, přátelských vztazích a spolupráci",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1993-07-01",
+        "end": "1993-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1993-07-01",
+      "citations": [
+        {
+          "source_id": "cze-mfa-slovakia",
+          "locator": "#447201, 235/1993 Sb."
+        }
+      ]
+    },
+    {
+      "id": "cze-svk-civil-agreement-timeline-cze-svk-employment-signature",
+      "record_set": "cze-svk-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-svk-employment",
+        "source_label": "Smlouva o vzájemném zaměstnávání občanů",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1992-10-29",
+        "end": "1992-10-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1992-10-29",
+      "citations": [
+        {
+          "source_id": "cze-mfa-slovakia",
+          "locator": "#447060, 227/1993 Sb."
+        }
+      ]
+    },
+    {
+      "id": "cze-svk-civil-agreement-timeline-cze-svk-employment-effective",
+      "record_set": "cze-svk-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-svk-employment",
+        "source_label": "Smlouva o vzájemném zaměstnávání občanů",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1993-05-03",
+        "end": "1993-05-03",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1993-05-03",
+      "citations": [
+        {
+          "source_id": "cze-mfa-slovakia",
+          "locator": "#447060, 227/1993 Sb."
+        }
+      ]
+    },
+    {
+      "id": "cze-svk-civil-agreement-timeline-cze-svk-social-insurance-signature",
+      "record_set": "cze-svk-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-svk-social-insurance",
+        "source_label": "Smlouva o sociálním zabezpečení",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1992-10-29",
+        "end": "1992-10-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1992-10-29",
+      "citations": [
+        {
+          "source_id": "cze-mfa-slovakia",
+          "locator": "#446862, 228/1993 Sb."
+        }
+      ]
+    },
+    {
+      "id": "cze-svk-civil-agreement-timeline-cze-svk-social-insurance-effective",
+      "record_set": "cze-svk-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-svk-social-insurance",
+        "source_label": "Smlouva o sociálním zabezpečení",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1993-05-03",
+        "end": "1993-05-03",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1993-05-03",
+      "citations": [
+        {
+          "source_id": "cze-mfa-slovakia",
+          "locator": "#446862, 228/1993 Sb."
+        }
+      ]
+    },
+    {
+      "id": "cze-svk-civil-agreement-timeline-cze-svk-eu-law-signature",
+      "record_set": "cze-svk-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-svk-eu-law",
+        "source_label": "Dohoda o legislativě a harmonizaci právních řádů s právem ES",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-04-18",
+        "end": "2000-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-04-18",
+      "citations": [
+        {
+          "source_id": "cze-mfa-slovakia",
+          "locator": "#446964, 44/2000 Sb.m.s."
+        }
+      ]
+    },
+    {
+      "id": "cze-svk-civil-agreement-timeline-cze-svk-eu-law-effective",
+      "record_set": "cze-svk-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-svk-eu-law",
+        "source_label": "Dohoda o legislativě a harmonizaci právních řádů s právem ES",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-04-18",
+        "end": "2000-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-04-18",
+      "citations": [
+        {
+          "source_id": "cze-mfa-slovakia",
+          "locator": "#446964, 44/2000 Sb.m.s."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-neighbourhood-signature",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-neighbourhood",
+        "source_label": "Smlouva ČSFR–SRN o dobrém sousedství a přátelské spolupráci",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1992-02-27",
+        "end": "1992-02-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1992-02-27",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#447538, 521/1992 Sb."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-neighbourhood-effective",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-neighbourhood",
+        "source_label": "Smlouva ČSFR–SRN o dobrém sousedství a přátelské spolupráci",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1992-09-14",
+        "end": "1992-09-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1992-09-14",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#447538, 521/1992 Sb."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-neighbourhood-czech-succession-effective",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-neighbourhood",
+        "source_label": "Smlouva ČSFR–SRN o dobrém sousedství a přátelské spolupráci",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.czech-succession-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1993-01-01",
+        "end": "1993-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1993-01-01",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#447538, 521/1992 Sb."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-employment-signature",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-employment",
+        "source_label": "Dohoda o vzájemném zaměstnávání za účelem prohloubení odborných a jazykových znalostí",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1991-04-23",
+        "end": "1991-04-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1991-04-23",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#446189, 135/2003 Sb.m.s."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-employment-effective",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-employment",
+        "source_label": "Dohoda o vzájemném zaměstnávání za účelem prohloubení odborných a jazykových znalostí",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1991-09-27",
+        "end": "1991-09-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1991-09-27",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#446189, 135/2003 Sb.m.s."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-employment-czech-succession-effective",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-employment",
+        "source_label": "Dohoda o vzájemném zaměstnávání za účelem prohloubení odborných a jazykových znalostí",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.czech-succession-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1993-01-01",
+        "end": "1993-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1993-01-01",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#446189, 135/2003 Sb.m.s."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-posted-workers-signature",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-posted-workers",
+        "source_label": "Dohoda o vysílání pracovníků na základě smluv o dílo",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1991-04-23",
+        "end": "1991-04-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1991-04-23",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#447941, 366/1991 Sb."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-posted-workers-effective",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-posted-workers",
+        "source_label": "Dohoda o vysílání pracovníků na základě smluv o dílo",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1991-04-23",
+        "end": "1991-04-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1991-04-23",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#447941, 366/1991 Sb."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-posted-workers-czech-succession-effective",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-posted-workers",
+        "source_label": "Dohoda o vysílání pracovníků na základě smluv o dílo",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.czech-succession-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1993-01-01",
+        "end": "1993-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1993-01-01",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#447941, 366/1991 Sb."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-civil-air-transport-signature",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-civil-air-transport",
+        "source_label": "Dohoda mezi vládami o letecké dopravě",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1998-04-23",
+        "end": "1998-04-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1998-04-23",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#446490, 83/2003 Sb.m.s."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-civil-air-transport-effective",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-civil-air-transport",
+        "source_label": "Dohoda mezi vládami o letecké dopravě",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-09-03",
+        "end": "2000-09-03",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-09-03",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#446490, 83/2003 Sb.m.s."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-social-insurance-signature",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-social-insurance",
+        "source_label": "Smlouva o sociálním zabezpečení",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-07-27",
+        "end": "2001-07-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-07-27",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#446609, 94/2002 Sb.m.s."
+        }
+      ]
+    },
+    {
+      "id": "cze-deu-civil-agreement-timeline-cze-deu-social-insurance-effective",
+      "record_set": "cze-deu-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "cze-deu-social-insurance",
+        "source_label": "Smlouva o sociálním zabezpečení",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-01",
+        "end": "2002-09-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-09-01",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#446609, 94/2002 Sb.m.s."
+        }
+      ]
+    },
+    {
+      "id": "rus-ukr-civil-agreement-timeline-ukr-rus-friendship-signature",
+      "record_set": "rus-ukr-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "ukr-rus-friendship",
+        "source_label": "Treaty on Friendship, Cooperation and Partnership",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-31",
+        "end": "1997-05-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1997-05-31",
+      "citations": [
+        {
+          "source_id": "ukr-rus-friendship-text",
+          "locator": "Treaty signature and Article 39"
+        }
+      ]
+    },
+    {
+      "id": "rus-ukr-civil-agreement-timeline-ukr-rus-friendship-ukrainian-ratification",
+      "record_set": "rus-ukr-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "ukr-rus-friendship",
+        "source_label": "Treaty on Friendship, Cooperation and Partnership",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.ukrainian-ratification-date",
+      "period": {
+        "kind": "event",
+        "start": "1998-01-14",
+        "end": "1998-01-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1998-01-14",
+      "citations": [
+        {
+          "source_id": "ukr-rus-termination",
+          "locator": "Law 2643-VIII, para. 1"
+        }
+      ]
+    },
+    {
+      "id": "rus-ukr-civil-agreement-timeline-ukr-rus-friendship-terminated",
+      "record_set": "rus-ukr-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "ukr-rus-friendship",
+        "source_label": "Treaty on Friendship, Cooperation and Partnership",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.terminated-date",
+      "period": {
+        "kind": "event",
+        "start": "2019-04-01",
+        "end": "2019-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2019-04-01",
+      "citations": [
+        {
+          "source_id": "ukr-rus-termination",
+          "locator": "Law 2643-VIII, para. 1"
+        }
+      ]
+    },
+    {
+      "id": "rus-ukr-civil-agreement-timeline-ukr-rus-border-signature",
+      "record_set": "rus-ukr-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "ukr-rus-border",
+        "source_label": "Treaty on the state border",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-28",
+        "end": "2003-01-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-01-28",
+      "citations": [
+        {
+          "source_id": "ukr-rus-border-treaty",
+          "locator": "Bibliographic dates and Article 6"
+        }
+      ]
+    },
+    {
+      "id": "rus-ukr-civil-agreement-timeline-ukr-rus-border-ukrainian-ratification",
+      "record_set": "rus-ukr-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "ukr-rus-border",
+        "source_label": "Treaty on the state border",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.ukrainian-ratification-date",
+      "period": {
+        "kind": "event",
+        "start": "2004-04-20",
+        "end": "2004-04-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2004-04-20",
+      "citations": [
+        {
+          "source_id": "ukr-rus-border-treaty",
+          "locator": "Bibliographic dates and Article 6"
+        }
+      ]
+    },
+    {
+      "id": "rus-ukr-civil-agreement-timeline-ukr-rus-border-effective",
+      "record_set": "rus-ukr-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "ukr-rus-border",
+        "source_label": "Treaty on the state border",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2004-04-23",
+        "end": "2004-04-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2004-04-23",
+      "citations": [
+        {
+          "source_id": "ukr-rus-border-treaty",
+          "locator": "Bibliographic dates and Article 6"
+        }
+      ]
+    },
+    {
+      "id": "eth-eri-civil-agreement-timeline-eth-eri-cessation-signature",
+      "record_set": "eth-eri-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "eth-eri-cessation",
+        "source_label": "Agreement on Cessation of Hostilities",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-18",
+        "end": "2000-06-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-06-18",
+      "citations": [
+        {
+          "source_id": "eth-eri-cessation",
+          "locator": "UNTS vol. 2138, No. I-37273, p. 88"
+        }
+      ]
+    },
+    {
+      "id": "eth-eri-civil-agreement-timeline-eth-eri-cessation-effective",
+      "record_set": "eth-eri-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "eth-eri-cessation",
+        "source_label": "Agreement on Cessation of Hostilities",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-18",
+        "end": "2000-06-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-06-18",
+      "citations": [
+        {
+          "source_id": "eth-eri-cessation",
+          "locator": "UNTS vol. 2138, No. I-37273, p. 88"
+        }
+      ]
+    },
+    {
+      "id": "eth-eri-civil-agreement-timeline-eth-eri-algiers-signature",
+      "record_set": "eth-eri-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "eth-eri-algiers",
+        "source_label": "Algiers Agreement",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-12",
+        "end": "2000-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-12-12",
+      "citations": [
+        {
+          "source_id": "eth-eri-algiers",
+          "locator": "Article 6 and signature block"
+        }
+      ]
+    },
+    {
+      "id": "eth-eri-civil-agreement-timeline-eth-eri-algiers-effective",
+      "record_set": "eth-eri-civil-agreement-timeline",
+      "subject": {
+        "kind": "agreement",
+        "id": "eth-eri-algiers",
+        "source_label": "Algiers Agreement",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-12",
+        "end": "2000-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-12-12",
+      "citations": [
+        {
+          "source_id": "eth-eri-algiers",
+          "locator": "Article 6 and signature block"
+        }
+      ]
+    },
+    {
+      "id": "cze-svk-opening-bilateral-cze-to-svk",
+      "record_set": "cze-svk-opening-bilateral",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Reciprocal good-neighbourhood and employment agreements in force",
+      "citations": [
+        {
+          "source_id": "cze-mfa-slovakia",
+          "locator": "#447201 and #447060"
+        }
+      ],
+      "notes": "Czech Republic → Slovakia. Kontext je doložen podklady k závazkům a jednání."
+    },
+    {
+      "id": "cze-svk-opening-bilateral-svk-to-cze",
+      "record_set": "cze-svk-opening-bilateral",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Reciprocal good-neighbourhood and employment agreements in force",
+      "citations": [
+        {
+          "source_id": "cze-mfa-slovakia",
+          "locator": "#447201 and #447060"
+        }
+      ],
+      "notes": "Slovakia → Czech Republic. Kontext je doložen podklady k závazkům a jednání."
+    },
+    {
+      "id": "cze-deu-opening-bilateral-cze-to-deu",
+      "record_set": "cze-deu-opening-bilateral",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Good-neighbourhood and friendly cooperation treaty continued for Czechia",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#447538, Czech succession effective 1993-01-01"
+        }
+      ],
+      "notes": "Czech Republic → Germany. Kontext je doložen podklady k závazkům a jednání."
+    },
+    {
+      "id": "cze-deu-opening-bilateral-deu-to-cze",
+      "record_set": "cze-deu-opening-bilateral",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Good-neighbourhood and friendly cooperation treaty continued for Czechia",
+      "citations": [
+        {
+          "source_id": "cze-mfa-germany",
+          "locator": "#447538, Czech succession effective 1993-01-01"
+        }
+      ],
+      "notes": "Germany → Czech Republic. Kontext je doložen podklady k závazkům a jednání."
+    },
+    {
+      "id": "rus-ukr-opening-bilateral-rus-to-ukr",
+      "record_set": "rus-ukr-opening-bilateral",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Mutual respect for territorial integrity and existing borders in the 1997 treaty",
+      "citations": [
+        {
+          "source_id": "ukr-rus-friendship-text",
+          "locator": "Articles 1–3, 39–40 and Official Gazette publication June 1999"
+        },
+        {
+          "source_id": "ukr-rus-termination",
+          "locator": "Law 2643-VIII, para. 1"
+        }
+      ],
+      "notes": "Russia → Ukraine. Kontext je doložen podklady k závazkům a jednání."
+    },
+    {
+      "id": "rus-ukr-opening-bilateral-ukr-to-rus",
+      "record_set": "rus-ukr-opening-bilateral",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Mutual respect for territorial integrity and existing borders in the 1997 treaty",
+      "citations": [
+        {
+          "source_id": "ukr-rus-friendship-text",
+          "locator": "Articles 1–3, 39–40 and Official Gazette publication June 1999"
+        },
+        {
+          "source_id": "ukr-rus-termination",
+          "locator": "Law 2643-VIII, para. 1"
+        }
+      ],
+      "notes": "Ukraine → Russia. Kontext je doložen podklady k závazkům a jednání."
+    },
+    {
+      "id": "eth-eri-opening-bilateral-eth-to-eri",
+      "record_set": "eth-eri-opening-bilateral",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "OAU-mediated negotiations; comprehensive Algiers peace agreement pending",
+      "citations": [
+        {
+          "source_id": "eth-eri-oau-1999",
+          "locator": "Modalities for implementation submitted in 1999"
+        },
+        {
+          "source_id": "eth-eri-algiers",
+          "locator": "Agreement signed 12 December 2000"
+        }
+      ],
+      "notes": "Ethiopia → Eritrea. Kontext je doložen podklady k závazkům a jednání."
+    },
+    {
+      "id": "eth-eri-opening-bilateral-eri-to-eth",
+      "record_set": "eth-eri-opening-bilateral",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "OAU-mediated negotiations; comprehensive Algiers peace agreement pending",
+      "citations": [
+        {
+          "source_id": "eth-eri-oau-1999",
+          "locator": "Modalities for implementation submitted in 1999"
+        },
+        {
+          "source_id": "eth-eri-algiers",
+          "locator": "Agreement signed 12 December 2000"
+        }
+      ],
+      "notes": "Eritrea → Ethiopia. Kontext je doložen podklady k závazkům a jednání."
+    }
+  ],
+  "open_questions": [
+    "Correlates of War kóduje rok, nikoli datum 1. ledna. Pro přesný stav zastoupení k výchozímu dni jsou potřeba diplomatické protokoly. Kód 0 u eritrejského zastoupení v Etiopii 1995 nedovoluje potvrdit absenci mise.",
+    "Smlouvy o zaměstnávání pro česko-německou vazbu mají doložená data podpisu a účinnosti. Přesná územní působnost denního přeshraničního režimu a populační kvóty vyžadují další doklady.",
+    "U smlouvy Rusko–Ukrajina z roku 1997 ověřit konkrétní den výměny ratifikačních listin. Dále právní a diplomatické změny a úplný soubor dokladů k případnému hernímu skóre.",
+    "K dohodám Etiopie–Eritrea viz dávka m4-agreements/ethiopia-eritrea-1999-2002. V této dávce sledujeme smluvní a diplomatický kontext."
+  ]
+}
