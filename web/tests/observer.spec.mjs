@@ -1710,3 +1710,49 @@ test('opens a national naval summary and separates current fleet counts from the
     expect.objectContaining({ category: 'Submarines', opposingCategory: 'SurfaceShips' }),
   )
 })
+
+test('shows bank withdrawals, a lending freeze and the subsequent liquidity recovery', async ({ request, page }) => {
+  const world = '/api/v1/worlds/m4-laboratory'
+  const opening = '2000-01-01'
+  const historical = await request.get('/api/v1/worlds/world-2000', { params: { territory: 'CZE', date: opening } })
+  expect(historical.ok()).toBeTruthy()
+  expect((await historical.json()).countries.find(country => country.id === 'CZE').banking).toMatchObject({
+    balanceOn: '1999-12-31', balance: { assets: 2533778, liabilitiesAndEquity: 2533778 }, flows: null,
+  })
+
+  const advance = async through => {
+    let { date } = await (await request.get(world)).json()
+    while (date < through) {
+      const response = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+      expect(response.ok()).toBeTruthy()
+      date = (await response.json()).date
+    }
+    expect(date).toBe(through)
+    const snapshot = await request.get(world, { params: { territory: 'LYD' } })
+    expect(snapshot.ok()).toBeTruthy()
+    return (await snapshot.json()).countries.find(country => country.id === 'LYD').banking
+  }
+  const crisis = await advance('2000-05-01')
+  expect(crisis).toMatchObject({ liquidityConstrained: true, flows: { newLoans: 0 } })
+  expect(crisis.flows.unpaidWithdrawals).toBeGreaterThan(0)
+
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('LYD')
+  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  const sector = page.getByRole('region', { name: 'Banking sector' })
+  await expect(sector.getByText('Constrained by liquidity', { exact: true })).toBeVisible()
+  await sector.getByText('April 2000 banking flows', { exact: true }).click()
+  await expect(sector.getByText('Withdrawals awaiting payment', { exact: true })).toBeVisible()
+
+  const reopened = await advance('2000-07-01')
+  expect(reopened).toMatchObject({ liquidityConstrained: false, flows: {
+    unpaidWithdrawals: 0, assetSaleProceeds: 4800, assetSaleLoss: 200,
+  } })
+  expect(reopened.flows.newLoans).toBeGreaterThan(0)
+  await expect(sector.getByText('June 2000 banking flows', { exact: true })).toBeVisible()
+  await expect(sector.getByText('Constrained by liquidity', { exact: true })).toHaveCount(0)
+  await page.getByLabel('Saved snapshot').selectOption(opening)
+  await expect(sector.getByText(opening, { exact: true })).toBeVisible()
+  await expect(sector.getByText(/banking flows/)).toHaveCount(0)
+})

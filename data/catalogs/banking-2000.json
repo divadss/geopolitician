@@ -1,0 +1,25 @@
+[
+  {
+    "countryId": "CZE",
+    "observedOn": "1999-12-31",
+    "source": "https://www.cnb.cz/export/sites/cnb/en/about_cnb/.galleries/performance/annual_reports/download/vz_1999_en.pdf#page=65",
+    "opening": {
+      "loans": 910742,
+      "nonperformingLoans": 200000,
+      "liquidAssets": 588758,
+      "otherAssets": 1034278,
+      "deposits": 1256585,
+      "otherFunding": 1095285,
+      "equity": 181908
+    },
+    "referenceLoanRate": 0.067,
+    "openingPortfolioRate": 0.077,
+    "referenceDepositRate": 0.037,
+    "investmentCreditShare": 0.3,
+    "minimumCapitalRatio": 0.055,
+    "minimumLiquidityRatio": 0.1,
+    "monthlyPrincipalShare": 0.008,
+    "monthlyDefaultShare": 0.002,
+    "monthlyWriteOffShare": 0.01
+  }
+]

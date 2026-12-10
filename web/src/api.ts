@@ -253,8 +253,24 @@ export interface MonthlyAccounts {
   productiveCapital: number
   conflictCapitalLoss: number
   capitalRecovery: { unrestored: number; restored: number; settledSpending: number; externalGrantSpending: number } | null
+  investmentBorrowing: number | null
   food: FoodAccounts | null
   tourism: TourismAccounts | null
+}
+
+export interface BankingState {
+  balanceOn: string
+  balance: { assets: number; liabilitiesAndEquity: number; loans: number; nonperformingLoans: number;
+    liquidAssets: number; otherAssets: number; deposits: number; otherFunding: number; equity: number;
+    nonperformingShare: number; capitalRatio: number; liquidityRatio: number | null }
+  newLoanRate: number
+  portfolioRate: number
+  depositRate: number
+  capitalConstrained: boolean
+  liquidityConstrained: boolean
+  flows: { month: string; creditAvailable: number; newLoans: number; principalPaid: number; loanInterestPaid: number;
+    depositInterest: number; newNonperforming: number; writtenOff: number; withdrawals: number; unpaidWithdrawals: number;
+    assetSaleProceeds: number; assetSaleLoss: number } | null
 }
 
 export interface BudgetAccounts {
@@ -412,6 +428,7 @@ export interface Country extends Territory {
   debt: number
   regions: Region[]
   budget: BudgetAccounts | null
+  banking: BankingState | null
 }
 
 export interface SafetySummary {

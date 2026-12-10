@@ -37,7 +37,7 @@ public sealed record Scenario(
     IReadOnlyList<CivicInput>? CivicInputs = null, IReadOnlyList<InstitutionalReform>? InstitutionalReforms = null,
     string? HistoricalCatalog = null, HistoricalWorld? History = null, string? RegionalCalibration = null,
     SecurityDefinition? Security = null, string? SecurityCatalog = null, TechnologyDefinition? Technology = null,
-    MigrationDefinition? Migration = null)
+    MigrationDefinition? Migration = null, ImmutableArray<BankingDefinition>? Banking = null)
 {
     [JsonIgnore]
     public IReadOnlyDictionary<string, double>? OriginalRegionalOutput { get; init; }
@@ -58,7 +58,7 @@ public sealed record CountryState(
     ElectionCycle? ElectionCycle = null, ExecutiveCycle? ExecutiveCycle = null,
     ParliamentaryOffices? ParliamentaryOffices = null, ElectionCandidate? LegislativeWinner = null, ParliamentaryOfficeholder? NationalOffice = null,
     AssemblyState? Assembly = null, SafetyState? Safety = null, InstitutionState? Institutions = null,
-    double CrisisInvestmentRisk = 0);
+    double CrisisInvestmentRisk = 0, BankingState? Banking = null);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar);
 

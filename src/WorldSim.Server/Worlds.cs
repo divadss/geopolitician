@@ -75,7 +75,8 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     ElectionView? Election, ExecutiveView? Executive, ParliamentaryView? Parliamentary, OfficeView? Leader, AssemblyView? Assembly,
     AssemblyOpeningView? AssemblyOpening, SafetySummary? SafetySummary, SafetyDetail? Safety,
     double[] PoliticalAxes, InstitutionView? Institutions, bool IsState, bool UsesMoney, long PresentPopulation,
-    AccountingTerritoryView? Accounting = null, TechnologyView? TechnologyProgress = null, MigrationView? Migration = null);
+    AccountingTerritoryView? Accounting = null, TechnologyView? TechnologyProgress = null, MigrationView? Migration = null,
+    BankingState? Banking = null);
 
 internal sealed record MigrationView(DateOnly Month, long Arrivals, long Departures, double NetPerThousand);
 internal sealed record MigrationRouteView(string Id, string From, string To, int Requested, int Moved, string? CauseId);
@@ -385,7 +386,8 @@ internal static class WorldViews
                 Migration: migration is not null && (regions.Any(region => region.Migration is not null) ||
                     migrationIn.Contains(state.Id) || migrationOut.Contains(state.Id))
                     ? MigrationTotals(migration.Month, migrationIn[state.Id].Sum(item => (long)item.Moved),
-                        migrationOut[state.Id].Sum(item => (long)item.Moved), residents) : null));
+                        migrationOut[state.Id].Sum(item => (long)item.Moved), residents) : null,
+                Banking: selected && usesMoney ? state.Banking : null));
         }
 
         var territories = scenario.Countries.SelectMany(country => country.Regions).ToDictionary(region => region.Id,

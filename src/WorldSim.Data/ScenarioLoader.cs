@@ -33,6 +33,7 @@ public static class ScenarioLoader
         }
 
         var countries = scenario.Countries.ToDictionary(country => country.Id, StringComparer.Ordinal);
+        BankingData.Validate(scenario, countries);
         var currencyIds = scenario.Currencies.Select(currency => currency.Id).ToHashSet(StringComparer.Ordinal);
         if (currencyIds.Count != scenario.Currencies.Length
             || scenario.Currencies.Any(currency => currency.ReferenceRate < 0 || currency.UnitsPerDollar <= 0))

@@ -24,6 +24,7 @@ public sealed class WorldEngine
     private readonly SecuritySimulation? _security;
     private readonly MigrationMarket? _migration;
     private readonly TechnologyModel _technology;
+    private readonly BankingModel?[] _banking;
     private readonly PublicSafetyModel?[] _safety;
     private readonly InstitutionCalendar[] _institutions;
     private readonly double[] _openingTaxFinancing;
@@ -74,6 +75,9 @@ public sealed class WorldEngine
         _security = scenario.Security is { } security ? new SecuritySimulation(scenario, security) : null;
         _migration = scenario.Migration is { } migration ? new(scenario, migration, regionIndex) : null;
         _technology = new(scenario);
+        var banking = (scenario.Banking ?? []).ToDictionary(item => item.CountryId, StringComparer.Ordinal);
+        _banking = [.. scenario.Countries.Select((country, index) => banking.TryGetValue(country.Id, out var item)
+            ? new BankingModel(item, scenario.Currencies[_countryCurrencies[index]].ReferenceRate) : null)];
         var civicByRegion = (scenario.CivicInputs ?? []).ToLookup(input => input.RegionId, StringComparer.Ordinal);
         _safety = [.. scenario.Countries.Select(country =>
         {
@@ -95,7 +99,7 @@ public sealed class WorldEngine
         var countries = _scenario.Countries.Select((country, index) => ElectionCalendar.Initialize(new CountryState(country.Id,
             (country.Opening ?? OpeningStatistics.Default).GovernmentSupport, country.IncomeTaxRate,
             1, 0, 0, 0, country.OpeningDebtMillions, default, 1, Safety: _safety[index]?.Create(),
-            Institutions: _institutions[index].Open(_scenario.Start)),
+            Institutions: _institutions[index].Open(_scenario.Start), Banking: _banking[index]?.Open()),
             country, _scenario.Start, _scenario.Map != "earth")).ToImmutableArray();
         var regions = _economies.Select((economy, index) => economy.Create(_openingFoodStock.GetValueOrDefault(_regions[index].Id, 1.5))).ToImmutableArray();
         return new(_scenario.Start, 0, regions,
@@ -129,6 +133,19 @@ public sealed class WorldEngine
                 countries ??= state.Countries.ToBuilder();
                 countries[index] = restored;
             }
+        }
+        return countries is null ? state : state with { Countries = countries.ToImmutable() };
+    }
+
+    public WorldState RestoreOpeningBanking(WorldState state)
+    {
+        if (state.Date != _scenario.Start) return state;
+        ImmutableArray<CountryState>.Builder? countries = null;
+        for (var index = 0; index < _banking.Length; index++)
+        {
+            if (_banking[index] is not { } bank || state.Countries[index].Banking is not null) continue;
+            countries ??= state.Countries.ToBuilder();
+            countries[index] = state.Countries[index] with { Banking = bank.Open() };
         }
         return countries is null ? state : state with { Countries = countries.ToImmutable() };
     }
@@ -299,6 +316,7 @@ public sealed class WorldEngine
         {
             events.AddRange(terminals.Events);
         }
+        var bankClosures = new List<(int Country, int[] Regions, BankingModel.BankingMonth Month)>();
         for (var index = 0; index < _countryRegions.Length; index++)
         {
             var definition = _scenario.Countries[index];
@@ -314,11 +332,14 @@ public sealed class WorldEngine
             var currency = state.Currencies[_countryCurrencies[index]];
             var ratio = AdjustTaxBase(definition, previous);
             var (openingRegions, openingSatisfaction) = _countryRegions[index];
+            var regionalIndexes = movedRegions?[index] ?? openingRegions;
+            var (bank, regionalSurpluses, nationalSurplus) = PrepareBanking(index, regionalIndexes, state, month, currency);
+            if (bank is not null) bankClosures.Add((index, regionalIndexes, bank));
             double nominal = 0, incomeTax = 0, salesTax = 0, publicServices = 0, publicConsumption = 0, transfers = 0;
             double weightedSatisfaction = 0, purchasingPower = 0, disruptionTransfers = 0, alternativeServices = 0;
             WorldEvent? civicCause = null;
             long people = 0;
-            foreach (var regionIndex in movedRegions?[index] ?? openingRegions)
+            foreach (var regionIndex in regionalIndexes)
             {
                 var old = state.Regions[regionIndex];
                 var region = _regions[regionIndex];
@@ -329,12 +350,15 @@ public sealed class WorldEngine
                 var localCurrency = state.Currencies[_regionCurrencies[regionIndex]];
                 var referenceRate = _scenario.Currencies[_regionCurrencies[regionIndex]].ReferenceRate;
                 var fiscalRate = currency.UnitsPerDollar / localCurrency.UnitsPerDollar;
+                var privateSurplus = regionalSurpluses?.GetValueOrDefault(regionIndex) ?? 0;
+                var creditShare = nationalSurplus > 0 ? privateSurplus * fiscalRate / nationalSurplus : 1d / regionalIndexes.Length;
+                var credit = bank?.Terms(creditShare, fiscalRate, privateSurplus);
                 var next = _economies[regionIndex].Close(old, month, imports[regionIndex], exports[regionIndex],
                     localCurrency.UnitsPerDollar, localCurrency.PolicyRate, referenceRate, incomeTaxRate,
                     definition.IncomeTaxRate, ratio, salesTaxRate, staple, allottedEnergy?[regionIndex],
                     tourism?.Regions[regionIndex], publicFinancing, hasState, usesMoney,
                     defense.Regions?.GetValueOrDefault(region.Id) ?? default, aid.Regions?[regionIndex] ?? default, investmentRisk,
-                    pressure.ProductionLoss, populationChange, pressure.CapitalDamageShare);
+                    pressure.ProductionLoss, populationChange, pressure.CapitalDamageShare, credit);
                 if (pressure.CauseId is not null) next = next with { CauseId = pressure.CauseId };
                 var accounts = next.Accounts!;
                 var energyDisruptionCause = shockActive && _importersExposedToShock.Contains(regionIndex) ? shockId
@@ -475,7 +499,6 @@ public sealed class WorldEngine
         }
 
         var currencies = CloseCurrencies(state, date, inflation);
-        var settledCountries = countries.MoveToImmutable();
         var funded = conflict.State;
         if (funded is not null && food is not null)
             funded = _security!.MeasureTradeImpacts(funded, state, month, harvestShortfallEnabled, _foodMarket!, food.Market, terminals, aid.Regions);
@@ -483,12 +506,66 @@ public sealed class WorldEngine
             funded = ConflictImpacts.SettleTreatment(funded, care.Reports, _regionIndex);
         if (funded is not null) funded = _security!.SettleVitalBalances(funded, month, state.Migration);
         if (funded is not null) funded = SettleReconstructionGrants(funded, state, regions, month, date, events);
+        foreach (var (index, regionalIndexes, bank) in bankClosures)
+        {
+            var domesticRate = state.Currencies[_countryCurrencies[index]].UnitsPerDollar;
+            var loans = regionalIndexes.Sum(regionIndex => (regions[regionIndex].Accounts?.InvestmentBorrowing ?? 0) *
+                domesticRate / state.Currencies[_regionCurrencies[regionIndex]].UnitsPerDollar);
+            var accounts = bank.Close(date, loans);
+            PublishBankStress(state.Countries[index], accounts, date, events);
+            countries[index] = countries[index] with { Banking = accounts };
+        }
+        var settledCountries = countries.MoveToImmutable();
         var migration = _migration?.Close(state, funded, month, date, events) ?? state.Migration;
         var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration) : null;
         var technology = _technology.Close(state, regions, month, energyFlows, movedRegions);
         return new(date, state.Revision + 1, [.. regions], settledCountries, currencies,
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, terminals?.Finish(), settledSecurity,
             technology, migration);
+    }
+
+    private (BankingModel.BankingMonth? Month, Dictionary<int, double>? Surpluses, double TotalSurplus) PrepareBanking(
+        int countryIndex, int[] indexes, WorldState state, DateOnly month, CurrencyState currency)
+    {
+        if (_banking[countryIndex] is not { } model || state.Countries[countryIndex].Institutions?.UsesMoney == false)
+            return default;
+
+        var surpluses = new Dictionary<int, double>();
+        double totalSurplus = 0, referenceOutput = 0, lostOutput = 0;
+        foreach (var index in indexes)
+        {
+            var current = state.Regions[index];
+            var reference = _regions[index].MonthlyOutputMillions;
+            var value = current.Accounts?.Production is { } production
+                ? Math.Max(0, production.Industry.ValueAdded + production.Services.ValueAdded -
+                    production.Industry.Wages - production.Services.Wages)
+                : reference * 0.3;
+            var conversion = currency.UnitsPerDollar / state.Currencies[_regionCurrencies[index]].UnitsPerDollar;
+            surpluses.Add(index, value);
+            totalSurplus += value * conversion;
+            referenceOutput += reference * conversion;
+            lostOutput += Math.Max(0, reference - current.RealOutput) * conversion;
+        }
+        var previous = state.Countries[countryIndex].Banking ?? model.Open();
+        var loss = referenceOutput > 0 ? Math.Clamp(lostOutput / referenceOutput, 0, 1) : 0;
+        return (model.Prepare(previous, month, currency.PolicyRate, totalSurplus, loss), surpluses, totalSurplus);
+    }
+
+    private static void PublishBankStress(CountryState country, BankingState bank, DateOnly date,
+        ImmutableArray<WorldEvent>.Builder events)
+    {
+        if (bank.CapitalConstrained && country.Banking?.CapitalConstrained != true)
+            events.Add(new(EventId(date, "bank_capital_shortfall", country.Id), "bank_capital_shortfall", date,
+                country.Id, null, "Bank capital falls below the lending threshold",
+                "Losses have reduced the equity available to support new loans.", null));
+        if (bank.LiquidityConstrained && country.Banking?.LiquidityConstrained != true)
+            events.Add(new(EventId(date, "bank_liquidity_shortfall", country.Id), "bank_liquidity_shortfall", date,
+                country.Id, null, "Bank liquidity constrains new credit",
+                "Banks have too few liquid assets relative to deposits and outstanding withdrawals.", null));
+        if (country.Banking is { LiquidityConstrained: true } && !bank.LiquidityConstrained)
+            events.Add(new(EventId(date, "bank_liquidity_recovery", country.Id), "bank_liquidity_recovery", date,
+                country.Id, null, "Bank liquidity recovers",
+                "The sector can meet withdrawal requests and has liquidity available to support new credit.", null));
     }
 
     private SecurityState SettleReconstructionGrants(SecurityState security, WorldState previous, RegionState[] regions,
@@ -509,7 +586,15 @@ public sealed class WorldEngine
             var spent = Math.Min(eligible, Math.Min(grant.MonthlyLimitMillionsUsd, Math.Max(0, grant.PledgedMillionsUsd - committed)));
             records[grant.Id] = new(grant.Id, committed + spent, spent, month);
             if (spent <= 0 || region.Accounts is not { CapitalRecovery: { } recovery } accounts) continue;
-            regions[index] = region with { Accounts = accounts with { CapitalRecovery = recovery with { ExternalGrantSpending = recovery.ExternalGrantSpending + spent * local } } };
+            var grantPayment = spent * local;
+            regions[index] = region with
+            {
+                Accounts = accounts with
+                {
+                    CapitalRecovery = recovery with { ExternalGrantSpending = recovery.ExternalGrantSpending + grantPayment },
+                    InvestmentBorrowing = accounts.InvestmentBorrowing is { } borrowing ? Math.Max(0, borrowing - grantPayment) : null
+                }
+            };
             const string type = "reconstruction_grant_paid";
             var authority = security.Administration?.FirstOrDefault(item => item.RegionId == region.Id)?.AccountingAuthority ??
                 _scenario.Countries.First(item => item.Regions.Any(entry => entry.Id == region.Id)).Id;

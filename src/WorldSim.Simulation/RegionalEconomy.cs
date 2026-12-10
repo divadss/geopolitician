@@ -48,7 +48,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         double incomeTaxRate, double referenceIncomeTaxRate, double taxBaseRatio, double salesTaxRate, FoodSupply? staple,
         EnergyBalance? allottedEnergy, TourismAllocation? visitors, double publicFinancing = 1, bool hasState = true,
         bool usesMoney = true, DefenseAllocation defense = default, FoodAidAllocation foodAid = default, double investmentRisk = 0,
-        double productionLoss = 0, long populationChange = 0, double capitalDamageShare = 0)
+        double productionLoss = 0, long populationChange = 0, double capitalDamageShare = 0, InvestmentCredit? credit = null)
     {
         var energyPrice = EnergyPriceUsd * exchangeRate;
         var foodBasePrice = staple is { } traded ? traded.ReferencePriceUsd * referenceExchangeRate
@@ -117,8 +117,14 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         goodsOrders *= affordableShare;
         serviceOrders *= affordableShare;
 
+        var rateChange = credit is { } offered ? offered.LendingRate - offered.ReferenceRate : policyRate - referenceRate;
         var investmentOrders = _industry * (1 - RetailIndustryShare) * (1 - investmentRisk)
-            * Math.Clamp(1 - (policyRate - referenceRate) * 3 - (1 - old.EnergyCoverage) * 0.25, 0.2, 1.3);
+            * Math.Clamp(1 - rateChange * 3 - (1 - old.EnergyCoverage) * 0.25, 0.2, 1.3);
+        if (credit is { } terms)
+        {
+            var internalFunds = Math.Min(terms.InternalFunds, investmentOrders * prices.Industry * (1 - terms.Share));
+            investmentOrders = Math.Min(investmentOrders, (internalFunds + terms.Limit) / prices.Industry);
+        }
         var technology = old.TechnologyAdoption?.InUse.Industry ?? old.Technology;
         var industryCapacity = referenceCapital > 0 ?
             _industry * technology * Math.Clamp(usableCapital / referenceCapital, 0, 1.5) * (1 - productionLoss) : 0;
@@ -132,6 +138,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var retailGoods = Math.Min(goodsOrders, industryAvailable);
         var capitalGoods = Math.Min(investmentOrders, Math.Max(0, industryAvailable - retailGoods));
         var industryInventory = industryAvailable - retailGoods - capitalGoods;
+        var investment = capitalGoods * prices.Industry;
+        double? borrowing = credit is { } finance ? Math.Min(finance.Limit,
+            Math.Max(investment - finance.InternalFunds, investment * finance.Share)) : null;
 
         var serviceCapacity = ServiceCapacity(old, services, shortage) * (1 - productionLoss);
         var travelServices = (visitors?.VisitorServiceUnits ?? 0) + (visitors?.PassengerServiceUnits ?? 0);
@@ -167,7 +176,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var inventoryValueChange = (industryInventory - openingInventory) * prices.Industry
             + (foodStock - old.FoodStock) * foodPrice + (closingEnergy - old.EnergyStock) * energyPrice + aidInventoryAdjustment;
         var expenditure = new ExpenditureAccounts(householdConsumption + donatedConsumptionValue,
-            government + defense.Spending, capitalGoods * prices.Industry,
+            government + defense.Spending, investment,
             inventoryValueChange, exports * energyPrice + foodExports * foodPrice + visitorReceipts + aidDispatches + operatorReceipts,
             imports * energyPrice + foodImports * foodPrice + travelSpending + aidReceipts);
         var baseEnergyPrice = EnergyPriceUsd * referenceExchangeRate;
@@ -201,7 +210,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             staple.HasValue || foodAid != default
                 ? new FoodAccounts(foodDemand, harvest, foodImports, foodExports, foodConsumed, foodStock, foodPrice, null, foodAid.Received, foodAid.Sent)
                 : null,
-            visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery);
+            visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery, borrowing);
 
         return new(old.Id, closingEnergy, coverage, imports, exports, (industry.Jobs + services.Jobs + defense.Personnel) / availableWorkers,
             purchases, satisfaction, consumerPrices, production.Gdp, realGdp, expenditure.Gdp,

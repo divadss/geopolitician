@@ -14,6 +14,26 @@
     ],
     "entryRules": [{ "countryId": "VES", "from": "2000-01-01", "monthlyAdmissions": 80 }]
   },
+  "banking": [
+    {
+      "countryId": "ARV", "observedOn": "2000-01-01",
+      "opening": { "loans": 13000, "nonperformingLoans": 900, "liquidAssets": 5000, "otherAssets": 9000,
+        "deposits": 18000, "otherFunding": 5800, "equity": 3200 },
+      "referenceLoanRate": 0.07, "openingPortfolioRate": 0.075, "referenceDepositRate": 0.03,
+      "investmentCreditShare": 0.35, "minimumCapitalRatio": 0.07, "minimumLiquidityRatio": 0.1,
+      "monthlyPrincipalShare": 0.012, "monthlyDefaultShare": 0.004, "monthlyWriteOffShare": 0.013
+    },
+    {
+      "countryId": "LYD", "observedOn": "2000-01-01",
+      "opening": { "loans": 18000, "nonperformingLoans": 1300, "liquidAssets": 2700, "otherAssets": 10000,
+        "deposits": 21100, "otherFunding": 6000, "equity": 3600 },
+      "referenceLoanRate": 0.09, "openingPortfolioRate": 0.09, "referenceDepositRate": 0.045,
+      "investmentCreditShare": 0.5, "minimumCapitalRatio": 0.07, "minimumLiquidityRatio": 0.1,
+      "monthlyPrincipalShare": 0.012, "monthlyDefaultShare": 0.003, "monthlyWriteOffShare": 0.1,
+      "shocks": [{ "month": "2000-04-01", "depositWithdrawalShare": 0.21, "extraDefaultShare": 0.26 }],
+      "assetSales": [{ "month": "2000-06-01", "shareOfOtherAssets": 0.5, "discount": 0.04 }]
+    }
+  ],
   "foodMarket": {
     "referencePriceUsd": 0.02,
     "regions": [

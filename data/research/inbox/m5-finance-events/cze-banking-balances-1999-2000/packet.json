@@ -22,6 +22,279 @@
   ],
   "records": [
     {
+      "id": "cze-central-bank-credits-and-deposits-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.central-bank-credits-and-deposits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 274204,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I, Deposits and credits with CNB, 31 December 1999"
+        }
+      ]
+    },
+    {
+      "id": "cze-interbank-current-accounts-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.interbank-current-accounts",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 23210,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I, Deposits and credits with banks, current accounts, 31 December 1999"
+        }
+      ]
+    },
+    {
+      "id": "cze-treasury-bills-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.treasury-bills",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 80556,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I, T-bills, 31 December 1999"
+        }
+      ]
+    },
+    {
+      "id": "cze-central-bank-bills-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.central-bank-bills",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 201900,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I, CNB bills, 31 December 1999"
+        }
+      ]
+    },
+    {
+      "id": "cze-retained-profits-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.retained-profits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3078,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I, Retained profits, 31 December 1999"
+        }
+      ]
+    },
+    {
+      "id": "cze-current-year-positive-profits-1999-1999",
+      "record_set": "cnb-1999-balance-sheet",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.current-year-positive-profits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10827,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I, Current year profit, 31 December 1999"
+        }
+      ]
+    },
+    {
+      "id": "cze-new-loan-rate-1999-1999",
+      "record_set": "cnb-1999-interest-rates",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.new-loan-rate",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 6.7,
+      "unit": "percent_per_year",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table 6, newly drawn CZK credits, December 1999"
+        }
+      ]
+    },
+    {
+      "id": "cze-outstanding-loan-rate-1999-1999",
+      "record_set": "cnb-1999-interest-rates",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.outstanding-loan-rate",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 7.7,
+      "unit": "percent_per_year",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table 6, outstanding CZK credits, December 1999"
+        }
+      ]
+    },
+    {
+      "id": "cze-deposit-rate-1999-1999",
+      "record_set": "cnb-1999-interest-rates",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.deposit-rate",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3.7,
+      "unit": "percent_per_year",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table 6, CZK deposits, December 1999"
+        }
+      ]
+    },
+    {
+      "id": "cze-opening-nonperforming-loans",
+      "record_set": "cze-opening-banking-estimates",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic banking sector",
+        "mapping": "exact"
+      },
+      "metric": "banking.nonperforming-loans",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 200000,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "cnb-annual-1999",
+          "locator": "Table I, credits granted to clients, 31 December 1999"
+        },
+        {
+          "source_id": "cnb-annual-2000",
+          "locator": "Table III, classified credits and portfolio share, substandard, doubtful and loss rows, 31 December 1999"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové tabulky bankovního dohledu a obě výroční zprávy ČNB. Rozpad kvality úvěrů a celková výchozí rozvaha se liší pokrytím.",
+        "method": "Podíl kategorií substandard, doubtful a loss na klasifikovaných úvěrech vynásoben podílem klasifikovaných úvěrů na celkových úvěrech. Výsledný podíl násoben stavem klientských úvěrů ve vydání za rok 1999 a zaokrouhlen na miliardy Kč.",
+        "assumptions": [
+          "Rozšíření rizikového podílu z užšího souboru na celou klientskou knihu je pracovní aproximace.",
+          "Sledované kategorie watch jsou mimo tento ukazatel."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
       "id": "cze-assets-1999-1999",
       "record_set": "cnb-1999-balance-sheet",
       "subject": {

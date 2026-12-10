@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { BudgetAccounts, MonthlyAccounts, TechnologyProgress } from './api'
+import type { BankingState, BudgetAccounts, MonthlyAccounts, TechnologyProgress } from './api'
 import { formatMoney } from './money'
 
 const props = defineProps<{
@@ -9,6 +9,7 @@ const props = defineProps<{
   referenceUnitsPerDollar: number
   accounts: MonthlyAccounts | null
   budget: BudgetAccounts | null
+  banking: BankingState | null
   regional: boolean
   nationalOutput: number
   technology: TechnologyProgress | null
@@ -82,6 +83,9 @@ const fiscal = computed(() => {
       <summary>Expenditure and closing balances</summary>
       <dl>
         <div v-for="[label, value] in expenditure" :key="label"><dt>{{ label }}</dt><dd>{{ money(value) }}</dd></div>
+        <div v-if="accounts.investmentBorrowing != null">
+          <dt>Investment funded by bank loans</dt><dd>{{ money(accounts.investmentBorrowing) }}</dd>
+        </div>
         <div><dt>Household savings</dt><dd>{{ money(accounts.householdSavings) }}</dd></div>
         <div><dt>Productive capital</dt><dd>{{ money(accounts.productiveCapital, referenceUnitsPerDollar) }}</dd></div>
         <div v-if="accounts.conflictCapitalLoss > 0"><dt>Capital lost to conflict</dt><dd>{{ money(accounts.conflictCapitalLoss, referenceUnitsPerDollar) }}</dd></div>
@@ -102,7 +106,41 @@ const fiscal = computed(() => {
       <div v-for="[label, value] in fiscal" :key="label"><dt>{{ label }}</dt><dd>{{ money(value) }}</dd></div>
     </dl>
   </section>
-  <p v-else class="comparison-note">Detailed accounts become available after the first month.</p>
+  <p v-else-if="regional || !banking" class="comparison-note">Detailed accounts become available after the first month.</p>
+  <section v-if="banking && !regional" aria-label="Banking sector">
+    <h3>Banking sector</h3>
+    <dl>
+      <div><dt>Balance dated</dt><dd>{{ banking.balanceOn }}</dd></div>
+      <div><dt>Total assets</dt><dd>{{ money(banking.balance.assets) }}</dd></div>
+      <div><dt>Loans outstanding</dt><dd>{{ money(banking.balance.loans) }}</dd></div>
+      <div><dt>Nonperforming loans</dt><dd>{{ money(banking.balance.nonperformingLoans) }} · {{ percent.format(banking.balance.nonperformingShare) }} of loans</dd></div>
+      <div><dt>Liquid assets</dt><dd>{{ money(banking.balance.liquidAssets) }}</dd></div>
+      <div><dt>Other assets</dt><dd>{{ money(banking.balance.otherAssets) }}</dd></div>
+      <div><dt>Deposits</dt><dd>{{ money(banking.balance.deposits) }}</dd></div>
+      <div><dt>Other funding</dt><dd>{{ money(banking.balance.otherFunding) }}</dd></div>
+      <div><dt>Equity</dt><dd>{{ money(banking.balance.equity) }}</dd></div>
+      <div><dt>Rate on new loans</dt><dd>{{ percent.format(banking.newLoanRate) }}</dd></div>
+      <div><dt>Average rate on performing loans</dt><dd>{{ percent.format(banking.portfolioRate) }}</dd></div>
+      <div><dt>Deposit rate</dt><dd>{{ percent.format(banking.depositRate) }}</dd></div>
+      <div v-if="banking.capitalConstrained"><dt>Credit conditions</dt><dd>Constrained by bank capital</dd></div>
+      <div v-if="banking.liquidityConstrained"><dt>Credit conditions</dt><dd>Constrained by liquidity</dd></div>
+    </dl>
+    <details v-if="banking.flows">
+      <summary>{{ months.format(new Date(banking.flows.month + 'T00:00:00Z')) }} banking flows</summary>
+      <dl>
+        <div><dt>New loans</dt><dd>{{ money(banking.flows.newLoans) }}</dd></div>
+        <div><dt>Principal repaid</dt><dd>{{ money(banking.flows.principalPaid) }}</dd></div>
+        <div><dt>Loan interest received</dt><dd>{{ money(banking.flows.loanInterestPaid) }}</dd></div>
+        <div><dt>Deposit interest credited</dt><dd>{{ money(banking.flows.depositInterest) }}</dd></div>
+        <div><dt>New nonperforming loans</dt><dd>{{ money(banking.flows.newNonperforming) }}</dd></div>
+        <div><dt>Loans written off</dt><dd>{{ money(banking.flows.writtenOff) }}</dd></div>
+        <div v-if="banking.flows.withdrawals > 0"><dt>Withdrawals paid</dt><dd>{{ money(banking.flows.withdrawals) }}</dd></div>
+        <div v-if="banking.flows.unpaidWithdrawals > 0"><dt>Withdrawals awaiting payment</dt><dd>{{ money(banking.flows.unpaidWithdrawals) }}</dd></div>
+        <div v-if="banking.flows.assetSaleProceeds > 0"><dt>Proceeds from asset sales</dt><dd>{{ money(banking.flows.assetSaleProceeds) }}</dd></div>
+        <div v-if="banking.flows.assetSaleLoss > 0"><dt>Loss on asset sales</dt><dd>{{ money(banking.flows.assetSaleLoss) }}</dd></div>
+      </dl>
+    </details>
+  </section>
   <section v-if="technology" aria-label="Technology">
     <h3>Technology</h3>
     <p class="comparison-note">Opening benchmark 100</p>

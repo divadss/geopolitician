@@ -95,7 +95,15 @@ internal static class HistoricalWorldLoader
         if (history.MonetaryCalendar is { } monetaryCalendar)
             ValidateMonetaryCalendar(monetaryCalendar, scenario.Start, countries, currencies);
 
-        var openingScenario = scenario with { Countries = [.. countries], Currencies = [.. currencies.Values], History = history };
+        var banks = file == "world-2000-profile.json" && scenario.Banking is null
+            ? ReadCatalog<BankingDefinition[]>(catalog, "banking-2000.json") : null;
+        var openingScenario = scenario with
+        {
+            Countries = [.. countries],
+            Currencies = [.. currencies.Values],
+            History = history,
+            Banking = banks is null ? scenario.Banking : [.. banks]
+        };
         return file == "world-2000-profile.json" &&
             ReadCatalog<HistoricalRegionalOutput.Catalog>(catalog, "regional-output-2000.json") is { } output
             ? HistoricalRegionalOutput.Apply(openingScenario, output)
