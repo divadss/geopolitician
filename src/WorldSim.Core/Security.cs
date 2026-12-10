@@ -18,7 +18,9 @@ public sealed record SecurityDefinition(ImmutableArray<DefenseDefinition> Defens
     ImmutableArray<TradeCaseDefinition>? TradeCases = null, ImmutableArray<HistoricalTradeCase>? TradeArchive = null,
     string? RegionalVitalRatesCatalog = null, ImmutableArray<NavalInventory>? NavalInventories = null,
     ImmutableArray<GameEquipmentMatch>? EquipmentMatches = null, string? FormationNetworkCatalog = null,
-    FormationNetwork? FormationNetwork = null, ImmutableArray<EquipmentObservation>? EquipmentInventories = null);
+    FormationNetwork? FormationNetwork = null, ImmutableArray<EquipmentObservation>? EquipmentInventories = null,
+    ImmutableArray<EquipmentModelObservation>? EquipmentModelInventories = null,
+    bool AutomaticAirRaids = false, ImmutableArray<RegionalAirDefense>? AirDefenses = null);
 
 public sealed record NavalInventory(string CountryId, DateOnly EffectiveOn, int? SurfaceFleet, int? Submarines,
     EvidenceStatus Evidence, string Source, DateOnly? ObservedOn = null, int? AircraftCarriers = null);
@@ -49,8 +51,12 @@ public sealed record GameEquipment(EquipmentCategory Category, int Level, int? C
 public sealed record EquipmentObservation(string CountryId, EquipmentCategory Category, DateOnly EffectiveOn,
     int? Count, EvidenceStatus Evidence, string Source, DateOnly? ObservedOn = null, int? Level = null);
 
+public sealed record EquipmentModelObservation(string CountryId, EquipmentCategory Category, string Model,
+    DateOnly EffectiveOn, int Count, int Level, EvidenceStatus Evidence, string Source, DateOnly? ObservedOn = null,
+    string? LevelSource = null);
+
 public sealed record EquipmentInventoryEntry(EquipmentCategory Category, int? Count, int? Level,
-    DateOnly? ObservedOn = null, EvidenceStatus? Evidence = null, string? Source = null, string? LevelSource = null);
+    DateOnly? ObservedOn = null, EvidenceStatus? Evidence = null, string? Source = null, string? LevelSource = null, string? Model = null);
 
 public sealed record GameEquipmentMatch(EquipmentCategory First, EquipmentCategory Second);
 public sealed record EquipmentComparison(EquipmentCategory Category, double SideA, double SideB, double Adjustment,
@@ -186,7 +192,14 @@ public sealed record StrategicIncident(string Id, DateOnly On, string DisputeId,
 
 public sealed record NuclearReserve(string CountryId, string RegionId, int GameUnits);
 
-public sealed record StrategicIncidentRecord(StrategicIncident Incident, string EventId);
+public sealed record RegionalAirDefense(string CountryId, string RegionId, int Systems, int Level);
+
+public sealed record AirRaidOutcome(int Committed, int Intercepted, int DefenseLevel)
+{
+    public int Reached => Committed - Intercepted;
+}
+
+public sealed record StrategicIncidentRecord(StrategicIncident Incident, string EventId, AirRaidOutcome? AirRaid = null);
 
 public sealed record SecurityState(ImmutableArray<DefenseState> Defense, ImmutableArray<DisputeState> Disputes,
     [property: JsonIgnore] ImmutableArray<BattleDay> BattleUpdates = default,

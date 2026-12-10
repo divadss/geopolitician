@@ -38,17 +38,6 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
         return 12_742 * Math.Asin(Math.Sqrt(Math.Clamp(chord, 0, 1))) * network.DistanceScale;
     }
 
-    public FormationRoute? Transfer(ArmyFormation formation, string destination, SecurityState security, string country, DateOnly date)
-    {
-        var owners = ArmyFormations.RegionOwners(scenario);
-        var controllers = ArmyFormations.Controllers(security);
-        var accessible = ArmyFormations.Stationable(scenario, owners, controllers, country, date);
-        var route = Find(formation, destination, accessible, date: date);
-        if (route is not { Days: > 0 } || route.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) return null;
-        var atArrival = ArmyFormations.Stationable(scenario, owners, controllers, country, date.AddDays(route.Days));
-        return route.Regions.Skip(1).All(atArrival.Contains) ? route : null;
-    }
-
     public FormationRoute? Find(ArmyFormation formation, string destination, IReadOnlySet<string> accessible,
         bool front = false, DateOnly? date = null)
     {

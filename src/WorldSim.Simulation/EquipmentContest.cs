@@ -34,10 +34,10 @@ internal static class EquipmentContest
             participants.SelectMany(member => EquipmentRoster.At(rules, forces.GetValueOrDefault(member.CountryId), date)
                     .Where(item => item is { Count: > 0, Level: not null } &&
                         (includesNavalEquipment || !EquipmentRoster.UsesFleetRegister(item.Category))),
-                (member, item) => (member.AllocatedShare, Item: item))
+                (member, item) => (member.CountryId, member.AllocatedShare, Item: item))
                 .GroupBy(entry => entry.Item.Category)
                 .ToDictionary(group => group.Key, group => group.Sum(entry =>
                     entry.Item.Count.GetValueOrDefault() * (0.25 + 0.75 * entry.Item.Level.GetValueOrDefault() / 100d) * entry.AllocatedShare) /
-                    group.Sum(entry => entry.AllocatedShare));
+                    group.DistinctBy(entry => entry.CountryId).Sum(entry => entry.AllocatedShare));
     }
 }

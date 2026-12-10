@@ -12,6 +12,10 @@ import PoliticsPanel from './PoliticsPanel.vue'
 import TerritoryProfilePanel from './TerritoryProfilePanel.vue'
 import SecurityPanel from './SecurityPanel.vue'
 import ArmyPanel from './ArmyPanel.vue'
+import TerritoryNavigation from './TerritoryNavigation.vue'
+import TerritoryOverview from './TerritoryOverview.vue'
+import { territoryTabLabels } from './territory-tabs'
+import type { TerritoryTab } from './territory-tabs'
 import { infrastructureLabels, request } from './api'
 import type { AtlasCountry, AtlasDirectory, AtlasRegion, Command, HistoricalInfrastructure, InfrastructureKind, Scenario, TerritoryProfile, World, WorldEvent } from './api'
 import { metrics, nationalMetric, palette } from './map-metrics'
@@ -43,7 +47,7 @@ const politicalBorders = ref(true)
 const politicalNames = ref(true)
 const showFlags = ref(localStorage.getItem('worldsim.showFlags') === 'true')
 const passengers = ref(localStorage.getItem('worldsim.showPassengers') === 'true')
-const tab = ref<'overview' | 'politics' | 'economy' | 'tax' | 'energy' | 'food' | 'tourism' | 'services' | 'terminals' | 'safety' | 'profile' | 'diplomacy' | 'military' | 'battle'>('overview')
+const tab = ref<TerritoryTab>('overview')
 const showBattles = ref((localStorage.getItem('worldsim.showBattles') ?? localStorage.getItem('worldsim.showConflicts')) !== 'false')
 const showMilitary = ref(localStorage.getItem('worldsim.showMilitary') !== 'false')
 const showMilitaryPorts = ref(localStorage.getItem('worldsim.showMilitaryPorts') !== 'false')
@@ -63,6 +67,7 @@ const busy = ref(false)
 const loadedAt = ref(0)
 const now = ref(0)
 const cause = shallowRef<WorldEvent>()
+const causeCard = ref<HTMLElement>()
 const terminals = ref(localStorage.getItem('worldsim.showTerminals') === 'true')
 const selectedTerminal = ref('')
 const infrastructure = shallowRef<HistoricalInfrastructure>()
@@ -84,6 +89,7 @@ const modalInspector = computed(() => compactInspector.value && panelOpen.value)
 const countryPicker = ref<HTMLSelectElement>()
 const panelClose = ref<HTMLButtonElement>()
 const inspectorBody = ref<HTMLDivElement>()
+const loadedTerritory = ref('')
 let previousFocus: HTMLElement | undefined
 const historyOpen = ref(false)
 let refreshPending = false
@@ -134,14 +140,27 @@ const infrastructureGroups = computed(() => infrastructureKinds.map(kind => ({
 })))
 const selectedInfrastructure = computed(() =>
   infrastructureSites.value.find(site => site.id === selectedInfrastructureId.value))
-const stats = computed(() => {
-  const item = territory.value
-  if (!item) return []
-  return [
-    { name: 'Employment', value: percent(item.employment) },
-    ...(country.value?.usesMoney === false ? [] : [{ name: 'Purchasing power', value: numbers.format(item.purchasingPower) }]),
-    { name: 'Satisfaction', value: numbers.format(item.satisfaction) + ' / 100' },
-  ]
+const territoryTabs = computed<TerritoryTab[]>(() => [
+  'overview', 'economy', 'energy', 'tax',
+  ...(scenario.value?.hasHistoricalProfile ? ['profile'] as const : []),
+  ...(country.value?.institutions ? ['politics'] as const : []),
+  ...(scenario.value?.hasSecurity ? ['diplomacy', 'military'] as const : []),
+  ...(scenario.value?.hasFoodMarket ? ['food'] as const : []),
+  ...(scenario.value?.hasTourism ? ['tourism'] as const : []),
+  ...(scenario.value?.hasPublicServices ? ['services'] as const : []),
+  ...(scenario.value?.hasCivilTransport ? ['terminals'] as const : []),
+  ...(country.value?.safety ? ['safety'] as const : []),
+])
+const regionalControl = computed(() => {
+  const id = region.value?.id
+  if (!id) return undefined
+  const label = (id: string) => atlasIndex.value.get(id)?.country.name ?? id
+  const occupation = world.value?.occupations.find(item => item.regionId === id)
+  if (occupation) return { type: 'Military occupation' as const, authority: label(occupation.controller) }
+  const administration = world.value?.administration.find(item =>
+    item.regionId === id && item.administrator !== (item.sovereign ?? item.recognizedTerritory))
+  if (administration) return { type: 'Civil administration' as const, authority: label(administration.administrator) }
+  return undefined
 })
 const progress = computed(() => {
   const state = world.value
@@ -182,6 +201,7 @@ async function refresh(force = false) {
     const refreshHistory = !world.value || world.value.date.slice(0, 4) !== next.date.slice(0, 4) || force
     loadedAt.value = performance.now()
     world.value = next
+    loadedTerritory.value = territoryId
     if (refreshHistory) {
       const timeline = await request<string[]>(path(id) + '/history')
       if (id !== scenario.value?.id || at !== date.value) return
@@ -413,10 +433,13 @@ async function command(kind: Command, speed?: number) {
 
 async function openCause(id: string) {
   const current = scenario.value?.id
+  const territoryId = selected.value
+  const at = date.value
   if (!current) return
   try {
     const entry = await request<WorldEvent>(path(current) + '/event?eventId=' + encodeURIComponent(id))
-    if (scenario.value?.id === current && world.value && entry.date <= world.value.date) cause.value = entry
+    if (scenario.value?.id === current && territoryId === selected.value && at === date.value &&
+        world.value && entry.date <= world.value.date) cause.value = entry
   } catch (reason) {
     report(reason)
   }
@@ -459,6 +482,11 @@ watch(modalInspector, async open => {
   }
 })
 watch([selected, tab, selectedInfrastructureId, () => armyTarget.value?.regionId], () => inspectorBody.value?.scrollTo(0, 0), { flush: 'post' })
+watch(cause, entry => {
+  if (!entry || !causeCard.value) return
+  causeCard.value.scrollIntoView({ block: 'nearest' })
+  causeCard.value.focus({ preventScroll: true })
+}, { flush: 'post' })
 watch(date, () => {
   cause.value = undefined
   void refresh(true)
@@ -711,8 +739,7 @@ onUnmounted(() => {
               <ArmyPanel
                 :key="armyTarget.countryId + '/' + armyTarget.regionId"
                 :world-id="scenario.id" :country-id="armyTarget.countryId" :region-id="armyTarget.regionId"
-                :archive-date="date" :revision="world.revision" :paused="world.paused"
-                @defense="openArmyDefense" @updated="refresh(true)"
+                :archive-date="date" :revision="world.revision" @defense="openArmyDefense"
               />
             </div>
           </div>
@@ -772,8 +799,8 @@ onUnmounted(() => {
               </dl>
             </div>
           </section>
-          <div v-else class="inspector-content">
-            <header class="inspector-header">
+          <div v-else class="inspector-content territory-inspector">
+            <header class="inspector-header territory-header">
               <div class="inspector-heading">
                 <button v-if="battleReturn" class="text-button breadcrumb" @click="returnToBattle">← Return to battle</button>
                 <button v-if="atlasEntry?.region" class="text-button breadcrumb" @click="chooseAtlasCountry(atlasEntry.country.id)">
@@ -790,8 +817,10 @@ onUnmounted(() => {
                     <h2>{{ territory?.name ?? atlasEntry?.region?.name ?? atlasEntry?.country.name ?? otherTerritory?.name ?? selectedName }}</h2>
                     <p class="inspector-meta">
                       <span v-if="otherTerritory">Geographic area</span>
-                      <span v-else>{{ atlasEntry?.region || region ? 'First-level region' : atlasEntry?.country.administration ?? 'Country profile' }}</span>
-                      <time v-if="territory && world" :datetime="world.date">{{ displayDate(world.date) }}</time>
+                      <span v-else>{{ atlasEntry?.region || region ? 'First-level region' : atlasEntry?.country.administration ?? 'Country' }}</span>
+                      <time v-if="territory && world" :datetime="world.date">
+                        {{ date ? 'Snapshot · ' : '' }}{{ displayDate(world.date) }}
+                      </time>
                     </p>
                   </div>
                 </div>
@@ -807,176 +836,17 @@ onUnmounted(() => {
                 </select>
               </label>
             </header>
-            <div ref="inspectorBody" class="inspector-body">
+            <TerritoryNavigation
+              v-if="territory && country" :key="selected" :active="tab" :available="territoryTabs" @select="tab = $event"
+            />
+            <div ref="inspectorBody" class="inspector-body territory-body">
               <template v-if="territory && country">
-                <div class="tabs" role="group" aria-label="Territory view">
-                  <button :aria-pressed="tab === 'overview'" @click="tab = 'overview'">Overview</button>
-                  <button v-if="scenario?.hasHistoricalProfile" :aria-pressed="tab === 'profile'" @click="tab = 'profile'">Profile</button>
-                  <button v-if="country.institutions" :aria-pressed="tab === 'politics'" @click="tab = 'politics'">Politics</button>
-                  <button v-if="scenario?.hasSecurity" :aria-pressed="tab === 'diplomacy' || tab === 'battle'" @click="tab = 'diplomacy'">Diplomacy</button>
-                  <button v-if="scenario?.hasSecurity" :aria-pressed="tab === 'military'" @click="tab = 'military'">Military</button>
-                  <button :aria-pressed="tab === 'economy'" @click="tab = 'economy'">Economy</button>
-                  <button :aria-pressed="tab === 'energy'" @click="tab = 'energy'">Energy</button>
-                  <button v-if="scenario?.hasFoodMarket" :aria-pressed="tab === 'food'" @click="tab = 'food'">Food</button>
-                  <button v-if="scenario?.hasTourism" :aria-pressed="tab === 'tourism'" @click="tab = 'tourism'">Tourism</button>
-                  <button v-if="scenario?.hasPublicServices" :aria-pressed="tab === 'services'" @click="tab = 'services'">Services</button>
-                  <button v-if="scenario?.hasCivilTransport" :aria-pressed="tab === 'terminals'" @click="tab = 'terminals'">Terminals</button>
-                  <button v-if="country.safety" :aria-pressed="tab === 'safety'" @click="tab = 'safety'">Public safety</button>
-                  <button :aria-pressed="tab === 'tax'" @click="tab = 'tax'">Tax</button>
-                </div>
-                <template v-if="tab === 'overview'">
-                  <div class="metrics">
-                    <div v-for="item in stats" :key="item.name" class="metric-row">
-                      <span>{{ item.name }}</span><strong>{{ item.value }}</strong>
-                    </div>
-                  </div>
-                  <button v-if="region?.causeId" class="cause-link" @click="openCause(region.causeId)">Why did these indicators change? →</button>
-                  <dl>
-                    <div><dt>Population</dt><dd>{{ numbers.format(territory.presentPopulation) }}</dd></div>
-                    <div v-if="territory.presentPopulation !== territory.population"><dt>Opening population</dt><dd>{{ numbers.format(territory.population) }}</dd></div>
-                    <template v-if="territory.migration">
-                      <div><dt>Migration month</dt><dd>{{ territory.migration.month.slice(0, 7) }}</dd></div>
-                      <div><dt>Arrivals</dt><dd>{{ numbers.format(territory.migration.arrivals) }}</dd></div>
-                      <div><dt>Departures</dt><dd>{{ numbers.format(territory.migration.departures) }}</dd></div>
-                      <div><dt>Net migration</dt><dd>{{ numbers.format(territory.migration.arrivals - territory.migration.departures) }}</dd></div>
-                    </template>
-                    <div v-if="country.usesMoney"><dt>GDP per capita</dt><dd>${{ numbers.format(territory.gdpPerCapita) }}</dd></div>
-                    <div v-else-if="region?.stapleCoverage != null"><dt>Staple needs covered</dt><dd>{{ percent(region.stapleCoverage) }}</dd></div>
-                    <div v-if="region"><dt>Industrial energy coverage</dt><dd>{{ percent(region.energyCoverage) }}</dd></div>
-                    <div v-if="!region"><dt>Government support</dt><dd>{{ numbers.format(country.governmentSupport) }}%</dd></div>
-                    <div v-if="!region"><dt>Political regime</dt><dd>{{ country.regime === 'Unspecified' ? '—' : country.regime }}</dd></div>
-                    <div v-if="!region && country.leader">
-                      <dt>{{ country.leader.title }}</dt><dd>{{ country.leader.affiliation }}</dd>
-                    </div>
-                    <template v-if="!region && country.parliamentary">
-                      <div
-                        v-for="office in [country.parliamentary.headOfGovernment, country.parliamentary.headOfState]"
-                        :key="office.title"
-                      >
-                        <dt>{{ office.title }}</dt>
-                        <dd>
-                          {{ office.affiliation }}
-                          <time class="office-date" :datetime="office.inOfficeSince">
-                            {{ office.termYears ? 'Term began' : 'Since' }} {{ displayDate(office.inOfficeSince) }}
-                          </time>
-                        </dd>
-                      </div>
-                      <div v-if="country.parliamentary.governingParties.length">
-                        <dt>Governing parties</dt><dd>{{ country.parliamentary.governingParties.join(', ') }}</dd>
-                      </div>
-                    </template>
-                    <div v-if="!region && country.assemblyOpening">
-                      <dt>{{ country.assemblyOpening.chamber }} convenes</dt>
-                      <dd>{{ displayDate(country.assemblyOpening.date) }}</dd>
-                    </div>
-                    <template v-if="!region && country.election">
-                      <div>
-                        <dt>{{ country.election.chamber }} {{ country.election.renewsInParts ? 'election interval' : 'term' }}</dt>
-                        <dd>{{ country.election.termIsMaximum ? 'Up to ' : '' }}{{ country.election.termYears }} years</dd>
-                      </div>
-                      <div v-if="country.election.nextElection">
-                        <dt>{{ country.election.rerun ? 'Legislative election rerun' : (country.election.earlyElection ? 'Early' : country.election.recordedPollingDate ? 'Next' : 'Projected') + ' legislative election' }}</dt>
-                        <dd>{{ displayDate(country.election.nextElection) }}</dd>
-                      </div>
-                      <div v-if="country.election.winner">
-                        <dt>{{ country.assembly ? 'Largest group' : 'Elected party' }}</dt><dd>{{ country.election.winner.affiliation }}</dd>
-                      </div>
-                      <div v-if="country.assembly?.appointment">
-                        <dt>Government takes office</dt><dd>{{ displayDate(country.assembly.appointment) }}</dd>
-                      </div>
-                      <div v-if="!country.parliamentary && !country.leader && !country.executive && !country.assembly && country.election.formsGovernment && country.election.winner">
-                        <dt>Head of government</dt><dd>{{ country.election.winner.affiliation }}</dd>
-                      </div>
-                    </template>
-                    <template v-if="!region && country.executive">
-                      <div><dt>{{ country.executive.office }}</dt><dd>{{ country.executive.affiliation }}</dd></div>
-                      <div><dt>Presidential term</dt><dd>{{ country.executive.termYears }} years</dd></div>
-                      <div v-if="country.executive.nextTermYears != null">
-                        <dt>Next presidential term</dt><dd>{{ country.executive.nextTermYears }} years</dd>
-                      </div>
-                      <div v-if="country.executive.maximumTerms != null">
-                        <dt>{{ country.executive.lifetimeLimit ? 'Lifetime term limit' : 'Consecutive term limit' }}</dt>
-                        <dd>{{ country.executive.maximumTerms }}</dd>
-                      </div>
-                      <div v-if="country.executive.presidentElect">
-                        <dt>President-elect</dt>
-                        <dd>{{ country.executive.presidentElect.affiliation }}</dd>
-                      </div>
-                      <div><dt>Term started</dt><dd>{{ displayDate(country.executive.termStarted) }}</dd></div>
-                      <div v-if="country.executive.nextElection">
-                        <dt>{{ country.executive.runoff ? 'Presidential runoff' : (country.executive.recordedPollingDate ? 'Next' : 'Projected') + ' presidential election' }}</dt>
-                        <dd>{{ displayDate(country.executive.nextElection) }}</dd>
-                      </div>
-                      <div v-if="country.executive.inauguration">
-                        <dt>Upcoming inauguration</dt><dd>{{ displayDate(country.executive.inauguration) }}</dd>
-                      </div>
-                    </template>
-                    <div v-if="country.usesMoney && country.isState"><dt>Policy rate <small>{{ country.currency }}</small></dt><dd>{{ percent(country.policyRate) }}</dd></div>
-                  </dl>
-                  <details v-if="world?.migrationRoutes.length" class="security-relation">
-                    <summary>Migration routes</summary>
-                    <ul>
-                      <li v-for="route in world.migrationRoutes" :key="route.id">
-                        {{ route.from }} → {{ route.to }} · {{ numbers.format(route.moved) }} of {{ numbers.format(route.requested) }} requested
-                        <button v-if="route.causeId" type="button" class="text-button" @click="openCause(route.causeId)">View dispatch</button>
-                      </li>
-                    </ul>
-                  </details>
-                  <template v-if="!region">
-                    <details v-if="country.assembly" class="ballot assembly">
-                      <summary>{{ country.assembly.chamber }} seats</summary>
-                      <p class="assembly-summary">
-                        {{ country.assembly.seats }} seats · {{ country.assembly.majority }} for a majority
-                      </p>
-                      <p v-if="country.assembly.provisional" class="assembly-summary">Provisional election result under review</p>
-                      <p v-else-if="country.assembly.caretaker" class="assembly-summary">Independent caretaker government</p>
-                      <p v-else-if="country.assembly.confidenceLostOn" class="assembly-summary">Government lost confidence on {{ displayDate(country.assembly.confidenceLostOn) }}</p>
-                      <p v-if="country.assembly.governmentSeats != null" class="assembly-summary">
-                        Government seats {{ country.assembly.governmentSeats }}
-                      </p>
-                      <p v-if="country.assembly.proposedParties?.length" class="assembly-summary">
-                        Incoming government · {{ country.assembly.proposedParties.join(', ') }}
-                      </p>
-                      <template v-if="country.assembly.confidence">
-                        <p class="assembly-summary">
-                          {{ country.assembly.confidence.active ? 'Government and support seats' : 'Proposed government and support seats' }}
-                          {{ country.assembly.confidence.seatsWithSupport }}
-                        </p>
-                        <p v-if="!country.assembly.confidence.active" class="assembly-summary">
-                          Confidence and supply · {{ country.assembly.confidence.parties.join(', ') }}
-                          <template v-if="country.assembly.confidence.effectiveOn">
-                            · {{ displayDate(country.assembly.confidence.effectiveOn) }}
-                          </template>
-                        </p>
-                      </template>
-                      <table aria-label="Seat allocation">
-                        <thead><tr><th scope="col">Group</th><th scope="col">Seats</th></tr></thead>
-                        <tbody>
-                          <tr v-for="group in country.assembly.groups" :key="group.id">
-                            <th scope="row">
-                              {{ group.name }}
-                              <small v-if="group.governing">Government</small>
-                              <small v-else-if="group.supportsGovernment">Confidence support</small>
-                            </th>
-                            <td>{{ group.seats }}</td>
-                          </tr>
-                        </tbody>
-                      </table>
-                    </details>
-                    <details v-if="country.election?.candidates?.length" class="ballot">
-                      <summary>Legislative ballot</summary>
-                      <ul>
-                        <li v-for="candidate in country.election.candidates" :key="candidate.affiliation">{{ candidate.affiliation }}</li>
-                      </ul>
-                    </details>
-                    <details v-if="country.executive?.candidates?.length" class="ballot">
-                      <summary>Presidential ballot</summary>
-                      <ul>
-                        <li v-for="candidate in country.executive.candidates" :key="candidate.affiliation">{{ candidate.affiliation }}</li>
-                      </ul>
-                    </details>
-                  </template>
-                </template>
+                <h3 v-if="tab !== 'overview' && tab !== 'battle'" class="territory-topic-title">{{ territoryTabLabels[tab] }}</h3>
+                <TerritoryOverview
+                  v-if="tab === 'overview'" :key="selected" :country="country" :region="region"
+                  :migration-routes="loadedTerritory === selected && world ? world.migrationRoutes : []"
+                  :control="regionalControl" @select="tab = $event" @cause="openCause"
+                />
                 <template v-else-if="tab === 'profile'">
                   <TerritoryProfilePanel v-if="historicalProfile" :profile="historicalProfile" :regional="!!region" />
                   <p v-else role="status">{{ historicalProfileError || 'Loading territory profile…' }}</p>
@@ -1052,7 +922,7 @@ onUnmounted(() => {
                 </template>
               </template>
               <p v-else-if="!otherTerritory" class="comparison-note">Loading simulation data…</p>
-              <article v-if="cause" class="cause">
+              <article v-if="cause" ref="causeCard" class="cause" tabindex="-1">
                 <span class="eyebrow">{{ displayDate(cause.date) }}</span>
                 <h3>{{ cause.title }}</h3>
                 <p>{{ cause.explanation }}</p>

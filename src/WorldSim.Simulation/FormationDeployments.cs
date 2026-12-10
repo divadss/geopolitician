@@ -17,7 +17,7 @@ internal sealed class FormationDeployments(Scenario scenario, FormationNetwork n
         if (force.Composition is not { } composition) return force;
         var fronts = hasGovernment ? requests.Where(item => item.Commitment > 0).DistinctBy(item => item.BattleId).ToArray() : [];
         if (fronts.Length == 0 && composition.Formations?.Any(item => item.Mission is not null ||
-            item.Movement is { Purpose: not MarchPurpose.Transfer } || item.RegionId != item.Home) != true) return force;
+            item.Movement is { Purpose: not MarchPurpose.Transfer } || item.RegionId != item.Home || item.DetachmentOf is not null) != true) return force;
 
         var controllers = ArmyFormations.Controllers(security);
         string Controller(string region) => controllers.GetValueOrDefault(region, _owners[region]);
@@ -50,6 +50,29 @@ internal sealed class FormationDeployments(Scenario scenario, FormationNetwork n
             groups[index] = group;
         }
 
+        for (var index = groups.Count - 1; index >= 0; index--)
+        {
+            var detachment = groups[index];
+            if (detachment.DetachmentOf is not { } parentId || detachment.Mission is not null ||
+                detachment.Movement is not null || detachment.RegionId != detachment.Home) continue;
+            var parent = groups.FirstOrDefault(group => group.Id == parentId);
+            if (parent is null || parent.Home != detachment.Home)
+            {
+                groups[index] = detachment with { DetachmentOf = null };
+                changed = true;
+                continue;
+            }
+            if (parent.RegionId != detachment.RegionId || parent.Movement is not null || parent.Mission is not null ||
+                parent.Branch != detachment.Branch || parent.Mobility.GetValueOrDefault() != detachment.Mobility.GetValueOrDefault())
+                continue;
+            groups[groups.IndexOf(parent)] = parent with { Personnel = parent.Personnel + detachment.Personnel };
+            groups.RemoveAt(index);
+            var id = FormattableString.Invariant($"army-rejoined-{detachment.Id}-{date:yyyy-MM-dd}");
+            events.Add(new(id, "army_formations_merged", date, force.CountryId, parent.RegionId, "Detachment rejoins its formation",
+                "The formation roster combines personnel at their home base.", null));
+            changed = true;
+        }
+
         if (hasGovernment)
         {
             var threatened = fronts.Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
@@ -75,6 +98,7 @@ internal sealed class FormationDeployments(Scenario scenario, FormationNetwork n
                     if (alternate.Route is null) continue;
                     (destination, home) = alternate;
                 }
+                if (home.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) continue;
                 groups[index] = Schedule(group with { HomeRegionId = destination }, destination, home, MarchPurpose.Return);
                 changed = true;
             }
@@ -84,11 +108,13 @@ internal sealed class FormationDeployments(Scenario scenario, FormationNetwork n
                 if (groups.Any(group => group.Branch == branch && group.Mission?.BattleId == front.BattleId)) return;
                 var candidates = groups.Where(group => group.Branch == branch && group.Mission is null && group.Movement is null &&
                     (group.RegionId == front.RegionId || !threatened.Contains(group.RegionId)));
-                var best = candidates.Select(group => (Group: group, Assignment: Assignment(group, front, accessible, threatened, date)))
-                    .Where(item => item.Assignment is not null)
+                var best = candidates.Select(group => (Group: group, Personnel: Deployable(group, front)))
+                    .Where(item => item.Personnel > 0)
+                    .Select(item => (item.Group, item.Personnel, Assignment: Assignment(item.Group, front, accessible, threatened, date)))
+                    .Where(item => item.Assignment is { } assignment && assignment.Route.Days <= DateOnly.MaxValue.DayNumber - date.DayNumber)
                     .OrderBy(item => item.Assignment!.Value.SupportDistance)
                     .ThenBy(item => item.Assignment!.Value.Route.Days)
-                    .ThenByDescending(item => item.Group.Personnel).ThenBy(item => item.Group.Id, StringComparer.Ordinal)
+                    .ThenByDescending(item => item.Personnel).ThenBy(item => item.Group.Id, StringComparer.Ordinal)
                     .FirstOrDefault();
                 if (best.Assignment is not { } assignment) return;
                 var group = best.Group with
@@ -96,8 +122,32 @@ internal sealed class FormationDeployments(Scenario scenario, FormationNetwork n
                     HomeRegionId = best.Group.Home,
                     Mission = new(front.BattleId, front.RegionId, Controller(front.RegionId) == force.CountryId)
                 };
-                groups[groups.IndexOf(best.Group)] = Schedule(group, assignment.Region, assignment.Route, MarchPurpose.Deployment);
+                var index = groups.IndexOf(best.Group);
+                if (best.Personnel < group.Personnel)
+                {
+                    groups[index] = best.Group with { Personnel = group.Personnel - best.Personnel };
+                    var id = FormattableString.Invariant($"{group.Id}-detachment-{date:yyyy-MM-dd}-{front.BattleId}");
+                    group = group with { Id = id, DetachmentOf = best.Group.Id, Personnel = best.Personnel };
+                    groups.Add(Schedule(group, assignment.Region, assignment.Route, MarchPurpose.Deployment));
+                }
+                else
+                {
+                    groups[index] = Schedule(group, assignment.Region, assignment.Route, MarchPurpose.Deployment);
+                }
                 changed = true;
+            }
+
+            int Deployable(ArmyFormation group, FormationFront front)
+            {
+                if (group.Branch != MilitaryBranch.Land || group.RegionId == front.RegionId ||
+                    group.RegionId != group.Home || group.DetachmentOf is not null) return group.Personnel;
+
+                // Keep a quarter of the home formation in reserve across simultaneous assignments.
+                var attached = groups.Where(item => item.DetachmentOf == group.Id).Sum(item => (long)item.Personnel);
+                var reserve = (group.Personnel + attached + 3) / 4;
+                var commitment = Math.Min(1, front.Commitment);
+                var committed = Math.Ceiling(commitment * (force.ActivePersonnel ?? group.Personnel));
+                return (int)Math.Max(0, Math.Min(committed, group.Personnel - reserve));
             }
         }
 

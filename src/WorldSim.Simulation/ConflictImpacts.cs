@@ -36,13 +36,16 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         foreach (var group in (state.StrategicHistory ?? []).Where(item => item.Incident.On == date &&
             _policies.ContainsKey(item.Incident.RegionId)).GroupBy(item => item.Incident.RegionId))
         {
-            var strongest = group.MaxBy(item => item.Incident.Kind)!;
-            var weight = strongest.Incident.Kind == StrategicIncidentKind.NuclearUse ? 8 : 2;
+            var strongest = group.MaxBy(IncidentWeight)!;
+            var weight = IncidentWeight(strongest);
+            var baseline = weights.GetValueOrDefault(group.Key);
+            if (weight <= baseline) continue;
             var old = records.GetValueOrDefault(group.Key) ?? new(group.Key, 0, []);
+            var previous = (state.StrategicHistory ?? []).FirstOrDefault(item => item.EventId == old.IncidentCauseId);
             records[group.Key] = old with
             {
-                WeightedDays = old.WeightedDays + weight - weights.GetValueOrDefault(group.Key),
-                IncidentCauseId = strongest.EventId
+                WeightedDays = old.WeightedDays + weight - baseline,
+                IncidentCauseId = previous is null || weight >= IncidentWeight(previous) ? strongest.EventId : previous.EventId
             };
             weights[group.Key] = weight;
         }
@@ -89,6 +92,10 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
         }
         return state with { CivilianImpacts = [.. records.Values], Displacement = [.. movements.Values], CivilianCasualties = [.. losses.Values] };
     }
+
+    private static double IncidentWeight(StrategicIncidentRecord record) =>
+        record.Incident.Kind == StrategicIncidentKind.NuclearUse ? 8 :
+        record.AirRaid is { } raid ? 2d * raid.Reached / raid.Committed : 2;
 
     public (SecurityState State, Dictionary<string, ConflictPressure>? Pressure) Close(SecurityState state, DateOnly month, DateOnly date,
         ImmutableArray<WorldEvent>.Builder events)

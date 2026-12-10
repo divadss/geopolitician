@@ -158,8 +158,6 @@ public sealed class WorldEngine
         return ReferenceEquals(restored, state.Security) ? state : state with { Security = restored };
     }
 
-    public WorldState OrderArmy(WorldState state, WorldCommand command) => ArmyFormationOperations.Order(_scenario, state, command);
-
     public WorldState NegotiatePeace(WorldState state, WorldCommand command) => _security is not null
         ? PeaceNegotiations.Order(state, command) : throw new InvalidOperationException("The scenario has no security rules.");
 

@@ -8,7 +8,7 @@ public sealed record ArmyOrder(string CountryId, string FormationId, long Expect
 
 public sealed record ArmyFormation(string Id, string RegionId, MilitaryBranch Branch, int Personnel,
     FormationMovement? Movement = null, string? HomeRegionId = null, GroundMobility? Mobility = null,
-    FormationMission? Mission = null)
+    FormationMission? Mission = null, string? DetachmentOf = null)
 {
     public string Home => HomeRegionId ?? RegionId;
 }
@@ -55,13 +55,6 @@ public static class ArmyFormations
     public static IReadOnlyDictionary<string, string> RegionOwners(Scenario scenario) =>
         scenario.Countries.SelectMany(country => country.Regions.Select(region => (region.Id, country.Id)))
             .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
-
-    public static string[] Destinations(Scenario scenario, SecurityState security, string country, string origin, DateOnly date)
-    {
-        var original = RegionOwners(scenario);
-        var controllers = Controllers(security);
-        return [.. Stationable(scenario, original, controllers, country, date).Where(item => item != origin)];
-    }
 
     public static Dictionary<string, string> Controllers(SecurityState security)
     {

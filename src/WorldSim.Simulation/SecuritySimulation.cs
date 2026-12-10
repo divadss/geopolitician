@@ -25,6 +25,7 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         ? new(scenario, arrangements) : null;
     private readonly ConflictImpacts? _impacts = definition.CivilianImpacts is { IsEmpty: false } impacts
         ? new(scenario, impacts) : null;
+    private readonly AutomaticAirOperations? _airOperations = definition.AutomaticAirRaids ? new(scenario, definition) : null;
     private readonly StrategicIncidentCalendar? _strategic = definition.StrategicIncidents is { IsEmpty: false }
         ? new(definition) : null;
     private readonly ConflictRecoveryCalendar? _recovery = definition.ServiceLosses is { IsEmpty: false } ||
@@ -297,7 +298,8 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         SecurityState FinishDay(SecurityState current)
         {
             current = (_territorialControl ??= new(_administrators, _disputes)).Advance(current, date, events);
-            if (_strategic is not null) current = _strategic.Advance(current, date, events);
+            if (_strategic is not null) current = _strategic.Advance(current, date, _diplomacy, events);
+            if (_airOperations is not null) current = _airOperations.Advance(current, date, events);
             if (_impacts is not null) current = _impacts.Accumulate(current, date, migration);
             if (_recovery is not null) current = _recovery.CountServiceLosses(current, date, events);
             return _administration?.Advance(current, date, governments, events) ?? current;

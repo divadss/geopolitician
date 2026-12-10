@@ -4,6 +4,7 @@ import { request } from './api'
 import type { BattleDay, BattleDetail, SecurityProfile, TerritorialTerm } from './api'
 import { formatMoney } from './money'
 import { flagAsset } from './map-assets'
+import { equipmentNames } from './equipment'
 import BattleHistoryChart from './BattleHistoryChart.vue'
 import TradePanel from './TradePanel.vue'
 import CeasefirePanel from './CeasefirePanel.vue'
@@ -37,10 +38,6 @@ const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 const vitalRates = new Intl.NumberFormat('en', { maximumFractionDigits: 3 })
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
 const pageSize = 30
-const equipmentNames: Record<string, string> = {
-  Tanks: 'Tanks', ArmoredVehicles: 'Armored vehicles', Aircraft: 'Aircraft',
-  SurfaceShips: 'Other surface ships', AircraftCarriers: 'Aircraft carriers', Submarines: 'Submarines',
-}
 const voteRules: Record<string, string> = {
   Majority: 'Majority of votes cast', TwoThirds: 'Two-thirds of votes cast',
   CouncilProcedural: 'Nine votes in favour', CouncilSubstantive: 'Nine votes in favour and no permanent-member veto',
@@ -306,6 +303,15 @@ async function showDay(date: string) {
     <p v-else-if="!profile" role="status">Loading security data…</p>
     <template v-else-if="mode === 'military'">
       <h3>Defense and personnel</h3>
+      <section v-if="profile.airDefenses.length" aria-label="Air defense">
+        <h3>Air defense</h3>
+        <dl>
+          <div v-for="item in profile.airDefenses" :key="item.region">
+            <dt>{{ item.region }}</dt>
+            <dd>{{ numbers.format(item.systems) }} systems · {{ item.level }} / 100</dd>
+          </div>
+        </dl>
+      </section>
       <template v-if="profile.nuclearReserves.length">
         <h3>Nuclear reserves</h3>
         <dl>
@@ -337,8 +343,8 @@ async function showDay(date: string) {
         <table aria-label="Equipment inventory">
           <thead><tr><th scope="col">Category</th><th scope="col">Count</th><th scope="col">Level</th></tr></thead>
           <tbody>
-            <tr v-for="item in profile.equipment" :key="item.category">
-              <th scope="row">{{ equipmentNames[item.category] }}</th>
+            <tr v-for="item in profile.equipment" :key="item.category + '/' + (item.model ?? '')">
+              <th scope="row">{{ item.model ?? equipmentNames[item.category] }}<small v-if="item.model"> {{ equipmentNames[item.category] }}</small></th>
               <td>
                 {{ count(item.count, item.evidence) }}
                 <a v-if="item.source" :href="item.source" rel="noreferrer" target="_blank">
@@ -535,7 +541,12 @@ async function showDay(date: string) {
         <h3>Strategic incidents</h3>
         <ul>
           <li v-for="item in profile.strategicHistory" :key="item.id">
-            {{ item.on }} · {{ item.kind === 'NuclearUse' ? 'Nuclear use' : 'Bombardment' }} · {{ item.country }} · {{ item.region }}
+            {{ item.on }} · {{ item.kind === 'NuclearUse' ? 'Nuclear use' : item.airRaid ? 'Air raid' : 'Bombardment' }} ·
+            {{ item.country }} · {{ item.region }}
+            <template v-if="item.airRaid">
+              · {{ item.airRaid.intercepted }} of {{ item.airRaid.committed }} aircraft turned back
+              · {{ item.airRaid.reached }} reached the region
+            </template>
           </li>
         </ul>
       </template>

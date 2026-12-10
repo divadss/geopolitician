@@ -1,0 +1,148 @@
+<script setup lang="ts">
+import type { Country } from './api'
+
+defineProps<{ country: Country }>()
+const emit = defineEmits<{ politics: [] }>()
+const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
+const dates = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' })
+
+function displayDate(value: string) { return dates.format(new Date(value + 'T00:00:00Z')) }
+</script>
+
+<template>
+  <section class="overview-section" aria-labelledby="territory-government-summary">
+    <div class="overview-section-header">
+      <h3 id="territory-government-summary">Government</h3>
+      <button v-if="country.institutions" type="button" class="overview-link" @click="emit('politics')">
+        Open politics <span aria-hidden="true">→</span>
+      </button>
+    </div>
+    <dl class="overview-facts">
+      <div><dt>Political regime</dt><dd>{{ country.regime === 'Unspecified' ? '—' : country.regime }}</dd></div>
+      <div><dt>Government support</dt><dd>{{ numbers.format(country.governmentSupport) }}%</dd></div>
+      <div v-if="country.leader">
+        <dt>{{ country.leader.title }}</dt><dd>{{ country.leader.affiliation }}</dd>
+      </div>
+      <template v-if="country.parliamentary">
+        <div
+          v-for="office in [country.parliamentary.headOfGovernment, country.parliamentary.headOfState]"
+          :key="office.title"
+        >
+          <dt>{{ office.title }}</dt>
+          <dd>
+            {{ office.affiliation }}
+            <time class="office-date" :datetime="office.inOfficeSince">
+              {{ office.termYears ? 'Term began' : 'Since' }} {{ displayDate(office.inOfficeSince) }}
+            </time>
+          </dd>
+        </div>
+        <div v-if="country.parliamentary.governingParties.length">
+          <dt>Governing parties</dt><dd>{{ country.parliamentary.governingParties.join(', ') }}</dd>
+        </div>
+      </template>
+    </dl>
+    <div v-if="country.election || country.executive || country.assemblyOpening" class="overview-subsection">
+      <h4>Elections and mandates</h4>
+      <dl class="overview-facts">
+        <div v-if="country.assemblyOpening">
+          <dt>{{ country.assemblyOpening.chamber }} convenes</dt>
+          <dd>{{ displayDate(country.assemblyOpening.date) }}</dd>
+        </div>
+        <template v-if="country.election">
+          <div>
+            <dt>{{ country.election.chamber }} {{ country.election.renewsInParts ? 'election interval' : 'term' }}</dt>
+            <dd>{{ country.election.termIsMaximum ? 'Up to ' : '' }}{{ country.election.termYears }} years</dd>
+          </div>
+          <div v-if="country.election.nextElection">
+            <dt>{{ country.election.rerun ? 'Legislative election rerun' : (country.election.earlyElection ? 'Early' : country.election.recordedPollingDate ? 'Next' : 'Projected') + ' legislative election' }}</dt>
+            <dd>{{ displayDate(country.election.nextElection) }}</dd>
+          </div>
+          <div v-if="country.election.winner">
+            <dt>{{ country.assembly ? 'Largest group' : 'Elected party' }}</dt><dd>{{ country.election.winner.affiliation }}</dd>
+          </div>
+          <div v-if="country.assembly?.appointment">
+            <dt>Government takes office</dt><dd>{{ displayDate(country.assembly.appointment) }}</dd>
+          </div>
+          <div v-if="!country.parliamentary && !country.leader && !country.executive && !country.assembly && country.election.formsGovernment && country.election.winner">
+            <dt>Head of government</dt><dd>{{ country.election.winner.affiliation }}</dd>
+          </div>
+        </template>
+        <template v-if="country.executive">
+          <div><dt>{{ country.executive.office }}</dt><dd>{{ country.executive.affiliation }}</dd></div>
+          <div><dt>Presidential term</dt><dd>{{ country.executive.termYears }} years</dd></div>
+          <div v-if="country.executive.nextTermYears != null">
+            <dt>Next presidential term</dt><dd>{{ country.executive.nextTermYears }} years</dd>
+          </div>
+          <div v-if="country.executive.maximumTerms != null">
+            <dt>{{ country.executive.lifetimeLimit ? 'Lifetime term limit' : 'Consecutive term limit' }}</dt>
+            <dd>{{ country.executive.maximumTerms }}</dd>
+          </div>
+          <div v-if="country.executive.presidentElect">
+            <dt>President-elect</dt>
+            <dd>{{ country.executive.presidentElect.affiliation }}</dd>
+          </div>
+          <div><dt>Term started</dt><dd>{{ displayDate(country.executive.termStarted) }}</dd></div>
+          <div v-if="country.executive.nextElection">
+            <dt>{{ country.executive.runoff ? 'Presidential runoff' : (country.executive.recordedPollingDate ? 'Next' : 'Projected') + ' presidential election' }}</dt>
+            <dd>{{ displayDate(country.executive.nextElection) }}</dd>
+          </div>
+          <div v-if="country.executive.inauguration">
+            <dt>Upcoming inauguration</dt><dd>{{ displayDate(country.executive.inauguration) }}</dd>
+          </div>
+        </template>
+      </dl>
+    </div>
+    <details v-if="country.assembly" class="ballot assembly overview-disclosure">
+      <summary>{{ country.assembly.chamber }} seats</summary>
+      <p class="assembly-summary">
+        {{ country.assembly.seats }} seats · {{ country.assembly.majority }} for a majority
+      </p>
+      <p v-if="country.assembly.provisional" class="assembly-summary">Provisional election result under review</p>
+      <p v-else-if="country.assembly.caretaker" class="assembly-summary">Independent caretaker government</p>
+      <p v-else-if="country.assembly.confidenceLostOn" class="assembly-summary">Government lost confidence on {{ displayDate(country.assembly.confidenceLostOn) }}</p>
+      <p v-if="country.assembly.governmentSeats != null" class="assembly-summary">
+        Government seats {{ country.assembly.governmentSeats }}
+      </p>
+      <p v-if="country.assembly.proposedParties?.length" class="assembly-summary">
+        Incoming government · {{ country.assembly.proposedParties.join(', ') }}
+      </p>
+      <template v-if="country.assembly.confidence">
+        <p class="assembly-summary">
+          {{ country.assembly.confidence.active ? 'Government and support seats' : 'Proposed government and support seats' }}
+          {{ country.assembly.confidence.seatsWithSupport }}
+        </p>
+        <p v-if="!country.assembly.confidence.active" class="assembly-summary">
+          Confidence and supply · {{ country.assembly.confidence.parties.join(', ') }}
+          <template v-if="country.assembly.confidence.effectiveOn">
+            · {{ displayDate(country.assembly.confidence.effectiveOn) }}
+          </template>
+        </p>
+      </template>
+      <table aria-label="Seat allocation">
+        <thead><tr><th scope="col">Group</th><th scope="col">Seats</th></tr></thead>
+        <tbody>
+          <tr v-for="group in country.assembly.groups" :key="group.id">
+            <th scope="row">
+              {{ group.name }}
+              <small v-if="group.governing">Government</small>
+              <small v-else-if="group.supportsGovernment">Confidence support</small>
+            </th>
+            <td>{{ group.seats }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </details>
+    <details v-if="country.election?.candidates?.length" class="ballot overview-disclosure">
+      <summary>Legislative ballot</summary>
+      <ul>
+        <li v-for="candidate in country.election.candidates" :key="candidate.affiliation">{{ candidate.affiliation }}</li>
+      </ul>
+    </details>
+    <details v-if="country.executive?.candidates?.length" class="ballot overview-disclosure">
+      <summary>Presidential ballot</summary>
+      <ul>
+        <li v-for="candidate in country.executive.candidates" :key="candidate.affiliation">{{ candidate.affiliation }}</li>
+      </ul>
+    </details>
+  </section>
+</template>

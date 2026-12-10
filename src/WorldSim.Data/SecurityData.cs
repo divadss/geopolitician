@@ -123,6 +123,22 @@ internal static class SecurityData
                 throw new InvalidDataException($"Invalid equipment observation for {item.CountryId}.");
         }
 
+        var modelDates = new HashSet<(string Country, EquipmentCategory Category, string Model, DateOnly On)>();
+        foreach (var item in security.EquipmentModelInventories ?? [])
+        {
+            if (!security.Defense.Any(force => force.CountryId == item.CountryId) || !Enum.IsDefined(item.Category) ||
+                string.IsNullOrWhiteSpace(item.Model) || item.Model != item.Model.Trim() ||
+                !modelDates.Add((item.CountryId, item.Category, item.Model.ToUpperInvariant(), item.EffectiveOn)) ||
+                item.EffectiveOn < scenario.Start || item.ObservedOn > item.EffectiveOn ||
+                item.Count < 0 || item.Level is < 0 or > 100 ||
+                item.Evidence is not (EvidenceStatus.Reported or EvidenceStatus.Estimated) ||
+                string.IsNullOrWhiteSpace(item.Source) || scenario.Map != "fiction" &&
+                    (!Https(item.Source) || item.LevelSource is { } basis && !Https(basis)))
+                throw new InvalidDataException($"Invalid equipment model observation for {item.CountryId}.");
+        }
+
+        static bool Https(string value) => Uri.TryCreate(value, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps;
+
         foreach (var defense in security.Defense)
         {
             if (defense.Mobilization is { } policy && (defense.ActivePersonnel is not > 0 || defense.Reserves is null ||
@@ -278,8 +294,17 @@ internal static class SecurityData
     private static void ValidateStrategicIncidents(Scenario scenario, SecurityDefinition security,
         Dictionary<string, string> owners, HashSet<string> affected)
     {
-        if (security.StrategicIncidents is not { IsEmpty: false } && security.NuclearReserves is not { IsEmpty: false }) return;
-        if (scenario.Map != "fiction") throw new InvalidDataException("Strategic incidents and reserves require a fictional scenario.");
+        if (security.StrategicIncidents is not { IsEmpty: false } && security.NuclearReserves is not { IsEmpty: false } &&
+            security.AirDefenses is not { IsEmpty: false } && !security.AutomaticAirRaids) return;
+        if (scenario.Map != "fiction") throw new InvalidDataException("Strategic incidents and air operations require a fictional scenario.");
+        if (security.AutomaticAirRaids && (security.FormationNetwork is null || affected.Count == 0))
+            throw new InvalidDataException("Automatic air raids require formation routes and regional civilian impact rules.");
+        var airDefense = new HashSet<(string Country, string Region)>();
+        foreach (var item in security.AirDefenses ?? [])
+            if (string.IsNullOrWhiteSpace(item.RegionId) || string.IsNullOrWhiteSpace(item.CountryId) ||
+                owners.GetValueOrDefault(item.RegionId) != item.CountryId || item.Systems < 0 || item.Level is < 0 or > 100 ||
+                !airDefense.Add((item.CountryId, item.RegionId)))
+                throw new InvalidDataException("Invalid fictional regional air defense.");
         var reserves = new HashSet<(string Country, string Region)>();
         foreach (var item in security.NuclearReserves ?? [])
             if (string.IsNullOrWhiteSpace(item.RegionId) || string.IsNullOrWhiteSpace(item.CountryId) ||

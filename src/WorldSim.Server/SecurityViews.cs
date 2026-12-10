@@ -68,36 +68,27 @@ internal static class SecurityViews
         if (country is null || region is null || force?.Composition is not { } composition) return Results.NotFound();
         var units = composition.Presence.Where(item => item.RegionId == regionId && item.Personnel > 0)
             .OrderBy(item => item.Branch).Select(item => new { item.Branch, item.Personnel }).ToArray();
-        var commands = date is null;
         var scenario = runner.Scenario;
         var regions = scenario.Countries.SelectMany(item => item.Regions).ToDictionary(item => item.Id, StringComparer.Ordinal);
-        var formations = ArmyFormations.For(composition).Where(item => item.RegionId == regionId);
-        var routes = commands && scenario.Security?.FormationNetwork is { } network ? new FormationRoutes(scenario, network) : null;
-        var destinations = commands && run.World.Date < DateOnly.MaxValue
-            ? ArmyFormations.Destinations(scenario, security, countryId, regionId, routes is null ? run.World.Date.AddDays(1) : run.World.Date)
-                .Select(place => regions[place]).OrderBy(place => place.Name, StringComparer.Ordinal).ToArray() : [];
-        var roster = formations.Select(item => new
+        var inventory = scenario.Security is { } rules
+            ? EquipmentRoster.At(rules, rules.Defense.FirstOrDefault(item => item.CountryId == countryId), run.World.Date) : [];
+        var equipment = EquipmentRoster.ForRegion(inventory, composition, regionId)
+            .Select(item => new { item.Category, item.Count, item.Level, item.Model });
+        var airDefense = (scenario.Security?.AirDefenses ?? [])
+            .FirstOrDefault(item => item.CountryId == countryId && item.RegionId == regionId);
+        var roster = ArmyFormations.For(composition).Where(item => item.RegionId == regionId).Select(item => new
         {
             item.Id, item.RegionId, item.Branch, item.Personnel, item.Mobility, Home = regions[item.Home].Name,
+            Detachment = item.DetachmentOf is not null,
             Mission = item.Mission is { } mission ? new { mission.BattleId, mission.Defending, Region = regions[mission.RegionId].Name } : null,
             Movement = item.Movement is { } move ? new { move.ArrivesOn, move.Purpose, move.DestinationRegionId, move.OrderId,
-                Destination = regions[move.DestinationRegionId].Name } : null,
-            Destinations = item.Movement is not null ? [] : destinations
-                .Select(place => new
-                {
-                    place.Id, place.Name,
-                    Days = routes?.Transfer(item, place.Id, security, countryId, run.World.Date)?.Days ??
-                        (routes is null ? (int?)1 : null)
-                }).Where(place => place.Days is not null).ToArray()
+                Destination = regions[move.DestinationRegionId].Name } : null
         }).ToArray();
         return Results.Ok(new
         {
             run.World.Date, run.World.Revision, CountryId = country.Id, Country = country.Name, country.Flag, RegionId = region.Id, Region = region.Name,
             Personnel = units.Sum(item => item.Personnel), NationalPersonnel = force.ActivePersonnel, Units = units,
-            Commandable = commands,
-            Formations = roster,
-            Destinations = roster.SelectMany(item => item.Destinations).DistinctBy(place => place.Id)
-                .OrderBy(place => place.Name, StringComparer.Ordinal).Select(place => new { place.Id, place.Name })
+            Commandable = false, Formations = roster, Equipment = equipment, AirDefense = airDefense
         });
     }
 
@@ -226,6 +217,9 @@ internal static class SecurityViews
                         ? item.Accepted is true ? "Included in peace agreement" : "Closed at peace"
                         : item.Accepted is true ? "Accepted" : "Awaiting response"
                 }),
+            AirDefenses = (runner.Scenario.Security?.AirDefenses ?? [])
+                .Where(item => item.RegionId == territory || territory == country.Id && item.CountryId == country.Id)
+                .Select(item => new { Region = regionNames[item.RegionId], item.Systems, item.Level }),
             NuclearReserves = (runner.Scenario.Security?.NuclearReserves ?? [])
                 .Where(item => item.RegionId == territory || territory == country.Id && item.CountryId == country.Id)
                 .Select(item => new
@@ -236,7 +230,7 @@ internal static class SecurityViews
             StrategicHistory = (security.StrategicHistory ?? []).Where(item => item.Incident.RegionId == territory ||
                 territory == country.Id && (item.Incident.CountryId == country.Id || regionIds.Contains(item.Incident.RegionId)))
                 .Select(item => new { item.Incident.Id, item.Incident.Kind, item.Incident.On, item.Incident.RegionId,
-                    Region = regionNames[item.Incident.RegionId], Country = names[item.Incident.CountryId] }),
+                    Region = regionNames[item.Incident.RegionId], Country = names[item.Incident.CountryId], item.AirRaid }),
             CivilianImpacts = (security.CivilianImpacts ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
                 regionIds.Contains(item.RegionId)),
             Displacement = (security.Displacement ?? []).Where(item => item.OriginRegionId == territory || item.HostRegionId == territory ||

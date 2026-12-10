@@ -111,6 +111,11 @@
       { "first": "Aircraft", "second": "AircraftCarriers" },
       { "first": "SurfaceShips", "second": "Submarines" }
     ],
+    "equipmentModelInventories": [
+      { "countryId": "ARV", "category": "Tanks", "model": "Cairn A1", "effectiveOn": "2000-01-01", "count": 12, "level": 35, "evidence": "Reported", "source": "Fictional laboratory equipment register" },
+      { "countryId": "ARV", "category": "Tanks", "model": "Rook M2", "effectiveOn": "2000-01-01", "count": 16, "level": 60, "evidence": "Reported", "source": "Fictional laboratory equipment register" },
+      { "countryId": "ARV", "category": "Tanks", "model": "Bastion C3", "effectiveOn": "2000-01-01", "count": 12, "level": 85, "evidence": "Reported", "source": "Fictional laboratory equipment register" }
+    ],
     "navalInventories": [
       { "countryId": "ARV", "effectiveOn": "2000-01-01", "surfaceFleet": 4, "aircraftCarriers": 0, "submarines": 0, "evidence": "Reported", "source": "Fictional laboratory fleet register" },
       { "countryId": "LYD", "effectiveOn": "2000-01-01", "surfaceFleet": 6, "aircraftCarriers": 1, "submarines": 2, "evidence": "Reported", "source": "Fictional laboratory fleet register" },
@@ -240,6 +245,8 @@
         "firstDeliveryMonth": "2000-01-01", "finalDeliveryMonth": "2000-02-01", "pledgedUnits": 30,
         "monthlyCapacity": 15, "recipientConsent": true, "purpose": "Humanitarian deliveries" }
     ],
+    "automaticAirRaids": true,
+    "airDefenses": [{ "countryId": "LYD", "regionId": "LYD-01", "systems": 4, "level": 45 }],
     "nuclearReserves": [
       {
         "countryId": "ARV",
@@ -248,14 +255,6 @@
       }
     ],
     "strategicIncidents": [
-      {
-        "id": "bombardment",
-        "on": "2000-01-03",
-        "disputeId": "laboratory-war",
-        "countryId": "ARV",
-        "regionId": "LYD-01",
-        "kind": "Bombardment"
-      },
       {
         "id": "nuclear-incident",
         "on": "2000-01-05",

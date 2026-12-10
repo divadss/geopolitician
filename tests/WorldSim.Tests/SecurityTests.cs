@@ -514,7 +514,14 @@ public sealed class SecurityTests
         Assert.Equal("LYD-01", march.DestinationRegionId);
         Assert.NotEqual("LYD-01", ground.RegionId);
         Assert.False(ground.Mission!.Defending);
-        Assert.Contains(Groups(current, "ARV"), item => item.Branch == MilitaryBranch.Land && item.Mission is null && item.Movement is null);
+        var parentId = Assert.IsType<string>(ground.DetachmentOf);
+        var parent = Assert.Single(Groups(current, "ARV"), item => item.Id == parentId);
+        Assert.Equal(ground.Home, parent.RegionId);
+        Assert.Null(parent.Mission);
+        Assert.Null(parent.Movement);
+        var openingParent = Assert.Single(Groups(opening, "ARV"), item => item.Id == parentId);
+        Assert.InRange(parent.Personnel, 1, openingParent.Personnel - 1);
+        Assert.Equal(openingParent.Personnel, parent.Personnel + ground.Personnel);
         Assert.Contains(Groups(current, "LYD"), item => item is
             { Branch: MilitaryBranch.Land, RegionId: "LYD-01", Movement: null, Mission.Defending: true });
         Assert.Contains(Groups(current, "ARV"), item => item is
@@ -544,8 +551,13 @@ public sealed class SecurityTests
         Assert.Equal(MarchPurpose.Return, returning.Purpose);
         Assert.Equal(ground.Home, returning.DestinationRegionId);
         while (current.Date < returning.ArrivesOn) current = engine.Advance(current, false);
-        Assert.Contains(Groups(current, "ARV"), item => item.Id == ground.Id && item.RegionId == ground.Home &&
-            item.Movement is null && item.Mission is null);
+        Assert.DoesNotContain(Groups(current, "ARV"), item => item.Id == ground.Id);
+        var reunited = Assert.Single(Groups(current, "ARV"), item => item.Id == parentId);
+        Assert.Equal(openingParent.Personnel, reunited.Personnel);
+        Assert.Equal(ground.Home, reunited.RegionId);
+        Assert.Null(reunited.Movement);
+        Assert.Null(reunited.Mission);
+        Assert.Contains(current.Events, item => item.Type == "army_formations_merged");
         Assert.Equal(Groups(opening, "ARV").Sum(item => item.Personnel), Groups(current, "ARV").Sum(item => item.Personnel));
 
         static ImmutableArray<ArmyFormation> Groups(WorldState state, string country) =>
@@ -553,10 +565,10 @@ public sealed class SecurityTests
     }
 
     [Fact]
-    public void FormationOrdersConservePersonnelAndSurviveRestart()
+    public void AutomaticDetachmentsSurviveRestartAndManualOrdersAreRejected()
     {
         var scenario = StrategicFixture();
-        var directory = Directory.CreateTempSubdirectory("worldsim-formation-orders-");
+        var directory = Directory.CreateTempSubdirectory("worldsim-formation-automation-");
         var path = Path.Combine(directory.FullName, "world.db");
         try
         {
@@ -568,36 +580,40 @@ public sealed class SecurityTests
 
             var split = new WorldCommand(Guid.NewGuid(), "army-split", null,
                 new("ARV", source.Id, runner.Current.World.Revision, Personnel: 250));
-            var first = runner.Execute(split);
-            Assert.Equal(first, runner.Execute(split));
-            Assert.Throws<InvalidOperationException>(() => runner.Execute(split with { Id = Guid.NewGuid() }));
+            var manualOrders = new[]
+            {
+                split,
+                new(Guid.NewGuid(), "army-move", null, new("ARV", source.Id, runner.Current.World.Revision, DestinationRegionId: "VES-01")),
+                new(Guid.NewGuid(), "army-merge", null, new("ARV", source.Id, runner.Current.World.Revision, MergeWith: "other"))
+            };
+            foreach (var order in manualOrders)
+            {
+                Assert.False(WorldRunner.IsValid(order));
+                Assert.Throws<ArgumentException>(() => runner.Execute(order));
+            }
+            Assert.Equal<ArmyFormation>(orders, ArmyFormations.For(ArvenianForce(runner.Current.World).Composition!));
+
+            runner.Execute(new(Guid.NewGuid(), "step", null));
             var separated = ArmyFormations.For(ArvenianForce(runner.Current.World).Composition!);
+            var detached = Assert.Single(separated, item => item.DetachmentOf == source.Id);
+            var movement = Assert.IsType<FormationMovement>(detached.Movement);
+            Assert.Equal("LYD-01", movement.DestinationRegionId);
             Assert.Equal(orders.Length + 1, separated.Length);
             Assert.Equal(orders.Sum(item => item.Personnel), separated.Sum(item => item.Personnel));
 
-            var detached = separated.Single(item => item.Id == split.Id.ToString("N"));
-            runner.Execute(new(Guid.NewGuid(), "army-merge", null,
-                new("ARV", source.Id, runner.Current.World.Revision, MergeWith: detached.Id)));
-            var revision = runner.Current.World.Revision;
-            Assert.Throws<InvalidOperationException>(() => runner.Execute(new(Guid.NewGuid(), "army-move", null,
-                new("ARV", source.Id, revision, DestinationRegionId: "LYD-02"))));
-            runner.Execute(new(Guid.NewGuid(), "army-move", null,
-                new("ARV", source.Id, revision, DestinationRegionId: "VES-01")));
-
             var restored = new WorldRunner(scenario, store, TimeProvider.System);
-            var before = ArmyFormations.For(ArvenianForce(restored.Current.World).Composition!).Single(item => item.Id == source.Id);
+            var before = Assert.Single(ArmyFormations.For(ArvenianForce(restored.Current.World).Composition!),
+                item => item.Id == detached.Id);
             Assert.Equal("ARV-01", before.RegionId);
-            var movement = Assert.IsType<FormationMovement>(before.Movement);
-            Assert.Equal("VES-01", movement.DestinationRegionId);
-            restored.Execute(new(Guid.NewGuid(), "step", null));
-            Assert.Equal("ARV-01", ArmyFormations.For(ArvenianForce(restored.Current.World).Composition!)
-                .Single(item => item.Id == source.Id).RegionId);
+            Assert.Equal(source.Id, before.DetachmentOf);
+            Assert.Equal(movement.OrderId, before.Movement?.OrderId);
+            Assert.Equal(movement.ArrivesOn, before.Movement?.ArrivesOn);
             while (restored.Current.World.Date < movement.ArrivesOn)
                 restored.Execute(new(Guid.NewGuid(), "step", null));
             var arrived = ArvenianForce(restored.Current.World);
             Assert.Equal(initial.ActivePersonnel, arrived.ActivePersonnel);
             Assert.Equal(initial.Composition!.Presence.Sum(item => item.Personnel), arrived.Composition!.Presence.Sum(item => item.Personnel));
-            Assert.Equal("VES-01", ArmyFormations.For(arrived.Composition).Single(item => item.Id == source.Id).RegionId);
+            Assert.Equal("LYD-01", ArmyFormations.For(arrived.Composition).Single(item => item.Id == detached.Id).RegionId);
             Assert.Contains(restored.Current.World.Events, item => item.Type == "army_arrived" && item.CauseId is not null);
             Assert.Null(ArvenianForce(restored.Checkpoint(scenario.Start)!.World).Composition!.Formations);
         }
@@ -609,6 +625,45 @@ public sealed class SecurityTests
         }
 
         static DefenseState ArvenianForce(WorldState state) => state.Security!.Defense.Single(item => item.CountryId == "ARV");
+    }
+
+    [Fact]
+    public void RegionalEquipmentKeepsModelCountsAndLevelsSeparate()
+    {
+        var scenario = StrategicFixture();
+        var rules = scenario.Security!;
+        var force = rules.Defense.Single(item => item.CountryId == "ARV");
+        var date = scenario.Start;
+        var national = EquipmentRoster.At(rules, force, date);
+        var tanks = national.Where(item => item.Category == EquipmentCategory.Tanks).ToArray();
+        Assert.Equal(40, tanks.Sum(item => item.Count));
+        Assert.Equal<string?>(["Bastion C3", "Cairn A1", "Rook M2"], tanks.Select(item => item.Model));
+
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var composition = opening.Security!.Defense.Single(item => item.CountryId == "ARV").Composition!;
+        var north = EquipmentRoster.ForRegion(national, composition, "ARV-01").Where(item => item.Category == EquipmentCategory.Tanks);
+        Assert.Collection(north,
+            item => Assert.Equal(("Bastion C3", 5, 85), (item.Model, item.Count!.Value, item.Level!.Value)),
+            item => Assert.Equal(("Cairn A1", 5, 35), (item.Model, item.Count!.Value, item.Level!.Value)),
+            item => Assert.Equal(("Rook M2", 7, 60), (item.Model, item.Count!.Value, item.Level!.Value)));
+        var port = EquipmentRoster.ForRegion(national, composition, "ARV-02");
+        Assert.Contains(port, item => item is { Category: EquipmentCategory.Aircraft, Count: 8, Level: 50 });
+
+        var first = engine.Advance(opening, false);
+        var assigned = first.Security!.Defense.Single(item => item.CountryId == "ARV").Composition!;
+        var march = Assert.Single(ArmyFormations.For(assigned), item => item.DetachmentOf is not null).Movement!;
+        while (first.Date < march.ArrivesOn) first = engine.Advance(first, false);
+        var deployed = first.Security!.Defense.Single(item => item.CountryId == "ARV").Composition!;
+        var front = EquipmentRoster.ForRegion(national, deployed, "LYD-01");
+        Assert.Equal(3, front.Count(item => item is { Category: EquipmentCategory.Tanks, Count: > 0 }));
+
+        var changes = rules with { EquipmentModelInventories = [rules.EquipmentModelInventories!.Value[0] with
+            { EffectiveOn = date.AddDays(1), Count = 10, Level = 0 }] };
+        Assert.DoesNotContain(EquipmentRoster.At(changes, force, date), item => item.Model is not null);
+        var partial = EquipmentRoster.At(changes, force, date.AddDays(1)).Where(item => item.Category == EquipmentCategory.Tanks);
+        Assert.Contains(partial, item => item is { Model: null, Count: 30, Level: null });
+        Assert.Contains(partial, item => item is { Model: "Cairn A1", Count: 10, Level: 0 });
     }
 
     [Fact]
@@ -966,18 +1021,59 @@ public sealed class SecurityTests
     {
         var fixture = StrategicFixture();
         var engine = new WorldEngine(fixture);
-        var history = Advance(engine, new DateOnly(2000, 1, 5)).Security!.StrategicHistory ?? [];
-        Assert.Collection(history, item => Assert.Equal(StrategicIncidentKind.Bombardment, item.Incident.Kind),
-            item => Assert.Equal(StrategicIncidentKind.NuclearUse, item.Incident.Kind));
+        var incidentDay = Advance(engine, new DateOnly(2000, 1, 5));
+        var history = incidentDay.Security!.StrategicHistory ?? [];
+        Assert.Collection(history, item =>
+        {
+            Assert.Equal(StrategicIncidentKind.Bombardment, item.Incident.Kind);
+            Assert.Equal(new DateOnly(2000, 1, 3), item.Incident.On);
+            Assert.NotNull(item.AirRaid);
+        }, item => Assert.Equal(StrategicIncidentKind.NuclearUse, item.Incident.Kind));
+        Assert.Equal(-25, Dispute(incidentDay).AttitudeB);
+        Assert.Equal(incidentDay.Date, Dispute(incidentDay).Escalation!.Value[^1].On);
+        Assert.Contains(incidentDay.Events, item => item.Type == "nuclear_diplomatic_response" && item.CauseId == history[^1].EventId);
 
-        var quieter = new WorldEngine(fixture with { Security = fixture.Security! with { StrategicIncidents = [] } });
+        var quieter = new WorldEngine(fixture with { Security = fixture.Security! with { StrategicIncidents = [], AutomaticAirRaids = false } });
         var settled = Advance(engine, new DateOnly(2000, 2, 1));
         var without = Advance(quieter, settled.Date);
-        Assert.Equal(history.ToArray(), settled.Security!.StrategicHistory!.Value.ToArray());
+        Assert.Equal(history[1], Assert.Single(settled.Security!.StrategicHistory!.Value,
+            item => item.Incident.Kind == StrategicIncidentKind.NuclearUse));
         var impact = Assert.Single(settled.Security.CivilianImpacts ?? []);
         var baseline = Assert.Single(without.Security!.CivilianImpacts ?? []);
         Assert.True(impact.LastExposure > baseline.LastExposure);
         Assert.Contains(settled.Events, item => item.Type == "conflict_civilian_impacts" && item.CauseId == history[^1].EventId);
+    }
+
+    [Fact]
+    public void AirDefenseReducesRaidEffectsAndCeasefirePreventsNewRaids()
+    {
+        var fixture = StrategicFixture();
+        var rules = fixture.Security! with { StrategicIncidents = [] };
+        var date = fixture.Start.AddDays(2);
+        var engine = new WorldEngine(fixture with { Security = rules });
+        var partial = Advance(engine, date);
+        var raid = Assert.Single(partial.Security!.StrategicHistory ?? []);
+        Assert.NotNull(raid.AirRaid);
+        Assert.InRange(raid.AirRaid.Intercepted, 1, raid.AirRaid.Committed - 1);
+
+        var shielded = new WorldEngine(fixture with { Security = rules with
+            { AirDefenses = [new("LYD", "LYD-01", 4, 100)] } });
+        var stopped = Advance(shielded, date);
+        var intercepted = Assert.Single(stopped.Security!.StrategicHistory ?? []);
+        Assert.Equal(0, intercepted.AirRaid!.Reached);
+        var baseline = Advance(new WorldEngine(fixture with { Security = rules with { AutomaticAirRaids = false } }), date);
+        Assert.Equal(Assert.Single(baseline.Security!.CivilianImpacts ?? []).WeightedDays,
+            Assert.Single(stopped.Security.CivilianImpacts ?? []).WeightedDays);
+
+        var day = engine.Create();
+        var dispute = Dispute(day);
+        var offer = Guid.NewGuid();
+        day = engine.NegotiateCeasefire(day, new(offer, "ceasefire-propose", null, Ceasefire:
+            new("ARV", dispute.Id, day.Revision, Days: 14)));
+        day = engine.NegotiateCeasefire(day, new(Guid.NewGuid(), "ceasefire-accept", null, Ceasefire:
+            new("LYD", dispute.Id, day.Revision, OfferId: offer)));
+        while (day.Date <= date) day = engine.Advance(day, false);
+        Assert.Empty(day.Security!.StrategicHistory ?? []);
     }
 
     [Fact]

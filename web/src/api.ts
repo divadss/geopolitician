@@ -658,15 +658,22 @@ export interface MilitaryMarker {
   personnel: number; national: boolean; approximateSite: boolean; administrator: string | null
   sharedTerminalId: string | null; siteName: string | null; submarines: number | null
 }
+export type EquipmentCategory = 'Tanks' | 'ArmoredVehicles' | 'Aircraft' | 'SurfaceShips' | 'AircraftCarriers' | 'Submarines'
+export interface ArmyEquipment {
+  category: EquipmentCategory; count: number | null; level: number | null; model: string | null
+}
+export interface RegionalAirDefense {
+  systems: number; level: number
+}
 export interface RegionalArmy {
   countryId: string; country: string; flag: string; regionId: string; region: string; date: string
   revision: number; personnel: number; nationalPersonnel: number | null
   units: { branch: string; personnel: number }[]
-  commandable: boolean
-  formations: { id: string; branch: string; personnel: number; mobility: 'Infantry' | 'Mechanized' | null; home: string;
+  equipment: ArmyEquipment[]
+  airDefense: RegionalAirDefense | null
+  formations: { id: string; branch: string; personnel: number; mobility: 'Infantry' | 'Mechanized' | null; home: string; detachment: boolean;
     mission: { battleId: string; defending: boolean; region: string } | null;
-    movement: { destinationRegionId: string; destination: string; arrivesOn: string; purpose: 'Transfer' | 'Deployment' | 'Return' } | null;
-    destinations: { id: string; name: string; days: number }[] }[]
+    movement: { destinationRegionId: string; destination: string; arrivesOn: string; purpose: 'Transfer' | 'Deployment' | 'Return' } | null }[]
 }
 export interface MilitaryService {
   plan: { branch: string; personnel: number | null; reserves: number | null; budgetShare: number;
@@ -715,8 +722,8 @@ export interface CeasefireCase {
 }
 
 export interface SecurityProfile {
-  equipment: { category: string; count: number | null; level: number | null; observedOn: string | null;
-    evidence: string | null; source: string | null; levelSource: string | null }[]
+  equipment: (ArmyEquipment & { observedOn: string | null;
+    evidence: string | null; source: string | null; levelSource: string | null })[]
   navalInventory: { effectiveOn: string; observedOn: string | null; surfaceFleet: number | null;
     submarines: number | null; aircraftCarriers: number | null; evidence: string; source: string }[]
   date: string
@@ -758,7 +765,9 @@ export interface SecurityProfile {
     term: TerritorialTerm; proposedOn: string; respondedOn: string | null; accepted: boolean | null;
     settledOn: string | null; canRespond: boolean }; region: string; proposer: string; recipient: string; status: string }[]
   nuclearReserves: { regionId: string; region: string; available: number }[]
-  strategicHistory: { id: string; kind: 'Bombardment' | 'NuclearUse'; on: string; regionId: string; region: string; country: string }[]
+  airDefenses: (RegionalAirDefense & { region: string })[]
+  strategicHistory: { id: string; kind: 'Bombardment' | 'NuclearUse'; on: string; regionId: string; region: string; country: string;
+    airRaid: { committed: number; intercepted: number; reached: number; defenseLevel: number } | null }[]
   civilianImpacts: { regionId: string; weightedDays: number; battleIds: string[]; lastExposure: number;
     lastSettledMonth: string | null; lastCauseId: string | null }[]
   displacement: { originRegionId: string; hostRegionId: string; away: number;
@@ -805,7 +814,7 @@ export interface BattleDay {
   participation: { countryId: string; side: 'A' | 'B'; allocatedShare: number; readiness: number; morale: number; actorName: string | null; deployedPersonnel: number | null }[] | null
   calculation: { previousScore: number; participation: number; readiness: number; morale: number; exhaustion: number;
     noise: number; availability: number; baseChange: number; difference: number; standingAvailability: number | null;
-    equipmentAdjustment: number; equipment: { category: string; opposingCategory: string | null; sideA: number; sideB: number; adjustment: number }[] | null;
+    equipmentAdjustment: number; equipment: { category: EquipmentCategory; opposingCategory: EquipmentCategory | null; sideA: number; sideB: number; adjustment: number }[] | null;
     accessRestrictions: { id: string; from: string; until: string; factor: number; reason: string }[] | null } | null
 }
 

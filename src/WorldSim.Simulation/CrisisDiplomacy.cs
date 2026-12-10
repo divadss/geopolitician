@@ -26,17 +26,32 @@ internal sealed class CrisisDiplomacy(HistoricalWorld? history, SecurityDefiniti
     public bool IsGuaranteeBoundary(DateOnly date) => (definition.Guarantees ?? [])
         .Any(guarantee => guarantee.Since == date || guarantee.Until == date);
 
-    public DisputeState Review(DisputeState dispute, DateOnly date)
+    public DisputeState ReactToNuclearIncident(DisputeState dispute, string actor, DateOnly date)
+    {
+        const double relationshipLoss = 25;
+        var updated = dispute.SideA == actor
+            ? dispute with { AttitudeB = Math.Max(-100, dispute.AttitudeB - relationshipLoss) }
+            : dispute with { AttitudeA = Math.Max(-100, dispute.AttitudeA - relationshipLoss) };
+        return Review(updated, date, refreshToday: true);
+    }
+
+    public DisputeState Review(DisputeState dispute, DateOnly date, bool refreshToday = false)
     {
         var reviews = dispute.Escalation ?? [];
         var previous = reviews.IsEmpty ? null : reviews[^1];
         var domestic = dispute.DomesticOpposition is not null;
         var first = Assess(dispute.SideA, dispute.SideB, dispute.AttitudeA, date, previous?.ViewedByA, domestic);
         var second = Assess(dispute.SideB, dispute.SideA, dispute.AttitudeB, date, previous?.ViewedByB, domestic);
-        if (previous?.On == date) return dispute;
+        if (previous?.On == date)
+            return !refreshToday ? dispute : dispute with { Escalation = reviews.SetItem(reviews.Length - 1, new(date,
+                first with { Change = Difference(first, previous.ViewedByA) },
+                second with { Change = Difference(second, previous.ViewedByB) })) };
         if (first.Change == 0 && second.Change == 0 && first.Reason == previous?.ViewedByA.Reason &&
             second.Reason == previous?.ViewedByB.Reason) return dispute;
         return dispute with { Escalation = reviews.Add(new(date, first, second)) };
+
+        static double? Difference(EscalationAssessment updated, EscalationAssessment earlier) =>
+            earlier.Change is { } change ? Math.Round(change + updated.Risk - earlier.Risk, 2) : null;
     }
 
     private EscalationAssessment Assess(string observer, string counterpart, double attitude, DateOnly date,
