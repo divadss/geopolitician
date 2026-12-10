@@ -1,0 +1,614 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-boundaries",
+  "batch_id": "psx-west-bank-redeployment-1999-2000",
+  "state": "ready",
+  "summary": "Skutečné převody mezi oblastmi A, B a C na Západním břehu od září 1999 do března 2000, orientační podíly k 1. lednu 2000 a doložené zahájení jižního průchodu.",
+  "sources": [
+    {
+      "id": "escwa-2000",
+      "publisher": "United Nations Economic and Social Commission for Western Asia",
+      "title": "A/55/84–E/2000/16: Economic and social repercussions of the Israeli occupation on the living conditions of the Palestinian people",
+      "url": "https://digitallibrary.un.org/record/418467/files/A_55_84_E_2000_16-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-06-14"
+    },
+    {
+      "id": "unrwa-1999-2000",
+      "publisher": "United Nations Relief and Works Agency for Palestine Refugees in the Near East",
+      "title": "A/55/13: Report of the Commissioner-General, 1 July 1999–30 June 2000",
+      "url": "https://digitallibrary.un.org/record/424945/files/A_55_13-EN.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "sharm-1999",
+      "publisher": "Government of the State of Israel and Palestine Liberation Organization",
+      "title": "Sharm el-Sheikh Memorandum",
+      "url": "https://www.peaceagreements.org/media/documents/ag587_55e0304bd2947.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Signed 4 September 1999, PA-X agreement 587"
+    },
+    {
+      "id": "oslo-annex-i",
+      "publisher": "Government of the State of Israel and Palestine Liberation Organization",
+      "title": "Israeli-Palestinian Interim Agreement, Annex I: Protocol Concerning Redeployment and Security Arrangements",
+      "url": "https://www.peaceagreements.org/media/documents/ag983_55f15c2c3e29c.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Signed 28 September 1995, PA-X agreement 983"
+    },
+    {
+      "id": "safe-passage-1999",
+      "publisher": "Government of the State of Israel and Palestine Liberation Organization",
+      "title": "Protocol Concerning Safe Passage between the West Bank and the Gaza Strip",
+      "url": "https://www.peaceagreements.org/media/documents/ag501_55e433d40319a.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Signed 5 October 1999, PA-X agreement 501"
+    }
+  ],
+  "records": [
+    {
+      "id": "west-bank-sharm-implementation-a-planned-date",
+      "record_set": "west-bank-sharm-implementation-a",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.transfer-planned-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-09-05",
+        "end": "1999-09-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-09-05",
+      "citations": [
+        {
+          "source_id": "sharm-1999",
+          "locator": "paragraph 2(a)"
+        }
+      ]
+    },
+    {
+      "id": "west-bank-sharm-implementation-a-c-to-b",
+      "record_set": "west-bank-sharm-implementation-a",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.transfer-implemented-share",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-10",
+        "end": "1999-09-13",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 7,
+      "unit": "percent_of_West_Bank",
+      "citations": [
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed pp. 2–3, paragraph 4"
+        },
+        {
+          "source_id": "sharm-1999",
+          "locator": "paragraph 2(a)"
+        }
+      ],
+      "notes": "OSN uvádí skutečný převod z oblasti C do oblasti B. Podíl vyjadřuje procenta území Západního břehu. Geometrie převáděné plochy a výpočet územního jmenovatele vyžadují mapový podklad."
+    },
+    {
+      "id": "west-bank-sharm-implementation-b-planned-date",
+      "record_set": "west-bank-sharm-implementation-b",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.transfer-planned-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-11-15",
+        "end": "1999-11-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-11-15",
+      "citations": [
+        {
+          "source_id": "sharm-1999",
+          "locator": "paragraph 2(b)"
+        }
+      ]
+    },
+    {
+      "id": "west-bank-sharm-implementation-b-c-to-b",
+      "record_set": "west-bank-sharm-implementation-b",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.transfer-implemented-share",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-20",
+        "end": "2000-01-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "percent_of_West_Bank",
+      "citations": [
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed pp. 2–3, paragraph 4"
+        },
+        {
+          "source_id": "sharm-1999",
+          "locator": "paragraph 2(b)"
+        }
+      ],
+      "notes": "OSN uvádí skutečný převod z oblasti C do oblasti B. Podíl vyjadřuje procenta území Západního břehu. Geometrie převáděné plochy a výpočet územního jmenovatele vyžadují mapový podklad."
+    },
+    {
+      "id": "west-bank-sharm-implementation-b-b-to-a",
+      "record_set": "west-bank-sharm-implementation-b",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.transfer-implemented-share",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-20",
+        "end": "2000-01-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "percent_of_West_Bank",
+      "citations": [
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed pp. 2–3, paragraph 4"
+        },
+        {
+          "source_id": "sharm-1999",
+          "locator": "paragraph 2(b)"
+        }
+      ],
+      "notes": "OSN uvádí skutečný převod z oblasti B do oblasti A. Podíl vyjadřuje procenta území Západního břehu. Geometrie převáděné plochy a výpočet územního jmenovatele vyžadují mapový podklad."
+    },
+    {
+      "id": "west-bank-sharm-implementation-c-planned-date",
+      "record_set": "west-bank-sharm-implementation-c",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.transfer-planned-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-20",
+        "end": "2000-01-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-01-20",
+      "citations": [
+        {
+          "source_id": "sharm-1999",
+          "locator": "paragraph 2(c)"
+        }
+      ]
+    },
+    {
+      "id": "west-bank-sharm-implementation-c-b-to-a",
+      "record_set": "west-bank-sharm-implementation-c",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.transfer-implemented-share",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-21",
+        "end": "2000-03-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5.1,
+      "unit": "percent_of_West_Bank",
+      "citations": [
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed pp. 2–3, paragraph 4"
+        },
+        {
+          "source_id": "sharm-1999",
+          "locator": "paragraph 2(c)"
+        }
+      ],
+      "notes": "OSN uvádí skutečný převod z oblasti B do oblasti A. Podíl vyjadřuje procenta území Západního břehu. Geometrie převáděné plochy a výpočet územního jmenovatele vyžadují mapový podklad."
+    },
+    {
+      "id": "west-bank-sharm-implementation-c-c-to-a",
+      "record_set": "west-bank-sharm-implementation-c",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.transfer-implemented-share",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-21",
+        "end": "2000-03-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "percent_of_West_Bank",
+      "citations": [
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed pp. 2–3, paragraph 4"
+        },
+        {
+          "source_id": "sharm-1999",
+          "locator": "paragraph 2(c)"
+        }
+      ],
+      "notes": "OSN uvádí skutečný převod z oblasti C do oblasti A. Podíl vyjadřuje procenta území Západního břehu. Geometrie převáděné plochy a výpočet územního jmenovatele vyžadují mapový podklad."
+    },
+    {
+      "id": "west-bank-sharm-implementation-c-cabinet-approval",
+      "record_set": "west-bank-sharm-implementation-c",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.transfer-approval-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-19",
+        "end": "2000-03-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-03-19",
+      "citations": [
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed pp. 2–3, paragraph 4"
+        }
+      ]
+    },
+    {
+      "id": "west-bank-sharm-implementation-c-effective-date",
+      "record_set": "west-bank-sharm-implementation-c",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.transfer-implemented-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-21",
+        "end": "2000-03-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-03-21",
+      "citations": [
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed pp. 2–3, paragraph 4"
+        },
+        {
+          "source_id": "unrwa-1999-2000",
+          "locator": "paragraph 11, final sentences"
+        }
+      ]
+    },
+    {
+      "id": "west-bank-post-march-share-a",
+      "record_set": "west-bank-post-march-share",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.area-a.reported-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-06-30",
+        "end": "2000-06-30",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 18,
+      "unit": "percent_of_West_Bank",
+      "citations": [
+        {
+          "source_id": "unrwa-1999-2000",
+          "locator": "paragraph 11, final sentences"
+        }
+      ],
+      "notes": "Zpráva UNRWA za období 1. července 1999 až 30. června 2000 uvádí přibližný podíl po březnovém převodu."
+    },
+    {
+      "id": "west-bank-post-march-share-b",
+      "record_set": "west-bank-post-march-share",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.area-b.reported-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-06-30",
+        "end": "2000-06-30",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 25,
+      "unit": "percent_of_West_Bank",
+      "citations": [
+        {
+          "source_id": "unrwa-1999-2000",
+          "locator": "paragraph 11, final sentences"
+        }
+      ],
+      "notes": "Zpráva UNRWA za období 1. července 1999 až 30. června 2000 uvádí přibližný podíl po březnovém převodu."
+    },
+    {
+      "id": "west-bank-post-march-share-c",
+      "record_set": "west-bank-post-march-share",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.area-c.reported-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-06-14",
+        "end": "2000-06-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 60,
+      "unit": "percent_of_West_Bank",
+      "citations": [
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed p. 3, paragraph 6"
+        }
+      ],
+      "notes": "Podíl uvádí ESCWA ve zprávě z 14. června. Po sečtení s přibližnými podíly A a B od UNRWA nevychází jednotný územní součet. Přesná územní základna obou zpráv vyžaduje ověření."
+    },
+    {
+      "id": "west-bank-opening-shares-a",
+      "record_set": "west-bank-opening-shares",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.area-a.opening-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 9.9,
+      "unit": "percent_of_West_Bank",
+      "citations": [
+        {
+          "source_id": "unrwa-1999-2000",
+          "locator": "paragraph 11, final sentences"
+        },
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed pp. 2–3, paragraph 4"
+        }
+      ],
+      "estimation": {
+        "search": "Přibližné součty UNRWA po březnovém převodu a datované změny podle ESCWA. Ověřený dobový polygon k 1. lednu 2000 chybí.",
+        "method": "18 − 2 − 5,1 − 1 = 9,9 %",
+        "assumptions": [
+          "Převody a podíly mají společný územní jmenovatel. Během ledna až června nejsou v použitých zprávách pro výpočet zachyceny další převody mezi A, B a C.",
+          "Základ UNRWA je přibližný, uvedené desetiny zachovávají vstupní hodnoty ve výpočtu."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Orientační podíl vypočtený zpětně. Přesnost hranic a územní základna nejsou ověřené."
+    },
+    {
+      "id": "west-bank-opening-shares-b",
+      "record_set": "west-bank-opening-shares",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.area-b.opening-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 29.1,
+      "unit": "percent_of_West_Bank",
+      "citations": [
+        {
+          "source_id": "unrwa-1999-2000",
+          "locator": "paragraph 11, final sentences"
+        },
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed pp. 2–3, paragraph 4"
+        }
+      ],
+      "estimation": {
+        "search": "Přibližné součty UNRWA po březnovém převodu a datované změny podle ESCWA. Ověřený dobový polygon k 1. lednu 2000 chybí.",
+        "method": "25 − 3 + 2 + 5,1 = 29,1 %",
+        "assumptions": [
+          "Převody a podíly mají společný územní jmenovatel. Během ledna až června nejsou v použitých zprávách pro výpočet zachyceny další převody mezi A, B a C.",
+          "Základ UNRWA je přibližný, uvedené desetiny zachovávají vstupní hodnoty ve výpočtu."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Orientační podíl vypočtený zpětně. Přesnost hranic a územní základna nejsou ověřené."
+    },
+    {
+      "id": "west-bank-opening-shares-c",
+      "record_set": "west-bank-opening-shares",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.area-c.opening-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "unrwa-1999-2000",
+          "locator": "paragraph 11, final sentences"
+        },
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed pp. 2–3, paragraph 4"
+        },
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed p. 3, paragraph 6"
+        }
+      ],
+      "notes": "Dopočet do 100 % z přibližných podílů UNRWA dává po březnu okolo 57 %, zatímco červnová zpráva ESCWA uvádí 60 %. Přesná územní základna a zahrnutí dalších statusů zůstávají otevřené."
+    },
+    {
+      "id": "west-bank-opening-shares-geometry",
+      "record_set": "west-bank-opening-shares",
+      "subject": {
+        "kind": "region",
+        "id": "PS-WBK",
+        "source_label": "West Bank, areas A/B/C",
+        "mapping": "partial"
+      },
+      "metric": "boundary.opening-adm1-geometry",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "oslo-annex-i",
+          "locator": "Annex I, Article I(2), Article V(2) and references to Map No. 1"
+        },
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed pp. 2–3, paragraph 4"
+        }
+      ],
+      "notes": "Text dohody odkazuje na mapu č. 1. Otevřený textový exemplář ji neobsahuje. Zpráva ESCWA uvádí rozsah a data změn v procentech. Geometrie shodná s lednem 2000 a práva k jejímu využití vyžadují samostatný pramen."
+    },
+    {
+      "id": "psx-southern-safe-passage-signed",
+      "record_set": "psx-southern-safe-passage",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "West Bank and Gaza Strip, interim territorial unit",
+        "mapping": "partial"
+      },
+      "metric": "territorial-administration.safe-passage-protocol-signed",
+      "period": {
+        "kind": "event",
+        "start": "1999-10-05",
+        "end": "1999-10-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-10-05",
+      "citations": [
+        {
+          "source_id": "safe-passage-1999",
+          "locator": "heading and signatures"
+        }
+      ]
+    },
+    {
+      "id": "psx-southern-safe-passage-opened",
+      "record_set": "psx-southern-safe-passage",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "West Bank and Gaza Strip, interim territorial unit",
+        "mapping": "partial"
+      },
+      "metric": "territorial-administration.southern-safe-passage-opened",
+      "period": {
+        "kind": "event",
+        "start": "1999-10-25",
+        "end": "1999-10-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-10-25",
+      "citations": [
+        {
+          "source_id": "escwa-2000",
+          "locator": "printed p. 10, paragraph 50"
+        }
+      ],
+      "notes": "Zpráva OSN uvádí den zahájení provozu jižního průchodu mezi Gazou a Západním břehem. Provoz podléhal dohodnutým podmínkám."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové mapy všech tří uplatněných etap a doklad k licenci. Prověřit územní jmenovatel a příslušnost vyloučených oblastí v součtech OSN.",
+    "Dohledat účinnost pro jednotlivé obce, skutečné provozní časové omezení jižního průchodu a datum konce provozu."
+  ]
+}
