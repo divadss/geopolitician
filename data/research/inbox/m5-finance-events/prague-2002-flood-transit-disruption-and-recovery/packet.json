@@ -1,0 +1,1739 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-finance-events",
+  "batch_id": "prague-2002-flood-transit-disruption-and-recovery",
+  "state": "ready",
+  "summary": "Primární výroční zprávy dopravce za roky 2001–2003 dokládají výchozí objemy a obnovu pražské dopravy po povodni. Vykázaná místní přeprava je oddělena od výkonů vnějších pásem, výdajů a pojistného plnění.",
+  "sources": [
+    {
+      "id": "dpp-annual-2001",
+      "publisher": "Dopravní podnik hl. m. Prahy",
+      "title": "Výroční zpráva 2001",
+      "url": "https://www.dpp.cz/cs/data/V%C3%BDro%C4%8Dn%C3%AD%20zpr%C3%A1vy/DPP_VYROCNI_ZPRAVA_2001.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "dpp-annual-2002",
+      "publisher": "Dopravní podnik hl. m. Prahy",
+      "title": "Výroční zpráva 2002",
+      "url": "https://www.dpp.cz/cs/data/V%C3%BDro%C4%8Dn%C3%AD%20zpr%C3%A1vy/DPP_VYROCNI_ZPRAVA_2002.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "dpp-annual-2003",
+      "publisher": "Dopravní podnik hl. m. Prahy",
+      "title": "Výroční zpráva 2003",
+      "url": "https://www.dpp.cz/cs/data/V%C3%BDro%C4%8Dn%C3%AD%20zpr%C3%A1vy/DPP_VYROCNI_ZPRAVA_2003.pdf",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-prague-transit-flood-2002-flood-days",
+      "record_set": "cze-prague-transit-flood-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.local-impact-period",
+      "period": {
+        "kind": "interval",
+        "start": "2002-08-12",
+        "end": "2002-08-14",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "Chronologie, 12.–14. srpna; Doprava, provoz metra, s. 17"
+        }
+      ],
+      "notes": "Období srpnového zasažení Prahy podle ročenky městského dopravce."
+    },
+    {
+      "id": "cze-prague-transit-flood-2002-fare-waiver",
+      "record_set": "cze-prague-transit-flood-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare-waiver",
+      "period": {
+        "kind": "interval",
+        "start": "2002-08-14",
+        "end": "2002-08-25",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 34, Tarif a tržby z jízdného"
+        }
+      ],
+      "notes": "Bezplatná přeprava městskou hromadnou dopravou vyhlášená při povodni."
+    },
+    {
+      "id": "cze-prague-transit-flood-2002-metro-line-c",
+      "record_set": "cze-prague-transit-flood-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit-restoration-date.metro-line-c",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-18",
+        "end": "2002-11-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-11-18",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 17, Doprava, Metro"
+        }
+      ],
+      "notes": "Obnoven provoz celé trasy C."
+    },
+    {
+      "id": "cze-prague-transit-flood-2002-metro-line-a",
+      "record_set": "cze-prague-transit-flood-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit-restoration-date.metro-line-a",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-21",
+        "end": "2002-12-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-21",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 17, Doprava, Metro"
+        }
+      ],
+      "notes": "Obnoven průjezd na trase A. Podle ročenky za rok 2003 se dvě stanice na této trase otevřely až v lednu 2003."
+    },
+    {
+      "id": "cze-prague-transit-flood-2002-metro-line-b-central-section",
+      "record_set": "cze-prague-transit-flood-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit-restoration-date.metro-line-b-central-section",
+      "period": {
+        "kind": "event",
+        "start": "2003-02-17",
+        "end": "2003-02-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-02-17",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "Chronologie, 17. února"
+        }
+      ],
+      "notes": "Obnoven průjezd středním úsekem B. Některé stanice zůstávaly zavřené."
+    },
+    {
+      "id": "cze-prague-transit-flood-2002-metro-network",
+      "record_set": "cze-prague-transit-flood-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit-restoration-date.metro-network",
+      "period": {
+        "kind": "event",
+        "start": "2003-03-22",
+        "end": "2003-03-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-03-22",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "Chronologie, 22. března"
+        }
+      ],
+      "notes": "Podle dopravce se otevřením posledních opravovaných stanic vrátil provoz metra do rozsahu před povodní."
+    },
+    {
+      "id": "cze-prague-transit-flood-2002-tram-karlin-chronology",
+      "record_set": "cze-prague-transit-flood-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit-restoration-date.tram-karlin-chronology",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-12",
+        "end": "2003-09-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-09-12",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "Chronologie, 12. září"
+        }
+      ],
+      "notes": "Chronologie uvádí návrat tramvají v Karlíně 12. září. Dopravní oddíl uvádí začátek jízdy 13. září."
+    },
+    {
+      "id": "cze-prague-transit-flood-2002-tram-karlin-service-section",
+      "record_set": "cze-prague-transit-flood-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit-restoration-date.tram-karlin-service-section",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-13",
+        "end": "2003-09-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-09-13",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 18, Doprava, tramvajový provoz v Karlíně"
+        }
+      ],
+      "notes": "Dopravní oddíl uvádí, že od 13. září jezdily soupravy. Chronologie stejné zprávy uvádí 12. září."
+    },
+    {
+      "id": "cze-prague-transit-flood-2002-metro-network-restoration-days",
+      "record_set": "cze-prague-transit-flood-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit.metro-network-restoration-days",
+      "period": {
+        "kind": "interval",
+        "start": "2002-08-12",
+        "end": "2003-03-22",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 222,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "Chronologie, místní období povodně 12.–14. srpna"
+        },
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "Chronologie, obnova k datu 2003-03-22"
+        }
+      ],
+      "notes": "Rozdíl mezi počátkem zásahu Prahy 12. srpna a obnovením provozu celé sítě metra. Počítáno jako rozdíl kalendářních dat."
+    },
+    {
+      "id": "cze-prague-transit-flood-2002-metro-core-line-b-restoration-days",
+      "record_set": "cze-prague-transit-flood-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit.metro-core-line-b-restoration-days",
+      "period": {
+        "kind": "interval",
+        "start": "2002-08-12",
+        "end": "2003-02-17",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 189,
+      "unit": "days",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "Chronologie, místní období povodně 12.–14. srpna"
+        },
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "Chronologie, obnova k datu 2003-02-17"
+        }
+      ],
+      "notes": "Rozdíl mezi počátkem zásahu Prahy a obnovením průjezdu středním úsekem trasy B. Počítáno jako rozdíl kalendářních dat."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-vehicle-kilometres-metro",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40354.0,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročník 2001 výslovně vylučuje také náhradní autobusovou a smluvní dopravu. Lanová dráha je samostatně."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-vehicle-kilometres-electric-rail",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.electric-rail",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 45874.0,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročník 2001 výslovně vylučuje také náhradní autobusovou a smluvní dopravu. Lanová dráha je samostatně."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-vehicle-kilometres-bus",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.bus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 62352.0,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročník 2001 výslovně vylučuje také náhradní autobusovou a smluvní dopravu. Lanová dráha je samostatně."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-vehicle-kilometres-funicular",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.funicular",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18.86,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročník 2001 výslovně vylučuje také náhradní autobusovou a smluvní dopravu. Lanová dráha je samostatně."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-vehicle-kilometres-all-modes",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 148598.86,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročník 2001 výslovně vylučuje také náhradní autobusovou a smluvní dopravu. Lanová dráha je samostatně."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-capacity-kilometres-metro",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7132399.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročník 2001 výslovně vylučuje také náhradní autobusovou a smluvní dopravu. Lanová dráha je samostatně."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-capacity-kilometres-electric-rail",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.electric-rail",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5305852.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročník 2001 výslovně vylučuje také náhradní autobusovou a smluvní dopravu. Lanová dráha je samostatně."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-capacity-kilometres-bus",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.bus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5054091.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročník 2001 výslovně vylučuje také náhradní autobusovou a smluvní dopravu. Lanová dráha je samostatně."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-capacity-kilometres-funicular",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.funicular",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1886.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročník 2001 výslovně vylučuje také náhradní autobusovou a smluvní dopravu. Lanová dráha je samostatně."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-capacity-kilometres-all-modes",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17494228.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročník 2001 výslovně vylučuje také náhradní autobusovou a smluvní dopravu. Lanová dráha je samostatně."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-passenger-journeys-metro",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 442448,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-passenger-journeys-electric-rail",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.electric-rail",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 332488,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-passenger-journeys-bus-including-outer",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.bus-including-outer",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 329403,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-passenger-journeys-all-modes",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1104339,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-passenger-journeys-city-p0",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.city-p0",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1085496,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2001-passenger-journeys-outer-zones",
+      "record_set": "dpp-prague-flood-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.outer-zones",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18843,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "s. 87, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-vehicle-kilometres-metro",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 35581.0,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-vehicle-kilometres-electric-rail",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.electric-rail",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 49883.0,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-vehicle-kilometres-bus",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.bus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 65653.0,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-vehicle-kilometres-all-modes",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 151117.0,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-capacity-kilometres-metro",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6443280.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-capacity-kilometres-electric-rail",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.electric-rail",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5733222.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-capacity-kilometres-bus",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.bus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5342516.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-capacity-kilometres-all-modes",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17519018.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-passenger-journeys-metro",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 416516,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-passenger-journeys-electric-rail",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.electric-rail",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 358079,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-passenger-journeys-bus-including-outer",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.bus-including-outer",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 341014,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-passenger-journeys-all-modes",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1115609,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-passenger-journeys-city-p0",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.city-p0",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1096384,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-passenger-journeys-outer-zones",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.outer-zones",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19225,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-replacement-bus-vehicle-kilometres",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.replacement-bus.vehicle-kilometres",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 850,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Externí náhradní autobusová doprava zahrnutá ve výkonech elektrických drah."
+    },
+    {
+      "id": "dpp-prague-flood-service-2002-replacement-bus-capacity-kilometres",
+      "record_set": "dpp-prague-flood-service-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.replacement-bus.capacity-kilometres",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59523,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Externí náhradní autobusová doprava zahrnutá ve výkonech elektrických drah."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-vehicle-kilometres-metro",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40181.0,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-vehicle-kilometres-electric-rail",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.electric-rail",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 47777.0,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-vehicle-kilometres-bus",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.bus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 64956.0,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-vehicle-kilometres-all-modes",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.vehicle-kilometres.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 152914.0,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní vozové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-capacity-kilometres-metro",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7290246.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-capacity-kilometres-electric-rail",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.electric-rail",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5458558.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-capacity-kilometres-bus",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.bus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5261459.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-capacity-kilometres-all-modes",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.regular.capacity-kilometres.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18010263.0,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Provozní místové kilometry podle statistické přílohy dopravce. Ročníky 2002 a 2003 vylučují nepravidelné a režijní jízdy. Elektrické dráhy zahrnují lanovku a vykázanou externí náhradní autobusovou dopravu."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-passenger-journeys-metro",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 458642,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-passenger-journeys-electric-rail",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.electric-rail",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 334949,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-passenger-journeys-bus-including-outer",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.bus-including-outer",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 337197,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-passenger-journeys-all-modes",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1130788,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-passenger-journeys-city-p0",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.city-p0",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1108367,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-passenger-journeys-outer-zones",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operator.passenger-journeys.outer-zones",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22421,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Vykázaný počet přeprav Dopravního podniku. Opakované cesty jedné osoby se počítají samostatně. Rozlišena oblast P+0 a vnější pásma."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-replacement-bus-vehicle-kilometres",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.replacement-bus.vehicle-kilometres",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1136,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Externí náhradní autobusová doprava zahrnutá ve výkonech elektrických drah."
+    },
+    {
+      "id": "dpp-prague-flood-service-2003-replacement-bus-capacity-kilometres",
+      "record_set": "dpp-prague-flood-service-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.replacement-bus.capacity-kilometres",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 79505,
+      "unit": "thousand_passenger_place_km",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 75, Údaje o dopravních a přepravních výkonech"
+        }
+      ],
+      "notes": "Externí náhradní autobusová doprava zahrnutá ve výkonech elektrických drah."
+    },
+    {
+      "id": "dpp-prague-flood-finance-2002-flood-insurance-received",
+      "record_set": "dpp-prague-flood-finance-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit.finance.flood-insurance-received",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 900000,
+      "unit": "CZK_thousands_current",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 33, finanční situace v průběhu roku 2002"
+        }
+      ],
+      "notes": "Přijaté pojistné plnění na povodňové škody."
+    },
+    {
+      "id": "dpp-prague-flood-finance-2002-extraordinary-profit-loss",
+      "record_set": "dpp-prague-flood-finance-2002",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit.finance.extraordinary-profit-loss",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -2157221,
+      "unit": "CZK_thousands_current",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2002",
+          "locator": "s. 33 a výkaz zisku a ztráty, mimořádný výsledek"
+        }
+      ],
+      "notes": "Záporný mimořádný účetní výsledek po zaúčtování nákladů a výnosů z povodní."
+    },
+    {
+      "id": "dpp-prague-flood-finance-2003-metro-repairs-state-budget",
+      "record_set": "dpp-prague-flood-finance-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit.finance.metro-repairs-state-budget",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2800000,
+      "unit": "CZK_thousands_current",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 33, finanční situace v průběhu roku 2003"
+        }
+      ],
+      "notes": "Zdroje státního rozpočtu na opravu metra podle dopravce."
+    },
+    {
+      "id": "dpp-prague-flood-finance-2003-metro-repairs-city-budget",
+      "record_set": "dpp-prague-flood-finance-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit.finance.metro-repairs-city-budget",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1540000,
+      "unit": "CZK_thousands_current",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 33, finanční situace v průběhu roku 2003"
+        }
+      ],
+      "notes": "Zdroje rozpočtu hlavního města na opravu metra podle dopravce."
+    },
+    {
+      "id": "dpp-prague-flood-finance-2003-metro-repairs-solidarity-fund",
+      "record_set": "dpp-prague-flood-finance-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha, výkony Dopravního podniku hl. m. Prahy",
+        "mapping": "exact"
+      },
+      "metric": "disaster.flood.transit.finance.metro-repairs-solidarity-fund",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 746000,
+      "unit": "CZK_thousands_current",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2003",
+          "locator": "s. 33, finanční situace v průběhu roku 2003"
+        }
+      ],
+      "notes": "Zdroje Fondu solidarity na opravu metra podle dopravce. Jde o výdaj v Praze v rámci financování, které se vykazuje také za celou zemi."
+    }
+  ],
+  "open_questions": [
+    "Dohledat denní či měsíční přepravní objemy a odlišit změny tarifů a ostatní události mimo povodeň.",
+    "Ověřit rozpor 12. a 13. září 2003 mezi chronologií a oddílem Doprava ohledně obnovení tramvajového provozu v Karlíně.",
+    "Pro srovnání let 2001–2003 zachovat změnu započtení externí náhradní autobusové dopravy ve vozových a místových kilometrech.",
+    "Ověřit výdajovou uzávěrku oprav ve všech letech a její vztah k přijatému pojistnému a pomoci EU."
+  ]
+}
