@@ -1,5 +1,5 @@
 task_id	status	updated_on	batches	completed	remaining
-m4-agreements	open	2026-12-10	-	-	-
+m4-agreements	partial	2026-12-10	inbox/m4-agreements/ethiopia-eritrea-1999-2002/packet.json	Etiopie–Eritrea: jednání OAU, právní účinnost a signatáři, kroky UNMEE, dočasná správa, návrat obyvatel a komise.	Doplnit DR Kongo, Sierra Leone a Angolu. Pro dočasnou zónu ověřit správu po obcích, text dubnového protokolu a pozdější kroky UNMEE.
 m4-wto	partial	2026-12-10	inbox/m4-wto/chn-tpkm-accessions-2001-2002/packet.json;inbox/m4-wto/ds202-ds214-2000-2003/packet.json	Čína a Chinese Taipei: ověřené přístupy a čísla protokolů. DS202 a DS214: časové osy, komodity, historický výsledek a proklamované sazby DS202.	Ověřit složení panelu DS202, základní a upravené sazby pro Koreu, kvótu DS214, formální konec DS214 a další vstupy po roce 2000.
 m4-sanctions-aid	open	2026-12-10	-	-	-
 m4-humanitarian	open	2026-12-10	-	-	-

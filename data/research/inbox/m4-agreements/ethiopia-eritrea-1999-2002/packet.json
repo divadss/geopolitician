@@ -1,0 +1,1000 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-agreements",
+  "batch_id": "ethiopia-eritrea-1999-2002",
+  "state": "ready",
+  "summary": "Proces OAU, dohody z Alžíru, dočasná bezpečnostní zóna, mandát UNMEE a doložené kroky civilní správy a arbitráže.",
+  "sources": [
+    {
+      "id": "oau-modalities",
+      "publisher": "Organisation of African Unity (archived by PA-X, University of Edinburgh)",
+      "title": "Modalities for the Implementation of the OAU Framework Agreement on the Settlement of the Dispute Between Ethiopia and Eritrea",
+      "url": "https://www.peaceagreements.org/media/documents/ag1290_570b7da5c573f.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "unts-2138",
+      "publisher": "United Nations Treaty Series",
+      "title": "UNTS vol. 2138, Nos. I-37273 and I-37274",
+      "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%202138/v2138.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Vol. 2138, pp. 85–88, 93–100"
+    },
+    {
+      "id": "un-4181",
+      "publisher": "United Nations Security Council",
+      "title": "S/PV.4181 — Security Council, 4181st meeting",
+      "url": "https://digitallibrary.un.org/record/419691/files/S_PV.4181-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-07-31"
+    },
+    {
+      "id": "un-1320",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1320 (2000)",
+      "url": "https://digitallibrary.un.org/record/422493/files/S_RES_1320%282000%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-09-15"
+    },
+    {
+      "id": "un-1344",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1344 (2001)",
+      "url": "https://digitallibrary.un.org/record/435297/files/S_RES_1344%282001%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-03-15"
+    },
+    {
+      "id": "un-1398",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1398 (2002)",
+      "url": "https://digitallibrary.un.org/record/459875/files/S_RES_1398%282002%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-03-15"
+    },
+    {
+      "id": "un-608",
+      "publisher": "United Nations Secretary-General (archived by Permanent Court of Arbitration)",
+      "title": "S/2001/608 — Progress report of the Secretary-General on Ethiopia and Eritrea",
+      "url": "https://pcacases.com/web/sendAttach/816",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-06-19"
+    },
+    {
+      "id": "algiers",
+      "publisher": "Governments of Ethiopia and Eritrea (archived by Permanent Court of Arbitration)",
+      "title": "Agreement of 12 December 2000 between the Governments of Ethiopia and Eritrea",
+      "url": "https://pcacases.com/web/sendAttach/786",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ee-boundary",
+      "publisher": "Permanent Court of Arbitration",
+      "title": "Eritrea-Ethiopia Boundary Commission",
+      "url": "https://pca-cpa.org/en/cases/99/",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ee-claims",
+      "publisher": "Permanent Court of Arbitration",
+      "title": "Eritrea-Ethiopia Claims Commission",
+      "url": "https://pca-cpa.org/en/cases/71/",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "oau-modalities-1999-submitted",
+      "record_set": "oau-modalities-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "oau-modalities-1999",
+        "source_label": "Modalities for the Implementation of the OAU Framework Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.submission-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-12",
+        "end": "1999-07-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-07-12",
+      "citations": [
+        {
+          "source_id": "oau-modalities",
+          "locator": "p. 1, parenthetical introduction"
+        }
+      ]
+    },
+    {
+      "id": "oau-modalities-1999-civil-administration",
+      "record_set": "oau-modalities-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "oau-modalities-1999",
+        "source_label": "Modalities for the Implementation of the OAU Framework Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.civil-administration-condition",
+      "period": {
+        "kind": "event",
+        "start": "1999-07-12",
+        "end": "1999-07-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Modalities for restoring civilian administration and the population in the affected territories were to be worked out after cessation of hostilities.",
+      "citations": [
+        {
+          "source_id": "oau-modalities",
+          "locator": "p. 1, paragraph 5"
+        }
+      ]
+    },
+    {
+      "id": "oau-modalities-1999-summit-endorsement",
+      "record_set": "oau-modalities-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "oau-modalities-1999",
+        "source_label": "Modalities for the Implementation of the OAU Framework Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.endorsement-period",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-12",
+        "end": "1999-07-14",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "35th ordinary session of the OAU Assembly of Heads of State and Government",
+      "citations": [
+        {
+          "source_id": "unts-2138",
+          "locator": "No. I-37273, p. 86, preamble"
+        }
+      ],
+      "notes": "Rozmezí zasedání. Přesný den rozhodnutí není v preambuli uveden."
+    },
+    {
+      "id": "algiers-cessation-2000-proximity-talks",
+      "record_set": "algiers-cessation-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ethiopia-eritrea-border",
+        "source_label": "Eritrea–Ethiopia peace process",
+        "mapping": "exact"
+      },
+      "metric": "negotiation.proximity-talks",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-29",
+        "end": "2000-06-10",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Algiers proximity talks convened by the Organisation of African Unity",
+      "citations": [
+        {
+          "source_id": "unts-2138",
+          "locator": "No. I-37273, p. 86, preamble"
+        }
+      ]
+    },
+    {
+      "id": "algiers-cessation-2000-mediator",
+      "record_set": "algiers-cessation-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ethiopia-eritrea-border",
+        "source_label": "Eritrea–Ethiopia peace process",
+        "mapping": "exact"
+      },
+      "metric": "negotiation.mediator",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-29",
+        "end": "2000-06-10",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Algeria, as Chair of the Organisation of African Unity",
+      "citations": [
+        {
+          "source_id": "unts-2138",
+          "locator": "No. I-37273, p. 86, preamble"
+        }
+      ],
+      "notes": "Spojené státy a Evropská unie se účastnily jako partneři OAU."
+    },
+    {
+      "id": "algiers-cessation-2000-document",
+      "record_set": "algiers-cessation-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-cessation-2000",
+        "source_label": "Agreement on Cessation of Hostilities",
+        "mapping": "exact"
+      },
+      "metric": "agreement.registry-number",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-18",
+        "end": "2000-06-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "UNTS I-37273",
+      "citations": [
+        {
+          "source_id": "unts-2138",
+          "locator": "No. I-37273, p. 85"
+        }
+      ]
+    },
+    {
+      "id": "algiers-cessation-2000-signature",
+      "record_set": "algiers-cessation-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-cessation-2000",
+        "source_label": "Agreement on Cessation of Hostilities",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-18",
+        "end": "2000-06-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-06-18",
+      "citations": [
+        {
+          "source_id": "unts-2138",
+          "locator": "No. I-37273, p. 88, signature block"
+        }
+      ]
+    },
+    {
+      "id": "algiers-cessation-2000-effective",
+      "record_set": "algiers-cessation-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-cessation-2000",
+        "source_label": "Agreement on Cessation of Hostilities",
+        "mapping": "exact"
+      },
+      "metric": "agreement.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-18",
+        "end": "2000-06-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-06-18",
+      "citations": [
+        {
+          "source_id": "unts-2138",
+          "locator": "No. I-37273, p. 85 and p. 86, paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "algiers-cessation-2000-ethiopia-signatory",
+      "record_set": "algiers-cessation-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-cessation-2000",
+        "source_label": "Agreement on Cessation of Hostilities",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-18",
+        "end": "2000-06-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Seyoum Mesfin, Minister of Foreign Affairs of Ethiopia",
+      "citations": [
+        {
+          "source_id": "unts-2138",
+          "locator": "No. I-37273, p. 88, signature block"
+        }
+      ]
+    },
+    {
+      "id": "algiers-cessation-2000-eritrea-signatory",
+      "record_set": "algiers-cessation-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-cessation-2000",
+        "source_label": "Agreement on Cessation of Hostilities",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-18",
+        "end": "2000-06-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Haile Weldensae, Minister of Foreign Affairs of Eritrea",
+      "citations": [
+        {
+          "source_id": "unts-2138",
+          "locator": "No. I-37273, p. 88, signature block"
+        }
+      ]
+    },
+    {
+      "id": "algiers-cessation-2000-civilian-restoration",
+      "record_set": "algiers-cessation-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-cessation-2000",
+        "source_label": "Agreement on Cessation of Hostilities",
+        "mapping": "exact"
+      },
+      "metric": "agreement.civil-administration-condition",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-18",
+        "end": "2000-06-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "After UN verification of Ethiopian redeployment, Eritrean civilian administration is to be restored in the affected area in preparation for the return of the population.",
+      "citations": [
+        {
+          "source_id": "unts-2138",
+          "locator": "No. I-37273, p. 87, paragraphs 8–12"
+        }
+      ]
+    },
+    {
+      "id": "algiers-cessation-2000-no-prejudice",
+      "record_set": "algiers-cessation-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-cessation-2000",
+        "source_label": "Agreement on Cessation of Hostilities",
+        "mapping": "exact"
+      },
+      "metric": "agreement.territorial-status-condition",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-18",
+        "end": "2000-06-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ethiopian redeployment is without prejudice to the final status of the contested areas, to be determined through boundary delimitation and demarcation and, if necessary, arbitration.",
+      "citations": [
+        {
+          "source_id": "unts-2138",
+          "locator": "No. I-37273, p. 87, paragraph 10"
+        }
+      ]
+    },
+    {
+      "id": "algiers-cessation-2000-un-document",
+      "record_set": "algiers-cessation-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-cessation-2000",
+        "source_label": "Agreement on Cessation of Hostilities",
+        "mapping": "exact"
+      },
+      "metric": "agreement.un-document-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-18",
+        "end": "2000-06-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "S/2000/601",
+      "citations": [
+        {
+          "source_id": "un-608",
+          "locator": "p. 1, paragraph 2"
+        }
+      ]
+    },
+    {
+      "id": "algiers-peace-2000-signature",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-peace-2000",
+        "source_label": "Agreement between the Governments of Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-12",
+        "end": "2000-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-12-12",
+      "citations": [
+        {
+          "source_id": "algiers",
+          "locator": "p. 6, signature block"
+        }
+      ]
+    },
+    {
+      "id": "algiers-peace-2000-effective",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-peace-2000",
+        "source_label": "Agreement between the Governments of Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "agreement.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-12",
+        "end": "2000-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-12-12",
+      "citations": [
+        {
+          "source_id": "algiers",
+          "locator": "p. 6, article 6(1) and signature block"
+        }
+      ]
+    },
+    {
+      "id": "algiers-peace-2000-ethiopia-signatory",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-peace-2000",
+        "source_label": "Agreement between the Governments of Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-12",
+        "end": "2000-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Meles Zenawi, Prime Minister of Ethiopia",
+      "citations": [
+        {
+          "source_id": "algiers",
+          "locator": "p. 6, signature block"
+        }
+      ]
+    },
+    {
+      "id": "algiers-peace-2000-eritrea-signatory",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-peace-2000",
+        "source_label": "Agreement between the Governments of Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "agreement.signatory",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-12",
+        "end": "2000-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Issaias Afewerki, President of Eritrea",
+      "citations": [
+        {
+          "source_id": "algiers",
+          "locator": "p. 6, signature block"
+        }
+      ]
+    },
+    {
+      "id": "algiers-peace-2000-permanent-cessation",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-peace-2000",
+        "source_label": "Agreement between the Governments of Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "agreement.hostilities-condition",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-12",
+        "end": "2000-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Permanent termination of military hostilities between both parties and full implementation of the June agreement.",
+      "citations": [
+        {
+          "source_id": "algiers",
+          "locator": "p. 1, article 1"
+        }
+      ]
+    },
+    {
+      "id": "algiers-peace-2000-civilian-detainees",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-peace-2000",
+        "source_label": "Agreement between the Governments of Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "agreement.civilian-repatriation-condition",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-12",
+        "end": "2000-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Prompt release and repatriation or return to the last place of residence of all other people detained as a result of the conflict, in cooperation with the ICRC.",
+      "citations": [
+        {
+          "source_id": "algiers",
+          "locator": "pp. 1–2, article 2(2)"
+        }
+      ]
+    },
+    {
+      "id": "algiers-peace-2000-transfer",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-peace-2000",
+        "source_label": "Agreement between the Governments of Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "agreement.civil-administration-condition",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-12",
+        "end": "2000-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The parties ask the UN to help resolve problems arising from any transfer of territorial control, including effects on residents of formerly disputed territory.",
+      "citations": [
+        {
+          "source_id": "algiers",
+          "locator": "p. 4, article 4(16)"
+        }
+      ]
+    },
+    {
+      "id": "algiers-peace-2000-compensation",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-peace-2000",
+        "source_label": "Agreement between the Governments of Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "agreement.compensation-mechanism",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-12",
+        "end": "2000-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The Claims Commission shall arbitrate eligible conflict-related claims for loss, damage or injury resulting from violations of international law. Decisions and monetary awards are binding.",
+      "citations": [
+        {
+          "source_id": "algiers",
+          "locator": "pp. 4–6, article 5(1), (8)–(9), (17)"
+        }
+      ]
+    },
+    {
+      "id": "algiers-peace-2000-document",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-peace-2000",
+        "source_label": "Agreement between the Governments of Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "agreement.registry-number",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-12",
+        "end": "2000-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "UNTS I-37274",
+      "citations": [
+        {
+          "source_id": "unts-2138",
+          "locator": "No. I-37274, p. 93"
+        }
+      ]
+    },
+    {
+      "id": "algiers-peace-2000-un-document",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "agreement",
+        "id": "algiers-peace-2000",
+        "source_label": "Agreement between the Governments of Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "agreement.un-document-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-12",
+        "end": "2000-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "S/2000/1183",
+      "citations": [
+        {
+          "source_id": "un-608",
+          "locator": "p. 8, paragraph 48"
+        }
+      ]
+    },
+    {
+      "id": "algiers-peace-2000-boundary-delimited",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ethiopia-eritrea-border",
+        "source_label": "Eritrea–Ethiopia peace process",
+        "mapping": "exact"
+      },
+      "metric": "boundary.delimitation-decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-04-13",
+        "end": "2002-04-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-04-13",
+      "citations": [
+        {
+          "source_id": "ee-boundary",
+          "locator": "Case overview, paragraph 3"
+        }
+      ],
+      "notes": "Rozhodnutí o průběhu hranice. Fyzická demarkace a skutečná civilní správa mají vlastní chronologii."
+    },
+    {
+      "id": "algiers-peace-2000-demarcation-directions",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ethiopia-eritrea-border",
+        "source_label": "Eritrea–Ethiopia peace process",
+        "mapping": "exact"
+      },
+      "metric": "boundary.demarcation-directions-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-07-08",
+        "end": "2002-07-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-07-08",
+      "citations": [
+        {
+          "source_id": "ee-boundary",
+          "locator": "Case overview, paragraph 4"
+        }
+      ]
+    },
+    {
+      "id": "algiers-peace-2000-claims-filed",
+      "record_set": "algiers-peace-2000",
+      "subject": {
+        "kind": "event",
+        "id": "ethiopia-eritrea-border",
+        "source_label": "Eritrea–Ethiopia peace process",
+        "mapping": "exact"
+      },
+      "metric": "agreement.claims-filing-deadline",
+      "period": {
+        "kind": "event",
+        "start": "2001-12-12",
+        "end": "2001-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-12-12",
+      "citations": [
+        {
+          "source_id": "ee-claims",
+          "locator": "Case overview, paragraph 7 beginning “The Parties filed their claims by 12 December 2001”"
+        }
+      ]
+    },
+    {
+      "id": "unmee-1312-established",
+      "record_set": "unmee-1312",
+      "subject": {
+        "kind": "organization",
+        "id": "unmee",
+        "source_label": "United Nations Mission in Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-07-31",
+        "end": "2000-07-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-07-31",
+      "citations": [
+        {
+          "source_id": "un-4181",
+          "locator": "p. 2, vote and adoption"
+        }
+      ],
+      "notes": "S/RES/1312 (2000). Souhlas s prvotním zřízením mise."
+    },
+    {
+      "id": "unmee-1320-expanded",
+      "record_set": "unmee-1320",
+      "subject": {
+        "kind": "organization",
+        "id": "unmee",
+        "source_label": "United Nations Mission in Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-09-15",
+        "end": "2000-09-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-09-15",
+      "citations": [
+        {
+          "source_id": "un-1320",
+          "locator": "pp. 1–2, operative paragraph 2"
+        }
+      ]
+    },
+    {
+      "id": "unmee-1320-scope",
+      "record_set": "unmee-1320",
+      "subject": {
+        "kind": "organization",
+        "id": "unmee",
+        "source_label": "United Nations Mission in Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.civilian-support",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-15",
+        "end": "2001-03-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Technical assistance for humanitarian mine action and coordination with humanitarian and human rights operations in and adjacent to the Temporary Security Zone.",
+      "citations": [
+        {
+          "source_id": "un-1320",
+          "locator": "p. 2, operative paragraph 2(h)–(i)"
+        }
+      ]
+    },
+    {
+      "id": "unmee-1344-extended",
+      "record_set": "unmee-1344",
+      "subject": {
+        "kind": "organization",
+        "id": "unmee",
+        "source_label": "United Nations Mission in Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.authorized-until",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-15",
+        "end": "2001-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-09-15",
+      "citations": [
+        {
+          "source_id": "un-1344",
+          "locator": "p. 1, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unmee-1398-extended",
+      "record_set": "unmee-1398",
+      "subject": {
+        "kind": "organization",
+        "id": "unmee",
+        "source_label": "United Nations Mission in Ethiopia and Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.authorized-until",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-15",
+        "end": "2002-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-09-15",
+      "citations": [
+        {
+          "source_id": "un-1398",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "temporary-security-zone-2001-verification",
+      "record_set": "temporary-security-zone-2001",
+      "subject": {
+        "kind": "event",
+        "id": "temporary-security-zone-ethiopia-eritrea",
+        "source_label": "Temporary Security Zone",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.transition-milestone",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-07",
+        "end": "2001-03-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "UNMEE verified Ethiopian redeployment from the future Temporary Security Zone.",
+      "citations": [
+        {
+          "source_id": "un-608",
+          "locator": "p. 1, paragraph 2"
+        }
+      ],
+      "notes": "Zpráva dále popisuje přetrvávající výjimky a spory o průběh jižní hranice v odstavcích 4–6."
+    },
+    {
+      "id": "temporary-security-zone-2001-policing-protocol",
+      "record_set": "temporary-security-zone-2001",
+      "subject": {
+        "kind": "event",
+        "id": "temporary-security-zone-ethiopia-eritrea",
+        "source_label": "Temporary Security Zone",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.policing-protocol-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-04-16",
+        "end": "2001-04-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-04-16",
+      "citations": [
+        {
+          "source_id": "un-608",
+          "locator": "p. 2, paragraph 9"
+        }
+      ],
+      "notes": "Podepsali zvláštní představitel OSN a eritrejský komisař. Text se týká fungování místní policie a milice v dočasné zóně."
+    },
+    {
+      "id": "temporary-security-zone-2001-declaration",
+      "record_set": "temporary-security-zone-2001",
+      "subject": {
+        "kind": "event",
+        "id": "temporary-security-zone-ethiopia-eritrea",
+        "source_label": "Temporary Security Zone",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.operational-start-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-04-18",
+        "end": "2001-04-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-04-18",
+      "citations": [
+        {
+          "source_id": "un-608",
+          "locator": "p. 1, paragraphs 2–3"
+        }
+      ],
+      "notes": "Formální zřízení zóny vyhlášené zvláštním představitelem OSN Legwailou Josephem Legwailou."
+    },
+    {
+      "id": "temporary-security-zone-2001-ethiopia-objection",
+      "record_set": "temporary-security-zone-2001",
+      "subject": {
+        "kind": "event",
+        "id": "temporary-security-zone-ethiopia-eritrea",
+        "source_label": "Temporary Security Zone",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.objection-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-04-21",
+        "end": "2001-04-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-04-21",
+      "citations": [
+        {
+          "source_id": "un-608",
+          "locator": "pp. 2–3, paragraph 10"
+        }
+      ],
+      "notes": "Etiopie odmítla klíčové části protokolu o místní policii a milici."
+    },
+    {
+      "id": "temporary-security-zone-2001-return-underway",
+      "record_set": "temporary-security-zone-2001",
+      "subject": {
+        "kind": "event",
+        "id": "temporary-security-zone-ethiopia-eritrea",
+        "source_label": "Temporary Security Zone",
+        "mapping": "exact"
+      },
+      "metric": "territorial-administration.civilian-return-status",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-06-19",
+        "end": "2001-06-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Eritrea had begun returning internally displaced persons to villages of origin in the Zone.",
+      "citations": [
+        {
+          "source_id": "un-608",
+          "locator": "p. 1, paragraph 3 and p. 7, paragraph 42"
+        }
+      ],
+      "notes": "Datum vydání zprávy. Přesné datum prvního návratu a úplné převzetí správy po jednotlivých obcích nejsou doloženy."
+    }
+  ],
+  "open_questions": [
+    "Dohledat úplný podepsaný protokol z 16. dubna 2001, data převzetí správy po obcích a přiřazení ke konkrétním herním regionům. Dočasná zóna nemá přímý ekvivalent v atlasu.",
+    "Doplnit mezilehlá prodloužení mandátu UNMEE a pozdější kroky demarkace. Doložit případné skutečně uhrazené kompenzace samostatně."
+  ]
+}
