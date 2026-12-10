@@ -27,7 +27,8 @@ internal sealed class FormationDeployments(Scenario scenario, FormationNetwork n
         for (var index = 0; index < groups.Count; index++)
         {
             var group = groups[index];
-            if (group.Mission is { } mission && !fronts.Any(item => item.BattleId == mission.BattleId))
+            if (group.Mission is { } mission && (!fronts.Any(item => item.BattleId == mission.BattleId) ||
+                DeploymentLogistics.IsAway(group) && !DeploymentLogistics.CanDeploy(force, mission.RegionId, date)))
             {
                 group = group with { Mission = null };
                 if (group.Movement is { } cancelled)
@@ -107,6 +108,7 @@ internal sealed class FormationDeployments(Scenario scenario, FormationNetwork n
             {
                 if (groups.Any(group => group.Branch == branch && group.Mission?.BattleId == front.BattleId)) return;
                 var candidates = groups.Where(group => group.Branch == branch && group.Mission is null && group.Movement is null &&
+                    (group.Home == front.RegionId || DeploymentLogistics.CanDeploy(force, front.RegionId, date)) &&
                     (group.RegionId == front.RegionId || !threatened.Contains(group.RegionId)));
                 var best = candidates.Select(group => (Group: group, Personnel: Deployable(group, front)))
                     .Where(item => item.Personnel > 0)

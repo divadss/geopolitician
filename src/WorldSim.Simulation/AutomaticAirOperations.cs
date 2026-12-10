@@ -25,7 +25,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
             item.DomesticOpposition is null))
         {
             foreach (var battle in dispute.Battles.Where(item => item is
-                { ActiveDays: >= 2, Suspended: false, ClosedOn: null, CeasefireUntil: null } && _impactRegions.Contains(item.RegionId)))
+            { ActiveDays: >= 2, Suspended: false, ClosedOn: null, CeasefireUntil: null } && _impactRegions.Contains(item.RegionId)))
             {
                 var defender = controllers.GetValueOrDefault(battle.RegionId, _owners[battle.RegionId]);
                 var attacker = defender == dispute.SideA ? dispute.SideB : dispute.SideA;
@@ -58,7 +58,7 @@ internal sealed class AutomaticAirOperations(Scenario scenario, SecurityDefiniti
         {
             if (!formations.TryGetValue(country, out var composition)) return null;
             var mission = ArmyFormations.For(composition).FirstOrDefault(item => item is
-                { Branch: MilitaryBranch.Air, Movement: null, Personnel: > 0 } &&
+            { Branch: MilitaryBranch.Air, Movement: null, Personnel: > 0 } &&
                 item.Mission?.BattleId == battle);
             if (mission is null || !ArmyFormations.Stationable(scenario, _owners, controllers, country, date).Contains(mission.RegionId))
                 return null;

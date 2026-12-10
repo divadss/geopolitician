@@ -30,14 +30,14 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         FoodAidAllocation foodAid = default, double productionLoss = 0, long populationChange = 0)
     {
         var shortage = 1 - energy.IndustrialCoverage(region.IndustrialEnergy);
-        var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel);
+        var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel - defense.RecoveringWorkers);
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers);
         var services = PlanServiceLabor(old, shortage, civilianWorkers);
         var payroll = (industry.WageBase + services.WageBase) * WageScale(old) + defense.Payroll;
         var incomeTax = IncomeTax(payroll, incomeTaxRate, taxBaseRatio);
         var savings = old.Accounts?.HouseholdSavings ?? region.MonthlyOutputMillions * 0.5;
         // The lower bound excludes uncertain dividends and protects the full staple requirement.
-        var available = savings + payroll - incomeTax + region.MonthlyOutputMillions * 0.03
+        var available = savings + payroll - incomeTax + region.MonthlyOutputMillions * 0.03 + defense.VeteranBenefits
             - energy.HouseholdUse * EnergyPriceUsd * exchangeRate
             - Math.Max(0, (staple?.Demand ?? 1) - foodAid.Received) * FoodPrice(old, exchangeRate, staple);
         return (ServiceCapacity(old, services, shortage) * (1 - productionLoss), Math.Max(0, available));
@@ -65,7 +65,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var usableCapital = openingCapital - capitalLoss;
         var resources = region.MonthlyOutputMillions;
 
-        var availableWorkers = Workforce(populationChange);
+        var availableWorkers = Math.Max(0, Workforce(populationChange) - defense.RecoveringWorkers);
         var civilianWorkers = Math.Max(0, availableWorkers - defense.Personnel);
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers);
         var services = PlanServiceLabor(old, shortage, civilianWorkers);
@@ -79,7 +79,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         // Public services are purchased at cost from the monthly appropriation. Transfers remain separate.
         var government = Economy.PublicServiceBudget(resources, old.PriceIndex) * publicFinancing;
         var transfers = resources * (0.03 + shortage * 0.025 + Math.Max(0, _opening.Satisfaction - 1 - old.Satisfaction) * 0.001);
-        if (!hasState) transfers = 0;
+        transfers = hasState ? transfers + defense.VeteranBenefits : 0;
         var dividends = past is null ? resources * 0.20 :
             Math.Max(0, past.Production.Industry.ValueAdded + past.Production.Services.ValueAdded
                 - past.Production.Industry.Wages - past.Production.Services.Wages) * 0.63;
@@ -210,9 +210,11 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             staple.HasValue || foodAid != default
                 ? new FoodAccounts(foodDemand, harvest, foodImports, foodExports, foodConsumed, foodStock, foodPrice, null, foodAid.Received, foodAid.Sent)
                 : null,
-            visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery, borrowing);
+            visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery, borrowing,
+            defense.RecoveringWorkers, defense.VeteranBenefits);
 
-        return new(old.Id, closingEnergy, coverage, imports, exports, (industry.Jobs + services.Jobs + defense.Personnel) / availableWorkers,
+        var employment = availableWorkers > 0 ? (industry.Jobs + services.Jobs + defense.Personnel) / availableWorkers : 0;
+        return new(old.Id, closingEnergy, coverage, imports, exports, employment,
             purchases, satisfaction, consumerPrices, production.Gdp, realGdp, expenditure.Gdp,
             old.Technology, foodStock, old.EducationCoverage, old.HealthCoverage, tourism, null, accounts);
     }

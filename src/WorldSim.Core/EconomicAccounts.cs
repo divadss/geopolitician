@@ -29,7 +29,8 @@ public sealed record MonthlyAccounts(
     double IndustryInventory, double ProductiveCapital, double Depreciation,
     double EnergyHouseholdUse, double EnergyIndustrialUse, GoodsPrices NextPrices, FoodAccounts? Food = null,
     TourismAccounts? Tourism = null, double? StapleCoverage = null, double DefensePersonnel = 0, double ConflictCapitalLoss = 0,
-    CapitalRecoveryAccounts? CapitalRecovery = null, double? InvestmentBorrowing = null)
+    CapitalRecoveryAccounts? CapitalRecovery = null, double? InvestmentBorrowing = null,
+    double RecoveringServicePersonnel = 0, double VeteranBenefits = 0)
 {
     public double StatisticalDiscrepancy => Production.Gdp - Expenditure.Gdp;
     public double GdpDeflator => RealGdp > 0 ? 100 * Production.Gdp / RealGdp : 0;

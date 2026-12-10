@@ -40,8 +40,8 @@ internal sealed class TechnologyModel
         {
             researchOwners = new int[_home.Length];
             for (var country = 0; country < administrations.Length; country++)
-            foreach (var regional in administrations[country])
-                researchOwners[regional] = country;
+                foreach (var regional in administrations[country])
+                    researchOwners[regional] = country;
         }
         for (var index = 0; index < settled.Length; index++)
         {
@@ -96,8 +96,11 @@ internal sealed class TechnologyModel
             var bottleneck = Math.Min(financing, Math.Min(skills, access));
             var rate = bottleneck * _policy.MonthlyAdoptionLimit;
             var newUse = new SectorTechnology(Adopt(inUse.Industry, knowledge.Industry, rate), Adopt(inUse.Services, knowledge.Services, rate));
-            settled[index] = region with { Technology = (newUse.Industry + newUse.Services) / 2,
-                TechnologyAdoption = new(newUse, rate, bottleneck == financing ? "Investment" : bottleneck == skills ? "Education" : "Infrastructure") };
+            settled[index] = region with
+            {
+                Technology = (newUse.Industry + newUse.Services) / 2,
+                TechnologyAdoption = new(newUse, rate, bottleneck == financing ? "Investment" : bottleneck == skills ? "Education" : "Infrastructure")
+            };
         }
         return new(frontier, countries);
     }

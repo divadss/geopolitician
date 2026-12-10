@@ -585,6 +585,7 @@ export interface TerminalActivity {
 export interface CivilTerminalView {
   terminal: CivilTerminal
   activity: TerminalActivity | null
+  activeRestriction: 'blockade' | 'conflict' | null
 }
 
 export interface TerminalMovement {
@@ -594,6 +595,11 @@ export interface TerminalMovement {
   requested: number
   delivered: number
   causeId: string | null
+  withoutRestriction: number | null
+  equivalentDelayDays: number
+  foregoneReceiptsMillionsUsd: number
+  deferredEnergy: number
+  recoveredEnergy: number
 }
 
 export interface CivilTransport {
@@ -735,9 +741,21 @@ export interface SecurityProfile {
     lastMonthlySpending: number | null; lastPayroll: number | null; readiness: number; settledMonth: string | null;
     lastCallups: number; lastReleases: number; mobilizedPersonnel: number; serviceSystem: string | null; commitmentMonths: number | null;
     spendingYearAgo: number | null; pendingBudget: DefenseAuthorization | null; budgetAuthority: DefenseAuthorization | null;
+    lastVeteranBenefits: number;
+    deploymentSupply: { accruedCost: number; lastMonthSpending: number } | null;
+    capacity: { equipmentIndex: number; trainingCoverage: number; maintenanceCoverage: number;
+      trainingSpending: number; maintenanceSpending: number; investmentCommissioned: number;
+      pendingInvestments: { availableMonth: string; millions: number }[] } | null;
+    governance: { authority: 'Civilian' | 'Caretaker' | 'MilitaryAdministration' | 'Transition' | 'NoAuthority';
+      since: string; approver: 'Executive' | 'Legislature'; officeholder: string | null; canAuthorize: boolean;
+      canContinue: boolean; reason: string; commander: string; commanderSince: string;
+      pendingAppointment: { effectiveOn: string; commander: string } | null } | null;
     composition: { services: MilitaryService[]; unassignedPersonnel: number | null; source: string; evidence: string;
       lastPresenceChange: string | null; lastStaffingChange: string | null } | null } | null
   spendingShare: number | null
+  deploymentRegions: { region: string; personnel: number; coverage: number; withdrawUntil: string | null }[]
+  transportRestrictions: { id: string; terminal: string; issuer: string | null; lostShare: number;
+    until: string; active: boolean; changedOn: string }[]
   civilianControl: number | null
   crisisInvestmentRisk: number
   presence: { owner: string; regionId: string; branch: string; personnel: number; approximateSite: boolean;
@@ -774,11 +792,12 @@ export interface SecurityProfile {
     lastMonthDisplaced: number; lastMonthReturned: number }[]
   civilianCasualties: { regionId: string; deaths: number; injuries: number; awaitingCare: number;
     lastMonthTreated: number }[]
-  serviceLosses: { branch: string; personnelUnavailable: number; lastRecordedOn: string }[]
+  serviceLosses: { branch: string; personnelUnavailable: number; lastRecordedOn: string; deaths: number | null;
+    injuries: number | null; recovering: number | null; returnedToService: number | null; returnedToCivilianLife: number | null }[]
   trade: TradeDocket | null
   ceasefires: CeasefireCase[]
   populationBalance: { regions: number; calibratedRegions: number; settledRegions: number; month: string | null;
-    births: number | null; baselineDeaths: number | null;
+    births: number | null; baselineDeaths: number | null; militaryDeaths: number | null;
     baselines: { evidence: { areaId: string; area: string; year: number; source: string; regional: boolean;
       publisher: string | null; publication: string | null; coverage: string | null }; regions: number;
       birthsPerThousand: number; deathsPerThousand: number }[] } | null

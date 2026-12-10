@@ -37,7 +37,8 @@ internal static class ArmyFormationOperations
             movement.OrderId));
         return formation with
         {
-            RegionId = region, Movement = null,
+            RegionId = region,
+            Movement = null,
             HomeRegionId = movement.Purpose == MarchPurpose.Transfer && arrived ? region : formation.HomeRegionId,
             Mission = arrived ? formation.Mission : null
         };

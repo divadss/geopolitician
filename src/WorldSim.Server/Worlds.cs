@@ -125,7 +125,7 @@ internal sealed record FoodRouteView(RouteEndpoint From, RouteEndpoint To, doubl
 internal sealed record FoodMarketView(double UnitPriceUsd, IReadOnlyList<FoodRouteView> Routes);
 internal sealed record PassengerRouteView(RouteEndpoint From, RouteEndpoint To, VisitorFlow Flow, RouteEndpoint? Operator);
 internal sealed record HealthcareRouteView(RouteEndpoint Residence, RouteEndpoint Provider, int Capacity, int TravelMinutes, long Treated);
-internal sealed record CivilTerminalView(CivilTerminal Terminal, TerminalActivity? Activity);
+internal sealed record CivilTerminalView(CivilTerminal Terminal, TerminalActivity? Activity, string? ActiveRestriction = null);
 internal sealed record CivilTransportView(IReadOnlyList<CivilTerminalView> Terminals, IReadOnlyList<TerminalMovement> Movements);
 
 internal sealed record WorldView(
@@ -430,9 +430,14 @@ internal static class WorldViews
             territories[referral.ResidenceRegionId], territories[referral.ProviderRegionId], referral.Capacity,
             referral.TravelMinutes, referral.Treated)).ToArray() ?? [];
         var activity = world.CivilTransport?.Terminals.ToDictionary(terminal => terminal.TerminalId, StringComparer.Ordinal);
+        var activeTransport = (world.Security?.Transport?.Actions ?? []).Where(item => item.Active)
+            .Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+        var restrictedTerminals = (scenario.Security?.TransportRestrictions ?? []).Where(rule => activeTransport.Contains(rule.Id))
+            .GroupBy(rule => rule.TerminalId, StringComparer.Ordinal).ToDictionary(group => group.Key,
+                group => group.Any(rule => rule.IssuerCountryId is not null) ? "blockade" : "conflict", StringComparer.Ordinal);
         var civilTransport = scenario.CivilTransport is { } definitions
             ? new CivilTransportView([.. definitions.Terminals.Select(terminal => new CivilTerminalView(terminal,
-                activity?.GetValueOrDefault(terminal.Id)))], world.CivilTransport?.Movements ?? [])
+                activity?.GetValueOrDefault(terminal.Id), restrictedTerminals.GetValueOrDefault(terminal.Id)))], world.CivilTransport?.Movements ?? [])
             : null;
         var civicMarkers = world.Countries.SelectMany(country => country.Safety?.Issues ?? [])
             .Where(issue => issue.Status != "Resolved" && !issue.Timeline.IsEmpty && territories.ContainsKey(issue.RegionId))

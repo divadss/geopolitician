@@ -46,9 +46,13 @@ internal sealed class InternationalVoting(SecurityDefinition definition)
                 $"{proposal.Title}. {explanation}", null));
             if (offer)
             {
-                disputes = disputes.Replace(dispute, dispute with { MediationOfferedOn = date,
-                    AttitudeA = Math.Min(100, dispute.AttitudeA + 4), AttitudeB = Math.Min(100, dispute.AttitudeB + 4),
-                    Decision = $"Mediation offered by {body.Name}" });
+                disputes = disputes.Replace(dispute, dispute with
+                {
+                    MediationOfferedOn = date,
+                    AttitudeA = Math.Min(100, dispute.AttitudeA + 4),
+                    AttitudeB = Math.Min(100, dispute.AttitudeB + 4),
+                    Decision = $"Mediation offered by {body.Name}"
+                });
                 events.Add(new(eventId + "-mediation", "mediation_offered", date, proposal.Sponsor, null,
                     "International mediation offered", dispute.Name, eventId));
             }

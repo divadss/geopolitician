@@ -48,6 +48,36 @@
     ],
     "links": [{ "fromRegionId": "ARV-01", "toRegionId": "LYD-01", "monthlyCapacity": 55 }]
   },
+  "tourism": {
+    "destinations": [
+      { "regionId": "LYD-01", "beds": 200, "overnightSpendUsd": 80, "daySpendUsd": 30, "visitorServiceShare": 0.1,
+        "seasonWeights": [0.04, 0.04, 0.05, 0.06, 0.08, 0.13, 0.16, 0.16, 0.10, 0.07, 0.06, 0.05] }
+    ],
+    "links": [
+      { "fromRegionId": "ARV-02", "toRegionId": "LYD-01", "mode": "air", "monthlyCapacity": 900,
+        "annualOvernightDemand": 30000, "annualDayDemand": 0, "nightsPerStay": 3, "fareUsd": 70 }
+    ]
+  },
+  "civilTransport": {
+    "terminals": [
+      { "id": "north-coast-port", "name": "North Coast Port", "mode": "port", "regionId": "ARV-01",
+        "longitude": -28, "latitude": 43, "monthlyCapacity": { "passengers": 0, "energy": 84, "food": 55 } },
+      { "id": "valley-port", "name": "Industrial Valley Port", "mode": "port", "regionId": "LYD-01",
+        "longitude": 0, "latitude": 43, "monthlyCapacity": { "passengers": 0, "energy": 70, "food": 55 } },
+      { "id": "west-bay-port", "name": "West Bay Port", "mode": "port", "regionId": "VES-01",
+        "longitude": 26, "latitude": 41, "monthlyCapacity": { "passengers": 0, "energy": 20, "food": 0 } },
+      { "id": "highlands-airport", "name": "Highlands Airport", "mode": "airport", "regionId": "ARV-02",
+        "longitude": -22, "latitude": 34, "monthlyCapacity": { "passengers": 900, "energy": 0, "food": 0 } },
+      { "id": "valley-airport", "name": "Industrial Valley Airport", "mode": "airport", "regionId": "LYD-01",
+        "longitude": 1, "latitude": 43, "monthlyCapacity": { "passengers": 900, "energy": 0, "food": 0 } }
+    ],
+    "connections": [
+      { "traffic": "energy", "fromTerminalId": "north-coast-port", "toTerminalId": "valley-port" },
+      { "traffic": "energy", "fromTerminalId": "north-coast-port", "toTerminalId": "west-bay-port" },
+      { "traffic": "food", "fromTerminalId": "north-coast-port", "toTerminalId": "valley-port" },
+      { "traffic": "passengers", "fromTerminalId": "highlands-airport", "toTerminalId": "valley-airport" }
+    ]
+  },
   "security": {
     "formationNetwork": {
       "distanceScale": 0.08,
@@ -134,6 +164,17 @@
         "reserves": 500,
         "budgetShare": 0.02,
         "openingReadiness": 90,
+        "readinessPolicy": { "investmentLeadMonths": 3 },
+        "logistics": { "dailyTransportCapacity": 3000, "dailyCostMillionsPerThousand": 0.04,
+          "operationsBudgetShare": 0.2, "minimumCoverage": 0.45, "shortfallDays": 5, "reviewDays": 10 },
+        "governance": {
+          "approver": "Executive",
+          "openingCommander": "General Mara Vale",
+          "allowTemporaryAdministration": true,
+          "appointments": [
+            { "id": "appointment-reed", "proposedOn": "2000-01-05", "effectiveOn": "2000-02-01", "commander": "General Iona Reed" }
+          ]
+        },
         "branchAssignments": [{ "month": "2000-02-01", "from": "Unallocated", "to": "Joint", "personnel": 90 }],
         "composition": {
           "source": "Fictional laboratory roster",
@@ -220,12 +261,20 @@
         ]
       }
     ],
+    "transportRestrictions": [
+      { "id": "north-coast-blockade", "disputeId": "laboratory-war", "terminalId": "north-coast-port",
+        "from": "2000-01-03", "until": "2000-02-01", "lostShare": 0.5, "issuerCountryId": "LYD" },
+      { "id": "valley-air-disruption", "disputeId": "laboratory-war", "terminalId": "valley-airport",
+        "from": "2000-01-03", "until": "2000-02-01", "lostShare": 0.35 }
+    ],
     "basingPermits": [
       { "countryId": "ARV", "regionId": "VES-01", "from": "2000-01-01", "until": "2001-01-01",
         "basis": "Regional stationing agreement" }
     ],
     "serviceLosses": [
-      { "countryId": "LYD", "regionId": "LYD-01", "branch": "Land", "personnelPerActiveDay": 5 }
+      { "countryId": "LYD", "regionId": "LYD-01", "branch": "Land", "personnelPerActiveDay": 5,
+        "recovery": { "residentRegionId": "LYD-01", "deathsPerActiveDay": 1, "recoveryDays": 35,
+          "returnToServiceShare": 0.5, "monthlyVeteranBenefitMillions": 0.0005, "veteranBenefitMonths": 6 } }
     ],
     "vitalRates": [
       { "regionId": "LYD-01", "annualBirthRate": 0.015, "annualOrdinaryDeathRate": 0.009 },

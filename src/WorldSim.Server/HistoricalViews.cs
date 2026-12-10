@@ -134,11 +134,17 @@ internal static class HistoricalViews
             catalog.Opening,
             Cases = entries.Select(item => new
             {
-                item.Id, item.Title, item.GeographicScope,
+                item.Id,
+                item.Title,
+                item.GeographicScope,
                 Evidence = item.Evidence.Select(record => new
                 {
-                    record.Title, record.Detail, record.On, record.Locator,
-                    Source = catalog.Sources[record.Source].Name, SourceUrl = catalog.Sources[record.Source].Url
+                    record.Title,
+                    record.Detail,
+                    record.On,
+                    record.Locator,
+                    Source = catalog.Sources[record.Source].Name,
+                    SourceUrl = catalog.Sources[record.Source].Url
                 })
             })
         };

@@ -166,8 +166,8 @@ public static class ScenarioLoader
         if (scenario.CivilTransport is { } civilTransport)
         {
             ValidateCivilTransport(civilTransport, scenario, regions);
-        if (scenario.Migration is { } migration)
-            MigrationData.Validate(migration, regions.Keys, countries.Keys);
+            if (scenario.Migration is { } migration)
+                MigrationData.Validate(migration, regions.Keys, countries.Keys);
         }
         if (scenario.Technology is { } technology &&
             (!InRange(technology.ResearchInvestmentShare) || !InRange(technology.MonthlyAdoptionLimit) || !InRange(technology.AnnualTradeDiffusion)))

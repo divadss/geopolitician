@@ -78,8 +78,11 @@ internal sealed class PublicServiceModel
             {
                 var care = Prepare(healthcare, appropriation, 0, present);
                 var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;
-                care = care with { PhysicalUnits = (int)Math.Floor(care.PhysicalUnits * (1 - pressure.TreatmentLoss)),
-                    Demand = (int)Math.Min(int.MaxValue, (long)care.Demand + pressure.ExtraCareDemand) };
+                care = care with
+                {
+                    PhysicalUnits = (int)Math.Floor(care.PhysicalUnits * (1 - pressure.TreatmentLoss)),
+                    Demand = (int)Math.Min(int.MaxValue, (long)care.Demand + pressure.ExtraCareDemand)
+                };
                 capacity[index] = care;
                 local[index] = Math.Min(care.Demand, care.UsableUnits);
                 available[index] = care.UsableUnits - local[index];

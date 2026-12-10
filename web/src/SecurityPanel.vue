@@ -37,6 +37,10 @@ const termLabel: Record<TerritorialTerm, string> = {
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 const vitalRates = new Intl.NumberFormat('en', { maximumFractionDigits: 3 })
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
+const militaryAuthorities = {
+  Civilian: 'Civilian authority', Caretaker: 'Caretaker authority', MilitaryAdministration: 'Temporary military administration',
+  Transition: 'Transition to civilian authority', NoAuthority: 'No state authority',
+}
 const pageSize = 30
 const voteRules: Record<string, string> = {
   Majority: 'Majority of votes cast', TwoThirds: 'Two-thirds of votes cast',
@@ -338,6 +342,44 @@ async function showDay(date: string) {
         <div v-if="profile.spendingShare != null"><dt>Share of monthly GDP</dt><dd>{{ percent.format(profile.spendingShare) }}</dd></div>
       </dl>
       <p v-else>Defense accounts unavailable.</p>
+      <section v-if="profile.defense?.governance" aria-label="Military authority">
+        <h3>Military authority</h3>
+        <dl>
+          <div><dt>Authority</dt><dd>{{ militaryAuthorities[profile.defense.governance.authority] }} · {{ profile.defense.governance.since }}</dd></div>
+          <div><dt>Mandate approval</dt><dd>{{ profile.defense.governance.approver }}<template v-if="profile.defense.governance.officeholder"> · {{ profile.defense.governance.officeholder }}</template></dd></div>
+          <div><dt>New mandates</dt><dd>{{ profile.defense.governance.canAuthorize ? 'Permitted' : 'Blocked' }} · {{ profile.defense.governance.reason }}</dd></div>
+          <div><dt>Existing mandates</dt><dd>{{ profile.defense.governance.canContinue ? 'May continue' : 'Suspended' }}</dd></div>
+          <div><dt>Commander</dt><dd>{{ profile.defense.governance.commander }} · {{ profile.defense.governance.commanderSince }}</dd></div>
+          <div v-if="profile.defense.governance.pendingAppointment"><dt>Approved successor</dt>
+            <dd>{{ profile.defense.governance.pendingAppointment.commander }} · {{ profile.defense.governance.pendingAppointment.effectiveOn }}</dd>
+          </div>
+        </dl>
+      </section>
+      <section v-if="profile.defense?.capacity" aria-label="Defense capacity">
+        <h3>Defense capacity</h3>
+        <dl>
+          <div><dt>Training coverage</dt><dd>{{ percent.format(profile.defense.capacity.trainingCoverage) }} · {{ amount(profile.defense.capacity.trainingSpending, profile) }}</dd></div>
+          <div><dt>Maintenance coverage</dt><dd>{{ percent.format(profile.defense.capacity.maintenanceCoverage) }} · {{ amount(profile.defense.capacity.maintenanceSpending, profile) }}</dd></div>
+          <div><dt>Equipment capacity relative to opening</dt><dd>{{ percent.format(profile.defense.capacity.equipmentIndex) }}</dd></div>
+          <div><dt>Investment put into service</dt><dd>{{ amount(profile.defense.capacity.investmentCommissioned, profile) }}</dd></div>
+          <div v-for="investment in profile.defense.capacity.pendingInvestments" :key="investment.availableMonth">
+            <dt>Investment available {{ investment.availableMonth.slice(0, 7) }}</dt><dd>{{ amount(investment.millions, profile) }}</dd>
+          </div>
+        </dl>
+      </section>
+      <section v-if="profile.defense?.deploymentSupply" aria-label="Deployment logistics">
+        <h3>Deployment logistics</h3>
+        <dl>
+          <div><dt>Supply costs this month</dt><dd>{{ amount(profile.defense.deploymentSupply.accruedCost, profile) }}</dd></div>
+          <div><dt>Included in last month's operations</dt><dd>{{ amount(profile.defense.deploymentSupply.lastMonthSpending, profile) }}</dd></div>
+          <div v-for="item in profile.deploymentRegions" :key="item.region">
+            <dt>{{ item.region }}</dt>
+            <dd>{{ count(item.personnel) }} deployed · {{ percent.format(item.coverage) }} supplied
+              <template v-if="item.withdrawUntil"> · Deployments suspended until {{ item.withdrawUntil }}</template>
+            </dd>
+          </div>
+        </dl>
+      </section>
       <section v-if="profile.equipment.length" aria-label="Equipment">
         <h3>Equipment</h3>
         <table aria-label="Equipment inventory">
@@ -413,8 +455,16 @@ async function showDay(date: string) {
         <h3>Military casualties</h3>
         <dl>
           <div v-for="item in profile.serviceLosses" :key="item.branch">
-            <dt>{{ item.branch }}</dt><dd>{{ numbers.format(item.personnelUnavailable) }} unavailable for active duty · {{ item.lastRecordedOn }}</dd>
+            <dt>{{ item.branch }}</dt>
+            <dd>
+              {{ numbers.format(item.personnelUnavailable) }} removed from active duty · {{ item.lastRecordedOn }}
+              <template v-if="item.injuries != null">
+                <br>Deaths {{ count(item.deaths) }} · Injured {{ count(item.injuries) }} · In recovery {{ count(item.recovering) }}
+                <br>Returned to service {{ count(item.returnedToService) }} · Returned to civilian life {{ count(item.returnedToCivilianLife) }}
+              </template>
+            </dd>
           </div>
+          <div v-if="profile.defense?.lastVeteranBenefits"><dt>Veteran benefits last month</dt><dd>{{ amount(profile.defense.lastVeteranBenefits, profile) }}</dd></div>
         </dl>
       </template>
       <template v-if="profile.basingPermits.length">
@@ -440,7 +490,22 @@ async function showDay(date: string) {
     <template v-else>
       <h3>Diplomatic relations</h3>
       <p v-if="profile.crisisInvestmentRisk > 0">Crisis risk reduced planned industrial investment orders by {{ percent.format(profile.crisisInvestmentRisk) }} in the last settlement.</p>
-      <p v-if="!profile.relations.length && !profile.proposals.length && !profile.foodAid.length && !profile.guarantees.length && !profile.sanctions.length && !profile.administration.length && !profile.occupations.length && !profile.territorialOffers.length && !profile.mediationChannels.length && !profile.strategicHistory.length && !profile.coalitionInvolvement.length && !profile.memberships.length && !profile.displacement.length && !profile.trade?.cases.length && !profile.trade?.forums.length">No active diplomatic records.</p>
+      <p v-if="!profile.relations.length && !profile.proposals.length && !profile.foodAid.length && !profile.guarantees.length && !profile.sanctions.length && !profile.administration.length && !profile.occupations.length && !profile.territorialOffers.length && !profile.mediationChannels.length && !profile.strategicHistory.length && !profile.coalitionInvolvement.length && !profile.memberships.length && !profile.displacement.length && !profile.trade?.cases.length && !profile.trade?.forums.length && !profile.transportRestrictions.length">No active diplomatic records.</p>
+      <section v-if="profile.transportRestrictions.length" aria-label="Conflict transport restrictions">
+        <h3>Conflict transport restrictions</h3>
+        <dl>
+          <div v-for="restriction in profile.transportRestrictions" :key="restriction.id">
+            <dt>{{ restriction.terminal }} · {{ restriction.issuer ? 'Naval blockade' : 'Conflict disruption' }}</dt>
+            <dd>
+              <template v-if="restriction.issuer">{{ restriction.issuer }} · </template>
+              {{ restriction.active ? 'In effect since' : 'Inactive since' }} {{ restriction.changedOn }}
+              <template v-if="restriction.active">
+                · {{ percent.format(restriction.lostShare) }} of capacity unavailable · Scheduled end {{ restriction.until }}
+              </template>
+            </dd>
+          </div>
+        </dl>
+      </section>
       <section v-if="profile.populationBalance" aria-label="Population balance" class="security-relation">
         <h3>Population balance</h3>
         <p v-if="!profile.populationBalance.calibratedRegions">Birth and death rates are unavailable for this territory.</p>
@@ -453,6 +518,7 @@ async function showDay(date: string) {
             <div><dt>Accounting month</dt><dd>{{ profile.populationBalance.month.slice(0, 7) }}</dd></div>
             <div><dt>Births</dt><dd>{{ numbers.format(profile.populationBalance.births) }}</dd></div>
             <div><dt>Baseline deaths</dt><dd>{{ numbers.format(profile.populationBalance.baselineDeaths) }}</dd></div>
+            <div v-if="profile.populationBalance.militaryDeaths != null"><dt>Recorded military deaths to date</dt><dd>{{ numbers.format(profile.populationBalance.militaryDeaths) }}</dd></div>
             <div><dt>Natural change</dt><dd>{{ numbers.format(profile.populationBalance.births - profile.populationBalance.baselineDeaths) }}</dd></div>
           </dl>
           <p v-else>Monthly totals appear after the first accounting month.</p>

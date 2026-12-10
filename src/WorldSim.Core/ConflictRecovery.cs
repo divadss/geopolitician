@@ -1,9 +1,20 @@
 namespace WorldSim.Core;
 
-public sealed record ServiceLossPolicy(string CountryId, string RegionId, MilitaryBranch Branch, int PersonnelPerActiveDay);
+public sealed record ServiceLossPolicy(string CountryId, string RegionId, MilitaryBranch Branch, int PersonnelPerActiveDay,
+    ServiceRecoveryPolicy? Recovery = null);
+
+public sealed record ServiceRecoveryPolicy(string ResidentRegionId, int DeathsPerActiveDay, int RecoveryDays,
+    double ReturnToServiceShare, double MonthlyVeteranBenefitMillions, int VeteranBenefitMonths);
 
 public sealed record ServiceLossAccount(string CountryId, MilitaryBranch Branch, int PersonnelUnavailable,
-    DateOnly LastRecordedOn);
+    DateOnly LastRecordedOn, int? Deaths = null, int? Injuries = null, int? Recovering = null,
+    int? ReturnedToService = null, int? ReturnedToCivilianLife = null);
+
+public sealed record ServiceRecoveryCohort(string CauseId, string CountryId, string ResidentRegionId, MilitaryBranch Branch,
+    DateOnly DueOn, int Personnel, int EligibleForService, double MonthlyBenefitMillions, int BenefitMonths);
+
+public sealed record VeteranBenefitCohort(string CountryId, DateOnly FirstMonth, DateOnly Until,
+    int Recipients, double MonthlyBenefitMillions);
 
 public sealed record RegionalVitalRate(string RegionId, double AnnualBirthRate, double AnnualOrdinaryDeathRate,
     VitalRateEvidence? Evidence = null);

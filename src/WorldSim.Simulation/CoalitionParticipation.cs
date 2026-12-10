@@ -9,11 +9,13 @@ internal readonly record struct ParticipationRequest(string BattleId, string Reg
 internal static class ParticipationCalendar
 {
     public static BattleState UpdateRoster(BattleState battle, FrontDefinition front, IReadOnlyDictionary<string, CountryState> countries,
-        DateOnly date, ImmutableArray<WorldEvent>.Builder? events)
+        DateOnly date, ImmutableArray<WorldEvent>.Builder? events, IReadOnlyDictionary<string, DefenseState>? defense = null)
     {
         if (front.Coalition is not { IsEmpty: false } definitions) return battle;
         var eligible = definitions.Where(item => item.From <= date && (item.Until is null || item.Until > date) &&
-            countries[item.CountryId].Institutions?.HasState != false).ToDictionary(item => item.CountryId, StringComparer.Ordinal);
+            countries[item.CountryId].Institutions?.HasState != false &&
+            defense?.GetValueOrDefault(item.CountryId)?.Governance?.CanContinue != false)
+            .ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         var roster = (battle.Coalition ?? []).ToBuilder();
         for (var index = 0; index < roster.Count; index++)
         {
@@ -29,6 +31,7 @@ internal static class ParticipationCalendar
         }
         foreach (var member in eligible.Values)
         {
+            if (defense?.GetValueOrDefault(member.CountryId)?.Governance?.CanAuthorize == false) continue;
             roster.Add(new(member.CountryId, member.Side, date, null, member.Reason, member.From));
             Report(member.CountryId, "coalition_joined", "Coalition participant enters", member.Reason);
         }
@@ -68,18 +71,20 @@ internal static class ParticipationCalendar
                 var presence = available[group.Key].ToArray();
                 var local = formations is { } roster
                     ? roster.Where(item => item.RegionId == group.Key && item.Movement is null &&
-                        (item.Mission is null || item.Mission.RegionId == group.Key)).Sum(item => item.Personnel)
+                        (item.Mission is null || item.Mission.RegionId == group.Key)).Sum(item => DeploymentLogistics.EffectivePersonnel(item, force))
                     : presence.Sum(item => item.Personnel);
                 var totalRequested = group.Sum(item => item.Commitment);
+                var coverage = force?.DeploymentSupply?.Regions.FirstOrDefault(item => item.RegionId == group.Key)?.Coverage ?? 1;
                 return group.Select(item =>
                 {
                     var assigned = formations?.Where(formation => formation.Mission?.BattleId == item.BattleId).ToArray();
                     var arrived = assigned?.Where(formation => formation.Movement is null).ToArray();
-                    var support = arrived?.Where(formation => formation.RegionId != group.Key).Sum(formation => formation.Personnel) ?? 0;
+                    var support = arrived?.Where(formation => formation.RegionId != group.Key)
+                        .Sum(formation => DeploymentLogistics.EffectivePersonnel(formation, force)) ?? 0;
                     var ready = assigned is { Length: > 0 } ? arrived!.Sum(formation => formation.Personnel) : (int?)null;
                     var commitment = force?.ActivePersonnel is > 0 && presence.Length > 0
                         ? Math.Min(item.Commitment, (local * item.Commitment / totalRequested + support) / force.ActivePersonnel.Value)
-                        : item.Commitment;
+                        : item.Commitment * coverage;
                     return item with { Commitment = commitment, DeployedPersonnel = ready };
                 });
             }).Where(item => item.Commitment > 0).ToArray();

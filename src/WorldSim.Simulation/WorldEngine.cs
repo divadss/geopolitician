@@ -154,7 +154,7 @@ public sealed class WorldEngine
     {
         if (_security is null) return state;
         var restored = openingDisputes && state.Date == _scenario.Start ? _security.RestoreOpening(state.Security, state.Countries)
-            : state.Security is { } security ? _security.RestoreDefense(security, state.Countries) : null;
+            : state.Security is { } security ? _security.RestoreDefense(security, state.Countries, state.Date) : null;
         return ReferenceEquals(restored, state.Security) ? state : state with { Security = restored };
     }
 
@@ -235,7 +235,7 @@ public sealed class WorldEngine
         var defense = _security is not null && state.Security is { } securityState
             ? _security.Close(securityState, month, state, defenseRegions, presence) : default;
         var aid = defense.State is { } closedSecurity ? _security!.DeliverAid(state, closedSecurity, month, date, events) : default;
-        var terminals = _civilTransport?.Open(month, terminalDisruptionEnabled);
+        var terminals = _civilTransport?.Open(month, terminalDisruptionEnabled, state.Security?.Transport?.Exposure);
         var shockActive = shock is not null && state.Date >= shock.Start && state.Date < shock.End;
         var imports = new double[_regions.Length];
         var exports = new double[_regions.Length];
@@ -254,12 +254,24 @@ public sealed class WorldEngine
         var conflict = settledSecurityAccounts is { } afterRestrictions
             ? _security!.CloseConflictEffects(afterRestrictions, month, date, events) : default;
         energyFlows = terminals?.Settle(TerminalTraffic.Energy, energyFlows) ?? energyFlows;
+        if (terminals is not null && state.CivilTransport?.Movements is { } previousMovements &&
+            previousMovements.Any(item => item.DeferredEnergy > 0))
+        {
+            var committed = new double[_regions.Length];
+            for (var index = 0; index < _energyRoutes.Length; index++) committed[_energyRoutes[index].From] += energyFlows[index];
+            var surplus = _regions.Select((region, index) => (region.Id, Quantity: Math.Max(0,
+                state.Regions[index].EnergyStock + region.EnergyProduction - region.EssentialEnergy - region.IndustrialEnergy - committed[index])))
+                .ToDictionary(item => item.Id, item => item.Quantity, StringComparer.Ordinal);
+            terminals.RecoverDeferredEnergy(previousMovements, energyFlows, surplus,
+                index => restrictedRoutes?[index] is null && (!shockActive || !_energyRoutes[index].ShockSource));
+        }
         var restrictedImporters = new Dictionary<int, string>();
         for (var index = 0; index < _energyRoutes.Length; index++)
         {
             var route = _energyRoutes[index];
             var volume = energyFlows[index];
-            if (restrictedRoutes?[index] is { } reason) restrictedImporters.TryAdd(route.To, reason);
+            var restrictionCause = terminals?.ImporterCause(TerminalTraffic.Energy, _regions[route.To].Id) ?? restrictedRoutes?[index];
+            if (restrictionCause is not null) restrictedImporters.TryAdd(route.To, restrictionCause);
             imports[route.To] += volume;
             exports[route.From] += volume;
         }
@@ -363,6 +375,11 @@ public sealed class WorldEngine
                     pressure.ProductionLoss, populationChange, pressure.CapitalDamageShare, credit);
                 if (pressure.CauseId is not null) next = next with { CauseId = pressure.CauseId };
                 var accounts = next.Accounts!;
+                if (terminals?.ImporterCause(TerminalTraffic.Food, region.Id) is { } foodRestrictionCause && accounts.Food is { } staples)
+                    accounts = accounts with { Food = staples with { CauseId = foodRestrictionCause } };
+                if (terminals?.ImporterCause(TerminalTraffic.Passengers, region.Id) is { } travelRestrictionCause && accounts.Tourism is { } trips)
+                    accounts = accounts with { Tourism = trips with { CauseId = travelRestrictionCause } };
+                if (!ReferenceEquals(next.Accounts, accounts)) next = next with { Accounts = accounts };
                 var energyDisruptionCause = shockActive && _importersExposedToShock.Contains(regionIndex) ? shockId
                     : restrictedImporters.GetValueOrDefault(regionIndex);
                 if (next.EnergyCoverage < 1 && energyDisruptionCause is not null)
@@ -528,6 +545,8 @@ public sealed class WorldEngine
         var settledCountries = countries.MoveToImmutable();
         currencies = CloseMonetaryFacilities(currencies, settledCountries, date);
         var migration = _migration?.Close(state, funded, month, date, events) ?? state.Migration;
+        if (funded?.Transport is { } transport)
+            funded = funded with { Transport = transport with { Exposure = [] } };
         var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration) : null;
         var technology = _technology.Close(state, regions, month, energyFlows, movedRegions);
         return new(date, state.Revision + 1, [.. regions], settledCountries, currencies,

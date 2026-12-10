@@ -648,12 +648,13 @@ function drawTerminals() {
   const transport = props.showTerminals ? props.civilTransport : null
   if (transport) {
     const lookup = new Map(transport.terminals.map(item => [item.terminal.id, item.terminal] as const))
-    for (const { terminal, activity } of transport.terminals) {
+    for (const { terminal, activity, activeRestriction } of transport.terminals) {
       const label = document.createElement('button')
       label.type = 'button'
-      label.className = 'terminal-marker' + (activity?.causeId ? ' restricted' : '')
+      label.className = 'terminal-marker' + (activeRestriction || activity?.causeId ? ' restricted' : '')
       label.textContent = terminal.mode === 'airport' ? '✈' : '⚓'
-      label.title = terminal.name
+      label.title = terminal.name + (activeRestriction === 'blockade' ? ' · Naval blockade' :
+        activeRestriction === 'conflict' ? ' · Conflict disruption' : '')
       label.addEventListener('click', event => {
         event.stopPropagation()
         emit('terminal', terminal.id, terminal.regionId)

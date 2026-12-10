@@ -109,8 +109,11 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition)
             {
                 var compliant = panel.ImplementedOn is not null || expired;
                 var finding = compliant ? "The contested measure is no longer in force." : "The contested measure remains in force.";
-                var next = panel with { Reviews = reviews.Replace(review, review with { ReportedOn = date, Compliant = compliant }),
-                    ClosedOn = compliant ? date : null };
+                var next = panel with
+                {
+                    Reviews = reviews.Replace(review, review with { ReportedOn = date, Compliant = compliant }),
+                    ClosedOn = compliant ? date : null
+                };
                 events.Add(new($"{review.OrderEventId}-report", "trade_compliance_reported", date,
                     input.Complainant, null, "Compliance report circulated", finding, review.OrderEventId));
                 return progress with { Panel = next };
@@ -166,8 +169,11 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition)
             "trade-panel" => progress! with { PanelRequestedOn = world.Date },
             "trade-appeal" => progress! with { Panel = progress.Panel! with { Appeal = new(world.Date, order.CountryId, orderEventId) } },
             "trade-implement" => progress! with { Panel = progress.Panel! with { ImplementationOrderedOn = world.Date } },
-            "trade-review" => progress! with { Panel = progress.Panel! with
-                { Reviews = (progress.Panel.Reviews ?? []).Add(new(world.Date, orderEventId)) } },
+            "trade-review" => progress! with
+            {
+                Panel = progress.Panel! with
+                { Reviews = (progress.Panel.Reviews ?? []).Add(new(world.Date, orderEventId)) }
+            },
             _ => throw new InvalidOperationException("Unknown trade consultation order.")
         };
         var title = command.Kind switch

@@ -15,5 +15,7 @@ public sealed record CivilTransportDefinition(ImmutableArray<CivilTerminal> Term
 
 public sealed record TerminalActivity(string TerminalId, TerminalVolumes Available, TerminalVolumes Handled, string? CauseId);
 public sealed record TerminalMovement(string Traffic, string FromTerminalId, string ToTerminalId,
-    double Requested, double Delivered, string? CauseId);
+    double Requested, double Delivered, string? CauseId, double? WithoutRestriction = null,
+    double EquivalentDelayDays = 0, double ForegoneReceiptsMillionsUsd = 0, double DeferredEnergy = 0,
+    double RecoveredEnergy = 0, string? DeferredCauseId = null);
 public sealed record CivilTransportState(ImmutableArray<TerminalActivity> Terminals, ImmutableArray<TerminalMovement> Movements);

@@ -22,8 +22,11 @@ internal static class SecurityData
             if (security.FormationNetwork is not null)
                 throw new InvalidDataException("A scenario requires a single formation network.");
             using var stream = File.OpenRead(CatalogPath(network));
-            security = security with { FormationNetwork = JsonSerializer.Deserialize<FormationNetwork>(stream, ScenarioLoader.JsonOptions)
-                ?? throw new InvalidDataException("A formation network is required.") };
+            security = security with
+            {
+                FormationNetwork = JsonSerializer.Deserialize<FormationNetwork>(stream, ScenarioLoader.JsonOptions)
+                ?? throw new InvalidDataException("A formation network is required.")
+            };
         }
         if (security?.PersonnelCatalog is { } personnel)
         {
@@ -37,7 +40,9 @@ internal static class SecurityData
         if (security?.VitalRatesCatalog is { } vitalRates)
             security = HistoricalVitalRates.Apply(scenario, security, CatalogPath(vitalRates));
         if (security?.VotingBodies is not { } bodies) return scenario with { Security = security };
-        security = security with { VotingBodies = [.. bodies.Select(body =>
+        security = security with
+        {
+            VotingBodies = [.. bodies.Select(body =>
         {
             if (!body.UseHistoricalMembership) return body;
             var opening = scenario.History?.Organizations.FirstOrDefault(item => item.Id == body.Id)
@@ -45,7 +50,8 @@ internal static class SecurityData
             return body with { Seats = [.. opening.Members.Select(id => new OrganizationSeat(id,
                 From: opening.MemberSince?.TryGetValue(id, out var since) == true ? since : opening.EffectiveSince)),
                 .. (body.Seats.IsDefault ? [] : body.Seats)] };
-        })] };
+        })]
+        };
         return scenario with { Security = security };
 
         string CatalogPath(string filename)
@@ -146,6 +152,20 @@ internal static class SecurityData
                 policy.CommitmentMonths is <= 0 || string.IsNullOrWhiteSpace(policy.ServiceSystem)))
                 throw new InvalidDataException($"Invalid mobilization policy for {defense.CountryId}.");
             if (defense.Composition is { } composition) ValidateComposition(defense, composition, regions, scenario);
+            if (defense.ReadinessPolicy is { } readiness && (defense.Composition is null || defense.BudgetShare is not > 0 ||
+                defense.ActivePersonnel is not > 0 || readiness.InvestmentLeadMonths is < 1 or > 120 ||
+                !Between(readiness.TrainingShare, 0, 1) || readiness.TrainingShare is 0 or 1 ||
+                !Between(readiness.MonthlyWear, 0, 1) || readiness.MonthlyWear == 0 ||
+                !Between(readiness.MonthlyAdaptation, 0, 1) || readiness.MonthlyAdaptation == 0))
+                throw new InvalidDataException($"Invalid defense readiness policy for {defense.CountryId}.");
+            if (defense.Governance is { } governance) ValidateMilitaryGovernance(defense, governance, scenario.Start);
+            if (defense.Logistics is { } logistics && (security.FormationNetwork is null || defense.Composition is null ||
+                defense.BudgetShare is not > 0 || !double.IsFinite(logistics.DailyTransportCapacity) || logistics.DailyTransportCapacity <= 0 ||
+                !double.IsFinite(logistics.DailyCostMillionsPerThousand) || logistics.DailyCostMillionsPerThousand <= 0 ||
+                !Between(logistics.OperationsBudgetShare, 0, 1) || logistics.OperationsBudgetShare == 0 ||
+                !Between(logistics.MinimumCoverage, 0, 1) || logistics.MinimumCoverage == 0 ||
+                logistics.ShortfallDays is < 1 or > 365 || logistics.ReviewDays is < 1 or > 365))
+                throw new InvalidDataException($"Invalid deployment logistics policy for {defense.CountryId}.");
             if (defense.BranchAssignments?.Any(item => item.Month.Day != 1 || item.Month < scenario.Start || item.From == item.To ||
                 item.Personnel <= 0 || !KnownBranch(item.From) || !KnownBranch(item.To)) == true)
                 throw new InvalidDataException($"Invalid service branch assignment for {defense.CountryId}.");
@@ -244,6 +264,40 @@ internal static class SecurityData
         }
         ValidateStrategicIncidents(scenario, security, regions, impactIds);
         ValidateRecoveryData(scenario, security, regions, governments, impactRegions);
+        ValidateTransportRestrictions(scenario, security, regions);
+    }
+
+    private static void ValidateTransportRestrictions(Scenario scenario, SecurityDefinition security,
+        Dictionary<string, string> owners)
+    {
+        if (security.TransportRestrictions is not { IsEmpty: false } rules) return;
+        if (scenario.CivilTransport is not { } transport)
+            throw new InvalidDataException("Conflict restrictions require configured civil terminals.");
+        var terminals = transport.Terminals.ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var disputes = security.Disputes.ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var rule in rules)
+        {
+            if (string.IsNullOrWhiteSpace(rule.Id) || !ids.Add(rule.Id) ||
+                string.IsNullOrWhiteSpace(rule.DisputeId) || !disputes.TryGetValue(rule.DisputeId, out var dispute) ||
+                string.IsNullOrWhiteSpace(rule.TerminalId) || !terminals.TryGetValue(rule.TerminalId, out var terminal) ||
+                !transport.Connections.Any(item => item.FromTerminalId == rule.TerminalId || item.ToTerminalId == rule.TerminalId) ||
+                rule.From < scenario.Start || rule.Until <= rule.From || !Between(rule.LostShare, 0, 1) || rule.LostShare == 0)
+                throw new InvalidDataException($"Invalid civil transport restriction {rule.Id}.");
+
+            if (rule.IssuerCountryId is { } issuer)
+            {
+                var target = owners[terminal.RegionId];
+                var opposingSides = (issuer == dispute.SideA && target == dispute.SideB ||
+                    issuer == dispute.SideB && target == dispute.SideA) && issuer != target;
+                var hasNavy = security.Defense.FirstOrDefault(item => item.CountryId == issuer)?.Composition?.Services
+                    .Any(item => item.Branch == MilitaryBranch.Navy && item.Personnel > 0) == true;
+                if (terminal.Mode != "port" || !opposingSides || dispute.DomesticOpposition is not null || !hasNavy)
+                    throw new InvalidDataException($"Invalid naval blockade {rule.Id}.");
+            }
+            else if (!dispute.Fronts.Any(front => front.RegionId == terminal.RegionId))
+                throw new InvalidDataException($"Transport restriction {rule.Id} requires a conflict front in the terminal region.");
+        }
     }
 
     private static void ValidateMediation(SecurityDefinition security)
@@ -258,6 +312,20 @@ internal static class SecurityData
                 throw new InvalidDataException("Invalid diplomatic mediation channel.");
     }
 
+    private static void ValidateMilitaryGovernance(DefenseDefinition defense, MilitaryGovernancePolicy policy, DateOnly start)
+    {
+        var appointments = (policy.Appointments ?? []).OrderBy(item => item.ProposedOn).ToArray();
+        if (!Enum.IsDefined(policy.Approver) || string.IsNullOrWhiteSpace(policy.OpeningCommander) ||
+            !Between(policy.MinimumGovernmentSupport, 0, 100) || !Between(policy.CrisisCivilianControl, 0, 100) ||
+            !Between(policy.RestoredCivilianControl, policy.CrisisCivilianControl, 100) ||
+            policy.CrisisCivilianControl == policy.RestoredCivilianControl || policy.TransitionDays is < 1 or > 365 ||
+            appointments.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count() != appointments.Length ||
+            appointments.Any(item => string.IsNullOrWhiteSpace(item.Id) || string.IsNullOrWhiteSpace(item.Commander) ||
+                item.ProposedOn < start || item.ProposedOn >= item.EffectiveOn) ||
+            appointments.Zip(appointments.Skip(1)).Any(pair => pair.First.EffectiveOn > pair.Second.ProposedOn))
+            throw new InvalidDataException($"Invalid military governance policy for {defense.CountryId}.");
+    }
+
     private static void ValidateRecoveryData(Scenario scenario, SecurityDefinition security, Dictionary<string, string> regions,
         HashSet<string> governments, HashSet<string> contested)
     {
@@ -269,6 +337,14 @@ internal static class SecurityData
                 security.Defense.FirstOrDefault(item => item.CountryId == loss.CountryId)?.Composition is not { } composition ||
                 !composition.Services.Any(item => item.Branch == loss.Branch && item.Personnel > 0))
                 throw new InvalidDataException("Invalid fictional service loss policy.");
+            if (loss.Recovery is { } recovery &&
+                (string.IsNullOrWhiteSpace(recovery.ResidentRegionId) ||
+                 regions.GetValueOrDefault(recovery.ResidentRegionId) != loss.CountryId ||
+                 recovery.DeathsPerActiveDay < 0 || recovery.DeathsPerActiveDay > loss.PersonnelPerActiveDay ||
+                 recovery.RecoveryDays is < 1 or > 3_650 || !Between(recovery.ReturnToServiceShare, 0, 1) ||
+                 !Between(recovery.MonthlyVeteranBenefitMillions, 0, 1) || recovery.VeteranBenefitMonths is < 0 or > 120 ||
+                 (recovery.MonthlyVeteranBenefitMillions > 0) != (recovery.VeteranBenefitMonths > 0)))
+                throw new InvalidDataException("Invalid fictional service recovery policy.");
         }
         var vitalRegions = new HashSet<string>(StringComparer.Ordinal);
         foreach (var rate in security.VitalRates ?? [])

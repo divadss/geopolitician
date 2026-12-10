@@ -43,9 +43,12 @@ internal sealed class CrisisDiplomacy(HistoricalWorld? history, SecurityDefiniti
         var first = Assess(dispute.SideA, dispute.SideB, dispute.AttitudeA, date, previous?.ViewedByA, domestic);
         var second = Assess(dispute.SideB, dispute.SideA, dispute.AttitudeB, date, previous?.ViewedByB, domestic);
         if (previous?.On == date)
-            return !refreshToday ? dispute : dispute with { Escalation = reviews.SetItem(reviews.Length - 1, new(date,
+            return !refreshToday ? dispute : dispute with
+            {
+                Escalation = reviews.SetItem(reviews.Length - 1, new(date,
                 first with { Change = Difference(first, previous.ViewedByA) },
-                second with { Change = Difference(second, previous.ViewedByB) })) };
+                second with { Change = Difference(second, previous.ViewedByB) }))
+            };
         if (first.Change == 0 && second.Change == 0 && first.Reason == previous?.ViewedByA.Reason &&
             second.Reason == previous?.ViewedByB.Reason) return dispute;
         return dispute with { Escalation = reviews.Add(new(date, first, second)) };

@@ -10,6 +10,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ cause: [id: string]; terminal: [id: string] }>()
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
+const usd = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
 const scope = computed(() => new Set(props.region ? [props.region.id] : props.country.regions.map(region => region.id)))
 const terminals = computed(() => props.transport?.terminals.filter(item => scope.value.has(item.terminal.regionId)) ?? [])
 const terminal = computed(() => terminals.value.find(item => item.terminal.id === props.selectedTerminal) ?? terminals.value[0])
@@ -53,6 +54,8 @@ function label(traffic: TerminalTraffic) {
       </label>
       <h3>{{ terminal.terminal.name }}</h3>
       <p class="comparison-note">{{ terminal.terminal.mode === 'port' ? 'Civil port' : 'Civil airport' }}</p>
+      <p v-if="terminal.activeRestriction === 'blockade'">Naval blockade in effect</p>
+      <p v-else-if="terminal.activeRestriction === 'conflict'">Conflict disruption in effect</p>
       <table aria-label="Terminal capacity">
         <thead><tr><th scope="col">Traffic</th><th scope="col">Normal</th><th scope="col">Available</th><th scope="col">Handled</th><th scope="col">Use</th></tr></thead>
         <tbody>
@@ -83,6 +86,15 @@ function label(traffic: TerminalTraffic) {
               <td>
                 {{ numbers.format(row.delivered) }} / {{ numbers.format(row.requested) }}
                 <button v-if="row.causeId" class="text-button" @click="emit('cause', row.causeId)">Why?</button>
+                <template v-if="row.withoutRestriction != null">
+                  <br>Usual throughput {{ numbers.format(row.withoutRestriction) }}
+                  <br>Equivalent handling delay {{ numbers.format(row.equivalentDelayDays) }} days
+                  <template v-if="row.foregoneReceiptsMillionsUsd > 0">
+                    <br>Estimated gross receipts forgone {{ usd.format(row.foregoneReceiptsMillionsUsd * 1_000_000) }}
+                  </template>
+                </template>
+                <template v-if="row.deferredEnergy > 0"><br>Energy awaiting shipment {{ numbers.format(row.deferredEnergy) }}</template>
+                <template v-if="row.recoveredEnergy > 0"><br>Deferred energy delivered {{ numbers.format(row.recoveredEnergy) }}</template>
               </td>
             </tr>
           </tbody>

@@ -20,7 +20,8 @@ public sealed record SecurityDefinition(ImmutableArray<DefenseDefinition> Defens
     ImmutableArray<GameEquipmentMatch>? EquipmentMatches = null, string? FormationNetworkCatalog = null,
     FormationNetwork? FormationNetwork = null, ImmutableArray<EquipmentObservation>? EquipmentInventories = null,
     ImmutableArray<EquipmentModelObservation>? EquipmentModelInventories = null,
-    bool AutomaticAirRaids = false, ImmutableArray<RegionalAirDefense>? AirDefenses = null);
+    bool AutomaticAirRaids = false, ImmutableArray<RegionalAirDefense>? AirDefenses = null,
+    ImmutableArray<ConflictTransportRestriction>? TransportRestrictions = null);
 
 public sealed record NavalInventory(string CountryId, DateOnly EffectiveOn, int? SurfaceFleet, int? Submarines,
     EvidenceStatus Evidence, string Source, DateOnly? ObservedOn = null, int? AircraftCarriers = null);
@@ -42,7 +43,8 @@ public sealed record EscalationReview(DateOnly On, EscalationAssessment ViewedBy
 public sealed record DefenseDefinition(string CountryId, int? ActivePersonnel, int? Reserves, double? BudgetShare,
     double OpeningReadiness, MilitaryComposition? Composition = null, MobilizationPolicy? Mobilization = null,
     ImmutableArray<DefenseBudgetRevision>? BudgetRevisions = null, ImmutableArray<BranchAssignment>? BranchAssignments = null,
-    ImmutableArray<GameEquipment>? Equipment = null);
+    ImmutableArray<GameEquipment>? Equipment = null, DefenseReadinessPolicy? ReadinessPolicy = null,
+    MilitaryGovernancePolicy? Governance = null, DeploymentLogisticsPolicy? Logistics = null);
 
 [JsonConverter(typeof(JsonStringEnumConverter<EquipmentCategory>))]
 public enum EquipmentCategory { Tanks, ArmoredVehicles, Aircraft, SurfaceShips, AircraftCarriers, Submarines }
@@ -173,6 +175,9 @@ public sealed record DisplacementLedger(string OriginRegionId, string HostRegion
         }
         foreach (var item in security?.CivilianCasualties ?? [])
             if (item.Deaths > 0) changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) - item.Deaths;
+        if (security?.ServiceDeathsByResidence is { } serviceDeaths)
+            foreach (var (region, deaths) in serviceDeaths)
+                changes[region] = changes.GetValueOrDefault(region) - deaths;
         foreach (var item in security?.VitalBalances ?? [])
             changes[item.RegionId] = changes.GetValueOrDefault(item.RegionId) + item.TotalBirths - item.TotalOrdinaryDeaths;
         foreach (var item in migration?.Regions ?? [])
@@ -212,7 +217,9 @@ public sealed record SecurityState(ImmutableArray<DefenseState> Defense, Immutab
     ImmutableArray<ServiceLossAccount>? ServiceLosses = null, ImmutableArray<RegionalVitalBalance>? VitalBalances = null,
     ImmutableArray<ReconstructionGrantAccount>? ReconstructionGrants = null,
     ImmutableArray<TerritorialOffer>? TerritorialOffers = null, ImmutableArray<TradeCaseState>? TradeCases = null,
-    ImmutableArray<TradeImpact>? TradeImpacts = null, ImmutableArray<CeasefireOffer>? CeasefireOffers = null);
+    ImmutableArray<TradeImpact>? TradeImpacts = null, ImmutableArray<CeasefireOffer>? CeasefireOffers = null,
+    ImmutableArray<ServiceRecoveryCohort>? ServiceRecovery = null, ImmutableArray<VeteranBenefitCohort>? VeteranBenefits = null,
+    ImmutableDictionary<string, long>? ServiceDeathsByResidence = null, ConflictTransportState? Transport = null);
 
 public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
     double Readiness, int ActiveDaysThisMonth = 0, double? LastMonthlySpending = null, DateOnly? SettledMonth = null,
@@ -220,7 +227,8 @@ public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? R
     string? ServiceSystem = null, int? CommitmentMonths = null, double? LastPayroll = null,
     ImmutableArray<ReserveCohort>? ReserveCohorts = null, DefenseAuthorization? PendingBudget = null,
     DefenseAuthorization? BudgetAuthority = null, ImmutableArray<DefenseLedgerMonth>? BudgetHistory = null,
-    double? SpendingYearAgo = null, double? StandingPayroll = null);
+    double? SpendingYearAgo = null, double? StandingPayroll = null, double LastVeteranBenefits = 0,
+    DefenseCapacity? Capacity = null, MilitaryGovernanceState? Governance = null, DeploymentSupply? DeploymentSupply = null);
 
 public sealed record ReserveCohort(DateOnly CalledOn, int Personnel);
 

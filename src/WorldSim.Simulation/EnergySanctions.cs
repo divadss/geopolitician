@@ -63,8 +63,11 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
         }
         routeCauses = origins;
         if (excluding is not null) return security;
-        return security with { Sanctions = [.. records.Select(item => _definitions[item.Id].Instrument == instrument
-            ? item with { LastSettledMonth = month, LastContractUnitsRestricted = restricted.GetValueOrDefault(item.Id) } : item)] };
+        return security with
+        {
+            Sanctions = [.. records.Select(item => _definitions[item.Id].Instrument == instrument
+            ? item with { LastSettledMonth = month, LastContractUnitsRestricted = restricted.GetValueOrDefault(item.Id) } : item)]
+        };
     }
 
     private SanctionState Update(SanctionState record, SecurityState security, DateOnly date,

@@ -54,10 +54,16 @@ internal sealed class HumanitarianAid(Scenario scenario, SecurityDefinition defi
             var amount = Math.Min(offer.PledgedUnits - program.Delivered, Math.Min(available, offer.MonthlyCapacity));
             if (amount <= CapacityAllocator.QuantityTolerance) return program;
             var value = amount * (offer.UnitValueUsd ?? scenario.FoodMarket?.ReferencePriceUsd ?? DefaultUnitValueUsd);
-            allocations[from] = allocations[from] with { Sent = allocations[from].Sent + amount,
-                SentValueUsd = allocations[from].SentValueUsd + value };
-            allocations[to] = allocations[to] with { Received = allocations[to].Received + amount,
-                ReceivedValueUsd = allocations[to].ReceivedValueUsd + value };
+            allocations[from] = allocations[from] with
+            {
+                Sent = allocations[from].Sent + amount,
+                SentValueUsd = allocations[from].SentValueUsd + value
+            };
+            allocations[to] = allocations[to] with
+            {
+                Received = allocations[to].Received + amount,
+                ReceivedValueUsd = allocations[to].ReceivedValueUsd + value
+            };
             Publish(offer, reportDate, "aid_delivered", "Food aid delivered", FormattableString.Invariant($"{amount:N2} staple units received; {offer.Purpose}"), events);
             return program with { Deliveries = program.Deliveries.Add(new(month, reportDate, amount)) };
         }).ToImmutableArray();

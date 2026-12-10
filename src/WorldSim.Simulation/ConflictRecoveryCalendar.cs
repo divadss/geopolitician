@@ -8,11 +8,16 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
     private readonly Dictionary<string, long> _population = scenario.Countries.SelectMany(country => country.Regions)
         .ToDictionary(item => item.Id, item => item.Population, StringComparer.Ordinal);
 
-    public SecurityState CountServiceLosses(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    public SecurityState CountServiceLosses(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
+        MigrationState? migration)
     {
         if (definition.ServiceLosses is not { IsEmpty: false } rules || state.BattleUpdates.IsDefaultOrEmpty) return state;
         var defense = state.Defense.ToBuilder();
         var losses = (state.ServiceLosses ?? []).ToDictionary(item => (item.CountryId, item.Branch));
+        var cohorts = state.ServiceRecovery;
+        var serviceDeaths = state.ServiceDeathsByResidence;
+        Dictionary<string, long>? presence = null;
+        var recorded = false;
         foreach (var rule in rules)
         {
             if (!state.BattleUpdates.Any(day => day.RegionId == rule.RegionId && day.Calculation is not null &&
@@ -23,31 +28,140 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             var lost = RemovePersonnel(groups, rule.Branch, rule.RegionId, rule.PersonnelPerActiveDay, includeMoving: false);
             if (lost == 0) continue;
             var stationed = ArmyFormations.Apply(composition, groups, date);
-            var services = stationed.Services.Select(service =>
+            defense[defense.IndexOf(force)] = force with
             {
-                var plan = service.Plan;
-                if (plan.Branch != rule.Branch || plan.Personnel is not { } personnel) return service;
-                var remaining = Math.Max(0, personnel - lost);
+                ActivePersonnel = active - lost,
+                Composition = ChangeServicePersonnel(stationed, rule.Branch, -lost)
+            };
+            var key = (rule.CountryId, rule.Branch);
+            var old = losses.GetValueOrDefault(key) ?? new(rule.CountryId, rule.Branch, 0, date);
+            var account = old with { PersonnelUnavailable = old.PersonnelUnavailable + lost, LastRecordedOn = date };
+            const string type = "military_casualties_recorded";
+            var id = FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{rule.CountryId}-{rule.RegionId}-{rule.Branch}");
+            var explanation = FormattableString.Invariant($"{lost:N0} personnel became unavailable for active duty.");
+            if (rule.Recovery is { } recovery)
+            {
+                presence ??= DisplacementLedger.PresenceChanges(state, migration);
+                var residence = recovery.ResidentRegionId;
+                var residents = Math.Max(0, _population[residence] + presence.GetValueOrDefault(residence) - 1);
+                var deaths = (int)Math.Min(residents, Math.Min(lost, recovery.DeathsPerActiveDay));
+                var injured = lost - deaths;
+                if (deaths > 0)
+                {
+                    serviceDeaths ??= ImmutableDictionary<string, long>.Empty;
+                    serviceDeaths = serviceDeaths.SetItem(residence, serviceDeaths.GetValueOrDefault(residence) + deaths);
+                    presence[residence] = presence.GetValueOrDefault(residence) - deaths;
+                }
+                if (injured > 0)
+                {
+                    var eligible = (int)Math.Round(injured * recovery.ReturnToServiceShare, MidpointRounding.AwayFromZero);
+                    var due = date.AddDays(Math.Min(recovery.RecoveryDays, DateOnly.MaxValue.DayNumber - date.DayNumber));
+                    cohorts = (cohorts ?? []).Add(new(id, rule.CountryId, residence, rule.Branch, due,
+                        injured, eligible, recovery.MonthlyVeteranBenefitMillions, recovery.VeteranBenefitMonths));
+                }
+                account = account with
+                {
+                    Deaths = (old.Deaths ?? 0) + deaths,
+                    Injuries = (old.Injuries ?? 0) + injured,
+                    Recovering = (old.Recovering ?? 0) + injured,
+                    ReturnedToService = old.ReturnedToService ?? 0,
+                    ReturnedToCivilianLife = old.ReturnedToCivilianLife ?? 0
+                };
+                explanation = FormattableString.Invariant($"{deaths:N0} died and {injured:N0} entered recovery.");
+            }
+            losses[key] = account;
+            recorded = true;
+            events.Add(new(id, type, date, rule.CountryId, rule.RegionId, "Military casualties recorded", explanation, null));
+        }
+        return recorded ? state with
+        {
+            Defense = defense.ToImmutable(),
+            ServiceLosses = [.. losses.Values],
+            ServiceRecovery = cohorts,
+            ServiceDeathsByResidence = serviceDeaths
+        } : state;
+    }
+
+    public static SecurityState AdvanceServiceRecovery(SecurityState state, IReadOnlyDictionary<string, CountryState> countries,
+        DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    {
+        if (state.ServiceRecovery is not { IsEmpty: false } cohorts || !cohorts.Any(item => item.DueOn <= date)) return state;
+        var forces = state.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
+        var accounts = (state.ServiceLosses ?? []).ToDictionary(item => (item.CountryId, item.Branch));
+        var remaining = ImmutableArray.CreateBuilder<ServiceRecoveryCohort>();
+        var benefits = state.VeteranBenefits;
+        foreach (var cohort in cohorts)
+        {
+            if (cohort.DueOn > date)
+            {
+                remaining.Add(cohort);
+                continue;
+            }
+            var force = forces[cohort.CountryId];
+            var returning = 0;
+            if (countries[cohort.CountryId].Institutions?.HasState != false &&
+                force.Composition is { } composition && force.ActivePersonnel is { } active)
+            {
+                returning = Math.Min(cohort.EligibleForService, int.MaxValue - active);
+                if (returning > 0)
+                    forces[cohort.CountryId] = force with
+                    {
+                        ActivePersonnel = active + returning,
+                        Composition = ChangeServicePersonnel(composition, cohort.Branch, returning) with
+                        {
+                            UnassignedPersonnel = composition.UnassignedPersonnel + returning
+                        }
+                    };
+            }
+            var discharged = cohort.Personnel - returning;
+            if (discharged > 0 && cohort is { MonthlyBenefitMillions: > 0, BenefitMonths: > 0 } && date.Year < 9999)
+            {
+                var first = new DateOnly(date.Year, date.Month, 1).AddMonths(1);
+                var lastMonth = Math.Min(cohort.BenefitMonths, (9999 - first.Year) * 12 + 12 - first.Month);
+                if (lastMonth > 0)
+                    benefits = (benefits ?? []).Add(new(cohort.CountryId, first, first.AddMonths(lastMonth),
+                        discharged, cohort.MonthlyBenefitMillions));
+            }
+            var key = (cohort.CountryId, cohort.Branch);
+            var account = accounts[key];
+            accounts[key] = account with
+            {
+                Recovering = account.Recovering - cohort.Personnel,
+                ReturnedToService = account.ReturnedToService + returning,
+                ReturnedToCivilianLife = account.ReturnedToCivilianLife + discharged
+            };
+            events.Add(new(cohort.CauseId + "-recovered", "military_personnel_recovered", date, cohort.CountryId,
+                cohort.ResidentRegionId, "Military medical recovery concludes",
+                FormattableString.Invariant($"{returning:N0} returned to military service and {discharged:N0} returned to civilian life."),
+                cohort.CauseId));
+        }
+        return state with
+        {
+            Defense = [.. state.Defense.Select(item => forces[item.CountryId])],
+            ServiceLosses = [.. accounts.Values],
+            ServiceRecovery = remaining.ToImmutable(),
+            VeteranBenefits = benefits
+        };
+    }
+
+    private static MilitaryCompositionState ChangeServicePersonnel(MilitaryCompositionState composition, MilitaryBranch branch, int delta) =>
+        composition with
+        {
+            Services = [.. composition.Services.Select(service =>
+            {
+                if (service.Plan.Branch != branch || service.Plan.Personnel is not { } personnel) return service;
+                var count = Math.Max(0, personnel + delta);
                 return service with
                 {
-                    Plan = plan with
+                    Plan = service.Plan with
                     {
-                        Personnel = remaining,
-                        Infantry = plan.Infantry is { } infantry ? Math.Min(infantry, remaining) : null,
-                        SubmarinePersonnel = plan.SubmarinePersonnel is { } submarine ? Math.Min(submarine, remaining) : null
+                        Personnel = count,
+                        Infantry = service.Plan.Infantry is { } infantry ? Math.Min(infantry, count) : null,
+                        SubmarinePersonnel = service.Plan.SubmarinePersonnel is { } submarine ? Math.Min(submarine, count) : null
                     }
                 };
-            }).ToImmutableArray();
-            defense[defense.IndexOf(force)] = force with { ActivePersonnel = active - lost, Composition = stationed with { Services = services } };
-            var key = (rule.CountryId, rule.Branch);
-            losses[key] = new(rule.CountryId, rule.Branch, (losses.GetValueOrDefault(key)?.PersonnelUnavailable ?? 0) + lost, date);
-            const string type = "military_casualties_recorded";
-            events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{rule.CountryId}-{rule.RegionId}-{rule.Branch}"),
-                type, date, rule.CountryId, rule.RegionId, "Military casualties recorded",
-                FormattableString.Invariant($"{lost:N0} personnel became unavailable for active duty."), null));
-        }
-        return state with { Defense = defense.ToImmutable(), ServiceLosses = [.. losses.Values] };
-    }
+            })]
+        };
 
     internal static int RemovePersonnel(ImmutableArray<ArmyFormation>.Builder groups, MilitaryBranch branch, string region, int requested,
         bool includeMoving = true)
@@ -70,7 +184,9 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
         if (definition.VitalRates is not { IsEmpty: false } rates) return state;
         var previous = (state.VitalBalances ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var changes = DisplacementLedger.PresenceChanges(state, migration);
-        return state with { VitalBalances = [.. rates.Select(rate =>
+        return state with
+        {
+            VitalBalances = [.. rates.Select(rate =>
         {
             var old = previous.GetValueOrDefault(rate.RegionId);
             var population = Math.Max(1, _population[rate.RegionId] + changes.GetValueOrDefault(rate.RegionId));
@@ -81,6 +197,7 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             return new RegionalVitalBalance(rate.RegionId, (old?.TotalBirths ?? 0) + births,
                 (old?.TotalOrdinaryDeaths ?? 0) + deaths, births, deaths,
                 birthForecast - Math.Floor(birthForecast), deathForecast - Math.Floor(deathForecast), month);
-        })] };
+        })]
+        };
     }
 }

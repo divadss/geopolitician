@@ -63,18 +63,33 @@ internal static class MilitaryAccounting
                 {
                     var plan = item.Plan;
                     if (authorization.Allocations is { } shares)
-                        plan = plan with { BudgetShare = plan.Branch == MilitaryBranch.Unallocated
-                            ? Math.Max(0, 1 - shares.Values.Sum()) : shares[plan.Branch] };
+                        plan = plan with
+                        {
+                            BudgetShare = plan.Branch == MilitaryBranch.Unallocated
+                            ? Math.Max(0, 1 - shares.Values.Sum()) : shares[plan.Branch]
+                        };
                     return item with { Plan = plan, Approved = authorization.Ceiling * plan.BudgetShare };
                 }).ToImmutableArray();
                 composition = composition with { Services = services };
             }
-            state = state with { PendingBudget = null, BudgetAuthority = authorization,
-                ApprovedMonthlyBudget = authorization.Ceiling, Composition = composition };
+            state = state with
+            {
+                PendingBudget = null,
+                BudgetAuthority = authorization,
+                ApprovedMonthlyBudget = authorization.Ceiling,
+                Composition = composition
+            };
             Report(authorization, "defense_budget_effective", "Defense budget revision takes effect");
         }
         var proposed = definition.BudgetRevisions?.FirstOrDefault(item => item.ApprovedOn == date);
         if (proposed is null || government.Institutions is { HasState: false } or { UsesMoney: false }) return state;
+        if (state.Governance?.CanAuthorize == false)
+        {
+            events?.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-defense_budget_blocked-{state.CountryId}-{proposed.Id}"),
+                "defense_budget_blocked", date, state.CountryId, null, "Defense budget revision is not approved",
+                state.Governance.Reason, null));
+            return state;
+        }
 
         var ceiling = proposed.BudgetShare is { } share ? share * openingOutput : state.ApprovedMonthlyBudget;
         var pending = new DefenseAuthorization(proposed.Id, proposed.ApprovedOn, proposed.EffectiveMonth, proposed.Reason, ceiling, proposed.Allocations);
@@ -101,7 +116,7 @@ internal static class MilitaryAccounting
             active is { } serving && reserves is { } available)
         {
             var mobilizing = hasAuthority && state.ActiveDaysThisMonth > 0;
-            if (mobilizing && payroll is > 0 && state.StandingPayroll is > 0)
+            if (mobilizing && state.Governance?.CanAuthorize != false && payroll is > 0 && state.StandingPayroll is > 0)
             {
                 var paidCapacity = definition.ActivePersonnel.Value * (payroll.Value / state.StandingPayroll.Value);
                 var laborCapacity = workerCapacity * (1 - policy.MinimumCivilianWorkforceShare);
@@ -136,17 +151,28 @@ internal static class MilitaryAccounting
                 var spent = spending * plan.BudgetShare;
                 if (plan.Branch == MilitaryBranch.Unallocated)
                     plan = plan with { Personnel = plan.Personnel + callups - releases, Reserves = plan.Reserves - callups + releases };
-                return item with { Plan = plan, Spent = spent, Payroll = spent * plan.PayrollShare,
-                    Operations = spent * (1 - plan.PayrollShare - plan.InvestmentShare), Investment = spent * plan.InvestmentShare,
-                    SpentYearAgo = comparison?.BranchSpending.GetValueOrDefault(plan.Branch) };
+                return item with
+                {
+                    Plan = plan,
+                    Spent = spent,
+                    Payroll = spent * plan.PayrollShare,
+                    Operations = spent * (1 - plan.PayrollShare - plan.InvestmentShare),
+                    Investment = spent * plan.InvestmentShare,
+                    SpentYearAgo = comparison?.BranchSpending.GetValueOrDefault(plan.Branch)
+                };
             }).ToImmutableArray();
             composition = composition with { Services = services, UnassignedPersonnel = composition.UnassignedPersonnel + callups - releases };
             if (hasAuthority && spending > 0) composition = AssignStaff(composition, definition, month);
         }
         return state with
         {
-            Composition = composition, ActivePersonnel = active, Reserves = reserves, LastPayroll = payroll,
-            LastCallups = callups, LastReleases = releases, MobilizedPersonnel = state.MobilizedPersonnel + callups - releases,
+            Composition = composition,
+            ActivePersonnel = active,
+            Reserves = reserves,
+            LastPayroll = payroll,
+            LastCallups = callups,
+            LastReleases = releases,
+            MobilizedPersonnel = state.MobilizedPersonnel + callups - releases,
             ReserveCohorts = definition.Mobilization is null ? null : cohorts,
             BudgetHistory = history.TakeLast(11).Append(new DefenseLedgerMonth(month, state.ApprovedMonthlyBudget, spending,
                 composition?.Services.ToDictionary(item => item.Plan.Branch, item => item.Spent) ?? [])).ToImmutableArray(),

@@ -30,8 +30,11 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 _ => 0.25
             };
             weights.Add(group.Key, weight);
-            records[group.Key] = old with { WeightedDays = old.WeightedDays + weight,
-                BattleIds = [.. old.BattleIds.Union(group.Select(item => item.BattleId))] };
+            records[group.Key] = old with
+            {
+                WeightedDays = old.WeightedDays + weight,
+                BattleIds = [.. old.BattleIds.Union(group.Select(item => item.BattleId))]
+            };
         }
         foreach (var group in (state.StrategicHistory ?? []).Where(item => item.Incident.On == date &&
             _policies.ContainsKey(item.Incident.RegionId)).GroupBy(item => item.Incident.RegionId))
@@ -57,7 +60,8 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             var migrationBalance = migration?.Regions.FirstOrDefault(item => item.RegionId == entry.RegionId);
             var vitalBalance = state.VitalBalances?.FirstOrDefault(item => item.RegionId == entry.RegionId);
             var homePopulation = _population[entry.RegionId] + (migrationBalance?.TotalArrivals ?? 0)
-                - (migrationBalance?.TotalDepartures ?? 0) + (vitalBalance?.TotalBirths ?? 0) - (vitalBalance?.TotalOrdinaryDeaths ?? 0);
+                - (migrationBalance?.TotalDepartures ?? 0) + (vitalBalance?.TotalBirths ?? 0) - (vitalBalance?.TotalOrdinaryDeaths ?? 0)
+                - (state.ServiceDeathsByResidence?.GetValueOrDefault(entry.RegionId) ?? 0);
             var weight = weights.GetValueOrDefault(entry.RegionId);
             var ledger = movements.GetValueOrDefault(entry.RegionId);
             var casualties = losses.GetValueOrDefault(entry.RegionId);
@@ -71,10 +75,13 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                 var injuries = Math.Min(Math.Max(0, residents - deaths), (long)Math.Floor(expectedInjuries));
                 casualties = casualties with
                 {
-                    Deaths = casualties.Deaths + deaths, Injuries = casualties.Injuries + injuries,
+                    Deaths = casualties.Deaths + deaths,
+                    Injuries = casualties.Injuries + injuries,
                     AwaitingCare = casualties.AwaitingCare + injuries,
-                    DeathsThisMonth = casualties.DeathsThisMonth + deaths, InjuriesThisMonth = casualties.InjuriesThisMonth + injuries,
-                    DeathRemainder = expectedDeaths - Math.Floor(expectedDeaths), InjuryRemainder = expectedInjuries - Math.Floor(expectedInjuries)
+                    DeathsThisMonth = casualties.DeathsThisMonth + deaths,
+                    InjuriesThisMonth = casualties.InjuriesThisMonth + injuries,
+                    DeathRemainder = expectedDeaths - Math.Floor(expectedDeaths),
+                    InjuryRemainder = expectedInjuries - Math.Floor(expectedInjuries)
                 };
                 losses[entry.RegionId] = casualties;
             }
@@ -86,9 +93,13 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
             var arrivals = weight > 0 ? Math.Min(Math.Max(0, limit - ledger.Away), (int)Math.Round(weight * policy.DailyArrivalsAtHighIntensity)) : 0;
             var returning = weight == 0 && ledger.LastActiveOn is { } last && date.DayNumber - last.DayNumber >= policy.MinimumQuietDays
                 ? Math.Min(ledger.Away, policy.DailyReturnCapacity) : 0;
-            movements[entry.RegionId] = ledger with { Away = ledger.Away + arrivals - returning,
-                DisplacedThisMonth = ledger.DisplacedThisMonth + arrivals, ReturnedThisMonth = ledger.ReturnedThisMonth + returning,
-                LastActiveOn = weight > 0 ? date : ledger.LastActiveOn };
+            movements[entry.RegionId] = ledger with
+            {
+                Away = ledger.Away + arrivals - returning,
+                DisplacedThisMonth = ledger.DisplacedThisMonth + arrivals,
+                ReturnedThisMonth = ledger.ReturnedThisMonth + returning,
+                LastActiveOn = weight > 0 ? date : ledger.LastActiveOn
+            };
         }
         return state with { CivilianImpacts = [.. records.Values], Displacement = [.. movements.Values], CivilianCasualties = [.. losses.Values] };
     }
@@ -126,8 +137,14 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                     FormattableString.Invariant($"Production capacity fell {productionLoss:P1}, treatment capacity fell {treatmentLoss:P1} and {extraCare} additional treatments were requested. The capital stock lost {damage:P1} of its opening value."),
                     item.IncidentCauseId ?? item.LastCauseId));
             }
-            return item with { WeightedDays = 0, LastExposure = effective >= 0.0001 ? effective : 0,
-                LastSettledMonth = month, LastCauseId = report ? id : null, IncidentCauseId = null };
+            return item with
+            {
+                WeightedDays = 0,
+                LastExposure = effective >= 0.0001 ? effective : 0,
+                LastSettledMonth = month,
+                LastCauseId = report ? id : null,
+                IncidentCauseId = null
+            };
         }).ToImmutableArray();
         var movement = (state.Displacement ?? []).Select(item =>
         {
@@ -139,8 +156,13 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                     FormattableString.Invariant($"{item.DisplacedThisMonth:N0} residents moved to a host region and {item.ReturnedThisMonth:N0} returned home."),
                     effects.GetValueOrDefault(item.OriginRegionId).CauseId));
             }
-            return item with { LastMonthDisplaced = item.DisplacedThisMonth, LastMonthReturned = item.ReturnedThisMonth,
-                DisplacedThisMonth = 0, ReturnedThisMonth = 0 };
+            return item with
+            {
+                LastMonthDisplaced = item.DisplacedThisMonth,
+                LastMonthReturned = item.ReturnedThisMonth,
+                DisplacedThisMonth = 0,
+                ReturnedThisMonth = 0
+            };
         }).ToImmutableArray();
         var closedLosses = losses.Values.Select(item =>
         {
@@ -152,8 +174,14 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
                     FormattableString.Invariant($"The scenario records {item.DeathsThisMonth:N0} deaths and {item.InjuriesThisMonth:N0} injuries this month."),
                     effects.GetValueOrDefault(item.RegionId).CauseId));
             }
-            return item with { DeathsThisMonth = 0, InjuriesThisMonth = 0, LastMonthDeaths = item.DeathsThisMonth,
-                LastMonthInjuries = item.InjuriesThisMonth, LastMonthTreated = 0 };
+            return item with
+            {
+                DeathsThisMonth = 0,
+                InjuriesThisMonth = 0,
+                LastMonthDeaths = item.DeathsThisMonth,
+                LastMonthInjuries = item.InjuriesThisMonth,
+                LastMonthTreated = 0
+            };
         }).ToImmutableArray();
         return (state with { CivilianImpacts = settled, Displacement = movement, CivilianCasualties = closedLosses }, effects);
     }
@@ -161,13 +189,16 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
     public static SecurityState SettleTreatment(SecurityState state, RegionalPublicServices?[] reports, Dictionary<string, int> indexes)
     {
         if (state.CivilianCasualties is not { IsEmpty: false } losses) return state;
-        return state with { CivilianCasualties = [.. losses.Select(item =>
+        return state with
+        {
+            CivilianCasualties = [.. losses.Select(item =>
         {
             var care = reports[indexes[item.RegionId]]?.Healthcare;
             if (care is null || item.AwaitingCare == 0 || care.Capacity.Demand <= 0) return item;
             var share = Math.Min(1, (double)item.AwaitingCare / care.Capacity.Demand);
             var completed = Math.Min(item.AwaitingCare, (long)Math.Floor(care.ResidentTreatments * share));
             return item with { AwaitingCare = item.AwaitingCare - completed, LastMonthTreated = completed };
-        })] };
+        })]
+        };
     }
 }

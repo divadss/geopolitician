@@ -33,13 +33,21 @@ internal sealed class CivilTransportNetwork
             var from = terminalIndex[connection.FromTerminalId];
             var to = terminalIndex[connection.ToTerminalId];
             var route = FindRoute(scenario, traffic, definition.Terminals[from].RegionId, definition.Terminals[to].RegionId);
-            groups[(int)traffic].Add(new(route, from, to, connection));
+            var price = traffic switch
+            {
+                TerminalTraffic.Energy => RegionalEconomy.EnergyPriceUsd,
+                TerminalTraffic.Food => scenario.FoodMarket!.ReferencePriceUsd,
+                TerminalTraffic.Passengers => scenario.Tourism!.Links[route].FareUsd / 1_000_000,
+                _ => 0
+            };
+            var contractedEnergy = traffic == TerminalTraffic.Energy ? scenario.EnergyLinks[route].MonthlyUnits : 0;
+            groups[(int)traffic].Add(new(route, from, to, connection, price, contractedEnergy));
         }
         _bindings = [.. groups.Select(group => group.ToArray())];
     }
 
-    public TerminalMonth Open(DateOnly month, bool disruptionEnabled) =>
-        new(this, month, disruptionEnabled && _definition.Disruption?.Month == month ? _definition.Disruption : null);
+    public TerminalMonth Open(DateOnly month, bool disruptionEnabled, ImmutableArray<ConflictTerminalExposure>? conflict = null) =>
+        new(this, month, disruptionEnabled && _definition.Disruption?.Month == month ? _definition.Disruption : null, conflict);
 
     private static int FindRoute(Scenario scenario, TerminalTraffic traffic, string from, string to)
     {
@@ -61,33 +69,48 @@ internal sealed class CivilTransportNetwork
         _ => throw new ArgumentOutOfRangeException(nameof(traffic))
     };
 
-    private readonly record struct Binding(int Route, int From, int To, TerminalConnection Connection);
+    private readonly record struct Binding(int Route, int From, int To, TerminalConnection Connection,
+        double ReferencePriceMillionsUsd, double ContractedEnergy);
+    private readonly record struct CapacityLoss(double LostShare, double EquivalentDelayDays, string? CauseId, bool Conflict = false);
 
     internal sealed class TerminalMonth
     {
         private readonly CivilTransportNetwork _network;
         private readonly DateOnly _date;
-        private readonly TerminalDisruption? _disruption;
-        private readonly string? _rootCause;
+        private readonly CapacityLoss[] _losses;
+        private readonly CapacityLoss _strongestLoss;
         private readonly ImmutableArray<TerminalMovement>.Builder _movements = ImmutableArray.CreateBuilder<TerminalMovement>();
         private readonly ImmutableArray<WorldEvent>.Builder _events = ImmutableArray.CreateBuilder<WorldEvent>();
+        private readonly Dictionary<(TerminalTraffic Traffic, string Region), (string Id, double Shortfall)> _importerCauses = [];
+        private readonly Dictionary<int, int> _energyMovements = [];
         private readonly double[,] _handled;
 
-        public TerminalMonth(CivilTransportNetwork network, DateOnly month, TerminalDisruption? disruption)
+        public TerminalMonth(CivilTransportNetwork network, DateOnly month, TerminalDisruption? disruption,
+            ImmutableArray<ConflictTerminalExposure>? conflict)
         {
             _network = network;
             _date = month.AddMonths(1);
-            _disruption = disruption;
+            var days = DateTime.DaysInMonth(month.Year, month.Month);
+            var exposure = (conflict ?? []).ToDictionary(item => item.TerminalId, StringComparer.Ordinal);
             _handled = new double[network._definition.Terminals.Length, 3];
+            _losses = [.. network._definition.Terminals.Select(terminal =>
+            {
+                var effect = exposure.GetValueOrDefault(terminal.Id);
+                var lostDays = Math.Clamp(effect?.LostCapacityDays ?? 0, 0, days);
+                return new CapacityLoss(lostDays / days, lostDays, effect?.CauseId, Conflict: lostDays > 0);
+            })];
             if (disruption is not null)
             {
                 var terminal = network._definition.Terminals[network._disruptedTerminal];
-                _rootCause = FormattableString.Invariant($"{_date:yyyy-MM-dd}/civil_terminal_restriction/{terminal.Id}");
-                _events.Add(new(_rootCause, "civil_terminal_restriction", _date, network._countryIds[network._disruptedTerminal],
+                var cause = FormattableString.Invariant($"{_date:yyyy-MM-dd}/civil_terminal_restriction/{terminal.Id}");
+                _events.Add(new(cause, "civil_terminal_restriction", _date, network._countryIds[network._disruptedTerminal],
                     terminal.RegionId, "Civil terminal capacity reduced",
                     FormattableString.Invariant($"{terminal.Name} lost {disruption.LostShare:P0} of its available handling capacity this month."),
                     null));
+                if (disruption.LostShare >= _losses[network._disruptedTerminal].LostShare)
+                    _losses[network._disruptedTerminal] = new(disruption.LostShare, days * disruption.LostShare, cause);
             }
+            _strongestLoss = _losses.MaxBy(item => item.LostShare);
         }
 
         public double[] Settle(TerminalTraffic traffic, double[] requested, bool record = true)
@@ -104,29 +127,88 @@ internal sealed class CivilTransportNetwork
                 return delivered;
             }
 
-            var normal = _rootCause is null ? null : Allocate(traffic, requested, bindings, restricted: false);
+            var normal = _strongestLoss.LostShare <= 0 ? null : Allocate(traffic, requested, bindings, restricted: false);
             var ordinal = (int)traffic;
             foreach (var binding in bindings)
             {
                 var amount = delivered[binding.Route];
                 string? cause = null;
+                double? usual = null;
+                double delay = 0, foregoneReceipts = 0, deferred = 0;
                 if (normal is not null && normal[binding.Route] - amount > CapacityAllocator.QuantityTolerance)
                 {
                     var terminal = _network._definition.Terminals[binding.To];
                     var connection = binding.Connection;
+                    var constraint = _losses[binding.From].LostShare >= _losses[binding.To].LostShare
+                        ? _losses[binding.From] : _losses[binding.To];
+                    if (constraint.LostShare == 0) constraint = _strongestLoss;
+                    usual = normal[binding.Route];
+                    delay = constraint.EquivalentDelayDays;
+                    foregoneReceipts = (usual.Value - amount) * binding.ReferencePriceMillionsUsd;
                     cause = FormattableString.Invariant($"{_date:yyyy-MM-dd}/terminal_route_shortfall/{connection.Traffic}/{connection.FromTerminalId}/{connection.ToTerminalId}");
                     _events.Add(new(cause, "terminal_route_shortfall", _date, _network._countryIds[binding.To],
                         terminal.RegionId, "Terminal restriction cuts route throughput",
                         FormattableString.Invariant($"The connection handled {amount:N2} instead of {normal[binding.Route]:N2} {Unit(traffic)} under its usual terminal limits."),
-                        _rootCause));
+                        constraint.CauseId));
+                    var key = (traffic, terminal.RegionId);
+                    var shortfall = usual.Value - amount;
+                    if (traffic == TerminalTraffic.Energy && constraint.Conflict) deferred = shortfall;
+                    if (shortfall > _importerCauses.GetValueOrDefault(key).Shortfall)
+                        _importerCauses[key] = (cause, shortfall);
                 }
 
                 _handled[binding.From, ordinal] += amount;
                 _handled[binding.To, ordinal] += amount;
+                if (traffic == TerminalTraffic.Energy) _energyMovements.Add(binding.Route, _movements.Count);
                 _movements.Add(new(binding.Connection.Traffic, binding.Connection.FromTerminalId, binding.Connection.ToTerminalId,
-                    requested[binding.Route], amount, cause));
+                    requested[binding.Route], amount, cause, usual, delay, foregoneReceipts, deferred,
+                    DeferredCauseId: deferred > 0 ? cause : null));
             }
             return delivered;
+        }
+
+        public void RecoverDeferredEnergy(ImmutableArray<TerminalMovement> previous, double[] delivered,
+            Dictionary<string, double> exporterSurplus, Func<int, bool> eligible)
+        {
+            var outstanding = previous.Where(item => item.Traffic == "energy" && item.DeferredEnergy > 0)
+                .ToDictionary(item => (item.FromTerminalId, item.ToTerminalId));
+            var ordinal = (int)TerminalTraffic.Energy;
+            foreach (var binding in _network._bindings[ordinal])
+            {
+                var connection = binding.Connection;
+                if (!outstanding.TryGetValue((connection.FromTerminalId, connection.ToTerminalId), out var prior)) continue;
+                var index = _energyMovements[binding.Route];
+                var movement = _movements[index];
+                var provider = _network._definition.Terminals[binding.From].RegionId;
+                var recovered = 0d;
+                if (eligible(binding.Route) && movement.CauseId is null &&
+                    _losses[binding.From].LostShare == 0 && _losses[binding.To].LostShare == 0)
+                {
+                    var portSpace = Math.Min(Available(binding.From, TerminalTraffic.Energy, true) - _handled[binding.From, ordinal],
+                        Available(binding.To, TerminalTraffic.Energy, true) - _handled[binding.To, ordinal]);
+                    recovered = Math.Max(0, Math.Min(prior.DeferredEnergy, Math.Min(portSpace, exporterSurplus[provider])));
+                }
+                if (recovered <= CapacityAllocator.QuantityTolerance) recovered = 0;
+                if (recovered > 0)
+                {
+                    exporterSurplus[provider] -= recovered;
+                    delivered[binding.Route] += recovered;
+                    _handled[binding.From, ordinal] += recovered;
+                    _handled[binding.To, ordinal] += recovered;
+                    var terminal = _network._definition.Terminals[binding.To];
+                    var id = FormattableString.Invariant($"{_date:yyyy-MM-dd}/deferred_energy_delivered/{connection.FromTerminalId}/{connection.ToTerminalId}");
+                    _events.Add(new(id, "deferred_energy_delivered", _date, _network._countryIds[binding.To], terminal.RegionId,
+                        "Deferred energy shipment arrives", FormattableString.Invariant($"The route delivered {recovered:N2} energy units from outstanding contracts."),
+                        prior.DeferredCauseId));
+                    movement = movement with { Requested = movement.Requested + recovered, Delivered = delivered[binding.Route], RecoveredEnergy = recovered };
+                }
+                var deferred = Math.Min(binding.ContractedEnergy, movement.DeferredEnergy + Math.Max(0, prior.DeferredEnergy - recovered));
+                _movements[index] = movement with
+                {
+                    DeferredEnergy = deferred,
+                    DeferredCauseId = deferred > CapacityAllocator.QuantityTolerance ? movement.DeferredCauseId ?? prior.DeferredCauseId : null
+                };
+            }
         }
 
         public CivilTransportState Finish() => new(
@@ -134,10 +216,13 @@ internal sealed class CivilTransportNetwork
                 new(Available(index, TerminalTraffic.Passengers, true), Available(index, TerminalTraffic.Energy, true),
                     Available(index, TerminalTraffic.Food, true)),
                 new(_handled[index, 0], _handled[index, 1], _handled[index, 2]),
-                index == _network._disruptedTerminal ? _rootCause : null))],
+                _losses[index].CauseId))],
             _movements.ToImmutable());
 
         public ImmutableArray<WorldEvent> Events => _events.ToImmutable();
+
+        public string? ImporterCause(TerminalTraffic traffic, string region) =>
+            _importerCauses.TryGetValue((traffic, region), out var cause) ? cause.Id : null;
 
         private double[] Allocate(TerminalTraffic traffic, double[] requested, Binding[] bindings, bool restricted)
         {
@@ -232,10 +317,7 @@ internal sealed class CivilTransportNetwork
         private double Available(int index, TerminalTraffic traffic, bool restricted)
         {
             var capacity = Capacity(_network._definition.Terminals[index], traffic);
-            if (restricted && _disruption is not null && index == _network._disruptedTerminal)
-            {
-                capacity -= capacity * _disruption.LostShare;
-            }
+            if (restricted) capacity *= 1 - _losses[index].LostShare;
             return traffic == TerminalTraffic.Passengers ? Math.Floor(Math.BitIncrement(capacity)) : capacity;
         }
 
