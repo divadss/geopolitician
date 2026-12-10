@@ -1,0 +1,1517 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-agreements",
+  "batch_id": "sle-abuja-review-civil-restoration-and-unamsil-2000-2003",
+  "state": "ready",
+  "summary": "Revize v Abuji, obnova civilní správy po jednotlivých místech a datované změny mandátu UNAMSIL v Sierra Leone.",
+  "sources": [
+    {
+      "id": "unamsil-jun-2001",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2001/627: Tenth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/443473/files/S_2001_627-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-06-25"
+    },
+    {
+      "id": "unamsil-sep-2001",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2001/857: Eleventh report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/447998/files/S_2001_857-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-09-07"
+    },
+    {
+      "id": "unamsil-mar-2002",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2002/267: Thirteenth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/459947/files/S_2002_267-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-03-14"
+    },
+    {
+      "id": "unscr-1313",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1313(2000)",
+      "url": "https://digitallibrary.un.org/record/420042/files/S_RES_1313%282000%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-08-04"
+    },
+    {
+      "id": "unscr-1317",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1317(2000)",
+      "url": "https://digitallibrary.un.org/record/421735/files/S_RES_1317%282000%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-09-05"
+    },
+    {
+      "id": "unscr-1321",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1321(2000)",
+      "url": "https://digitallibrary.un.org/record/422902/files/S_RES_1321%282000%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-09-20"
+    },
+    {
+      "id": "unscr-1334",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1334(2000)",
+      "url": "https://digitallibrary.un.org/record/430155/files/S_RES_1334%282000%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-12-22"
+    },
+    {
+      "id": "unscr-1346",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1346(2001)",
+      "url": "https://digitallibrary.un.org/record/436405/files/S_RES_1346%282001%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-03-30"
+    },
+    {
+      "id": "unscr-1370",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1370(2001)",
+      "url": "https://digitallibrary.un.org/record/448377/files/S_RES_1370%282001%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-09-18"
+    },
+    {
+      "id": "unscr-1389",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1389(2002)",
+      "url": "https://digitallibrary.un.org/record/456588/files/S_RES_1389%282002%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-01-16"
+    },
+    {
+      "id": "unscr-1400",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1400(2002)",
+      "url": "https://digitallibrary.un.org/record/460766/files/S_RES_1400%282002%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-03-28"
+    },
+    {
+      "id": "unscr-1436",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1436(2002)",
+      "url": "https://digitallibrary.un.org/record/474550/files/S_RES_1436%282002%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-09-24"
+    },
+    {
+      "id": "unscr-1470",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1470(2003)",
+      "url": "https://digitallibrary.un.org/record/491175/files/S_RES_1470%282003%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-03-28"
+    },
+    {
+      "id": "unscr-1508",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1508(2003)",
+      "url": "https://digitallibrary.un.org/record/502505/files/S_RES_1508%282003%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-09-19"
+    }
+  ],
+  "records": [
+    {
+      "id": "sle-abuja-review-2001-preparatory-meeting",
+      "record_set": "sle-abuja-review-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Follow-up to the Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "negotiation.preparatory-meeting-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-04-10",
+        "end": "2001-04-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-04-10",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 1, paragraph 2"
+        }
+      ],
+      "notes": "ECOWAS, vláda Sierry Leone a OSN se v Abuji dohodly na revizi za účasti RUF."
+    },
+    {
+      "id": "sle-abuja-review-2001-review-meeting",
+      "record_set": "sle-abuja-review-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Follow-up to the Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "negotiation.review-meeting-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-02",
+        "end": "2001-05-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-05-02",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 1, paragraph 2"
+        }
+      ],
+      "notes": "Revize se konala v Abuji za účasti RUF. Navazuje na dohodu z 10. listopadu 2000."
+    },
+    {
+      "id": "sle-abuja-review-2001-civil-authority",
+      "record_set": "sle-abuja-review-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Follow-up to the Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.civil-authority-restoration",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-02",
+        "end": "2001-05-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Stepped extension of the Government’s authority throughout the country",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 1, paragraph 2"
+        }
+      ],
+      "notes": "Požadavek při revizi míří na postupnou obnovu správy. Zprávy o skutečném návratu služeb jsou samostatné."
+    },
+    {
+      "id": "sle-abuja-review-2001-movement",
+      "record_set": "sle-abuja-review-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Follow-up to the Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.civilian-movement-condition",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-02",
+        "end": "2001-05-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Government and RUF renewed their commitment to remove all roadblocks in areas under their control",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 1, paragraph 2"
+        }
+      ]
+    },
+    {
+      "id": "sle-abuja-review-2001-safe-return",
+      "record_set": "sle-abuja-review-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Follow-up to the Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.return-condition",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-02",
+        "end": "2001-05-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Create conditions for the safe return of refugees and internally displaced people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 1, paragraph 3"
+        }
+      ]
+    },
+    {
+      "id": "sle-abuja-review-2001-release",
+      "record_set": "sle-abuja-review-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Follow-up to the Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.release-condition",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-02",
+        "end": "2001-05-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Release all abductees, particularly children associated with fighting groups",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 1, paragraph 3"
+        }
+      ]
+    },
+    {
+      "id": "sle-abuja-review-2001-political-registration",
+      "record_set": "sle-abuja-review-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Follow-up to the Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.political-transition-condition",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-02",
+        "end": "2001-05-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "The Government expressed readiness to facilitate transition of RUF into a political party and help it meet registration criteria",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 2, paragraph 5"
+        }
+      ],
+      "notes": "Zaznamenává nabídku vlády v době jednání."
+    },
+    {
+      "id": "sle-abuja-review-2001-endorsement",
+      "record_set": "sle-abuja-review-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Follow-up to the Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "negotiation.review-endorsement-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-06",
+        "end": "2001-05-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-05-06",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 2, paragraph 6"
+        }
+      ],
+      "notes": "Vedení RUF schválilo výsledky jednání."
+    },
+    {
+      "id": "sle-abuja-review-2001-magburaka-meeting",
+      "record_set": "sle-abuja-review-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Follow-up to the Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "negotiation.joint-committee-meeting-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-02",
+        "end": "2001-06-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-06-02",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 2, paragraphs 7 and 9"
+        }
+      ],
+      "notes": "Výbor se sešel v Magburace a strany se dohodly na společných týmech pro podporu usmíření."
+    },
+    {
+      "id": "sle-abuja-children-release-first-children-release",
+      "record_set": "sle-abuja-children-release",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Follow-up to the Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.child-release-observed",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-25",
+        "end": "2001-05-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 591,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 2, paragraph 11"
+        }
+      ],
+      "notes": "OSN uvádí počet dětí propuštěných RUF k tomuto datu."
+    },
+    {
+      "id": "sle-abuja-children-release-second-children-release",
+      "record_set": "sle-abuja-children-release",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Follow-up to the Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.child-release-observed",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-04",
+        "end": "2001-06-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 178,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 2, paragraph 11"
+        }
+      ],
+      "notes": "OSN uvádí počet dětí propuštěných RUF k tomuto datu."
+    },
+    {
+      "id": "sle-civil-recovery-lunsar-clinics",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "region",
+        "id": "SL-N",
+        "source_label": "Lunsar",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.health-service-restored",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-06-25",
+        "end": "2001-06-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Reopening of clinics in Lunsar reported",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 7, paragraph 38"
+        }
+      ],
+      "notes": "Datum vydání zprávy OSN. Událost je doložena jen pro uvedené místo nebo okres."
+    },
+    {
+      "id": "sle-civil-recovery-makeni-schools",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "region",
+        "id": "SL-N",
+        "source_label": "Makeni",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.education-service-restored",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-06-25",
+        "end": "2001-06-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Re-establishment of schools in Makeni reported",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 7, paragraph 38"
+        }
+      ],
+      "notes": "Datum vydání zprávy OSN. Událost je doložena jen pro uvedené místo nebo okres."
+    },
+    {
+      "id": "sle-civil-recovery-kambia-civil-police",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "region",
+        "id": "SL-N",
+        "source_label": "Kambia district",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.police-presence-restored",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-06-25",
+        "end": "2001-06-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Government civilian police were present in Kambia",
+      "citations": [
+        {
+          "source_id": "unamsil-jun-2001",
+          "locator": "printed p. 7, paragraph 40"
+        }
+      ],
+      "notes": "Datum vydání zprávy OSN. Událost je doložena jen pro uvedené místo nebo okres."
+    },
+    {
+      "id": "sle-civil-recovery-lunsar-civil-police",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "region",
+        "id": "SL-N",
+        "source_label": "Lunsar",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.police-presence-restored",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-07",
+        "end": "2001-09-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Government civilian police were present in Lunsar",
+      "citations": [
+        {
+          "source_id": "unamsil-sep-2001",
+          "locator": "printed p. 5, paragraph 28"
+        }
+      ],
+      "notes": "Datum vydání zprávy OSN. Událost je doložena jen pro uvedené místo nebo okres."
+    },
+    {
+      "id": "sle-civil-recovery-makeni-civil-police-plan",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "region",
+        "id": "SL-N",
+        "source_label": "Makeni",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.police-presence-planned",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-07",
+        "end": "2001-09-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Civilian police return was coordinated and remained pending",
+      "citations": [
+        {
+          "source_id": "unamsil-sep-2001",
+          "locator": "printed p. 5, paragraph 28"
+        }
+      ],
+      "notes": "Datum vydání zprávy OSN. Událost je doložena jen pro uvedené místo nebo okres."
+    },
+    {
+      "id": "sle-civil-recovery-kono-district-office",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "region",
+        "id": "SL-E",
+        "source_label": "Kono district",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.district-officers-returned",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "District officers returned within the reporting period",
+      "citations": [
+        {
+          "source_id": "unamsil-mar-2002",
+          "locator": "printed pp. 3–4, paragraph 16"
+        }
+      ],
+      "notes": "Datum vydání zprávy OSN. Událost je doložena jen pro uvedené místo nebo okres."
+    },
+    {
+      "id": "sle-civil-recovery-koinadugu-district-office",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "region",
+        "id": "SL-N",
+        "source_label": "Koinadugu district",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.district-officers-returned",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "District officers returned within the reporting period",
+      "citations": [
+        {
+          "source_id": "unamsil-mar-2002",
+          "locator": "printed pp. 3–4, paragraph 16"
+        }
+      ],
+      "notes": "Datum vydání zprávy OSN. Událost je doložena jen pro uvedené místo nebo okres."
+    },
+    {
+      "id": "sle-civil-recovery-tonkolili-district-office",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "region",
+        "id": "SL-N",
+        "source_label": "Tonkolili district",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.district-officers-returned",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "District officers returned within the reporting period",
+      "citations": [
+        {
+          "source_id": "unamsil-mar-2002",
+          "locator": "printed pp. 3–4, paragraph 16"
+        }
+      ],
+      "notes": "Datum vydání zprávy OSN. Událost je doložena jen pro uvedené místo nebo okres."
+    },
+    {
+      "id": "sle-civil-recovery-kenema-high-court",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "region",
+        "id": "SL-E",
+        "source_label": "Kenema",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.court-reopened",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "High Court reopened within the reporting period",
+      "citations": [
+        {
+          "source_id": "unamsil-mar-2002",
+          "locator": "printed pp. 3–4, paragraph 16"
+        }
+      ],
+      "notes": "Datum vydání zprávy OSN. Událost je doložena jen pro uvedené místo nebo okres."
+    },
+    {
+      "id": "sle-civil-recovery-bo-high-court",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "region",
+        "id": "SL-S",
+        "source_label": "Bo",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.court-reopened",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "High Court reopened within the reporting period",
+      "citations": [
+        {
+          "source_id": "unamsil-mar-2002",
+          "locator": "printed pp. 3–4, paragraph 16"
+        }
+      ],
+      "notes": "Datum vydání zprávy OSN. Událost je doložena jen pro uvedené místo nebo okres."
+    },
+    {
+      "id": "sle-civil-recovery-port-loko-magistrates-courts",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "region",
+        "id": "SL-N",
+        "source_label": "Port Loko",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.court-reopened",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Magistrates’ courts reopened within the reporting period",
+      "citations": [
+        {
+          "source_id": "unamsil-mar-2002",
+          "locator": "printed pp. 3–4, paragraph 16"
+        }
+      ],
+      "notes": "Datum vydání zprávy OSN. Událost je doložena jen pro uvedené místo nebo okres."
+    },
+    {
+      "id": "sle-civil-recovery-recovery-committee-confirmed",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "civil-administration.recovery-committee-status",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-07",
+        "end": "2001-09-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "National Recovery Committee established under the Vice-President",
+      "citations": [
+        {
+          "source_id": "unamsil-sep-2001",
+          "locator": "printed pp. 4–5, paragraphs 26–27"
+        }
+      ]
+    },
+    {
+      "id": "sle-civil-recovery-restoration-benchmarks",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "civil-administration.recovery-benchmarks",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-07",
+        "end": "2001-09-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Recognized paramount chiefs, return of government officials, civilian police presence, opening schools and reopening local courts",
+      "citations": [
+        {
+          "source_id": "unamsil-sep-2001",
+          "locator": "printed p. 5, paragraph 27"
+        }
+      ],
+      "notes": "Soubor měřítek pro vyhodnocování návratu státní správy po jednotlivých místech."
+    },
+    {
+      "id": "sle-civil-recovery-housing-committees",
+      "record_set": "sle-civil-recovery",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "civil-administration.property-dispute-resolution",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-03-14",
+        "end": "2002-03-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Housing committees in some districts were resolving disputes over occupied properties",
+      "citations": [
+        {
+          "source_id": "unamsil-mar-2002",
+          "locator": "printed p. 4, paragraph 18"
+        }
+      ]
+    },
+    {
+      "id": "sle-abuja-review-2001-joint-completion-declaration",
+      "record_set": "sle-abuja-review-2001",
+      "subject": {
+        "kind": "event",
+        "id": "sierra-leone-civil-war",
+        "source_label": "Follow-up to the Abuja Ceasefire Agreement",
+        "mapping": "exact"
+      },
+      "metric": "agreement.disarmament-completion-declaration-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-01-17",
+        "end": "2002-01-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-01-17",
+      "citations": [
+        {
+          "source_id": "unamsil-mar-2002",
+          "locator": "printed p. 3, paragraphs 12–13"
+        }
+      ],
+      "notes": "Společný výbor vlády, RUF a UNAMSIL prohlásil proces za ukončený. Rezoluce 1400 toto završení později přivítala."
+    },
+    {
+      "id": "unamsil-1313-adopted",
+      "record_set": "unamsil-1313",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.resolution-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-08-04",
+        "end": "2000-08-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-08-04",
+      "citations": [
+        {
+          "source_id": "unscr-1313",
+          "locator": "p. 1, adoption heading"
+        }
+      ],
+      "notes": "Rezoluce S/RES/1313(2000)."
+    },
+    {
+      "id": "unamsil-1313-extension-until",
+      "record_set": "unamsil-1313",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-until",
+      "period": {
+        "kind": "event",
+        "start": "2000-08-04",
+        "end": "2000-08-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-09-08",
+      "citations": [
+        {
+          "source_id": "unscr-1313",
+          "locator": "p. 1, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1317-adopted",
+      "record_set": "unamsil-1317",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.resolution-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-09-05",
+        "end": "2000-09-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-09-05",
+      "citations": [
+        {
+          "source_id": "unscr-1317",
+          "locator": "p. 1, adoption heading"
+        }
+      ],
+      "notes": "Rezoluce S/RES/1317(2000)."
+    },
+    {
+      "id": "unamsil-1317-extension-until",
+      "record_set": "unamsil-1317",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-until",
+      "period": {
+        "kind": "event",
+        "start": "2000-09-05",
+        "end": "2000-09-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-09-20",
+      "citations": [
+        {
+          "source_id": "unscr-1317",
+          "locator": "p. 1, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1321-adopted",
+      "record_set": "unamsil-1321",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.resolution-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-09-20",
+        "end": "2000-09-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-09-20",
+      "citations": [
+        {
+          "source_id": "unscr-1321",
+          "locator": "p. 1, adoption heading"
+        }
+      ],
+      "notes": "Rezoluce S/RES/1321(2000)."
+    },
+    {
+      "id": "unamsil-1321-extension-until",
+      "record_set": "unamsil-1321",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-until",
+      "period": {
+        "kind": "event",
+        "start": "2000-09-20",
+        "end": "2000-09-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-12-31",
+      "citations": [
+        {
+          "source_id": "unscr-1321",
+          "locator": "p. 1, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1334-adopted",
+      "record_set": "unamsil-1334",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.resolution-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-22",
+        "end": "2000-12-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-12-22",
+      "citations": [
+        {
+          "source_id": "unscr-1334",
+          "locator": "p. 1, adoption heading"
+        }
+      ],
+      "notes": "Rezoluce S/RES/1334(2000)."
+    },
+    {
+      "id": "unamsil-1334-extension-until",
+      "record_set": "unamsil-1334",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-until",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-22",
+        "end": "2000-12-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-03-31",
+      "citations": [
+        {
+          "source_id": "unscr-1334",
+          "locator": "p. 2, operative paragraph 6"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1346-adopted",
+      "record_set": "unamsil-1346",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.resolution-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-03-30",
+      "citations": [
+        {
+          "source_id": "unscr-1346",
+          "locator": "p. 1, adoption heading"
+        }
+      ],
+      "notes": "Rezoluce S/RES/1346(2001)."
+    },
+    {
+      "id": "unamsil-1346-extension-from",
+      "record_set": "unamsil-1346",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-from",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-03-30",
+      "citations": [
+        {
+          "source_id": "unscr-1346",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1346-extension-duration",
+      "record_set": "unamsil-1346",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-duration",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-30",
+        "end": "2001-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "months",
+      "citations": [
+        {
+          "source_id": "unscr-1346",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1370-adopted",
+      "record_set": "unamsil-1370",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.resolution-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-09-18",
+        "end": "2001-09-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-09-18",
+      "citations": [
+        {
+          "source_id": "unscr-1370",
+          "locator": "p. 1, adoption heading"
+        }
+      ],
+      "notes": "Rezoluce S/RES/1370(2001)."
+    },
+    {
+      "id": "unamsil-1370-extension-from",
+      "record_set": "unamsil-1370",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-from",
+      "period": {
+        "kind": "event",
+        "start": "2001-09-30",
+        "end": "2001-09-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-09-30",
+      "citations": [
+        {
+          "source_id": "unscr-1370",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1370-extension-duration",
+      "record_set": "unamsil-1370",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-duration",
+      "period": {
+        "kind": "event",
+        "start": "2001-09-30",
+        "end": "2001-09-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "months",
+      "citations": [
+        {
+          "source_id": "unscr-1370",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1389-adopted",
+      "record_set": "unamsil-1389",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.resolution-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-01-16",
+        "end": "2002-01-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-01-16",
+      "citations": [
+        {
+          "source_id": "unscr-1389",
+          "locator": "p. 1, adoption heading"
+        }
+      ],
+      "notes": "Rezoluce S/RES/1389(2002)."
+    },
+    {
+      "id": "unamsil-1389-civil-election-role",
+      "record_set": "unamsil-1389",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.civilian-electoral-support",
+      "period": {
+        "kind": "event",
+        "start": "2002-01-16",
+        "end": "2002-01-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Support the National Electoral Commission and international observers, facilitate free movement and humanitarian assistance, and advise the civilian police on election duties.",
+      "citations": [
+        {
+          "source_id": "unscr-1389",
+          "locator": "pp. 1–3, operative paragraphs 1(a)–(b), 3–7"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1400-adopted",
+      "record_set": "unamsil-1400",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.resolution-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-28",
+        "end": "2002-03-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-03-28",
+      "citations": [
+        {
+          "source_id": "unscr-1400",
+          "locator": "p. 1, adoption heading"
+        }
+      ],
+      "notes": "Rezoluce S/RES/1400(2002)."
+    },
+    {
+      "id": "unamsil-1400-extension-from",
+      "record_set": "unamsil-1400",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-from",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-30",
+        "end": "2002-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-03-30",
+      "citations": [
+        {
+          "source_id": "unscr-1400",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1400-extension-duration",
+      "record_set": "unamsil-1400",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-duration",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-30",
+        "end": "2002-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "months",
+      "citations": [
+        {
+          "source_id": "unscr-1400",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1436-adopted",
+      "record_set": "unamsil-1436",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.resolution-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-24",
+        "end": "2002-09-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-09-24",
+      "citations": [
+        {
+          "source_id": "unscr-1436",
+          "locator": "p. 1, adoption heading"
+        }
+      ],
+      "notes": "Rezoluce S/RES/1436(2002)."
+    },
+    {
+      "id": "unamsil-1436-extension-from",
+      "record_set": "unamsil-1436",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-from",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-30",
+        "end": "2002-09-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-09-30",
+      "citations": [
+        {
+          "source_id": "unscr-1436",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1436-extension-duration",
+      "record_set": "unamsil-1436",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-duration",
+      "period": {
+        "kind": "event",
+        "start": "2002-09-30",
+        "end": "2002-09-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "months",
+      "citations": [
+        {
+          "source_id": "unscr-1436",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1470-adopted",
+      "record_set": "unamsil-1470",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.resolution-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-03-28",
+        "end": "2003-03-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-03-28",
+      "citations": [
+        {
+          "source_id": "unscr-1470",
+          "locator": "p. 1, adoption heading"
+        }
+      ],
+      "notes": "Rezoluce S/RES/1470(2003)."
+    },
+    {
+      "id": "unamsil-1470-extension-from",
+      "record_set": "unamsil-1470",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-from",
+      "period": {
+        "kind": "event",
+        "start": "2003-03-30",
+        "end": "2003-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-03-30",
+      "citations": [
+        {
+          "source_id": "unscr-1470",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1470-extension-duration",
+      "record_set": "unamsil-1470",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-duration",
+      "period": {
+        "kind": "event",
+        "start": "2003-03-30",
+        "end": "2003-03-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "months",
+      "citations": [
+        {
+          "source_id": "unscr-1470",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1508-adopted",
+      "record_set": "unamsil-1508",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.resolution-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-19",
+        "end": "2003-09-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-09-19",
+      "citations": [
+        {
+          "source_id": "unscr-1508",
+          "locator": "p. 1, adoption heading"
+        }
+      ],
+      "notes": "Rezoluce S/RES/1508(2003)."
+    },
+    {
+      "id": "unamsil-1508-extension-from",
+      "record_set": "unamsil-1508",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-from",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-30",
+        "end": "2003-09-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-09-30",
+      "citations": [
+        {
+          "source_id": "unscr-1508",
+          "locator": "p. 1, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "unamsil-1508-extension-duration",
+      "record_set": "unamsil-1508",
+      "subject": {
+        "kind": "organization",
+        "id": "unamsil",
+        "source_label": "United Nations Mission in Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "un-mandate.extension-duration",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-30",
+        "end": "2003-09-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "months",
+      "citations": [
+        {
+          "source_id": "unscr-1508",
+          "locator": "p. 1, operative paragraph 1"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Dohledat samostatný plný protokol jednání z 2. května 2001. Zpráva generálního tajemníka obsahuje závěry a popis následné implementace.",
+    "Návrat úřadů je doložen k datu výkazu. Přesná data znovuotevření ověřit v místních archivech, pokud jsou dostupná."
+  ]
+}
