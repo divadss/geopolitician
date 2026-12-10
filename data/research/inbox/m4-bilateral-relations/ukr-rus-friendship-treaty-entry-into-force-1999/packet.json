@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-bilateral-relations",
+  "batch_id": "ukr-rus-friendship-treaty-entry-into-force-1999",
+  "state": "ready",
+  "summary": "Oficiální registr Ukrajiny potvrzuje účinnost smlouvy o přátelství k 1. dubnu 1999 a poskytuje oporu výchozím oboustranným závazkům.",
+  "sources": [
+    {
+      "id": "rada-643-006-effective-version",
+      "publisher": "Verkhovna Rada of Ukraine",
+      "title": "Treaty on Friendship, Cooperation and Partnership between Ukraine and the Russian Federation, entry-into-force version",
+      "url": "https://zakon.rada.gov.ua/laws/show/643_006/ed19990401",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "rada-643-006-text",
+      "publisher": "Verkhovna Rada of Ukraine",
+      "title": "Treaty on Friendship, Cooperation and Partnership between Ukraine and the Russian Federation",
+      "url": "https://zakon.rada.gov.ua/laws/show/643_006/print",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "ukr-rus-friendship-treaty-effective-1999-effective-date",
+      "record_set": "ukr-rus-friendship-treaty-effective-1999",
+      "subject": {
+        "kind": "agreement",
+        "id": "ukr-rus-friendship",
+        "source_label": "Договір про дружбу, співробітництво і партнерство",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1999-04-01",
+        "end": "1999-04-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-04-01",
+      "citations": [
+        {
+          "source_id": "rada-643-006-effective-version",
+          "locator": "Označení historické verze, Набрання чинності від 01.04.1999."
+        }
+      ],
+      "notes": "Oficiální registr označuje vydání z 1. dubna 1999 jako vstup smlouvy v platnost."
+    },
+    {
+      "id": "ukr-rus-friendship-treaty-effective-1999-ukr-to-rus",
+      "record_set": "ukr-rus-friendship-treaty-effective-1999",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.bilateral-civil-obligation",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Úcta k územní celistvosti a potvrzení nedotknutelnosti existujících hranic.",
+      "citations": [
+        {
+          "source_id": "rada-643-006-effective-version",
+          "locator": "Označení historické verze, Набрання чинності від 01.04.1999."
+        },
+        {
+          "source_id": "rada-643-006-text",
+          "locator": "Článek 2, závazky vysokých smluvních stran."
+        }
+      ],
+      "notes": "Ukraine vůči Russia. Právní závazek účinný od 1. dubna 1999."
+    },
+    {
+      "id": "ukr-rus-friendship-treaty-effective-1999-rus-to-ukr",
+      "record_set": "ukr-rus-friendship-treaty-effective-1999",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.bilateral-civil-obligation",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Úcta k územní celistvosti a potvrzení nedotknutelnosti existujících hranic.",
+      "citations": [
+        {
+          "source_id": "rada-643-006-effective-version",
+          "locator": "Označení historické verze, Набрання чинності від 01.04.1999."
+        },
+        {
+          "source_id": "rada-643-006-text",
+          "locator": "Článek 2, závazky vysokých smluvních stran."
+        }
+      ],
+      "notes": "Russia vůči Ukraine. Právní závazek účinný od 1. dubna 1999."
+    }
+  ],
+  "open_questions": [
+    "Doplnit samostatné doklady o přesném dni a personálním stavu diplomatického zastoupení k 1. 1. 2000.",
+    "Ověřit samostatné datum ratifikace druhou stranou z historického registru."
+  ]
+}
