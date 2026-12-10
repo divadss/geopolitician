@@ -1,0 +1,992 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-public-defense",
+  "batch_id": "public-forces-and-taiwan-expenditure-1999-2000",
+  "state": "ready",
+  "summary": "Dobová veřejná státní evidence pro část zbývajících zemí. Přímá absence pravidelných ozbrojených sil, doložené složky, odhady celkových počtů a výdaje Taiwanu.",
+  "sources": [
+    {
+      "id": "cia-factbook-1999",
+      "publisher": "Central Intelligence Agency (Project Gutenberg transcription)",
+      "title": "The 1999 CIA World Factbook",
+      "url": "https://www.gutenberg.org/cache/epub/27676/pg27676.txt",
+      "accessed_on": "2026-12-10",
+      "edition": "1999 edition, Project Gutenberg ebook no. 27676",
+      "license": "U.S. public domain"
+    },
+    {
+      "id": "cow-nmc-v7",
+      "publisher": "Correlates of War Project",
+      "title": "National Material Capabilities, version 7",
+      "url": "https://correlatesofwar.org/wp-content/uploads/NMCv7.zip",
+      "accessed_on": "2026-12-10",
+      "edition": "Version 7 supplementary data and documentation"
+    },
+    {
+      "id": "sipri-milex-2025",
+      "publisher": "Stockholm International Peace Research Institute",
+      "title": "SIPRI Military Expenditure Database 1949–2025",
+      "url": "https://www.sipri.org/sites/default/files/SIPRI-Milex-data-1949-2025_v1.2.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "2026 release, v1.2"
+    }
+  ],
+  "records": [
+    {
+      "id": "and-defence-1999-public-organization",
+      "record_set": "and-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "The 1999 publication describes external defence responsibility assigned to France and Spain.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Andorra, Military, Military—note"
+        }
+      ]
+    },
+    {
+      "id": "cok-defence-1999-public-organization",
+      "record_set": "cok-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "COK",
+        "source_label": "Cook Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Defence responsibility is described as assigned to New Zealand, in consultation with Cook Islands and at its request.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Cook Islands, Military, Military—note"
+        }
+      ]
+    },
+    {
+      "id": "com-defence-1999-public-organization",
+      "record_set": "com-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Comoros",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Comoran Security Force.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Comoros, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "dma-defence-1999-public-organization",
+      "record_set": "dma-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DMA",
+        "source_label": "Dominica",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Commonwealth of Dominica Police Force, including the Special Service Unit and Coast Guard.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Dominica, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "fsm-defence-1999-public-organization",
+      "record_set": "fsm-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Micronesia, Federated States of",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "The 1999 publication describes defence responsibility assigned to the United States under free association.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Micronesia, Federated States of, Military, Military—note"
+        }
+      ]
+    },
+    {
+      "id": "grd-defence-1999-public-organization",
+      "record_set": "grd-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GRD",
+        "source_label": "Grenada",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Royal Grenada Police Force, including the Special Service Unit, and Coast Guard.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Grenada, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "kir-defence-1999-public-organization",
+      "record_set": "kir-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "The Police Force performs law enforcement and some paramilitary duties.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Kiribati, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "kir-defence-1999-standing-armed-forces",
+      "record_set": "kir-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "defense.standing-armed-forces",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented-absence",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Kiribati, Military, Military branches"
+        }
+      ],
+      "notes": "Vydání 1999 výslovně neuvádí žádná stálá vojska. The Police Force performs law enforcement and some paramilitary duties."
+    },
+    {
+      "id": "kna-defence-1999-public-organization",
+      "record_set": "kna-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "Saint Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Royal Saint Kitts and Nevis Defense Force, Royal Saint Kitts and Nevis Police Force and Coast Guard.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Saint Kitts and Nevis, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "kna-defence-1999-active-strength-unresolved",
+      "record_set": "kna-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "Saint Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "defense.active-personnel",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Saint Kitts and Nevis, Military, Military branches"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, St. Kitts and Nevis, 1999–2000, milper and milpernote"
+        }
+      ],
+      "notes": "CIA uvádí existující obrannou složku. Hodnota 0 v NMC je zaokrouhlení malého existujícího útvaru nebo předpoklad kvůli chybějícímu zdroji. Podklady nedokládají její celkovou početnost."
+    },
+    {
+      "id": "lca-defence-1999-public-organization",
+      "record_set": "lca-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "Saint Lucia",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Royal Saint Lucia Police Force, including a Special Service Unit, and Coast Guard.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Saint Lucia, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "lie-defence-1999-public-organization",
+      "record_set": "lie-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "The 1999 entry describes defence responsibility assigned to Switzerland.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Liechtenstein, Military, Military—note"
+        }
+      ]
+    },
+    {
+      "id": "mco-defence-1999-public-organization",
+      "record_set": "mco-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MCO",
+        "source_label": "Monaco",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "The 1999 entry describes defence responsibility assigned to France.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Monaco, Military, Military—note"
+        }
+      ]
+    },
+    {
+      "id": "mhl-defence-1999-public-organization",
+      "record_set": "mhl-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Police Force is listed and external defence is assigned to the United States.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Marshall Islands, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "mhl-defence-1999-standing-armed-forces",
+      "record_set": "mhl-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.standing-armed-forces",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented-absence",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Marshall Islands, Military, Military branches"
+        }
+      ],
+      "notes": "Vydání 1999 výslovně neuvádí žádná stálá vojska. Police Force is listed and external defence is assigned to the United States."
+    },
+    {
+      "id": "niu-defence-1999-public-organization",
+      "record_set": "niu-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NIU",
+        "source_label": "Niue",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Police Force is listed and external defence is assigned to New Zealand.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Niue, Military, Military branches; Military—note"
+        }
+      ]
+    },
+    {
+      "id": "nru-defence-1999-public-organization",
+      "record_set": "nru-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Directorate of the Nauru Police Force.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Nauru, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "nru-defence-1999-standing-armed-forces",
+      "record_set": "nru-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "defense.standing-armed-forces",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented-absence",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Nauru, Military, Military branches"
+        }
+      ],
+      "notes": "Vydání 1999 výslovně neuvádí žádná stálá vojska. Directorate of the Nauru Police Force."
+    },
+    {
+      "id": "plw-defence-1999-public-organization",
+      "record_set": "plw-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "The 1999 entry describes defence responsibility assigned to the United States under the Compact of Free Association.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Palau, Military, Military—note"
+        }
+      ]
+    },
+    {
+      "id": "slb-defence-1999-public-organization",
+      "record_set": "slb-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLB",
+        "source_label": "Solomon Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "National Reconnaissance and Surveillance Force and Royal Solomon Islands Police are listed separately from regular armed forces.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Solomon Islands, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "slb-defence-1999-standing-armed-forces",
+      "record_set": "slb-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLB",
+        "source_label": "Solomon Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.standing-armed-forces",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented-absence",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Solomon Islands, Military, Military branches"
+        }
+      ],
+      "notes": "Vydání 1999 výslovně neuvádí žádná stálá vojska. National Reconnaissance and Surveillance Force and Royal Solomon Islands Police are listed separately from regular armed forces."
+    },
+    {
+      "id": "smr-defence-1999-public-organization",
+      "record_set": "smr-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SMR",
+        "source_label": "San Marino",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Voluntary Military Force and Police Force.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@San Marino, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "ton-defence-1999-public-organization",
+      "record_set": "ton-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Tonga",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "The 1999 Factbook lists a Tonga Defense Services organization.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Tonga, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "ton-defence-1999-active-strength-unresolved",
+      "record_set": "ton-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Tonga",
+        "mapping": "exact"
+      },
+      "metric": "defense.active-personnel",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Tonga, Military, Military branches"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, Tonga, 1999–2000, milper and milpernote"
+        }
+      ],
+      "notes": "CIA uvádí existující obrannou složku. Hodnota 0 v NMC je zaokrouhlení malého existujícího útvaru nebo předpoklad kvůli chybějícímu zdroji. Podklady nedokládají její celkovou početnost."
+    },
+    {
+      "id": "tuv-defence-1999-public-organization",
+      "record_set": "tuv-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "The Police Force includes the Maritime Surveillance Unit; the listed police headcount is separate.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Tuvalu, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "tuv-defence-1999-standing-armed-forces",
+      "record_set": "tuv-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "defense.standing-armed-forces",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented-absence",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Tuvalu, Military, Military branches"
+        }
+      ],
+      "notes": "Vydání 1999 výslovně neuvádí žádná stálá vojska. The Police Force includes the Maritime Surveillance Unit; the listed police headcount is separate."
+    },
+    {
+      "id": "vat-defence-1999-public-organization",
+      "record_set": "vat-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "VAT",
+        "source_label": "Holy See (Vatican City)",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "The 1999 publication identifies the Swiss Guard and describes Italian defence responsibility.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Holy See (Vatican City), Military, Military—note"
+        }
+      ]
+    },
+    {
+      "id": "vct-defence-1999-public-organization",
+      "record_set": "vct-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "Saint Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Royal Saint Vincent and the Grenadines Police Force, including a Special Service Unit, and Coast Guard.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Saint Vincent and the Grenadines, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "vut-defence-1999-public-organization",
+      "record_set": "vut-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Vanuatu Police Force includes the paramilitary Vanuatu Mobile Force.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Vanuatu, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "vut-defence-1999-standing-armed-forces",
+      "record_set": "vut-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "defense.standing-armed-forces",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented-absence",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Vanuatu, Military, Military branches"
+        }
+      ],
+      "notes": "Vydání 1999 výslovně neuvádí žádná stálá vojska. Vanuatu Police Force includes the paramilitary Vanuatu Mobile Force."
+    },
+    {
+      "id": "wsm-defence-1999-public-organization",
+      "record_set": "wsm-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "defense.public-organization",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Samoa Police Force operates separately from regular armed services.",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Samoa, Military, Military branches"
+        }
+      ]
+    },
+    {
+      "id": "wsm-defence-1999-standing-armed-forces",
+      "record_set": "wsm-defence-1999",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "defense.standing-armed-forces",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented-absence",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "@Samoa, Military, Military branches"
+        }
+      ],
+      "notes": "Vydání 1999 výslovně neuvádí žádná stálá vojska. Samoa Police Force operates separately from regular armed services."
+    },
+    {
+      "id": "twn-public-defense-1999-active-strength",
+      "record_set": "twn-public-defense-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "metric": "defense.active-personnel",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 370,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, ccode=713, year=1999, milper=370, milpersource=ACDA 2002, p. 67; codebook pp. 12–13"
+        }
+      ],
+      "notes": "Celkový roční odhad v tisících. Definice počítá pravidelné aktivní složky pod národním velením a vylučuje rezervy a zahraniční síly."
+    },
+    {
+      "id": "twn-public-defense-1999-calendar-expenditure",
+      "record_set": "twn-public-defense-1999",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "metric": "defense.military-expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 308750000000,
+      "unit": "TWD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BB112, Taiwan, and Footnotes † ¶ 104"
+        }
+      ],
+      "notes": "Výdaj v běžných tchajwanských dolarech podle SIPRI, bez vojenských penzí a výdajů polovojenských složek. Kalendářní období se eviduje odděleně od rozpočtových let."
+    },
+    {
+      "id": "twn-public-defense-2000-active-strength",
+      "record_set": "twn-public-defense-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "metric": "defense.active-personnel",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 370,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, ccode=713, year=2000, milper=370, milpersource=IISS 2001–2002; codebook pp. 12–13"
+        }
+      ],
+      "notes": "Celkový roční odhad v tisících. Definice počítá pravidelné aktivní složky pod národním velením a vylučuje rezervy a zahraniční síly."
+    },
+    {
+      "id": "twn-public-defense-2000-calendar-expenditure",
+      "record_set": "twn-public-defense-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "metric": "defense.military-expenditure",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 274800000000,
+      "unit": "TWD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BC112, Taiwan, and Footnotes † ¶ 104"
+        }
+      ],
+      "notes": "Výdaj v běžných tchajwanských dolarech podle SIPRI, bez vojenských penzí a výdajů polovojenských složek. Kalendářní období se eviduje odděleně od rozpočtových let."
+    },
+    {
+      "id": "twn-public-defense-2000-fiscal-expenditure",
+      "record_set": "twn-public-defense-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Taiwan",
+        "mapping": "exact"
+      },
+      "metric": "defense.fiscal-military-expenditure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 274800000000,
+      "unit": "TWD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BD113, Taiwan, fiscal year note in column C and Footnotes † ¶ 104"
+        }
+      ],
+      "notes": "SIPRI uvádí pro 2000 fiskální leden až prosinec. Částka má shodné období a hodnotu jako kalendářní řádek a nesčítá se s ním."
+    }
+  ],
+  "open_questions": [
+    "U zemí s popsanou obrannou složkou bez počtu dohledat dobový souhrn, aktivní službu a rozsah zahrnutých kategorií. Samostatně dohledat rozpočtové výkazy.",
+    "Zvlášť ověřit území Kosovo, palestinská území, Západní Sahara a Východní Timor. Chybějící samostatný záznam v databázi není důkaz o absenci."
+  ]
+}

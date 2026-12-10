@@ -81,6 +81,14 @@
       "url": "https://digitallibrary.un.org/record/470104/files/S_2002_826-EN.pdf",
       "accessed_on": "2026-12-10",
       "published_on": "2002-07-26"
+    },
+    {
+      "id": "un-diamond-panel-2000",
+      "publisher": "United Nations Panel of Experts on Sierra Leone",
+      "title": "S/2000/1195 — Report of the Panel of Experts appointed pursuant to Security Council resolution 1306 (2000)",
+      "url": "https://digitallibrary.un.org/record/431298/files/S_2000_1195-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-12-20"
     }
   ],
   "records": [
@@ -920,9 +928,61 @@
         }
       ],
       "notes": "Měsíc, od kterého režim podle vlády Sierry Leone fungoval. Přesný den rozhodnutí sankčního výboru o výjimce zůstává k ověření."
+    },
+    {
+      "id": "sle-un-rough-diamonds-official-export-exemption",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-exemption-effective-month",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "2000-10",
+      "citations": [
+        {
+          "source_id": "un-diamond-panel-2000",
+          "locator": "p. 20, section F, paragraph 100"
+        }
+      ],
+      "notes": "Zdroj výslovně uvádí říjen 2000. Přesný den rozhodnutí ani první dodávky neuvádí."
+    },
+    {
+      "id": "sle-un-rough-diamonds-first-certified-shipment",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.first-certified-arrival",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "Antwerp received its first diamonds certified under the new arrangements at the end of October 2000.",
+      "citations": [
+        {
+          "source_id": "un-diamond-panel-2000",
+          "locator": "p. 20, section F, paragraph 100"
+        }
+      ],
+      "notes": "Zdroj výslovně uvádí říjen 2000. Přesný den rozhodnutí ani první dodávky neuvádí."
     }
   ],
   "open_questions": [
-    "Ověřit datum oznámení sankčního výboru RB OSN o plné funkčnosti režimu certifikátů původu podle odstavce 5 rezoluce 1306."
+    "Přesný den oznámení sankčního výboru RB OSN se v použitých zdrojích neuvádí. Říjen 2000 potvrzuje vláda Sierry Leone a panel odborníků OSN."
   ]
 }
