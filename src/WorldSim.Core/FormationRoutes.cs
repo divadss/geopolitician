@@ -8,11 +8,16 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
 {
     private readonly Dictionary<string, RegionDefinition> _regions = scenario.Countries.SelectMany(item => item.Regions)
         .ToDictionary(item => item.Id, StringComparer.Ordinal);
-    private readonly ILookup<string, (string To, bool SeaCrossing)> _links = network.Links.SelectMany(link =>
-        new[] { (From: link.From, To: link.To, link.SeaCrossing), (From: link.To, To: link.From, link.SeaCrossing) })
-        .ToLookup(item => item.From, item => (item.To, item.SeaCrossing), StringComparer.Ordinal);
+    private readonly ILookup<string, FormationLink> _links = network.Links.SelectMany(link =>
+        new[] { link, link with { From = link.To, To = link.From } }).ToLookup(item => item.From, StringComparer.Ordinal);
     private readonly HashSet<string> _airfields = Sites(scenario, network.Airfields, MilitaryBranch.Air, "airport");
     private readonly HashSet<string> _ports = Sites(scenario, network.Ports, MilitaryBranch.Navy, "port");
+    private readonly IReadOnlyDictionary<string, TerrainProfile>? _terrain = scenario.History?.Terrain;
+    private readonly ILookup<string, RegionalAccessRestriction> _restrictions = (scenario.Security?.Disputes ?? [])
+        .SelectMany(item => item.Fronts.SelectMany(front => (front.AccessRestrictions ?? [])
+            .Select(restriction => (front.RegionId, Restriction: restriction))))
+        .DistinctBy(item => (item.RegionId, item.Restriction.Id))
+        .ToLookup(item => item.RegionId, item => item.Restriction, StringComparer.Ordinal);
 
     public bool CanStation(MilitaryBranch branch, string region) => branch switch
     {
@@ -38,13 +43,14 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
         var owners = ArmyFormations.RegionOwners(scenario);
         var controllers = ArmyFormations.Controllers(security);
         var accessible = ArmyFormations.Stationable(scenario, owners, controllers, country, date);
-        var route = Find(formation, destination, accessible);
+        var route = Find(formation, destination, accessible, date: date);
         if (route is not { Days: > 0 } || route.Days > DateOnly.MaxValue.DayNumber - date.DayNumber) return null;
         var atArrival = ArmyFormations.Stationable(scenario, owners, controllers, country, date.AddDays(route.Days));
         return route.Regions.Skip(1).All(atArrival.Contains) ? route : null;
     }
 
-    public FormationRoute? Find(ArmyFormation formation, string destination, IReadOnlySet<string> accessible, bool front = false)
+    public FormationRoute? Find(ArmyFormation formation, string destination, IReadOnlySet<string> accessible,
+        bool front = false, DateOnly? date = null)
     {
         var origin = formation.RegionId;
         if (!front && !accessible.Contains(destination) || !CanStation(formation.Branch, destination)) return null;
@@ -78,12 +84,14 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
                 route.Reverse();
                 return new(Math.Max(1, (int)Math.Ceiling(priority.Time)), [.. route]);
             }
-            foreach (var (next, sea) in _links[current])
+            foreach (var (_, next, sea, fleetOnly, seaDistance) in _links[current])
             {
                 if (!accessible.Contains(next) && next != destination ||
-                    formation.Branch == MilitaryBranch.Navy && !sea) continue;
-                var travel = Distance(current, next);
-                var time = priority.Time + (sea && formation.Branch != MilitaryBranch.Navy ? 1 + travel / 170 : travel / speed);
+                    (formation.Branch == MilitaryBranch.Navy ? !sea : fleetOnly)) continue;
+                var capacity = sea ? 1 : LandCapacity(current, next, date);
+                if (capacity <= 0) continue;
+                var travel = seaDistance ?? Distance(current, next);
+                var time = priority.Time + (sea && formation.Branch != MilitaryBranch.Navy ? 1 + travel / 170 : travel / (speed * capacity));
                 if (time >= distanceByRegion.GetValueOrDefault(next, double.PositiveInfinity)) continue;
                 distanceByRegion[next] = time;
                 previous[next] = current;
@@ -91,6 +99,28 @@ public sealed class FormationRoutes(Scenario scenario, FormationNetwork network)
             }
         }
         return null;
+    }
+
+    public bool IsOpen(MilitaryBranch branch, FormationMovement movement, DateOnly date)
+    {
+        if (branch is MilitaryBranch.Air or MilitaryBranch.Navy || movement.Route is not { Length: > 1 } legs) return true;
+        for (var index = 1; index < legs.Length; index++)
+        {
+            var from = legs[index - 1];
+            var to = legs[index];
+            if (!_links[from].Any(link => link.To == to && link.SeaCrossing && !link.FleetOnly) && LandCapacity(from, to, date) <= 0)
+                return false;
+        }
+        return true;
+    }
+
+    private double LandCapacity(string from, string to, DateOnly? date)
+    {
+        var standing = Math.Sqrt((_terrain?.GetValueOrDefault(from)?.SurfaceCapacity ?? 1) *
+            (_terrain?.GetValueOrDefault(to)?.SurfaceCapacity ?? 1));
+        if (date is null) return standing;
+        return _restrictions[from].Concat(_restrictions[to]).Where(item => item.From <= date && date < item.Until)
+            .DistinctBy(item => item.Id).Aggregate(standing, (capacity, item) => capacity * item.Factor);
     }
 
     private static HashSet<string> Sites(Scenario scenario, ImmutableArray<string>? configured, MilitaryBranch branch, string mode) =>

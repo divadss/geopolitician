@@ -468,8 +468,37 @@ public sealed class SecurityTests
         Assert.Null(routes.Find(navy, "ARV-02", regions));
         Assert.Null(routes.Find(navy, "LYD-02", regions));
 
+        var rules = scenario.Security!;
+        var dispute = Assert.Single(rules.Disputes);
+        var limit = new RegionalAccessRestriction("closed-road", scenario.Start.AddDays(1), scenario.Start.AddDays(4), 0, "Road closed");
+        var restricted = scenario with
+        {
+            Security = rules with { Disputes = [dispute with
+            {
+                Fronts = [new FrontDefinition("ARV-01", 0.1, 0.1, AccessRestrictions: [limit])]
+            }] }
+        };
+        var roadNetwork = new FormationRoutes(restricted, rules.FormationNetwork!);
+        Assert.Null(roadNetwork.Find(infantry, "ARV-01", regions, date: limit.From));
+        var march = new FormationMovement("ARV-01", limit.From, "road-test", Route: road.Regions);
+        Assert.False(roadNetwork.IsOpen(infantry.Branch, march, limit.From));
+        Assert.True(roadNetwork.IsOpen(infantry.Branch, march, limit.Until));
+
         regions.Remove("ARV-01");
         Assert.Null(routes.Find(infantry, "VES-01", regions));
+    }
+
+    [Fact]
+    public void HistoricalFleetLinksConnectCoastalPortsWithoutOpeningGroundCrossings()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var network = scenario.Security!.FormationNetwork!;
+        var links = new FormationRoutes(scenario, network);
+        var fleet = new ArmyFormation("test-fleet", "AUS-2654", MilitaryBranch.Navy, 100);
+        var ports = new HashSet<string>(StringComparer.Ordinal) { "AUS-2654", "AU-TAS" };
+        Assert.NotNull(links.Find(fleet, "AU-TAS", ports));
+        Assert.Null(links.Find(fleet with { Branch = MilitaryBranch.Land }, "AU-TAS", ports));
+        Assert.Null(links.Find(fleet, "AU-TAS", new HashSet<string>(StringComparer.Ordinal) { "AUS-2654" }));
     }
 
     [Fact]
@@ -583,6 +612,45 @@ public sealed class SecurityTests
     }
 
     [Fact]
+    public void HistoricalEquipmentRespectsObservationDatesAndUsesRatedCategoriesOnly()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var rules = scenario.Security!;
+        var australia = rules.Defense.Single(item => item.CountryId == "AUS");
+        var submarines = Assert.Single(EquipmentRoster.At(rules, australia, scenario.Start));
+        Assert.Equal(EquipmentCategory.Submarines, submarines.Category);
+        Assert.Equal(4, submarines.Count);
+        Assert.Null(submarines.Level);
+        Assert.Equal(new DateOnly(1999, 6, 30), submarines.ObservedOn);
+        Assert.Empty(EquipmentRoster.At(rules, australia, scenario.Start.AddDays(-1)));
+
+        var dispute = rules.Disputes.First(item => item.SideA == "ETH" && item.SideB == "ERI");
+        var dated = scenario.Start.AddDays(2);
+        var source = submarines.Source!;
+        var withEntries = scenario with
+        {
+            Security = rules with
+            {
+                EquipmentInventories =
+                [
+                    new("ETH", EquipmentCategory.Tanks, scenario.Start, 80, EvidenceStatus.Estimated, source, Level: 60),
+                    new("ERI", EquipmentCategory.Tanks, scenario.Start, 20, EvidenceStatus.Estimated, source),
+                    new("ERI", EquipmentCategory.Tanks, dated, 20, EvidenceStatus.Estimated, source, Level: 40)
+                ]
+            }
+        };
+        var engine = new WorldEngine(withEntries);
+        var first = engine.Advance(engine.Create(), false);
+        var before = Assert.Single(first.Security!.BattleUpdates, item => item.BattleId == dispute.Id + "-ET-TI");
+        Assert.Null(before.Calculation!.Equipment);
+        var updated = engine.Advance(first, false);
+        var after = Assert.Single(updated.Security!.BattleUpdates, item => item.BattleId == before.BattleId);
+        var match = Assert.Single(after.Calculation!.Equipment!);
+        Assert.Equal(EquipmentCategory.Tanks, match.Category);
+        Assert.True(match.SideA > match.SideB);
+    }
+
+    [Fact]
     public void FictionalEquipmentChangesTheConfirmedContestScore()
     {
         var fixture = Fixture();
@@ -639,8 +707,8 @@ public sealed class SecurityTests
         {
             Security = security with { Disputes = [dispute with { Fronts = [front with { IncludesNavalEquipment = false }] }] }
         });
-        Assert.DoesNotContain(landOnly.Equipment!, row => FictionalEquipment.UsesFleetRegister(row.Category) ||
-            row.OpposingCategory is { } opponent && FictionalEquipment.UsesFleetRegister(opponent));
+        Assert.DoesNotContain(landOnly.Equipment!, row => EquipmentRoster.UsesFleetRegister(row.Category) ||
+            row.OpposingCategory is { } opponent && EquipmentRoster.UsesFleetRegister(opponent));
         Assert.Contains(landOnly.Equipment!, row =>
             row is { Category: EquipmentCategory.Tanks, OpposingCategory: EquipmentCategory.Aircraft });
         Assert.NotEqual(landOnly.EquipmentAdjustment, withFleet.EquipmentAdjustment);
@@ -681,6 +749,31 @@ public sealed class SecurityTests
         Assert.InRange(repair.ExternalGrantSpending, 0.0001, repair.SettledSpending);
         var arv = february.Security.Defense.Single(item => item.CountryId == "ARV").Composition!;
         Assert.Equal(790, arv.Services.Single(item => item.Plan.Branch == MilitaryBranch.Joint).Plan.Personnel);
+    }
+
+    [Fact]
+    public void HistoricalRegionalCeasefirePausesOnlyTheChosenFront()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var dispute = opening.Security!.Disputes.Single(item => item.Id == "second-congo-war");
+        var offer = Guid.NewGuid();
+        var proposal = engine.NegotiateCeasefire(opening, new(offer, "ceasefire-propose", null, Ceasefire:
+            new("COD", dispute.Id, opening.Revision, Days: 14, RegionId: "CD-NK")));
+        Assert.Throws<InvalidOperationException>(() => engine.NegotiateCeasefire(proposal,
+            new(Guid.NewGuid(), "ceasefire-propose", null, Ceasefire: new("UGA", dispute.Id, proposal.Revision, Days: 7))));
+        Assert.True(CeasefireAccords.CanPropose(proposal.Security!.CeasefireOffers!.Value, dispute, opening.Date, "CD-EQ"));
+        Assert.Throws<InvalidOperationException>(() => engine.NegotiateCeasefire(proposal, new(Guid.NewGuid(),
+            "ceasefire-accept", null, Ceasefire: new("RWA", dispute.Id, proposal.Revision, OfferId: offer))));
+        var accepted = engine.NegotiateCeasefire(proposal, new(Guid.NewGuid(), "ceasefire-accept", null, Ceasefire:
+            new("UGA", dispute.Id, proposal.Revision, OfferId: offer)));
+        var effective = engine.Advance(accepted, false);
+        var fronts = effective.Security!.Disputes.Single(item => item.Id == dispute.Id).Battles;
+        Assert.Equal(effective.Date.AddDays(14), fronts.Single(item => item.RegionId == "CD-NK").CeasefireUntil);
+        Assert.Null(fronts.Single(item => item.RegionId == "CD-EQ").CeasefireUntil);
+        Assert.Contains(effective.Security.BattleUpdates, item => item.RegionId == "CD-EQ" && item.Calculation is not null);
+        Assert.Contains(effective.Events, item => item.Type == "ceasefire_effective" && item.RegionId == "CD-NK");
     }
 
     [Fact]
@@ -761,8 +854,10 @@ public sealed class SecurityTests
         }
     }
 
-    [Fact]
-    public void AcceptedTerritorialClauseSurvivesRestartAndGovernsThePeaceAgreement()
+    [Theory]
+    [InlineData(TerritorialTerm.ReturnControl)]
+    [InlineData(TerritorialTerm.CivilAdministration)]
+    public void AcceptedTerritorialClauseSurvivesRestartAndGovernsThePeaceAgreement(TerritorialTerm term)
     {
         var scenario = StrategicFixture();
         var directory = Directory.CreateTempSubdirectory("worldsim-territorial-offer-");
@@ -775,7 +870,7 @@ public sealed class SecurityTests
             var occupied = runner.Current.World;
             Assert.Single(occupied.Security!.Occupations ?? []);
             var offer = new WorldCommand(Guid.NewGuid(), "peace-propose", null, Peace:
-                new("LYD", "LYD-01", occupied.Revision, TerritorialTerm.ReturnControl));
+                new("LYD", "LYD-01", occupied.Revision, term));
             var proposed = runner.Execute(offer);
             Assert.Equal(proposed, runner.Execute(offer));
             Assert.Throws<InvalidOperationException>(() => runner.Execute(offer with
@@ -804,14 +899,23 @@ public sealed class SecurityTests
             negotiating.Execute(new(Guid.NewGuid(), "month", null));
             var peace = negotiating.Current.World.Security!;
             Assert.Empty(peace.Occupations ?? []);
-            Assert.DoesNotContain(peace.Administration ?? [], item => item.RegionId == "LYD-01");
+            if (term == TerritorialTerm.CivilAdministration)
+            {
+                var administration = Assert.Single(peace.Administration ?? []);
+                Assert.Equal("ARV", administration.Administrator);
+                Assert.Equal("LYD", administration.AccountingAuthority);
+                Assert.Equal("LYD", administration.Sovereign ?? administration.RecognizedTerritory);
+                Assert.Equal(Dispute(negotiating.Current.World).PeaceOn, administration.EffectiveOn);
+            }
+            else Assert.DoesNotContain(peace.Administration ?? [], item => item.RegionId == "LYD-01");
             var settled = Assert.Single(peace.TerritorialOffers ?? []);
             Assert.True(settled.Accepted);
             Assert.Equal(peace.Disputes.Single().PeaceOn, settled.SettledOn);
             Assert.Contains(negotiating.Events(negotiating.Current.World.Date),
                 item => item.Id == settled.ResponseEventId && item.CauseId == recorded.EventId);
+            var result = term == TerritorialTerm.CivilAdministration ? "regional_administration_changed" : "occupation_ended";
             Assert.Contains(negotiating.Events(negotiating.Current.World.Date),
-                item => item.Type == "occupation_ended" && item.CauseId == settled.ResponseEventId);
+                item => item.Type == result && item.CauseId == settled.ResponseEventId);
             Assert.Null(negotiating.Checkpoint(scenario.Start)!.World.Security!.TerritorialOffers);
         }
         finally

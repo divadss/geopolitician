@@ -68,26 +68,26 @@ internal static class SecurityViews
         if (country is null || region is null || force?.Composition is not { } composition) return Results.NotFound();
         var units = composition.Presence.Where(item => item.RegionId == regionId && item.Personnel > 0)
             .OrderBy(item => item.Branch).Select(item => new { item.Branch, item.Personnel }).ToArray();
-        if (units.Length == 0 && runner.Scenario.Map != "fiction") return Results.NotFound();
-        var commands = runner.Scenario.Map == "fiction" && date is null;
+        var commands = date is null;
         var scenario = runner.Scenario;
         var regions = scenario.Countries.SelectMany(item => item.Regions).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var formations = ArmyFormations.For(composition).Where(item => item.RegionId == regionId);
         var routes = commands && scenario.Security?.FormationNetwork is { } network ? new FormationRoutes(scenario, network) : null;
-        var legacy = commands && routes is null && run.World.Date < DateOnly.MaxValue
-            ? ArmyFormations.Destinations(scenario, security, countryId, regionId, run.World.Date.AddDays(1)) : [];
+        var destinations = commands && run.World.Date < DateOnly.MaxValue
+            ? ArmyFormations.Destinations(scenario, security, countryId, regionId, routes is null ? run.World.Date.AddDays(1) : run.World.Date)
+                .Select(place => regions[place]).OrderBy(place => place.Name, StringComparer.Ordinal).ToArray() : [];
         var roster = formations.Select(item => new
         {
             item.Id, item.RegionId, item.Branch, item.Personnel, item.Mobility, Home = regions[item.Home].Name,
             Mission = item.Mission is { } mission ? new { mission.BattleId, mission.Defending, Region = regions[mission.RegionId].Name } : null,
             Movement = item.Movement is { } move ? new { move.ArrivesOn, move.Purpose, move.DestinationRegionId, move.OrderId,
                 Destination = regions[move.DestinationRegionId].Name } : null,
-            Destinations = !commands || item.Movement is not null ? [] : regions.Values.OrderBy(place => place.Name, StringComparer.Ordinal)
+            Destinations = item.Movement is not null ? [] : destinations
                 .Select(place => new
                 {
                     place.Id, place.Name,
                     Days = routes?.Transfer(item, place.Id, security, countryId, run.World.Date)?.Days ??
-                        (legacy.Contains(place.Id, StringComparer.Ordinal) ? (int?)1 : null)
+                        (routes is null ? (int?)1 : null)
                 }).Where(place => place.Days is not null).ToArray()
         }).ToArray();
         return Results.Ok(new
@@ -158,16 +158,15 @@ internal static class SecurityViews
             }
         }
         var defense = security.Defense.FirstOrDefault(row => row.CountryId == country.Id);
-        var canNegotiate = runner.Scenario.Map == "fiction" && date is null;
+        var canNegotiate = date is null;
         return Results.Ok(new
         {
             run.World.Date, run.World.Revision, CountryId = country.Id,
             country.CurrencyId,
             currency.UnitsPerDollar,
             Defense = defense,
-            Equipment = runner.Scenario.Map == "fiction" && runner.Scenario.Security is { } rules
-                ? FictionalEquipment.At(rules.Defense.FirstOrDefault(item => item.CountryId == country.Id),
-                    rules.NavalInventories ?? [], run.World.Date) : [],
+            Equipment = runner.Scenario.Security is { } rules
+                ? EquipmentRoster.At(rules, rules.Defense.FirstOrDefault(item => item.CountryId == country.Id), run.World.Date) : [],
             NavalInventory = (runner.Scenario.Security?.NavalInventories ?? [])
                 .Where(item => item.CountryId == country.Id && item.EffectiveOn <= run.World.Date)
                 .OrderBy(item => item.EffectiveOn).ToArray(),
@@ -188,7 +187,7 @@ internal static class SecurityViews
                 .Select(item => new { Record = item, Organization = (runner.Scenario.Security?.VotingBodies ?? [])
                     .First(body => body.Id == item.BodyId).Name }),
             Trade = TradeCases(runner.Scenario, run.World, security, country.Id, names, date is null),
-            Ceasefires = territory == country.Id ? Ceasefires(run.World, security, country.Id, names, canNegotiate) : [],
+            Ceasefires = territory == country.Id ? Ceasefires(run.World, security, country.Id, names, regionNames, canNegotiate) : [],
             FoodAid = FoodAid(runner.Scenario, run.World.Date, country.Id, security, names),
             Sanctions = Sanctions(runner.Scenario, country.Id, security, names),
             Administration = (security.Administration ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
@@ -271,7 +270,7 @@ internal static class SecurityViews
     }
 
     private static IEnumerable<object> Ceasefires(WorldState world, SecurityState security, string country,
-        Dictionary<string, string> names, bool editable)
+        Dictionary<string, string> names, Dictionary<string, string> regionNames, bool editable)
     {
         var offers = security.CeasefireOffers ?? [];
         foreach (var dispute in security.Disputes.Where(item => item.DomesticOpposition is null &&
@@ -281,21 +280,27 @@ internal static class SecurityViews
             var records = offers.Where(item => item.DisputeId == dispute.Id && item.ProposedOn <= world.Date).Reverse().ToArray();
             if (!canNegotiate && records.Length == 0) continue;
             var other = dispute.SideA == country ? dispute.SideB : dispute.SideA;
+            var scopes = canNegotiate ? dispute.Battles.Where(item => item.ClosedOn is null).Select(item => (string?)item.RegionId)
+                .Distinct(StringComparer.Ordinal).Prepend(null).Where(region => CeasefireAccords.CanPropose(offers, dispute, world.Date, region))
+                .Select(region => new { Id = region, Name = region is null ? "All fronts" : regionNames[region] }).ToArray() : [];
             yield return new
             {
                 dispute.Id,
                 dispute.Name,
                 CounterpartId = other,
                 Counterpart = names[other],
-                CanPropose = canNegotiate && CeasefireAccords.CanPropose(offers, dispute, world.Date),
+                CanPropose = scopes.Length > 0,
+                Scopes = scopes,
                 Offers = records.Select(item => new
                 {
                     Offer = item,
                     Proposer = names[item.Proposer],
                     Recipient = names[item.Recipient],
+                    Scope = item.RegionId is null ? "All fronts" : regionNames[item.RegionId],
                     Status = item.ImplementedOn is not null && item.IsFor(dispute) && dispute.PeaceOn <= world.Date
                         ? "Ended at peace" : item.StatusOn(world.Date),
-                    CanRespond = canNegotiate && item.IsFor(dispute) && item.Recipient == country && item.CanRespond(world.Date)
+                    CanRespond = canNegotiate && item.IsFor(dispute) && item.Recipient == country && item.CanRespond(world.Date) &&
+                        dispute.Battles.Any(battle => CeasefireAccords.AppliesTo(battle, item.RegionId))
                 })
             };
         }

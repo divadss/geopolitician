@@ -8,11 +8,17 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ updated: []; country: [id: string, name: string] }>()
 const durations = ref<Record<string, number>>({})
+const scopes = ref<Record<string, string>>({})
+
+function scopeFor(item: CeasefireCase) {
+  const available = item.scopes.find(scope => (scope.id ?? '') === scopes.value[item.id])
+  return (available ?? item.scopes[0])?.id ?? ''
+}
 const pending = ref(false)
 const error = ref('')
 type Action = 'ceasefire-propose' | 'ceasefire-accept' | 'ceasefire-decline'
 
-async function submit(kind: Action, disputeId: string, offerId?: string) {
+async function submit(kind: Action, item: CeasefireCase, offerId?: string) {
   if (!props.editable || pending.value) return
   pending.value = true
   error.value = ''
@@ -21,8 +27,8 @@ async function submit(kind: Action, disputeId: string, offerId?: string) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: crypto.randomUUID(), kind, ceasefire: {
-        disputeId, countryId: props.countryId, expectedRevision: props.revision,
-        days: kind === 'ceasefire-propose' ? (durations.value[disputeId] ?? 7) : undefined, offerId,
+        disputeId: item.id, countryId: props.countryId, expectedRevision: props.revision,
+        ...(kind === 'ceasefire-propose' ? { days: durations.value[item.id] ?? 7, regionId: scopeFor(item) || null } : { offerId }),
       } }),
     })
     emit('updated')
@@ -47,11 +53,18 @@ async function submit(kind: Action, disputeId: string, offerId?: string) {
             <option v-for="days in [7, 14, 30]" :key="days" :value="days">{{ days }} days</option>
           </select>
         </label>
-        <button type="button" @click="submit('ceasefire-propose', item.id)">Propose ceasefire</button>
+        <label>
+          Applies to
+          <select :value="scopeFor(item)" @change="scopes[item.id] = ($event.target as HTMLSelectElement).value">
+            <option v-for="scope in item.scopes" :key="scope.id ?? ''" :value="scope.id ?? ''">{{ scope.name }}</option>
+          </select>
+        </label>
+        <button type="button" @click="submit('ceasefire-propose', item)">Propose ceasefire</button>
       </fieldset>
       <div v-for="entry in item.offers" :key="entry.offer.id" class="security-relation">
         <dl>
           <div><dt>Proposal</dt><dd>{{ entry.proposer }} to {{ entry.recipient }} · {{ entry.offer.proposedOn }}</dd></div>
+          <div><dt>Applies to</dt><dd>{{ entry.scope }}</dd></div>
           <div><dt>Duration</dt><dd>{{ entry.offer.days }} days</dd></div>
           <div><dt>Status</dt><dd>{{ entry.status }}</dd></div>
           <div v-if="entry.status === 'Awaiting response'"><dt>Respond before</dt><dd>{{ entry.offer.respondBy }}</dd></div>
@@ -60,8 +73,8 @@ async function submit(kind: Action, disputeId: string, offerId?: string) {
         </dl>
         <fieldset v-if="entry.canRespond" class="formation-orders" :disabled="!editable || pending">
           <legend>Respond to the ceasefire offer</legend>
-          <button type="button" @click="submit('ceasefire-accept', item.id, entry.offer.id)">Accept ceasefire</button>
-          <button type="button" @click="submit('ceasefire-decline', item.id, entry.offer.id)">Decline ceasefire</button>
+          <button type="button" @click="submit('ceasefire-accept', item, entry.offer.id)">Accept ceasefire</button>
+          <button type="button" @click="submit('ceasefire-decline', item, entry.offer.id)">Decline ceasefire</button>
         </fieldset>
       </div>
       <button type="button" class="text-button" @click="emit('country', item.counterpartId, item.counterpart)">

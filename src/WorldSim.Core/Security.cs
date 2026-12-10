@@ -18,7 +18,7 @@ public sealed record SecurityDefinition(ImmutableArray<DefenseDefinition> Defens
     ImmutableArray<TradeCaseDefinition>? TradeCases = null, ImmutableArray<HistoricalTradeCase>? TradeArchive = null,
     string? RegionalVitalRatesCatalog = null, ImmutableArray<NavalInventory>? NavalInventories = null,
     ImmutableArray<GameEquipmentMatch>? EquipmentMatches = null, string? FormationNetworkCatalog = null,
-    FormationNetwork? FormationNetwork = null);
+    FormationNetwork? FormationNetwork = null, ImmutableArray<EquipmentObservation>? EquipmentInventories = null);
 
 public sealed record NavalInventory(string CountryId, DateOnly EffectiveOn, int? SurfaceFleet, int? Submarines,
     EvidenceStatus Evidence, string Source, DateOnly? ObservedOn = null, int? AircraftCarriers = null);
@@ -46,6 +46,12 @@ public sealed record DefenseDefinition(string CountryId, int? ActivePersonnel, i
 public enum EquipmentCategory { Tanks, ArmoredVehicles, Aircraft, SurfaceShips, AircraftCarriers, Submarines }
 
 public sealed record GameEquipment(EquipmentCategory Category, int Level, int? Count = null);
+public sealed record EquipmentObservation(string CountryId, EquipmentCategory Category, DateOnly EffectiveOn,
+    int? Count, EvidenceStatus Evidence, string Source, DateOnly? ObservedOn = null, int? Level = null);
+
+public sealed record EquipmentInventoryEntry(EquipmentCategory Category, int? Count, int? Level,
+    DateOnly? ObservedOn = null, EvidenceStatus? Evidence = null, string? Source = null, string? LevelSource = null);
+
 public sealed record GameEquipmentMatch(EquipmentCategory First, EquipmentCategory Second);
 public sealed record EquipmentComparison(EquipmentCategory Category, double SideA, double SideB, double Adjustment,
     EquipmentCategory? OpposingCategory = null);

@@ -12,6 +12,11 @@ const useBasemapOnly = page => page.addInitScript(() => {
 test('opens historical profiles and dated flags from the local atlas', async ({ page, request }) => {
   test.setTimeout(90_000)
   const profile = async id => (await request.get('/api/v1/worlds/world-2000/profile?territory=' + id + '&date=2000-01-01')).json()
+  const liveDiplomacy = await (await request.get('/api/v1/worlds/world-2000/security?territory=COD')).json()
+  expect(liveDiplomacy.ceasefires).toContainEqual(expect.objectContaining({
+    id: 'second-congo-war', canPropose: true,
+    scopes: expect.arrayContaining([expect.objectContaining({ id: 'CD-NK' }), expect.objectContaining({ id: 'CD-EQ' })]),
+  }))
   const czechia = await profile('CZE')
   expect(czechia.currency.id).toBe('CZK')
   expect(czechia.organizations.some(organization => organization.id === 'NATO' && organization.memberCount === 19)).toBe(true)
@@ -366,6 +371,7 @@ test('negotiates a territorial clause and verifies occupation stripes, cession a
   await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
   const ceasefire = page.getByRole('region', { name: 'Ceasefire negotiations' })
   await ceasefire.getByLabel('Duration').selectOption('14')
+  await ceasefire.getByLabel('Applies to').selectOption('LYD-01')
   await ceasefire.getByRole('button', { name: 'Propose ceasefire' }).click()
   await expect(ceasefire.getByText('Awaiting response', { exact: true })).toBeVisible()
   await expect(ceasefire.getByRole('button', { name: 'Accept ceasefire' })).toHaveCount(0)
@@ -1029,6 +1035,7 @@ test('opens the historical conflict and defense accounts without leaking later b
     channel: expect.objectContaining({ id: 'oau-framework', mediator: 'Organization of African Unity' }), active: true,
   }))
   expect(openingDiplomacy.periodEvidence).toHaveLength(0)
+  expect(openingDiplomacy.ceasefires.every(item => !item.canPropose)).toBe(true)
   const mapSnapshot = await (await request.get('/api/v1/worlds/world-2000?date=2000-01-01')).json()
   expect(mapSnapshot.battleMarkers.every(item => ['Active', 'Stalemate'].includes(item.status))).toBe(true)
   expect(mapSnapshot.battleMarkers.some(item => item.territory.id === 'SL-E')).toBe(false)
@@ -1679,6 +1686,7 @@ test('opens a national naval summary and separates current fleet counts from the
   const world = '/api/v1/worlds/m4-laboratory'
   const historical = await (await request.get('/api/v1/worlds/world-2000/security?territory=AUS&date=2000-01-01')).json()
   expect(historical.navalInventory).toMatchObject([{ submarines: 4, aircraftCarriers: null, observedOn: '1999-06-30' }])
+  expect(historical.equipment).toMatchObject([{ category: 'Submarines', count: 4, level: null, observedOn: '1999-06-30' }])
 
   await page.goto('/')
   await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')

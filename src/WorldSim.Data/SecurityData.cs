@@ -64,12 +64,14 @@ internal static class SecurityData
             .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
         if (security.FormationNetwork is { } network)
         {
-            var links = new HashSet<(string From, string To)>();
+            var links = new HashSet<(string From, string To, bool FleetOnly)>();
             if (!double.IsFinite(network.DistanceScale) || network.DistanceScale <= 0 || network.Links.IsDefault ||
                 (network.Airfields ?? []).Concat(network.Ports ?? []).Any(item => !regions.ContainsKey(item)) ||
                 network.Links.Any(item => item.From == item.To || !regions.ContainsKey(item.From) || !regions.ContainsKey(item.To) ||
                     item.SeaCrossing && (network.Ports?.Contains(item.From) != true || network.Ports?.Contains(item.To) != true) ||
-                    !links.Add(string.CompareOrdinal(item.From, item.To) < 0 ? (item.From, item.To) : (item.To, item.From))))
+                    !item.SeaCrossing && (item.FleetOnly || item.SeaDistanceKm is not null) || item.SeaDistanceKm is <= 0 ||
+                    !links.Add(string.CompareOrdinal(item.From, item.To) < 0 ? (item.From, item.To, item.FleetOnly) :
+                        (item.To, item.From, item.FleetOnly))))
                 throw new InvalidDataException("Invalid formation network.");
         }
         foreach (var permit in security.BasingPermits ?? [])
@@ -88,10 +90,10 @@ internal static class SecurityData
         var equipmentPairs = new HashSet<(EquipmentCategory, EquipmentCategory)>();
         foreach (var item in security.EquipmentMatches ?? [])
         {
-            if (scenario.Map != "fiction" || !Enum.IsDefined(item.First) || !Enum.IsDefined(item.Second) ||
+            if (!Enum.IsDefined(item.First) || !Enum.IsDefined(item.Second) ||
                 item.First == item.Second || !equipmentPairs.Add(item.First < item.Second
                     ? (item.First, item.Second) : (item.Second, item.First)))
-                throw new InvalidDataException("Invalid fictional equipment pairing.");
+                throw new InvalidDataException("Invalid equipment pairing.");
         }
 
         var inventoryDates = new HashSet<(string Country, DateOnly On)>();
@@ -109,6 +111,18 @@ internal static class SecurityData
                 throw new InvalidDataException($"Invalid naval inventory for {item.CountryId}.");
         }
 
+        var equipmentDates = new HashSet<(string Country, EquipmentCategory Category, DateOnly On)>();
+        foreach (var item in security.EquipmentInventories ?? [])
+        {
+            if (!security.Defense.Any(force => force.CountryId == item.CountryId) || !Enum.IsDefined(item.Category) ||
+                (EquipmentRoster.UsesFleetRegister(item.Category) ? item.Count is not null || item.Level is null : item.Count is null) ||
+                !equipmentDates.Add((item.CountryId, item.Category, item.EffectiveOn)) ||
+                item.EffectiveOn < scenario.Start || item.ObservedOn > item.EffectiveOn || item.Count < 0 ||
+                item.Level is < 0 or > 100 || item.Evidence is not (EvidenceStatus.Reported or EvidenceStatus.Estimated) ||
+                !Uri.TryCreate(item.Source, UriKind.Absolute, out var source) || source.Scheme != Uri.UriSchemeHttps)
+                throw new InvalidDataException($"Invalid equipment observation for {item.CountryId}.");
+        }
+
         foreach (var defense in security.Defense)
         {
             if (defense.Mobilization is { } policy && (defense.ActivePersonnel is not > 0 || defense.Reserves is null ||
@@ -122,7 +136,7 @@ internal static class SecurityData
             if (defense.Equipment is { } equipment && (scenario.Map != "fiction" || equipment.IsDefaultOrEmpty ||
                 equipment.Select(item => item.Category).Distinct().Count() != equipment.Length ||
                 equipment.Any(item => !Enum.IsDefined(item.Category) || item.Level is < 0 or > 100 || item.Count is < 0 ||
-                    (item.Count is null) != FictionalEquipment.UsesFleetRegister(item.Category) ||
+                    (item.Count is null) != EquipmentRoster.UsesFleetRegister(item.Category) ||
                     item.Count is null && !inventoryDates.Any(entry => entry.Country == defense.CountryId))))
                 throw new InvalidDataException($"Invalid fictional equipment roster for {defense.CountryId}.");
             ValidateDefenseRevisions(defense, scenario.Start);
@@ -160,7 +174,6 @@ internal static class SecurityData
             {
                 if (!ids.Add($"{dispute.Id}-{front.RegionId}") || !regions.TryGetValue(front.RegionId, out var owner) ||
                     owner != dispute.SideA && owner != dispute.SideB || front.ParticipationA <= 0 || front.ParticipationB <= 0 ||
-                    front.IncludesNavalEquipment && scenario.Map != "fiction" ||
                     !Between(front.ParticipationA, 0, 1) || !Between(front.ParticipationB, 0, 1) || !Between(front.Availability, 0, 1) ||
                     !Between(front.ExhaustionA, 0, 100) || !Between(front.ExhaustionB, 0, 100) ||
                     front.MoraleA is { } moraleA && !Between(moraleA, 0, 100) || front.MoraleB is { } moraleB && !Between(moraleB, 0, 100) ||

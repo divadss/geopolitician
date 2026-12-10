@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace WorldSim.Core;
 
 [JsonConverter(typeof(JsonStringEnumConverter<TerritorialTerm>))]
-public enum TerritorialTerm { ReturnControl, Cede }
+public enum TerritorialTerm { ReturnControl, Cede, CivilAdministration }
 
 public sealed record PeaceOrder(string CountryId, string RegionId, long ExpectedRevision,
     TerritorialTerm? Term = null, Guid? OfferId = null);

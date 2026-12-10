@@ -136,8 +136,9 @@ public sealed class WorldRunner
         command is { Speed: null, Army: null, Peace: null, Trade: null, Ceasefire: { ExpectedRevision: >= 0 } order } &&
         !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.DisputeId) &&
         (command.Kind == "ceasefire-propose"
-            ? CeasefireOrder.IsDuration(order.Days) && order.OfferId is null
-            : order.Days is null && order.OfferId is { } id && id != Guid.Empty);
+            ? CeasefireOrder.IsDuration(order.Days) && order.OfferId is null &&
+                (order.RegionId is null || !string.IsNullOrWhiteSpace(order.RegionId))
+            : order.Days is null && order.RegionId is null && order.OfferId is { } id && id != Guid.Empty);
 
     private static bool ValidArmyOrder(WorldCommand command) =>
         command.Army is { } order && order.ExpectedRevision >= 0 &&

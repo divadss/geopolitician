@@ -4,10 +4,10 @@ namespace WorldSim.Simulation;
 
 internal static class PeaceNegotiations
 {
-    public static WorldState Order(Scenario scenario, WorldState world, WorldCommand command)
+    public static WorldState Order(WorldState world, WorldCommand command)
     {
-        if (scenario.Map != "fiction" || world.Security is not { } security || command.Peace is not { } order)
-            throw new InvalidOperationException("Territorial negotiations are available in the fictional scenario.");
+        if (world.Security is not { } security || command.Peace is not { } order)
+            throw new InvalidOperationException("No territorial negotiation is available for this world.");
         if (world.Revision != order.ExpectedRevision)
             throw new InvalidOperationException("The world has changed. Review the current territorial proposal.");
         var occupation = (security.Occupations ?? []).FirstOrDefault(item => item.RegionId == order.RegionId);
@@ -29,9 +29,12 @@ internal static class PeaceNegotiations
             var offer = new TerritorialOffer(command.Id, occupation.BattleId, occupation.RegionId, order.CountryId,
                 counterpart, term, world.Date);
             offers.Add(offer);
-            var wording = term == TerritorialTerm.Cede
-                ? "The proposal would transfer sovereignty under the peace agreement."
-                : "The proposal would return regional control to the sovereign state at peace.";
+            var wording = term switch
+            {
+                TerritorialTerm.Cede => "The proposal would transfer sovereignty and fiscal authority under the peace agreement.",
+                TerritorialTerm.CivilAdministration => "The proposal would establish civil administration under the occupying state at peace.",
+                _ => "The proposal would return regional control to the sovereign state at peace."
+            };
             entry = new(offer.EventId, command.Kind, world.Date, order.CountryId, order.RegionId,
                 "Territorial clause proposed", wording, null);
         }

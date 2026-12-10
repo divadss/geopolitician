@@ -24,7 +24,8 @@ public sealed record FormationMission(string BattleId, string RegionId, bool Def
 public sealed record FormationMovement(string DestinationRegionId, DateOnly ArrivesOn, string OrderId,
     MarchPurpose Purpose = MarchPurpose.Transfer, ImmutableArray<string>? Route = null);
 
-public sealed record FormationLink(string From, string To, bool SeaCrossing = false);
+public sealed record FormationLink(string From, string To, bool SeaCrossing = false, bool FleetOnly = false,
+    int? SeaDistanceKm = null);
 
 public sealed record FormationNetwork(ImmutableArray<FormationLink> Links, ImmutableArray<string>? Airfields = null,
     ImmutableArray<string>? Ports = null, double DistanceScale = 1);

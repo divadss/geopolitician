@@ -49,22 +49,44 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
                     item.Accepted is not false);
                 if (negotiated is not null)
                     offers![offers.IndexOf(negotiated)] = negotiated with { SettledOn = date };
-                var agreed = negotiated is { Accepted: true } ? negotiated.Term == TerritorialTerm.Cede
-                    : terms.AllowCessionInPeace ?? (defenderExhaustion >= 70 &&
-                        (defenderAttitude >= -25 || defenderExhaustion - occupierExhaustion >= 20));
+                var term = negotiated is { Accepted: true } ? negotiated.Term :
+                    (terms.AllowCessionInPeace ?? (defenderExhaustion >= 70 &&
+                        (defenderAttitude >= -25 || defenderExhaustion - occupierExhaustion >= 20)))
+                        ? TerritorialTerm.Cede : TerritorialTerm.ReturnControl;
                 var cause = negotiated is { Accepted: true } ? negotiated.ResponseEventId : null;
-                if (!agreed)
+                if (term == TerritorialTerm.CivilAdministration)
                 {
                     occupations.Remove(region);
+                    var previous = administration.GetValueOrDefault(region);
+                    var recognized = openingOwners[region];
+                    administration[region] = new(region, recognized, occupation.Controller,
+                        previous?.AccountingAuthority ?? recognized, negotiated!.EventId, date,
+                        "Civil administration established by the ratified peace agreement.", previous?.Sovereign);
+                    Publish(occupation, date, events, "regional_administration_changed", "Peace agreement establishes civil administration",
+                        "Civil authority changes on the day of settlement. The existing sovereignty and fiscal authority continue.", cause);
+                    continue;
+                }
+                if (term == TerritorialTerm.ReturnControl)
+                {
+                    occupations.Remove(region);
+                    if (administration.GetValueOrDefault(region) is { } previous && previous.Administrator != occupation.Sovereign)
+                        administration[region] = previous with
+                        {
+                            Administrator = occupation.Sovereign,
+                            AgreementId = negotiated?.EventId ?? occupation.WarId,
+                            EffectiveOn = date,
+                            Basis = "Control restored under the peace agreement."
+                        };
                     Publish(occupation, date, events, "occupation_ended", "Peace restores regional control",
                         "The peace agreement returns control to the sovereign state.", cause);
                     continue;
                 }
                 var effective = date.Day == 1 || date.Year == 9999 && date.Month == 12 ? date :
                     new DateOnly(date.Year, date.Month, 1).AddMonths(1);
-                decision = occupation with { CessionOn = effective };
+                const string agreementType = "territorial_cession_agreed";
+                decision = occupation with { CessionOn = effective, SettlementEventId = EventId(occupation, date, agreementType) };
                 occupations[region] = decision;
-                Publish(occupation, date, events, "territorial_cession_agreed", "Peace agreement cedes the region",
+                Publish(occupation, date, events, agreementType, "Peace agreement cedes the region",
                     FormattableString.Invariant($"The territorial and fiscal transfer takes effect on {effective:yyyy-MM-dd}."), cause);
             }
             if (decision.CessionOn is not { } cession || cession > date) continue;
@@ -72,7 +94,7 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
             administration[region] = new(region, openingOwners[region], occupation.Controller, occupation.Controller,
                 occupation.WarId, date, "Ratified territorial clause of the peace agreement.", occupation.Controller);
             Publish(occupation, date, events, "territorial_cession_effective", "Region transferred under the peace agreement",
-                "The new sovereignty and fiscal authority take effect.");
+                "The new sovereignty and fiscal authority take effect.", decision.SettlementEventId);
         }
         return state with
         {
@@ -82,8 +104,11 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
         };
     }
 
+    private static string EventId(RegionalOccupation item, DateOnly date, string type) =>
+        FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{item.BattleId}");
+
     private static void Publish(RegionalOccupation item, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
         string type, string title, string explanation, string? cause = null) =>
-        events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{item.BattleId}"), type, date, item.Controller,
+        events.Add(new(EventId(item, date, type), type, date, item.Controller,
             item.RegionId, title, explanation, cause ?? FormattableString.Invariant($"{item.Since:yyyy-MM-dd}-battle_closed-{item.BattleId}")));
 }

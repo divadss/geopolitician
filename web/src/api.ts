@@ -700,7 +700,7 @@ export interface TradeDocket {
         reviews: { filedOn: string; reportedOn: string | null; compliant: boolean | null }[] | null } | null } | null }[]
 }
 
-export type TerritorialTerm = 'ReturnControl' | 'Cede'
+export type TerritorialTerm = 'ReturnControl' | 'Cede' | 'CivilAdministration'
 
 export interface CeasefireCase {
   id: string
@@ -708,13 +708,15 @@ export interface CeasefireCase {
   counterpartId: string
   counterpart: string
   canPropose: boolean
+  scopes: { id: string | null; name: string }[]
   offers: { offer: { id: string; days: number; proposedOn: string; respondBy: string;
-    startsOn: string | null; endsOn: string | null }; proposer: string; recipient: string;
+    startsOn: string | null; endsOn: string | null }; proposer: string; recipient: string; scope: string;
     status: string; canRespond: boolean }[]
 }
 
 export interface SecurityProfile {
-  equipment: { category: string; count: number | null; level: number }[]
+  equipment: { category: string; count: number | null; level: number | null; observedOn: string | null;
+    evidence: string | null; source: string | null; levelSource: string | null }[]
   navalInventory: { effectiveOn: string; observedOn: string | null; surfaceFleet: number | null;
     submarines: number | null; aircraftCarriers: number | null; evidence: string; source: string }[]
   date: string

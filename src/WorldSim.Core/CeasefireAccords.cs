@@ -1,7 +1,7 @@
 namespace WorldSim.Core;
 
 public sealed record CeasefireOrder(string CountryId, string DisputeId, long ExpectedRevision,
-    int? Days = null, Guid? OfferId = null)
+    int? Days = null, Guid? OfferId = null, string? RegionId = null)
 {
     public static bool IsDuration(int? days) => days is 7 or 14 or 30;
 }
@@ -9,7 +9,7 @@ public sealed record CeasefireOrder(string CountryId, string DisputeId, long Exp
 public sealed record CeasefireOffer(Guid Id, string DisputeId, DateOnly WarSince, string Proposer,
     string Recipient, int Days, DateOnly ProposedOn, DateOnly RespondBy, DateOnly? RespondedOn = null,
     bool? Accepted = null, DateOnly? StartsOn = null, DateOnly? EndsOn = null,
-    DateOnly? ImplementedOn = null, DateOnly? VoidedOn = null, string? ResponseEventId = null)
+    DateOnly? ImplementedOn = null, DateOnly? VoidedOn = null, string? ResponseEventId = null, string? RegionId = null)
 {
     public string EventId => $"ceasefire-offer-{Id:N}";
 
@@ -34,8 +34,12 @@ public static class CeasefireAccords
         dispute.Battles.Any(battle => battle.ClosedOn is null) &&
         countries.Count(item => (item.Id == dispute.SideA || item.Id == dispute.SideB) && item.Institutions?.HasState != false) == 2;
 
-    public static bool CanPropose(IEnumerable<CeasefireOffer> offers, DisputeState dispute, DateOnly date) =>
+    public static bool AppliesTo(BattleState battle, string? regionId) =>
+        battle.ClosedOn is null && (regionId is null || battle.RegionId == regionId);
+
+    public static bool CanPropose(IEnumerable<CeasefireOffer> offers, DisputeState dispute, DateOnly date, string? regionId = null) =>
         date.DayNumber <= DateOnly.MaxValue.DayNumber - 31 &&
-        !offers.Any(offer => offer.IsFor(dispute) &&
+        dispute.Battles.Any(battle => AppliesTo(battle, regionId)) &&
+        !offers.Any(offer => offer.IsFor(dispute) && (regionId is null || offer.RegionId is null || offer.RegionId == regionId) &&
             (offer.CanRespond(date) || offer is { Accepted: true, ImplementedOn: null, VoidedOn: null }));
 }

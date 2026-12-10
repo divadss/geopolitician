@@ -7,8 +7,8 @@ internal static class ArmyFormationOperations
 {
     public static WorldState Order(Scenario scenario, WorldState world, WorldCommand command)
     {
-        if (scenario.Map != "fiction" || world.Security is not { } security || command.Army is not { } order)
-            throw new InvalidOperationException("Army orders are available in the fictional scenario.");
+        if (world.Security is not { } security || command.Army is not { } order)
+            throw new InvalidOperationException("No military roster is available for this world.");
         if (world.Revision != order.ExpectedRevision)
             throw new InvalidOperationException("The army has changed. Refresh its orders and try again.");
         if (world.Countries.FirstOrDefault(item => item.Id == order.CountryId)?.Institutions is { HasState: false })
@@ -83,12 +83,16 @@ internal static class ArmyFormationOperations
             return composition;
         var accessible = ArmyFormations.Stationable(scenario, ArmyFormations.RegionOwners(scenario),
             ArmyFormations.Controllers(security), force.CountryId, date);
+        var routes = scenario.Security?.FormationNetwork is { } network ? new FormationRoutes(scenario, network) : null;
         var updated = groups.Select(formation =>
         {
             if (formation.Movement is not { Purpose: MarchPurpose.Transfer } move || move.ArrivesOn > date) return formation;
             var arrived = accessible.Contains(move.DestinationRegionId) &&
                 (move.Route?.Skip(1).SkipLast(1).All(accessible.Contains) ?? true);
-            return Complete(force.CountryId, formation, move, arrived, date, events);
+            var open = routes?.IsOpen(formation.Branch, move, date) != false;
+            if (arrived && !open && date < DateOnly.MaxValue)
+                return formation with { Movement = move with { ArrivesOn = date.AddDays(1) } };
+            return Complete(force.CountryId, formation, move, arrived && open, date, events);
         });
         return ArmyFormations.Apply(composition, updated, date);
     }

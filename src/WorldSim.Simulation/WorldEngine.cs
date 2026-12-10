@@ -160,10 +160,11 @@ public sealed class WorldEngine
 
     public WorldState OrderArmy(WorldState state, WorldCommand command) => ArmyFormationOperations.Order(_scenario, state, command);
 
-    public WorldState NegotiatePeace(WorldState state, WorldCommand command) => PeaceNegotiations.Order(_scenario, state, command);
+    public WorldState NegotiatePeace(WorldState state, WorldCommand command) => _security is not null
+        ? PeaceNegotiations.Order(state, command) : throw new InvalidOperationException("The scenario has no security rules.");
 
-    public WorldState NegotiateCeasefire(WorldState state, WorldCommand command) =>
-        CeasefireNegotiations.Order(_scenario, state, command);
+    public WorldState NegotiateCeasefire(WorldState state, WorldCommand command) => _security is not null
+        ? CeasefireNegotiations.Order(state, command) : throw new InvalidOperationException("The scenario has no security rules.");
 
     public WorldState OrderTrade(WorldState state, WorldCommand command) =>
         _security?.OrderTrade(state, command) ?? throw new InvalidOperationException("This world has no trade consultations.");

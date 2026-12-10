@@ -28,7 +28,11 @@ const error = ref('')
 const peaceError = ref('')
 const sendingPeace = ref(false)
 const territorialTerms = ref<Record<string, TerritorialTerm | ''>>({})
-const termLabel: Record<TerritorialTerm, string> = { ReturnControl: 'Return control to the sovereign state', Cede: 'Cede to the occupying state' }
+const termLabel: Record<TerritorialTerm, string> = {
+  ReturnControl: 'Return control to the sovereign state',
+  Cede: 'Cede to the occupying state',
+  CivilAdministration: 'Transfer civil administration only',
+}
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 const vitalRates = new Intl.NumberFormat('en', { maximumFractionDigits: 3 })
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
@@ -335,7 +339,16 @@ async function showDay(date: string) {
           <tbody>
             <tr v-for="item in profile.equipment" :key="item.category">
               <th scope="row">{{ equipmentNames[item.category] }}</th>
-              <td>{{ count(item.count) }}</td><td>{{ item.level }} / 100</td>
+              <td>
+                {{ count(item.count, item.evidence) }}
+                <a v-if="item.source" :href="item.source" rel="noreferrer" target="_blank">
+                  {{ item.observedOn ? 'Source · ' + item.observedOn : 'Source' }}
+                </a>
+              </td>
+              <td>
+                {{ item.level != null ? item.level + ' / 100' : '—' }}
+                <a v-if="item.levelSource" :href="item.levelSource" rel="noreferrer" target="_blank">Source</a>
+              </td>
             </tr>
           </tbody>
         </table>
