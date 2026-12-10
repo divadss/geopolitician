@@ -1,7 +1,7 @@
 subject_id	subject_name	status	updated_on	batches	parties_in_scope	parties_reviewed	remaining
 CZE	Czechia	partial	2026-12-10	inbox/m2-party-platforms/cze-svk-opening-party-map-and-kdu-platform-1998-2000/packet.json	5	0	Pět ověřených stran počáteční sněmovny. Výchozí profil KDU–ČSL vyhodnocuje všechny položky, dvě zůstávají bez skóre. Další období a úplné programy čtyř stran a nové kandidátky otevřené.
 SVK	Slovakia	partial	2026-12-10	inbox/m2-party-platforms/cze-svk-opening-party-map-and-kdu-platform-1998-2000/packet.json	6	0	Šest ověřených kandidátek počáteční sněmovny. Dohledat jejich programy, členství koalic a pozdější období a subjekty.
-DEU	Germany	open	2026-12-10	-	-	0	První vlna. Ověřit seznam dobových stran, pokrytí os a časově platné změny podle targets.tsv.
+DEU	Germany	partial	2026-12-10	inbox/m2-party-platforms/deu-1998-federal-election-and-spd-berliner-programme/packet.json	6	0	Výchozí volební základ šesti zastoupených stran (CDU a CSU zvlášť), hlasy i pro další kandidátky. Výchozí profil SPD má čtyři otevřené hodnoty. Zbývají další programy, postoje v čase a přiřazení menších kandidátek.
 POL	Poland	open	2026-12-10	-	-	0	První vlna. Ověřit seznam dobových stran, pokrytí os a časově platné změny podle targets.tsv.
 GBR	United Kingdom	partial	2026-12-10	inbox/m2-party-platforms/gbr-1997-opening-party-map-and-labour-platform/packet.json	10	0	Deset doložených stran ve výchozí sněmovně, 659 mandátů včetně nezávislého a předsedkyně. Labour má výchozí profil, sedm otevřených hodnot a nedoložené pozdější profily. Další strany, kandidátky a období vyžadují další dávky.
 USA	United States of America	open	2026-12-10	-	-	0	První vlna. Ověřit seznam dobových stran, pokrytí os a časově platné změny podle targets.tsv.
