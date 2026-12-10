@@ -139,6 +139,7 @@ test('shows opening civil administration at the scope of each territory', async 
   await page.getByRole('button', { name: 'Profile', exact: true }).click()
   await expect(authority.getByRole('heading', { name: 'Gaza Strip civil jurisdiction' })).toBeVisible()
   await expect(authority.getByRole('heading', { name: 'West Bank areas A, B and C' })).toHaveCount(0)
+  await expect(authority.getByText(/the atlas shows|in the game/i)).toHaveCount(0)
   await expect(authority.getByRole('link', { name: /Article XVII/ })).toHaveAttribute('href', /^https:\/\/www\.peaceagreements\.org\//)
 })
 
@@ -188,6 +189,7 @@ test('distinguishes historical monetary authority, currency and banknote issuanc
   await page.getByRole('combobox', { name: 'Explore country' }).selectOption('MCO')
   await page.getByRole('button', { name: 'Profile', exact: true }).click()
   await expect(report.getByText('Opening monetary unit', { exact: true })).toBeVisible()
+  await expect(report.getByText(/the simulation uses/i)).toHaveCount(0)
   await expect(report.getByText('Euro', { exact: true })).toBeVisible()
   await expect(report.getByText('FRF', { exact: true })).toBeVisible()
 
@@ -357,7 +359,7 @@ test('negotiates a territorial clause and verifies occupation stripes, cession a
   test.setTimeout(60_000)
   await page.goto('/')
   await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
-  const marker = page.getByRole('button', { name: /Highlands · Fictional nuclear reserve/ })
+  const marker = page.getByRole('button', { name: /Highlands · Nuclear reserve/ })
   await expect(marker).toHaveText('◆ 2')
   const nextMonth = page.getByRole('button', { name: 'Next month' })
   await nextMonth.click()
@@ -406,7 +408,7 @@ test('negotiates a territorial clause and verifies occupation stripes, cession a
   await country.selectOption('LYD')
   await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Military occupation' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Fictional strategic incidents' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Strategic incidents' })).toBeVisible()
   await page.getByLabel('Terms for Industrial Valley').selectOption('ReturnControl')
   await page.getByRole('button', { name: 'Propose terms' }).click()
   await expect(page.getByText('Return control to the sovereign state · Awaiting response')).toBeVisible()
@@ -1415,7 +1417,7 @@ test('reports historical vital rates and reconciles monthly changes with current
   const regional = await (await request.get(openingPath + '/security?territory=GRL&date=2000-01-01')).json()
   expect(regional.populationBalance).toMatchObject({
     month: null, births: null, regions: 1, calibratedRegions: 1,
-    baselines: [{ evidence: { areaId: 'GRL', year: 2000 }, regions: 1 }],
+    baselines: [{ evidence: { areaId: 'GRL', year: 2000, regional: false, publisher: 'UN World Population Prospects' }, regions: 1 }],
   })
 
   await page.goto('/')
@@ -1430,8 +1432,9 @@ test('reports historical vital rates and reconciles monthly changes with current
   const balance = page.getByRole('region', { name: 'Population balance' })
   await expect(balance.getByText('Natural change', { exact: true })).toBeVisible()
   await balance.getByText('Opening rates and sources').click()
-  await expect(balance.getByText('Czechia · 2000')).toBeVisible()
-  await expect(balance.getByRole('link', { name: 'UN World Population Prospects' })).toHaveAttribute('href', /population.un.org/)
+  await expect(balance.getByText('Prague · 2000')).toBeVisible()
+  await expect(balance.getByRole('link', { name: 'Český statistický úřad' })).toHaveCount(14)
+  await expect(balance.getByRole('link', { name: 'UN World Population Prospects' })).toHaveCount(0)
   const [profile, snapshot] = await Promise.all([
     request.get(openingPath + '/security?territory=CZE').then(response => response.json()),
     request.get(openingPath + '?territory=CZE&regionalMetrics=true').then(response => response.json()),
@@ -1440,6 +1443,11 @@ test('reports historical vital rates and reconciles monthly changes with current
   expect(profile.populationBalance.births).toBeGreaterThan(0)
   expect(profile.populationBalance.baselineDeaths).toBeGreaterThan(profile.populationBalance.births)
   expect(profile.populationBalance.settledRegions).toBe(country.regions.length)
+  expect(profile.populationBalance.baselines).toHaveLength(14)
+  expect(profile.populationBalance.baselines.find(row => row.evidence.areaId === 'CZ-63')).toMatchObject({
+    evidence: { regional: true, source: expect.stringContaining('#page=83') },
+    birthsPerThousand: 9.137863, deathsPerThousand: 10.316322,
+  })
   expect(country.presentPopulation - country.population).toBe(
     profile.vitalBalances.reduce((sum, item) => sum + item.record.totalBirths - item.record.totalOrdinaryDeaths, 0),
   )
@@ -1557,7 +1565,7 @@ test('takes a trade panel from a request to an adopted finding', async ({ reques
   await expect(docket.getByText('Report adopted', { exact: true })).toBeVisible()
   await expect(docket.getByRole('button', { name: 'Implement the finding' })).toHaveCount(0)
   await docket.getByText('Monthly trade impact', { exact: true }).click()
-  await expect(docket.getByText('Estimated export receipts forgone')).toBeVisible()
+  await expect(docket.getByText('Export receipts forgone')).toBeVisible()
   if (date < '2000-03-01') {
     await docket.getByRole('button', { name: 'View Arvenia trade cases' }).click()
     await docket.getByRole('button', { name: 'Implement the finding' }).click()

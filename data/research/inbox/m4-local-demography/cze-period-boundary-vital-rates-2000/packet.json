@@ -1,0 +1,1291 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-local-demography",
+  "batch_id": "cze-period-boundary-vital-rates-2000",
+  "state": "ready",
+  "summary": "Dobová publikace ČSÚ pro čtrnáct krajů v roce 2000. Územní vymezení předchází přesuny obcí v roce 2005. Součty krajských údajů se shodují s řádkem ČR.",
+  "sources": [
+    {
+      "id": "czso-2001-yearbook",
+      "publisher": "Český statistický úřad",
+      "title": "Statistická ročenka Moravskoslezského kraje 2001",
+      "url": "https://csu.gov.cz/docs/107508/7b86c2b3-c9a0-73c7-15fe-c175a5d725b2/13-810101.pdf?version=1.0#page=83",
+      "accessed_on": "2026-12-10",
+      "edition": "Tabulka 3-12, strana 83"
+    },
+    {
+      "id": "czso-2001-yearbook-cross-check",
+      "publisher": "Český statistický úřad",
+      "title": "Statistická ročenka Karlovarského kraje 2001",
+      "url": "https://csu.gov.cz/docs/107508/1eb9ddfa-bd93-aa50-390e-58a013ed4b5d/13410101.pdf?version=1.0#page=75",
+      "accessed_on": "2026-12-10",
+      "edition": "Údaje podle krajů v roce 2000"
+    }
+  ],
+  "records": [
+    {
+      "id": "cz-10-2000-period-mid-year",
+      "record_set": "cz-10-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1183900,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Hlavní město Praha, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Hlavní město Praha, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-10-2000-period-births",
+      "record_set": "cz-10-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9453,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Hlavní město Praha, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Hlavní město Praha, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-10-2000-period-deaths",
+      "record_set": "cz-10-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13425,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Hlavní město Praha, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Hlavní město Praha, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-20-2000-period-mid-year",
+      "record_set": "cz-20-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1113149,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Středočeský kraj, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Středočeský kraj, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-20-2000-period-births",
+      "record_set": "cz-20-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9936,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Středočeský kraj, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Středočeský kraj, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-20-2000-period-deaths",
+      "record_set": "cz-20-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12777,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Středočeský kraj, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Středočeský kraj, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-31-2000-period-mid-year",
+      "record_set": "cz-31-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 625991,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Jihočeský kraj, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Jihočeský kraj, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-31-2000-period-births",
+      "record_set": "cz-31-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5650,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Jihočeský kraj, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Jihočeský kraj, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-31-2000-period-deaths",
+      "record_set": "cz-31-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6370,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Jihočeský kraj, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Jihočeský kraj, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-32-2000-period-mid-year",
+      "record_set": "cz-32-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 551650,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Plzeňský kraj, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Plzeňský kraj, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-32-2000-period-births",
+      "record_set": "cz-32-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4887,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Plzeňský kraj, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Plzeňský kraj, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-32-2000-period-deaths",
+      "record_set": "cz-32-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5970,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Plzeňský kraj, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Plzeňský kraj, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-41-2000-period-mid-year",
+      "record_set": "cz-41-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 304599,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Karlovarský kraj, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Karlovarský kraj, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-41-2000-period-births",
+      "record_set": "cz-41-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2900,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Karlovarský kraj, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Karlovarský kraj, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-41-2000-period-deaths",
+      "record_set": "cz-41-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3013,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Karlovarský kraj, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Karlovarský kraj, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-42-2000-period-mid-year",
+      "record_set": "cz-42-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 826992,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Ústecký kraj, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Ústecký kraj, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-42-2000-period-births",
+      "record_set": "cz-42-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8003,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Ústecký kraj, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Ústecký kraj, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-42-2000-period-deaths",
+      "record_set": "cz-42-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8773,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Ústecký kraj, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Ústecký kraj, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-51-2000-period-mid-year",
+      "record_set": "cz-51-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 429113,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Liberecký kraj, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Liberecký kraj, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-51-2000-period-births",
+      "record_set": "cz-51-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4090,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Liberecký kraj, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Liberecký kraj, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-51-2000-period-deaths",
+      "record_set": "cz-51-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4526,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Liberecký kraj, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Liberecký kraj, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-52-2000-period-mid-year",
+      "record_set": "cz-52-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 551297,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Královéhradecký kraj, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Královéhradecký kraj, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-52-2000-period-births",
+      "record_set": "cz-52-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4969,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Královéhradecký kraj, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Královéhradecký kraj, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-52-2000-period-deaths",
+      "record_set": "cz-52-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5799,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Královéhradecký kraj, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Královéhradecký kraj, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-53-2000-period-mid-year",
+      "record_set": "cz-53-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 508542,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Pardubický kraj, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Pardubický kraj, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-53-2000-period-births",
+      "record_set": "cz-53-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4613,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Pardubický kraj, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Pardubický kraj, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-53-2000-period-deaths",
+      "record_set": "cz-53-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5136,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Pardubický kraj, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Pardubický kraj, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-63-2000-period-mid-year",
+      "record_set": "cz-63-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 521019,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Vysočina, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Vysočina, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-63-2000-period-births",
+      "record_set": "cz-63-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4761,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Vysočina, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Vysočina, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-63-2000-period-deaths",
+      "record_set": "cz-63-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5375,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Vysočina, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Vysočina, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-64-2000-period-mid-year",
+      "record_set": "cz-64-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1136689,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Jihomoravský kraj, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Jihomoravský kraj, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-64-2000-period-births",
+      "record_set": "cz-64-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9567,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Jihomoravský kraj, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Jihomoravský kraj, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-64-2000-period-deaths",
+      "record_set": "cz-64-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12070,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Jihomoravský kraj, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Jihomoravský kraj, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-71-2000-period-mid-year",
+      "record_set": "cz-71-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 641554,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Olomoucký kraj, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Olomoucký kraj, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-71-2000-period-births",
+      "record_set": "cz-71-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5510,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Olomoucký kraj, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Olomoucký kraj, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-71-2000-period-deaths",
+      "record_set": "cz-71-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6734,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Olomoucký kraj, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Olomoucký kraj, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-72-2000-period-mid-year",
+      "record_set": "cz-72-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 598057,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Zlínský kraj, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Zlínský kraj, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-72-2000-period-births",
+      "record_set": "cz-72-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5290,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Zlínský kraj, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Zlínský kraj, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-72-2000-period-deaths",
+      "record_set": "cz-72-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6172,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Zlínský kraj, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Zlínský kraj, Zemřelí"
+        }
+      ]
+    },
+    {
+      "id": "cz-80-2000-period-mid-year",
+      "record_set": "cz-80-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1279951,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Moravskoslezský kraj, Střední stav obyvatel"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Moravskoslezský kraj, Střední stav obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-80-2000-period-births",
+      "record_set": "cz-80-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11281,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Moravskoslezský kraj, Živě narození"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Moravskoslezský kraj, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-80-2000-period-deaths",
+      "record_set": "cz-80-2000-period",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12861,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-2001-yearbook",
+          "locator": "tabulka 3-12, Moravskoslezský kraj, Zemřelí"
+        },
+        {
+          "source_id": "czso-2001-yearbook-cross-check",
+          "locator": "Základní demografické údaje podle krajů v roce 2000, Moravskoslezský kraj, Zemřelí"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Pro roky 1999 a 2001 doložit stejné dobové územní vymezení u krajů dotčených převodem obcí v roce 2005.",
+    "Pro další kalibraci rozšířit srovnatelnou evidenci na další země a získat jemnější údaje podle věku."
+  ]
+}

@@ -55,11 +55,9 @@ async function submit(kind: TradeAction, caseId: string) {
     <section v-for="item in docket.cases" :key="item.id" class="security-relation" :aria-label="item.title">
       <h4>{{ item.title }}</h4>
       <p>{{ item.complainantName }} (complainant) · {{ item.respondentName }} (respondent)</p>
-      <p v-if="item.historicalRequest">
-        <a v-if="item.source" :href="item.source" target="_blank" rel="noopener noreferrer">Historical case record</a>
-        <span> · Decisions below are simulated.</span>
+      <p v-if="item.source">
+        <a :href="item.source" target="_blank" rel="noopener noreferrer">Historical case record</a>
       </p>
-      <p v-else>Simulated case</p>
       <dl v-if="item.progress">
         <div><dt>Consultations requested</dt><dd>{{ item.progress.requestedOn }}</dd></div>
         <div><dt>Dispute duration</dt><dd>{{ numbers.format(item.elapsedDays ?? 0) }} days</dd></div>
@@ -101,8 +99,8 @@ async function submit(kind: TradeAction, caseId: string) {
         <dl>
           <div><dt>Route capacity</dt><dd>{{ numbers.format(item.impact.capacity) }} / {{ numbers.format(item.impact.capacityWithoutRestriction) }} units without the measure</dd></div>
           <div><dt>Delivered</dt><dd>{{ numbers.format(item.impact.delivered) }} / {{ numbers.format(item.impact.deliveredWithoutRestriction) }} units without the measure</dd></div>
-          <div><dt>Estimated export receipts forgone</dt><dd>{{ dollars.format(item.impact.lostExportReceiptsUsd) }}</dd></div>
-          <div><dt>Estimated extra cost to replace missing imports</dt><dd>{{ dollars.format(item.impact.extraReplacementCostUsd) }}</dd></div>
+          <div><dt>Export receipts forgone</dt><dd>{{ dollars.format(item.impact.lostExportReceiptsUsd) }}</dd></div>
+          <div><dt>Extra cost to replace missing imports</dt><dd>{{ dollars.format(item.impact.extraReplacementCostUsd) }}</dd></div>
         </dl>
       </details>
       <fieldset v-if="item.actions.length" class="formation-orders" :disabled="!editable || pending">

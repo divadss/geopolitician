@@ -1,0 +1,490 @@
+{
+  "year": 2000,
+  "sources": {
+    "czso-2001-yearbook": {
+      "publisher": "Český statistický úřad",
+      "url": "https://csu.gov.cz/docs/107508/7b86c2b3-c9a0-73c7-15fe-c175a5d725b2/13-810101.pdf?version=1.0#page=83",
+      "title": "Statistická ročenka Moravskoslezského kraje 2001",
+      "coverage": "Residents by permanent residence, with the population on 1 July 2000.",
+      "packet": "data/research/inbox/m4-local-demography/cze-period-boundary-vital-rates-2000/packet.json"
+    },
+    "eurode1": {
+      "publisher": "Eurostat",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/demo_r_gind3?lang=en&sinceTimePeriod=1999&untilTimePeriod=2002&geo=DE1&geo=DE2&geo=DE3&geo=DE4&geo=DE5&geo=DE6&geo=DE7&geo=DE8&geo=DE9&geo=DEA&geo=DEB&geo=DEC&geo=DED&geo=DEE&geo=DEF&geo=DEG",
+      "title": "Population change - Demographic balance and crude rates at regional level (NUTS 3) ",
+      "coverage": "Eurostat regional crude rates using annual average population.",
+      "packet": "data/research/inbox/m4-local-demography/deu-laender-vital-rates-1999-2001/packet.json"
+    },
+    "mhlw-vital-2000": {
+      "publisher": "Japan Ministry of Health, Labour and Welfare",
+      "url": "https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/kakutei00/xls/dl.xls",
+      "title": "Vital Statistics of Japan, 2000, final figures",
+      "coverage": "Published rates for Japanese nationals in Japan, using the October population. The simulation applies the prefectural rates to all residents.",
+      "packet": "data/research/inbox/m4-local-demography/jpn-prefecture-vital-rates-1999-2001/packet.json"
+    }
+  },
+  "regions": {
+    "CZ-10": {
+      "name": "Prague",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 7.984627079989864,
+      "deathsPerThousand": 11.339640172311851
+    },
+    "CZ-20": {
+      "name": "Central Bohemia",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 8.926028770631785,
+      "deathsPerThousand": 11.47824774580941
+    },
+    "CZ-31": {
+      "name": "South Bohemia",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 9.025688867731326,
+      "deathsPerThousand": 10.17586514822098
+    },
+    "CZ-32": {
+      "name": "Plzeň",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 8.858877911719388,
+      "deathsPerThousand": 10.822079216894771
+    },
+    "CZ-41": {
+      "name": "Karlovy Vary",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 9.520714119219038,
+      "deathsPerThousand": 9.891693669381711
+    },
+    "CZ-42": {
+      "name": "Ústí nad Labem",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 9.677239924932769,
+      "deathsPerThousand": 10.60832511076286
+    },
+    "CZ-51": {
+      "name": "Liberec",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 9.53128896118272,
+      "deathsPerThousand": 10.54733834677579
+    },
+    "CZ-52": {
+      "name": "Hradec Králové",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 9.013290476821023,
+      "deathsPerThousand": 10.518831047511595
+    },
+    "CZ-53": {
+      "name": "Pardubice",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 9.071030514687086,
+      "deathsPerThousand": 10.099460811496396
+    },
+    "CZ-63": {
+      "name": "Vysočina",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 9.137862534763608,
+      "deathsPerThousand": 10.316322437377524
+    },
+    "CZ-64": {
+      "name": "South Moravia",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 8.416550173354365,
+      "deathsPerThousand": 10.618559693988416
+    },
+    "CZ-71": {
+      "name": "Olomouc",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 8.58852099745306,
+      "deathsPerThousand": 10.496388456778385
+    },
+    "CZ-72": {
+      "name": "Zlín",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 8.845310731251368,
+      "deathsPerThousand": 10.320086546934489
+    },
+    "CZ-80": {
+      "name": "Moravian-Silesian",
+      "source": "czso-2001-yearbook",
+      "birthsPerThousand": 8.813618646338805,
+      "deathsPerThousand": 10.048040901565763
+    },
+    "DE-BB": {
+      "name": "Brandenburg",
+      "source": "eurode1",
+      "birthsPerThousand": 7.1,
+      "deathsPerThousand": 10
+    },
+    "DE-BE": {
+      "name": "Berlin",
+      "source": "eurode1",
+      "birthsPerThousand": 8.8,
+      "deathsPerThousand": 9.8
+    },
+    "DE-BW": {
+      "name": "Baden-Württemberg",
+      "source": "eurode1",
+      "birthsPerThousand": 10.1,
+      "deathsPerThousand": 9.1
+    },
+    "DE-BY": {
+      "name": "Bavaria",
+      "source": "eurode1",
+      "birthsPerThousand": 9.9,
+      "deathsPerThousand": 9.7
+    },
+    "DE-HB": {
+      "name": "Free Hanseatic Bremen",
+      "source": "eurode1",
+      "birthsPerThousand": 9.2,
+      "deathsPerThousand": 11.5
+    },
+    "DE-HE": {
+      "name": "Hesse",
+      "source": "eurode1",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 10
+    },
+    "DE-HH": {
+      "name": "Hamburg",
+      "source": "eurode1",
+      "birthsPerThousand": 9.4,
+      "deathsPerThousand": 10.6
+    },
+    "DE-MV": {
+      "name": "Mecklenburg-Western Pomerania",
+      "source": "eurode1",
+      "birthsPerThousand": 7.5,
+      "deathsPerThousand": 9.8
+    },
+    "DE-NI": {
+      "name": "Lower Saxony",
+      "source": "eurode1",
+      "birthsPerThousand": 10,
+      "deathsPerThousand": 10.5
+    },
+    "DE-NW": {
+      "name": "North Rhine-Westphalia",
+      "source": "eurode1",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 10.4
+    },
+    "DE-RP": {
+      "name": "Rhineland-Palatinate",
+      "source": "eurode1",
+      "birthsPerThousand": 9.4,
+      "deathsPerThousand": 10.4
+    },
+    "DE-SH": {
+      "name": "Schleswig-Holstein",
+      "source": "eurode1",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 10.7
+    },
+    "DE-SL": {
+      "name": "Saarland",
+      "source": "eurode1",
+      "birthsPerThousand": 8.2,
+      "deathsPerThousand": 11.5
+    },
+    "DE-SN": {
+      "name": "Saxony",
+      "source": "eurode1",
+      "birthsPerThousand": 7.5,
+      "deathsPerThousand": 11.4
+    },
+    "DE-ST": {
+      "name": "Saxony-Anhalt",
+      "source": "eurode1",
+      "birthsPerThousand": 7.1,
+      "deathsPerThousand": 11.5
+    },
+    "DE-TH": {
+      "name": "Thuringia",
+      "source": "eurode1",
+      "birthsPerThousand": 7.2,
+      "deathsPerThousand": 10.7
+    },
+    "JP-01": {
+      "name": "Hokkaidō",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 8.2,
+      "deathsPerThousand": 7.7
+    },
+    "JP-02": {
+      "name": "Aomori Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 8.8,
+      "deathsPerThousand": 8.9
+    },
+    "JP-03": {
+      "name": "Iwate Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 8.8,
+      "deathsPerThousand": 8.9
+    },
+    "JP-04": {
+      "name": "Miyagi Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.4,
+      "deathsPerThousand": 7.3
+    },
+    "JP-05": {
+      "name": "Akita Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 7.6,
+      "deathsPerThousand": 10.1
+    },
+    "JP-06": {
+      "name": "Yamagata Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 8.8,
+      "deathsPerThousand": 9.6
+    },
+    "JP-07": {
+      "name": "Fukushima Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.6,
+      "deathsPerThousand": 8.8
+    },
+    "JP-08": {
+      "name": "Ibaraki Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.6,
+      "deathsPerThousand": 7.7
+    },
+    "JP-09": {
+      "name": "Tochigi Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.6,
+      "deathsPerThousand": 7.9
+    },
+    "JP-10": {
+      "name": "Gunma Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 8.1
+    },
+    "JP-11": {
+      "name": "Saitama Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 5.9
+    },
+    "JP-12": {
+      "name": "Chiba Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.4,
+      "deathsPerThousand": 6.3
+    },
+    "JP-13": {
+      "name": "Tokyo",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 8.5,
+      "deathsPerThousand": 7.1
+    },
+    "JP-14": {
+      "name": "Kanagawa Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.9,
+      "deathsPerThousand": 6
+    },
+    "JP-15": {
+      "name": "Niigata Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 8.9,
+      "deathsPerThousand": 8.9
+    },
+    "JP-16": {
+      "name": "Toyama Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.1,
+      "deathsPerThousand": 8.7
+    },
+    "JP-17": {
+      "name": "Ishikawa Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 8
+    },
+    "JP-18": {
+      "name": "Fukui Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 8.5
+    },
+    "JP-19": {
+      "name": "Yamanashi Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.5,
+      "deathsPerThousand": 8.3
+    },
+    "JP-20": {
+      "name": "Nagano Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 8.9
+    },
+    "JP-21": {
+      "name": "Gifu Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 8
+    },
+    "JP-22": {
+      "name": "Shizuoka Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.6,
+      "deathsPerThousand": 7.6
+    },
+    "JP-23": {
+      "name": "Aichi Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 10.8,
+      "deathsPerThousand": 6.6
+    },
+    "JP-24": {
+      "name": "Mie Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.7,
+      "deathsPerThousand": 8.3
+    },
+    "JP-25": {
+      "name": "Shiga Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 10.6,
+      "deathsPerThousand": 7
+    },
+    "JP-26": {
+      "name": "Kyōto Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.2,
+      "deathsPerThousand": 7.8
+    },
+    "JP-27": {
+      "name": "Ōsaka Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 10.2,
+      "deathsPerThousand": 7.1
+    },
+    "JP-28": {
+      "name": "Hyōgo Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 10,
+      "deathsPerThousand": 7.6
+    },
+    "JP-29": {
+      "name": "Nara Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 7.2
+    },
+    "JP-30": {
+      "name": "Wakayama Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9,
+      "deathsPerThousand": 9.6
+    },
+    "JP-31": {
+      "name": "Tottori Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 9.7
+    },
+    "JP-32": {
+      "name": "Shimane Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 8.6,
+      "deathsPerThousand": 10.2
+    },
+    "JP-33": {
+      "name": "Okayama Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.8,
+      "deathsPerThousand": 8.7
+    },
+    "JP-34": {
+      "name": "Hiroshima Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.6,
+      "deathsPerThousand": 8.1
+    },
+    "JP-35": {
+      "name": "Yamaguchi Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 8.7,
+      "deathsPerThousand": 10
+    },
+    "JP-36": {
+      "name": "Tokushima Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 8.8,
+      "deathsPerThousand": 9.7
+    },
+    "JP-37": {
+      "name": "Kagawa Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.6,
+      "deathsPerThousand": 9.3
+    },
+    "JP-38": {
+      "name": "Ehime Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 8.9,
+      "deathsPerThousand": 9.2
+    },
+    "JP-39": {
+      "name": "Kōchi Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 8.4,
+      "deathsPerThousand": 10.2
+    },
+    "JP-40": {
+      "name": "Fukuoka Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.5,
+      "deathsPerThousand": 7.7
+    },
+    "JP-41": {
+      "name": "Saga Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 10,
+      "deathsPerThousand": 9
+    },
+    "JP-42": {
+      "name": "Nagasaki Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 8.9
+    },
+    "JP-43": {
+      "name": "Kumamoto Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.3,
+      "deathsPerThousand": 8.6
+    },
+    "JP-44": {
+      "name": "Ōita Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9,
+      "deathsPerThousand": 9.3
+    },
+    "JP-45": {
+      "name": "Miyazaki Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.5,
+      "deathsPerThousand": 8.5
+    },
+    "JP-46": {
+      "name": "Kagoshima Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 9.1,
+      "deathsPerThousand": 9.5
+    },
+    "JP-47": {
+      "name": "Okinawa Prefecture",
+      "source": "mhlw-vital-2000",
+      "birthsPerThousand": 12.8,
+      "deathsPerThousand": 6.1
+    }
+  }
+}

@@ -52,7 +52,7 @@ function label(traffic: TerminalTraffic) {
         </select>
       </label>
       <h3>{{ terminal.terminal.name }}</h3>
-      <p class="comparison-note">{{ terminal.terminal.mode === 'port' ? 'Civil port' : 'Civil airport' }} · Fictional scenario data</p>
+      <p class="comparison-note">{{ terminal.terminal.mode === 'port' ? 'Civil port' : 'Civil airport' }}</p>
       <table aria-label="Terminal capacity">
         <thead><tr><th scope="col">Traffic</th><th scope="col">Normal</th><th scope="col">Available</th><th scope="col">Handled</th><th scope="col">Use</th></tr></thead>
         <tbody>

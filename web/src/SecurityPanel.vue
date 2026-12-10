@@ -283,10 +283,10 @@ async function showDay(date: string) {
     <template v-else-if="mode === 'military'">
       <h3>Defense and personnel</h3>
       <template v-if="profile.nuclearReserves.length">
-        <h3>Fictional nuclear reserves</h3>
+        <h3>Nuclear reserves</h3>
         <dl>
           <div v-for="item in profile.nuclearReserves" :key="item.regionId">
-            <dt>{{ item.region }}</dt><dd>{{ item.available }} game units available</dd>
+            <dt>{{ item.region }}</dt><dd>{{ item.available }} units available</dd>
           </div>
         </dl>
       </template>
@@ -372,7 +372,7 @@ async function showDay(date: string) {
       <p v-if="!profile.relations.length && !profile.proposals.length && !profile.foodAid.length && !profile.guarantees.length && !profile.sanctions.length && !profile.administration.length && !profile.occupations.length && !profile.territorialOffers.length && !profile.mediationChannels.length && !profile.strategicHistory.length && !profile.coalitionInvolvement.length && !profile.memberships.length && !profile.displacement.length && !profile.trade?.cases.length && !profile.trade?.forums.length">No active diplomatic records.</p>
       <section v-if="profile.populationBalance" aria-label="Population balance" class="security-relation">
         <h3>Population balance</h3>
-        <p v-if="!profile.populationBalance.calibratedRegions">No birth and death estimates are available for this territory.</p>
+        <p v-if="!profile.populationBalance.calibratedRegions">Birth and death rates are unavailable for this territory.</p>
         <template v-else>
           <p v-if="profile.populationBalance.calibratedRegions < profile.populationBalance.regions">
             Rates available for {{ numbers.format(profile.populationBalance.calibratedRegions) }} of
@@ -392,7 +392,9 @@ async function showDay(date: string) {
                 <dt>{{ row.evidence.area }} · {{ row.evidence.year }}</dt>
                 <dd>{{ vitalRates.format(row.birthsPerThousand) }} births and {{ vitalRates.format(row.deathsPerThousand) }} deaths per 1,000 per year</dd>
                 <dd>Applied to {{ numbers.format(row.regions) }} {{ row.regions === 1 ? 'region' : 'regions' }}</dd>
-                <dd><a :href="row.evidence.source" target="_blank" rel="noopener noreferrer">UN World Population Prospects</a></dd>
+                <dd><a :href="row.evidence.source" :title="row.evidence.publication ?? undefined" target="_blank" rel="noopener noreferrer">
+                  {{ row.evidence.publisher ?? 'Source' }}
+                </a></dd>
               </div>
             </dl>
           </details>
@@ -432,7 +434,7 @@ async function showDay(date: string) {
             <dt>{{ item.channel.title }}</dt>
             <dd>{{ item.channel.mediator }} · {{ item.dispute }} · {{ item.active ? 'Available' : 'Inactive' }}</dd>
             <dd>Available from {{ item.channel.from }}<template v-if="item.channel.until"> until {{ item.channel.until }}</template>.</dd>
-            <dd v-if="item.active">Modeled support for talks · {{ numbers.format(item.channel.politicalSupport) }}</dd>
+            <dd v-if="item.active">Support for talks · {{ numbers.format(item.channel.politicalSupport) }}</dd>
             <dd><a :href="item.channel.source" target="_blank" rel="noopener noreferrer">Historical source</a></dd>
           </div>
         </dl>
@@ -465,7 +467,7 @@ async function showDay(date: string) {
       </template>
       <p v-if="peaceError" role="alert">{{ peaceError }}</p>
       <template v-if="profile.strategicHistory.length">
-        <h3>Fictional strategic incidents</h3>
+        <h3>Strategic incidents</h3>
         <ul>
           <li v-for="item in profile.strategicHistory" :key="item.id">
             {{ item.on }} · {{ item.kind === 'NuclearUse' ? 'Nuclear use' : 'Bombardment' }} · {{ item.country }} · {{ item.region }}

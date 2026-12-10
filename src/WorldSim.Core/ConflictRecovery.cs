@@ -8,7 +8,8 @@ public sealed record ServiceLossAccount(string CountryId, MilitaryBranch Branch,
 public sealed record RegionalVitalRate(string RegionId, double AnnualBirthRate, double AnnualOrdinaryDeathRate,
     VitalRateEvidence? Evidence = null);
 
-public sealed record VitalRateEvidence(string AreaId, string Area, int Year, string Source);
+public sealed record VitalRateEvidence(string AreaId, string Area, int Year, string Source, bool Regional = false,
+    string? Publisher = null, string? Publication = null, string? Coverage = null);
 
 public sealed record RegionalVitalBalance(string RegionId, long TotalBirths, long TotalOrdinaryDeaths,
     long LastMonthBirths, long LastMonthDeaths, double BirthRemainder, double DeathRemainder, DateOnly Month);

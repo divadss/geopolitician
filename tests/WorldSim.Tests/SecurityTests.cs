@@ -298,11 +298,19 @@ public sealed class SecurityTests
         Assert.Equal("XKX", rates["KOS"].Evidence!.AreaId);
         Assert.Equal("BES", rates["NL-BQ2"].Evidence!.AreaId);
         Assert.Equal("SSD", rates["SS-EC"].Evidence!.AreaId);
-        var czechia = scenario.Countries.Single(item => item.Id == "CZE");
-        var region = czechia.Regions.First();
+        Assert.False(rates["GRL"].Evidence!.Regional);
+        Assert.All(scenario.Countries.Where(country => country.Id is "CZE" or "DEU" or "JPN")
+            .SelectMany(country => country.Regions), region => Assert.True(rates[region.Id].Evidence!.Regional));
+        var region = scenario.Countries.Single(item => item.Id == "CZE").Regions.Single(item => item.Id == "CZ-10");
         var rate = rates[region.Id];
-        Assert.Equal(8.838, rate.AnnualBirthRate * 1_000, 6);
-        Assert.Equal(10.663, rate.AnnualOrdinaryDeathRate * 1_000, 6);
+        Assert.Equal(9_453d / 1_183_900, rate.AnnualBirthRate, 12);
+        Assert.Equal(13_425d / 1_183_900, rate.AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(4_761d / 521_019, rates["CZ-63"].AnnualBirthRate, 12);
+        Assert.Equal(5_375d / 521_019, rates["CZ-63"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(0.0101, rates["DE-BW"].AnnualBirthRate, 12);
+        Assert.Equal(0.0091, rates["DE-BW"].AnnualOrdinaryDeathRate, 12);
+        Assert.Equal(0.0082, rates["JP-01"].AnnualBirthRate, 12);
+        Assert.Equal(0.0077, rates["JP-01"].AnnualOrdinaryDeathRate, 12);
 
         var engine = new WorldEngine(scenario);
         var opening = engine.Create();

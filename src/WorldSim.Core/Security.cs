@@ -15,7 +15,8 @@ public sealed record SecurityDefinition(ImmutableArray<DefenseDefinition> Defens
     ImmutableArray<RegionalVitalRate>? VitalRates = null, ImmutableArray<ReconstructionGrant>? ReconstructionGrants = null,
     ImmutableArray<DefenseEvidence>? PeriodEvidence = null,
     ImmutableArray<MediationChannel>? MediationChannels = null, string? VitalRatesCatalog = null,
-    ImmutableArray<TradeCaseDefinition>? TradeCases = null, ImmutableArray<HistoricalTradeCase>? TradeArchive = null);
+    ImmutableArray<TradeCaseDefinition>? TradeCases = null, ImmutableArray<HistoricalTradeCase>? TradeArchive = null,
+    string? RegionalVitalRatesCatalog = null);
 
 public sealed record MediationChannel(string Id, string DisputeId, string Mediator, string Title,
     DateOnly From, DateOnly? Until, double PoliticalSupport, string Source)

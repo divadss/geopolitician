@@ -35,7 +35,7 @@
     {
       "id": "east-timor",
       "title": "East Timor under UN transitional administration",
-      "geographicScope": "The mandate covers East Timor, including the Oecussi enclave. The game uses six simulation regions. The period administration used thirteen districts.",
+      "geographicScope": "The mandate covers East Timor, including the Oecussi enclave.",
       "displayFor": [
         "TLS",
         "TL-VI",
@@ -71,7 +71,7 @@
     {
       "id": "palestinian-interim",
       "title": "West Bank and Gaza interim framework",
-      "geographicScope": "The interim agreement treats the West Bank and Gaza Strip as one territorial unit. Each is represented by a separate aggregate region in the game.",
+      "geographicScope": "The interim agreement treats the West Bank and Gaza Strip as one territorial unit.",
       "displayFor": [
         "PSX",
         "PS-WBK",
@@ -90,7 +90,7 @@
     {
       "id": "west-bank",
       "title": "West Bank areas A, B and C",
-      "geographicScope": "These are the agreement's civil jurisdictions within the West Bank. The atlas shows their combined region.",
+      "geographicScope": "The interim agreement allocates civil functions separately in Areas A, B and C of the West Bank.",
       "displayFor": [
         "PSX",
         "PS-WBK"
@@ -113,7 +113,7 @@
     {
       "id": "gaza",
       "title": "Gaza Strip civil jurisdiction",
-      "geographicScope": "The atlas shows the Gaza Strip as one region. The agreement identifies specific exceptions within it.",
+      "geographicScope": "The interim agreement reserves several areas within the Gaza Strip for permanent-status negotiations.",
       "displayFor": [
         "PSX",
         "PS-GZZ"
@@ -130,7 +130,7 @@
     {
       "id": "western-sahara",
       "title": "Western Sahara and the referendum mission",
-      "geographicScope": "This case covers the disputed territory. Regional contours in the atlas are approximate for civil control in 2000.",
+      "geographicScope": "The UN settlement plan provided for a referendum on the status of Western Sahara.",
       "displayFor": [
         "SAH",
         "MA-15",
@@ -161,7 +161,7 @@
     {
       "id": "southern-sudan",
       "title": "Southern Sudan within Sudan",
-      "geographicScope": "This case concerns the ten southern states in the period agreements. The game models them as regions of Sudan with approximate contours.",
+      "geographicScope": "The Khartoum agreement covers the ten southern states formed from Bahr el Ghazal, Equatoria and Upper Nile.",
       "displayFor": [
         "SDN",
         "SDS",

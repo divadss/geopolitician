@@ -1,6 +1,7 @@
 {
   "personnelCatalog": "armed-forces-1999.json",
   "vitalRatesCatalog": "vital-rates-2000.json",
+  "regionalVitalRatesCatalog": "regional-vital-rates-2000.json",
   "tradeCases": [
     {
       "id": "ds202",

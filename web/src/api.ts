@@ -710,7 +710,8 @@ export interface SecurityProfile {
   trade: TradeDocket | null
   populationBalance: { regions: number; calibratedRegions: number; settledRegions: number; month: string | null;
     births: number | null; baselineDeaths: number | null;
-    baselines: { evidence: { areaId: string; area: string; year: number; source: string }; regions: number;
+    baselines: { evidence: { areaId: string; area: string; year: number; source: string; regional: boolean;
+      publisher: string | null; publication: string | null; coverage: string | null }; regions: number;
       birthsPerThousand: number; deathsPerThousand: number }[] } | null
   vitalBalances: { region: string; record: { regionId: string; lastMonthBirths: number; lastMonthDeaths: number; month: string } }[]
   basingPermits: { country: string; region: string; from: string; until: string; basis: string; active: boolean }[]

@@ -29,10 +29,10 @@ internal sealed class StrategicIncidentCalendar(SecurityDefinition definition)
             else if (nuclear) continue;
 
             var kind = nuclear ? "fictional_nuclear_use" : "fictional_bombardment";
-            var title = nuclear ? "Fictional nuclear use" : "Fictional bombardment";
+            var title = nuclear ? "Nuclear use" : "Bombardment";
             var eventId = FormattableString.Invariant($"{date:yyyy-MM-dd}-{kind}-{item.Id}");
             events.Add(new(eventId, kind, date, item.CountryId, item.RegionId, title,
-                "The laboratory scenario records a loss of civilian capacity and additional demand for care.", null));
+                "Civilian capacity falls and demand for care rises.", null));
             records.Add(new(item, eventId));
         }
         return state with { StrategicHistory = records.ToImmutable() };

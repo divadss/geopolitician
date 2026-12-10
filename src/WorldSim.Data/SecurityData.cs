@@ -24,13 +24,10 @@ internal static class SecurityData
             var path = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "catalogs", personnel);
             security = MilitaryDeployment.Apply(scenario, security, path);
         }
+        if (security?.RegionalVitalRatesCatalog is { } regionalVitalRates)
+            security = HistoricalVitalRates.ApplyRegional(scenario, security, VitalRateCatalogPath(regionalVitalRates));
         if (security?.VitalRatesCatalog is { } vitalRates)
-        {
-            if (vitalRates != Path.GetFileName(vitalRates) || string.IsNullOrWhiteSpace(vitalRates))
-                throw new InvalidDataException("A demographic rates catalog must be a filename.");
-            var path = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "catalogs", vitalRates);
-            security = HistoricalVitalRates.Apply(scenario, security, path);
-        }
+            security = HistoricalVitalRates.Apply(scenario, security, VitalRateCatalogPath(vitalRates));
         if (security?.VotingBodies is not { } bodies) return scenario with { Security = security };
         security = security with { VotingBodies = [.. bodies.Select(body =>
         {
@@ -42,6 +39,13 @@ internal static class SecurityData
                 .. (body.Seats.IsDefault ? [] : body.Seats)] };
         })] };
         return scenario with { Security = security };
+
+        string VitalRateCatalogPath(string filename)
+        {
+            if (filename != Path.GetFileName(filename) || string.IsNullOrWhiteSpace(filename))
+                throw new InvalidDataException("A demographic rates catalog must be a filename.");
+            return Path.Combine(Path.GetDirectoryName(Path.GetFullPath(scenarioPath))!, "..", "catalogs", filename);
+        }
     }
 
     public static void Validate(Scenario scenario)

@@ -309,7 +309,7 @@ function drawNuclearReserves() {
     button.type = 'button'
     button.className = 'military-marker nuclear-reserve-marker'
     button.textContent = '◆ ' + available
-    button.title = territory.name + ' · Fictional nuclear reserve · ' + available + ' game units'
+    button.title = territory.name + ' · Nuclear reserve · ' + available + ' units'
     button.setAttribute('aria-label', button.title)
     button.addEventListener('click', event => {
       event.stopPropagation()

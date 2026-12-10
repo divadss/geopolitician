@@ -360,10 +360,13 @@ Source datasets and methods are recorded here. The application displays the curr
 
 The offline catalog in `data/catalogs/vital-rates-2000.json` contains the 237 country and area estimates from the United Nations Department of Economic and Social Affairs, Population Division, *World Population Prospects 2024*. The catalog uses the 2000 values of CBR and CDR, which express annual births and deaths per 1,000 residents. Model regions with a separate statistical area use its series. Other regions use their government's series. Explicit aliases match model IDs to UN statistical areas, including the shared Caribbean Netherlands series and the Southern Sudan estimates within the opening Sudan government. These mappings select demographic sources. Sovereignty and population at the opening date come from the atlas and opening scenario. [UN data and documentation](https://population.un.org/wpp/) · [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/)
 
-Rebuild the catalog from the UN demographic indicators CSV or CSV.GZ file with the following command.
+The regional catalog in `data/catalogs/regional-vital-rates-2000.json` takes precedence for 14 Czech regions, 16 German Länder and 47 Japanese prefectures. The Czech rates use published counts and the July 2000 population on the boundaries in force since 1 January 2000. The German rates use Eurostat's published crude rates. The Japanese rates use the official October denominator for Japanese nationals in Japan. The simulation extends those prefecture rates to all residents. The source packets preserve the inputs and definitions. [Czech Statistical Office yearbook, table 3-12](https://csu.gov.cz/docs/107508/7b86c2b3-c9a0-73c7-15fe-c175a5d725b2/13-810101.pdf?version=1.0#page=83) · [Eurostat regional methodology](https://ec.europa.eu/eurostat/cache/metadata/en/demo_r_gind3_esms.htm) · [Japanese vital statistics methodology](https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/kakutei00/gaiyo.html)
+
+Rebuild the national catalog from the UN demographic indicators CSV or CSV.GZ file and the regional catalog from the checked-in research packets.
 
 ```text
 node scripts/prepare-vital-rates-2000.mjs WPP2024_Demographic_Indicators_Medium.csv.gz
+node scripts/prepare-regional-vital-rates-2000.mjs
 ```
 
 Monthly values in the game are modeled counts based on current residents and the fixed 2000 rates. Fractional counts carry over to the next month. Existing saves apply the catalog from the next monthly settlement. The opening audit checks demographic coverage and the first month's settlement.

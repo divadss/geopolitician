@@ -147,9 +147,14 @@ internal static partial class HistoricalCoverage
         var settledGovernments = state.Countries.Count(country => country.Budget is not null && double.IsFinite(country.Debt));
         var vitalRates = (scenario.Security?.VitalRates ?? []).Where(item => item.Evidence is not null).ToArray();
         var settledVitalRegions = (state.Security?.VitalBalances ?? []).Count(item => item.Month == scenario.Start);
+        var localVitalRegions = vitalRates.Where(item => item.Evidence!.Regional)
+            .Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
         if (scenario.Security?.VitalRatesCatalog is not null &&
             (vitalRates.Length != regionOwners.Count || settledVitalRegions != regionOwners.Count))
             issues.Add("Historical birth and death rates must cover all regions and settle in the opening month.");
+        if (scenario.Security?.VitalRatesCatalog is not null && regionOwners.Any(item =>
+            (item.Value is "CZE" or "DEU" or "JPN") && !localVitalRegions.Contains(item.Key)))
+            issues.Add("World 2000 requires local birth and death rates for all Czech, German and Japanese regions.");
         if (settledRegions != regionOwners.Count || settledGovernments != countries.Count)
             issues.Add("The first global accounting month must settle every economy.");
 
@@ -196,6 +201,7 @@ internal static partial class HistoricalCoverage
                 SettledGovernments = settledGovernments,
                 SettledRegions = settledRegions,
                 DemographicRateRegions = vitalRates.Length,
+                LocalDemographicRateRegions = localVitalRegions.Count,
                 DemographicSourceAreas = vitalRates.Select(item => item.Evidence!.AreaId).Distinct(StringComparer.Ordinal).Count(),
                 SettledVitalRegions = settledVitalRegions,
                 ActiveCurrencies = scenario.Currencies.Length,

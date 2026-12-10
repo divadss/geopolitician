@@ -27,7 +27,7 @@
     "votingBodies": [
       {
         "id": "laboratory-trade-forum",
-        "name": "Fictional trade forum",
+        "name": "Laboratory trade forum",
         "source": "Fictional laboratory",
         "seats": [{ "countryId": "ARV" }, { "countryId": "LYD" }, { "countryId": "VES", "from": "2000-01-15" }]
       }
@@ -134,7 +134,7 @@
     ],
     "basingPermits": [
       { "countryId": "ARV", "regionId": "VES-01", "from": "2000-01-01", "until": "2001-01-01",
-        "basis": "Fictional regional stationing agreement" }
+        "basis": "Regional stationing agreement" }
     ],
     "serviceLosses": [
       { "countryId": "LYD", "regionId": "LYD-01", "branch": "Land", "personnelPerActiveDay": 5 }
@@ -145,17 +145,17 @@
     ],
     "reconstructionGrants": [
       { "id": "valley-recovery", "regionId": "LYD-01", "authorizedOn": "2000-02-01", "firstMonth": "2000-02-01",
-        "pledgedMillionsUsd": 40, "monthlyLimitMillionsUsd": 15, "source": "Fictional international recovery fund" }
+        "pledgedMillionsUsd": 40, "monthlyLimitMillionsUsd": 15, "source": "International recovery fund" }
     ],
     "sanctions": [
       { "id": "commercial-staple-limit", "issuer": "ARV", "target": "LYD", "approvedOn": "2000-01-02",
         "backedFrom": "2000-01-03", "reviewOn": "2000-02-12", "endsOn": "2000-03-01", "restrictedShare": 0.4,
-        "purpose": "Fictional commercial trade restriction", "instrument": "Staples" }
+        "purpose": "Commercial trade restriction", "instrument": "Staples" }
     ],
     "foodAid": [
       { "id": "valley-food-aid", "fromRegion": "ARV-01", "toRegion": "LYD-01", "pledgedOn": "2000-01-03",
         "firstDeliveryMonth": "2000-01-01", "finalDeliveryMonth": "2000-02-01", "pledgedUnits": 30,
-        "monthlyCapacity": 15, "recipientConsent": true, "purpose": "Fictional humanitarian deliveries" }
+        "monthlyCapacity": 15, "recipientConsent": true, "purpose": "Humanitarian deliveries" }
     ],
     "nuclearReserves": [
       {

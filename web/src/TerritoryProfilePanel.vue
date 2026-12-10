@@ -61,9 +61,9 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
     <template v-if="profile.currency">
       <h3>Currency</h3>
       <dl>
-        <div><dt>{{ profile.currency.id.startsWith('SIM-') ? 'Scenario currency' : 'Currency' }}</dt><dd>{{ profile.currency.activeName }}</dd></div>
+        <div><dt>Currency</dt><dd>{{ profile.currency.activeName }}</dd></div>
         <div>
-          <dt>{{ profile.currency.historicalAuthority ? 'Scenario monetary authority' : 'Monetary authority' }}</dt>
+          <dt>Monetary authority</dt>
           <dd>{{ profile.currency.authority }}</dd>
         </div>
         <div v-if="profile.currency.historicalAuthority">
@@ -82,7 +82,6 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
           <dt>Opening banknote issuer</dt><dd>{{ profile.currency.openingCashIssuer }}</dd>
         </div>
       </dl>
-      <p v-if="profile.currency.deviation">{{ profile.currency.deviation }}</p>
       <details v-if="profile.currency.members.length > 1">
         <summary>Currency area · {{ profile.currency.members.length }} governments</summary>
         <p>{{ profile.currency.members.join(', ') }}</p>
