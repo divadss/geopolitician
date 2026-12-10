@@ -1,0 +1,1303 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-regional-wellbeing",
+  "batch_id": "evs-national-life-satisfaction-pilots-1999",
+  "state": "ready",
+  "summary": "Dobová otázka EVS v68 o spokojenosti se životem. Národní vážená rozdělení, velikosti vzorku, publikované průměry a nejistota v Česku, Slovensku a Německu a potvrzení termínu japonského šetření WVS.",
+  "sources": [
+    {
+      "id": "evs-1999-sourcebook",
+      "publisher": "European Values Study, GESIS",
+      "title": "European Values Study 1999/2000, Source Book",
+      "url": "https://access.gesis.org/dbk/19002",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "evs-1999-variable-report",
+      "publisher": "European Values Study, GESIS",
+      "title": "EVS 1999 Integrated Dataset, Variable Report",
+      "url": "https://access.gesis.org/dbk/50677",
+      "accessed_on": "2026-12-10",
+      "edition": "ZA3811 v3.0.0, DOI 10.4232/1.10789"
+    },
+    {
+      "id": "wvs-wave4-samples",
+      "publisher": "World Values Survey Association",
+      "title": "Wave 4 participating samples",
+      "url": "https://www.worldvaluessurvey.org/AJDocumentation.jsp?CndWAVE=4&COUNTRY=",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-evs-life-satisfaction-1999-sample-size",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.sample-size",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1908,
+      "unit": "respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, table 1, p. 6"
+        }
+      ],
+      "notes": "Celý národní výběr před vyřazením neplatných odpovědí na Q10. Poststratifikační váhy zahrnují věk, rodinný stav, vzdělání, ekonomickou aktivitu a region."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-valid-response-count",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.valid-response-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1899,
+      "unit": "respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, Q10, p. 46"
+        }
+      ],
+      "notes": "Počet u průměru v hodnotové tabulce původní publikace. Poststratifikační váhy zahrnují věk, rodinný stav, vzdělání, ekonomickou aktivitu a region."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-mean",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.mean",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 7.06,
+      "unit": "score-1-10",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, Q10, p. 46"
+        }
+      ],
+      "notes": "Otázka se týká současné spokojenosti se životem jako celkem. 1 = nespokojen, 10 = spokojen. Poststratifikační váhy zahrnují věk, rodinný stav, vzdělání, ekonomickou aktivitu a region."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-standard-deviation",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.standard-deviation",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1.95,
+      "unit": "score-1-10",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, Q10, p. 46"
+        }
+      ],
+      "notes": "Směrodatná odchylka odpovědí. Standardní chyba pro složitý výběr z tabulky dostupná není. Poststratifikační váhy zahrnují věk, rodinný stav, vzdělání, ekonomickou aktivitu a region."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-distribution-score-1",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 25,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=CZ, category=1, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 1 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-distribution-score-2",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 20,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=CZ, category=2, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 2 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-distribution-score-3",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 52,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=CZ, category=3, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 3 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-distribution-score-4",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 90,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=CZ, category=4, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 4 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-distribution-score-5",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 225,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=CZ, category=5, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 5 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-distribution-score-6",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 220,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=CZ, category=6, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 6 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-distribution-score-7",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 366,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=CZ, category=7, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 7 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-distribution-score-8",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 464,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=CZ, category=8, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 8 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-distribution-score-9",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 265,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=CZ, category=9, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 9 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-distribution-score-10",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 171,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=CZ, category=10, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 10 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "cze-evs-life-satisfaction-1999-game-scale-at-survey-date",
+      "record_set": "cze-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.game-score",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-21",
+        "end": "1999-05-05",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": 70.6,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, Q10, p. 46"
+        }
+      ],
+      "estimation": {
+        "search": "EVS Source Book, Q10, tabulka národního průměru.",
+        "method": "Původní publikovaný průměr × 10 podle škálování existujícího katalogu.",
+        "assumptions": [
+          "Odpovědi vyšší než 1 značí vyšší spokojenost. Přepočet ponechává dobu terénního sběru a nevytváří krajské hodnoty."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Herní přepočet národního průměru k období sběru."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-sample-size",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.sample-size",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 2036,
+      "unit": "respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, table 1, p. 6"
+        }
+      ],
+      "notes": "Celý národní výběr před vyřazením neplatných odpovědí na Q10. Korekce disproporčního východního a západního vzorku v Německu a rozdílné šance výběru domácnosti."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-valid-response-count",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.valid-response-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 2020,
+      "unit": "respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, Q10, p. 46"
+        }
+      ],
+      "notes": "Počet u průměru v hodnotové tabulce původní publikace. Korekce disproporčního východního a západního vzorku v Německu a rozdílné šance výběru domácnosti."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-mean",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.mean",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 7.61,
+      "unit": "score-1-10",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, Q10, p. 46"
+        }
+      ],
+      "notes": "Otázka se týká současné spokojenosti se životem jako celkem. 1 = nespokojen, 10 = spokojen. Korekce disproporčního východního a západního vzorku v Německu a rozdílné šance výběru domácnosti."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-standard-deviation",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.standard-deviation",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1.79,
+      "unit": "score-1-10",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, Q10, p. 46"
+        }
+      ],
+      "notes": "Směrodatná odchylka odpovědí. Standardní chyba pro složitý výběr z tabulky dostupná není. Korekce disproporčního východního a západního vzorku v Německu a rozdílné šance výběru domácnosti."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-distribution-score-1",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 11,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=DE, category=1, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 1 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-distribution-score-2",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 11,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=DE, category=2, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 2 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-distribution-score-3",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 51,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=DE, category=3, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 3 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-distribution-score-4",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 73,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=DE, category=4, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 4 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-distribution-score-5",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 98,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=DE, category=5, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 5 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-distribution-score-6",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 188,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=DE, category=6, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 6 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-distribution-score-7",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 342,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=DE, category=7, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 7 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-distribution-score-8",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 575,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=DE, category=8, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 8 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-distribution-score-9",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 425,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=DE, category=9, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 9 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-distribution-score-10",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 244,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=DE, category=10, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 10 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "deu-evs-life-satisfaction-1999-game-scale-at-survey-date",
+      "record_set": "deu-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.game-score",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-15",
+        "end": "1999-12-08",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": 76.10000000000001,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, Q10, p. 46"
+        }
+      ],
+      "estimation": {
+        "search": "EVS Source Book, Q10, tabulka národního průměru.",
+        "method": "Původní publikovaný průměr × 10 podle škálování existujícího katalogu.",
+        "assumptions": [
+          "Odpovědi vyšší než 1 značí vyšší spokojenost. Přepočet ponechává dobu terénního sběru a nevytváří krajské hodnoty."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Herní přepočet národního průměru k období sběru."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-sample-size",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.sample-size",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1331,
+      "unit": "respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, table 1, p. 6"
+        }
+      ],
+      "notes": "Celý národní výběr před vyřazením neplatných odpovědí na Q10. Převážení podle pohlaví, věku a vzdělání vůči dospělé populaci podle statistické ročenky."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-valid-response-count",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.valid-response-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1314,
+      "unit": "respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, Q10, p. 46"
+        }
+      ],
+      "notes": "Počet u průměru v hodnotové tabulce původní publikace. Převážení podle pohlaví, věku a vzdělání vůči dospělé populaci podle statistické ročenky."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-mean",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.mean",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 6.03,
+      "unit": "score-1-10",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, Q10, p. 46"
+        }
+      ],
+      "notes": "Otázka se týká současné spokojenosti se životem jako celkem. 1 = nespokojen, 10 = spokojen. Převážení podle pohlaví, věku a vzdělání vůči dospělé populaci podle statistické ročenky."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-standard-deviation",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.standard-deviation",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 2.22,
+      "unit": "score-1-10",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, Q10, p. 46"
+        }
+      ],
+      "notes": "Směrodatná odchylka odpovědí. Standardní chyba pro složitý výběr z tabulky dostupná není. Převážení podle pohlaví, věku a vzdělání vůči dospělé populaci podle statistické ročenky."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-distribution-score-1",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 36,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=SK, category=1, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 1 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-distribution-score-2",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 63,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=SK, category=2, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 2 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-distribution-score-3",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 89,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=SK, category=3, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 3 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-distribution-score-4",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 137,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=SK, category=4, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 4 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-distribution-score-5",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 225,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=SK, category=5, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 5 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-distribution-score-6",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 151,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=SK, category=6, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 6 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-distribution-score-7",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 218,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=SK, category=7, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 7 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-distribution-score-8",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 224,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=SK, category=8, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 8 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-distribution-score-9",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 118,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=SK, category=9, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 9 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-distribution-score-10",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.weighted-score-count",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 52,
+      "unit": "weighted respondents",
+      "citations": [
+        {
+          "source_id": "evs-1999-variable-report",
+          "locator": "p. 175 v68 by c_abrv=SK, category=10, weight_g; p. 21 weights"
+        }
+      ],
+      "notes": "Skóre 10 z 10. Zaokrouhlený vážený počet v integrovaném výpisu. Počet v této verzi se může nepatrně lišit od tabulky v Source Book."
+    },
+    {
+      "id": "svk-evs-life-satisfaction-1999-game-scale-at-survey-date",
+      "record_set": "svk-evs-life-satisfaction-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.game-score",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-15",
+        "end": "1999-07-15",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": 60.300000000000004,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "evs-1999-sourcebook",
+          "locator": "Source Book, Q10, p. 46"
+        }
+      ],
+      "estimation": {
+        "search": "EVS Source Book, Q10, tabulka národního průměru.",
+        "method": "Původní publikovaný průměr × 10 podle škálování existujícího katalogu.",
+        "assumptions": [
+          "Odpovědi vyšší než 1 značí vyšší spokojenost. Přepočet ponechává dobu terénního sběru a nevytváří krajské hodnoty."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Herní přepočet národního průměru k období sběru."
+    },
+    {
+      "id": "jpn-wvs-wave4-2000-national-sample",
+      "record_set": "jpn-wvs-wave4-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "wellbeing.life-satisfaction.survey-coverage",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Japan 2000, WVS wave 4",
+      "citations": [
+        {
+          "source_id": "wvs-wave4-samples",
+          "locator": "Country list: Japan 2000"
+        }
+      ],
+      "notes": "Datovaný národní vzorek je doložen v seznamu WVS. Rozpis pro prefektury a příslušné váhy vyžadují podrobnější soubor."
+    }
+  ],
+  "open_questions": [
+    "EVS uvádí 7,06 Česko, 6,03 Slovensko a 7,61 Německo na škále 1–10. Odhady patří k terénnímu sběru roku 1999. Německý údaj se vztahuje k jinému roku a šetření než hodnota 7,08 ve výchozím herním katalogu pro rok 2000.",
+    "Soubory pro výpočet výsledků po krajích a německých zemích vyžadují zároveň odpověď, identifikátor území a váhu. Vážené národní četnosti a směrodatná odchylka samy neurčují regionální rozdíly ani výběrové chyby.",
+    "V Japonsku je doloženo národní šetření WVS 2000. Ověřit příslušnou položku, její váhy, velikost vzorku a použitelnou regionální úroveň."
+  ]
+}
