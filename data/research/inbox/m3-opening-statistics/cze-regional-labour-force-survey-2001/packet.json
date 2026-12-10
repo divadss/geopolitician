@@ -1,0 +1,4884 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-opening-statistics",
+  "batch_id": "cze-regional-labour-force-survey-2001",
+  "state": "ready",
+  "summary": "Roční výsledky VŠPS 2001 podle bydliště pro všech 14 českých krajů a ČR. Pracovní síla, zaměstnanost, druhá zaměstnání, nezaměstnanost a ekonomická aktivita celkem a za ženy.",
+  "sources": [
+    {
+      "id": "czso-yearbook-2002",
+      "publisher": "Český statistický úřad, Krajská reprezentace Ostrava",
+      "title": "Statistická ročenka Moravskoslezského kraje 2002",
+      "url": "https://csu.gov.cz/docs/107508/7cbb9e59-da10-6832-11d8-fd97ab43a9d9/13-810102.pdf?version=1.0#page=109",
+      "accessed_on": "2026-12-10",
+      "edition": "Prosinec 2002, kód 13-8101-02, údaje k 30. 9. 2002"
+    }
+  ],
+  "records": [
+    {
+      "id": "cz-lfss-2001-cze-labour-force",
+      "record_set": "cz-lfss-2001-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5171.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Česká republika, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cze-labour-force-female",
+      "record_set": "cz-lfss-2001-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2289.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Česká republika, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cze-labour-employment",
+      "record_set": "cz-lfss-2001-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4750.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Česká republika, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cze-labour-employment-female",
+      "record_set": "cz-lfss-2001-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2063.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Česká republika, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cze-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 118.3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Česká republika, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cze-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 45.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Česká republika, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-10-labour-force",
+      "record_set": "cz-lfss-2001-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 639.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Hl. m. Praha, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-10-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 300.9,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Hl. m. Praha, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-10-labour-employment",
+      "record_set": "cz-lfss-2001-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 614.5,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Hl. m. Praha, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-10-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 288.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Hl. m. Praha, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-10-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 21.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Hl. m. Praha, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-10-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Hl. m. Praha, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-20-labour-force",
+      "record_set": "cz-lfss-2001-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 563.9,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Středočeský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-20-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 245.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Středočeský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-20-labour-employment",
+      "record_set": "cz-lfss-2001-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 525.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Středočeský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-20-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 222.3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Středočeský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-20-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Středočeský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-20-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Středočeský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-31-labour-force",
+      "record_set": "cz-lfss-2001-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 317.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Jihočeský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-31-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 138.9,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Jihočeský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-31-labour-employment",
+      "record_set": "cz-lfss-2001-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 300.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Jihočeský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-31-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 129.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Jihočeský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-31-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.9,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Jihočeský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-31-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Jihočeský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-32-labour-force",
+      "record_set": "cz-lfss-2001-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 282.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Plzeňský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-32-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 122.6,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Plzeňský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-32-labour-employment",
+      "record_set": "cz-lfss-2001-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 266.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Plzeňský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-32-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 114.6,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Plzeňský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-32-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Plzeňský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-32-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Plzeňský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-41-labour-force",
+      "record_set": "cz-lfss-2001-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 159.3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Karlovarský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-41-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 71.3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Karlovarský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-41-labour-employment",
+      "record_set": "cz-lfss-2001-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 147.5,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Karlovarský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-41-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 65.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Karlovarský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-41-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Karlovarský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-41-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.5,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Karlovarský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-42-labour-force",
+      "record_set": "cz-lfss-2001-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 421.5,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Ústecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-42-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 181.5,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Ústecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-42-labour-employment",
+      "record_set": "cz-lfss-2001-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 365.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Ústecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-42-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 153.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Ústecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-42-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Ústecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-42-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.7,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Ústecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-51-labour-force",
+      "record_set": "cz-lfss-2001-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 216.5,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Liberecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-51-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 97.7,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Liberecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-51-labour-employment",
+      "record_set": "cz-lfss-2001-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 203.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Liberecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-51-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 89.9,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Liberecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-51-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Liberecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-51-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Liberecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-52-labour-force",
+      "record_set": "cz-lfss-2001-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 277.6,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Královéhradecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-52-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 123.3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Královéhradecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-52-labour-employment",
+      "record_set": "cz-lfss-2001-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 260.7,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Královéhradecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-52-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 112.3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Královéhradecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-52-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Královéhradecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-52-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Královéhradecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-53-labour-force",
+      "record_set": "cz-lfss-2001-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 248.6,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Pardubický, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-53-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 108.7,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Pardubický, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-53-labour-employment",
+      "record_set": "cz-lfss-2001-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 232.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Pardubický, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-53-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 99.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Pardubický, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-53-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.7,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Pardubický, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-53-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Pardubický, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-63-labour-force",
+      "record_set": "cz-lfss-2001-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 256.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Vysočina, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-63-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 111.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Vysočina, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-63-labour-employment",
+      "record_set": "cz-lfss-2001-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 240.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Vysočina, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-63-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 103.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Vysočina, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-63-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Vysočina, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-63-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Vysočina, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-64-labour-force",
+      "record_set": "cz-lfss-2001-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 560.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Jihomoravský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-64-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 249.7,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Jihomoravský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-64-labour-employment",
+      "record_set": "cz-lfss-2001-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 512.9,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Jihomoravský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-64-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 224.7,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Jihomoravský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-64-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Jihomoravský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-64-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Jihomoravský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-71-labour-force",
+      "record_set": "cz-lfss-2001-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 313.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Olomoucký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-71-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 136.3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Olomoucký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-71-labour-employment",
+      "record_set": "cz-lfss-2001-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 280.6,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Olomoucký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-71-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 119.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Olomoucký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-71-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.6,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Olomoucký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-71-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.6,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Olomoucký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-72-labour-force",
+      "record_set": "cz-lfss-2001-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 292.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Zlínský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-72-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 126.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Zlínský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-72-labour-employment",
+      "record_set": "cz-lfss-2001-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 267.3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Zlínský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-72-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 113.3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Zlínský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-72-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Zlínský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-72-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Zlínský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-80-labour-force",
+      "record_set": "cz-lfss-2001-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 621.9,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Moravskoslezský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-80-labour-force-female",
+      "record_set": "cz-lfss-2001-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "labour.force-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 276.2,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Moravskoslezský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Pracovní síla podle VŠPS zahrnuje zaměstnané a nezaměstnané ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-80-labour-employment",
+      "record_set": "cz-lfss-2001-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 532.9,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Moravskoslezský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-80-labour-employment-female",
+      "record_set": "cz-lfss-2001-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "labour.employment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 228.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Moravskoslezský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve věku 15 a více let, včetně zaměstnanců a sebezaměstnaných podle VŠPS. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-80-labour-second-job-holders",
+      "record_set": "cz-lfss-2001-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Moravskoslezský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-80-labour-second-job-holders-female",
+      "record_set": "cz-lfss-2001-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "labour.second-job-holders-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-10, s. 109, řádek Moravskoslezský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Zaměstnaní ve druhém či dalším zaměstnání. Jde o podskupinu zaměstnaných. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cze-labour-unemployment",
+      "record_set": "cz-lfss-2001-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 421.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Česká republika, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cze-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 226.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Česká republika, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cze-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Česká republika, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cze-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Česká republika, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cze-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60.0,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Česká republika, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cze-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 51.3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Česká republika, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-10-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 24.6,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Hl. m. Praha, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-10-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.7,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Hl. m. Praha, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-10-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Hl. m. Praha, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-10-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Hl. m. Praha, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-10-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 62.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Hl. m. Praha, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-10-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 55.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Hl. m. Praha, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-20-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 38.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Středočeský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-20-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 23.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Středočeský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-20-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Středočeský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-20-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Středočeský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-20-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60.0,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Středočeský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-20-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 50.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Středočeský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-31-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Jihočeský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-31-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Jihočeský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-31-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Jihočeský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-31-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Jihočeský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-31-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Jihočeský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-31-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 51.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Jihočeský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-32-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Plzeňský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-32-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Plzeňský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-32-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Plzeňský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-32-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Plzeňský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-32-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Plzeňský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-32-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 51.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Plzeňský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-41-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Karlovarský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-41-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.5,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Karlovarský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-41-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Karlovarský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-41-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Karlovarský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-41-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 62.9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Karlovarský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-41-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 54.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Karlovarský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-42-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 56.3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Ústecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-42-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 28.3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Ústecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-42-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Ústecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-42-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Ústecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-42-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 61.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Ústecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-42-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 51.3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Ústecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-51-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.4,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Liberecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-51-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Liberecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-51-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Liberecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-51-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.0,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Liberecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-51-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Liberecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-51-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 52.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Liberecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-52-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16.9,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Královéhradecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-52-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Královéhradecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-52-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Královéhradecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-52-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Královéhradecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-52-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Královéhradecký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-52-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 51.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Královéhradecký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-53-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Pardubický, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-53-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.9,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Pardubický, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-53-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Pardubický, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-53-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Pardubický, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-53-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 58.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Pardubický, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-53-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 49.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Pardubický, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-63-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15.5,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Vysočina, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-63-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.7,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Vysočina, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-63-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.1,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Vysočina, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-63-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.0,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Vysočina, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3. Ročenka uvádí 6,0 %. Podíl zveřejněných 7,7 tisíce nezaměstnaných a 111,1 tisíce žen v pracovní síle dává přibližně 6,93 %. Rozdíl přesahuje zaokrouhlení."
+    },
+    {
+      "id": "cz-lfss-2001-cz-63-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59.3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Vysočina, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-63-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 50.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Vysočina, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-64-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 47.9,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Jihomoravský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-64-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Jihomoravský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-64-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Jihomoravský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-64-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.0,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Jihomoravský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-64-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 58.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Jihomoravský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-64-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 50.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Jihomoravský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-71-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 32.6,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Olomoucký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-71-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17.3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Olomoucký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-71-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Olomoucký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-71-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Olomoucký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-71-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 58.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Olomoucký, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-71-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 49.0,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Olomoucký, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-72-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 24.8,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Zlínský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-72-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.9,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Zlínský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-72-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Zlínský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-72-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Zlínský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-72-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 58.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Zlínský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-72-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Zlínský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-80-labour-unemployment",
+      "record_set": "cz-lfss-2001-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 89.0,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Moravskoslezský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-80-labour-unemployment-female",
+      "record_set": "cz-lfss-2001-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48.1,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Moravskoslezský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Nezaměstnaní ve věku 15 a více let bez práce, aktivně hledající práci a připravení nastoupit do 14 dnů. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-80-labour-unemployment-ilo-rate",
+      "record_set": "cz-lfss-2001-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14.3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Moravskoslezský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-80-labour-unemployment-ilo-rate-female",
+      "record_set": "cz-lfss-2001-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "labour.unemployment.ilo-rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Moravskoslezský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Obecná míra podle ILO. Jmenovatelem je pracovní síla odpovídající skupiny. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-80-labour-participation-rate",
+      "record_set": "cz-lfss-2001-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 58.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Moravskoslezský, sloupec Celkem. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    },
+    {
+      "id": "cz-lfss-2001-cz-80-labour-participation-rate-female",
+      "record_set": "cz-lfss-2001-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "labour.participation.rate-female",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 50.4,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 4-11, s. 110, řádek Moravskoslezský, sloupec Ženy. Metodika VŠPS, s. 96."
+        }
+      ],
+      "notes": "Jmenovatelem je odpovídající populace ve věku 15 a více let. Roční výsledek výběrového šetření domácností podle bydliště, v dobovém členění CZ-NUTS3."
+    }
+  ],
+  "open_questions": [
+    "Ověřit obecnou míru nezaměstnanosti žen ve Vysočině v původních výsledcích VŠPS 2001. Hodnota 6,0 % v ročence neodpovídá počtům v téže ročence.",
+    "Dohledat srovnatelné VŠPS pro české kraje roku 2000 a pro slovenské kraje, se shodným věkovým základem a dobovou územní definicí.",
+    "U katalogových odhadů k 1. lednu 2000 posoudit rozdíl v roce, šetřené populaci a územní metodice před přepočtem."
+  ]
+}
