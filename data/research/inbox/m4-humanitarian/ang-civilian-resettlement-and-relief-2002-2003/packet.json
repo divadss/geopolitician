@@ -1,0 +1,625 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-humanitarian",
+  "batch_id": "ang-civilian-resettlement-and-relief-2002-2003",
+  "state": "ready",
+  "summary": "Angola 2002–2003. Rozsah návratů a nuceného vysídlení, podmínky v návratových lokalitách, dostupnost humanitární pomoci a právní pravidla přesídlení.",
+  "sources": [
+    {
+      "id": "unma-dec-2002",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2002/1353: Interim report of the Secretary-General on the United Nations Mission in Angola",
+      "url": "https://digitallibrary.un.org/record/481305/files/S_2002_1353-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-12-12"
+    },
+    {
+      "id": "unma-feb-2003",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/158: Report of the Secretary-General on the United Nations Mission in Angola",
+      "url": "https://digitallibrary.un.org/record/487126/files/S_2003_158-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-02-07"
+    }
+  ],
+  "records": [
+    {
+      "id": "ang-unma-return-2002-april-august",
+      "record_set": "ang-unma-return-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "displacement.idp-returned",
+      "period": {
+        "kind": "interval",
+        "start": "2002-04-01",
+        "end": "2002-08-31",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 100000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-dec-2002",
+          "locator": "S. 9, odst. 35"
+        }
+      ],
+      "notes": "Návraty do oblastí původu od dubna do srpna. Začátek a konec jsou hranice měsíců."
+    },
+    {
+      "id": "ang-unma-return-2002-mid-october",
+      "record_set": "ang-unma-return-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.idp-returned-or-resettled",
+      "period": {
+        "kind": "interval",
+        "start": "2002-10-01",
+        "end": "2002-10-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 750000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-dec-2002",
+          "locator": "S. 9, odst. 35"
+        }
+      ],
+      "notes": "Kumulativně přemístění nebo navrácení do oblastí původu do poloviny října podle OSN. Říjnová kotva označuje měsíc pozorování."
+    },
+    {
+      "id": "ang-unma-return-2002-organized-share",
+      "record_set": "ang-unma-return-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.organized-share",
+      "period": {
+        "kind": "interval",
+        "start": "2002-10-01",
+        "end": "2002-10-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 10,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "unma-dec-2002",
+          "locator": "S. 9, odst. 35"
+        }
+      ],
+      "notes": "Podíl organizovaných přesídlení z 750 000 vnitřně vysídlených osob přesídlených nebo navrácených do poloviny října."
+    },
+    {
+      "id": "ang-unma-return-2002-province-plan",
+      "record_set": "ang-unma-return-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.internally-displaced-persons-target",
+      "period": {
+        "kind": "interval",
+        "start": "2002-06-01",
+        "end": "2002-07-31",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 1750000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-dec-2002",
+          "locator": "S. 9, odst. 35"
+        }
+      ],
+      "notes": "Návrh provinčních plánů sestavovaný v červnu a červenci 2002. Počítal s návratem vysídlených z 18 provincií do více než 500 lokalit ve 118 obcích a 17 provinciích."
+    },
+    {
+      "id": "ang-unma-humanitarian-2002-assisted-lower-bound",
+      "record_set": "ang-unma-humanitarian-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.integrated-programmes-assisted-lower-bound",
+      "period": {
+        "kind": "interval",
+        "start": "2002-06-01",
+        "end": "2002-12-12",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 1000000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-dec-2002",
+          "locator": "S. 8, odst. 32"
+        }
+      ],
+      "notes": "Více než jeden milion lidí dostal pomoc z integrovaných programů od června 2002. Souhrn zahrnuje potraviny, zdraví, vodu a sanitaci i nepotravinovou pomoc."
+    },
+    {
+      "id": "ang-unma-humanitarian-2002-october-assisted",
+      "record_set": "ang-unma-humanitarian-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.food-and-relief-assistance-recipients",
+      "period": {
+        "kind": "interval",
+        "start": "2002-10-01",
+        "end": "2002-10-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1800000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-dec-2002",
+          "locator": "S. 8, odst. 33"
+        }
+      ],
+      "notes": "Počet lidí, kterým OSN kolem poloviny října poskytovala potravinovou nebo jinou humanitární pomoc."
+    },
+    {
+      "id": "ang-unma-humanitarian-2002-access-2002-04",
+      "record_set": "ang-unma-humanitarian-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.accessible-share-country",
+      "period": {
+        "kind": "interval",
+        "start": "2002-04-01",
+        "end": "2002-04-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 20,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "unma-dec-2002",
+          "locator": "S. 8–9, odst. 34"
+        }
+      ],
+      "notes": "Podíl země přístupné organizacím humanitární pomoci. Říjnový údaj je k polovině měsíce. Zpráva nevymezuje metodiku výpočtu."
+    },
+    {
+      "id": "ang-unma-humanitarian-2002-access-2002-10",
+      "record_set": "ang-unma-humanitarian-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.accessible-share-country",
+      "period": {
+        "kind": "interval",
+        "start": "2002-10-01",
+        "end": "2002-10-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 60,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "unma-dec-2002",
+          "locator": "S. 8–9, odst. 34"
+        }
+      ],
+      "notes": "Podíl země přístupné organizacím humanitární pomoci. Říjnový údaj je k polovině měsíce. Zpráva nevymezuje metodiku výpočtu."
+    },
+    {
+      "id": "ang-unma-actual-return-2002-internal-return",
+      "record_set": "ang-unma-actual-return-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "displacement.idp-returned",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1300000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 5, odst. 22"
+        }
+      ],
+      "notes": "Vnitřně vysídlení navrácení během roku 2002."
+    },
+    {
+      "id": "ang-unma-actual-return-2002-external-return",
+      "record_set": "ang-unma-actual-return-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "displacement.refugees-spontaneously-returned",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 85000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 5, odst. 22"
+        }
+      ],
+      "notes": "Spontánní návraty uprchlíků ze sousedních států."
+    },
+    {
+      "id": "ang-unma-actual-return-2002-return-communities",
+      "record_set": "ang-unma-actual-return-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.communities-receiving-returnees",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 500,
+      "unit": "communities",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 5, odst. 22"
+        }
+      ],
+      "notes": "Obce v 17 provinciích, do nichž se vnitřně vysídlení vrátili."
+    },
+    {
+      "id": "ang-unma-actual-return-2002-basic-conditions-share",
+      "record_set": "ang-unma-actual-return-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.sites-with-basic-conditions-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 30,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 5, odst. 22"
+        }
+      ],
+      "notes": "Podíl míst návratu, kde byly zajištěny základní podmínky. Jmenovatelem jsou místa návratu."
+    },
+    {
+      "id": "ang-unma-actual-return-2002-returns-without-basic-services",
+      "record_set": "ang-unma-actual-return-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.people-returned-without-basic-services",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 900000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 5, odst. 22"
+        }
+      ],
+      "notes": "Přibližná horní hodnota počtu lidí navrácených do oblastí bez základních služeb."
+    },
+    {
+      "id": "ang-unma-resettlement-regulations-2002-issued",
+      "record_set": "ang-unma-resettlement-regulations-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.return-regulations-issued",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-06",
+        "end": "2002-12-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Regulations implementing the Norms on the Resettlement of Displaced Populations",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 5, odst. 22"
+        }
+      ],
+      "notes": "OSN uvádí den vydání předpisů, které stanovily podmínky a sociální cíle přesídlení. Originální znění a datum účinnosti vyžadují ověření."
+    },
+    {
+      "id": "ang-unma-displacement-stock-2002-idp-lower-bound",
+      "record_set": "ang-unma-displacement-stock-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "displacement.internally-displaced-stock-lower-bound",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-12-31",
+        "end": "2002-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2800000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 5, odst. 23"
+        }
+      ],
+      "notes": "Vládní odhad na konci roku. Počet překračoval 2,8 milionu."
+    },
+    {
+      "id": "ang-unma-displacement-stock-2002-camps",
+      "record_set": "ang-unma-displacement-stock-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "displacement.idp-in-temporary-camps",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-12-31",
+        "end": "2002-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 290000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 5, odst. 23"
+        }
+      ],
+      "notes": "Podskupina vnitřně vysídlených v táborech a tranzitních střediscích."
+    },
+    {
+      "id": "ang-unma-displacement-stock-2002-external-upper",
+      "record_set": "ang-unma-displacement-stock-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "displacement.refugees-in-neighbouring-countries-upper-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-12-31",
+        "end": "2002-12-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 400000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 5, odst. 23"
+        }
+      ],
+      "notes": "Zbývající uprchlíci v DR Kongu, Namibii, Republice Kongo, Zambii a Botswaně. Horní zaokrouhlený odhad OSN."
+    },
+    {
+      "id": "ang-unma-needs-2003-food-assistance",
+      "record_set": "ang-unma-needs-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.emergency-food-aid-need",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-02-07",
+        "end": "2003-02-07",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1800000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 4, odst. 19"
+        }
+      ],
+      "notes": "Celkový počet lidí potřebujících potravinovou pomoc k přežití, včetně bývalých bojovníků a rodin."
+    },
+    {
+      "id": "ang-unma-needs-2003-lost-access",
+      "record_set": "ang-unma-needs-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.assistance-recipients-lost-access",
+      "period": {
+        "kind": "interval",
+        "start": "2003-01-01",
+        "end": "2003-01-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 445000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 4, odst. 21"
+        }
+      ],
+      "notes": "Dřívější příjemci pomoci v místech nepřístupných kolem poloviny ledna po sezónních deštích a zhoršení dopravy."
+    },
+    {
+      "id": "ang-unma-needs-2003-not-yet-reached",
+      "record_set": "ang-unma-needs-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.people-outside-agency-reach",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-02-07",
+        "end": "2003-02-07",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 200000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 4–5, odst. 21"
+        }
+      ],
+      "notes": "Odhad obyvatel odloučených oblastí, které humanitární agentury dosud nezastihly."
+    },
+    {
+      "id": "ang-unma-return-plan-2003-mixed-population",
+      "record_set": "ang-unma-return-plan-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.all-groups-return-target",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1200000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 5, odst. 24"
+        }
+      ],
+      "notes": "Očekávané návraty vnitřně vysídlených, bývalých bojovníků a uprchlíků dohromady v roce 2003. Očekávaný počet z plánovacího výhledu."
+    },
+    {
+      "id": "ang-unma-return-plan-2003-organized-external",
+      "record_set": "ang-unma-return-plan-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ANG",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "displacement.repatriation-target",
+      "period": {
+        "kind": "interval",
+        "start": "2003-05-01",
+        "end": "2003-05-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 150000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unma-feb-2003",
+          "locator": "S. 5, odst. 24"
+        }
+      ],
+      "notes": "Plán organizované repatriace angolských uprchlíků ze Zambie a DR Kongo od května 2003."
+    }
+  ],
+  "open_questions": [
+    "Dohledat jednotlivá místa návratu ze 17 provincií a přesné metodiky státní registrace. Roční a průběžné součty se překrývají.",
+    "Ověřit originál angolského předpisu vydaného podle OSN 6. prosince 2002 a jeho den účinnosti.",
+    "Doložit splnění plánů návratu 2003, civilní oběti a samostatné místní financování oprav."
+  ]
+}
