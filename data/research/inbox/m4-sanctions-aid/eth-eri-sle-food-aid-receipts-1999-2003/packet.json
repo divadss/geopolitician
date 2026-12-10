@@ -1,0 +1,4451 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-sanctions-aid",
+  "batch_id": "eth-eri-sle-food-aid-receipts-1999-2003",
+  "state": "ready",
+  "summary": "Národní roční řádky přijaté potravinové pomoci pro Etiopii, Eritreu a Sierru Leone za roky 1999–2003 podle archivu FAOSTAT/WFP. Řádky zachovávají komoditní agregáty i podřazené položky.",
+  "sources": [
+    {
+      "id": "faostat-wfp-food-aid",
+      "publisher": "FAO / World Food Programme",
+      "title": "FAOSTAT FA — Discontinued archives and data series: Food Aid Shipments (WFP)",
+      "url": "https://bulks-faostat.fao.org/production/Food_Aid_Shipments_WFP_E_All_Data_(Normalized).zip",
+      "accessed_on": "2026-12-10",
+      "edition": "FAOSTAT bulk catalogue DateUpdate 2016-12-22, normalized English CSV"
+    }
+  ],
+  "records": [
+    {
+      "id": "wfp-received-eri-1999-item-12061",
+      "record_set": "wfp-received-eri-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 23171,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Cereals (12061), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-1999-item-11988",
+      "record_set": "wfp-received-eri-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6009,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Coarse Grains (11988), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-1999-item-11934",
+      "record_set": "wfp-received-eri-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.milk-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1184,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Milk, Total (11934), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-1999-item-12062",
+      "record_set": "wfp-received-eri-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7822,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Non-Cereals (12062), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-1999-item-11704",
+      "record_set": "wfp-received-eri-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.other-non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 167,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Other Non-Cereals (11704), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-1999-item-11726",
+      "record_set": "wfp-received-eri-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4736,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Pulses, Total (11726), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-1999-item-11890",
+      "record_set": "wfp-received-eri-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.sugar-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 168,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Sugar Total (11890), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-1999-item-11788",
+      "record_set": "wfp-received-eri-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1567,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Vegetable Oils (11788), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-1999-item-11945",
+      "record_set": "wfp-received-eri-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.wheat-wheat-flour",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17162,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Wheat & Wheat Flour (11945), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-10109",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7778,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Blended And Mix (10109), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-12061",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 209906,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Cereals (12061), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-11988",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1545,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Coarse Grains (11988), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-11733",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.dried-fruits-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Dried Fruits Total (11733), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-11934",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.milk-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 733,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Milk, Total (11934), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-12062",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 35382,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Non-Cereals (12062), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-11815",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.other-dairy-products",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 132,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Other Dairy Products (11815), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-11704",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.other-non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6441,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Other Non-Cereals (11704), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-11726",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15454,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Pulses, Total (11726), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-10031",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.rice-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Rice Total (10031), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-11890",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.sugar-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3024,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Sugar Total (11890), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-11788",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9498,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Vegetable Oils (11788), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2000-item-11945",
+      "record_set": "wfp-received-eri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.wheat-wheat-flour",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 200523,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Wheat & Wheat Flour (11945), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-10109",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2924,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Blended And Mix (10109), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-12061",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 293758,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Cereals (12061), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-11988",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 36264,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Coarse Grains (11988), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-11733",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.dried-fruits-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Dried Fruits Total (11733), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-11853",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.edible-fat-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 45,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Edible Fat Total (11853), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-11934",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.milk-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 126,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Milk, Total (11934), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-12062",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 29834,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Non-Cereals (12062), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-11704",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.other-non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 143,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Other Non-Cereals (11704), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-11726",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9627,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Pulses, Total (11726), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-10031",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.rice-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2070,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Rice Total (10031), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-11890",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.sugar-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 832,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Sugar Total (11890), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-11788",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19047,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Vegetable Oils (11788), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2001-item-11945",
+      "record_set": "wfp-received-eri-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.wheat-wheat-flour",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 252500,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Wheat & Wheat Flour (11945), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2002-item-10109",
+      "record_set": "wfp-received-eri-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1998,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Blended And Mix (10109), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2002-item-12061",
+      "record_set": "wfp-received-eri-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 126829,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Cereals (12061), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2002-item-11988",
+      "record_set": "wfp-received-eri-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4400,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Coarse Grains (11988), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2002-item-11733",
+      "record_set": "wfp-received-eri-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.dried-fruits-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 400,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Dried Fruits Total (11733), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2002-item-12062",
+      "record_set": "wfp-received-eri-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15675,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Non-Cereals (12062), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2002-item-11704",
+      "record_set": "wfp-received-eri-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.other-non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 226,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Other Non-Cereals (11704), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2002-item-11726",
+      "record_set": "wfp-received-eri-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4477,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Pulses, Total (11726), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2002-item-11788",
+      "record_set": "wfp-received-eri-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10572,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Vegetable Oils (11788), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2002-item-11945",
+      "record_set": "wfp-received-eri-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.wheat-wheat-flour",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 120431,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Wheat & Wheat Flour (11945), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-10109",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8976,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Blended And Mix (10109), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-12061",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 312072,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Cereals (12061), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-11988",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 29000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Coarse Grains (11988), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-11733",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.dried-fruits-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 508,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Dried Fruits Total (11733), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-11839",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.fish-products",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 449,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Fish & Products (11839), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-11765",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.meat-products",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 377,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Meat & Products (11765), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-11934",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.milk-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 331,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Milk, Total (11934), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-12062",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40974,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Non-Cereals (12062), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-11704",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.other-non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 595,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Other Non-Cereals (11704), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-11726",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 23496,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Pulses, Total (11726), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-10031",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.rice-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 53,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Rice Total (10031), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-11890",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.sugar-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 174,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Sugar Total (11890), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-11788",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15044,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Vegetable Oils (11788), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eri-2003-item-11945",
+      "record_set": "wfp-received-eri-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.wheat-wheat-flour",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 274043,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Eritrea (FAOSTAT 178), item=Wheat & Wheat Flour (11945), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-1999-item-10109",
+      "record_set": "wfp-received-eth-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9201,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Blended And Mix (10109), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-1999-item-10021",
+      "record_set": "wfp-received-eth-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.bulgur-wheat-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3990,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Bulgur Wheat Total (10021), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-1999-item-12061",
+      "record_set": "wfp-received-eth-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 634774,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Cereals (12061), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-1999-item-11988",
+      "record_set": "wfp-received-eth-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 31327,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Coarse Grains (11988), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-1999-item-11733",
+      "record_set": "wfp-received-eth-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.dried-fruits-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 749,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Dried Fruits Total (11733), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-1999-item-12062",
+      "record_set": "wfp-received-eth-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18618,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Non-Cereals (12062), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-1999-item-11726",
+      "record_set": "wfp-received-eth-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6962,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Pulses, Total (11726), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-1999-item-10031",
+      "record_set": "wfp-received-eth-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.rice-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 578,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Rice Total (10031), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-1999-item-11890",
+      "record_set": "wfp-received-eth-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.sugar-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1188,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Sugar Total (11890), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-1999-item-11788",
+      "record_set": "wfp-received-eth-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9719,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Vegetable Oils (11788), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-1999-item-11945",
+      "record_set": "wfp-received-eth-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.wheat-wheat-flour",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 589678,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Wheat & Wheat Flour (11945), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-10109",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 67953,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Blended And Mix (10109), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-10021",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.bulgur-wheat-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3955,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Bulgur Wheat Total (10021), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-12061",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1298754,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Cereals (12061), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-11988",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9490,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Coarse Grains (11988), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-11733",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.dried-fruits-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 850,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Dried Fruits Total (11733), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-11934",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.milk-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 58,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Milk, Total (11934), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-12062",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 49279,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Non-Cereals (12062), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-11704",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.other-non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1080,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Other Non-Cereals (11704), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-11726",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6460,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Pulses, Total (11726), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-10031",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.rice-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 945,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Rice Total (10031), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-11890",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.sugar-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2218,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Sugar Total (11890), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-11788",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 38613,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Vegetable Oils (11788), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2000-item-11945",
+      "record_set": "wfp-received-eth-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.wheat-wheat-flour",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1216411,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Wheat & Wheat Flour (11945), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2001-item-10109",
+      "record_set": "wfp-received-eth-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 34138,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Blended And Mix (10109), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2001-item-10021",
+      "record_set": "wfp-received-eth-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.bulgur-wheat-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4484,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Bulgur Wheat Total (10021), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2001-item-12061",
+      "record_set": "wfp-received-eth-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 694243,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Cereals (12061), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2001-item-12062",
+      "record_set": "wfp-received-eth-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17967,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Non-Cereals (12062), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2001-item-11726",
+      "record_set": "wfp-received-eth-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6072,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Pulses, Total (11726), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2001-item-10031",
+      "record_set": "wfp-received-eth-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.rice-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 830,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Rice Total (10031), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2001-item-11890",
+      "record_set": "wfp-received-eth-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.sugar-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 494,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Sugar Total (11890), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2001-item-11788",
+      "record_set": "wfp-received-eth-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11401,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Vegetable Oils (11788), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2001-item-11945",
+      "record_set": "wfp-received-eth-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.wheat-wheat-flour",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 654791,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Wheat & Wheat Flour (11945), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2002-item-10109",
+      "record_set": "wfp-received-eth-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18526,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Blended And Mix (10109), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2002-item-10021",
+      "record_set": "wfp-received-eth-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.bulgur-wheat-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6996,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Bulgur Wheat Total (10021), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2002-item-12061",
+      "record_set": "wfp-received-eth-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 382684,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Cereals (12061), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2002-item-11988",
+      "record_set": "wfp-received-eth-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5699,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Coarse Grains (11988), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2002-item-11733",
+      "record_set": "wfp-received-eth-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.dried-fruits-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 360,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Dried Fruits Total (11733), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2002-item-12062",
+      "record_set": "wfp-received-eth-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9144,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Non-Cereals (12062), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2002-item-11726",
+      "record_set": "wfp-received-eth-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1133,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Pulses, Total (11726), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2002-item-10031",
+      "record_set": "wfp-received-eth-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.rice-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 961,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Rice Total (10031), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2002-item-11890",
+      "record_set": "wfp-received-eth-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.sugar-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1122,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Sugar Total (11890), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2002-item-11788",
+      "record_set": "wfp-received-eth-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6529,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Vegetable Oils (11788), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2002-item-11945",
+      "record_set": "wfp-received-eth-2002",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.wheat-wheat-flour",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 350502,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Wheat & Wheat Flour (11945), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2003-item-10109",
+      "record_set": "wfp-received-eth-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 102654,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Blended And Mix (10109), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2003-item-10021",
+      "record_set": "wfp-received-eth-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.bulgur-wheat-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1440,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Bulgur Wheat Total (10021), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2003-item-12061",
+      "record_set": "wfp-received-eth-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1508547,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Cereals (12061), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2003-item-11988",
+      "record_set": "wfp-received-eth-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11656,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Coarse Grains (11988), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2003-item-11934",
+      "record_set": "wfp-received-eth-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.milk-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1550,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Milk, Total (11934), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2003-item-12062",
+      "record_set": "wfp-received-eth-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 43118,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Non-Cereals (12062), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2003-item-11704",
+      "record_set": "wfp-received-eth-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.other-non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Other Non-Cereals (11704), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2003-item-11726",
+      "record_set": "wfp-received-eth-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10877,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Pulses, Total (11726), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2003-item-10031",
+      "record_set": "wfp-received-eth-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.rice-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 639,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Rice Total (10031), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2003-item-11890",
+      "record_set": "wfp-received-eth-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.sugar-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 20,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Sugar Total (11890), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2003-item-11788",
+      "record_set": "wfp-received-eth-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 30653,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Vegetable Oils (11788), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-eth-2003-item-11945",
+      "record_set": "wfp-received-eth-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.wheat-wheat-flour",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1392158,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Ethiopia (FAOSTAT 238), item=Wheat & Wheat Flour (11945), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-1999-item-10109",
+      "record_set": "wfp-received-sle-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1420,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Blended And Mix (10109), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-1999-item-10021",
+      "record_set": "wfp-received-sle-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.bulgur-wheat-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8192,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Bulgur Wheat Total (10021), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-1999-item-12061",
+      "record_set": "wfp-received-sle-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15823,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Cereals (12061), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-1999-item-11988",
+      "record_set": "wfp-received-sle-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1751,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Coarse Grains (11988), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-1999-item-11733",
+      "record_set": "wfp-received-sle-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.dried-fruits-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Dried Fruits Total (11733), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-1999-item-12062",
+      "record_set": "wfp-received-sle-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5586,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Non-Cereals (12062), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-1999-item-11726",
+      "record_set": "wfp-received-sle-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4014,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Pulses, Total (11726), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-1999-item-10031",
+      "record_set": "wfp-received-sle-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.rice-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3451,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Rice Total (10031), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-1999-item-11788",
+      "record_set": "wfp-received-sle-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1472,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Vegetable Oils (11788), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-1999-item-11945",
+      "record_set": "wfp-received-sle-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.wheat-wheat-flour",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1009,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Wheat & Wheat Flour (11945), element=Food aid received (500), year=1999, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2000-item-10109",
+      "record_set": "wfp-received-sle-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 760,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Blended And Mix (10109), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2000-item-10021",
+      "record_set": "wfp-received-sle-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.bulgur-wheat-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9493,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Bulgur Wheat Total (10021), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2000-item-12061",
+      "record_set": "wfp-received-sle-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16590,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Cereals (12061), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2000-item-11988",
+      "record_set": "wfp-received-sle-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4680,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Coarse Grains (11988), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2000-item-12062",
+      "record_set": "wfp-received-sle-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6853,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Non-Cereals (12062), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2000-item-11726",
+      "record_set": "wfp-received-sle-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5150,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Pulses, Total (11726), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2000-item-10031",
+      "record_set": "wfp-received-sle-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.rice-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1384,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Rice Total (10031), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2000-item-11788",
+      "record_set": "wfp-received-sle-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1703,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Vegetable Oils (11788), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2000-item-11945",
+      "record_set": "wfp-received-sle-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.wheat-wheat-flour",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 273,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Wheat & Wheat Flour (11945), element=Food aid received (500), year=2000, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2001-item-10109",
+      "record_set": "wfp-received-sle-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 968,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Blended And Mix (10109), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2001-item-10021",
+      "record_set": "wfp-received-sle-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.bulgur-wheat-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25679,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Bulgur Wheat Total (10021), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2001-item-12061",
+      "record_set": "wfp-received-sle-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 34676,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Cereals (12061), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2001-item-11988",
+      "record_set": "wfp-received-sle-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8029,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Coarse Grains (11988), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2001-item-12062",
+      "record_set": "wfp-received-sle-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18411,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Non-Cereals (12062), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2001-item-11704",
+      "record_set": "wfp-received-sle-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.other-non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 194,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Other Non-Cereals (11704), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2001-item-11726",
+      "record_set": "wfp-received-sle-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13164,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Pulses, Total (11726), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2001-item-11890",
+      "record_set": "wfp-received-sle-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.sugar-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 314,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Sugar Total (11890), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2001-item-11788",
+      "record_set": "wfp-received-sle-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4739,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Vegetable Oils (11788), element=Food aid received (500), year=2001, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2002-item-10109",
+      "record_set": "wfp-received-sle-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3394,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Blended And Mix (10109), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2002-item-10021",
+      "record_set": "wfp-received-sle-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.bulgur-wheat-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 44380,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Bulgur Wheat Total (10021), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2002-item-12061",
+      "record_set": "wfp-received-sle-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 57332,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Cereals (12061), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2002-item-11988",
+      "record_set": "wfp-received-sle-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7000,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Coarse Grains (11988), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2002-item-11839",
+      "record_set": "wfp-received-sle-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.fish-products",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 263,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Fish & Products (11839), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2002-item-11765",
+      "record_set": "wfp-received-sle-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.meat-products",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 300,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Meat & Products (11765), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2002-item-12062",
+      "record_set": "wfp-received-sle-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17792,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Non-Cereals (12062), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2002-item-11704",
+      "record_set": "wfp-received-sle-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.other-non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 350,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Other Non-Cereals (11704), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2002-item-11726",
+      "record_set": "wfp-received-sle-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10653,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Pulses, Total (11726), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2002-item-10031",
+      "record_set": "wfp-received-sle-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.rice-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2558,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Rice Total (10031), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2002-item-11890",
+      "record_set": "wfp-received-sle-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.sugar-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 358,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Sugar Total (11890), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2002-item-11788",
+      "record_set": "wfp-received-sle-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5868,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Vegetable Oils (11788), element=Food aid received (500), year=2002, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2003-item-10109",
+      "record_set": "wfp-received-sle-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.blended-and-mix",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2376,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Blended And Mix (10109), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2003-item-10021",
+      "record_set": "wfp-received-sle-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.bulgur-wheat-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 39305,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Bulgur Wheat Total (10021), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2003-item-12061",
+      "record_set": "wfp-received-sle-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 42917,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Cereals (12061), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2003-item-11988",
+      "record_set": "wfp-received-sle-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.coarse-grains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1236,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Coarse Grains (11988), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2003-item-11839",
+      "record_set": "wfp-received-sle-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.fish-products",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 217,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Fish & Products (11839), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2003-item-12062",
+      "record_set": "wfp-received-sle-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8562,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Non-Cereals (12062), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2003-item-11704",
+      "record_set": "wfp-received-sle-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.other-non-cereals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 148,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Other Non-Cereals (11704), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2003-item-11726",
+      "record_set": "wfp-received-sle-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.pulses-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5223,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Pulses, Total (11726), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2003-item-11890",
+      "record_set": "wfp-received-sle-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.sugar-total",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Sugar Total (11890), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    },
+    {
+      "id": "wfp-received-sle-2003-item-11788",
+      "record_set": "wfp-received-sle-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "food-aid.received.vegetable-oils",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2960,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-wfp-food-aid",
+          "locator": "Normalized CSV, recipient=Sierra Leone (FAOSTAT 197), item=Vegetable Oils (11788), element=Food aid received (500), year=2003, unit=t, flag=X"
+        }
+      ],
+      "notes": "Národní přijatá potravinová pomoc v členění zdroje. Agregáty Cereals a Non-Cereals se překrývají s detailními komoditami. CSV neuvádí jednotlivé dárce ani příjemce pod národní úrovní. WFP je poskytovatelem dat."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové provozní dokumenty WFP a dárců s konkrétními poskytovateli, jednotkami a přísliby, expedicemi a potvrzenými dodávkami. Tento soubor eviduje přijaté množství.",
+    "Před integrací ověřit hierarchii vykázaných položek. Vynechaný komoditní řádek není doložená nula."
+  ]
+}

@@ -1,0 +1,894 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-sanctions-aid",
+  "batch_id": "sle-rough-diamond-sanctions-2000-2003",
+  "state": "ready",
+  "summary": "Zákaz dovozu nezpracovaných diamantů ze Sierry Leone, výjimka pro certifikovaný původ, obnovení a ukončení. Prováděcí předpisy USA a Evropských společenství mají vlastní data.",
+  "sources": [
+    {
+      "id": "un-1306",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1306 (2000)",
+      "url": "https://digitallibrary.un.org/record/417948/files/S_RES_1306%282000%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-07-05"
+    },
+    {
+      "id": "un-1385",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1385 (2001)",
+      "url": "https://digitallibrary.un.org/record/454985/files/S_RES_1385%282001%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-12-19"
+    },
+    {
+      "id": "un-1446",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1446 (2002)",
+      "url": "https://digitallibrary.un.org/record/480405/files/S_RES_1446%282002%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-12-04"
+    },
+    {
+      "id": "us-eo-13194",
+      "publisher": "President of the United States / Federal Register",
+      "title": "Executive Order 13194 — Prohibiting the Importation of Rough Diamonds From Sierra Leone",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2001-01-23/pdf/01-2140.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-01-23",
+      "edition": "66 FR 7389–7391"
+    },
+    {
+      "id": "us-ofac-2003",
+      "publisher": "US Department of the Treasury, Office of Foreign Assets Control",
+      "title": "Rough Diamonds (Sierra Leone & Liberia) Sanctions Regulations; Rough Diamonds Control Regulations",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2003-08-04/pdf/03-19821.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-08-04",
+      "edition": "68 FR 45777–45783"
+    },
+    {
+      "id": "ec-1745-2000",
+      "publisher": "Council of the European Union (archived by legislation.gov.uk)",
+      "title": "Council Regulation (EC) No 1745/2000 on rough diamonds from Sierra Leone",
+      "url": "https://www.legislation.gov.uk/eur/2000/1745/pdfs/eur_20001745_adopted_en.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-08-08",
+      "edition": "OJ L 200/21–23"
+    },
+    {
+      "id": "ec-303-2002",
+      "publisher": "Council of the European Union (archived by legislation.gov.uk)",
+      "title": "Council Regulation (EC) No 303/2002 on rough diamonds from Sierra Leone",
+      "url": "https://www.legislation.gov.uk/eur/2002/303/pdfs/eur_20020303_adopted_en.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-02-19",
+      "edition": "OJ L 47/8–10"
+    },
+    {
+      "id": "ec-2290-2002",
+      "publisher": "Council of the European Union (archived by legislation.gov.uk)",
+      "title": "Council Regulation (EC) No 2290/2002 on rough diamonds from Sierra Leone",
+      "url": "https://www.legislation.gov.uk/eur/2002/2290/pdfs/eur_20022290_adopted_en.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-12-21",
+      "edition": "OJ L 348/56–58"
+    }
+  ],
+  "records": [
+    {
+      "id": "sle-un-rough-diamonds-issuer",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.issuing-authority",
+      "period": {
+        "kind": "event",
+        "start": "2000-07-05",
+        "end": "2000-07-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "United Nations Security Council",
+      "citations": [
+        {
+          "source_id": "un-1306",
+          "locator": "p. 1, title and adoption clause"
+        }
+      ]
+    },
+    {
+      "id": "sle-un-rough-diamonds-initial-adoption",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-07-05",
+        "end": "2000-07-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-07-05",
+      "citations": [
+        {
+          "source_id": "un-1306",
+          "locator": "pp. 1–2, adoption clause and operative paragraphs 1 and 6"
+        }
+      ]
+    },
+    {
+      "id": "sle-un-rough-diamonds-initial-effective",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-07-05",
+        "end": "2000-07-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-07-05",
+      "citations": [
+        {
+          "source_id": "un-1306",
+          "locator": "pp. 1–2, adoption clause and operative paragraphs 1 and 6"
+        }
+      ],
+      "notes": "Datum závazného rozhodnutí RB OSN pro členské státy. Data domácího provedení jsou uvedena samostatně."
+    },
+    {
+      "id": "sle-un-rough-diamonds-covered-imports",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.commodity-scope",
+      "period": {
+        "kind": "event",
+        "start": "2000-07-05",
+        "end": "2000-07-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Direct or indirect import of all rough diamonds from Sierra Leone",
+      "citations": [
+        {
+          "source_id": "un-1306",
+          "locator": "p. 2, operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "sle-un-rough-diamonds-initial-validity",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.initial-duration",
+      "period": {
+        "kind": "event",
+        "start": "2000-07-05",
+        "end": "2000-07-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 18,
+      "unit": "months",
+      "citations": [
+        {
+          "source_id": "un-1306",
+          "locator": "p. 2, operative paragraph 6"
+        }
+      ]
+    },
+    {
+      "id": "sle-un-rough-diamonds-certificate-condition",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-exemption-condition",
+      "period": {
+        "kind": "event",
+        "start": "2000-07-05",
+        "end": "2000-07-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Government-controlled rough diamonds become exempt once the Sanctions Committee reports that an effective Certificate of Origin regime is fully in operation.",
+      "citations": [
+        {
+          "source_id": "un-1306",
+          "locator": "p. 2, operative paragraphs 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-un-rough-diamonds-humanitarian-exception",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.humanitarian-exemption",
+      "period": {
+        "kind": "event",
+        "start": "2000-07-05",
+        "end": "2000-07-05",
+        "precision": "day"
+      },
+      "status": "documented-absence",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "un-1306",
+          "locator": "p. 2, operative paragraphs 1–6"
+        }
+      ],
+      "notes": "Text vymezuje zákaz jen na nezpracované diamanty a výjimku jen prostřednictvím certifikace. Potraviny ani jiné civilní zásilky mimo tuto komoditu nespadají do zákazu."
+    },
+    {
+      "id": "sle-un-rough-diamonds-renewal-1385",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.renewal-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-12-19",
+        "end": "2001-12-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-12-19",
+      "citations": [
+        {
+          "source_id": "un-1385",
+          "locator": "p. 1, adoption clause"
+        }
+      ]
+    },
+    {
+      "id": "sle-un-rough-diamonds-renewal-1385-start",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.renewal-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-01-05",
+        "end": "2002-01-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-01-05",
+      "citations": [
+        {
+          "source_id": "un-1385",
+          "locator": "p. 2, operative paragraph 3"
+        }
+      ],
+      "notes": "Období 11 měsíců. Výjimka pro certifikované diamanty zůstala v platnosti."
+    },
+    {
+      "id": "sle-un-rough-diamonds-renewal-1446",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.renewal-adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-04",
+        "end": "2002-12-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-04",
+      "citations": [
+        {
+          "source_id": "un-1446",
+          "locator": "p. 1, adoption clause"
+        }
+      ]
+    },
+    {
+      "id": "sle-un-rough-diamonds-renewal-1446-start",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.renewal-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-05",
+        "end": "2002-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-05",
+      "citations": [
+        {
+          "source_id": "un-1446",
+          "locator": "p. 2, operative paragraph 2"
+        }
+      ],
+      "notes": "Období šest měsíců. Výjimka pro certifikované diamanty zůstala v platnosti."
+    },
+    {
+      "id": "sle-un-rough-diamonds-expiry",
+      "record_set": "sle-un-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.expiration-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-06-04",
+        "end": "2003-06-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-06-04",
+      "citations": [
+        {
+          "source_id": "us-ofac-2003",
+          "locator": "68 FR 45777, Background, column 3"
+        }
+      ],
+      "notes": "Poslední den podle retrospektivního popisu OFAC. Komunitární nařízení výslovně uvádí pozbytí účinnosti 5. června 2003. Oba právní okruhy jsou evidovány zvlášť."
+    },
+    {
+      "id": "sle-us-rough-diamonds-issuer",
+      "record_set": "sle-us-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.issuing-authority",
+      "period": {
+        "kind": "event",
+        "start": "2001-01-18",
+        "end": "2001-01-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "President of the United States",
+      "citations": [
+        {
+          "source_id": "us-eo-13194",
+          "locator": "66 FR 7389, heading and opening paragraphs"
+        }
+      ]
+    },
+    {
+      "id": "sle-us-rough-diamonds-adoption",
+      "record_set": "sle-us-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-01-18",
+        "end": "2001-01-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-01-18",
+      "citations": [
+        {
+          "source_id": "us-eo-13194",
+          "locator": "66 FR 7390, signature block"
+        }
+      ]
+    },
+    {
+      "id": "sle-us-rough-diamonds-effective",
+      "record_set": "sle-us-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-01-19",
+        "end": "2001-01-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-01-19",
+      "citations": [
+        {
+          "source_id": "us-eo-13194",
+          "locator": "66 FR 7390, section 7"
+        }
+      ],
+      "notes": "00.01 EST."
+    },
+    {
+      "id": "sle-us-rough-diamonds-scope",
+      "record_set": "sle-us-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.commodity-scope",
+      "period": {
+        "kind": "event",
+        "start": "2001-01-19",
+        "end": "2001-01-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Direct or indirect US imports of rough diamonds from Sierra Leone, HTS 7102.10, 7102.21 and 7102.31.",
+      "citations": [
+        {
+          "source_id": "us-eo-13194",
+          "locator": "66 FR 7389–7390, sections 1 and 4(d)"
+        }
+      ]
+    },
+    {
+      "id": "sle-us-rough-diamonds-certificate",
+      "record_set": "sle-us-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-exemption-condition",
+      "period": {
+        "kind": "event",
+        "start": "2001-01-19",
+        "end": "2001-01-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Imports of diamonds covered by the Government of Sierra Leone’s Certificate of Origin regime are excepted.",
+      "citations": [
+        {
+          "source_id": "us-eo-13194",
+          "locator": "66 FR 7389–7390, sections 2 and 4(e)"
+        }
+      ]
+    },
+    {
+      "id": "sle-us-rough-diamonds-replacement",
+      "record_set": "sle-us-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.replacement-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-30",
+        "end": "2003-07-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-07-30",
+      "citations": [
+        {
+          "source_id": "us-ofac-2003",
+          "locator": "68 FR 45777–45779, Effective Date and amendments to 31 CFR parts 591 and 592"
+        }
+      ],
+      "notes": "Zvláštní americký režim pro sierraleonské diamanty nahradil obecný režim certifikace Kimberleyského procesu. Změna vyšla 4. srpna 2003 s uvedenou účinností 30. července."
+    },
+    {
+      "id": "sle-ec-rough-diamonds-ec-1745-2000-adopted",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-08-03",
+        "end": "2000-08-03",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-08-03",
+      "citations": [
+        {
+          "source_id": "ec-1745-2000",
+          "locator": "OJ L 200/21–23, title and signature block"
+        }
+      ]
+    },
+    {
+      "id": "sle-ec-rough-diamonds-ec-1745-2000-in-force",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.entry-into-force-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-08-08",
+        "end": "2000-08-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-08-08",
+      "citations": [
+        {
+          "source_id": "ec-1745-2000",
+          "locator": "OJ L 200/21–23, Article 8 and date of Official Journal"
+        }
+      ]
+    },
+    {
+      "id": "sle-ec-rough-diamonds-ec-1745-2000-applies",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-08-08",
+        "end": "2000-08-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-08-08",
+      "citations": [
+        {
+          "source_id": "ec-1745-2000",
+          "locator": "OJ L 200/21–23, Article 8"
+        }
+      ],
+      "notes": "Datum od kterého se předpis uplatňuje. Registruje se odděleně od vstupu v platnost."
+    },
+    {
+      "id": "sle-ec-rough-diamonds-ec-1745-2000-expiry",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.expiration-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-01-05",
+        "end": "2002-01-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-01-05",
+      "citations": [
+        {
+          "source_id": "ec-1745-2000",
+          "locator": "OJ L 200/21–23, Articles 7–8"
+        }
+      ]
+    },
+    {
+      "id": "sle-ec-rough-diamonds-ec-303-2002-adopted",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-02-18",
+        "end": "2002-02-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-02-18",
+      "citations": [
+        {
+          "source_id": "ec-303-2002",
+          "locator": "OJ L 47/8–10, title and signature block"
+        }
+      ]
+    },
+    {
+      "id": "sle-ec-rough-diamonds-ec-303-2002-in-force",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.entry-into-force-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-02-19",
+        "end": "2002-02-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-02-19",
+      "citations": [
+        {
+          "source_id": "ec-303-2002",
+          "locator": "OJ L 47/8–10, Article 8 and date of Official Journal"
+        }
+      ]
+    },
+    {
+      "id": "sle-ec-rough-diamonds-ec-303-2002-applies",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-01-05",
+        "end": "2002-01-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-01-05",
+      "citations": [
+        {
+          "source_id": "ec-303-2002",
+          "locator": "OJ L 47/8–10, Article 8"
+        }
+      ],
+      "notes": "Datum od kterého se předpis uplatňuje. Registruje se odděleně od vstupu v platnost."
+    },
+    {
+      "id": "sle-ec-rough-diamonds-ec-303-2002-expiry",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.expiration-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-05",
+        "end": "2002-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-05",
+      "citations": [
+        {
+          "source_id": "ec-303-2002",
+          "locator": "OJ L 47/8–10, Articles 7–8"
+        }
+      ]
+    },
+    {
+      "id": "sle-ec-rough-diamonds-ec-2290-2002-adopted",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.adoption-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-19",
+        "end": "2002-12-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-19",
+      "citations": [
+        {
+          "source_id": "ec-2290-2002",
+          "locator": "OJ L 348/56–58, title and signature block"
+        }
+      ]
+    },
+    {
+      "id": "sle-ec-rough-diamonds-ec-2290-2002-in-force",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.entry-into-force-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-21",
+        "end": "2002-12-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-21",
+      "citations": [
+        {
+          "source_id": "ec-2290-2002",
+          "locator": "OJ L 348/56–58, Article 8 and date of Official Journal"
+        }
+      ]
+    },
+    {
+      "id": "sle-ec-rough-diamonds-ec-2290-2002-applies",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-05",
+        "end": "2002-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-05",
+      "citations": [
+        {
+          "source_id": "ec-2290-2002",
+          "locator": "OJ L 348/56–58, Article 8"
+        }
+      ],
+      "notes": "Datum od kterého se předpis uplatňuje. Registruje se odděleně od vstupu v platnost."
+    },
+    {
+      "id": "sle-ec-rough-diamonds-ec-2290-2002-expiry",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.expiration-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-06-05",
+        "end": "2003-06-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-06-05",
+      "citations": [
+        {
+          "source_id": "ec-2290-2002",
+          "locator": "OJ L 348/56–58, Articles 7–8"
+        }
+      ]
+    },
+    {
+      "id": "sle-ec-rough-diamonds-scope",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.commodity-scope",
+      "period": {
+        "kind": "event",
+        "start": "2000-08-08",
+        "end": "2000-08-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Direct and indirect imports into the Community of originating or arriving rough diamonds from Sierra Leone, CN ex 7102 10 00, 7102 21 00, 7102 31 00 and 7105 10 00.",
+      "citations": [
+        {
+          "source_id": "ec-1745-2000",
+          "locator": "OJ L 200/21–23, Article 1 and Annex I"
+        }
+      ]
+    },
+    {
+      "id": "sle-ec-rough-diamonds-certificate",
+      "record_set": "sle-ec-rough-diamonds",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "sanctions.certificate-exemption-condition",
+      "period": {
+        "kind": "event",
+        "start": "2000-08-08",
+        "end": "2000-08-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Diamonds controlled through the government’s certificate-of-origin regime approved under paragraph 5 of S/RES/1306 are exempt, subject to the modalities in Annex II.",
+      "citations": [
+        {
+          "source_id": "ec-1745-2000",
+          "locator": "OJ L 200/21–23, Article 2 and Annex II"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Ověřit datum oznámení sankčního výboru RB OSN o plné funkčnosti režimu certifikátů původu podle odstavce 5 rezoluce 1306."
+  ]
+}
