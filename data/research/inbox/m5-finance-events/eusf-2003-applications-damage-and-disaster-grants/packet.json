@@ -1,0 +1,2724 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-finance-events",
+  "batch_id": "eusf-2003-applications-damage-and-disaster-grants",
+  "state": "ready",
+  "summary": "Deset žádostí evidovaných Fondem solidarity EU v roce 2003. Civilní dopady, škody, způsobilé výdaje a rozhodnutí jsou doloženy u požárů, povodní, zemětřesení, erupce Etny, úniku ropy a zimních škod.",
+  "sources": [
+    {
+      "id": "eusf-annual-2002-2003",
+      "publisher": "European Commission",
+      "title": "European Union Solidarity Fund, Annual report 2002–2003, COM(2004) 397 final",
+      "url": "https://publications.europa.eu/resource/cellar/69c54fc2-a0f0-48e8-8fda-89f636c42758.0003.03/DOC_1",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "eusf-interventions-2026",
+      "publisher": "European Commission, DG REGIO",
+      "title": "Beneficiary States of the EU Solidarity Fund Interventions since 2002, October 2026",
+      "url": "https://ec.europa.eu/regional_policy/sources/funding/solidarity-fund/Interventions_by_country+flags_update_Oct_2026.pdf",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "eusf-application-2003-prestige-first-damage",
+      "record_set": "eusf-application-2003-prestige",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Pobřeží Španělska zasažené únikem z tankeru Prestige",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-19",
+        "end": "2002-11-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-11-19",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, prestige column"
+        }
+      ],
+      "notes": "První škoda uvedená pro tuto žádost. Datum nekóduje dobu trvání události."
+    },
+    {
+      "id": "eusf-application-2003-prestige-hazard",
+      "record_set": "eusf-application-2003-prestige",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Pobřeží Španělska zasažené únikem z tankeru Prestige",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.hazard-category",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-19",
+        "end": "2002-11-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "oil-spill",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, prestige column"
+        }
+      ]
+    },
+    {
+      "id": "eusf-application-2003-prestige-application",
+      "record_set": "eusf-application-2003-prestige",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Pobřeží Španělska zasažené únikem z tankeru Prestige",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-registration-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-13",
+        "end": "2003-01-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-01-13",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, prestige column"
+        }
+      ],
+      "notes": "Registrace počáteční žádosti u Komise."
+    },
+    {
+      "id": "eusf-application-2003-prestige-eligibility-category",
+      "record_set": "eusf-application-2003-prestige",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Pobřeží Španělska zasažené únikem z tankeru Prestige",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.category.as-listed-in-annex",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-13",
+        "end": "2003-01-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "regional",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, prestige column"
+        }
+      ],
+      "notes": "Kategorie v příloze Komise. Rozsah území odpovídá jednotlivé žádosti."
+    },
+    {
+      "id": "eusf-application-2003-prestige-status-in-first-annual-report",
+      "record_set": "eusf-application-2003-prestige",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Pobřeží Španělska zasažené únikem z tankeru Prestige",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-status.as-reported",
+      "period": {
+        "kind": "event",
+        "start": "2004-05-26",
+        "end": "2004-05-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "decided",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, prestige column"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        }
+      ],
+      "notes": "Stav popsaný ve zprávě COM(2004) 397. Návrhové stavy a již podepsané rozhodnutí mají různé hodnoty."
+    },
+    {
+      "id": "eusf-application-2003-prestige-damage-annex",
+      "record_set": "eusf-application-2003-prestige",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Pobřeží Španělska zasažené únikem z tankeru Prestige",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-19",
+        "end": "2002-11-19",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 436,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, prestige column"
+        }
+      ],
+      "notes": "Verze přílohy zprávy COM(2004) 397. Odhady z různých verzí se nesčítají."
+    },
+    {
+      "id": "eusf-application-2003-prestige-eligible-cost-annex",
+      "record_set": "eusf-application-2003-prestige",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Pobřeží Španělska zasažené únikem z tankeru Prestige",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.response.eligible-emergency-cost",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-19",
+        "end": "2002-11-19",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 416,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, prestige column"
+        }
+      ],
+      "notes": "Odhad v příloze. Pro Portugalsko hlavní text posouzení uvádí jinou hodnotu."
+    },
+    {
+      "id": "eusf-application-2003-prestige-later-listed-damage",
+      "record_set": "eusf-application-2003-prestige",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Pobřeží Španělska zasažené únikem z tankeru Prestige",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-19",
+        "end": "2002-11-19",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 436,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "ESP, corresponding 2002 or 2003 disaster intervention, Pobřeží Španělska zasažené únikem z tankeru Prestige"
+        }
+      ],
+      "notes": "Retrospektivní přehled Komise. Pro Etnu uvádí 894 mil. EUR oproti 849 mil. v dobovém posouzení."
+    },
+    {
+      "id": "eusf-application-2003-prestige-decision-signed-and-grant",
+      "record_set": "eusf-application-2003-prestige",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Pobřeží Španělska zasažené únikem z tankeru Prestige",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.signed-grant-decision.amount",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-12",
+        "end": "2003-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8.626,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, prestige column"
+        }
+      ],
+      "notes": "Datum podpisu rozhodnutí Komise. Pro Itálii a Prestige zpráva uvádí samostatnou dohodu v procesu podpisu."
+    },
+    {
+      "id": "eusf-application-2003-molise-apulia-first-damage",
+      "record_set": "eusf-application-2003-molise-apulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Molise a Apulie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-31",
+        "end": "2002-10-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-10-31",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, molise-apulia column"
+        }
+      ],
+      "notes": "První škoda uvedená pro tuto žádost. Datum nekóduje dobu trvání události."
+    },
+    {
+      "id": "eusf-application-2003-molise-apulia-hazard",
+      "record_set": "eusf-application-2003-molise-apulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Molise a Apulie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.hazard-category",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-31",
+        "end": "2002-10-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "earthquake",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, molise-apulia column"
+        }
+      ]
+    },
+    {
+      "id": "eusf-application-2003-molise-apulia-application",
+      "record_set": "eusf-application-2003-molise-apulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Molise a Apulie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-registration-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-13",
+        "end": "2003-01-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-01-13",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, molise-apulia column"
+        }
+      ],
+      "notes": "Registrace počáteční žádosti u Komise."
+    },
+    {
+      "id": "eusf-application-2003-molise-apulia-eligibility-category",
+      "record_set": "eusf-application-2003-molise-apulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Molise a Apulie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.category.as-listed-in-annex",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-13",
+        "end": "2003-01-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "regional",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, molise-apulia column"
+        }
+      ],
+      "notes": "Kategorie v příloze Komise. Rozsah území odpovídá jednotlivé žádosti."
+    },
+    {
+      "id": "eusf-application-2003-molise-apulia-status-in-first-annual-report",
+      "record_set": "eusf-application-2003-molise-apulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Molise a Apulie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-status.as-reported",
+      "period": {
+        "kind": "event",
+        "start": "2004-05-26",
+        "end": "2004-05-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "decided",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, molise-apulia column"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        }
+      ],
+      "notes": "Stav popsaný ve zprávě COM(2004) 397. Návrhové stavy a již podepsané rozhodnutí mají různé hodnoty."
+    },
+    {
+      "id": "eusf-application-2003-molise-apulia-damage-annex",
+      "record_set": "eusf-application-2003-molise-apulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Molise a Apulie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-31",
+        "end": "2002-10-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1558,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, molise-apulia column"
+        }
+      ],
+      "notes": "Verze přílohy zprávy COM(2004) 397. Odhady z různých verzí se nesčítají."
+    },
+    {
+      "id": "eusf-application-2003-molise-apulia-eligible-cost-annex",
+      "record_set": "eusf-application-2003-molise-apulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Molise a Apulie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.response.eligible-emergency-cost",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-31",
+        "end": "2002-10-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 248,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, molise-apulia column"
+        }
+      ],
+      "notes": "Odhad v příloze. Pro Portugalsko hlavní text posouzení uvádí jinou hodnotu."
+    },
+    {
+      "id": "eusf-application-2003-molise-apulia-later-listed-damage",
+      "record_set": "eusf-application-2003-molise-apulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Molise a Apulie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-31",
+        "end": "2002-10-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1558,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "ITA, corresponding 2002 or 2003 disaster intervention, Molise a Apulie"
+        }
+      ],
+      "notes": "Retrospektivní přehled Komise. Pro Etnu uvádí 894 mil. EUR oproti 849 mil. v dobovém posouzení."
+    },
+    {
+      "id": "eusf-application-2003-molise-apulia-decision-signed-and-grant",
+      "record_set": "eusf-application-2003-molise-apulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Molise a Apulie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.signed-grant-decision.amount",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-05",
+        "end": "2003-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 30.826,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, molise-apulia column"
+        }
+      ],
+      "notes": "Datum podpisu rozhodnutí Komise. Pro Itálii a Prestige zpráva uvádí samostatnou dohodu v procesu podpisu."
+    },
+    {
+      "id": "eusf-application-2003-etna-first-damage",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-10-26",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, etna column"
+        }
+      ],
+      "notes": "První škoda uvedená pro tuto žádost. Datum nekóduje dobu trvání události."
+    },
+    {
+      "id": "eusf-application-2003-etna-hazard",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.hazard-category",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "volcanic-eruption-and-earthquakes",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, etna column"
+        }
+      ]
+    },
+    {
+      "id": "eusf-application-2003-etna-application",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-registration-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-13",
+        "end": "2003-01-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-01-13",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, etna column"
+        }
+      ],
+      "notes": "Registrace počáteční žádosti u Komise."
+    },
+    {
+      "id": "eusf-application-2003-etna-eligibility-category",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.category.as-listed-in-annex",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-13",
+        "end": "2003-01-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "regional",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, etna column"
+        }
+      ],
+      "notes": "Kategorie v příloze Komise. Rozsah území odpovídá jednotlivé žádosti."
+    },
+    {
+      "id": "eusf-application-2003-etna-status-in-first-annual-report",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-status.as-reported",
+      "period": {
+        "kind": "event",
+        "start": "2004-05-26",
+        "end": "2004-05-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "decided",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, etna column"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        }
+      ],
+      "notes": "Stav popsaný ve zprávě COM(2004) 397. Návrhové stavy a již podepsané rozhodnutí mají různé hodnoty."
+    },
+    {
+      "id": "eusf-application-2003-etna-damage-annex",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 849,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, etna column"
+        }
+      ],
+      "notes": "Verze přílohy zprávy COM(2004) 397. Odhady z různých verzí se nesčítají."
+    },
+    {
+      "id": "eusf-application-2003-etna-eligible-cost-annex",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.response.eligible-emergency-cost",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 204,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, etna column"
+        }
+      ],
+      "notes": "Odhad v příloze. Pro Portugalsko hlavní text posouzení uvádí jinou hodnotu."
+    },
+    {
+      "id": "eusf-application-2003-etna-later-listed-damage",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 894,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "ITA, corresponding 2002 or 2003 disaster intervention, Etna a provincie Catania"
+        }
+      ],
+      "notes": "Retrospektivní přehled Komise. Pro Etnu uvádí 894 mil. EUR oproti 849 mil. v dobovém posouzení."
+    },
+    {
+      "id": "eusf-application-2003-etna-decision-signed-and-grant",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.signed-grant-decision.amount",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-05",
+        "end": "2003-12-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 16.798,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, etna column"
+        }
+      ],
+      "notes": "Datum podpisu rozhodnutí Komise. Pro Itálii a Prestige zpráva uvádí samostatnou dohodu v procesu podpisu."
+    },
+    {
+      "id": "eusf-application-2003-north-italy-first-damage",
+      "record_set": "eusf-application-2003-north-italy",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Severní Itálie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-24",
+        "end": "2002-11-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-11-24",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, north-italy column"
+        }
+      ],
+      "notes": "První škoda uvedená pro tuto žádost. Datum nekóduje dobu trvání události."
+    },
+    {
+      "id": "eusf-application-2003-north-italy-hazard",
+      "record_set": "eusf-application-2003-north-italy",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Severní Itálie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.hazard-category",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-24",
+        "end": "2002-11-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "flood",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, north-italy column"
+        }
+      ]
+    },
+    {
+      "id": "eusf-application-2003-north-italy-application",
+      "record_set": "eusf-application-2003-north-italy",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Severní Itálie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-registration-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-31",
+        "end": "2003-01-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-01-31",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, north-italy column"
+        }
+      ],
+      "notes": "Registrace počáteční žádosti u Komise."
+    },
+    {
+      "id": "eusf-application-2003-north-italy-eligibility-category",
+      "record_set": "eusf-application-2003-north-italy",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Severní Itálie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.category.as-listed-in-annex",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-31",
+        "end": "2003-01-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "regional",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, north-italy column"
+        }
+      ],
+      "notes": "Kategorie v příloze Komise. Rozsah území odpovídá jednotlivé žádosti."
+    },
+    {
+      "id": "eusf-application-2003-north-italy-status-in-first-annual-report",
+      "record_set": "eusf-application-2003-north-italy",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Severní Itálie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-status.as-reported",
+      "period": {
+        "kind": "event",
+        "start": "2004-05-26",
+        "end": "2004-05-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "rejected",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, north-italy column"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        }
+      ],
+      "notes": "Stav popsaný ve zprávě COM(2004) 397. Návrhové stavy a již podepsané rozhodnutí mají různé hodnoty."
+    },
+    {
+      "id": "eusf-application-2003-north-italy-damage-annex",
+      "record_set": "eusf-application-2003-north-italy",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Severní Itálie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2002-11-24",
+        "end": "2002-11-24",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1900,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, north-italy column"
+        }
+      ],
+      "notes": "Verze přílohy zprávy COM(2004) 397. Odhady z různých verzí se nesčítají."
+    },
+    {
+      "id": "eusf-application-2003-greece-first-damage",
+      "record_set": "eusf-application-2003-greece",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Řecko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-01",
+        "end": "2002-12-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-12-01",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, greece column"
+        }
+      ],
+      "notes": "První škoda uvedená pro tuto žádost. Datum nekóduje dobu trvání události."
+    },
+    {
+      "id": "eusf-application-2003-greece-hazard",
+      "record_set": "eusf-application-2003-greece",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Řecko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.hazard-category",
+      "period": {
+        "kind": "event",
+        "start": "2002-12-01",
+        "end": "2002-12-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "adverse-winter-weather",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, greece column"
+        }
+      ]
+    },
+    {
+      "id": "eusf-application-2003-greece-application",
+      "record_set": "eusf-application-2003-greece",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Řecko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.application-registration-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-02-28",
+        "end": "2003-02-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-02-28",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, greece column"
+        }
+      ],
+      "notes": "Registrace počáteční žádosti u Komise."
+    },
+    {
+      "id": "eusf-application-2003-greece-eligibility-category",
+      "record_set": "eusf-application-2003-greece",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Řecko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.category.as-listed-in-annex",
+      "period": {
+        "kind": "event",
+        "start": "2003-02-28",
+        "end": "2003-02-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "regional",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, greece column"
+        }
+      ],
+      "notes": "Příloha uvádí regionální kategorii, zatímco text na s. 13 uvádí, že řecká žádost vycházela z kritéria závažné katastrofy. Obě tvrzení mají samostatný záznam."
+    },
+    {
+      "id": "eusf-application-2003-greece-status-in-first-annual-report",
+      "record_set": "eusf-application-2003-greece",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Řecko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.application-status.as-reported",
+      "period": {
+        "kind": "event",
+        "start": "2004-05-26",
+        "end": "2004-05-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "rejection-proposed",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, greece column"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        }
+      ],
+      "notes": "Stav popsaný ve zprávě COM(2004) 397. Návrhové stavy a již podepsané rozhodnutí mají různé hodnoty."
+    },
+    {
+      "id": "eusf-application-2003-greece-application-category-in-main-text",
+      "record_set": "eusf-application-2003-greece",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Řecko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.category.as-described-in-text",
+      "period": {
+        "kind": "event",
+        "start": "2003-02-28",
+        "end": "2003-02-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "major",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, p. 13, two pending applications based on the major disaster criterion"
+        }
+      ],
+      "notes": "Text zprávy uvádí základ žádosti jako závažnou katastrofu. Příloha klasifikuje řeckou žádost jako regionální."
+    },
+    {
+      "id": "eusf-application-2003-portugal-first-damage",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-20",
+        "end": "2003-07-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-07-20",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, portugal column"
+        }
+      ],
+      "notes": "První škoda uvedená pro tuto žádost. Datum nekóduje dobu trvání události."
+    },
+    {
+      "id": "eusf-application-2003-portugal-hazard",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.hazard-category",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-20",
+        "end": "2003-07-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "forest-fires",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, portugal column"
+        }
+      ]
+    },
+    {
+      "id": "eusf-application-2003-portugal-application",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.application-registration-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-13",
+        "end": "2003-08-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-08-13",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, portugal column"
+        }
+      ],
+      "notes": "Registrace počáteční žádosti u Komise."
+    },
+    {
+      "id": "eusf-application-2003-portugal-eligibility-category",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.category.as-listed-in-annex",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-13",
+        "end": "2003-08-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "major",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, portugal column"
+        }
+      ],
+      "notes": "Kategorie v příloze Komise. Rozsah území odpovídá jednotlivé žádosti."
+    },
+    {
+      "id": "eusf-application-2003-portugal-status-in-first-annual-report",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.application-status.as-reported",
+      "period": {
+        "kind": "event",
+        "start": "2004-05-26",
+        "end": "2004-05-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "decided-and-paid",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, portugal column"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        }
+      ],
+      "notes": "Stav popsaný ve zprávě COM(2004) 397. Návrhové stavy a již podepsané rozhodnutí mají různé hodnoty."
+    },
+    {
+      "id": "eusf-application-2003-portugal-damage-annex",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-20",
+        "end": "2003-07-20",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1228,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, portugal column"
+        }
+      ],
+      "notes": "Verze přílohy zprávy COM(2004) 397. Odhady z různých verzí se nesčítají."
+    },
+    {
+      "id": "eusf-application-2003-portugal-eligible-cost-annex",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.response.eligible-emergency-cost",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-20",
+        "end": "2003-07-20",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 104,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, portugal column"
+        }
+      ],
+      "notes": "Odhad v příloze. Pro Portugalsko hlavní text posouzení uvádí jinou hodnotu."
+    },
+    {
+      "id": "eusf-application-2003-portugal-later-listed-damage",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-20",
+        "end": "2003-07-20",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1228,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "PRT, corresponding 2002 or 2003 disaster intervention, Portugalsko"
+        }
+      ],
+      "notes": "Retrospektivní přehled Komise. Pro Etnu uvádí 894 mil. EUR oproti 849 mil. v dobovém posouzení."
+    },
+    {
+      "id": "eusf-application-2003-portugal-decision-signed-and-grant",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.signed-grant-decision.amount",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-17",
+        "end": "2003-11-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 48.539,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, portugal column"
+        }
+      ],
+      "notes": "Datum podpisu rozhodnutí Komise. Pro Itálii a Prestige zpráva uvádí samostatnou dohodu v procesu podpisu."
+    },
+    {
+      "id": "eusf-application-2003-france-first-damage",
+      "record_set": "eusf-application-2003-france",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Jihovýchod Francie a Korsika",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-02",
+        "end": "2003-07-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-07-02",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, france column"
+        }
+      ],
+      "notes": "První škoda uvedená pro tuto žádost. Datum nekóduje dobu trvání události."
+    },
+    {
+      "id": "eusf-application-2003-france-hazard",
+      "record_set": "eusf-application-2003-france",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Jihovýchod Francie a Korsika",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.hazard-category",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-02",
+        "end": "2003-07-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "forest-fires",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, france column"
+        }
+      ]
+    },
+    {
+      "id": "eusf-application-2003-france-application",
+      "record_set": "eusf-application-2003-france",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Jihovýchod Francie a Korsika",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-registration-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-10",
+        "end": "2003-09-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-09-10",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, france column"
+        }
+      ],
+      "notes": "Registrace počáteční žádosti u Komise."
+    },
+    {
+      "id": "eusf-application-2003-france-eligibility-category",
+      "record_set": "eusf-application-2003-france",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Jihovýchod Francie a Korsika",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.category.as-listed-in-annex",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-10",
+        "end": "2003-09-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "regional",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, france column"
+        }
+      ],
+      "notes": "Kategorie v příloze Komise. Rozsah území odpovídá jednotlivé žádosti."
+    },
+    {
+      "id": "eusf-application-2003-france-status-in-first-annual-report",
+      "record_set": "eusf-application-2003-france",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Jihovýchod Francie a Korsika",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-status.as-reported",
+      "period": {
+        "kind": "event",
+        "start": "2004-05-26",
+        "end": "2004-05-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "rejection-proposed",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, france column"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        }
+      ],
+      "notes": "Stav popsaný ve zprávě COM(2004) 397. Návrhové stavy a již podepsané rozhodnutí mají různé hodnoty."
+    },
+    {
+      "id": "eusf-application-2003-france-damage-annex",
+      "record_set": "eusf-application-2003-france",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Jihovýchod Francie a Korsika",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-02",
+        "end": "2003-07-02",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 531,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, france column"
+        }
+      ],
+      "notes": "Verze přílohy zprávy COM(2004) 397. Odhady z různých verzí se nesčítají."
+    },
+    {
+      "id": "eusf-application-2003-spain-portugal-border-first-damage",
+      "record_set": "eusf-application-2003-spain-portugal-border",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko u portugalské hranice",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-01",
+        "end": "2003-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-08-01",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, spain-portugal-border column"
+        }
+      ],
+      "notes": "První škoda uvedená pro tuto žádost. Datum nekóduje dobu trvání události."
+    },
+    {
+      "id": "eusf-application-2003-spain-portugal-border-hazard",
+      "record_set": "eusf-application-2003-spain-portugal-border",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko u portugalské hranice",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.hazard-category",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-01",
+        "end": "2003-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "forest-fires",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, spain-portugal-border column"
+        }
+      ]
+    },
+    {
+      "id": "eusf-application-2003-spain-portugal-border-application",
+      "record_set": "eusf-application-2003-spain-portugal-border",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko u portugalské hranice",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-registration-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-10-01",
+        "end": "2003-10-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-10-01",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, spain-portugal-border column"
+        }
+      ],
+      "notes": "Registrace počáteční žádosti u Komise."
+    },
+    {
+      "id": "eusf-application-2003-spain-portugal-border-eligibility-category",
+      "record_set": "eusf-application-2003-spain-portugal-border",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko u portugalské hranice",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.category.as-listed-in-annex",
+      "period": {
+        "kind": "event",
+        "start": "2003-10-01",
+        "end": "2003-10-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "neighbouring-country",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, spain-portugal-border column"
+        }
+      ],
+      "notes": "Příloha uvádí přehodnocení podle kritéria sousední země. Původní žádost vycházela z kritéria mimořádné regionální katastrofy."
+    },
+    {
+      "id": "eusf-application-2003-spain-portugal-border-status-in-first-annual-report",
+      "record_set": "eusf-application-2003-spain-portugal-border",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko u portugalské hranice",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-status.as-reported",
+      "period": {
+        "kind": "event",
+        "start": "2004-05-26",
+        "end": "2004-05-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "partial-acceptance-proposed",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, spain-portugal-border column"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        }
+      ],
+      "notes": "Stav popsaný ve zprávě COM(2004) 397. Návrhové stavy a již podepsané rozhodnutí mají různé hodnoty."
+    },
+    {
+      "id": "eusf-application-2003-spain-portugal-border-damage-annex",
+      "record_set": "eusf-application-2003-spain-portugal-border",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko u portugalské hranice",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-01",
+        "end": "2003-08-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 53.2,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, spain-portugal-border column"
+        }
+      ],
+      "notes": "Verze přílohy zprávy COM(2004) 397. Odhady z různých verzí se nesčítají."
+    },
+    {
+      "id": "eusf-application-2003-spain-portugal-border-eligible-cost-annex",
+      "record_set": "eusf-application-2003-spain-portugal-border",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko u portugalské hranice",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.response.eligible-emergency-cost",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-01",
+        "end": "2003-08-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 29.2,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, spain-portugal-border column"
+        }
+      ],
+      "notes": "Odhad v příloze. Pro Portugalsko hlavní text posouzení uvádí jinou hodnotu."
+    },
+    {
+      "id": "eusf-application-2003-spain-portugal-border-later-listed-damage",
+      "record_set": "eusf-application-2003-spain-portugal-border",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko u portugalské hranice",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-01",
+        "end": "2003-08-01",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 53,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "ESP, corresponding 2002 or 2003 disaster intervention, Španělsko u portugalské hranice"
+        }
+      ],
+      "notes": "Retrospektivní přehled Komise. Pro Etnu uvádí 894 mil. EUR oproti 849 mil. v dobovém posouzení."
+    },
+    {
+      "id": "eusf-application-2003-spain-portugal-border-2004-march-proposed-grant",
+      "record_set": "eusf-application-2003-spain-portugal-border",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko u portugalské hranice",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.commission-proposal.amount",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-09",
+        "end": "2004-03-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1.331,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, spain-portugal-border column"
+        }
+      ],
+      "notes": "Částka z řádku pro rozhodnutí Komise z 9. března 2004. Pozdější seznam potvrzuje intervenci v zaokrouhlené výši. Přesný den platby zde doložen není."
+    },
+    {
+      "id": "eusf-application-2003-malta-first-damage",
+      "record_set": "eusf-application-2003-malta",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-15",
+        "end": "2003-09-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-09-15",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, malta column"
+        }
+      ],
+      "notes": "První škoda uvedená pro tuto žádost. Datum nekóduje dobu trvání události."
+    },
+    {
+      "id": "eusf-application-2003-malta-hazard",
+      "record_set": "eusf-application-2003-malta",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.hazard-category",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-15",
+        "end": "2003-09-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "storm-and-flood",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, malta column"
+        }
+      ]
+    },
+    {
+      "id": "eusf-application-2003-malta-application",
+      "record_set": "eusf-application-2003-malta",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.application-registration-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-10",
+        "end": "2003-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-11-10",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, malta column"
+        }
+      ],
+      "notes": "Registrace počáteční žádosti u Komise."
+    },
+    {
+      "id": "eusf-application-2003-malta-eligibility-category",
+      "record_set": "eusf-application-2003-malta",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.category.as-listed-in-annex",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-10",
+        "end": "2003-11-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "major",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, malta column"
+        }
+      ],
+      "notes": "Kategorie v příloze Komise. Rozsah území odpovídá jednotlivé žádosti."
+    },
+    {
+      "id": "eusf-application-2003-malta-status-in-first-annual-report",
+      "record_set": "eusf-application-2003-malta",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.application-status.as-reported",
+      "period": {
+        "kind": "event",
+        "start": "2004-05-26",
+        "end": "2004-05-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "acceptance-proposed",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, malta column"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        }
+      ],
+      "notes": "Stav popsaný ve zprávě COM(2004) 397. Návrhové stavy a již podepsané rozhodnutí mají různé hodnoty."
+    },
+    {
+      "id": "eusf-application-2003-malta-damage-annex",
+      "record_set": "eusf-application-2003-malta",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-15",
+        "end": "2003-09-15",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 30,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, malta column"
+        }
+      ],
+      "notes": "Verze přílohy zprávy COM(2004) 397. Odhady z různých verzí se nesčítají."
+    },
+    {
+      "id": "eusf-application-2003-malta-eligible-cost-annex",
+      "record_set": "eusf-application-2003-malta",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.response.eligible-emergency-cost",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-15",
+        "end": "2003-09-15",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 11,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, malta column"
+        }
+      ],
+      "notes": "Odhad v příloze. Pro Portugalsko hlavní text posouzení uvádí jinou hodnotu."
+    },
+    {
+      "id": "eusf-application-2003-malta-later-listed-damage",
+      "record_set": "eusf-application-2003-malta",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-15",
+        "end": "2003-09-15",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 30,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-interventions-2026",
+          "locator": "MLT, corresponding 2002 or 2003 disaster intervention, Malta"
+        }
+      ],
+      "notes": "Retrospektivní přehled Komise. Pro Etnu uvádí 894 mil. EUR oproti 849 mil. v dobovém posouzení."
+    },
+    {
+      "id": "eusf-application-2003-malta-2004-march-proposed-grant",
+      "record_set": "eusf-application-2003-malta",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.commission-proposal.amount",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-09",
+        "end": "2004-03-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 0.961,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, malta column"
+        }
+      ],
+      "notes": "Částka z řádku pro rozhodnutí Komise z 9. března 2004. Pozdější seznam potvrzuje intervenci v zaokrouhlené výši. Přesný den platby zde doložen není."
+    },
+    {
+      "id": "eusf-application-2003-friuli-venezia-giulia-first-damage",
+      "record_set": "eusf-application-2003-friuli-venezia-giulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Furlansko-Julské Benátsko",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.first-recorded-damage-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-29",
+        "end": "2003-08-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-08-29",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, friuli-venezia-giulia column"
+        }
+      ],
+      "notes": "První škoda uvedená pro tuto žádost. Datum nekóduje dobu trvání události."
+    },
+    {
+      "id": "eusf-application-2003-friuli-venezia-giulia-hazard",
+      "record_set": "eusf-application-2003-friuli-venezia-giulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Furlansko-Julské Benátsko",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.hazard-category",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-29",
+        "end": "2003-08-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "flood",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, friuli-venezia-giulia column"
+        }
+      ]
+    },
+    {
+      "id": "eusf-application-2003-friuli-venezia-giulia-application",
+      "record_set": "eusf-application-2003-friuli-venezia-giulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Furlansko-Julské Benátsko",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-registration-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-06",
+        "end": "2003-11-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-11-06",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, friuli-venezia-giulia column"
+        }
+      ],
+      "notes": "Registrace počáteční žádosti u Komise."
+    },
+    {
+      "id": "eusf-application-2003-friuli-venezia-giulia-eligibility-category",
+      "record_set": "eusf-application-2003-friuli-venezia-giulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Furlansko-Julské Benátsko",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.category.as-listed-in-annex",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-06",
+        "end": "2003-11-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "regional",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, friuli-venezia-giulia column"
+        }
+      ],
+      "notes": "Kategorie v příloze Komise. Rozsah území odpovídá jednotlivé žádosti."
+    },
+    {
+      "id": "eusf-application-2003-friuli-venezia-giulia-status-in-first-annual-report",
+      "record_set": "eusf-application-2003-friuli-venezia-giulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Furlansko-Julské Benátsko",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.application-status.as-reported",
+      "period": {
+        "kind": "event",
+        "start": "2004-05-26",
+        "end": "2004-05-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "rejection-proposed",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, friuli-venezia-giulia column"
+        },
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 10–13, assessment, amending budget and grant decisions"
+        }
+      ],
+      "notes": "Stav popsaný ve zprávě COM(2004) 397. Návrhové stavy a již podepsané rozhodnutí mají různé hodnoty."
+    },
+    {
+      "id": "eusf-application-2003-friuli-venezia-giulia-damage-annex",
+      "record_set": "eusf-application-2003-friuli-venezia-giulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Furlansko-Julské Benátsko",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-29",
+        "end": "2003-08-29",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 525,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, friuli-venezia-giulia column"
+        }
+      ],
+      "notes": "Verze přílohy zprávy COM(2004) 397. Odhady z různých verzí se nesčítají."
+    },
+    {
+      "id": "eusf-application-2003-friuli-venezia-giulia-eligible-cost-annex",
+      "record_set": "eusf-application-2003-friuli-venezia-giulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Furlansko-Julské Benátsko",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.response.eligible-emergency-cost",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-29",
+        "end": "2003-08-29",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 136,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Annex 2, p. 29, European Union Solidarity Fund applications in 2003, friuli-venezia-giulia column"
+        }
+      ],
+      "notes": "Odhad v příloze. Pro Portugalsko hlavní text posouzení uvádí jinou hodnotu."
+    },
+    {
+      "id": "eusf-application-2003-molise-apulia-population",
+      "record_set": "eusf-application-2003-molise-apulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Molise a Apulie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.area.population",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-31",
+        "end": "2002-10-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 243000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, molise-apulia"
+        }
+      ],
+      "notes": "Obyvatelstvo vymezeného území. Komise uvádí, že většina byla přímo zasažena."
+    },
+    {
+      "id": "eusf-application-2003-molise-apulia-campobasso",
+      "record_set": "eusf-application-2003-molise-apulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Molise a Apulie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.area.campobasso-municipalities",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-31",
+        "end": "2002-10-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 65,
+      "unit": "municipalities",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, molise-apulia"
+        }
+      ],
+      "notes": "Obce v provincii Campobasso v regionu Molise."
+    },
+    {
+      "id": "eusf-application-2003-molise-apulia-foggia",
+      "record_set": "eusf-application-2003-molise-apulia",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Molise a Apulie",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.area.foggia-municipalities",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-31",
+        "end": "2002-10-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 14,
+      "unit": "municipalities",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, molise-apulia"
+        }
+      ],
+      "notes": "Obce v provincii Foggia v regionu Apulie."
+    },
+    {
+      "id": "eusf-application-2003-etna-population",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.area.population",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1069000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, etna"
+        }
+      ],
+      "notes": "Obyvatelstvo provincie Catania."
+    },
+    {
+      "id": "eusf-application-2003-etna-affected-people",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.people.directly-affected",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 920000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, etna"
+        }
+      ],
+      "notes": "Přímo zasažení obyvatelé provincie Catania podle žádosti."
+    },
+    {
+      "id": "eusf-application-2003-etna-severely-affected-people",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.people.in-severely-damaged-municipalities",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 160000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, etna"
+        }
+      ],
+      "notes": "Obyvatelé čtrnácti obcí se závažným zasažením zemětřeseními a lávou."
+    },
+    {
+      "id": "eusf-application-2003-etna-severely-affected-municipalities",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.area.severely-damaged-municipalities",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 14,
+      "unit": "municipalities",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, etna"
+        }
+      ],
+      "notes": "Počet obcí se závažnými škodami."
+    },
+    {
+      "id": "eusf-application-2003-etna-unsafe-dwellings",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.housing.unsafe-dwellings.threshold",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3000,
+      "unit": "dwellings",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, etna"
+        }
+      ],
+      "notes": "Komise uvádí více než 3 000 obydlí označených za nebezpečná."
+    },
+    {
+      "id": "eusf-application-2003-etna-property-and-infrastructure",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.damage.property-buildings-and-infrastructure",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 590,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, etna"
+        }
+      ],
+      "notes": "Odhad přímé škody na majetku, veřejných budovách a infrastruktuře dotčených obcí."
+    },
+    {
+      "id": "eusf-application-2003-etna-agriculture-loss",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.economy.seasonal-agricultural-loss",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 50,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, etna"
+        }
+      ],
+      "notes": "Odhad ztrát zemědělství v aktuální sezóně z hodnocení žádosti."
+    },
+    {
+      "id": "eusf-application-2003-etna-tourist-reservations",
+      "record_set": "eusf-application-2003-etna",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Etna a provincie Catania",
+        "mapping": "source-narrower"
+      },
+      "metric": "disaster.eusf.economy.tourist-booking-decline.ceiling",
+      "period": {
+        "kind": "event",
+        "start": "2002-10-26",
+        "end": "2002-10-26",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 80,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, etna"
+        }
+      ],
+      "notes": "Uvedený horní rozsah propadu rezervací do 80 procent."
+    },
+    {
+      "id": "eusf-application-2003-portugal-fatalities",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.people.fatalities",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-20",
+        "end": "2003-07-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 18,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, portugal"
+        }
+      ],
+      "notes": "Počet zemřelých v době posouzení Komise."
+    },
+    {
+      "id": "eusf-application-2003-portugal-forest-area",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.land.forest-area-destroyed",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-20",
+        "end": "2003-07-20",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 270000,
+      "unit": "hectares",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, portugal"
+        }
+      ],
+      "notes": "Odhad zničené plochy lesů."
+    },
+    {
+      "id": "eusf-application-2003-portugal-farm-area",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.land.agricultural-area-destroyed",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-20",
+        "end": "2003-07-20",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 25000,
+      "unit": "hectares",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, portugal"
+        }
+      ],
+      "notes": "Odhad zničené plochy zemědělské půdy."
+    },
+    {
+      "id": "eusf-application-2003-portugal-earnings",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.people.with-lost-earnings",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-20",
+        "end": "2003-07-20",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 45000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, portugal"
+        }
+      ],
+      "notes": "Odhad počtu osob se ztrátou zisku či mzdy."
+    },
+    {
+      "id": "eusf-application-2003-portugal-assessment-damage",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.damage.direct-total",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-20",
+        "end": "2003-07-20",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 946.489,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, portugal"
+        }
+      ],
+      "notes": "Původní přesný odhad posouzení Komise v hlavním textu. Příloha a pozdější přehled uvádějí 1 228 mil. EUR."
+    },
+    {
+      "id": "eusf-application-2003-portugal-assessment-eligible-cost",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.response.eligible-emergency-cost",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-20",
+        "end": "2003-07-20",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 79.579,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, portugal"
+        }
+      ],
+      "notes": "Částka v hlavním textu posouzení Komise. V příloze jsou způsobilé náklady 104 mil. EUR."
+    },
+    {
+      "id": "eusf-application-2003-portugal-major-threshold",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.major-threshold.amount",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-20",
+        "end": "2003-07-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 718.12,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, pp. 11–12, individual assessment, portugal"
+        }
+      ],
+      "notes": "Tehdejší národní hranice pro závažnou katastrofu uvedená jako 0,6 procenta HND."
+    },
+    {
+      "id": "eusf-amending-budget-5-2003-adopted-amount",
+      "record_set": "eusf-amending-budget-5-2003",
+      "subject": {
+        "kind": "organization",
+        "id": "EU",
+        "source_label": "European Communities",
+        "mapping": "exact"
+      },
+      "metric": "disaster.finance.eusf.amending-budget-approved-grants",
+      "period": {
+        "kind": "event",
+        "start": "2003-10-08",
+        "end": "2003-10-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 104.789,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, p. 12, table and paragraph after it"
+        }
+      ],
+      "notes": "Evropský parlament schválil opravný rozpočet. Součet čtyř částek 30,826 + 16,798 + 8,626 + 48,539 = 104,789 mil. EUR."
+    },
+    {
+      "id": "eusf-application-2003-portugal-signed-agreement",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.implementation-agreement-signed",
+      "period": {
+        "kind": "event",
+        "start": "2003-11-17",
+        "end": "2003-11-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-11-17",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, p. 12, table and paragraph after it"
+        }
+      ],
+      "notes": "V Bruselu dohodu podepsali zástupci Komise a Portugalska."
+    },
+    {
+      "id": "eusf-application-2003-portugal-paid-in-full",
+      "record_set": "eusf-application-2003-portugal",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalsko",
+        "mapping": "exact"
+      },
+      "metric": "disaster.eusf.paid-grant",
+      "period": {
+        "kind": "interval",
+        "start": "2003-11-17",
+        "end": "2003-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 48.539,
+      "unit": "EUR_millions_current",
+      "citations": [
+        {
+          "source_id": "eusf-annual-2002-2003",
+          "locator": "Part 1 §2, p. 12, table and paragraph after it"
+        }
+      ],
+      "notes": "Zpráva potvrzuje plné vyplacení v následujících dnech po podpisu. Časové rozmezí vyjadřuje doložené pořadí a účetní rok, přesný den převodu zpráva neuvádí."
+    }
+  ],
+  "open_questions": [
+    "Dohledat přesná data a výši vyplacení z uzavíracích zpráv, zejména u obou italských případů a Prestige.",
+    "Pro Etnu a Portugalsko mají publikace odlišné hodnoty škod. Ponechat je jako samostatné verze.",
+    "Doplnit srovnatelné místní časové řady výkonu a obnovy. Případy Fondu solidarity podléhají výběru podle žádostí a způsobilosti a nemají jmenovatele pro výpočet četnosti."
+  ]
+}
