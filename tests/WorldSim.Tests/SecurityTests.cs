@@ -134,6 +134,84 @@ public sealed class SecurityTests
     }
 
     [Fact]
+    public void TradePanelAdoptionAndLateComplianceWithdrawTheRestrictionAndReconcileCosts()
+    {
+        var scenario = StrategicFixture();
+        var directory = Directory.CreateTempSubdirectory("worldsim-trade-adjudication-");
+        var path = Path.Combine(directory.FullName, "world.db");
+        try
+        {
+            using var store = new SqliteRunStore(path);
+            var runner = new WorldRunner(scenario, store, TimeProvider.System);
+            var request = new DateOnly(2000, 1, 3);
+            void Until(DateOnly date)
+            {
+                while (runner.Current.World.Date < date)
+                    runner.Execute(new(Guid.NewGuid(), "step", null));
+            }
+            TradeCaseState Case() => runner.Current.World.Security!.TradeCases!.Value.Single(item => item.CaseId == "valley-export-limit");
+            WorldCommand Order(string kind, string country) =>
+                new(Guid.NewGuid(), kind, null, Trade: new(country, "valley-export-limit", runner.Current.World.Revision));
+
+            Until(request);
+            runner.Execute(Order("trade-request", "LYD"));
+            Assert.Throws<InvalidOperationException>(() => runner.Execute(Order("trade-panel", "LYD")));
+            Until(request.AddDays(11));
+            runner.Execute(Order("trade-panel", "LYD"));
+            Assert.Null(Case().Panel);
+            Until(new(2000, 1, 21));
+            Assert.Equal(new DateOnly(2000, 1, 21), Case().Panel!.EstablishedOn);
+            Assert.Throws<InvalidOperationException>(() => runner.Execute(Order("trade-implement", "ARV")));
+            Until(new(2000, 1, 31));
+            Assert.Equal(new DateOnly(2000, 1, 31), Case().Panel!.ReportedOn);
+            Assert.Null(Case().Panel!.AdoptedOn);
+            Until(new(2000, 2, 20));
+            Assert.Equal(new DateOnly(2000, 2, 20), Case().Panel!.AdoptedOn);
+            Assert.Equal(new DateOnly(2000, 2, 26), Case().Panel!.ImplementationDueOn);
+            Assert.Throws<InvalidOperationException>(() => runner.Execute(Order("trade-implement", "LYD")));
+            Until(new(2000, 2, 27));
+            Assert.Contains(runner.Events(runner.Current.World.Date), item => item.Type == "trade_panel_overdue");
+            var order = Order("trade-implement", "ARV");
+            var result = runner.Execute(order);
+            var reopened = new WorldRunner(scenario, store, TimeProvider.System);
+            Assert.Equal(result, reopened.Execute(order));
+            Assert.Equal(result.Date, reopened.Current.World.Security!.TradeCases!.Value.Single().Panel!.ImplementationOrderedOn);
+            Assert.Null(Case().Panel!.ImplementedOn);
+            runner = reopened;
+            Until(new(2000, 2, 28));
+            Assert.Equal(runner.Current.World.Date, Case().Panel!.ImplementedOn);
+            Assert.Equal(Case().Panel!.ImplementedOn, Case().Panel!.ClosedOn);
+            Assert.Equal(Case().Panel!.ImplementedOn, Assert.Single(runner.Current.World.Security!.Sanctions!.Value).EndedOn);
+            Assert.Contains(runner.Events(runner.Current.World.Date), item => item.Type == "sanction_ended" &&
+                item.CauseId == "trade_panel_implemented-valley-export-limit");
+            Until(new(2000, 3, 1));
+            var world = runner.Current.World;
+            var impact = Assert.Single(world.Security!.TradeImpacts!.Value);
+            var flow = Assert.Single(world.FoodMarket!.Flows);
+            Assert.Equal(55 * (29 - 0.4 * 27) / 29, flow.Capacity, 8);
+            Assert.Equal(flow.Capacity, impact.Capacity, 8);
+            Assert.Equal(flow.Delivered, impact.Delivered, 8);
+            Assert.Equal(55, impact.CapacityWithoutRestriction, 8);
+            Assert.True(impact.DeliveredWithoutRestriction > impact.Delivered);
+            Assert.Equal((impact.DeliveredWithoutRestriction - impact.Delivered) * scenario.FoodMarket!.ReferencePriceUsd,
+                impact.LostExportReceiptsUsd, 8);
+            Assert.Equal(impact.LostExportReceiptsUsd * 0.25, impact.ExtraReplacementCostUsd, 8);
+            Assert.Equal(15, Assert.Single(world.Security.FoodAid!.Value).Deliveries.Last().Units, 8);
+            var april = new DateOnly(2000, 4, 1);
+            Until(april);
+            var afterRemoval = Assert.Single(runner.Current.World.Security!.TradeImpacts!.Value);
+            Assert.Equal(55, afterRemoval.Capacity, 8);
+            Assert.Equal(0, afterRemoval.ExtraReplacementCostUsd, 8);
+        }
+        finally
+        {
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, DefaultTimeout = 5 }.ToString());
+            SqliteConnection.ClearPool(connection);
+            directory.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void MigrationBalancesResidentsAndSurvivesAStoreRestart()
     {
         var scenario = StrategicFixture();

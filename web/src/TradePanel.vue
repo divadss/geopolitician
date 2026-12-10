@@ -9,12 +9,15 @@ const props = defineProps<{
 const emit = defineEmits<{ updated: []; country: [id: string, name: string] }>()
 const pending = ref(false)
 const error = ref('')
+const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
+const dollars = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 })
 const labels: Record<TradeAction, string> = {
   'trade-request': 'Request consultations',
   'trade-reply': 'Reply to the request',
   'trade-talk': 'Begin consultations',
   'trade-agree': 'Confirm settlement',
   'trade-panel': 'Request a panel',
+  'trade-implement': 'Implement the finding',
 }
 
 async function submit(kind: TradeAction, caseId: string) {
@@ -49,7 +52,7 @@ async function submit(kind: TradeAction, caseId: string) {
         <dd v-if="forum.source"><a :href="forum.source" target="_blank" rel="noopener noreferrer">Membership source</a></dd>
       </div>
     </dl>
-    <section v-for="item in docket.cases" :key="item.id" class="security-relation">
+    <section v-for="item in docket.cases" :key="item.id" class="security-relation" :aria-label="item.title">
       <h4>{{ item.title }}</h4>
       <p>{{ item.complainantName }} (complainant) · {{ item.respondentName }} (respondent)</p>
       <p v-if="item.historicalRequest">
@@ -59,6 +62,7 @@ async function submit(kind: TradeAction, caseId: string) {
       <p v-else>Simulated case</p>
       <dl v-if="item.progress">
         <div><dt>Consultations requested</dt><dd>{{ item.progress.requestedOn }}</dd></div>
+        <div><dt>Dispute duration</dt><dd>{{ numbers.format(item.elapsedDays ?? 0) }} days</dd></div>
         <div v-if="item.progress.repliedOn"><dt>Reply filed</dt><dd>{{ item.progress.repliedOn }}</dd></div>
         <div v-if="item.progress.talksOn"><dt>Consultations began</dt><dd>{{ item.progress.talksOn }}</dd></div>
         <div v-if="item.progress.complainantAgreedOn">
@@ -70,18 +74,46 @@ async function submit(kind: TradeAction, caseId: string) {
         <div v-if="item.progress.settledOn"><dt>Settled by agreement</dt><dd>{{ item.progress.settledOn }}</dd></div>
         <div v-else-if="item.progress.panelRequestedOn"><dt>Panel requested</dt><dd>{{ item.progress.panelRequestedOn }}</dd></div>
         <div v-else><dt>Earliest panel request under current status</dt><dd>{{ item.progress.panelEligibleOn }}</dd></div>
+        <template v-if="item.progress.panel">
+          <div><dt>Panel established</dt><dd>{{ item.progress.panel.establishedOn }}</dd></div>
+          <div v-if="item.progress.panel.reportedOn">
+            <dt>Report circulated</dt><dd>{{ item.progress.panel.reportedOn }} · {{ item.progress.panel.finding }}</dd>
+          </div>
+          <div v-if="item.progress.panel.adoptedOn"><dt>Report adopted</dt><dd>{{ item.progress.panel.adoptedOn }}</dd></div>
+          <div v-if="item.progress.panel.implementationDueOn">
+            <dt>Implementation due</dt>
+            <dd>{{ item.progress.panel.implementationDueOn }}<template v-if="item.implementationOverdue"> · Overdue</template></dd>
+          </div>
+          <div v-if="item.progress.panel.implementationOrderedOn && !item.progress.panel.implementedOn">
+            <dt>Implementation ordered</dt><dd>{{ item.progress.panel.implementationOrderedOn }}</dd>
+          </div>
+          <div v-if="item.progress.panel.implementedOn">
+            <dt>Measure withdrawn</dt><dd>{{ item.progress.panel.implementedOn }}</dd>
+          </div>
+          <div v-if="item.progress.panel.closedOn"><dt>Case closed</dt><dd>{{ item.progress.panel.closedOn }}</dd></div>
+        </template>
       </dl>
       <p v-else-if="!item.standing">Both governments need current membership to request consultations.</p>
       <p v-else>Awaiting a request for consultations.</p>
+      <details v-if="item.impact">
+        <summary>Monthly trade impact</summary>
+        <p>{{ item.impact.month.slice(0, 7) }} · {{ item.respondentName }} → {{ item.complainantName }}</p>
+        <dl>
+          <div><dt>Route capacity</dt><dd>{{ numbers.format(item.impact.capacity) }} / {{ numbers.format(item.impact.capacityWithoutRestriction) }} units without the measure</dd></div>
+          <div><dt>Delivered</dt><dd>{{ numbers.format(item.impact.delivered) }} / {{ numbers.format(item.impact.deliveredWithoutRestriction) }} units without the measure</dd></div>
+          <div><dt>Estimated export receipts forgone</dt><dd>{{ dollars.format(item.impact.lostExportReceiptsUsd) }}</dd></div>
+          <div><dt>Estimated extra cost to replace missing imports</dt><dd>{{ dollars.format(item.impact.extraReplacementCostUsd) }}</dd></div>
+        </dl>
+      </details>
       <fieldset v-if="item.actions.length" class="formation-orders" :disabled="!editable || pending">
         <legend>Available steps</legend>
         <button v-for="action in item.actions" :key="action" type="button" @click="submit(action, item.id)">{{ labels[action] }}</button>
       </fieldset>
       <button
-        v-if="!item.progress?.settledOn && !item.progress?.panelRequestedOn"
+        v-if="!item.progress?.settledOn && !item.progress?.panel?.closedOn"
         type="button" class="text-button" @click="emit('country', item.counterpartId, item.counterpart)"
       >
-        Open {{ item.counterpart }} diplomacy
+        View {{ item.counterpart }} trade cases
       </button>
     </section>
     <template v-if="docket.archive.length">

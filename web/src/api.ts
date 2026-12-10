@@ -636,7 +636,7 @@ export interface MilitaryService {
 }
 export interface DefenseAuthorization { id: string; approvedOn: string; effectiveMonth: string; reason: string; ceiling: number | null }
 export interface EscalationAssessment { risk: number; level: string; politicalCost: number; reason: string; change: number | null }
-export type TradeAction = 'trade-request' | 'trade-reply' | 'trade-talk' | 'trade-agree' | 'trade-panel'
+export type TradeAction = 'trade-request' | 'trade-reply' | 'trade-talk' | 'trade-agree' | 'trade-panel' | 'trade-implement'
 
 export interface TradeDocket {
   archive: { id: string; title: string; complainant: string; respondent: string; requestedOn: string;
@@ -645,9 +645,14 @@ export interface TradeDocket {
   cases: { id: string; title: string; forum: string; historicalRequest: boolean; source: string | null;
     complainant: string; complainantName: string; respondent: string; respondentName: string;
     counterpartId: string; counterpart: string; standing: boolean; actions: TradeAction[];
+    elapsedDays: number | null; implementationOverdue: boolean;
+    impact: { month: string; capacity: number; delivered: number; capacityWithoutRestriction: number;
+      deliveredWithoutRestriction: number; lostExportReceiptsUsd: number; extraReplacementCostUsd: number } | null;
     progress: { requestedOn: string; repliedOn: string | null; talksOn: string | null; panelEligibleOn: string;
       complainantAgreedOn: string | null; respondentAgreedOn: string | null; panelRequestedOn: string | null;
-      settledOn: string | null } | null }[]
+      settledOn: string | null; panel: { establishedOn: string; reportedOn: string | null; finding: string | null;
+        adoptedOn: string | null; implementationDueOn: string | null; implementationOrderedOn: string | null;
+        implementedOn: string | null; closedOn: string | null } | null } | null }[]
 }
 
 export type TerritorialTerm = 'ReturnControl' | 'Cede'

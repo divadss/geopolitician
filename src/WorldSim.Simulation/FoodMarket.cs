@@ -25,7 +25,8 @@ internal sealed class FoodMarket
     }
 
     public FoodSettlement Close(WorldState world, DateOnly month, bool shortfallEnabled,
-        CivilTransportNetwork.TerminalMonth? terminals = null, FoodAidAllocation[]? aid = null, double[]? stapleCapacities = null)
+        CivilTransportNetwork.TerminalMonth? terminals = null, FoodAidAllocation[]? aid = null, double[]? stapleCapacities = null,
+        bool recordTerminals = true)
     {
         var routes = stapleCapacities is null ? _routes :
             _routes.Select((route, index) => route with { Capacity = stapleCapacities[index] }).ToArray();
@@ -70,7 +71,7 @@ internal sealed class FoodMarket
             Allocate(routes, normalOffers, normalNeeds, normalImports, new double[count], terminals, record: false);
         }
 
-        var flows = Allocate(routes, offers, needs, imports, exports, terminals, record: true);
+        var flows = Allocate(routes, offers, needs, imports, exports, terminals, record: recordTerminals);
         var scarcity = needs.Sum() / totalDemand;
         var price = _definition.ReferencePriceUsd * (1 + 0.6 * scarcity);
         var supplies = new FoodSupply?[count];

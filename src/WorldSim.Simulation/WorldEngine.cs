@@ -471,6 +471,8 @@ public sealed class WorldEngine
         var currencies = CloseCurrencies(state, inflation);
         var settledCountries = countries.MoveToImmutable();
         var funded = conflict.State;
+        if (funded is not null && food is not null)
+            funded = _security!.MeasureTradeImpacts(funded, state, month, harvestShortfallEnabled, _foodMarket!, food.Market, terminals, aid.Regions);
         if (funded is not null && serviceSettlement is { } care)
             funded = ConflictImpacts.SettleTreatment(funded, care.Reports, _regionIndex);
         if (funded is not null) funded = _security!.SettleVitalBalances(funded, month, state.Migration);

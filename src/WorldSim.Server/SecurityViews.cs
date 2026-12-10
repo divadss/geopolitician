@@ -241,7 +241,7 @@ internal static class SecurityViews
         var ids = cases.Select(item => item.BodyId).ToHashSet(StringComparer.Ordinal);
         var bodies = (definition.VotingBodies ?? []).Where(body => ids.Contains(body.Id))
             .ToDictionary(body => body.Id, StringComparer.Ordinal);
-        string[] actions = ["trade-request", "trade-reply", "trade-talk", "trade-agree", "trade-panel"];
+        string[] actions = ["trade-request", "trade-reply", "trade-talk", "trade-agree", "trade-panel", "trade-implement"];
         return new
         {
             Forums = bodies.Values.Where(body => body.UseHistoricalMembership || cases.Any(item => item.BodyId == body.Id &&
@@ -267,6 +267,10 @@ internal static class SecurityViews
                         item.Id, item.Title, Forum = forum.Name, item.HistoricalRequest, item.Source, item.Complainant, item.Respondent,
                         ComplainantName = countries[item.Complainant], RespondentName = countries[item.Respondent],
                         CounterpartId = counterpart, Counterpart = countries[counterpart], Progress = progress, Standing = standing,
+                        ElapsedDays = progress is null ? (int?)null :
+                            (progress.Panel?.ClosedOn ?? progress.SettledOn ?? world.Date).DayNumber - progress.RequestedOn.DayNumber,
+                        Impact = security.TradeImpacts?.FirstOrDefault(row => row.CaseId == item.Id),
+                        ImplementationOverdue = progress?.Panel is { ImplementationDueOn: { } due, ClosedOn: null } && due < world.Date,
                         Actions = live && standing ? actions.Where(action => TradeCaseState.Allows(action, item, progress, country, world.Date)) : []
                     };
                 })

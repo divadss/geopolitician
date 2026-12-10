@@ -3,7 +3,21 @@ using System.Collections.Immutable;
 namespace WorldSim.Core;
 
 public sealed record TradeCaseDefinition(string Id, string Title, string BodyId, string Complainant, string Respondent,
-    DateOnly AvailableOn, bool HistoricalRequest = false, string? Source = null);
+    DateOnly AvailableOn, bool HistoricalRequest = false, string? Source = null, TradePanelDefinition? Panel = null);
+
+public sealed record TradePanelDefinition(int EstablishmentDays, int ReportDays, int AdoptionDays, string Finding,
+    string? RestrictionId = null, int? ImplementationDays = null, double? ReplacementPremium = null)
+{
+    public bool RequiresChange => RestrictionId is not null;
+}
+
+public sealed record TradePanelState(DateOnly EstablishedOn, DateOnly? ReportedOn = null, string? Finding = null,
+    DateOnly? AdoptedOn = null, DateOnly? ImplementationDueOn = null, DateOnly? ImplementationOrderedOn = null,
+    DateOnly? ImplementedOn = null, DateOnly? ClosedOn = null);
+
+public sealed record TradeImpact(string CaseId, DateOnly Month, double Capacity, double Delivered,
+    double CapacityWithoutRestriction, double DeliveredWithoutRestriction, double LostExportReceiptsUsd,
+    double ExtraReplacementCostUsd);
 
 public sealed record TradeMilestone(DateOnly On, string Title, string Source, string? Detail = null);
 
@@ -20,7 +34,7 @@ public sealed record TradeOrder(string CountryId, string CaseId, long ExpectedRe
 
 public sealed record TradeCaseState(string CaseId, DateOnly RequestedOn, DateOnly? RepliedOn = null,
     DateOnly? TalksOn = null, DateOnly? ComplainantAgreedOn = null, DateOnly? RespondentAgreedOn = null,
-    DateOnly? PanelRequestedOn = null)
+    DateOnly? PanelRequestedOn = null, TradePanelState? Panel = null)
 {
     public DateOnly? SettledOn => ComplainantAgreedOn is { } complainant && RespondentAgreedOn is { } respondent
         ? (complainant >= respondent ? complainant : respondent) : null;
@@ -42,9 +56,13 @@ public sealed record TradeCaseState(string CaseId, DateOnly RequestedOn, DateOnl
     public static bool Allows(string kind, TradeCaseDefinition definition, TradeCaseState? progress, string country, DateOnly date)
     {
         if (definition.AvailableOn > date || (country != definition.Complainant && country != definition.Respondent) ||
-            progress is { SettledOn: not null } or { PanelRequestedOn: not null })
+            progress is { SettledOn: not null })
             return false;
         var complainant = country == definition.Complainant;
+        if (kind == "trade-implement")
+            return !complainant && definition.Panel?.RequiresChange == true &&
+                progress?.Panel is { ImplementationDueOn: not null, ImplementationOrderedOn: null, ClosedOn: null };
+        if (progress?.PanelRequestedOn is not null) return false;
         return kind switch
         {
             "trade-request" => complainant && progress is null,

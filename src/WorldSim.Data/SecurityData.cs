@@ -141,7 +141,7 @@ internal static class SecurityData
         ValidateMediation(security);
         ValidateVoting(security, scenario.Start, governments);
         ValidateMembership(security, scenario.Start, governments);
-        ValidateTradeCases(security, governments);
+        ValidateTradeCases(security, governments, scenario.FoodMarket, regions);
         ValidateTradeArchive(security.TradeArchive ?? [], governments);
         ValidateAid(security, scenario.Start, regions);
         ValidateSanctions(security, scenario.Start, governments);
@@ -236,10 +236,12 @@ internal static class SecurityData
         }
     }
 
-    private static void ValidateTradeCases(SecurityDefinition security, HashSet<string> governments)
+    private static void ValidateTradeCases(SecurityDefinition security, HashSet<string> governments,
+        FoodMarketDefinition? market, Dictionary<string, string> owners)
     {
         var bodies = (security.VotingBodies ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var ids = new HashSet<string>(StringComparer.Ordinal);
+        var reviewed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in security.TradeCases ?? [])
         {
             if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id) || string.IsNullOrWhiteSpace(item.Title) ||
@@ -250,6 +252,25 @@ internal static class SecurityData
                     !body.Seats.Any(seat => seat.CountryId == item.Complainant && seat.IsHeld(item.AvailableOn)) ||
                     !body.Seats.Any(seat => seat.CountryId == item.Respondent && seat.IsHeld(item.AvailableOn))))
                 throw new InvalidDataException($"Invalid trade case {item.Id}.");
+            if (item.Panel is not { } panel) continue;
+            if (panel.EstablishmentDays is < 1 or > 90 || panel.ReportDays is < 1 or > 365 ||
+                panel.AdoptionDays is < 20 or > 60 || string.IsNullOrWhiteSpace(panel.Finding))
+                throw new InvalidDataException($"Invalid trade panel calendar for {item.Id}.");
+            if (panel.RestrictionId is not { } restrictionId)
+            {
+                if (panel.ImplementationDays is not null || panel.ReplacementPremium is not null)
+                    throw new InvalidDataException($"Trade panel {item.Id} has a remedy without a modeled restriction.");
+                continue;
+            }
+            var restriction = security.Sanctions?.FirstOrDefault(entry => entry.Id == restrictionId);
+            if (restriction is null || !reviewed.Add(restrictionId) || restriction.Issuer != item.Respondent ||
+                restriction.Target != item.Complainant || restriction.Instrument != SanctionInstrument.Staples ||
+                restriction.ProposalId is not null || restriction.BackedFrom > item.AvailableOn ||
+                panel.ImplementationDays is not (>= 1 and <= 450) ||
+                panel.ReplacementPremium is not { } premium || !Between(premium, 0, 5) ||
+                market?.Links.Any(link => owners.GetValueOrDefault(link.FromRegionId) == item.Respondent &&
+                    owners.GetValueOrDefault(link.ToRegionId) == item.Complainant) != true)
+                throw new InvalidDataException($"Invalid trade panel remedy for {item.Id}.");
         }
     }
 

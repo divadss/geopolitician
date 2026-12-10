@@ -14,6 +14,8 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         .ToLookup(item => item.DisputeId, StringComparer.Ordinal);
     private readonly InternationalVoting _voting = new(definition);
     private readonly TradeCaseCalendar? _trade = definition.TradeCases is { IsEmpty: false } ? new(definition) : null;
+    private readonly TradeImpactAccounting? _tradeImpacts = definition.TradeCases?.Any(item => item.Panel?.RestrictionId is not null) == true
+        ? new(scenario, definition) : null;
     private readonly OrganizationMembershipCalendar? _membership = definition.MembershipChanges is { IsEmpty: false }
         ? new(definition) : null;
     private readonly HumanitarianAid? _aid = definition.FoodAid is { IsEmpty: false } ? new(scenario, definition) : null;
@@ -147,6 +149,10 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         capacities = [.. market.Links.Select(link => link.MonthlyCapacity)];
         return _sanctions.Settle(security, month, capacities, out _, SanctionInstrument.Staples);
     }
+
+    public SecurityState MeasureTradeImpacts(SecurityState security, WorldState opening, DateOnly month, bool harvestShortfallEnabled,
+        FoodMarket market, FoodMarketState actual, CivilTransportNetwork.TerminalMonth? terminals, FoodAidAllocation[]? aid) =>
+        _tradeImpacts?.Close(security, opening, month, harvestShortfallEnabled, market, actual, _sanctions!, terminals, aid) ?? security;
 
     public WorldState OrderTrade(WorldState state, WorldCommand command) =>
         _trade?.Order(state, command) ?? throw new InvalidOperationException("This world has no trade consultations.");

@@ -29,7 +29,7 @@
         "id": "laboratory-trade-forum",
         "name": "Fictional trade forum",
         "source": "Fictional laboratory",
-        "seats": [{ "countryId": "ARV" }, { "countryId": "VES", "from": "2000-01-15" }]
+        "seats": [{ "countryId": "ARV" }, { "countryId": "LYD" }, { "countryId": "VES", "from": "2000-01-15" }]
       }
     ],
     "tradeCases": [
@@ -39,7 +39,24 @@
         "bodyId": "laboratory-trade-forum",
         "complainant": "VES",
         "respondent": "ARV",
-        "availableOn": "2000-01-03"
+        "availableOn": "2000-01-03",
+        "panel": {
+          "establishmentDays": 10, "reportDays": 35, "adoptionDays": 30,
+          "finding": "The evidence does not establish a breach of the laboratory forum's certification rules."
+        }
+      },
+      {
+        "id": "valley-export-limit",
+        "title": "Valley commercial staple restriction",
+        "bodyId": "laboratory-trade-forum",
+        "complainant": "LYD",
+        "respondent": "ARV",
+        "availableOn": "2000-01-03",
+        "panel": {
+          "establishmentDays": 7, "reportDays": 10, "adoptionDays": 20,
+          "finding": "The export limit exceeds the restrictions permitted by the laboratory forum. Withdraw the measure.",
+          "restrictionId": "commercial-staple-limit", "implementationDays": 6, "replacementPremium": 0.25
+        }
       }
     ],
     "defense": [

@@ -1426,13 +1426,13 @@ test('opens trade consultations and records both governments agreeing to a settl
   await docket.getByRole('button', { name: 'Request consultations' }).click()
   await expect(docket.getByText('Consultations requested', { exact: true })).toBeVisible()
   await expect(docket.getByRole('button', { name: 'Request a panel' })).toHaveCount(0)
-  await docket.getByRole('button', { name: 'Open Arvenia diplomacy' }).click()
+  await docket.getByRole('button', { name: 'View Arvenia trade cases' }).click()
   await docket.getByRole('button', { name: 'Reply to the request' }).click()
   await docket.getByRole('button', { name: 'Begin consultations' }).click()
   await docket.getByRole('button', { name: 'Confirm settlement' }).click()
   await expect(docket.getByText('Arvenia confirmed settlement', { exact: true })).toBeVisible()
   await expect(docket.getByText('Settled by agreement', { exact: true })).toHaveCount(0)
-  await docket.getByRole('button', { name: 'Open Vesper diplomacy' }).click()
+  await docket.getByRole('button', { name: 'View Vesper trade cases' }).click()
   await docket.getByRole('button', { name: 'Confirm settlement' }).click()
   await expect(docket.getByText('Settled by agreement', { exact: true })).toBeVisible()
   const archived = await (await request.get('/api/v1/worlds/m4-laboratory/security?territory=VES&date=2000-01-01')).json()
@@ -1491,5 +1491,44 @@ test('shows settled migration and reconciles arrival and departure totals', asyn
   if (snapshot.migrationRoutes[0].moved > 0) {
     await details.getByRole('button', { name: 'View dispatch' }).click()
     await expect(page.getByText('Residents relocate', { exact: true })).toBeVisible()
+  }
+})
+
+test('takes a trade panel from a request to an adopted finding', async ({ request, page }) => {
+  test.setTimeout(60_000)
+  const world = '/api/v1/worlds/m4-laboratory'
+  const advance = async kind => {
+    const response = await request.post(world + '/commands', { data: { id: randomUUID(), kind } })
+    expect(response.ok()).toBeTruthy()
+    return (await response.json()).date
+  }
+  let { date } = await (await request.get(world)).json()
+  while (date < '2000-01-03') date = await advance('step')
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('LYD')
+  await page.getByRole('button', { name: 'Diplomacy', exact: true }).click()
+  const docket = page.getByRole('region', { name: 'Valley commercial staple restriction' })
+  await docket.getByRole('button', { name: 'Request consultations' }).click()
+  await expect(docket.getByText('Consultations requested', { exact: true })).toBeVisible()
+  const earliest = await docket.getByText('Earliest panel request under current status').locator('..').locator('dd').textContent()
+  while (date < earliest) date = await advance('step')
+  await docket.getByRole('button', { name: 'Request a panel' }).click()
+  await expect(docket.getByText('Panel requested', { exact: true })).toBeVisible()
+  await expect(docket.getByText('Report circulated', { exact: true })).toHaveCount(0)
+  for (let day = 0; day < 37; day++) date = await advance('step')
+  await expect(docket.getByText('Report adopted', { exact: true })).toBeVisible()
+  await expect(docket.getByRole('button', { name: 'Implement the finding' })).toHaveCount(0)
+  await docket.getByText('Monthly trade impact', { exact: true }).click()
+  await expect(docket.getByText('Estimated export receipts forgone')).toBeVisible()
+  if (date < '2000-03-01') {
+    await docket.getByRole('button', { name: 'View Arvenia trade cases' }).click()
+    await docket.getByRole('button', { name: 'Implement the finding' }).click()
+    await expect(docket.getByText('Implementation ordered', { exact: true })).toBeVisible()
+    await advance('step')
+    await expect(docket.getByText('Measure withdrawn', { exact: true })).toBeVisible()
+  } else {
+    await expect(docket.getByText('Case closed', { exact: true })).toBeVisible()
+    await expect(docket.getByText('Measure withdrawn', { exact: true })).toHaveCount(0)
   }
 })

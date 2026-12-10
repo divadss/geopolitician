@@ -6,6 +6,9 @@ namespace WorldSim.Simulation;
 internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySanction> definitions)
 {
     private readonly Dictionary<string, EnergySanction> _definitions = definitions.ToDictionary(item => item.Id, StringComparer.Ordinal);
+    private readonly Dictionary<string, string> _tradeCases = (scenario.Security?.TradeCases ?? [])
+        .Where(item => item.Panel?.RestrictionId is not null)
+        .ToDictionary(item => item.Panel!.RestrictionId!, item => item.Id, StringComparer.Ordinal);
     private readonly (string From, string To)[] _owners = Routes(scenario);
     private readonly (string From, string To)[] _stapleOwners = StapleRoutes(scenario);
 
@@ -24,7 +27,7 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
     }
 
     public SecurityState Settle(SecurityState security, DateOnly month, double[] flows, out string?[]? routeCauses,
-        SanctionInstrument instrument = SanctionInstrument.Energy)
+        SanctionInstrument instrument = SanctionInstrument.Energy, string? excluding = null)
     {
         routeCauses = null;
         if (security.Sanctions is not { IsEmpty: false } records) return security;
@@ -32,7 +35,7 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
         var origins = new string?[flows.Length];
         var owners = instrument == SanctionInstrument.Staples ? _stapleOwners : _owners;
         var days = DateTime.DaysInMonth(month.Year, month.Month);
-        var active = records.Where(item => _definitions[item.Id].Instrument == instrument && item.ImplementedOn is { } implemented &&
+        var active = records.Where(item => item.Id != excluding && _definitions[item.Id].Instrument == instrument && item.ImplementedOn is { } implemented &&
             implemented.DayNumber < month.DayNumber + days && (item.EndedOn is null || item.EndedOn > month))
             .OrderBy(item => item.ImplementedOn).ThenBy(item => item.Id, StringComparer.Ordinal)
             .ToLookup(item => (_definitions[item.Id].Issuer, _definitions[item.Id].Target));
@@ -59,6 +62,7 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
             flows[index] = settled;
         }
         routeCauses = origins;
+        if (excluding is not null) return security;
         return security with { Sanctions = [.. records.Select(item => _definitions[item.Id].Instrument == instrument
             ? item with { LastSettledMonth = month, LastContractUnitsRestricted = restricted.GetValueOrDefault(item.Id) } : item)] };
     }
@@ -68,6 +72,13 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
     {
         if (record.EndedOn is not null) return record;
         var input = _definitions[record.Id];
+        var tradeCase = _tradeCases.GetValueOrDefault(input.Id);
+        if (tradeCase is not null && security.TradeCases?.Any(item => item.CaseId == tradeCase && item.Panel?.ImplementedOn == date) == true)
+        {
+            Report(events, input, date, "sanction_ended", RestrictionName(input) + " lifted",
+                "The respondent implemented the adopted trade panel finding.", TradeCaseCalendar.PanelEventId(tradeCase, "trade_panel_implemented"));
+            return record with { EndedOn = date };
+        }
         var settled = input.EndIfDisputeSettled is { } dispute && security.Disputes.Any(item => item.Id == dispute && item.PeaceOn is not null);
         if (record.ReviewedOn is null && input.ReviewOn == date)
         {
@@ -109,7 +120,7 @@ internal sealed class EnergySanctions(Scenario scenario, ImmutableArray<EnergySa
         restriction.Instrument == SanctionInstrument.Staples ? "Commercial staple restriction" : "Energy restriction";
 
     private static void Report(ImmutableArray<WorldEvent>.Builder? events, EnergySanction input, DateOnly date,
-        string type, string title, string reason) => events?.Add(new(EventId(date, type, input.Id),
+        string type, string title, string reason, string? cause = null) => events?.Add(new(EventId(date, type, input.Id),
         type, date, input.Issuer, null, title, reason,
-        type == "sanction_approved" ? null : EventId(input.ApprovedOn, "sanction_approved", input.Id)));
+        type == "sanction_approved" ? null : cause ?? EventId(input.ApprovedOn, "sanction_approved", input.Id)));
 }
