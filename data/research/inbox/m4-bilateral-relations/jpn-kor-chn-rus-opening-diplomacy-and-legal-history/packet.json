@@ -1,0 +1,756 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-bilateral-relations",
+  "batch_id": "jpn-kor-chn-rus-opening-diplomacy-and-legal-history",
+  "state": "ready",
+  "summary": "Doloženy vztahy Japonska s Čínou, Korejskou republikou a Ruskem. Ověřené smluvní podpisy a účinnosti pokrývají dvě smlouvy a jednu deklaraci s dobovým SSSR. Příloha obsahuje obousměrné pozorování diplomatické úrovně v roce 2000.",
+  "sources": [
+    {
+      "id": "cow-diplomatic-exchange",
+      "publisher": "Correlates of War",
+      "title": "Diplomatic Exchange Data v2006.1",
+      "url": "https://correlatesofwar.org/wp-content/uploads/Diplomatic_Exchange_2006v1.csv",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cow-diplomatic-codebook",
+      "publisher": "Correlates of War",
+      "title": "Diplomatic Exchange Dataset Codebook v2006.1",
+      "url": "https://correlatesofwar.org/wp-content/uploads/Diplomatic_Exchange_2006v1_codebook.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cow-state-codes",
+      "publisher": "Correlates of War",
+      "title": "State System Membership v2016",
+      "url": "https://correlatesofwar.org/wp-content/uploads/states2016.csv",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "unts-japan-korea-1965",
+      "publisher": "United Nations Treaty Series",
+      "title": "I-8471, Treaty on Basic Relations between Japan and the Republic of Korea",
+      "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20583/volume-583-I-8471-English.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "unts-japan-soviet-1956",
+      "publisher": "United Nations Treaty Series",
+      "title": "I-3768, Joint Declaration by the USSR and Japan",
+      "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%20263/v263.pdf#page=122",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "unts-japan-china-1978",
+      "publisher": "United Nations Treaty Series",
+      "title": "I-19784, Treaty of peace and friendship between Japan and the People’s Republic of China",
+      "url": "https://treaties.un.org/doc/Publication/UNTS/Volume%201225/v1225.pdf#page=285",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "jpn-chn-representation-2000-jpn-representation-level",
+      "record_set": "jpn-chn-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=710 | ccode2=740 | year=2000 | DR_at_1=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, code 3"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=710 and 740"
+        }
+      ],
+      "notes": "Japan → China. Roční pozorování zahrnuje nerezidentní zastoupení a případně neobsazený úřad."
+    },
+    {
+      "id": "jpn-chn-representation-2000-chn-representation-level",
+      "record_set": "jpn-chn-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=710 | ccode2=740 | year=2000 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, code 3"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=710 and 740"
+        }
+      ],
+      "notes": "China → Japan. Roční pozorování zahrnuje nerezidentní zastoupení a případně neobsazený úřad."
+    },
+    {
+      "id": "jpn-kor-representation-2000-jpn-representation-level",
+      "record_set": "jpn-kor-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=732 | ccode2=740 | year=2000 | DR_at_1=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, code 3"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=732 and 740"
+        }
+      ],
+      "notes": "Japan → Republic of Korea. Roční pozorování zahrnuje nerezidentní zastoupení a případně neobsazený úřad."
+    },
+    {
+      "id": "jpn-kor-representation-2000-kor-representation-level",
+      "record_set": "jpn-kor-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=732 | ccode2=740 | year=2000 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, code 3"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=732 and 740"
+        }
+      ],
+      "notes": "Republic of Korea → Japan. Roční pozorování zahrnuje nerezidentní zastoupení a případně neobsazený úřad."
+    },
+    {
+      "id": "jpn-rus-representation-2000-jpn-representation-level",
+      "record_set": "jpn-rus-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=365 | ccode2=740 | year=2000 | DR_at_1=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, code 3"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=365 and 740"
+        }
+      ],
+      "notes": "Japan → Russia. Roční pozorování zahrnuje nerezidentní zastoupení a případně neobsazený úřad."
+    },
+    {
+      "id": "jpn-rus-representation-2000-rus-representation-level",
+      "record_set": "jpn-rus-representation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.representation.level",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "ambassador-level",
+      "citations": [
+        {
+          "source_id": "cow-diplomatic-exchange",
+          "locator": "ccode1=365 | ccode2=740 | year=2000 | DR_at_2=3"
+        },
+        {
+          "source_id": "cow-diplomatic-codebook",
+          "locator": "Variables, DR_at_1, DR_at_2, code 3"
+        },
+        {
+          "source_id": "cow-state-codes",
+          "locator": "ccode=365 and 740"
+        }
+      ],
+      "notes": "Russia → Japan. Roční pozorování zahrnuje nerezidentní zastoupení a případně neobsazený úřad."
+    },
+    {
+      "id": "jpn-soviet-joint-declaration-1956-signature-date",
+      "record_set": "jpn-soviet-joint-declaration-1956",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1956-10-19",
+        "end": "1956-10-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1956-10-19",
+      "citations": [
+        {
+          "source_id": "unts-japan-soviet-1956",
+          "locator": "volume 263, pp. 112 and 114, signature or entry into force note"
+        }
+      ],
+      "notes": "Dobová smluvní strana SSSR. Samostatný ruský údaj o zastoupení je z roku 2000."
+    },
+    {
+      "id": "jpn-soviet-joint-declaration-1956-effective-date",
+      "record_set": "jpn-soviet-joint-declaration-1956",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1956-12-12",
+        "end": "1956-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1956-12-12",
+      "citations": [
+        {
+          "source_id": "unts-japan-soviet-1956",
+          "locator": "volume 263, pp. 112 and 114, signature or entry into force note"
+        }
+      ],
+      "notes": "Dobová smluvní strana SSSR. Samostatný ruský údaj o zastoupení je z roku 2000."
+    },
+    {
+      "id": "jpn-soviet-joint-declaration-1956-japanese-party",
+      "record_set": "jpn-soviet-joint-declaration-1956",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.party",
+      "period": {
+        "kind": "event",
+        "start": "1956-10-19",
+        "end": "1956-10-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "unts-japan-soviet-1956",
+          "locator": "volume 263, pp. 112 and 114, parties"
+        }
+      ],
+      "notes": "Dobová smluvní strana SSSR. Samostatný ruský údaj o zastoupení je z roku 2000."
+    },
+    {
+      "id": "jpn-soviet-joint-declaration-1956-counterparty",
+      "record_set": "jpn-soviet-joint-declaration-1956",
+      "subject": {
+        "kind": "government",
+        "id": null,
+        "source_label": "Union of Soviet Socialist Republics",
+        "mapping": "unresolved"
+      },
+      "metric": "diplomacy.treaty.party",
+      "period": {
+        "kind": "event",
+        "start": "1956-10-19",
+        "end": "1956-10-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "unts-japan-soviet-1956",
+          "locator": "volume 263, pp. 112 and 114, parties"
+        }
+      ],
+      "notes": "Dobová smluvní strana SSSR. Samostatný ruský údaj o zastoupení je z roku 2000."
+    },
+    {
+      "id": "jpn-kor-basic-relations-1965-signature-date",
+      "record_set": "jpn-kor-basic-relations-1965",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1965-06-22",
+        "end": "1965-06-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1965-06-22",
+      "citations": [
+        {
+          "source_id": "unts-japan-korea-1965",
+          "locator": "volume 583, p. 44, signature or entry into force note"
+        }
+      ],
+      "notes": "Smlouva o základních vztazích, podepsaná v Tokiu."
+    },
+    {
+      "id": "jpn-kor-basic-relations-1965-effective-date",
+      "record_set": "jpn-kor-basic-relations-1965",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1965-12-18",
+        "end": "1965-12-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1965-12-18",
+      "citations": [
+        {
+          "source_id": "unts-japan-korea-1965",
+          "locator": "volume 583, p. 44, signature or entry into force note"
+        }
+      ],
+      "notes": "Smlouva o základních vztazích, podepsaná v Tokiu."
+    },
+    {
+      "id": "jpn-kor-basic-relations-1965-japanese-party",
+      "record_set": "jpn-kor-basic-relations-1965",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.party",
+      "period": {
+        "kind": "event",
+        "start": "1965-06-22",
+        "end": "1965-06-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "unts-japan-korea-1965",
+          "locator": "volume 583, p. 44, parties"
+        }
+      ],
+      "notes": "Smlouva o základních vztazích, podepsaná v Tokiu."
+    },
+    {
+      "id": "jpn-kor-basic-relations-1965-counterparty",
+      "record_set": "jpn-kor-basic-relations-1965",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.party",
+      "period": {
+        "kind": "event",
+        "start": "1965-06-22",
+        "end": "1965-06-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "unts-japan-korea-1965",
+          "locator": "volume 583, p. 44, parties"
+        }
+      ],
+      "notes": "Smlouva o základních vztazích, podepsaná v Tokiu."
+    },
+    {
+      "id": "jpn-chn-peace-and-friendship-1978-signature-date",
+      "record_set": "jpn-chn-peace-and-friendship-1978",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "1978-08-12",
+        "end": "1978-08-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1978-08-12",
+      "citations": [
+        {
+          "source_id": "unts-japan-china-1978",
+          "locator": "volume 1225, pp. 257 and 269, signature or entry into force note"
+        }
+      ],
+      "notes": "Smlouva podepsaná v Pekingu. Účinnost nastala výměnou ratifikací v Tokiu."
+    },
+    {
+      "id": "jpn-chn-peace-and-friendship-1978-effective-date",
+      "record_set": "jpn-chn-peace-and-friendship-1978",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1978-10-23",
+        "end": "1978-10-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1978-10-23",
+      "citations": [
+        {
+          "source_id": "unts-japan-china-1978",
+          "locator": "volume 1225, pp. 257 and 269, signature or entry into force note"
+        }
+      ],
+      "notes": "Smlouva podepsaná v Pekingu. Účinnost nastala výměnou ratifikací v Tokiu."
+    },
+    {
+      "id": "jpn-chn-peace-and-friendship-1978-japanese-party",
+      "record_set": "jpn-chn-peace-and-friendship-1978",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.party",
+      "period": {
+        "kind": "event",
+        "start": "1978-08-12",
+        "end": "1978-08-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "unts-japan-china-1978",
+          "locator": "volume 1225, pp. 257 and 269, parties"
+        }
+      ],
+      "notes": "Smlouva podepsaná v Pekingu. Účinnost nastala výměnou ratifikací v Tokiu."
+    },
+    {
+      "id": "jpn-chn-peace-and-friendship-1978-counterparty",
+      "record_set": "jpn-chn-peace-and-friendship-1978",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.party",
+      "period": {
+        "kind": "event",
+        "start": "1978-08-12",
+        "end": "1978-08-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "unts-japan-china-1978",
+          "locator": "volume 1225, pp. 257 and 269, parties"
+        }
+      ],
+      "notes": "Smlouva podepsaná v Pekingu. Účinnost nastala výměnou ratifikací v Tokiu."
+    },
+    {
+      "id": "jpn-soviet-joint-declaration-1956-party-1-relations",
+      "record_set": "jpn-soviet-joint-declaration-1956",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "event",
+        "start": "1956-12-12",
+        "end": "1956-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Společná deklarace stanovila obnovu diplomatických a konzulárních vztahů a ukončení válečného stavu datem účinnosti.",
+      "citations": [
+        {
+          "source_id": "unts-japan-soviet-1956",
+          "locator": "Part I–II, pp. 112 and 114"
+        }
+      ],
+      "notes": "Závazek je zaznamenán pro každou smluvní stranu."
+    },
+    {
+      "id": "jpn-soviet-joint-declaration-1956-party-2-relations",
+      "record_set": "jpn-soviet-joint-declaration-1956",
+      "subject": {
+        "kind": "government",
+        "id": null,
+        "source_label": "Union of Soviet Socialist Republics",
+        "mapping": "unresolved"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "event",
+        "start": "1956-12-12",
+        "end": "1956-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Společná deklarace stanovila obnovu diplomatických a konzulárních vztahů a ukončení válečného stavu datem účinnosti.",
+      "citations": [
+        {
+          "source_id": "unts-japan-soviet-1956",
+          "locator": "Part I–II, pp. 112 and 114"
+        }
+      ],
+      "notes": "Závazek je zaznamenán pro každou smluvní stranu."
+    },
+    {
+      "id": "jpn-kor-basic-relations-1965-party-1-relations",
+      "record_set": "jpn-kor-basic-relations-1965",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "event",
+        "start": "1965-12-18",
+        "end": "1965-12-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Smlouva stanovila navázání diplomatických a konzulárních styků a výměnu zástupců v hodnosti velvyslance.",
+      "citations": [
+        {
+          "source_id": "unts-japan-korea-1965",
+          "locator": "Article I, p. 46"
+        }
+      ],
+      "notes": "Závazek je zaznamenán pro každou smluvní stranu."
+    },
+    {
+      "id": "jpn-kor-basic-relations-1965-party-2-relations",
+      "record_set": "jpn-kor-basic-relations-1965",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Republic of Korea",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "event",
+        "start": "1965-12-18",
+        "end": "1965-12-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Smlouva stanovila navázání diplomatických a konzulárních styků a výměnu zástupců v hodnosti velvyslance.",
+      "citations": [
+        {
+          "source_id": "unts-japan-korea-1965",
+          "locator": "Article I, p. 46"
+        }
+      ],
+      "notes": "Závazek je zaznamenán pro každou smluvní stranu."
+    },
+    {
+      "id": "jpn-chn-peace-and-friendship-1978-party-1-peaceful-settlement",
+      "record_set": "jpn-chn-peace-and-friendship-1978",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "event",
+        "start": "1978-10-23",
+        "end": "1978-10-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Smlouva zakotvuje mírové řešení sporů a podporu hospodářských a kulturních kontaktů.",
+      "citations": [
+        {
+          "source_id": "unts-japan-china-1978",
+          "locator": "Articles 1 and 3, p. 269"
+        }
+      ],
+      "notes": "Závazek je zaznamenán pro každou smluvní stranu."
+    },
+    {
+      "id": "jpn-chn-peace-and-friendship-1978-party-2-peaceful-settlement",
+      "record_set": "jpn-chn-peace-and-friendship-1978",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.relationship.documented-context",
+      "period": {
+        "kind": "event",
+        "start": "1978-10-23",
+        "end": "1978-10-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Smlouva zakotvuje mírové řešení sporů a podporu hospodářských a kulturních kontaktů.",
+      "citations": [
+        {
+          "source_id": "unts-japan-china-1978",
+          "locator": "Articles 1 and 3, p. 269"
+        }
+      ],
+      "notes": "Závazek je zaznamenán pro každou smluvní stranu."
+    },
+    {
+      "id": "jpn-chn-peace-and-friendship-1978-previous-joint-statement",
+      "record_set": "jpn-chn-peace-and-friendship-1978",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "diplomacy.treaty.preceding-joint-statement-date",
+      "period": {
+        "kind": "event",
+        "start": "1972-09-29",
+        "end": "1972-09-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1972-09-29",
+      "citations": [
+        {
+          "source_id": "unts-japan-china-1978",
+          "locator": "Preamble, p. 269"
+        }
+      ],
+      "notes": "Preambule smlouvy uvádí datum předchozího společného prohlášení."
+    }
+  ],
+  "open_questions": [
+    "Ověřit přesný stav zastoupení k 1. lednu 2000 v dobových diplomatických seznamech.",
+    "Doplnit právní prameny pro pozdější vztahy Japonska a Ruské federace včetně dobové evidence návaznosti po rozpadu SSSR.",
+    "Dohledat původní znění společného prohlášení Japonska a Číny ze září 1972."
+  ]
+}
