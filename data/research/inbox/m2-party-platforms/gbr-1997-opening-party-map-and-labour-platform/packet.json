@@ -1,0 +1,1337 @@
+{
+  "schema_version": 1,
+  "task_id": "m2-party-platforms",
+  "batch_id": "gbr-1997-opening-party-map-and-labour-platform",
+  "state": "ready",
+  "summary": "Výchozí volební mandáty Dolní sněmovny Spojeného království a profil Labour Party z volebního programu 1997. Volební výsledky rozlišují politické strany, nezávislý mandát a mandát předsedkyně sněmovny.",
+  "sources": [
+    {
+      "id": "uk-hoc-election-statistics",
+      "publisher": "House of Commons Library",
+      "title": "UK Election Statistics: 1918–2023, A Long Century of Elections",
+      "url": "https://researchbriefings.files.parliament.uk/documents/CBP-7529/CBP-7529.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "uk-constituency-results",
+      "publisher": "House of Commons Library",
+      "title": "General election results by constituency from 1918 to 2019",
+      "url": "https://researchbriefings.files.parliament.uk/documents/CBP-8647/1918-2019election_results.csv",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "uk-hansard-bell",
+      "publisher": "UK Parliament, Historic Hansard",
+      "title": "Mr Martin Bell, parliamentary service",
+      "url": "https://api.parliament.uk/historic-hansard/people/mr-martin-bell",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "uk-hansard-boothroyd",
+      "publisher": "UK Parliament, Historic Hansard",
+      "title": "Miss Betty Boothroyd, parliamentary service",
+      "url": "https://api.parliament.uk/historic-hansard/people/miss-betty-boothroyd",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "uk-hansard-mccartney",
+      "publisher": "UK Parliament, Historic Hansard",
+      "title": "Mr Robert McCartney, parliamentary service",
+      "url": "https://api.parliament.uk/historic-hansard/people/mr-robert-mccartney",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "uk-labour-manifesto-1997",
+      "publisher": "Labour Party, 1997 manifesto, independent digital transcription",
+      "title": "New Labour because Britain deserves better",
+      "url": "http://www.labour-party.org.uk/manifestos/1997/1997-labour-manifesto.shtml",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "gbr-gb1-opening-election-1997-seats",
+      "record_set": "gbr-gb1-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB1",
+        "source_label": "Conservative Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 165,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 1c, United Kingdom, 1997 — CON"
+        }
+      ],
+      "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
+    },
+    {
+      "id": "gbr-gb1-opening-election-1997-vote-share",
+      "record_set": "gbr-gb1-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB1",
+        "source_label": "Conservative Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.vote-share",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 30.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 1a, United Kingdom, 1997, Share of vote"
+        }
+      ],
+      "notes": "Přímo publikovaný celostátní podíl platných hlasů na jedno desetinné místo."
+    },
+    {
+      "id": "gbr-gb6-opening-election-1997-seats",
+      "record_set": "gbr-gb6-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 418,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 1c, United Kingdom, 1997 — LAB"
+        }
+      ],
+      "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
+    },
+    {
+      "id": "gbr-gb6-opening-election-1997-vote-share",
+      "record_set": "gbr-gb6-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.vote-share",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 43.2,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 1a, United Kingdom, 1997, Share of vote"
+        }
+      ],
+      "notes": "Přímo publikovaný celostátní podíl platných hlasů na jedno desetinné místo."
+    },
+    {
+      "id": "gbr-gb22-opening-election-1997-seats",
+      "record_set": "gbr-gb22-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB22",
+        "source_label": "Liberal Democrats",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 46,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 1c, United Kingdom, 1997 — LD"
+        }
+      ],
+      "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
+    },
+    {
+      "id": "gbr-gb22-opening-election-1997-vote-share",
+      "record_set": "gbr-gb22-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB22",
+        "source_label": "Liberal Democrats",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.vote-share",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 16.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 1a, United Kingdom, 1997, Share of vote"
+        }
+      ],
+      "notes": "Přímo publikovaný celostátní podíl platných hlasů na jedno desetinné místo."
+    },
+    {
+      "id": "gbr-gb11-opening-election-1997-seats",
+      "record_set": "gbr-gb11-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB11",
+        "source_label": "Scottish National Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 5, Scotland, 1997 — SNP"
+        }
+      ],
+      "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
+    },
+    {
+      "id": "gbr-gb12-opening-election-1997-seats",
+      "record_set": "gbr-gb12-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB12",
+        "source_label": "Plaid Cymru",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 4, Wales, 1997 — PC"
+        }
+      ],
+      "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
+    },
+    {
+      "id": "gbr-gb44-opening-election-1997-seats",
+      "record_set": "gbr-gb44-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB44",
+        "source_label": "Ulster Unionist Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 6, Northern Ireland, 1997 — UUP"
+        }
+      ],
+      "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
+    },
+    {
+      "id": "gbr-gb18-opening-election-1997-seats",
+      "record_set": "gbr-gb18-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB18",
+        "source_label": "Social Democratic and Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 6, Northern Ireland, 1997 — SDLP"
+        }
+      ],
+      "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
+    },
+    {
+      "id": "gbr-gb24-opening-election-1997-seats",
+      "record_set": "gbr-gb24-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB24",
+        "source_label": "Democratic Unionist Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 6, Northern Ireland, 1997 — DUP"
+        }
+      ],
+      "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ. Dobová Demokratická unionistická strana odpovídá GB24, ve scénáři označené Ulster Democratic Unionist Party."
+    },
+    {
+      "id": "gbr-gb25-opening-election-1997-seats",
+      "record_set": "gbr-gb25-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB25",
+        "source_label": "Sinn Féin",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 6, Northern Ireland, 1997 — SF"
+        }
+      ],
+      "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
+    },
+    {
+      "id": "gbr-gb33-opening-election-1997-seats",
+      "record_set": "gbr-gb33-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB33",
+        "source_label": "United Kingdom Unionist Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 6, Northern Ireland, 1997 — Other; Table 14b, North Down 1995 by-election — UKU gain"
+        },
+        {
+          "source_id": "uk-hansard-mccartney",
+          "locator": "Down North, parliamentary service covering the 1997 election."
+        }
+      ],
+      "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
+    },
+    {
+      "id": "gbr-gb998-opening-election-1997-seats",
+      "record_set": "gbr-gb998-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB998",
+        "source_label": "Independent, Martin Bell",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 2, Great Britain, 1997 — Other"
+        },
+        {
+          "source_id": "uk-hansard-bell",
+          "locator": "Tatton, from 1 May 1997."
+        }
+      ],
+      "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ. Volební mandát nezávislého kandidáta nebo úřadu předsedy sněmovny. Evidence stran jej nezapočítává."
+    },
+    {
+      "id": "gbr-gb998-opening-election-1997-votes",
+      "record_set": "gbr-gb998-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB998",
+        "source_label": "Independent, Martin Bell",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 30515,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "uk-constituency-results",
+          "locator": "1997 | Tatton | oth_votes; all non-Conservative votes went to the independent candidate"
+        },
+        {
+          "source_id": "uk-hansard-bell",
+          "locator": "Tatton, from 1 May 1997."
+        }
+      ],
+      "notes": "Hlasy jediného protikandidáta konzervativního poslance v Tattonu."
+    },
+    {
+      "id": "gbr-gb-speaker-opening-election-1997-seats",
+      "record_set": "gbr-gb-speaker-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB-SPEAKER",
+        "source_label": "Speaker, Betty Boothroyd",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.seats",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 2, Great Britain, 1997 — Other"
+        },
+        {
+          "source_id": "uk-hansard-boothroyd",
+          "locator": "Office of Speaker, 27 April 1992 to 23 October 2000."
+        }
+      ],
+      "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ. Volební mandát nezávislého kandidáta nebo úřadu předsedy sněmovny. Evidence stran jej nezapočítává."
+    },
+    {
+      "id": "gbr-gb-speaker-opening-election-1997-votes",
+      "record_set": "gbr-gb-speaker-opening-election-1997",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB-SPEAKER",
+        "source_label": "Speaker, Betty Boothroyd",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.election.votes",
+      "period": {
+        "kind": "event",
+        "start": "1997-05-01",
+        "end": "1997-05-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 36696,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "uk-constituency-results",
+          "locator": "1997 | West Bromwich West | oth_votes and total_votes"
+        },
+        {
+          "source_id": "uk-hansard-boothroyd",
+          "locator": "Office of Speaker, 27 April 1992 to 23 October 2000."
+        }
+      ],
+      "notes": "Počet hlasů předsedkyně v obvodu West Bromwich West."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-programme-title",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.platform.title",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "New Labour because Britain deserves better",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "Manifesto heading and introduction"
+        }
+      ],
+      "notes": "Volební program z roku 1997 použitý pro výchozí pozici před volbami 2001."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-axis-competition",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.competition",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "A new politics; An effective House of Commons"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 65,
+          "upper": 90
+        }
+      },
+      "notes": "Program počítá s otevřenými volbami a nezávislou komisí pro návrh změny volebního systému."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-axis-executive-checks",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.executive-checks",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "We will clean up politics; A modern House of Lords; Open government"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 60,
+          "upper": 90
+        }
+      },
+      "notes": "Navrhuje změnu druhé komory, dohled parlamentu, otevřený přístup k informacím a nezávislé standardy ve veřejném životě."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-axis-civil-liberties",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.civil-liberties",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "Open government; Real rights for citizens"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 65,
+          "upper": 90
+        }
+      },
+      "notes": "Chce zákon o svobodném přístupu k informacím, vnitrostátní působnost Evropské úmluvy a komunitní právní služby."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-axis-decentralization",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.decentralization",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 65,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "Devolution: strengthening the Union; Good local government; London; The regions of England"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 50,
+          "upper": 80
+        }
+      },
+      "notes": "Převod pravomocí Skotsku a Walesu, volená správa Londýna a regionální uspořádání podmíněné místním souhlasem. Celostátní parlament má zůstat hlavní institucí."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-axis-direct-participation",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.direct-participation",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 50,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "An effective House of Commons; Devolution: strengthening the Union; The single currency"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 35,
+          "upper": 65
+        }
+      },
+      "notes": "Pro vybraná ústavní a měnová rozhodnutí navrhuje referenda. Obecný model je nadále zastupitelský."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-axis-market-coordination",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.market-coordination",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "We will help create successful and profitable businesses; We will save the NHS"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 60,
+          "upper": 85
+        }
+      },
+      "notes": "Soukromé podnikání, soutěž, spolupráce s investory a regulace vedle veřejně zajišťovaných základních služeb."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-axis-redistribution",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.redistribution",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 65,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "We will promote personal prosperity for all; We will get the unemployed from welfare to work; We will save the NHS"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 50,
+          "upper": 80
+        }
+      },
+      "notes": "Navrhuje cílené veřejné výdaje, minimální mzdu a aktivní politiku zaměstnanosti. Zavazuje se nezvyšovat základní a vyšší sazbu daně z příjmů."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-axis-international-openness",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.international-openness",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "We will give Britain leadership in Europe; Leadership in the international community"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 60,
+          "upper": 85
+        }
+      },
+      "notes": "Prosazuje aktivní účast v EU, mezinárodní spolupráci a otevřený obchod se zachováním podmínek u vstupu do měnové unie."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-economic-business-entry",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.business-entry",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "Backing small business; A reformed and tougher competition law"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 65,
+          "upper": 90
+        }
+      },
+      "notes": "Podpora malých podniků, přístupu ke kapitálu a zákazu praktik omezujících soutěž."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-economic-trade",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.trade",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "We will give Britain leadership in Europe; Promoting economic and social development"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 60,
+          "upper": 90
+        }
+      },
+      "notes": "Program podporuje účast v jednotném trhu a mezinárodní obchod a navrhuje mezinárodní pravidla pro rozvoj."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-economic-property-rights",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.property-rights",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 65,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "Security in housing; The rented housing sector"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 50,
+          "upper": 80
+        }
+      },
+      "notes": "Podpora vlastního bydlení a soukromých pronajímatelů doplněná ochranou nájemníků a příjemců hypoték. Doklad pokrývá hlavně bydlení."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-economic-choice",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.choice",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 65,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "Security in housing; Good local government; A reformed and tougher competition law"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 50,
+          "upper": 80
+        }
+      },
+      "notes": "Program připouští více poskytovatelů veřejných služeb a nájemního bydlení, s regulací kvality a ochrany zákazníků."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-social-family-choices",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.social.family-choices",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 50,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "We will strengthen family life; Work and family"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 35,
+          "upper": 65
+        }
+      },
+      "notes": "Podpora péče a práce rodičů včetně samoživitelů spolu s programovým důrazem na stabilní rodinu."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-social-gender-roles",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.social.gender-roles",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "We will strengthen family life; Work and family; An effective House of Commons"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 65,
+          "upper": 90
+        }
+      },
+      "notes": "Text podporuje rovnější vztahy, možnost výdělečné práce žen, péči o děti a zastoupení žen ve veřejném životě."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-social-social-change",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.social.social-change",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 75,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "A new politics; Real rights for citizens; We will strengthen family life"
+        }
+      ],
+      "estimation": {
+        "search": "Program Labour Party pro volby 1997. Ověřen název, členění a konkrétní znění uvedené části.",
+        "method": "Programové závazky porovnány s kotvami 0, 25, 50, 75 a 100 z metodiky politických os. Interval vyjadřuje rozsah výkladu uvedených závazků.",
+        "assumptions": [
+          "Volební program z roku 1997 je doklad výchozího postoje k 1. lednu 2000. Skóre měří program, skutečné provedení vyžaduje samostatný doklad."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 60,
+          "upper": 90
+        }
+      },
+      "notes": "Prosazuje kombinaci změn práv, institucí, politické reprezentace a vztahu rodiny a zaměstnání."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-axis-secularity",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.secularity",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "Real rights for citizens"
+        }
+      ],
+      "notes": "Doložená ochrana práv podle úmluvy neřeší pravomoci státní církve či konfesních orgánů."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-axis-civilian-control",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.civilian-control",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "Strong defence through NATO"
+        }
+      ],
+      "notes": "Dobový text popisuje strategickou revizi a mezinárodní závazky, ústavní dělbu odpovědnosti pro tuto osu nevymezuje."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-economic-contracts",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.economic.contracts",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "Real rights for citizens"
+        }
+      ],
+      "notes": "Obecný plán reformy civilní justice a právní pomoci nedává dostatečný podklad pro vymahatelnost soukromých smluv."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-axis-economic-freedom",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.economic-freedom",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "We will help create successful and profitable businesses"
+        }
+      ],
+      "notes": "Pro průměr pěti složek chybí obhajitelná hodnota vymahatelnosti soukromých smluv."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-social-personal-choices",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.social.personal-choices",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "Real rights for citizens; We will strengthen family life"
+        }
+      ],
+      "notes": "Program nabízí obecné občanské záruky, ale podklady ke konkrétním osobním volbám pro tuto složku chybí."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-axis-social-progress",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.axis.social-progress",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "We will strengthen family life; Real rights for citizens"
+        }
+      ],
+      "notes": "Pro průměr čtyř složek chybí obhajitelná hodnota individuálních osobních voleb."
+    },
+    {
+      "id": "gbr-gb6-platform-2000-01-01-war-willingness",
+      "record_set": "gbr-gb6-platform-2000-01-01",
+      "subject": {
+        "kind": "other",
+        "id": "GBR/GB6",
+        "source_label": "Labour Party",
+        "mapping": "exact"
+      },
+      "metric": "politics.party.war-willingness",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "score-0-100",
+      "citations": [
+        {
+          "source_id": "uk-labour-manifesto-1997",
+          "locator": "Strong defence through NATO; Leadership in the international community"
+        }
+      ],
+      "notes": "Program podporuje širší mezinárodní mír a bezpečnost. Ze samotného textu nelze odvodit skóre k použití sil mimo obranu území."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové programy dalších britských stran, pozdější kampaně a záznamy o změnách jejich postojů.",
+    "Ověřit sedm nevyčíslených složek výchozího profilu Labour Party v dalších dokladech.",
+    "Ověřit průběžné změny ve složení sněmovny po volbách 1997 oproti volebnímu základu."
+  ]
+}
