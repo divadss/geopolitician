@@ -1,0 +1,5438 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-local-demography",
+  "batch_id": "cze-published-opening-region-vitals-1999",
+  "state": "ready",
+  "summary": "Úřední krajské ročenky a demografický přehled ČSÚ doplňují plné srovnání roku 1999 v dobových hranicích, včetně středních stavů, porodnosti, úmrtnosti, směrového stěhování a ověřené změny pokrytí v roce 2001.",
+  "sources": [
+    {
+      "id": "czso-demographic-method-2004",
+      "publisher": "Český statistický úřad",
+      "title": "Demografická ročenka krajů České republiky 1991–2003, metodické poznámky",
+      "url": "https://csu.gov.cz/docs/107508/06334ba9-3d28-e7a5-fa8b-e1e5f6eb2f39/402704m.pdf?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-40270201",
+      "publisher": "Český statistický úřad",
+      "title": "Demografická ročenka krajů 1991–2003 – Česká republika",
+      "url": "https://csu.gov.cz/docs/107508/a3882ea1-1e99-f1af-b8fe-f8513fa92af4/40270201.xls?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-40270202",
+      "publisher": "Český statistický úřad",
+      "title": "Demografická ročenka krajů 1991–2003 – Hlavní město Praha",
+      "url": "https://csu.gov.cz/docs/107508/9a4faa8e-f941-c1fb-9858-554ada25ed6b/40270202.xls?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-40270203",
+      "publisher": "Český statistický úřad",
+      "title": "Demografická ročenka krajů 1991–2003 – Středočeský kraj",
+      "url": "https://csu.gov.cz/docs/107508/bbdadeee-147f-63d3-b097-9972ebf4c83d/40270203.xls?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-40270204",
+      "publisher": "Český statistický úřad",
+      "title": "Demografická ročenka krajů 1991–2003 – Jihočeský kraj",
+      "url": "https://csu.gov.cz/docs/107508/ddbc13c5-3dfe-651a-d444-47e37f562d6f/40270204.xls?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-40270205",
+      "publisher": "Český statistický úřad",
+      "title": "Demografická ročenka krajů 1991–2003 – Plzeňský kraj",
+      "url": "https://csu.gov.cz/docs/107508/2920e0aa-d9d3-78fd-e601-84c4787f415b/40270205.xls?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-40270206",
+      "publisher": "Český statistický úřad",
+      "title": "Demografická ročenka krajů 1991–2003 – Karlovarský kraj",
+      "url": "https://csu.gov.cz/docs/107508/9f8a4419-dc51-3d7c-528e-b7c3e350572a/40270206.xls?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-40270207",
+      "publisher": "Český statistický úřad",
+      "title": "Demografická ročenka krajů 1991–2003 – Ústecký kraj",
+      "url": "https://csu.gov.cz/docs/107508/19d3640e-e138-e038-9c60-8f08d49242f7/40270207.xls?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-40270208",
+      "publisher": "Český statistický úřad",
+      "title": "Demografická ročenka krajů 1991–2003 – Liberecký kraj",
+      "url": "https://csu.gov.cz/docs/107508/524c21d4-4743-3849-b349-65bce6ff39b6/40270208.xls?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-40270209",
+      "publisher": "Český statistický úřad",
+      "title": "Demografická ročenka krajů 1991–2003 – Královéhradecký kraj",
+      "url": "https://csu.gov.cz/docs/107508/f8f6833b-712a-a2e5-6529-954b628dc980/40270209.xls?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-40270210",
+      "publisher": "Český statistický úřad",
+      "title": "Demografická ročenka krajů 1991–2003 – Pardubický kraj",
+      "url": "https://csu.gov.cz/docs/107508/59c81e42-a2cb-d944-6330-b71fd5887d27/40270210.xls?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-40270214",
+      "publisher": "Český statistický úřad",
+      "title": "Demografická ročenka krajů 1991–2003 – Zlínský kraj",
+      "url": "https://csu.gov.cz/docs/107508/043a7b7b-c508-0a2e-86be-7279f3d3da7d/40270214.xls?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-vysocina-yearbook-2004",
+      "publisher": "Český statistický úřad",
+      "title": "Statistická ročenka kraje Vysočina 2004",
+      "url": "https://csu.gov.cz/docs/107508/851d05c3-3046-e196-47fa-d0b8abcce2c3/61010102.xls?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-jmk-yearbook-2002",
+      "publisher": "Český statistický úřad",
+      "title": "Statistická ročenka Jihomoravského kraje 2002",
+      "url": "https://csu.gov.cz/docs/107508/05fca751-1384-8fc8-3763-4dffb482d148/6201.pdf?version=1.0#page=75",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-olm-yearbook-2001",
+      "publisher": "Český statistický úřad",
+      "title": "Statistická ročenka Olomouckého kraje 2001",
+      "url": "https://csu.gov.cz/docs/107508/4acb5e1f-f34c-b2f1-308c-f4db37769e2d/71012001.zip?version=1.0",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-msk-yearbook-2001",
+      "publisher": "Český statistický úřad",
+      "title": "Statistická ročenka Moravskoslezského kraje 2001",
+      "url": "https://csu.gov.cz/docs/107508/7b86c2b3-c9a0-73c7-15fe-c175a5d725b2/13-810101.pdf?version=1.0#page=73",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-vitals-published-1999-midyear",
+      "record_set": "cze-vitals-published-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10282784,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270201",
+          "locator": "Tab. 2, 1999, řádek 6 (Střední stav obyvatel k 1. 7.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cze-vitals-published-1999-beginning",
+      "record_set": "cze-vitals-published-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10289621,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270201",
+          "locator": "Tab. 2, 1998 – konec roku, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cze-vitals-published-1999-yearend",
+      "record_set": "cze-vitals-published-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10278098,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270201",
+          "locator": "Tab. 2, 1999, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cze-vitals-published-1999-birth-count",
+      "record_set": "cze-vitals-published-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 89471,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-40270201",
+          "locator": "Tab. 2, 1999, řádek 15 (v tom: živě)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cze-vitals-published-1999-death-count",
+      "record_set": "cze-vitals-published-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 109768,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-40270201",
+          "locator": "Tab. 2, 1999, řádek 19 (Zemřelí celkem)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cze-vitals-published-1999-inflow",
+      "record_set": "cze-vitals-published-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9910,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270201",
+          "locator": "Tab. 2, 1999, řádek 23 (Přistěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Celostátní směry zachycují mezinárodní pohyb. Krajské směry zahrnují i mezikrajské stěhování."
+    },
+    {
+      "id": "cze-vitals-published-1999-outflow",
+      "record_set": "cze-vitals-published-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1136,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270201",
+          "locator": "Tab. 2, 1999, řádek 24 (Vystěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Celostátní směry zachycují mezinárodní pohyb. Krajské směry zahrnují i mezikrajské stěhování."
+    },
+    {
+      "id": "cze-vitals-published-1999-net-migration",
+      "record_set": "cze-vitals-published-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8774,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270201",
+          "locator": "Tab. 2, 1999, řádek 25 (Přírůstek stěhováním)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Celostátní směry zachycují mezinárodní pohyb. Krajské směry zahrnují i mezikrajské stěhování."
+    },
+    {
+      "id": "cze-vitals-published-1999-natural-change",
+      "record_set": "cze-vitals-published-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -20297,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270201",
+          "locator": "Tab. 2, 1999, řádek 22 (Přirozený přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cze-vitals-published-1999-total-change",
+      "record_set": "cze-vitals-published-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -11523,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270201",
+          "locator": "Tab. 2, 1999, řádek 26 (Celkový přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cze-vitals-published-1999-birth-rate",
+      "record_set": "cze-vitals-published-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.701048276420082,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270201",
+          "locator": "Tab. 2, 1999, řádek 31 (Živě narození na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cze-vitals-published-1999-death-rate",
+      "record_set": "cze-vitals-published-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.674930057852036,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270201",
+          "locator": "Tab. 2, 1999, řádek 34 (Zemřelí na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-10-vitals-published-1999-midyear",
+      "record_set": "cz-10-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1189981,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270202",
+          "locator": "Tab. 2, 1999, řádek 6 (Střední stav obyvatel k 1. 7.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-10-vitals-published-1999-beginning",
+      "record_set": "cz-10-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1193270,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270202",
+          "locator": "Tab. 2, 1998 – konec roku, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-10-vitals-published-1999-yearend",
+      "record_set": "cz-10-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1186855,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270202",
+          "locator": "Tab. 2, 1999, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-10-vitals-published-1999-birth-count",
+      "record_set": "cz-10-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9057,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-40270202",
+          "locator": "Tab. 2, 1999, řádek 15 (v tom: živě)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-10-vitals-published-1999-death-count",
+      "record_set": "cz-10-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13616,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-40270202",
+          "locator": "Tab. 2, 1999, řádek 19 (Zemřelí celkem)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-10-vitals-published-1999-inflow",
+      "record_set": "cz-10-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11285,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270202",
+          "locator": "Tab. 2, 1999, řádek 23 (Přistěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-10-vitals-published-1999-outflow",
+      "record_set": "cz-10-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13141,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270202",
+          "locator": "Tab. 2, 1999, řádek 24 (Vystěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-10-vitals-published-1999-net-migration",
+      "record_set": "cz-10-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1856,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270202",
+          "locator": "Tab. 2, 1999, řádek 25 (Přírůstek stěhováním)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-10-vitals-published-1999-natural-change",
+      "record_set": "cz-10-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -4559,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270202",
+          "locator": "Tab. 2, 1999, řádek 22 (Přirozený přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-10-vitals-published-1999-total-change",
+      "record_set": "cz-10-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -6415,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270202",
+          "locator": "Tab. 2, 1999, řádek 26 (Celkový přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-10-vitals-published-1999-birth-rate",
+      "record_set": "cz-10-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.611045890648674,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270202",
+          "locator": "Tab. 2, 1999, řádek 31 (Živě narození na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-10-vitals-published-1999-death-rate",
+      "record_set": "cz-10-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.442199497302898,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270202",
+          "locator": "Tab. 2, 1999, řádek 34 (Zemřelí na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-20-vitals-published-1999-midyear",
+      "record_set": "cz-20-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1109805,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270203",
+          "locator": "Tab. 2, 1999, řádek 6 (Střední stav obyvatel k 1. 7.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-20-vitals-published-1999-beginning",
+      "record_set": "cz-20-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1108465,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270203",
+          "locator": "Tab. 2, 1998 – konec roku, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-20-vitals-published-1999-yearend",
+      "record_set": "cz-20-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1111354,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270203",
+          "locator": "Tab. 2, 1999, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-20-vitals-published-1999-birth-count",
+      "record_set": "cz-20-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9524,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-40270203",
+          "locator": "Tab. 2, 1999, řádek 15 (v tom: živě)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-20-vitals-published-1999-death-count",
+      "record_set": "cz-20-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13143,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-40270203",
+          "locator": "Tab. 2, 1999, řádek 19 (Zemřelí celkem)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-20-vitals-published-1999-inflow",
+      "record_set": "cz-20-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13712,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270203",
+          "locator": "Tab. 2, 1999, řádek 23 (Přistěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-20-vitals-published-1999-outflow",
+      "record_set": "cz-20-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7204,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270203",
+          "locator": "Tab. 2, 1999, řádek 24 (Vystěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-20-vitals-published-1999-net-migration",
+      "record_set": "cz-20-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6508,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270203",
+          "locator": "Tab. 2, 1999, řádek 25 (Přírůstek stěhováním)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-20-vitals-published-1999-natural-change",
+      "record_set": "cz-20-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -3619,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270203",
+          "locator": "Tab. 2, 1999, řádek 22 (Přirozený přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-20-vitals-published-1999-total-change",
+      "record_set": "cz-20-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2889,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270203",
+          "locator": "Tab. 2, 1999, řádek 26 (Celkový přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-20-vitals-published-1999-birth-rate",
+      "record_set": "cz-20-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.581687773978311,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270203",
+          "locator": "Tab. 2, 1999, řádek 31 (Živě narození na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-20-vitals-published-1999-death-rate",
+      "record_set": "cz-20-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.842621000986659,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270203",
+          "locator": "Tab. 2, 1999, řádek 34 (Zemřelí na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-31-vitals-published-1999-midyear",
+      "record_set": "cz-31-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 626244,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270204",
+          "locator": "Tab. 2, 1999, řádek 6 (Střední stav obyvatel k 1. 7.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-31-vitals-published-1999-beginning",
+      "record_set": "cz-31-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 626634,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270204",
+          "locator": "Tab. 2, 1998 – konec roku, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-31-vitals-published-1999-yearend",
+      "record_set": "cz-31-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 626112,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270204",
+          "locator": "Tab. 2, 1999, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-31-vitals-published-1999-birth-count",
+      "record_set": "cz-31-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5608,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-40270204",
+          "locator": "Tab. 2, 1999, řádek 15 (v tom: živě)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-31-vitals-published-1999-death-count",
+      "record_set": "cz-31-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6542,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-40270204",
+          "locator": "Tab. 2, 1999, řádek 19 (Zemřelí celkem)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-31-vitals-published-1999-inflow",
+      "record_set": "cz-31-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3408,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270204",
+          "locator": "Tab. 2, 1999, řádek 23 (Přistěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-31-vitals-published-1999-outflow",
+      "record_set": "cz-31-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2996,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270204",
+          "locator": "Tab. 2, 1999, řádek 24 (Vystěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-31-vitals-published-1999-net-migration",
+      "record_set": "cz-31-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 412,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270204",
+          "locator": "Tab. 2, 1999, řádek 25 (Přírůstek stěhováním)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-31-vitals-published-1999-natural-change",
+      "record_set": "cz-31-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -934,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270204",
+          "locator": "Tab. 2, 1999, řádek 22 (Přirozený přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-31-vitals-published-1999-total-change",
+      "record_set": "cz-31-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -522,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270204",
+          "locator": "Tab. 2, 1999, řádek 26 (Celkový přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-31-vitals-published-1999-birth-rate",
+      "record_set": "cz-31-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.954976015738275,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270204",
+          "locator": "Tab. 2, 1999, řádek 31 (Živě narození na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-31-vitals-published-1999-death-rate",
+      "record_set": "cz-31-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.446407470570577,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270204",
+          "locator": "Tab. 2, 1999, řádek 34 (Zemřelí na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-32-vitals-published-1999-midyear",
+      "record_set": "cz-32-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 552089,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270205",
+          "locator": "Tab. 2, 1999, řádek 6 (Střední stav obyvatel k 1. 7.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-32-vitals-published-1999-beginning",
+      "record_set": "cz-32-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 552553,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270205",
+          "locator": "Tab. 2, 1998 – konec roku, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-32-vitals-published-1999-yearend",
+      "record_set": "cz-32-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 551870,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270205",
+          "locator": "Tab. 2, 1999, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-32-vitals-published-1999-birth-count",
+      "record_set": "cz-32-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4657,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-40270205",
+          "locator": "Tab. 2, 1999, řádek 15 (v tom: živě)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-32-vitals-published-1999-death-count",
+      "record_set": "cz-32-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6065,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-40270205",
+          "locator": "Tab. 2, 1999, řádek 19 (Zemřelí celkem)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-32-vitals-published-1999-inflow",
+      "record_set": "cz-32-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2950,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270205",
+          "locator": "Tab. 2, 1999, řádek 23 (Přistěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-32-vitals-published-1999-outflow",
+      "record_set": "cz-32-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2225,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270205",
+          "locator": "Tab. 2, 1999, řádek 24 (Vystěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-32-vitals-published-1999-net-migration",
+      "record_set": "cz-32-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 725,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270205",
+          "locator": "Tab. 2, 1999, řádek 25 (Přírůstek stěhováním)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-32-vitals-published-1999-natural-change",
+      "record_set": "cz-32-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1408,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270205",
+          "locator": "Tab. 2, 1999, řádek 22 (Přirozený přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-32-vitals-published-1999-total-change",
+      "record_set": "cz-32-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -683,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270205",
+          "locator": "Tab. 2, 1999, řádek 26 (Celkový přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-32-vitals-published-1999-birth-rate",
+      "record_set": "cz-32-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.435234174200176,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270205",
+          "locator": "Tab. 2, 1999, řádek 31 (Živě narození na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-32-vitals-published-1999-death-rate",
+      "record_set": "cz-32-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.985547620039522,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270205",
+          "locator": "Tab. 2, 1999, řádek 34 (Zemřelí na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-41-vitals-published-1999-midyear",
+      "record_set": "cz-41-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 304743,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270206",
+          "locator": "Tab. 2, 1999, řádek 6 (Střední stav obyvatel k 1. 7.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-41-vitals-published-1999-beginning",
+      "record_set": "cz-41-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 304831,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270206",
+          "locator": "Tab. 2, 1998 – konec roku, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-41-vitals-published-1999-yearend",
+      "record_set": "cz-41-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 304823,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270206",
+          "locator": "Tab. 2, 1999, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-41-vitals-published-1999-birth-count",
+      "record_set": "cz-41-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2777,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-40270206",
+          "locator": "Tab. 2, 1999, řádek 15 (v tom: živě)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-41-vitals-published-1999-death-count",
+      "record_set": "cz-41-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2857,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-40270206",
+          "locator": "Tab. 2, 1999, řádek 19 (Zemřelí celkem)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-41-vitals-published-1999-inflow",
+      "record_set": "cz-41-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2125,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270206",
+          "locator": "Tab. 2, 1999, řádek 23 (Přistěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-41-vitals-published-1999-outflow",
+      "record_set": "cz-41-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2053,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270206",
+          "locator": "Tab. 2, 1999, řádek 24 (Vystěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-41-vitals-published-1999-net-migration",
+      "record_set": "cz-41-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 72,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270206",
+          "locator": "Tab. 2, 1999, řádek 25 (Přírůstek stěhováním)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-41-vitals-published-1999-natural-change",
+      "record_set": "cz-41-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -80,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270206",
+          "locator": "Tab. 2, 1999, řádek 22 (Přirozený přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-41-vitals-published-1999-total-change",
+      "record_set": "cz-41-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -8,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270206",
+          "locator": "Tab. 2, 1999, řádek 26 (Celkový přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-41-vitals-published-1999-birth-rate",
+      "record_set": "cz-41-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.112596515752617,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270206",
+          "locator": "Tab. 2, 1999, řádek 31 (Živě narození na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-41-vitals-published-1999-death-rate",
+      "record_set": "cz-41-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.375112799965873,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270206",
+          "locator": "Tab. 2, 1999, řádek 34 (Zemřelí na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-42-vitals-published-1999-midyear",
+      "record_set": "cz-42-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 826771,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270207",
+          "locator": "Tab. 2, 1999, řádek 6 (Střední stav obyvatel k 1. 7.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-42-vitals-published-1999-beginning",
+      "record_set": "cz-42-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 826852,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270207",
+          "locator": "Tab. 2, 1998 – konec roku, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-42-vitals-published-1999-yearend",
+      "record_set": "cz-42-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 827151,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270207",
+          "locator": "Tab. 2, 1999, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-42-vitals-published-1999-birth-count",
+      "record_set": "cz-42-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7747,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-40270207",
+          "locator": "Tab. 2, 1999, řádek 15 (v tom: živě)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-42-vitals-published-1999-death-count",
+      "record_set": "cz-42-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8897,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-40270207",
+          "locator": "Tab. 2, 1999, řádek 19 (Zemřelí celkem)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-42-vitals-published-1999-inflow",
+      "record_set": "cz-42-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5938,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270207",
+          "locator": "Tab. 2, 1999, řádek 23 (Přistěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-42-vitals-published-1999-outflow",
+      "record_set": "cz-42-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4489,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270207",
+          "locator": "Tab. 2, 1999, řádek 24 (Vystěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-42-vitals-published-1999-net-migration",
+      "record_set": "cz-42-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1449,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270207",
+          "locator": "Tab. 2, 1999, řádek 25 (Přírůstek stěhováním)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-42-vitals-published-1999-natural-change",
+      "record_set": "cz-42-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1150,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270207",
+          "locator": "Tab. 2, 1999, řádek 22 (Přirozený přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-42-vitals-published-1999-total-change",
+      "record_set": "cz-42-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 299,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270207",
+          "locator": "Tab. 2, 1999, řádek 26 (Celkový přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-42-vitals-published-1999-birth-rate",
+      "record_set": "cz-42-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.37018835929175,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270207",
+          "locator": "Tab. 2, 1999, řádek 31 (Živě narození na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-42-vitals-published-1999-death-rate",
+      "record_set": "cz-42-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.76114183975974,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270207",
+          "locator": "Tab. 2, 1999, řádek 34 (Zemřelí na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-51-vitals-published-1999-midyear",
+      "record_set": "cz-51-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 429071,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270208",
+          "locator": "Tab. 2, 1999, řádek 6 (Střední stav obyvatel k 1. 7.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-51-vitals-published-1999-beginning",
+      "record_set": "cz-51-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 429080,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270208",
+          "locator": "Tab. 2, 1998 – konec roku, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-51-vitals-published-1999-yearend",
+      "record_set": "cz-51-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 429012,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270208",
+          "locator": "Tab. 2, 1999, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-51-vitals-published-1999-birth-count",
+      "record_set": "cz-51-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3965,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-40270208",
+          "locator": "Tab. 2, 1999, řádek 15 (v tom: živě)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-51-vitals-published-1999-death-count",
+      "record_set": "cz-51-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4421,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-40270208",
+          "locator": "Tab. 2, 1999, řádek 19 (Zemřelí celkem)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-51-vitals-published-1999-inflow",
+      "record_set": "cz-51-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3143,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270208",
+          "locator": "Tab. 2, 1999, řádek 23 (Přistěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-51-vitals-published-1999-outflow",
+      "record_set": "cz-51-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2755,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270208",
+          "locator": "Tab. 2, 1999, řádek 24 (Vystěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-51-vitals-published-1999-net-migration",
+      "record_set": "cz-51-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 388,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270208",
+          "locator": "Tab. 2, 1999, řádek 25 (Přírůstek stěhováním)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-51-vitals-published-1999-natural-change",
+      "record_set": "cz-51-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -456,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270208",
+          "locator": "Tab. 2, 1999, řádek 22 (Přirozený přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-51-vitals-published-1999-total-change",
+      "record_set": "cz-51-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -68,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270208",
+          "locator": "Tab. 2, 1999, řádek 26 (Celkový přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-51-vitals-published-1999-birth-rate",
+      "record_set": "cz-51-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.24089486355405,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270208",
+          "locator": "Tab. 2, 1999, řádek 31 (Živě narození na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-51-vitals-published-1999-death-rate",
+      "record_set": "cz-51-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.303656038278048,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270208",
+          "locator": "Tab. 2, 1999, řádek 34 (Zemřelí na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-52-vitals-published-1999-midyear",
+      "record_set": "cz-52-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 552139,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270209",
+          "locator": "Tab. 2, 1999, řádek 6 (Střední stav obyvatel k 1. 7.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-52-vitals-published-1999-beginning",
+      "record_set": "cz-52-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 552481,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270209",
+          "locator": "Tab. 2, 1998 – konec roku, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-52-vitals-published-1999-yearend",
+      "record_set": "cz-52-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 551651,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270209",
+          "locator": "Tab. 2, 1999, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-52-vitals-published-1999-birth-count",
+      "record_set": "cz-52-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4966,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-40270209",
+          "locator": "Tab. 2, 1999, řádek 15 (v tom: živě)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-52-vitals-published-1999-death-count",
+      "record_set": "cz-52-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5957,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-40270209",
+          "locator": "Tab. 2, 1999, řádek 19 (Zemřelí celkem)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-52-vitals-published-1999-inflow",
+      "record_set": "cz-52-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3206,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270209",
+          "locator": "Tab. 2, 1999, řádek 23 (Přistěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-52-vitals-published-1999-outflow",
+      "record_set": "cz-52-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3045,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270209",
+          "locator": "Tab. 2, 1999, řádek 24 (Vystěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-52-vitals-published-1999-net-migration",
+      "record_set": "cz-52-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 161,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270209",
+          "locator": "Tab. 2, 1999, řádek 25 (Přírůstek stěhováním)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-52-vitals-published-1999-natural-change",
+      "record_set": "cz-52-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -991,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270209",
+          "locator": "Tab. 2, 1999, řádek 22 (Přirozený přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-52-vitals-published-1999-total-change",
+      "record_set": "cz-52-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -830,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270209",
+          "locator": "Tab. 2, 1999, řádek 26 (Celkový přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-52-vitals-published-1999-birth-rate",
+      "record_set": "cz-52-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.994111989915583,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270209",
+          "locator": "Tab. 2, 1999, řádek 31 (Živě narození na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-52-vitals-published-1999-death-rate",
+      "record_set": "cz-52-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.788949883996603,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270209",
+          "locator": "Tab. 2, 1999, řádek 34 (Zemřelí na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-53-vitals-published-1999-midyear",
+      "record_set": "cz-53-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 508964,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270210",
+          "locator": "Tab. 2, 1999, řádek 6 (Střední stav obyvatel k 1. 7.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-53-vitals-published-1999-beginning",
+      "record_set": "cz-53-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 509353,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270210",
+          "locator": "Tab. 2, 1998 – konec roku, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-53-vitals-published-1999-yearend",
+      "record_set": "cz-53-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 508744,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270210",
+          "locator": "Tab. 2, 1999, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-53-vitals-published-1999-birth-count",
+      "record_set": "cz-53-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4747,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-40270210",
+          "locator": "Tab. 2, 1999, řádek 15 (v tom: živě)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-53-vitals-published-1999-death-count",
+      "record_set": "cz-53-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5374,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-40270210",
+          "locator": "Tab. 2, 1999, řádek 19 (Zemřelí celkem)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-53-vitals-published-1999-inflow",
+      "record_set": "cz-53-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3024,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270210",
+          "locator": "Tab. 2, 1999, řádek 23 (Přistěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-53-vitals-published-1999-outflow",
+      "record_set": "cz-53-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3006,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270210",
+          "locator": "Tab. 2, 1999, řádek 24 (Vystěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-53-vitals-published-1999-net-migration",
+      "record_set": "cz-53-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270210",
+          "locator": "Tab. 2, 1999, řádek 25 (Přírůstek stěhováním)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-53-vitals-published-1999-natural-change",
+      "record_set": "cz-53-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -627,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270210",
+          "locator": "Tab. 2, 1999, řádek 22 (Přirozený přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-53-vitals-published-1999-total-change",
+      "record_set": "cz-53-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -609,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270210",
+          "locator": "Tab. 2, 1999, řádek 26 (Celkový přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-53-vitals-published-1999-birth-rate",
+      "record_set": "cz-53-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9.326789321052177,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270210",
+          "locator": "Tab. 2, 1999, řádek 31 (Živě narození na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-53-vitals-published-1999-death-rate",
+      "record_set": "cz-53-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.558703562530944,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270210",
+          "locator": "Tab. 2, 1999, řádek 34 (Zemřelí na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-72-vitals-published-1999-midyear",
+      "record_set": "cz-72-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 598450,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270214",
+          "locator": "Tab. 2, 1999, řádek 6 (Střední stav obyvatel k 1. 7.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-72-vitals-published-1999-beginning",
+      "record_set": "cz-72-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 598789,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270214",
+          "locator": "Tab. 2, 1998 – konec roku, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-72-vitals-published-1999-yearend",
+      "record_set": "cz-72-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 598339,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270214",
+          "locator": "Tab. 2, 1999, řádek 9 (Stav obyvatel k 31. 12.)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-72-vitals-published-1999-birth-count",
+      "record_set": "cz-72-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5212,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-40270214",
+          "locator": "Tab. 2, 1999, řádek 15 (v tom: živě)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-72-vitals-published-1999-death-count",
+      "record_set": "cz-72-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6153,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-40270214",
+          "locator": "Tab. 2, 1999, řádek 19 (Zemřelí celkem)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-72-vitals-published-1999-inflow",
+      "record_set": "cz-72-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2969,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270214",
+          "locator": "Tab. 2, 1999, řádek 23 (Přistěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-72-vitals-published-1999-outflow",
+      "record_set": "cz-72-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2478,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270214",
+          "locator": "Tab. 2, 1999, řádek 24 (Vystěhovalí)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-72-vitals-published-1999-net-migration",
+      "record_set": "cz-72-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 491,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270214",
+          "locator": "Tab. 2, 1999, řádek 25 (Přírůstek stěhováním)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-72-vitals-published-1999-natural-change",
+      "record_set": "cz-72-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -941,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270214",
+          "locator": "Tab. 2, 1999, řádek 22 (Přirozený přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-72-vitals-published-1999-total-change",
+      "record_set": "cz-72-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -450,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-40270214",
+          "locator": "Tab. 2, 1999, řádek 26 (Celkový přírůstek)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-72-vitals-published-1999-birth-rate",
+      "record_set": "cz-72-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.70916534380483,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270214",
+          "locator": "Tab. 2, 1999, řádek 31 (Živě narození na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-72-vitals-published-1999-death-rate",
+      "record_set": "cz-72-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.28156069847105,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-40270214",
+          "locator": "Tab. 2, 1999, řádek 34 (Zemřelí na 1000 obyvatel)"
+        },
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, platnost hranic a Přehled pohybu obyvatelstva"
+        }
+      ]
+    },
+    {
+      "id": "cz-63-vitals-published-1999-midyear",
+      "record_set": "cz-63-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 521908,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-vysocina-yearbook-2004",
+          "locator": "Tab. 1-2, 1999, ř. 28"
+        }
+      ]
+    },
+    {
+      "id": "cz-63-vitals-published-1999-beginning",
+      "record_set": "cz-63-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 522267,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-vysocina-yearbook-2004",
+          "locator": "Tab. 1-2, 1998 – konec roku, ř. 30"
+        }
+      ]
+    },
+    {
+      "id": "cz-63-vitals-published-1999-yearend",
+      "record_set": "cz-63-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 521472,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-vysocina-yearbook-2004",
+          "locator": "Tab. 1-2, 1999, ř. 30"
+        }
+      ]
+    },
+    {
+      "id": "cz-63-vitals-published-1999-birth-rate",
+      "record_set": "cz-63-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.92877671926853,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-vysocina-yearbook-2004",
+          "locator": "Tab. 1-2, 1999, ř. 41"
+        }
+      ]
+    },
+    {
+      "id": "cz-63-vitals-published-1999-death-rate",
+      "record_set": "cz-63-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.36581159897913,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-vysocina-yearbook-2004",
+          "locator": "Tab. 1-2, 1999, ř. 42"
+        }
+      ]
+    },
+    {
+      "id": "cz-63-vitals-published-1999-birth-count",
+      "record_set": "cz-63-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 4660,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-vysocina-yearbook-2004",
+          "locator": "Tab. 1-2, sloupec 1999, ř. 28 a 41"
+        }
+      ],
+      "estimation": {
+        "search": "Dobová ročenka kraje Vysočina 2004, tab. 1-2. Ověřen střední stav proti tab. 3-12 v ročenkách 2001 a 2002.",
+        "method": "Původní nezaokrouhlená sazba z XLS krát publikovaný střední stav 521 908 osob / 1 000.",
+        "assumptions": [
+          "V čitateli je celočíselný počet. Každý výsledek odpovídá celému číslu s odchylkou pod 0,00000001."
+        ],
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "cz-63-vitals-published-1999-death-count",
+      "record_set": "cz-63-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 5410,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-vysocina-yearbook-2004",
+          "locator": "Tab. 1-2, sloupec 1999, ř. 28 a 42"
+        }
+      ],
+      "estimation": {
+        "search": "Dobová ročenka kraje Vysočina 2004, tab. 1-2. Ověřen střední stav proti tab. 3-12 v ročenkách 2001 a 2002.",
+        "method": "Původní nezaokrouhlená sazba z XLS krát publikovaný střední stav 521 908 osob / 1 000.",
+        "assumptions": [
+          "V čitateli je celočíselný počet. Každý výsledek odpovídá celému číslu s odchylkou pod 0,00000001."
+        ],
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "cz-63-vitals-published-1999-inflow",
+      "record_set": "cz-63-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 3014,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-vysocina-yearbook-2004",
+          "locator": "Tab. 1-2, sloupec 1999, ř. 28 a 43"
+        }
+      ],
+      "estimation": {
+        "search": "Dobová ročenka kraje Vysočina 2004, tab. 1-2. Ověřen střední stav proti tab. 3-12 v ročenkách 2001 a 2002.",
+        "method": "Původní nezaokrouhlená sazba z XLS krát publikovaný střední stav 521 908 osob / 1 000.",
+        "assumptions": [
+          "V čitateli je celočíselný počet. Každý výsledek odpovídá celému číslu s odchylkou pod 0,00000001."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-63-vitals-published-1999-outflow",
+      "record_set": "cz-63-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 3059,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-vysocina-yearbook-2004",
+          "locator": "Tab. 1-2, sloupec 1999, ř. 28 a 44"
+        }
+      ],
+      "estimation": {
+        "search": "Dobová ročenka kraje Vysočina 2004, tab. 1-2. Ověřen střední stav proti tab. 3-12 v ročenkách 2001 a 2002.",
+        "method": "Původní nezaokrouhlená sazba z XLS krát publikovaný střední stav 521 908 osob / 1 000.",
+        "assumptions": [
+          "V čitateli je celočíselný počet. Každý výsledek odpovídá celému číslu s odchylkou pod 0,00000001."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-63-vitals-published-1999-natural-change",
+      "record_set": "cz-63-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -750,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-vysocina-yearbook-2004",
+          "locator": "Tab. 1-2, sloupec 1999, ř. 28 a 45"
+        }
+      ],
+      "estimation": {
+        "search": "Dobová ročenka kraje Vysočina 2004, tab. 1-2. Ověřen střední stav proti tab. 3-12 v ročenkách 2001 a 2002.",
+        "method": "Původní nezaokrouhlená sazba z XLS krát publikovaný střední stav 521 908 osob / 1 000.",
+        "assumptions": [
+          "V čitateli je celočíselný počet. Každý výsledek odpovídá celému číslu s odchylkou pod 0,00000001."
+        ],
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "cz-63-vitals-published-1999-net-migration",
+      "record_set": "cz-63-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -45,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-vysocina-yearbook-2004",
+          "locator": "Tab. 1-2, sloupec 1999, ř. 28 a 46"
+        }
+      ],
+      "estimation": {
+        "search": "Dobová ročenka kraje Vysočina 2004, tab. 1-2. Ověřen střední stav proti tab. 3-12 v ročenkách 2001 a 2002.",
+        "method": "Původní nezaokrouhlená sazba z XLS krát publikovaný střední stav 521 908 osob / 1 000.",
+        "assumptions": [
+          "V čitateli je celočíselný počet. Každý výsledek odpovídá celému číslu s odchylkou pod 0,00000001."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-63-vitals-published-1999-total-change",
+      "record_set": "cz-63-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -795,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-vysocina-yearbook-2004",
+          "locator": "Tab. 1-2, sloupec 1999, ř. 28 a 47"
+        }
+      ],
+      "estimation": {
+        "search": "Dobová ročenka kraje Vysočina 2004, tab. 1-2. Ověřen střední stav proti tab. 3-12 v ročenkách 2001 a 2002.",
+        "method": "Původní nezaokrouhlená sazba z XLS krát publikovaný střední stav 521 908 osob / 1 000.",
+        "assumptions": [
+          "V čitateli je celočíselný počet. Každý výsledek odpovídá celému číslu s odchylkou pod 0,00000001."
+        ],
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "cz-64-vitals-published-1999-midyear",
+      "record_set": "cz-64-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1137589,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-jmk-yearbook-2002",
+          "locator": "Tab. 3-1, s. 75, sloupec 1999, Střední stav obyvatel k 1.7."
+        }
+      ]
+    },
+    {
+      "id": "cz-64-vitals-published-1999-yearend",
+      "record_set": "cz-64-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1137289,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-jmk-yearbook-2002",
+          "locator": "Tab. 3-1, s. 75, sloupec 1999, Stav obyvatel k 31.12."
+        }
+      ]
+    },
+    {
+      "id": "cz-64-vitals-published-1999-birth-count",
+      "record_set": "cz-64-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9547,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-jmk-yearbook-2002",
+          "locator": "Tab. 3-1, s. 75, sloupec 1999, Živě narození"
+        }
+      ]
+    },
+    {
+      "id": "cz-64-vitals-published-1999-death-count",
+      "record_set": "cz-64-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11965,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-jmk-yearbook-2002",
+          "locator": "Tab. 3-1, s. 75, sloupec 1999, Zemřelí celkem"
+        }
+      ]
+    },
+    {
+      "id": "cz-64-vitals-published-1999-inflow",
+      "record_set": "cz-64-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5620,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-jmk-yearbook-2002",
+          "locator": "Tab. 3-1, s. 75, sloupec 1999, Přistěhovalí"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-64-vitals-published-1999-outflow",
+      "record_set": "cz-64-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4087,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-jmk-yearbook-2002",
+          "locator": "Tab. 3-1, s. 75, sloupec 1999, Vystěhovalí"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-64-vitals-published-1999-net-migration",
+      "record_set": "cz-64-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1533,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-jmk-yearbook-2002",
+          "locator": "Tab. 3-1, s. 75, sloupec 1999, Přírůstek stěhováním"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-64-vitals-published-1999-natural-change",
+      "record_set": "cz-64-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -2418,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-jmk-yearbook-2002",
+          "locator": "Tab. 3-1, s. 75, sloupec 1999, Přirozený přírůstek"
+        }
+      ]
+    },
+    {
+      "id": "cz-64-vitals-published-1999-total-change",
+      "record_set": "cz-64-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -885,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-jmk-yearbook-2002",
+          "locator": "Tab. 3-1, s. 75, sloupec 1999, Celkový přírůstek"
+        }
+      ]
+    },
+    {
+      "id": "cz-64-vitals-published-1999-birth-rate",
+      "record_set": "cz-64-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.4,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-jmk-yearbook-2002",
+          "locator": "Tab. 3-1, s. 75, sloupec 1999, Živě narození na 1000 obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-64-vitals-published-1999-death-rate",
+      "record_set": "cz-64-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.5,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-jmk-yearbook-2002",
+          "locator": "Tab. 3-1, s. 75, sloupec 1999, Zemřelí na 1000 obyvatel"
+        }
+      ]
+    },
+    {
+      "id": "cz-71-vitals-published-1999-midyear",
+      "record_set": "cz-71-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 642476,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-olm-yearbook-2001",
+          "locator": "13-7101-01/data/excel/0301.xls, tab. 3-1, 1999, ř. 8"
+        }
+      ]
+    },
+    {
+      "id": "cz-71-vitals-published-1999-beginning",
+      "record_set": "cz-71-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 642961,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-olm-yearbook-2001",
+          "locator": "13-7101-01/data/excel/0301.xls, tab. 3-1, 1998 – konec roku, ř. 11"
+        }
+      ]
+    },
+    {
+      "id": "cz-71-vitals-published-1999-yearend",
+      "record_set": "cz-71-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 642016,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-olm-yearbook-2001",
+          "locator": "13-7101-01/data/excel/0301.xls, tab. 3-1, 1999, ř. 11"
+        }
+      ]
+    },
+    {
+      "id": "cz-71-vitals-published-1999-birth-count",
+      "record_set": "cz-71-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5601,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-olm-yearbook-2001",
+          "locator": "13-7101-01/data/excel/0301.xls, tab. 3-1, 1999, ř. 17"
+        }
+      ]
+    },
+    {
+      "id": "cz-71-vitals-published-1999-death-count",
+      "record_set": "cz-71-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6545,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-olm-yearbook-2001",
+          "locator": "13-7101-01/data/excel/0301.xls, tab. 3-1, 1999, ř. 21"
+        }
+      ]
+    },
+    {
+      "id": "cz-71-vitals-published-1999-inflow",
+      "record_set": "cz-71-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3235,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-olm-yearbook-2001",
+          "locator": "13-7101-01/data/excel/0301.xls, tab. 3-1, 1999, ř. 25"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-71-vitals-published-1999-outflow",
+      "record_set": "cz-71-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3236,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-olm-yearbook-2001",
+          "locator": "13-7101-01/data/excel/0301.xls, tab. 3-1, 1999, ř. 26"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-71-vitals-published-1999-net-migration",
+      "record_set": "cz-71-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-olm-yearbook-2001",
+          "locator": "13-7101-01/data/excel/0301.xls, tab. 3-1, 1999, ř. 27"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-71-vitals-published-1999-total-change",
+      "record_set": "cz-71-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -945,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-olm-yearbook-2001",
+          "locator": "13-7101-01/data/excel/0301.xls, tab. 3-1, 1999, ř. 28"
+        }
+      ]
+    },
+    {
+      "id": "cz-71-vitals-published-1999-birth-rate",
+      "record_set": "cz-71-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.7,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-olm-yearbook-2001",
+          "locator": "13-7101-01/data/excel/0301.xls, tab. 3-1, 1999, ř. 33"
+        }
+      ]
+    },
+    {
+      "id": "cz-71-vitals-published-1999-death-rate",
+      "record_set": "cz-71-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.2,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-olm-yearbook-2001",
+          "locator": "13-7101-01/data/excel/0301.xls, tab. 3-1, 1999, ř. 35"
+        }
+      ]
+    },
+    {
+      "id": "cz-71-vitals-published-1999-natural-change",
+      "record_set": "cz-71-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -964,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-olm-yearbook-2001",
+          "locator": "13-7101-01/data/excel/0301.xls, tab. 3-1, 1999, ř. 24"
+        }
+      ],
+      "notes": "Publikovaná buňka je −964. Počty živě narozených a zemřelých v téže tabulce dávají −944, který po přičtení migračního přírůstku −1 odpovídá celkovému −945."
+    },
+    {
+      "id": "cz-80-vitals-published-1999-midyear",
+      "record_set": "cz-80-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1282554,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "Tab. 3-1, s. 73, sloupec 1999, midyear"
+        }
+      ]
+    },
+    {
+      "id": "cz-80-vitals-published-1999-beginning",
+      "record_set": "cz-80-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1283911,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "Tab. 3-1, s. 73, sloupec 1998, konec roku, beginning"
+        }
+      ]
+    },
+    {
+      "id": "cz-80-vitals-published-1999-yearend",
+      "record_set": "cz-80-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1281410,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "Tab. 3-1, s. 73, sloupec 1999, yearend"
+        }
+      ]
+    },
+    {
+      "id": "cz-80-vitals-published-1999-birth-count",
+      "record_set": "cz-80-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11403,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "Tab. 3-1, s. 73, sloupec 1999, birth-count"
+        }
+      ]
+    },
+    {
+      "id": "cz-80-vitals-published-1999-death-count",
+      "record_set": "cz-80-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12823,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "Tab. 3-1, s. 73, sloupec 1999, death-count"
+        }
+      ]
+    },
+    {
+      "id": "cz-80-vitals-published-1999-inflow",
+      "record_set": "cz-80-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3785,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "Tab. 3-1, s. 73, sloupec 1999, inflow"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-80-vitals-published-1999-outflow",
+      "record_set": "cz-80-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4866,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "Tab. 3-1, s. 73, sloupec 1999, outflow"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-80-vitals-published-1999-net-migration",
+      "record_set": "cz-80-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1081,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "Tab. 3-1, s. 73, sloupec 1999, net-migration"
+        }
+      ],
+      "notes": "Dobová změna trvalého bydliště přes vnější hranici kraje."
+    },
+    {
+      "id": "cz-80-vitals-published-1999-natural-change",
+      "record_set": "cz-80-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1420,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "Tab. 3-1, s. 73, sloupec 1999, natural-change"
+        }
+      ]
+    },
+    {
+      "id": "cz-80-vitals-published-1999-total-change",
+      "record_set": "cz-80-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -2501,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "Tab. 3-1, s. 73, sloupec 1999, total-change"
+        }
+      ]
+    },
+    {
+      "id": "cz-80-vitals-published-1999-birth-rate",
+      "record_set": "cz-80-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.9,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "Tab. 3-1, s. 73, sloupec 1999, birth-rate"
+        }
+      ]
+    },
+    {
+      "id": "cz-80-vitals-published-1999-death-rate",
+      "record_set": "cz-80-vitals-published-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "Tab. 3-1, s. 73, sloupec 1999, death-rate"
+        }
+      ]
+    },
+    {
+      "id": "cze-statistical-coverage-2001-long-term-residence",
+      "record_set": "cze-statistical-coverage",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.coverage",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Permanent residents and, from 2001, foreign long-term visa holders and people granted asylum",
+      "citations": [
+        {
+          "source_id": "czso-demographic-method-2004",
+          "locator": "Metodické poznámky, první odstavec a odstavec k nové bilanci"
+        }
+      ],
+      "notes": "Dlouhodobý pobyt znamenal vízum nad 90 dnů. Nová bilance navazovala na SLDB 2001. Konec roku 2000 vychází ještě z předchozí bilance."
+    }
+  ],
+  "open_questions": [
+    "Pro Olomoucký kraj je v ročence 2001 uvedeno −964 přirozeného přírůstku. Z publikovaných 5 601 narození a 6 545 úmrtí plyne −944 a s −1 stěhováním odpovídá celkové změně −945. Hodnotu lze ověřit i v obecní rekonstrukci.",
+    "Pramenné bilance krajů Vysočina a Jihomoravského kraje mění některé dřívější odhady z obecních souborů. Součty narozených, zemřelých, středních a koncových stavů přes všech 14 krajů přesně reprodukují úhrn ČR. Nezávislý počáteční stav Jihomoravského kraje 1999 lze doložit tabulkou za konec roku 1998.",
+    "Japonské řady všech obyvatel vyžadují zvláštní národní podklady. Pokračuje regionální rozšíření mimo tři první země."
+  ]
+}

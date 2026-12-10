@@ -1,0 +1,4907 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-opening-statistics",
+  "batch_id": "cze-regional-household-income-and-output-1999-2001",
+  "state": "ready",
+  "summary": "Čistý disponibilní důchod domácností celkem a na obyvatele, regionální HDP a střední stavy ČSÚ pro ČR a všech 14 krajů v letech 1999–2001.",
+  "sources": [
+    {
+      "id": "czso-regional-accounts-hhincome",
+      "publisher": "Český statistický úřad, Databáze regionálních účtů",
+      "title": "REG_ČDDD Čistý disponibilní důchod domácností",
+      "url": "https://apl.czso.cz/pll/rocenka/rocenka.presmsocas?mylang=CZ&priznak=RC%25&typ=2&jak=4&jmeno_tabulka=RC06-1&rokod=1999&rokdo=2001&vystup=obrazovka",
+      "accessed_on": "2026-12-10",
+      "edition": "Aktuální řada k 10. 12. 2026, tabulka RC06-1, rozpad NUTS3"
+    },
+    {
+      "id": "czso-regional-accounts-hhpercapita",
+      "publisher": "Český statistický úřad, Databáze regionálních účtů",
+      "title": "REG_ČDDD_O Čistý disponibilní důchod domácností na 1 obyvatele",
+      "url": "https://apl.czso.cz/pll/rocenka/rocenka.presmsocas?mylang=CZ&priznak=RC%25&typ=2&jak=4&jmeno_tabulka=RC07-1&rokod=1999&rokdo=2001&vystup=obrazovka",
+      "accessed_on": "2026-12-10",
+      "edition": "Aktuální řada k 10. 12. 2026, tabulka RC07-1, rozpad NUTS3"
+    },
+    {
+      "id": "czso-regional-accounts-hh-population",
+      "publisher": "Český statistický úřad, Databáze regionálních účtů",
+      "title": "REG_OBYV Střední stav obyvatelstva",
+      "url": "https://apl.czso.cz/pll/rocenka/rocenka.presmsocas?mylang=CZ&priznak=RC%25&typ=2&jak=4&jmeno_tabulka=RC27&rokod=1999&rokdo=2001&vystup=obrazovka",
+      "accessed_on": "2026-12-10",
+      "edition": "Aktuální řada k 10. 12. 2026, tabulka RC27, rozpad NUTS3"
+    },
+    {
+      "id": "czso-regional-accounts-gdp",
+      "publisher": "Český statistický úřad, Databáze regionálních účtů",
+      "title": "REG_HDP_BC Hrubý domácí produkt v běžných cenách",
+      "url": "https://apl.czso.cz/pll/rocenka/rocenka.presmsocas?mylang=CZ&priznak=RC%25&typ=2&jak=4&jmeno_tabulka=RC02-1&rokod=1999&rokdo=2001&vystup=obrazovka",
+      "accessed_on": "2026-12-10",
+      "edition": "Aktuální řada k 10. 12. 2026, tabulka RC02-1, rozpad NUTS3"
+    }
+  ],
+  "records": [
+    {
+      "id": "czso-regional-accounts-cze-1999-hhincome",
+      "record_set": "czso-regional-accounts-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1182301,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Česká republika."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cze-2000-hhincome",
+      "record_set": "czso-regional-accounts-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1254729,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Česká republika."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cze-2001-hhincome",
+      "record_set": "czso-regional-accounts-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1342850,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Česká republika."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-10-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-10-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 175445,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Hlavní město Praha v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-10-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-10-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 188652,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Hlavní město Praha v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-10-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-10-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 203306,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Hlavní město Praha v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-20-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-20-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 137610,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Středočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-20-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-20-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 145642,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Středočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-20-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-20-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 156257,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Středočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-31-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-31-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 71198,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Jihočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-31-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-31-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 75835,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Jihočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-31-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-31-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 80485,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Jihočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-32-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-32-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 63748,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Plzeňský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-32-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-32-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 67371,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Plzeňský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-32-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-32-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 73044,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Plzeňský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-41-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-41-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 33370,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Karlovarský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-41-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-41-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 36719,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Karlovarský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-41-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-41-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 37602,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Karlovarský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-42-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-42-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 89995,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Ústecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-42-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-42-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 93683,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Ústecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-42-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-42-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 99242,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Ústecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-51-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-51-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 47831,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Liberecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-51-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-51-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 51270,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Liberecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-51-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-51-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 55059,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Liberecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-52-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-52-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 62280,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Královéhradecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-52-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-52-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 67211,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Královéhradecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-52-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-52-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 71531,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Královéhradecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-53-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-53-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 53941,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Pardubický kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-53-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-53-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 57005,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Pardubický kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-53-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-53-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 61054,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Pardubický kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-63-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-63-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 52576,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Kraj Vysočina v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-63-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-63-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 56088,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Kraj Vysočina v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-63-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-63-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60920,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Kraj Vysočina v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-64-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-64-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 126907,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Jihomoravský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-64-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-64-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 133698,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Jihomoravský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-64-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-64-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 143890,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Jihomoravský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-71-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-71-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 67876,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Olomoucký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-71-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-71-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 71926,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Olomoucký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-71-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-71-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 77063,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Olomoucký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-72-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-72-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 63318,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Zlínský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-72-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-72-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 67068,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Zlínský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-72-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-72-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 71992,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Zlínský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-80-1999-hhincome",
+      "record_set": "czso-regional-accounts-cz-80-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 136206,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 1999, řádek Moravskoslezský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-80-2000-hhincome",
+      "record_set": "czso-regional-accounts-cz-80-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 142561,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2000, řádek Moravskoslezský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cz-80-2001-hhincome",
+      "record_set": "czso-regional-accounts-cz-80-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 151405,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhincome",
+          "locator": "Tabulka RC06-1, sloupec 2001, řádek Moravskoslezský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod sektoru domácností v běžné národní měně."
+    },
+    {
+      "id": "czso-regional-accounts-cze-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 114979,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Česká republika."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 10282784 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cze-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 122144,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Česká republika."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 10272503 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cze-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 131340,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Česká republika."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 10224192 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-10-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-10-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 147435,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Hlavní město Praha v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 1189981 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-10-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-10-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 159348,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Hlavní město Praha v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 1183900 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-10-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-10-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 174559,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Hlavní město Praha v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 1164682 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-20-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-20-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 123995,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Středočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 1109805 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-20-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-20-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 130838,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Středočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 1113149 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-20-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-20-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 138981,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Středočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 1124303 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-31-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-31-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 113691,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Jihočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 626244 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-31-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-31-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 121144,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Jihočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 625991 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-31-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-31-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 128693,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Jihočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 625401 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-32-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-32-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 115467,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Plzeňský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 552089 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-32-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-32-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 122126,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Plzeňský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 551650 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-32-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-32-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 132691,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Plzeňský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 550481 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-41-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-41-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 109502,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Karlovarský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 304743 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-41-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-41-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 120549,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Karlovarský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 304599 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-41-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-41-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 123736,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Karlovarský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 303888 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-42-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-42-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 108851,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Ústecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 826771 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-42-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-42-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 113282,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Ústecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 826992 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-42-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-42-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 120991,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Ústecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 820241 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-51-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-51-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 111476,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Liberecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 429071 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-51-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-51-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 119479,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Liberecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 429113 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-51-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-51-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 128613,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Liberecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 428097 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-52-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-52-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 112798,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Královéhradecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 552139 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-52-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-52-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 121914,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Královéhradecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 551297 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-52-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-52-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 129925,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Královéhradecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 550556 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-53-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-53-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 105982,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Pardubický kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 508964 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-53-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-53-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 112095,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Pardubický kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 508542 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-53-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-53-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 120190,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Pardubický kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 507981 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-63-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-63-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100738,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Kraj Vysočina v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 521908 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-63-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-63-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 107651,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Kraj Vysočina v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 521019 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-63-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-63-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 117390,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Kraj Vysočina v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 518953 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-64-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-64-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 111558,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Jihomoravský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 1137589 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-64-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-64-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 117621,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Jihomoravský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 1136689 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-64-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-64-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 127680,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Jihomoravský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 1126962 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-71-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-71-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 105648,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Olomoucký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 642476 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-71-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-71-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 112112,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Olomoucký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 641554 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-71-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-71-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 120566,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Olomoucký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 639176 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-72-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-72-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 105803,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Zlínský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 598450 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-72-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-72-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 112143,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Zlínský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 598057 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-72-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-72-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 121022,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Zlínský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 594868 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-80-1999-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-80-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 106199,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 1999, řádek Moravskoslezský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 1282554 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-80-2000-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-80-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 111380,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2000, řádek Moravskoslezský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 1279951 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cz-80-2001-hhpercapita",
+      "record_set": "czso-regional-accounts-cz-80-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.households.net-disposable-income.per-inhabitant",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 119348,
+      "unit": "CZK_current_per_inhabitant",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hhpercapita",
+          "locator": "Tabulka RC07-1, sloupec 2001, řádek Moravskoslezský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Čistý disponibilní důchod v běžných Kč na obyvatele. Kontrola s RC06-1 a RC27 dává 1268603 obyvatel."
+    },
+    {
+      "id": "czso-regional-accounts-cze-1999-hh-population",
+      "record_set": "czso-regional-accounts-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10282784,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Česká republika."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cze-2000-hh-population",
+      "record_set": "czso-regional-accounts-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10272503,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Česká republika."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cze-2001-hh-population",
+      "record_set": "czso-regional-accounts-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10224192,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Česká republika."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-10-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-10-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1189981,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Hlavní město Praha v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-10-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-10-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1183900,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Hlavní město Praha v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-10-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-10-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1164682,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Hlavní město Praha v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-20-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-20-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1109805,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Středočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-20-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-20-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1113149,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Středočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-20-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-20-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1124303,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Středočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-31-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-31-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 626244,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Jihočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-31-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-31-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 625991,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Jihočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-31-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-31-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 625401,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Jihočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-32-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-32-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 552089,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Plzeňský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-32-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-32-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 551650,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Plzeňský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-32-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-32-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 550481,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Plzeňský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-41-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-41-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 304743,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Karlovarský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-41-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-41-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 304599,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Karlovarský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-41-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-41-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 303888,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Karlovarský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-42-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-42-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 826771,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Ústecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-42-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-42-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 826992,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Ústecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-42-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-42-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 820241,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Ústecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-51-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-51-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 429071,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Liberecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-51-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-51-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 429113,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Liberecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-51-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-51-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 428097,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Liberecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-52-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-52-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 552139,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Královéhradecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-52-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-52-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 551297,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Královéhradecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-52-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-52-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 550556,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Královéhradecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-53-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-53-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 508964,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Pardubický kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-53-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-53-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 508542,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Pardubický kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-53-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-53-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 507981,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Pardubický kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-63-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-63-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 521908,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Kraj Vysočina v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-63-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-63-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 521019,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Kraj Vysočina v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-63-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-63-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 518953,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Kraj Vysočina v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-64-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-64-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1137589,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Jihomoravský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-64-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-64-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1136689,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Jihomoravský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-64-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-64-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1126962,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Jihomoravský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-71-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-71-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 642476,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Olomoucký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-71-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-71-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 641554,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Olomoucký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-71-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-71-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 639176,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Olomoucký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-72-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-72-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 598450,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Zlínský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-72-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-72-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 598057,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Zlínský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-72-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-72-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 594868,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Zlínský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-80-1999-hh-population",
+      "record_set": "czso-regional-accounts-cz-80-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1282554,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 1999, řádek Moravskoslezský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-80-2000-hh-population",
+      "record_set": "czso-regional-accounts-cz-80-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1279951,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2000, řádek Moravskoslezský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cz-80-2001-hh-population",
+      "record_set": "czso-regional-accounts-cz-80-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-07-01",
+        "end": "2001-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1268603,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-hh-population",
+          "locator": "Tabulka RC27, sloupec 2001, řádek Moravskoslezský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění."
+    },
+    {
+      "id": "czso-regional-accounts-cze-1999-gdp",
+      "record_set": "czso-regional-accounts-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2267275,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Česká republika."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cze-2000-gdp",
+      "record_set": "czso-regional-accounts-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2399700,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Česká republika."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cze-2001-gdp",
+      "record_set": "czso-regional-accounts-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2591574,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Česká republika."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-10-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-10-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 503105,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Hlavní město Praha v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-10-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-10-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 540126,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Hlavní město Praha v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-10-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-10-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 593446,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Hlavní město Praha v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-20-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-20-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 244427,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Středočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-20-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-20-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 262236,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Středočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-20-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-20-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 283173,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Středočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-31-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-31-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 131568,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Jihočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-31-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-31-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 137868,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Jihočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-31-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-31-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 146389,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Jihočeský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-32-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-32-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 112814,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Plzeňský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-32-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-32-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 120413,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Plzeňský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-32-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-32-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 130677,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Plzeňský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-41-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-41-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 57200,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Karlovarský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-41-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-41-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60970,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Karlovarský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-41-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-41-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 63355,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Karlovarský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-42-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-42-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 155702,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Ústecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-42-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-42-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 158812,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Ústecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-42-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-42-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 167394,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Ústecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-51-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-51-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 86077,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Liberecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-51-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-51-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 91600,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Liberecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-51-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-51-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 98149,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Liberecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-52-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-52-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 112424,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Královéhradecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-52-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-52-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 120262,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Královéhradecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-52-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-52-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 127847,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Královéhradecký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-53-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-53-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 96375,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Pardubický kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-53-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-53-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 101357,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Pardubický kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-53-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-53-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 108811,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Pardubický kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-63-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-63-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 93924,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Kraj Vysočina v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-63-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-63-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100436,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Kraj Vysočina v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-63-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-63-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Kraj Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 112360,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Kraj Vysočina v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-64-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-64-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 228849,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Jihomoravský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-64-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-64-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 241346,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Jihomoravský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-64-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-64-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 260867,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Jihomoravský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-71-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-71-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 112561,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Olomoucký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-71-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-71-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 119316,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Olomoucký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-71-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-71-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 126876,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Olomoucký kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-72-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-72-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 107767,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Zlínský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-72-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-72-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 113826,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Zlínský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-72-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-72-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 123153,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Zlínský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-80-1999-gdp",
+      "record_set": "czso-regional-accounts-cz-80-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 224482,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 1999, řádek Moravskoslezský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-80-2000-gdp",
+      "record_set": "czso-regional-accounts-cz-80-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 231132,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2000, řádek Moravskoslezský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    },
+    {
+      "id": "czso-regional-accounts-cz-80-2001-gdp",
+      "record_set": "czso-regional-accounts-cz-80-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 249077,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-regional-accounts-gdp",
+          "locator": "Tabulka RC02-1, sloupec 2001, řádek Moravskoslezský kraj v oddílu Kraje – NUTS3."
+        }
+      ],
+      "notes": "Retrospektivní řada ČSÚ. Střední stavy v exportu RC27 odpovídají dobovým českým krajským výkazům 2000–2001. Rok 1999 je vykázán v dostupném krajském členění. Běžné ceny a běžné Kč ve stejné revizi ČSÚ. Původní čísla z dobové ročenky evidují historické vydání."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové vydání disponibilních důchodů a záznam metodických revizí. Vstup je společná retrospektivní řada ČSÚ.",
+    "Stejnou cestou dohledat slovenský čistý disponibilní důchod pro osm krajů a shodný typ jednotky."
+  ]
+}

@@ -1,0 +1,903 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-humanitarian",
+  "batch_id": "eth-eri-civilian-displacement-and-recovery-2000-2003",
+  "state": "ready",
+  "summary": "Civilní vysídlení, návraty, oběti v Tigrayi a obnova veřejných služeb v Etiopii a Eritreji podle dobových zpráv OSN.",
+  "sources": [
+    {
+      "id": "unmee-aug-2000",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2000/785: Ethiopia and Eritrea :",
+      "url": "https://digitallibrary.un.org/record/420435/files/S_2000_785-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2000-08-09"
+    },
+    {
+      "id": "unmee-sep-2001",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2001/843: Report of the Secretary-General on Ethiopia and Eritrea",
+      "url": "https://digitallibrary.un.org/record/447940/files/S_2001_843-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-09-05"
+    },
+    {
+      "id": "unmee-sep-2003",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/858: Progress report of the Secretary-General on Ethiopia and Eritrea",
+      "url": "https://digitallibrary.un.org/record/501455/files/S_2003_858-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-09-04"
+    }
+  ],
+  "records": [
+    {
+      "id": "eri-conflict-affected-2000-january",
+      "record_set": "eri-conflict-affected-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "displacement.internally-displaced-and-war-affected",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 371910,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-aug-2000",
+          "locator": "S. 1–2, odst. 5"
+        }
+      ],
+      "notes": "Společný údaj Eritrean Relief and Refugee Commission za vnitřně vysídlené a další osoby zasažené válkou. Lednový stav."
+    },
+    {
+      "id": "eri-conflict-affected-2000-june-lower-bound",
+      "record_set": "eri-conflict-affected-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "displacement.internally-displaced-and-war-affected",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 1100000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-aug-2000",
+          "locator": "S. 1–2, odst. 5"
+        }
+      ],
+      "notes": "Společný údaj Eritrean Relief and Refugee Commission za vnitřně vysídlené a další osoby zasažené válkou. Červnový počet tuto dolní hranici převyšoval."
+    },
+    {
+      "id": "eri-refugees-to-sudan-2000-new-flow",
+      "record_set": "eri-refugees-to-sudan-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "displacement.new-refugees-cross-border",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-08-09",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 94000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-aug-2000",
+          "locator": "S. 1–2, odst. 5"
+        }
+      ],
+      "notes": "Eritrejci, kteří od května 2000 hledali útočiště v Súdánu, převážně z Gash-Barka."
+    },
+    {
+      "id": "eri-refugees-to-sudan-2000-tripartite-repatriation-agreement",
+      "record_set": "eri-refugees-to-sudan-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "displacement.voluntary-repatriation-agreement",
+      "period": {
+        "kind": "event",
+        "start": "2000-07-04",
+        "end": "2000-07-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "UNHCR, Sudan and Eritrea",
+      "citations": [
+        {
+          "source_id": "unmee-aug-2000",
+          "locator": "S. 2, odst. 6"
+        }
+      ],
+      "notes": "Dohoda o dobrovolném návratu eritrejských uprchlíků ze Súdánu."
+    },
+    {
+      "id": "eri-relief-2000-january-appeal-funded",
+      "record_set": "eri-relief-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.appeal-funding-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-07-01",
+        "end": "2000-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 39.2,
+      "unit": "percent_of_appeal",
+      "citations": [
+        {
+          "source_id": "unmee-aug-2000",
+          "locator": "S. 2, odst. 7"
+        }
+      ],
+      "notes": "Podíl vykázaného financování lednové výzvy OSN k 1. červenci 2000."
+    },
+    {
+      "id": "eri-relief-2000-revised-appeal",
+      "record_set": "eri-relief-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.appeal-requirement",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 87300000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "unmee-aug-2000",
+          "locator": "S. 2, odst. 7"
+        }
+      ],
+      "notes": "Červencová revidovaná výzva osmi agentur OSN na potraviny, přístřeší, vodu, sanitaci a léky. Cílová populace 1,1 milionu osob zasažených válkou."
+    },
+    {
+      "id": "eth-emergency-food-2000-needs-lower-bound",
+      "record_set": "eth-emergency-food-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.emergency-food-aid-need-lower-bound",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 10000000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-aug-2000",
+          "locator": "S. 2, odst. 9"
+        }
+      ],
+      "notes": "Vládní odhad potřeby nouzové potravinové pomoci na začátku července. Zdroj uvádí více než deset milionů osob a i jiné příčiny než konflikt."
+    },
+    {
+      "id": "eth-tigray-civilian-impact-2000-civilian-deaths",
+      "record_set": "eth-tigray-civilian-impact-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ET-TI",
+        "source_label": "Tigray",
+        "mapping": "exact"
+      },
+      "metric": "conflict.reported-civilian-deaths",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-09",
+        "end": "2000-08-09",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-aug-2000",
+          "locator": "S. 2, odst. 10"
+        }
+      ],
+      "notes": "Souhrn známý v době zprávy za konflikt v Tigrayi. Zdroj nevymezuje výchozí den a nepopisuje evidenci jednotlivých případů."
+    },
+    {
+      "id": "eth-tigray-civilian-impact-2000-orphaned-children",
+      "record_set": "eth-tigray-civilian-impact-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ET-TI",
+        "source_label": "Tigray",
+        "mapping": "exact"
+      },
+      "metric": "conflict.reported-orphaned-children",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-09",
+        "end": "2000-08-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 750,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-aug-2000",
+          "locator": "S. 2, odst. 10"
+        }
+      ],
+      "notes": "Souhrn známý v době zprávy za konflikt v Tigrayi. Zdroj nevymezuje výchozí den a nepopisuje evidenci jednotlivých případů."
+    },
+    {
+      "id": "eth-tigray-civilian-impact-2000-missing-civilians",
+      "record_set": "eth-tigray-civilian-impact-2000",
+      "subject": {
+        "kind": "region",
+        "id": "ET-TI",
+        "source_label": "Tigray",
+        "mapping": "exact"
+      },
+      "metric": "conflict.reported-missing-civilians",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-08-09",
+        "end": "2000-08-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 641,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-aug-2000",
+          "locator": "S. 2, odst. 10"
+        }
+      ],
+      "notes": "Souhrn známý v době zprávy za konflikt v Tigrayi. Zdroj nevymezuje výchozí den a nepopisuje evidenci jednotlivých případů."
+    },
+    {
+      "id": "eri-idp-returns-2001-returned",
+      "record_set": "eri-idp-returns-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "displacement.idp-returned",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 170000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 4, odst. 23"
+        }
+      ],
+      "notes": "Kumulativně do zprávy. Návrat z táborů v Gash-Barka a Debub do domovských obcí. Pomoc Eritrean Relief and Refugee Committee a mezinárodních agentur."
+    },
+    {
+      "id": "eri-idp-returns-2001-still-camped",
+      "record_set": "eri-idp-returns-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "displacement.idp-in-temporary-camps",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 70000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 4, odst. 24"
+        }
+      ],
+      "notes": "Osoby v dočasných táborech, jejichž místa původu byla nadále nepřístupná."
+    },
+    {
+      "id": "eri-housing-rehabilitation-2001-tsorona",
+      "record_set": "eri-housing-rehabilitation-2001",
+      "subject": {
+        "kind": "region",
+        "id": "ER-DU",
+        "source_label": "Tsorona and Senafe, Debub",
+        "mapping": "source-narrower"
+      },
+      "metric": "reconstruction.houses-targeted",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2000,
+      "unit": "dwellings",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 4–5, odst. 25"
+        }
+      ],
+      "notes": "Oznámená kapacita zahájeného pilotního projektu UNDP s podporou Nizozemska, obec Tsorona."
+    },
+    {
+      "id": "eri-housing-rehabilitation-2001-senafe",
+      "record_set": "eri-housing-rehabilitation-2001",
+      "subject": {
+        "kind": "region",
+        "id": "ER-DU",
+        "source_label": "Tsorona and Senafe, Debub",
+        "mapping": "source-narrower"
+      },
+      "metric": "reconstruction.houses-targeted",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1000,
+      "unit": "dwellings",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 4–5, odst. 25"
+        }
+      ],
+      "notes": "Oznámená kapacita zahájeného pilotního projektu UNDP s podporou Nizozemska, obec Senafe."
+    },
+    {
+      "id": "eri-refugees-to-sudan-2001-repatriated",
+      "record_set": "eri-refugees-to-sudan-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "displacement.refugees-repatriated",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 20984,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 5, odst. 28"
+        }
+      ],
+      "notes": "Doložený počet návratů ze Súdánu do Eritreje do data zprávy."
+    },
+    {
+      "id": "eri-refugees-to-sudan-2001-repatriation-target",
+      "record_set": "eri-refugees-to-sudan-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "displacement.repatriation-target",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 62000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 5, odst. 28"
+        }
+      ],
+      "notes": "Plánovaný počet návratů ze Súdánu do Eritreje za celý rok 2001."
+    },
+    {
+      "id": "eri-refugees-to-sudan-2001-port-sudan-stock",
+      "record_set": "eri-refugees-to-sudan-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "displacement.refugees-in-host-camps",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 4000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 5, odst. 28"
+        }
+      ],
+      "notes": "Eritrejští uprchlíci u Port Sudan, kde se připravoval dobrovolný návrat."
+    },
+    {
+      "id": "eri-appeal-2001-funding-share",
+      "record_set": "eri-appeal-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.appeal-funding-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 56,
+      "unit": "percent_of_appeal",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 5, odst. 29"
+        }
+      ],
+      "notes": "Zhruba financovaná část konsolidované výzvy OSN pro Eritreu v roce 2001."
+    },
+    {
+      "id": "eth-eri-civilian-projects-2001-budget",
+      "record_set": "eth-eri-civilian-projects-2001",
+      "subject": {
+        "kind": "other",
+        "id": null,
+        "source_label": "United Nations Mission in Ethiopia and Eritrea",
+        "mapping": "unresolved"
+      },
+      "metric": "reconstruction.local-projects-budget",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 700000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 5, odst. 31 a 33"
+        }
+      ],
+      "notes": "Rozpočtová alokace UNMEE pro malé civilní projekty v obou zemích. Zpráva neuvádí skutečně vyplacenou částku."
+    },
+    {
+      "id": "eth-civilian-projects-2001-approved",
+      "record_set": "eth-civilian-projects-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "reconstruction.local-projects-approved",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 15,
+      "unit": "projects",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 5, odst. 32"
+        }
+      ],
+      "notes": "Kumulativně schválené malé civilní projekty UNMEE."
+    },
+    {
+      "id": "eri-civilian-projects-2001-approved",
+      "record_set": "eri-civilian-projects-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "reconstruction.local-projects-approved",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 28,
+      "unit": "projects",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 5, odst. 32"
+        }
+      ],
+      "notes": "Kumulativně schválené malé civilní projekty UNMEE."
+    },
+    {
+      "id": "eth-civilian-repatriations-2001-since-december",
+      "record_set": "eth-civilian-repatriations-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "displacement.people-repatriated-from-eritrea",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2001-09-05",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 19853,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 6, odst. 34"
+        }
+      ],
+      "notes": "Kumulativně od prosince 2000. Údaj o osobách repatriovaných do Etiopie."
+    },
+    {
+      "id": "eth-civilian-repatriations-2001-icrc-in-report-period",
+      "record_set": "eth-civilian-repatriations-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "displacement.people-repatriated-icrc-assisted",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-09-05",
+        "end": "2001-09-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3522,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 6, odst. 34"
+        }
+      ],
+      "notes": "Osoby etiopského původu převedené z Eritreje s pomocí ICRC v období zprávy. Překrývá se s kumulativní řadou."
+    },
+    {
+      "id": "eri-civilian-repatriations-2001-from-tigray",
+      "record_set": "eri-civilian-repatriations-2001",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "displacement.people-transferred-from-ethiopia",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-25",
+        "end": "2001-06-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 704,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2001",
+          "locator": "S. 6, odst. 35–36"
+        }
+      ],
+      "notes": "Převod osob eritrejského původu, převážně dlouholetých obyvatel Tigraye. ICRC od operace odstoupil a UNMEE protestovala proti podmínkám. Etiopská vláda ji označila za dobrovolnou."
+    },
+    {
+      "id": "eth-drought-2003-relief-needs",
+      "record_set": "eth-drought-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.relief-need-people-lower-bound",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-09-04",
+        "end": "2003-09-04",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 13200000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2003",
+          "locator": "S. 5, odst. 17"
+        }
+      ],
+      "notes": "Celostátní odhad lidí potřebujících pomoc v souvislosti se suchem. OSN uvádí více než zapsanou hranici."
+    },
+    {
+      "id": "eri-drought-2003-relief-needs",
+      "record_set": "eri-drought-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.relief-need-people",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-09-04",
+        "end": "2003-09-04",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 2000000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2003",
+          "locator": "S. 5, odst. 17"
+        }
+      ],
+      "notes": "Celostátní odhad lidí potřebujících pomoc v souvislosti se suchem. Hodnota je uvedena na miliony osob."
+    },
+    {
+      "id": "eth-eri-civilian-projects-2003-completed",
+      "record_set": "eth-eri-civilian-projects-2003",
+      "subject": {
+        "kind": "other",
+        "id": null,
+        "source_label": "United Nations Mission in Ethiopia and Eritrea",
+        "mapping": "unresolved"
+      },
+      "metric": "reconstruction.local-projects-completed",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-09-04",
+        "end": "2003-09-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 77,
+      "unit": "projects",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2003",
+          "locator": "S. 5–6, odst. 19"
+        }
+      ],
+      "notes": "Souhrn UNMEE za obě země. Projekty pitné vody, zdraví, sanitace a školství. Financování z rozpočtu a od Irska, Nizozemska a Norska, bez podílů jednotlivých dárců."
+    },
+    {
+      "id": "eth-eri-civilian-projects-2003-additional-approved",
+      "record_set": "eth-eri-civilian-projects-2003",
+      "subject": {
+        "kind": "other",
+        "id": null,
+        "source_label": "United Nations Mission in Ethiopia and Eritrea",
+        "mapping": "unresolved"
+      },
+      "metric": "reconstruction.local-projects-additional-approved",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-09-04",
+        "end": "2003-09-04",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 31,
+      "unit": "projects",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2003",
+          "locator": "S. 5–6, odst. 19"
+        }
+      ],
+      "notes": "Souhrn UNMEE za obě země. Projekty pitné vody, zdraví, sanitace a školství. Financování z rozpočtu a od Irska, Nizozemska a Norska, bez podílů jednotlivých dárců."
+    },
+    {
+      "id": "eth-shiraro-refugees-2003-site-total",
+      "record_set": "eth-shiraro-refugees-2003",
+      "subject": {
+        "kind": "region",
+        "id": "ET-TI",
+        "source_label": "Refugee camp near Shiraro",
+        "mapping": "source-narrower"
+      },
+      "metric": "displacement.refugees-and-asylum-seekers-stock",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-09-04",
+        "end": "2003-09-04",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 5600,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2003",
+          "locator": "S. 6, odst. 21"
+        }
+      ],
+      "notes": "Přibližný údaj pro tábor u Shiraro. Celý tábor."
+    },
+    {
+      "id": "eth-shiraro-refugees-2003-kunama-subgroup",
+      "record_set": "eth-shiraro-refugees-2003",
+      "subject": {
+        "kind": "region",
+        "id": "ET-TI",
+        "source_label": "Refugee camp near Shiraro",
+        "mapping": "source-narrower"
+      },
+      "metric": "displacement.refugees-and-asylum-seekers-stock",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-09-04",
+        "end": "2003-09-04",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2003",
+          "locator": "S. 6, odst. 21"
+        }
+      ],
+      "notes": "Přibližný údaj pro tábor u Shiraro. Podskupina Kunama z Gash-Barka."
+    },
+    {
+      "id": "eth-civilian-repatriation-aug-2003-icrc",
+      "record_set": "eth-civilian-repatriation-aug-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "displacement.people-repatriated-icrc-assisted",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-22",
+        "end": "2003-08-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 213,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2003",
+          "locator": "S. 6, odst. 22"
+        }
+      ],
+      "notes": "Civilisté vrácení do své země v rámci souběžných operací ICRC."
+    },
+    {
+      "id": "eri-civilian-repatriation-aug-2003-icrc",
+      "record_set": "eri-civilian-repatriation-aug-2003",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "displacement.people-repatriated-icrc-assisted",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-22",
+        "end": "2003-08-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unmee-sep-2003",
+          "locator": "S. 6, odst. 22"
+        }
+      ],
+      "notes": "Civilisté vrácení do své země v rámci souběžných operací ICRC."
+    }
+  ],
+  "open_questions": [
+    "Dohledat úplnější soupis civilních obětí a přesnější období evidence v Tigrayi, následně srovnatelné místní podklady z Eritreje.",
+    "Ověřit počet skutečně dokončených oprav domů v Tsoroně a Senafe a skutečné platby. Souhrn 77 dokončených civilních projektů postrádá národní a místní rozpad.",
+    "Doplnit přesné pokrytí registračních údajů pro tábory a podrobnější měsíční řadu návratů."
+  ]
+}

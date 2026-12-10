@@ -1,0 +1,1006 @@
+{
+  "schema_version": 1,
+  "task_id": "m2-institutions-safety",
+  "batch_id": "pacific-constitutional-institutions-opening-2000",
+  "state": "ready",
+  "summary": "Ústavní mandáty vlády a zákonodárných sborů, délky mandátů, jmenování a parlamentní kontrola v šesti tichomořských zemích k 1. lednu 2000 na základě dobových vydání ústav.",
+  "sources": [
+    {
+      "id": "fsm-constitution",
+      "publisher": "Comparative Constitutions Project, Constitute",
+      "title": "Federated States of Micronesia Constitution",
+      "url": "https://www.constituteproject.org/constitution/Micronesia_1990",
+      "accessed_on": "2026-12-10",
+      "edition": "Ústava 1978 ve znění 1990"
+    },
+    {
+      "id": "plw-constitution",
+      "publisher": "Comparative Constitutions Project, Constitute",
+      "title": "Palau Constitution",
+      "url": "https://www.constituteproject.org/constitution/Palau_1992",
+      "accessed_on": "2026-12-10",
+      "edition": "Ústava 1981 ve znění 1992"
+    },
+    {
+      "id": "mhl-constitution",
+      "publisher": "Comparative Constitutions Project, Constitute",
+      "title": "Marshall Islands Constitution",
+      "url": "https://www.constituteproject.org/constitution/Marshall_Islands_1995",
+      "accessed_on": "2026-12-10",
+      "edition": "Ústava 1979 ve znění 1995"
+    },
+    {
+      "id": "nru-constitution",
+      "publisher": "Comparative Constitutions Project, Constitute",
+      "title": "Nauru Constitution",
+      "url": "https://www.constituteproject.org/constitution/Nauru_1968",
+      "accessed_on": "2026-12-10",
+      "edition": "Publikované znění ústavy z roku 1968"
+    },
+    {
+      "id": "kir-constitution",
+      "publisher": "Comparative Constitutions Project, Constitute",
+      "title": "Kiribati Constitution",
+      "url": "https://www.constituteproject.org/constitution/Kiribati_1995",
+      "accessed_on": "2026-12-10",
+      "edition": "Ústava 1979 ve znění 1995"
+    },
+    {
+      "id": "tuv-constitution",
+      "publisher": "Comparative Constitutions Project, Constitute",
+      "title": "Tuvalu Constitution",
+      "url": "https://www.constituteproject.org/constitution/Tuvalu_1986",
+      "accessed_on": "2026-12-10",
+      "edition": "Publikované znění ústavy z roku 1986"
+    }
+  ],
+  "records": [
+    {
+      "id": "fsm-opening-institutions-legislature",
+      "record_set": "fsm-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Congress of the Federated States of Micronesia",
+      "citations": [
+        {
+          "source_id": "fsm-constitution",
+          "locator": "Čl. IX § 1"
+        }
+      ],
+      "notes": "Zákonodárná moc federace přísluší Kongresu."
+    },
+    {
+      "id": "fsm-opening-institutions-legislature-state-seat-term",
+      "record_set": "fsm-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.state.seat.term",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "fsm-constitution",
+          "locator": "Čl. IX § 8"
+        }
+      ],
+      "notes": "Jeden mandát za každý stát federace."
+    },
+    {
+      "id": "fsm-opening-institutions-legislature-population-seat-term",
+      "record_set": "fsm-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.population.seat.term",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "fsm-constitution",
+          "locator": "Čl. IX § 8"
+        }
+      ],
+      "notes": "Ostatní mandáty z obvodů rozdělených podle počtu obyvatel."
+    },
+    {
+      "id": "fsm-opening-institutions-executive-mandate",
+      "record_set": "fsm-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.mandate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "President of the Federated States of Micronesia",
+      "citations": [
+        {
+          "source_id": "fsm-constitution",
+          "locator": "Čl. X § 1–3"
+        }
+      ],
+      "notes": "Prezident vykonává výkonnou moc na federální úrovni."
+    },
+    {
+      "id": "fsm-opening-institutions-executive-appointment",
+      "record_set": "fsm-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.appointment",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Election by a majority of all members of Congress",
+      "citations": [
+        {
+          "source_id": "fsm-constitution",
+          "locator": "Čl. X § 1, 4–5"
+        }
+      ],
+      "notes": "Kongres volí prezidenta na čtyři roky. Viceprezident se volí stejným způsobem a má stejné funkční období. Pochází z jiného státu federace."
+    },
+    {
+      "id": "fsm-opening-institutions-principal-officer-approval",
+      "record_set": "fsm-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.principal.officer.approval",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Advice and consent of Congress",
+      "citations": [
+        {
+          "source_id": "fsm-constitution",
+          "locator": "Čl. X § 2 písm. d"
+        }
+      ],
+      "notes": "Prezident potřebuje souhlas Kongresu pro vymezená jmenování včetně vedoucích federálních výkonných resortů."
+    },
+    {
+      "id": "fsm-opening-institutions-president-removal-rule",
+      "record_set": "fsm-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "institutions.president.removal.rule",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Two-thirds of Congress, subject to Supreme Court review",
+      "citations": [
+        {
+          "source_id": "fsm-constitution",
+          "locator": "Čl. IX § 7"
+        }
+      ],
+      "notes": "Pro velezradu, úplatkářství nebo korupční jednání lze prezidenta nebo viceprezidenta odvolat. Rozhodnutí přezkoumá Nejvyšší soud."
+    },
+    {
+      "id": "plw-opening-institutions-legislature",
+      "record_set": "plw-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Olbiil Era Kelulau, House of Delegates and Senate",
+      "citations": [
+        {
+          "source_id": "plw-constitution",
+          "locator": "Čl. IX § 1"
+        }
+      ],
+      "notes": "Zákonodárnou moc vykonává dvoukomorový Olbiil Era Kelulau."
+    },
+    {
+      "id": "plw-opening-institutions-legislature-ordinary-term",
+      "record_set": "plw-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.ordinary.term",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "plw-constitution",
+          "locator": "Čl. IX § 2"
+        }
+      ],
+      "notes": "Funkční období senátorů a poslanců."
+    },
+    {
+      "id": "plw-opening-institutions-executive-mandate",
+      "record_set": "plw-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.mandate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "President of Palau",
+      "citations": [
+        {
+          "source_id": "plw-constitution",
+          "locator": "Čl. VIII § 1–2"
+        }
+      ],
+      "notes": "Prezident je hlavou výkonné moci celostátní vlády."
+    },
+    {
+      "id": "plw-opening-institutions-executive-appointment",
+      "record_set": "plw-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.appointment",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Nationwide election of the President and Vice President",
+      "citations": [
+        {
+          "source_id": "plw-constitution",
+          "locator": "Čl. VIII § 4"
+        }
+      ],
+      "notes": "Prezident i viceprezident se volí celostátně na čtyři roky. Prezident smí zastávat úřad nejvýše po dvě po sobě jdoucí období."
+    },
+    {
+      "id": "plw-opening-institutions-principal-officer-approval",
+      "record_set": "plw-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "institutions.principal.officer.approval",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Presidential appointment with Senate advice and consent",
+      "citations": [
+        {
+          "source_id": "plw-constitution",
+          "locator": "Čl. VIII § 5"
+        }
+      ],
+      "notes": "Kabinet tvoří vedoucí hlavních resortů. Jmenuje je prezident se souhlasem Senátu. Ve funkci zůstávají z rozhodnutí prezidenta."
+    },
+    {
+      "id": "plw-opening-institutions-president-removal-rule",
+      "record_set": "plw-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "institutions.president.removal.rule",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Two-thirds of each house for impeachment and removal",
+      "citations": [
+        {
+          "source_id": "plw-constitution",
+          "locator": "Čl. VIII § 9"
+        }
+      ],
+      "notes": "Pro velezradu, úplatkářství či jiné závažné trestné činy lze odvolat prezidenta nebo viceprezidenta."
+    },
+    {
+      "id": "mhl-opening-institutions-legislature",
+      "record_set": "mhl-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Nitijela",
+      "citations": [
+        {
+          "source_id": "mhl-constitution",
+          "locator": "Čl. IV § 1 a čl. III § 2"
+        }
+      ],
+      "notes": "Zákonodárnou moc vykonává Nitijela. Rada Iroij má pravomoci popsané odděleně."
+    },
+    {
+      "id": "mhl-opening-institutions-legislature-election-cycle",
+      "record_set": "mhl-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.election.cycle",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "mhl-constitution",
+          "locator": "Čl. IV § 12–13"
+        }
+      ],
+      "notes": "Řádné všeobecné volby jsou ve čtvrtém kalendářním roce. Ústava samostatně upravuje předčasné rozpuštění a volby."
+    },
+    {
+      "id": "mhl-opening-institutions-executive-mandate",
+      "record_set": "mhl-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.mandate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Cabinet, including the President",
+      "citations": [
+        {
+          "source_id": "mhl-constitution",
+          "locator": "Čl. V § 1–2"
+        }
+      ],
+      "notes": "Výkonná moc náleží kabinetu. Prezident a ostatní ministři jsou členy Nitijely."
+    },
+    {
+      "id": "mhl-opening-institutions-executive-appointment",
+      "record_set": "mhl-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.appointment",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Election by a majority of the total membership of the Nitijela",
+      "citations": [
+        {
+          "source_id": "mhl-constitution",
+          "locator": "Čl. V § 3–4"
+        }
+      ],
+      "notes": "Nitijela volí prezidenta tajně při prvním zasedání po všeobecných volbách a v dalších stanovených případech."
+    },
+    {
+      "id": "mhl-opening-institutions-cabinet-accountability",
+      "record_set": "mhl-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "institutions.cabinet.accountability",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Collectively responsible to the Nitijela",
+      "citations": [
+        {
+          "source_id": "mhl-constitution",
+          "locator": "Čl. V § 1 odst. 1"
+        }
+      ],
+      "notes": "Členové kabinetu se Nitijele odpovídají společně."
+    },
+    {
+      "id": "mhl-opening-institutions-no-confidence-rule",
+      "record_set": "mhl-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "institutions.no.confidence.rule",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Majority of the total membership of the Nitijela",
+      "citations": [
+        {
+          "source_id": "mhl-constitution",
+          "locator": "Čl. V § 7 odst. 1–3"
+        }
+      ],
+      "notes": "Návrh mohou oznámit nejméně čtyři poslanci mimo kabinet. Hlasuje se pátý až desátý den po oznámení. Po přijetí se má za to, že prezident podal demisi. Bez zvolení prezidenta do 14 dnů obojí pozbývá účinku."
+    },
+    {
+      "id": "nru-opening-institutions-legislature",
+      "record_set": "nru-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Parliament of Nauru",
+      "citations": [
+        {
+          "source_id": "nru-constitution",
+          "locator": "Čl. 26–28"
+        }
+      ],
+      "notes": "Parlament ustanovuje ústava a svěřuje mu zákonodárnou moc."
+    },
+    {
+      "id": "nru-opening-institutions-legislature-ordinary-term",
+      "record_set": "nru-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.ordinary.term",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "nru-constitution",
+          "locator": "Čl. 41 odst. 7"
+        }
+      ],
+      "notes": "Pokud není parlament rozpuštěn dříve, končí po třech letech včetně dne prvního zasedání."
+    },
+    {
+      "id": "nru-opening-institutions-executive-mandate",
+      "record_set": "nru-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.mandate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Cabinet, including the President and appointed ministers",
+      "citations": [
+        {
+          "source_id": "nru-constitution",
+          "locator": "Čl. 17 a 19"
+        }
+      ],
+      "notes": "Vládu řídí kabinet složený z prezidenta a ministrů."
+    },
+    {
+      "id": "nru-opening-institutions-executive-appointment",
+      "record_set": "nru-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.appointment",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "President elected by Parliament",
+      "citations": [
+        {
+          "source_id": "nru-constitution",
+          "locator": "Čl. 16 a 19 odst. 1"
+        }
+      ],
+      "notes": "Prezidentem může být člen parlamentu. Po zvolení jmenuje čtyři nebo pět poslanců ministry."
+    },
+    {
+      "id": "nru-opening-institutions-no-confidence-rule",
+      "record_set": "nru-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "institutions.no.confidence.rule",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "At least half of all members of Parliament",
+      "citations": [
+        {
+          "source_id": "nru-constitution",
+          "locator": "Čl. 24 odst. 1–2"
+        }
+      ],
+      "notes": "Po schválení nedůvěry prezidentovi a ministrům následuje volba prezidenta. Po uplynutí sedmi dnů bez zvolení se uplatní pravidlo rozpuštění."
+    },
+    {
+      "id": "kir-opening-institutions-legislature",
+      "record_set": "kir-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Maneaba ni Maungatabu",
+      "citations": [
+        {
+          "source_id": "kir-constitution",
+          "locator": "Odd. 52–53, 66"
+        }
+      ],
+      "notes": "Maneaba ni Maungatabu je jednokomorový zákonodárný sbor."
+    },
+    {
+      "id": "kir-opening-institutions-legislature-ordinary-term",
+      "record_set": "kir-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.ordinary.term",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "kir-constitution",
+          "locator": "Odd. 78"
+        }
+      ],
+      "notes": "Pokud není sbor rozpuštěn dříve, končí čtyři roky od prvního zasedání po všeobecných volbách."
+    },
+    {
+      "id": "kir-opening-institutions-executive-mandate",
+      "record_set": "kir-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.mandate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Cabinet",
+      "citations": [
+        {
+          "source_id": "kir-constitution",
+          "locator": "Odd. 45"
+        }
+      ],
+      "notes": "Výkonná moc je svěřena kabinetu."
+    },
+    {
+      "id": "kir-opening-institutions-executive-appointment",
+      "record_set": "kir-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.appointment",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Popular election of the Beretitenti after nomination by the Maneaba",
+      "citations": [
+        {
+          "source_id": "kir-constitution",
+          "locator": "Odd. 32"
+        }
+      ],
+      "notes": "Zákonodárný sbor nominuje ze svých členů tři nebo čtyři kandidáty. Hlasovat mohou všichni oprávnění voliči všeobecných voleb."
+    },
+    {
+      "id": "kir-opening-institutions-cabinet-accountability",
+      "record_set": "kir-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "institutions.cabinet.accountability",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Collective responsibility to the Maneaba ni Maungatabu",
+      "citations": [
+        {
+          "source_id": "kir-constitution",
+          "locator": "Odd. 45"
+        }
+      ],
+      "notes": "Kabinet se z výkonu vládních pravomocí odpovídá zákonodárnému sboru společně."
+    },
+    {
+      "id": "kir-opening-institutions-no-confidence-rule",
+      "record_set": "kir-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "institutions.no.confidence.rule",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Majority of all members of the Maneaba",
+      "citations": [
+        {
+          "source_id": "kir-constitution",
+          "locator": "Odd. 33 odst. 2, 35 a 78"
+        }
+      ],
+      "notes": "Přijetí nedůvěry prezidentovi nebo vládě ukončí prezidentský mandát a rozpustí zákonodárný sbor. Do volby přebírá pravomoci prezidenta Státní rada."
+    },
+    {
+      "id": "tuv-opening-institutions-legislature",
+      "record_set": "tuv-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Parliament of Tuvalu",
+      "citations": [
+        {
+          "source_id": "tuv-constitution",
+          "locator": "Odd. 81–82"
+        }
+      ],
+      "notes": "Ústava zřizuje parlament a rámec jeho složení."
+    },
+    {
+      "id": "tuv-opening-institutions-legislature-ordinary-term",
+      "record_set": "tuv-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "institutions.legislature.ordinary.term",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "years",
+      "citations": [
+        {
+          "source_id": "tuv-constitution",
+          "locator": "Odd. 118 odst. 1"
+        }
+      ],
+      "notes": "S ústavními výjimkami končí čtyři roky po prvním zasedání po všeobecných volbách."
+    },
+    {
+      "id": "tuv-opening-institutions-executive-mandate",
+      "record_set": "tuv-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.mandate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Sovereign and Governor-General, with Cabinet",
+      "citations": [
+        {
+          "source_id": "tuv-constitution",
+          "locator": "Odd. 61 a 73"
+        }
+      ],
+      "notes": "Výkonná moc je primárně svěřena panovníkovi a generálnímu guvernérovi jako jeho zástupci. Kabinet tvoří premiér a všichni ostatní ministři."
+    },
+    {
+      "id": "tuv-opening-institutions-executive-appointment",
+      "record_set": "tuv-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "institutions.executive.appointment",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Prime Minister elected by members of Parliament",
+      "citations": [
+        {
+          "source_id": "tuv-constitution",
+          "locator": "Odd. 63 odst. 1 a příloha 2"
+        }
+      ],
+      "notes": "Volbu a jmenování premiéra upravuje druhá příloha ústavy."
+    },
+    {
+      "id": "tuv-opening-institutions-cabinet-accountability",
+      "record_set": "tuv-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "institutions.cabinet.accountability",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Collective responsibility to Parliament",
+      "citations": [
+        {
+          "source_id": "tuv-constitution",
+          "locator": "Odd. 74 odst. 1"
+        }
+      ],
+      "notes": "Kabinet se parlamentu společně odpovídá za výkon vládních pravomocí."
+    },
+    {
+      "id": "tuv-opening-institutions-no-confidence-rule",
+      "record_set": "tuv-opening-institutions",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "institutions.no.confidence.rule",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Majority of the total membership of Parliament",
+      "citations": [
+        {
+          "source_id": "tuv-constitution",
+          "locator": "Odd. 63 odst. 2 písm. f a odd. 71"
+        }
+      ],
+      "notes": "Vyslovení nedůvěry vládě danou většinou uprázdní úřad premiéra s přechodným režimem podle oddílu 71."
+    }
+  ],
+  "open_questions": [
+    "Datované úřední sbírky a případné doplňující zákony mezi vydáním ústavy a rozhodným datem. K dobovému praktickému uplatnění mohou přispět jednací řády a archivní zápisy.",
+    "Řady policejní a soudní evidence, viktimizační průzkumy a průzkumy důvěry zůstávají na dalších národních pramenech."
+  ]
+}

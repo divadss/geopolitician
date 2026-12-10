@@ -1,0 +1,1189 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-flags",
+  "batch_id": "cze-regional-flags-chronology-2000-2004",
+  "state": "ready",
+  "summary": "Výchozí stav českých krajských vlajek a doložené roky udělení pozdějších symbolů. Datovaná městská vlajka Prahy a původní česká pravidla udělování a ochrany úředních symbolů.",
+  "sources": [
+    {
+      "id": "fotw-cz-regional-timeline",
+      "publisher": "Flags of the World, Jan Zrzavý and Czech vexillologists",
+      "title": "Czech regional symbols",
+      "url": "https://www.fotw.info/flags/cz-sub-.html",
+      "accessed_on": "2026-12-10",
+      "edition": "Dobové příspěvky 2000–2004, zejména chronologie 1. března 2002"
+    },
+    {
+      "id": "czech-region-act-2000",
+      "publisher": "Sbírka zákonů České republiky, přepis Sagit",
+      "title": "Zákon č. 129/2000 Sb., o krajích",
+      "url": "https://www.sagit.cz/info/sb00129",
+      "accessed_on": "2026-12-10",
+      "edition": "Původní znění zákona z 12. dubna 2000"
+    },
+    {
+      "id": "prague-city-act-2000",
+      "publisher": "Sbírka zákonů České republiky, přepis Sagit",
+      "title": "Zákon č. 131/2000 Sb., o hlavním městě Praze",
+      "url": "https://www.sagit.cz/info/sb00131",
+      "accessed_on": "2026-12-10",
+      "edition": "Původní znění zákona z 13. dubna 2000"
+    },
+    {
+      "id": "copyright-act-2000",
+      "publisher": "Sbírka zákonů České republiky, přepis Sagit",
+      "title": "Zákon č. 121/2000 Sb., autorský zákon",
+      "url": "https://www.sagit.cz/info/sb00121",
+      "accessed_on": "2026-12-10",
+      "edition": "Původní znění zákona z 7. dubna 2000, účinné od 1. prosince 2000"
+    },
+    {
+      "id": "fotw-prague-2000",
+      "publisher": "Flags of the World, Jan Kravčik and Jan Zrzavý",
+      "title": "Prague capital, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-praha.html",
+      "accessed_on": "2026-12-10",
+      "edition": "Dobové příspěvky z července 2000"
+    },
+    {
+      "id": "fotw-cz-20",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "Central Bohemian Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-21-.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fotw-cz-31",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "South Bohemian Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-31-.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fotw-cz-32",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "Plzeň Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-32-.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fotw-cz-41",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "Karlovy Vary Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-41-.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fotw-cz-42",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "Ústí Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-42-.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fotw-cz-51",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "Liberec Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-51-.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fotw-cz-52",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "Hradec Králové Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-52-.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fotw-cz-53",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "Pardubice Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-53-.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fotw-cz-63",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "Vysočina Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-61-.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fotw-cz-64",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "South Moravian Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-62-.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fotw-cz-71",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "Olomouc Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-71-.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fotw-cz-72",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "Zlín Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-72-.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "fotw-cz-80",
+      "publisher": "Flags of the World, archiv dobových příspěvků",
+      "title": "Moravian-Silesian Region, Czech Republic, symbols",
+      "url": "https://www.fotw.info/flags/cz-81-.html",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-regional-flag-cz-20-grant-evidence",
+      "record_set": "cze-regional-flag-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.regional-flag-grant-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-22",
+        "end": "2001-11-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-11-22",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-20",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Rozhodnutí předsedy. Dne 21. ledna 2002 doloženo společné předání hejtmanům."
+    },
+    {
+      "id": "cze-regional-flag-cz-20-opening-status",
+      "record_set": "cze-regional-flag-cz-20",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-20",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2001-11-22."
+    },
+    {
+      "id": "cze-regional-flag-cz-31-grant-evidence",
+      "record_set": "cze-regional-flag-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.regional-flag-grant-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-22",
+        "end": "2001-11-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-11-22",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-31",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Rozhodnutí předsedy. Dne 21. ledna 2002 doloženo společné předání hejtmanům."
+    },
+    {
+      "id": "cze-regional-flag-cz-31-opening-status",
+      "record_set": "cze-regional-flag-cz-31",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-31",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2001-11-22."
+    },
+    {
+      "id": "cze-regional-flag-cz-32-grant-evidence",
+      "record_set": "cze-regional-flag-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.regional-flag-grant-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-02-25",
+        "end": "2002-02-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-02-25",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-32",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Udělení druhého návrhu. Potvrzeno příspěvkem z 26. února 2002."
+    },
+    {
+      "id": "cze-regional-flag-cz-32-opening-status",
+      "record_set": "cze-regional-flag-cz-32",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-32",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2002-02-25."
+    },
+    {
+      "id": "cze-regional-flag-cz-41-grant-evidence",
+      "record_set": "cze-regional-flag-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.regional-flag-grant-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-27",
+        "end": "2001-06-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-06-27",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-41",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Podle dobové zprávy rozhodnutí předsedy č. 87. Samostatnou pozdější událostí je slavnostní předání."
+    },
+    {
+      "id": "cze-regional-flag-cz-41-opening-status",
+      "record_set": "cze-regional-flag-cz-41",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-41",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2001-06-27."
+    },
+    {
+      "id": "cze-regional-flag-cz-42-grant-evidence",
+      "record_set": "cze-regional-flag-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.regional-flag-grant-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-28",
+        "end": "2002-03-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-03-28",
+      "citations": [
+        {
+          "source_id": "fotw-cz-42",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Dobová zpráva z 28. března 2002 popisuje udělení téhož dne."
+    },
+    {
+      "id": "cze-regional-flag-cz-42-opening-status",
+      "record_set": "cze-regional-flag-cz-42",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-42",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2002-03-28."
+    },
+    {
+      "id": "cze-regional-flag-cz-51-grant-evidence",
+      "record_set": "cze-regional-flag-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.regional-flag-grant-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-10-08",
+        "end": "2001-10-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-10-08",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-51",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Podle dobové zprávy rozhodnutí předsedy č. 92."
+    },
+    {
+      "id": "cze-regional-flag-cz-51-opening-status",
+      "record_set": "cze-regional-flag-cz-51",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-51",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2001-10-08."
+    },
+    {
+      "id": "cze-regional-flag-cz-52-grant-evidence",
+      "record_set": "cze-regional-flag-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.regional-flag-grant-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-10-08",
+        "end": "2001-10-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-10-08",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-52",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Podle dobové zprávy rozhodnutí předsedy č. 92. Dne 21. ledna 2002 doloženo společné předání hejtmanům."
+    },
+    {
+      "id": "cze-regional-flag-cz-52-opening-status",
+      "record_set": "cze-regional-flag-cz-52",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-52",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2001-10-08."
+    },
+    {
+      "id": "cze-regional-flag-cz-53-grant-evidence",
+      "record_set": "cze-regional-flag-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.regional-flag-grant-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-27",
+        "end": "2001-06-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-06-27",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-53",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Podle dobové zprávy rozhodnutí předsedy č. 87."
+    },
+    {
+      "id": "cze-regional-flag-cz-53-opening-status",
+      "record_set": "cze-regional-flag-cz-53",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-53",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2001-06-27."
+    },
+    {
+      "id": "cze-regional-flag-cz-63-grant-evidence",
+      "record_set": "cze-regional-flag-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "flags.formal-grant-reported-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-03-28",
+        "end": "2002-03-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-03-28",
+      "citations": [
+        {
+          "source_id": "fotw-cz-63",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Příspěvek z tohoto dne potvrzuje formální udělení. Datum samostatného rozhodnutí zatím otevřené."
+    },
+    {
+      "id": "cze-regional-flag-cz-63-opening-status",
+      "record_set": "cze-regional-flag-cz-63",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-63",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2002-03-28."
+    },
+    {
+      "id": "cze-regional-flag-cz-64-grant-evidence",
+      "record_set": "cze-regional-flag-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.regional-flag-grant-date",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-05",
+        "end": "2004-03-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2004-03-05",
+      "citations": [
+        {
+          "source_id": "fotw-cz-64",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Vexilolog Petr Exner popsal udělení a vlastní snímek předání v parlamentu."
+    },
+    {
+      "id": "cze-regional-flag-cz-64-opening-status",
+      "record_set": "cze-regional-flag-cz-64",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-64",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2004-03-05."
+    },
+    {
+      "id": "cze-regional-flag-cz-71-grant-evidence",
+      "record_set": "cze-regional-flag-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.regional-flag-grant-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-06-27",
+        "end": "2001-06-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-06-27",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-71",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Podle dobové zprávy rozhodnutí předsedy č. 87."
+    },
+    {
+      "id": "cze-regional-flag-cz-71-opening-status",
+      "record_set": "cze-regional-flag-cz-71",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-71",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2001-06-27."
+    },
+    {
+      "id": "cze-regional-flag-cz-72-grant-evidence",
+      "record_set": "cze-regional-flag-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.regional-flag-grant-date",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-22",
+        "end": "2001-11-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2001-11-22",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-72",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Rozhodnutí předsedy. Dne 21. ledna 2002 doloženo společné předání hejtmanům."
+    },
+    {
+      "id": "cze-regional-flag-cz-72-opening-status",
+      "record_set": "cze-regional-flag-cz-72",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-regional-timeline",
+          "locator": "Chronologie RA, PSC a PD k 1. březnu 2002 a zpráva o předání z 22. ledna 2002."
+        },
+        {
+          "source_id": "fotw-cz-72",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2001-11-22."
+    },
+    {
+      "id": "cze-regional-flag-cz-80-grant-evidence",
+      "record_set": "cze-regional-flag-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.formal-grant-reported-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-01-09",
+        "end": "2003-01-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-01-09",
+      "citations": [
+        {
+          "source_id": "fotw-cz-80",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        }
+      ],
+      "notes": "Příspěvek dokládá předání po předchozích veřejných návrzích. Datum samostatného rozhodnutí zatím otevřené."
+    },
+    {
+      "id": "cze-regional-flag-cz-80-opening-status",
+      "record_set": "cze-regional-flag-cz-80",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Later grant of the self-governing region flag",
+      "citations": [
+        {
+          "source_id": "fotw-cz-80",
+          "locator": "Oddíl s krajskou vlajkou, chronologie návrhů a dobové příspěvky."
+        },
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Jan Zrzavý, 1. července 2000, závěr o regionálních symbolech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový přehled z července 2000 a specifický přehled pro každý kraj. Online rejstřík REKOS se při prověrce nenačetl.",
+        "method": "Přiřazení výchozího stavu podle rané dobové zprávy a pozdějšího popisu prvního udělení.",
+        "assumptions": [
+          "Později udělený symbol vznikl po začátku scénáře."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Dobový přehled popisuje k červenci 2000 chybějící vlastní symboly nových krajů. První nalezený datovaný doklad o udělení pro tento kraj je z 2003-01-09."
+    },
+    {
+      "id": "cze-regional-flag-cz-10-city-flag",
+      "record_set": "cze-regional-flag-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "flags.city-flag-described",
+      "period": {
+        "kind": "event",
+        "start": "2000-07-10",
+        "end": "2000-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Prague municipal flag, yellow and red",
+      "citations": [
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Oddíl Flag of Praha, příspěvky Jana Zrzavého 1. 7. 2000 a Jana Kravčika 10. 7. 2000."
+        }
+      ],
+      "notes": "Dobový popis a reprodukce městské vlajky. Praha ji tehdy používala jako město a FOTW popsal její použití i v roli samosprávného kraje."
+    },
+    {
+      "id": "cze-regional-flag-cz-10-opening-status",
+      "record_set": "cze-regional-flag-cz-10",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "flags.opening-status",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "Prague municipal flag, yellow and red",
+      "citations": [
+        {
+          "source_id": "fotw-prague-2000",
+          "locator": "Oddíl Flag of Praha, příspěvky Jana Zrzavého 1. 7. 2000 a Jana Kravčika 10. 7. 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Dobový popis z července 2000 ve FOTW a původní znění § 15 zákona o hlavním městě Praze. Přesný starší symbolový předpis nebyl ověřen.",
+        "method": "Zpětné přiřazení doložené městské vlajky žlutočervených barev ke stejnému správnímu subjektu o šest měsíců dříve.",
+        "assumptions": [
+          "V první polovině roku 2000 se vzhled městské vlajky nezměnil."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Pravděpodobná návaznost městského symbolu do výchozího data 1. ledna 2000."
+    },
+    {
+      "id": "cze-regional-flags-legal-region-act",
+      "record_set": "cze-regional-flags-legal",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "flags.regional-grant-authority",
+      "period": {
+        "kind": "event",
+        "start": "2000-04-12",
+        "end": "2000-04-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Speaker of the Chamber of Deputies, on the proposal of a region",
+      "citations": [
+        {
+          "source_id": "czech-region-act-2000",
+          "locator": "§ 5 odst. 1–2 a § 99 odst. 1."
+        }
+      ],
+      "notes": "Pravidlo v zákoně schváleném v dubnu. § 99 určil účinnost § 5 dnem voleb do zastupitelstev krajů. Prapor kraje lze podle dobového znění užívat bez jeho souhlasu."
+    },
+    {
+      "id": "cze-regional-flags-legal-prague-act",
+      "record_set": "cze-regional-flags-legal",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "flags.prague-city-use-provision",
+      "period": {
+        "kind": "event",
+        "start": "2000-04-13",
+        "end": "2000-04-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Prague municipal coat of arms and flag use",
+      "citations": [
+        {
+          "source_id": "prague-city-act-2000",
+          "locator": "§ 15 odst. 1 a 3, Znak, prapor a razítko hlavního města Prahy a městských částí."
+        }
+      ],
+      "notes": "Zákon přijatý v dubnu potvrzuje oprávnění hlavního města a jím zřízených organizací užívat městský znak a prapor. Ostatním subjektům stanoví písemný souhlas města."
+    },
+    {
+      "id": "cze-regional-flags-legal-copyright-legal",
+      "record_set": "cze-regional-flags-legal",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "flags.official-symbol-copyright-exception",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-01",
+        "end": "2000-12-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Public law exclusion of official territorial self-government symbols",
+      "citations": [
+        {
+          "source_id": "copyright-act-2000",
+          "locator": "§ 3 písm. a) a § 118."
+        }
+      ],
+      "notes": "Výluka z autorské ochrany pro úřední symbol. Pro autorská vyobrazení a fotografie je třeba ověřit práva k jejich konkrétní podobě."
+    }
+  ],
+  "open_questions": [
+    "Dohledat originální rozhodnutí předsedy Poslanecké sněmovny nebo reprodukce z REKOS pro všech třináct krajů. Dobový odborný soupis rozlišuje rozhodnutí, návrh a předání.",
+    "U Vysočiny a Moravskoslezského kraje ověřit datum vlastního právního aktu vedle doložené zprávy či předání.",
+    "Ověřit předchozí vyhlášku o vlajce Prahy účinnou k 1. lednu 2000 a práva ke konkrétním kresbám či fotografiím."
+  ]
+}

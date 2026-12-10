@@ -1,0 +1,1125 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-demography-migration",
+  "batch_id": "cze-deu-directional-migration-registers-1999-2001",
+  "state": "ready",
+  "summary": "Německá evidence stěhování podle předchozího a následujícího bydliště, samostatné řady podle občanství a české národní součty v letech 1999–2001.",
+  "sources": [
+    {
+      "id": "eurostat-migration-definitions",
+      "publisher": "Eurostat",
+      "title": "Immigration (migr_immi), reference metadata",
+      "url": "https://ec.europa.eu/eurostat/cache/metadata/en/migr_immi_esms.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "destatis-migration-registration",
+      "publisher": "Statistisches Bundesamt",
+      "title": "Erläuterungen zur Wanderungsstatistik",
+      "url": "https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Bevoelkerung/Wanderungen/Methoden/wanderungen.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "csu-international-migration-1950-2020",
+      "publisher": "Český statistický úřad",
+      "title": "Zahraniční stěhování v letech 1950–2020",
+      "url": "https://csu.gov.cz/docs/107508/a960ae4a-b9fe-f526-107d-a6ad1041462e/130055210902.pdf?version=1.0",
+      "accessed_on": "2026-12-10",
+      "edition": "Tabulky 9-2, vydání s posledním rokem 2020"
+    },
+    {
+      "id": "eurostat-immigration-residence",
+      "publisher": "Eurostat",
+      "title": "Immigration by age group, sex and country of previous residence",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/migr_imm5prv?lang=EN&sinceTimePeriod=1999&untilTimePeriod=2001&geo=CZ&geo=DE&sex=T&age=TOTAL",
+      "accessed_on": "2026-12-10",
+      "edition": "migr_imm5prv, verze 2026-11-28T23:00:00+0100"
+    },
+    {
+      "id": "eurostat-emigration-residence",
+      "publisher": "Eurostat",
+      "title": "Emigration by age group, sex and country of next usual residence",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/migr_emi3nxt?lang=EN&sinceTimePeriod=1999&untilTimePeriod=2001&geo=CZ&geo=DE&sex=T&age=TOTAL",
+      "accessed_on": "2026-12-10",
+      "edition": "migr_emi3nxt, verze 2026-11-28T23:00:00+0100"
+    },
+    {
+      "id": "eurostat-immigration-citizenship",
+      "publisher": "Eurostat",
+      "title": "Immigration by age group, sex and citizenship",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/migr_imm1ctz?lang=EN&sinceTimePeriod=1999&untilTimePeriod=2001&geo=CZ&geo=DE&sex=T&age=TOTAL",
+      "accessed_on": "2026-12-10",
+      "edition": "migr_imm1ctz, verze 2026-11-28T23:00:00+0100"
+    },
+    {
+      "id": "eurostat-emigration-citizenship",
+      "publisher": "Eurostat",
+      "title": "Emigration by age group, sex and citizenship",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/migr_emi1ctz?lang=EN&sinceTimePeriod=1999&untilTimePeriod=2001&geo=CZ&geo=DE&sex=T&age=TOTAL",
+      "accessed_on": "2026-12-10",
+      "edition": "migr_emi1ctz, verze 2026-11-28T23:00:00+0100"
+    }
+  ],
+  "records": [
+    {
+      "id": "deu-migration-1999-immigration-czech-residence",
+      "record_set": "deu-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10326,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-immigration-residence",
+          "locator": "migr_imm5prv, geo=DE, partner=CZ, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=1999."
+        },
+        {
+          "source_id": "destatis-migration-registration",
+          "locator": "Oddíly 1 a 3, registrace stěhování a zjištění původu."
+        },
+        {
+          "source_id": "eurostat-migration-definitions",
+          "locator": "Oddíly 3.2 a 3.6, členění předchozího a následujícího bydliště."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Předchozí bydliště v Česku, cílové bydliště v Německu."
+    },
+    {
+      "id": "deu-migration-2000-immigration-czech-residence",
+      "record_set": "deu-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12252,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-immigration-residence",
+          "locator": "migr_imm5prv, geo=DE, partner=CZ, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=2000."
+        },
+        {
+          "source_id": "destatis-migration-registration",
+          "locator": "Oddíly 1 a 3, registrace stěhování a zjištění původu."
+        },
+        {
+          "source_id": "eurostat-migration-definitions",
+          "locator": "Oddíly 3.2 a 3.6, členění předchozího a následujícího bydliště."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Předchozí bydliště v Česku, cílové bydliště v Německu."
+    },
+    {
+      "id": "deu-migration-2001-immigration-czech-residence",
+      "record_set": "deu-migration-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "eurostat-immigration-residence",
+          "locator": "migr_imm5prv, geo=DE, partner=CZ, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=2001."
+        },
+        {
+          "source_id": "destatis-migration-registration",
+          "locator": "Oddíly 1 a 3, registrace stěhování a zjištění původu."
+        },
+        {
+          "source_id": "eurostat-migration-definitions",
+          "locator": "Oddíly 3.2 a 3.6, členění předchozího a následujícího bydliště."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Předchozí bydliště v Česku, cílové bydliště v Německu. V buňce chybí pozorování. Publikovaná čísla občanství pro stejný rok mají odlišný rozsah."
+    },
+    {
+      "id": "deu-migration-1999-immigration-all-origins",
+      "record_set": "deu-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 874023,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-immigration-residence",
+          "locator": "migr_imm5prv, geo=DE, partner=TOTAL, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=1999."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Celkový počet přes hranice Německa za všechny partnery."
+    },
+    {
+      "id": "deu-migration-2000-immigration-all-origins",
+      "record_set": "deu-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 841158,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-immigration-residence",
+          "locator": "migr_imm5prv, geo=DE, partner=TOTAL, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=2000."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Celkový počet přes hranice Německa za všechny partnery."
+    },
+    {
+      "id": "deu-migration-2001-immigration-all-origins",
+      "record_set": "deu-migration-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 879217,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-immigration-residence",
+          "locator": "migr_imm5prv, geo=DE, partner=TOTAL, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=2001."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Celkový počet přes hranice Německa za všechny partnery."
+    },
+    {
+      "id": "deu-migration-1999-emigration-czech-residence",
+      "record_set": "deu-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7864,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-emigration-residence",
+          "locator": "migr_emi3nxt, geo=DE, partner=CZ, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=1999."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Předchozí bydliště v Německu, následné bydliště v Česku."
+    },
+    {
+      "id": "deu-migration-2000-emigration-czech-residence",
+      "record_set": "deu-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9368,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-emigration-residence",
+          "locator": "migr_emi3nxt, geo=DE, partner=CZ, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=2000."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Předchozí bydliště v Německu, následné bydliště v Česku."
+    },
+    {
+      "id": "deu-migration-2001-emigration-czech-residence",
+      "record_set": "deu-migration-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9304,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-emigration-residence",
+          "locator": "migr_emi3nxt, geo=DE, partner=CZ, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=2001."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Předchozí bydliště v Německu, následné bydliště v Česku."
+    },
+    {
+      "id": "deu-migration-1999-emigration-all-origins",
+      "record_set": "deu-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 672048,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-emigration-residence",
+          "locator": "migr_emi3nxt, geo=DE, partner=TOTAL, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=1999."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Celkový počet přes hranice Německa za všechny partnery."
+    },
+    {
+      "id": "deu-migration-2000-emigration-all-origins",
+      "record_set": "deu-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 674038,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-emigration-residence",
+          "locator": "migr_emi3nxt, geo=DE, partner=TOTAL, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=2000."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Celkový počet přes hranice Německa za všechny partnery."
+    },
+    {
+      "id": "deu-migration-2001-emigration-all-origins",
+      "record_set": "deu-migration-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 606494,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-emigration-residence",
+          "locator": "migr_emi3nxt, geo=DE, partner=TOTAL, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=2001."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Celkový počet přes hranice Německa za všechny partnery."
+    },
+    {
+      "id": "deu-migration-1999-immigration-czech-citizenship",
+      "record_set": "deu-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.czech-citizenship",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9345,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-immigration-citizenship",
+          "locator": "migr_imm1ctz, geo=DE, citizen=CZ, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=1999."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Osoby s českým občanstvím podle německé evidence. Ukazatel pokrývá všechny země předchozího či následujícího bydliště."
+    },
+    {
+      "id": "deu-migration-2000-immigration-czech-citizenship",
+      "record_set": "deu-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.czech-citizenship",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "eurostat-immigration-citizenship",
+          "locator": "migr_imm1ctz, geo=DE, citizen=CZ, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=2000."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Osoby s českým občanstvím podle německé evidence. Ukazatel pokrývá všechny země předchozího či následujícího bydliště. V buňce chybí pozorování. Publikovaná čísla občanství pro stejný rok mají odlišný rozsah."
+    },
+    {
+      "id": "deu-migration-2001-immigration-czech-citizenship",
+      "record_set": "deu-migration-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.czech-citizenship",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10986,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-immigration-citizenship",
+          "locator": "migr_imm1ctz, geo=DE, citizen=CZ, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=2001."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Osoby s českým občanstvím podle německé evidence. Ukazatel pokrývá všechny země předchozího či následujícího bydliště."
+    },
+    {
+      "id": "deu-migration-1999-emigration-czech-citizenship",
+      "record_set": "deu-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.czech-citizenship",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7076,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-emigration-citizenship",
+          "locator": "migr_emi1ctz, geo=DE, citizen=CZ, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=1999."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Osoby s českým občanstvím podle německé evidence. Ukazatel pokrývá všechny země předchozího či následujícího bydliště."
+    },
+    {
+      "id": "deu-migration-2000-emigration-czech-citizenship",
+      "record_set": "deu-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.czech-citizenship",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "eurostat-emigration-citizenship",
+          "locator": "migr_emi1ctz, geo=DE, citizen=CZ, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=2000."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Osoby s českým občanstvím podle německé evidence. Ukazatel pokrývá všechny země předchozího či následujícího bydliště. V buňce chybí pozorování. Publikovaná čísla občanství pro stejný rok mají odlišný rozsah."
+    },
+    {
+      "id": "deu-migration-2001-emigration-czech-citizenship",
+      "record_set": "deu-migration-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.czech-citizenship",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8526,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-emigration-citizenship",
+          "locator": "migr_emi1ctz, geo=DE, citizen=CZ, age=TOTAL, sex=T, agedef=COMPLET, unit=NR, time=2001."
+        }
+      ],
+      "notes": "Zpravodajská země Německo. Dobová evidence registrací stěhování. Jde o součet událostí za rok. Osoby s českým občanstvím podle německé evidence. Ukazatel pokrývá všechny země předchozího či následujícího bydliště."
+    },
+    {
+      "id": "deu-migration-1999-balance-czech-residence",
+      "record_set": "deu-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.net-migration.czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2462,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-immigration-residence",
+          "locator": "geo=DE, partner=CZ, agedef=COMPLET, sex=T, age=TOTAL, time=1999."
+        },
+        {
+          "source_id": "eurostat-emigration-residence",
+          "locator": "geo=DE, partner=CZ, agedef=COMPLET, sex=T, age=TOTAL, time=1999."
+        }
+      ],
+      "notes": "Odvozené saldo ve směru do Německa, příchozí 10326 minus odchozí 7864. Oba sčítance mají stejnou zpravodajskou zemi a rok."
+    },
+    {
+      "id": "deu-migration-2000-balance-czech-residence",
+      "record_set": "deu-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.net-migration.czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2884,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "eurostat-immigration-residence",
+          "locator": "geo=DE, partner=CZ, agedef=COMPLET, sex=T, age=TOTAL, time=2000."
+        },
+        {
+          "source_id": "eurostat-emigration-residence",
+          "locator": "geo=DE, partner=CZ, agedef=COMPLET, sex=T, age=TOTAL, time=2000."
+        }
+      ],
+      "notes": "Odvozené saldo ve směru do Německa, příchozí 12252 minus odchozí 9368. Oba sčítance mají stejnou zpravodajskou zemi a rok."
+    },
+    {
+      "id": "cze-migration-1999-immigration-all-origins",
+      "record_set": "cze-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9910,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 1999, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Celostátní zahraniční stěhování."
+    },
+    {
+      "id": "cze-migration-1999-emigration-all-origins",
+      "record_set": "cze-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1136,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 1999, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Celostátní zahraniční stěhování."
+    },
+    {
+      "id": "cze-migration-1999-net-migration-all-origins",
+      "record_set": "cze-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.net-migration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8774,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 1999, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Celostátní zahraniční stěhování."
+    },
+    {
+      "id": "cze-migration-1999-immigration-slovak-residence",
+      "record_set": "cze-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.slovak-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3235,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 1999, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Stěhování se Slovenskem, v tomto období určené podle předchozího nebo následujícího bydliště."
+    },
+    {
+      "id": "cze-migration-1999-emigration-slovak-residence",
+      "record_set": "cze-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.slovak-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 336,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 1999, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Stěhování se Slovenskem, v tomto období určené podle předchozího nebo následujícího bydliště."
+    },
+    {
+      "id": "cze-migration-1999-net-migration-slovak-residence",
+      "record_set": "cze-migration-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.net-migration.slovak-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2899,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 1999, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Stěhování se Slovenskem, v tomto období určené podle předchozího nebo následujícího bydliště."
+    },
+    {
+      "id": "cze-migration-2000-immigration-all-origins",
+      "record_set": "cze-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7802,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 2000, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Celostátní zahraniční stěhování."
+    },
+    {
+      "id": "cze-migration-2000-emigration-all-origins",
+      "record_set": "cze-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1263,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 2000, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Celostátní zahraniční stěhování."
+    },
+    {
+      "id": "cze-migration-2000-net-migration-all-origins",
+      "record_set": "cze-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.net-migration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6539,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 2000, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Celostátní zahraniční stěhování."
+    },
+    {
+      "id": "cze-migration-2000-immigration-slovak-residence",
+      "record_set": "cze-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.slovak-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2826,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 2000, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Stěhování se Slovenskem, v tomto období určené podle předchozího nebo následujícího bydliště."
+    },
+    {
+      "id": "cze-migration-2000-emigration-slovak-residence",
+      "record_set": "cze-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.slovak-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 413,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 2000, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Stěhování se Slovenskem, v tomto období určené podle předchozího nebo následujícího bydliště."
+    },
+    {
+      "id": "cze-migration-2000-net-migration-slovak-residence",
+      "record_set": "cze-migration-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.net-migration.slovak-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2413,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 2000, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Stěhování se Slovenskem, v tomto období určené podle předchozího nebo následujícího bydliště."
+    },
+    {
+      "id": "cze-migration-2001-immigration-all-origins",
+      "record_set": "cze-migration-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12918,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 2001, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Celostátní zahraniční stěhování. Výrazná změna úrovně v roce 2001 vyžaduje kontrolu dobového pokrytí evidence."
+    },
+    {
+      "id": "cze-migration-2001-emigration-all-origins",
+      "record_set": "cze-migration-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 21469,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 2001, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Celostátní zahraniční stěhování. Výrazná změna úrovně v roce 2001 vyžaduje kontrolu dobového pokrytí evidence."
+    },
+    {
+      "id": "cze-migration-2001-net-migration-all-origins",
+      "record_set": "cze-migration-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.net-migration.all-origins",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -8551,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 2001, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Celostátní zahraniční stěhování. Výrazná změna úrovně v roce 2001 vyžaduje kontrolu dobového pokrytí evidence."
+    },
+    {
+      "id": "cze-migration-2001-immigration-slovak-residence",
+      "record_set": "cze-migration-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.immigration.slovak-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3078,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 2001, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Stěhování se Slovenskem, v tomto období určené podle předchozího nebo následujícího bydliště. Výrazná změna úrovně v roce 2001 vyžaduje kontrolu dobového pokrytí evidence."
+    },
+    {
+      "id": "cze-migration-2001-emigration-slovak-residence",
+      "record_set": "cze-migration-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.emigration.slovak-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8711,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 2001, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Stěhování se Slovenskem, v tomto období určené podle předchozího nebo následujícího bydliště. Výrazná změna úrovně v roce 2001 vyžaduje kontrolu dobového pokrytí evidence."
+    },
+    {
+      "id": "cze-migration-2001-net-migration-slovak-residence",
+      "record_set": "cze-migration-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.net-migration.slovak-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -5633,
+      "unit": "registered_moves",
+      "citations": [
+        {
+          "source_id": "csu-international-migration-1950-2020",
+          "locator": "Tabulka 9-2, rok 2001, odpovídající sloupec směru či salda."
+        }
+      ],
+      "notes": "Česká populační bilance ČSÚ. Stěhování se Slovenskem, v tomto období určené podle předchozího nebo následujícího bydliště. Výrazná změna úrovně v roce 2001 vyžaduje kontrolu dobového pokrytí evidence."
+    }
+  ],
+  "open_questions": [
+    "Dohledat německý dobový počet příchozích z Česka v roce 2001 a českou zrcadlovou řadu za obě strany hranice. Eurostat uvádí příchozí za 1999 a 2000, odchozí za všechny tři roky.",
+    "U federálního zdroje ověřit, jak dobové právní předpisy vymezovaly pobyt a výjimky pro dočasnou práci. Záznamy jsou registrace stěhování.",
+    "Doplnit územní rozpad, dostupné bydlení a dobové změny právních podmínek."
+  ]
+}

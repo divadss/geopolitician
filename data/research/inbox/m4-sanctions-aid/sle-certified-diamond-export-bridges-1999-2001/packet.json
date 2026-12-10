@@ -1,0 +1,361 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-sanctions-aid",
+  "batch_id": "sle-certified-diamond-export-bridges-1999-2001",
+  "state": "ready",
+  "summary": "Původní vládní souhrny vývozu surových diamantů pro říjen–prosinec 2000 a roční srovnání 1999–2000. Červenec–listopad 2001 je rekonstruován jako rozdíl mezi dvěma vládními součty. Zachován rozpor v kumulativním počtu.",
+  "sources": [
+    {
+      "id": "first-review",
+      "publisher": "Government of Sierra Leone, UN Security Council",
+      "title": "S/2001/127, First Review of the new Certificate of Origin Regime",
+      "url": "https://digitallibrary.un.org/record/433108/files/S_2001_127-EN.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "second-review",
+      "publisher": "Government of Sierra Leone, UN Security Council",
+      "title": "S/2001/794, Second Review and Government Gold and Diamond Office monthly export table",
+      "url": "https://digitallibrary.un.org/record/447078/files/S_2001_794-EN.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "third-review",
+      "publisher": "Government of Sierra Leone, UN Security Council",
+      "title": "S/2002/38, Third Review of the new Certificate of Origin Regime",
+      "url": "https://digitallibrary.un.org/record/456158/files/S_2002_38-EN.pdf",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "sle-certificate-regime-start-2000-quantity",
+      "record_set": "sle-certificate-regime-start-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone – Government Gold and Diamond Office",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-quantity",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 48760,
+      "unit": "carats",
+      "citations": [
+        {
+          "source_id": "second-review",
+          "locator": "Enclosure, p. 5 para. 9, conclusion"
+        }
+      ],
+      "notes": "Vládní druhá revize výslovně vymezuje měsíce říjen až prosinec 2000."
+    },
+    {
+      "id": "sle-certificate-regime-start-2000-value",
+      "record_set": "sle-certificate-regime-start-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone – Government Gold and Diamond Office",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-value",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 6380000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "second-review",
+          "locator": "Enclosure, p. 5 para. 9, conclusion"
+        }
+      ],
+      "notes": "Publikováno v milionech USD na dvě desetinná místa."
+    },
+    {
+      "id": "sle-first-review-span-quantity",
+      "record_set": "sle-first-review-span",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone – Government Gold and Diamond Office",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-quantity",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-12",
+        "end": "2001-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 48760,
+      "unit": "carats",
+      "citations": [
+        {
+          "source_id": "first-review",
+          "locator": "Enclosure, p. 3 para. 1–2 and p. 7 para. 15–16"
+        }
+      ],
+      "notes": "Přibližný údaj od 12. října. První revize formálně končí 31. ledna, ale stejnému množství přiřazuje druhá revize pouze říjen až prosinec 2000."
+    },
+    {
+      "id": "sle-first-review-span-value",
+      "record_set": "sle-first-review-span",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone – Government Gold and Diamond Office",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-value",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-12",
+        "end": "2001-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 6400000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "first-review",
+          "locator": "Enclosure, p. 3 para. 1–2 and p. 7 para. 15–16"
+        }
+      ],
+      "notes": "Přibližný údaj první revize. Přesná uzávěrka vývozního součtu není v odstavci 15 uvedena."
+    },
+    {
+      "id": "sle-diamond-export-1999-value",
+      "record_set": "sle-diamond-export-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone – Government Gold and Diamond Office",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.reported-diamond-value",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1500000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "first-review",
+          "locator": "Enclosure, p. 3 para. 1–2 and p. 7 para. 15–16"
+        }
+      ],
+      "notes": "Roční vládní srovnávací hodnota před certifikačním režimem. Přibližná."
+    },
+    {
+      "id": "sle-diamond-export-2000-strict-lower-bound",
+      "record_set": "sle-diamond-export-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone – Government Gold and Diamond Office",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.reported-diamond-value-lower-bound",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10000000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "first-review",
+          "locator": "Enclosure, p. 3 para. 1–2 and p. 7 para. 15–16"
+        }
+      ],
+      "notes": "Vládní údaj je „více než 10 mil. USD“ za celý rok 2000, který zahrnuje i období před spuštěním certifikace."
+    },
+    {
+      "id": "sle-jul-nov-2001-estimated-quantity",
+      "record_set": "sle-jul-nov-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone – Government Gold and Diamond Office",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-quantity",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-11-30",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": 109834.26,
+      "unit": "carats",
+      "citations": [
+        {
+          "source_id": "second-review",
+          "locator": "Annex, p. 6, TOTAL row, January–June 2001"
+        },
+        {
+          "source_id": "third-review",
+          "locator": "Cover enclosure p. 2 and enclosed report p. 5 para. 16"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnána druhá a třetí revize vlády Sierry Leone. Pro červenec až listopad nebyla v těchto zprávách nalezena měsíční tabulka.",
+        "method": "Od kumulativního součtu od ledna do listopadu 2001 odečten součet jednotlivých měsíců leden–červen 2001.",
+        "assumptions": [
+          "Kumulativní hodnoty obou revizí se vztahují k témuž souboru vykázaných certifikovaných vývozů GGDO v roce 2001."
+        ],
+        "confidence": "medium"
+      }
+    },
+    {
+      "id": "sle-jul-nov-2001-estimated-value",
+      "record_set": "sle-jul-nov-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone – Government Gold and Diamond Office",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-value",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-11-30",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": 11270605.16,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "second-review",
+          "locator": "Annex, p. 6, TOTAL row, January–June 2001"
+        },
+        {
+          "source_id": "third-review",
+          "locator": "Cover enclosure p. 2 and enclosed report p. 5 para. 16"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnána druhá a třetí revize vlády Sierry Leone. Pro červenec až listopad nebyla v těchto zprávách nalezena měsíční tabulka.",
+        "method": "Od kumulativního součtu od ledna do listopadu 2001 odečten součet jednotlivých měsíců leden–červen 2001.",
+        "assumptions": [
+          "Kumulativní hodnoty obou revizí se vztahují k témuž souboru vykázaných certifikovaných vývozů GGDO v roce 2001.",
+          "Publikovaných 23,99 mil. USD považováno za zaokrouhlení na dvě desetinná místa."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 11265605.16,
+          "upper": 11275605.16
+        }
+      }
+    },
+    {
+      "id": "sle-certificate-regime-cumulative-quantity",
+      "record_set": "sle-certificate-regime-cumulative",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone – Government Gold and Diamond Office",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-quantity",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-11-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 266132,
+      "unit": "carats",
+      "citations": [
+        {
+          "source_id": "third-review",
+          "locator": "Cover enclosure p. 2 and enclosed report p. 5 para. 16"
+        }
+      ],
+      "notes": "Publikovaný kumulativní údaj od spuštění režimu do listopadu 2001. Čistý součet přímého říjen–prosinec 2000 a přímého leden–listopad 2001 je 254 610,49 karátu."
+    },
+    {
+      "id": "sle-certificate-regime-cumulative-value",
+      "record_set": "sle-certificate-regime-cumulative",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone – Government Gold and Diamond Office",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certified-value",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-11-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 30520000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "third-review",
+          "locator": "Cover enclosure p. 2 and enclosed report p. 5 para. 16"
+        }
+      ],
+      "notes": "Publikovaný kumulativní údaj od spuštění režimu do listopadu 2001. Součet přímo uvedených mezisoučtů by dával 30,37 mil. USD."
+    },
+    {
+      "id": "sle-certificate-regime-cumulative-certificates",
+      "record_set": "sle-certificate-regime-cumulative",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Government of Sierra Leone – Government Gold and Diamond Office",
+        "mapping": "exact"
+      },
+      "metric": "diamond-exports.certificates-issued",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2001-11-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 184,
+      "unit": "certificates",
+      "citations": [
+        {
+          "source_id": "third-review",
+          "locator": "Enclosure p. 3 para. 2 and p. 2, review covers through November"
+        }
+      ],
+      "notes": "Kumulativně od spuštění režimu. Třetí revize eviduje 71 nově vydaných osvědčení od předchozí revize."
+    }
+  ],
+  "open_questions": [
+    "Pro data prvních zásilek přetrvává rozdíl mezi datem vývozu ve vládních zprávách a datem přijetí v Antverpách.",
+    "Zpráva S/2001/127 používá 48 760 karátů od 12. 10. a v úvodu vymezuje přezkum do 31. 1. S/2001/794 přiřazuje stejný součet říjnu až prosinci. Přesný den uzávěrky prvního součtu se z textu neprokázal.",
+    "Revidovaný součet od spuštění do listopadu 2001 nese rozdíl 11 521,51 karátu a 0,15 mil. USD vůči součtu dílčích období. Další členění na měsíce, evidence jednotlivých zásilek a závěrečný prosinec vyžadují původní rejstřík."
+  ]
+}

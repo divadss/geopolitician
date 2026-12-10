@@ -1,0 +1,1725 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-money",
+  "batch_id": "euro-area-later-cash-changeovers-2007-2026",
+  "state": "ready",
+  "summary": "Pozdější vstupy devíti států do eurozóny v letech 2007–2026. Data schválení Radou EU, přijetí eura, zahájení oběhu hotovosti, konce souběhu a pevné přepočty podle harmonogramů ECB.",
+  "sources": [
+    {
+      "id": "ecb-slovenia-changeover",
+      "publisher": "European Central Bank",
+      "title": "Slovenia, euro cash changeover",
+      "url": "https://www.ecb.europa.eu/euro/changeover/slovenia/html/index.en.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ecb-cyprus-changeover",
+      "publisher": "European Central Bank",
+      "title": "Cyprus, euro cash changeover",
+      "url": "https://www.ecb.europa.eu/euro/changeover/cyprus/html/index.en.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ecb-malta-changeover",
+      "publisher": "European Central Bank",
+      "title": "Malta, euro cash changeover",
+      "url": "https://www.ecb.europa.eu/euro/changeover/malta/html/index.en.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ecb-slovakia-changeover",
+      "publisher": "European Central Bank",
+      "title": "Slovakia, euro cash changeover",
+      "url": "https://www.ecb.europa.eu/euro/changeover/slovakia/html/index.en.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ecb-estonia-changeover",
+      "publisher": "European Central Bank",
+      "title": "Estonia, euro cash changeover",
+      "url": "https://www.ecb.europa.eu/euro/changeover/estonia/html/index.en.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ecb-latvia-changeover",
+      "publisher": "European Central Bank",
+      "title": "Latvia, euro cash changeover",
+      "url": "https://www.ecb.europa.eu/euro/changeover/latvia/html/index.en.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ecb-lithuania-changeover",
+      "publisher": "European Central Bank",
+      "title": "Lithuania, euro cash changeover",
+      "url": "https://www.ecb.europa.eu/euro/changeover/lithuania/html/index.en.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ecb-croatia-changeover",
+      "publisher": "European Central Bank",
+      "title": "Croatia, euro cash changeover",
+      "url": "https://www.ecb.europa.eu/euro/changeover/croatia/html/index.en.html",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ecb-bulgaria-changeover",
+      "publisher": "European Central Bank",
+      "title": "Bulgaria, euro cash changeover",
+      "url": "https://www.ecb.europa.eu/euro/changeover/bulgaria/html/index.en.html",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "svn-euro-changeover-approval",
+      "record_set": "svn-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.adoption-approval-date",
+      "period": {
+        "kind": "event",
+        "start": "2006-07-11",
+        "end": "2006-07-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2006-07-11",
+      "citations": [
+        {
+          "source_id": "ecb-slovenia-changeover",
+          "locator": "EU Council approval in the changeover timeline"
+        }
+      ],
+      "notes": "Datum schválení vstupu Radou Evropské unie."
+    },
+    {
+      "id": "svn-euro-changeover-euro-official",
+      "record_set": "svn-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.official",
+      "period": {
+        "kind": "event",
+        "start": "2007-01-01",
+        "end": "2007-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-slovenia-changeover",
+          "locator": "Euro area accession date"
+        }
+      ],
+      "notes": "Datum přijetí eura."
+    },
+    {
+      "id": "svn-euro-changeover-euro-cash",
+      "record_set": "svn-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "event",
+        "start": "2007-01-01",
+        "end": "2007-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-slovenia-changeover",
+          "locator": "Introduction of euro banknotes and coins"
+        }
+      ],
+      "notes": "Eurové bankovky a mince poprvé vstoupily do oběhu k tomuto datu."
+    },
+    {
+      "id": "svn-euro-changeover-conversion-parity",
+      "record_set": "svn-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parity",
+      "period": {
+        "kind": "event",
+        "start": "2007-01-01",
+        "end": "2007-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 239.64,
+      "unit": "SIT_per_EUR",
+      "citations": [
+        {
+          "source_id": "ecb-slovenia-changeover",
+          "locator": "Irrevocable conversion rate"
+        }
+      ],
+      "notes": "Pevný kurz 1 EUR = 239.640 SIT použitý při měnové konverzi."
+    },
+    {
+      "id": "svn-euro-changeover-old-cash-last-day",
+      "record_set": "svn-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.previous-currency-last-legal-tender-date",
+      "period": {
+        "kind": "event",
+        "start": "2007-01-14",
+        "end": "2007-01-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2007-01-14",
+      "citations": [
+        {
+          "source_id": "ecb-slovenia-changeover",
+          "locator": "Last day of dual circulation, or day before euro sole legal tender"
+        }
+      ],
+      "notes": "Poslední den, kdy bylo možné používat hotovost SIT jako zákonné platidlo."
+    },
+    {
+      "id": "svn-euro-changeover-euro-only",
+      "record_set": "svn-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.sole-legal-tender",
+      "period": {
+        "kind": "event",
+        "start": "2007-01-15",
+        "end": "2007-01-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-slovenia-changeover",
+          "locator": "End of the dual circulation period"
+        }
+      ],
+      "notes": "Od tohoto dne přestala být hotovost SIT zákonným platidlem."
+    },
+    {
+      "id": "svn-euro-changeover-old-cash-dual-period",
+      "record_set": "svn-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVN",
+        "source_label": "Slovenia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.legal-tender",
+      "period": {
+        "kind": "interval",
+        "start": "2007-01-01",
+        "end": "2007-01-14",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "SIT",
+      "citations": [
+        {
+          "source_id": "ecb-slovenia-changeover",
+          "locator": "Dual circulation dates in the cash changeover timeline"
+        }
+      ],
+      "notes": "Období souběžné platnosti staré hotovosti a eura."
+    },
+    {
+      "id": "cyp-euro-changeover-approval",
+      "record_set": "cyp-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.adoption-approval-date",
+      "period": {
+        "kind": "event",
+        "start": "2007-07-10",
+        "end": "2007-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2007-07-10",
+      "citations": [
+        {
+          "source_id": "ecb-cyprus-changeover",
+          "locator": "EU Council approval in the changeover timeline"
+        }
+      ],
+      "notes": "Datum schválení vstupu Radou Evropské unie."
+    },
+    {
+      "id": "cyp-euro-changeover-euro-official",
+      "record_set": "cyp-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.official",
+      "period": {
+        "kind": "event",
+        "start": "2008-01-01",
+        "end": "2008-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-cyprus-changeover",
+          "locator": "Euro area accession date"
+        }
+      ],
+      "notes": "Datum přijetí eura."
+    },
+    {
+      "id": "cyp-euro-changeover-euro-cash",
+      "record_set": "cyp-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "event",
+        "start": "2008-01-01",
+        "end": "2008-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-cyprus-changeover",
+          "locator": "Introduction of euro banknotes and coins"
+        }
+      ],
+      "notes": "Eurové bankovky a mince poprvé vstoupily do oběhu k tomuto datu."
+    },
+    {
+      "id": "cyp-euro-changeover-conversion-parity",
+      "record_set": "cyp-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parity",
+      "period": {
+        "kind": "event",
+        "start": "2008-01-01",
+        "end": "2008-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 0.585274,
+      "unit": "CYP_per_EUR",
+      "citations": [
+        {
+          "source_id": "ecb-cyprus-changeover",
+          "locator": "Irrevocable conversion rate"
+        }
+      ],
+      "notes": "Pevný kurz 1 EUR = 0.585274 CYP použitý při měnové konverzi."
+    },
+    {
+      "id": "cyp-euro-changeover-old-cash-last-day",
+      "record_set": "cyp-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.previous-currency-last-legal-tender-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-01-31",
+        "end": "2008-01-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-01-31",
+      "citations": [
+        {
+          "source_id": "ecb-cyprus-changeover",
+          "locator": "Last day of dual circulation, or day before euro sole legal tender"
+        }
+      ],
+      "notes": "Poslední den, kdy bylo možné používat hotovost CYP jako zákonné platidlo."
+    },
+    {
+      "id": "cyp-euro-changeover-euro-only",
+      "record_set": "cyp-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.sole-legal-tender",
+      "period": {
+        "kind": "event",
+        "start": "2008-02-01",
+        "end": "2008-02-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-cyprus-changeover",
+          "locator": "End of the dual circulation period"
+        }
+      ],
+      "notes": "Od tohoto dne přestala být hotovost CYP zákonným platidlem."
+    },
+    {
+      "id": "cyp-euro-changeover-old-cash-dual-period",
+      "record_set": "cyp-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "CYP",
+        "source_label": "Cyprus",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.legal-tender",
+      "period": {
+        "kind": "interval",
+        "start": "2008-01-01",
+        "end": "2008-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "CYP",
+      "citations": [
+        {
+          "source_id": "ecb-cyprus-changeover",
+          "locator": "Dual circulation dates in the cash changeover timeline"
+        }
+      ],
+      "notes": "Období souběžné platnosti staré hotovosti a eura."
+    },
+    {
+      "id": "mlt-euro-changeover-approval",
+      "record_set": "mlt-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.adoption-approval-date",
+      "period": {
+        "kind": "event",
+        "start": "2007-07-10",
+        "end": "2007-07-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2007-07-10",
+      "citations": [
+        {
+          "source_id": "ecb-malta-changeover",
+          "locator": "EU Council approval in the changeover timeline"
+        }
+      ],
+      "notes": "Datum schválení vstupu Radou Evropské unie."
+    },
+    {
+      "id": "mlt-euro-changeover-euro-official",
+      "record_set": "mlt-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.official",
+      "period": {
+        "kind": "event",
+        "start": "2008-01-01",
+        "end": "2008-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-malta-changeover",
+          "locator": "Euro area accession date"
+        }
+      ],
+      "notes": "Datum přijetí eura."
+    },
+    {
+      "id": "mlt-euro-changeover-euro-cash",
+      "record_set": "mlt-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "event",
+        "start": "2008-01-01",
+        "end": "2008-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-malta-changeover",
+          "locator": "Introduction of euro banknotes and coins"
+        }
+      ],
+      "notes": "Eurové bankovky a mince poprvé vstoupily do oběhu k tomuto datu."
+    },
+    {
+      "id": "mlt-euro-changeover-conversion-parity",
+      "record_set": "mlt-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parity",
+      "period": {
+        "kind": "event",
+        "start": "2008-01-01",
+        "end": "2008-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 0.4293,
+      "unit": "MTL_per_EUR",
+      "citations": [
+        {
+          "source_id": "ecb-malta-changeover",
+          "locator": "Irrevocable conversion rate"
+        }
+      ],
+      "notes": "Pevný kurz 1 EUR = 0.429300 MTL použitý při měnové konverzi."
+    },
+    {
+      "id": "mlt-euro-changeover-old-cash-last-day",
+      "record_set": "mlt-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.previous-currency-last-legal-tender-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-01-31",
+        "end": "2008-01-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-01-31",
+      "citations": [
+        {
+          "source_id": "ecb-malta-changeover",
+          "locator": "Last day of dual circulation, or day before euro sole legal tender"
+        }
+      ],
+      "notes": "Poslední den, kdy bylo možné používat hotovost MTL jako zákonné platidlo."
+    },
+    {
+      "id": "mlt-euro-changeover-euro-only",
+      "record_set": "mlt-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.sole-legal-tender",
+      "period": {
+        "kind": "event",
+        "start": "2008-02-01",
+        "end": "2008-02-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-malta-changeover",
+          "locator": "End of the dual circulation period"
+        }
+      ],
+      "notes": "Od tohoto dne přestala být hotovost MTL zákonným platidlem."
+    },
+    {
+      "id": "mlt-euro-changeover-old-cash-dual-period",
+      "record_set": "mlt-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.legal-tender",
+      "period": {
+        "kind": "interval",
+        "start": "2008-01-01",
+        "end": "2008-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "MTL",
+      "citations": [
+        {
+          "source_id": "ecb-malta-changeover",
+          "locator": "Dual circulation dates in the cash changeover timeline"
+        }
+      ],
+      "notes": "Období souběžné platnosti staré hotovosti a eura."
+    },
+    {
+      "id": "svk-euro-changeover-approval",
+      "record_set": "svk-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.adoption-approval-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-07-08",
+        "end": "2008-07-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-07-08",
+      "citations": [
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "EU Council approval in the changeover timeline"
+        }
+      ],
+      "notes": "Datum schválení vstupu Radou Evropské unie."
+    },
+    {
+      "id": "svk-euro-changeover-euro-official",
+      "record_set": "svk-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.official",
+      "period": {
+        "kind": "event",
+        "start": "2009-01-01",
+        "end": "2009-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Euro area accession date"
+        }
+      ],
+      "notes": "Datum přijetí eura."
+    },
+    {
+      "id": "svk-euro-changeover-euro-cash",
+      "record_set": "svk-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "event",
+        "start": "2009-01-01",
+        "end": "2009-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Introduction of euro banknotes and coins"
+        }
+      ],
+      "notes": "Eurové bankovky a mince poprvé vstoupily do oběhu k tomuto datu."
+    },
+    {
+      "id": "svk-euro-changeover-conversion-parity",
+      "record_set": "svk-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parity",
+      "period": {
+        "kind": "event",
+        "start": "2009-01-01",
+        "end": "2009-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 30.126,
+      "unit": "SKK_per_EUR",
+      "citations": [
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Irrevocable conversion rate"
+        }
+      ],
+      "notes": "Pevný kurz 1 EUR = 30.1260 SKK použitý při měnové konverzi."
+    },
+    {
+      "id": "svk-euro-changeover-old-cash-last-day",
+      "record_set": "svk-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.previous-currency-last-legal-tender-date",
+      "period": {
+        "kind": "event",
+        "start": "2009-01-16",
+        "end": "2009-01-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2009-01-16",
+      "citations": [
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Last day of dual circulation, or day before euro sole legal tender"
+        }
+      ],
+      "notes": "Poslední den, kdy bylo možné používat hotovost SKK jako zákonné platidlo."
+    },
+    {
+      "id": "svk-euro-changeover-euro-only",
+      "record_set": "svk-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.sole-legal-tender",
+      "period": {
+        "kind": "event",
+        "start": "2009-01-17",
+        "end": "2009-01-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "End of the dual circulation period"
+        }
+      ],
+      "notes": "Od tohoto dne přestala být hotovost SKK zákonným platidlem."
+    },
+    {
+      "id": "svk-euro-changeover-old-cash-dual-period",
+      "record_set": "svk-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.legal-tender",
+      "period": {
+        "kind": "interval",
+        "start": "2009-01-01",
+        "end": "2009-01-16",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "SKK",
+      "citations": [
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Dual circulation dates in the cash changeover timeline"
+        }
+      ],
+      "notes": "Období souběžné platnosti staré hotovosti a eura."
+    },
+    {
+      "id": "est-euro-changeover-approval",
+      "record_set": "est-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.adoption-approval-date",
+      "period": {
+        "kind": "event",
+        "start": "2010-07-13",
+        "end": "2010-07-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2010-07-13",
+      "citations": [
+        {
+          "source_id": "ecb-estonia-changeover",
+          "locator": "EU Council approval in the changeover timeline"
+        }
+      ],
+      "notes": "Datum schválení vstupu Radou Evropské unie."
+    },
+    {
+      "id": "est-euro-changeover-euro-official",
+      "record_set": "est-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.official",
+      "period": {
+        "kind": "event",
+        "start": "2011-01-01",
+        "end": "2011-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-estonia-changeover",
+          "locator": "Euro area accession date"
+        }
+      ],
+      "notes": "Datum přijetí eura."
+    },
+    {
+      "id": "est-euro-changeover-euro-cash",
+      "record_set": "est-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "event",
+        "start": "2011-01-01",
+        "end": "2011-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-estonia-changeover",
+          "locator": "Introduction of euro banknotes and coins"
+        }
+      ],
+      "notes": "Eurové bankovky a mince poprvé vstoupily do oběhu k tomuto datu."
+    },
+    {
+      "id": "est-euro-changeover-conversion-parity",
+      "record_set": "est-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parity",
+      "period": {
+        "kind": "event",
+        "start": "2011-01-01",
+        "end": "2011-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 15.6466,
+      "unit": "EEK_per_EUR",
+      "citations": [
+        {
+          "source_id": "ecb-estonia-changeover",
+          "locator": "Irrevocable conversion rate"
+        }
+      ],
+      "notes": "Pevný kurz 1 EUR = 15.6466 EEK použitý při měnové konverzi."
+    },
+    {
+      "id": "est-euro-changeover-old-cash-last-day",
+      "record_set": "est-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.previous-currency-last-legal-tender-date",
+      "period": {
+        "kind": "event",
+        "start": "2011-01-14",
+        "end": "2011-01-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2011-01-14",
+      "citations": [
+        {
+          "source_id": "ecb-estonia-changeover",
+          "locator": "Last day of dual circulation, or day before euro sole legal tender"
+        }
+      ],
+      "notes": "Poslední den, kdy bylo možné používat hotovost EEK jako zákonné platidlo."
+    },
+    {
+      "id": "est-euro-changeover-euro-only",
+      "record_set": "est-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.sole-legal-tender",
+      "period": {
+        "kind": "event",
+        "start": "2011-01-15",
+        "end": "2011-01-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-estonia-changeover",
+          "locator": "End of the dual circulation period"
+        }
+      ],
+      "notes": "Od tohoto dne přestala být hotovost EEK zákonným platidlem."
+    },
+    {
+      "id": "est-euro-changeover-old-cash-dual-period",
+      "record_set": "est-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "EST",
+        "source_label": "Estonia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.legal-tender",
+      "period": {
+        "kind": "interval",
+        "start": "2011-01-01",
+        "end": "2011-01-14",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "EEK",
+      "citations": [
+        {
+          "source_id": "ecb-estonia-changeover",
+          "locator": "Dual circulation dates in the cash changeover timeline"
+        }
+      ],
+      "notes": "Období souběžné platnosti staré hotovosti a eura."
+    },
+    {
+      "id": "lva-euro-changeover-approval",
+      "record_set": "lva-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.adoption-approval-date",
+      "period": {
+        "kind": "event",
+        "start": "2013-07-09",
+        "end": "2013-07-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2013-07-09",
+      "citations": [
+        {
+          "source_id": "ecb-latvia-changeover",
+          "locator": "EU Council approval in the changeover timeline"
+        }
+      ],
+      "notes": "Datum schválení vstupu Radou Evropské unie."
+    },
+    {
+      "id": "lva-euro-changeover-euro-official",
+      "record_set": "lva-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.official",
+      "period": {
+        "kind": "event",
+        "start": "2014-01-01",
+        "end": "2014-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-latvia-changeover",
+          "locator": "Euro area accession date"
+        }
+      ],
+      "notes": "Datum přijetí eura."
+    },
+    {
+      "id": "lva-euro-changeover-euro-cash",
+      "record_set": "lva-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "event",
+        "start": "2014-01-01",
+        "end": "2014-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-latvia-changeover",
+          "locator": "Introduction of euro banknotes and coins"
+        }
+      ],
+      "notes": "Eurové bankovky a mince poprvé vstoupily do oběhu k tomuto datu."
+    },
+    {
+      "id": "lva-euro-changeover-conversion-parity",
+      "record_set": "lva-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parity",
+      "period": {
+        "kind": "event",
+        "start": "2014-01-01",
+        "end": "2014-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 0.702804,
+      "unit": "LVL_per_EUR",
+      "citations": [
+        {
+          "source_id": "ecb-latvia-changeover",
+          "locator": "Irrevocable conversion rate"
+        }
+      ],
+      "notes": "Pevný kurz 1 EUR = 0.702804 LVL použitý při měnové konverzi."
+    },
+    {
+      "id": "lva-euro-changeover-old-cash-last-day",
+      "record_set": "lva-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.previous-currency-last-legal-tender-date",
+      "period": {
+        "kind": "event",
+        "start": "2014-01-14",
+        "end": "2014-01-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2014-01-14",
+      "citations": [
+        {
+          "source_id": "ecb-latvia-changeover",
+          "locator": "Last day of dual circulation, or day before euro sole legal tender"
+        }
+      ],
+      "notes": "Poslední den, kdy bylo možné používat hotovost LVL jako zákonné platidlo."
+    },
+    {
+      "id": "lva-euro-changeover-euro-only",
+      "record_set": "lva-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.sole-legal-tender",
+      "period": {
+        "kind": "event",
+        "start": "2014-01-15",
+        "end": "2014-01-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-latvia-changeover",
+          "locator": "End of the dual circulation period"
+        }
+      ],
+      "notes": "Od tohoto dne přestala být hotovost LVL zákonným platidlem."
+    },
+    {
+      "id": "lva-euro-changeover-old-cash-dual-period",
+      "record_set": "lva-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LVA",
+        "source_label": "Latvia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.legal-tender",
+      "period": {
+        "kind": "interval",
+        "start": "2014-01-01",
+        "end": "2014-01-14",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "LVL",
+      "citations": [
+        {
+          "source_id": "ecb-latvia-changeover",
+          "locator": "Dual circulation dates in the cash changeover timeline"
+        }
+      ],
+      "notes": "Období souběžné platnosti staré hotovosti a eura."
+    },
+    {
+      "id": "ltu-euro-changeover-approval",
+      "record_set": "ltu-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.adoption-approval-date",
+      "period": {
+        "kind": "event",
+        "start": "2014-07-23",
+        "end": "2014-07-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2014-07-23",
+      "citations": [
+        {
+          "source_id": "ecb-lithuania-changeover",
+          "locator": "EU Council approval in the changeover timeline"
+        }
+      ],
+      "notes": "Datum schválení vstupu Radou Evropské unie."
+    },
+    {
+      "id": "ltu-euro-changeover-euro-official",
+      "record_set": "ltu-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.official",
+      "period": {
+        "kind": "event",
+        "start": "2015-01-01",
+        "end": "2015-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-lithuania-changeover",
+          "locator": "Euro area accession date"
+        }
+      ],
+      "notes": "Datum přijetí eura."
+    },
+    {
+      "id": "ltu-euro-changeover-euro-cash",
+      "record_set": "ltu-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "event",
+        "start": "2015-01-01",
+        "end": "2015-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-lithuania-changeover",
+          "locator": "Introduction of euro banknotes and coins"
+        }
+      ],
+      "notes": "Eurové bankovky a mince poprvé vstoupily do oběhu k tomuto datu."
+    },
+    {
+      "id": "ltu-euro-changeover-conversion-parity",
+      "record_set": "ltu-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parity",
+      "period": {
+        "kind": "event",
+        "start": "2015-01-01",
+        "end": "2015-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3.4528,
+      "unit": "LTL_per_EUR",
+      "citations": [
+        {
+          "source_id": "ecb-lithuania-changeover",
+          "locator": "Irrevocable conversion rate"
+        }
+      ],
+      "notes": "Pevný kurz 1 EUR = 3.45280 LTL použitý při měnové konverzi."
+    },
+    {
+      "id": "ltu-euro-changeover-old-cash-last-day",
+      "record_set": "ltu-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.previous-currency-last-legal-tender-date",
+      "period": {
+        "kind": "event",
+        "start": "2015-01-15",
+        "end": "2015-01-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2015-01-15",
+      "citations": [
+        {
+          "source_id": "ecb-lithuania-changeover",
+          "locator": "Last day of dual circulation, or day before euro sole legal tender"
+        }
+      ],
+      "notes": "Poslední den, kdy bylo možné používat hotovost LTL jako zákonné platidlo."
+    },
+    {
+      "id": "ltu-euro-changeover-euro-only",
+      "record_set": "ltu-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.sole-legal-tender",
+      "period": {
+        "kind": "event",
+        "start": "2015-01-16",
+        "end": "2015-01-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-lithuania-changeover",
+          "locator": "End of the dual circulation period"
+        }
+      ],
+      "notes": "Od tohoto dne přestala být hotovost LTL zákonným platidlem."
+    },
+    {
+      "id": "ltu-euro-changeover-old-cash-dual-period",
+      "record_set": "ltu-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lithuania",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.legal-tender",
+      "period": {
+        "kind": "interval",
+        "start": "2015-01-01",
+        "end": "2015-01-15",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "LTL",
+      "citations": [
+        {
+          "source_id": "ecb-lithuania-changeover",
+          "locator": "Dual circulation dates in the cash changeover timeline"
+        }
+      ],
+      "notes": "Období souběžné platnosti staré hotovosti a eura."
+    },
+    {
+      "id": "hrv-euro-changeover-approval",
+      "record_set": "hrv-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.adoption-approval-date",
+      "period": {
+        "kind": "event",
+        "start": "2022-07-12",
+        "end": "2022-07-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2022-07-12",
+      "citations": [
+        {
+          "source_id": "ecb-croatia-changeover",
+          "locator": "EU Council approval in the changeover timeline"
+        }
+      ],
+      "notes": "Datum schválení vstupu Radou Evropské unie."
+    },
+    {
+      "id": "hrv-euro-changeover-euro-official",
+      "record_set": "hrv-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.official",
+      "period": {
+        "kind": "event",
+        "start": "2023-01-01",
+        "end": "2023-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-croatia-changeover",
+          "locator": "Euro area accession date"
+        }
+      ],
+      "notes": "Datum přijetí eura."
+    },
+    {
+      "id": "hrv-euro-changeover-euro-cash",
+      "record_set": "hrv-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "event",
+        "start": "2023-01-01",
+        "end": "2023-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-croatia-changeover",
+          "locator": "Introduction of euro banknotes and coins"
+        }
+      ],
+      "notes": "Eurové bankovky a mince poprvé vstoupily do oběhu k tomuto datu."
+    },
+    {
+      "id": "hrv-euro-changeover-conversion-parity",
+      "record_set": "hrv-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parity",
+      "period": {
+        "kind": "event",
+        "start": "2023-01-01",
+        "end": "2023-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7.5345,
+      "unit": "HRK_per_EUR",
+      "citations": [
+        {
+          "source_id": "ecb-croatia-changeover",
+          "locator": "Irrevocable conversion rate"
+        }
+      ],
+      "notes": "Pevný kurz 1 EUR = 7.53450 HRK použitý při měnové konverzi."
+    },
+    {
+      "id": "hrv-euro-changeover-old-cash-last-day",
+      "record_set": "hrv-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.previous-currency-last-legal-tender-date",
+      "period": {
+        "kind": "event",
+        "start": "2023-01-14",
+        "end": "2023-01-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2023-01-14",
+      "citations": [
+        {
+          "source_id": "ecb-croatia-changeover",
+          "locator": "Last day of dual circulation, or day before euro sole legal tender"
+        }
+      ],
+      "notes": "Poslední den, kdy bylo možné používat hotovost HRK jako zákonné platidlo."
+    },
+    {
+      "id": "hrv-euro-changeover-euro-only",
+      "record_set": "hrv-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.sole-legal-tender",
+      "period": {
+        "kind": "event",
+        "start": "2023-01-15",
+        "end": "2023-01-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-croatia-changeover",
+          "locator": "End of the dual circulation period"
+        }
+      ],
+      "notes": "Od tohoto dne přestala být hotovost HRK zákonným platidlem."
+    },
+    {
+      "id": "hrv-euro-changeover-old-cash-dual-period",
+      "record_set": "hrv-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "HRV",
+        "source_label": "Croatia",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.legal-tender",
+      "period": {
+        "kind": "interval",
+        "start": "2023-01-01",
+        "end": "2023-01-14",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "HRK",
+      "citations": [
+        {
+          "source_id": "ecb-croatia-changeover",
+          "locator": "Dual circulation dates in the cash changeover timeline"
+        }
+      ],
+      "notes": "Období souběžné platnosti staré hotovosti a eura."
+    },
+    {
+      "id": "bgr-euro-changeover-approval",
+      "record_set": "bgr-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.adoption-approval-date",
+      "period": {
+        "kind": "event",
+        "start": "2025-07-08",
+        "end": "2025-07-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2025-07-08",
+      "citations": [
+        {
+          "source_id": "ecb-bulgaria-changeover",
+          "locator": "EU Council approval in the changeover timeline"
+        }
+      ],
+      "notes": "Datum schválení vstupu Radou Evropské unie."
+    },
+    {
+      "id": "bgr-euro-changeover-euro-official",
+      "record_set": "bgr-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.official",
+      "period": {
+        "kind": "event",
+        "start": "2026-01-01",
+        "end": "2026-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-bulgaria-changeover",
+          "locator": "Euro area accession date"
+        }
+      ],
+      "notes": "Datum přijetí eura."
+    },
+    {
+      "id": "bgr-euro-changeover-euro-cash",
+      "record_set": "bgr-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.changeover",
+      "period": {
+        "kind": "event",
+        "start": "2026-01-01",
+        "end": "2026-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-bulgaria-changeover",
+          "locator": "Introduction of euro banknotes and coins"
+        }
+      ],
+      "notes": "Eurové bankovky a mince poprvé vstoupily do oběhu k tomuto datu."
+    },
+    {
+      "id": "bgr-euro-changeover-conversion-parity",
+      "record_set": "bgr-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "money.exchange.parity",
+      "period": {
+        "kind": "event",
+        "start": "2026-01-01",
+        "end": "2026-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1.95583,
+      "unit": "BGN_per_EUR",
+      "citations": [
+        {
+          "source_id": "ecb-bulgaria-changeover",
+          "locator": "Irrevocable conversion rate"
+        }
+      ],
+      "notes": "Pevný kurz 1 EUR = 1.95583 BGN použitý při měnové konverzi."
+    },
+    {
+      "id": "bgr-euro-changeover-old-cash-last-day",
+      "record_set": "bgr-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.previous-currency-last-legal-tender-date",
+      "period": {
+        "kind": "event",
+        "start": "2026-01-31",
+        "end": "2026-01-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2026-01-31",
+      "citations": [
+        {
+          "source_id": "ecb-bulgaria-changeover",
+          "locator": "Last day of dual circulation, or day before euro sole legal tender"
+        }
+      ],
+      "notes": "Poslední den, kdy bylo možné používat hotovost BGN jako zákonné platidlo."
+    },
+    {
+      "id": "bgr-euro-changeover-euro-only",
+      "record_set": "bgr-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "money.cash.sole-legal-tender",
+      "period": {
+        "kind": "event",
+        "start": "2026-02-01",
+        "end": "2026-02-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "EUR",
+      "citations": [
+        {
+          "source_id": "ecb-bulgaria-changeover",
+          "locator": "End of the dual circulation period"
+        }
+      ],
+      "notes": "Od tohoto dne přestala být hotovost BGN zákonným platidlem."
+    },
+    {
+      "id": "bgr-euro-changeover-old-cash-dual-period",
+      "record_set": "bgr-euro-changeover",
+      "subject": {
+        "kind": "government",
+        "id": "BGR",
+        "source_label": "Bulgaria",
+        "mapping": "exact"
+      },
+      "metric": "money.currency.legal-tender",
+      "period": {
+        "kind": "interval",
+        "start": "2026-01-01",
+        "end": "2026-01-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "BGN",
+      "citations": [
+        {
+          "source_id": "ecb-bulgaria-changeover",
+          "locator": "Dual circulation dates in the cash changeover timeline"
+        }
+      ],
+      "notes": "Období souběžné platnosti staré hotovosti a eura."
+    }
+  ],
+  "open_questions": [
+    "Termíny bezplatné výměny bankovek a mincí po skončení souběhu uvádí harmonogram ECB. Pro simulaci oběhu jsou rozhodné dny platnosti jako zákonného platidla.",
+    "Řadu navazujících změn jiných měnových unií a místní pokrytí neformálně obíhající hotovosti nadále vyžadují zvláštní prameny."
+  ]
+}
