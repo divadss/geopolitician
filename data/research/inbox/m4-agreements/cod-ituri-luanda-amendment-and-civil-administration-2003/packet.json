@@ -1,0 +1,514 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-agreements",
+  "batch_id": "cod-ituri-luanda-amendment-and-civil-administration-2003",
+  "state": "ready",
+  "summary": "Únorový dodatek k dohodě z Luandy, vznik a fungování civilní přechodné správy Ituri a zahájení činnosti celostátních přechodných institucí DR Kongo v roce 2003.",
+  "sources": [
+    {
+      "id": "monuc-feb-2003",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/211: Thirteenth report of the Secretary-General on the United Nations Organization in the Democratic Republic of the Congo",
+      "url": "https://digitallibrary.un.org/record/488181/files/S_2003_211-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-02-21"
+    },
+    {
+      "id": "monuc-may-2003",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/566: Second special report of the Secretary-General on the United Nations Organization Mission in the Democratic Republic of the Congo",
+      "url": "https://digitallibrary.un.org/record/495992/files/S_2003_566-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-05-27"
+    },
+    {
+      "id": "monuc-nov-2003",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/1098: Fourteenth report of the Secretary-General on the United Nations Organization Mission in the Democratic Republic of the Congo",
+      "url": "https://digitallibrary.un.org/record/507055/files/S_2003_1098-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-11-17"
+    }
+  ],
+  "records": [
+    {
+      "id": "cod-uga-luanda-amendment-2003-signature",
+      "record_set": "cod-uga-luanda-amendment-2003",
+      "subject": {
+        "kind": "agreement",
+        "id": null,
+        "source_label": "Amendment to the Luanda Accord at Dar es Salaam",
+        "mapping": "unresolved"
+      },
+      "metric": "agreement.signature-window",
+      "period": {
+        "kind": "interval",
+        "start": "2003-02-09",
+        "end": "2003-02-10",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Dar es Salaam, 9–10 February 2003",
+      "citations": [
+        {
+          "source_id": "monuc-feb-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Ministři zahraničí podepsali dodatek v průběhu dvoudenního jednání. Zpráva neuvádí přesný den podpisu ani právní účinnost."
+    },
+    {
+      "id": "cod-uga-luanda-amendment-2003-signatories",
+      "record_set": "cod-uga-luanda-amendment-2003",
+      "subject": {
+        "kind": "agreement",
+        "id": null,
+        "source_label": "Amendment to the Luanda Accord at Dar es Salaam",
+        "mapping": "unresolved"
+      },
+      "metric": "agreement.signatories",
+      "period": {
+        "kind": "interval",
+        "start": "2003-02-09",
+        "end": "2003-02-10",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Foreign Ministers of the Democratic Republic of the Congo and Uganda",
+      "citations": [
+        {
+          "source_id": "monuc-feb-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Angolský prezident José Eduardo dos Santos vyslal zmocněnce na jednání prezidentů Kabila a Museveni. Přítomen byl také Thomas Lubanga za UPC."
+    },
+    {
+      "id": "cod-uga-luanda-amendment-2003-preparation-calendar",
+      "record_set": "cod-uga-luanda-amendment-2003",
+      "subject": {
+        "kind": "agreement",
+        "id": null,
+        "source_label": "Amendment to the Luanda Accord at Dar es Salaam",
+        "mapping": "unresolved"
+      },
+      "metric": "agreement.ituri-preparatory-committee-planned-window",
+      "period": {
+        "kind": "interval",
+        "start": "2003-02-17",
+        "end": "2003-03-20",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "17 February to 20 March 2003",
+      "citations": [
+        {
+          "source_id": "monuc-feb-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Plánovaný časový rámec práce přípravného výboru podle dodatku. Doložené jednání vlastní širší komise proběhlo v dubnu."
+    },
+    {
+      "id": "cod-uga-luanda-amendment-2003-preparation-members",
+      "record_set": "cod-uga-luanda-amendment-2003",
+      "subject": {
+        "kind": "agreement",
+        "id": null,
+        "source_label": "Amendment to the Luanda Accord at Dar es Salaam",
+        "mapping": "unresolved"
+      },
+      "metric": "agreement.ituri-preparatory-committee-members",
+      "period": {
+        "kind": "interval",
+        "start": "2003-02-09",
+        "end": "2003-02-10",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 10,
+      "unit": "members",
+      "citations": [
+        {
+          "source_id": "monuc-feb-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Dva členové od vlády DR Kongo, dva od Ugandy, dva od MONUC a čtyři od dalších stran v Ituri."
+    },
+    {
+      "id": "cod-ituri-civil-administration-2003-march-ceasefire",
+      "record_set": "cod-ituri-civil-administration-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "agreement.local-ceasefire-signed",
+      "period": {
+        "kind": "event",
+        "start": "2003-03-18",
+        "end": "2003-03-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Democratic Republic of the Congo, Uganda and six armed groups",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Místní dohoda, jejímž prostředníkem byla MONUC. UPC mezi signatáři podle zprávy nebyla."
+    },
+    {
+      "id": "cod-ituri-civil-administration-2003-commission-meeting",
+      "record_set": "cod-ituri-civil-administration-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "agreement.ituri-pacification-commission-meeting",
+      "period": {
+        "kind": "interval",
+        "start": "2003-04-04",
+        "end": "2003-04-14",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Bunia",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Jednání v Bunii proběhlo pod vedením MONUC."
+    },
+    {
+      "id": "cod-ituri-civil-administration-2003-delegates",
+      "record_set": "cod-ituri-civil-administration-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "agreement.ituri-pacification-commission-delegates",
+      "period": {
+        "kind": "interval",
+        "start": "2003-04-04",
+        "end": "2003-04-14",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 177,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Zástupci hlavních komunit a skupin v Ituri, včetně některých zástupců UPC."
+    },
+    {
+      "id": "cod-ituri-civil-administration-2003-establishment-agreed",
+      "record_set": "cod-ituri-civil-administration-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.interim-authority-agreed",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-14",
+        "end": "2003-04-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ituri Interim Administration",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Zřízení přechodné správy bylo dohodnuto na závěrečném plenárním jednání komise."
+    },
+    {
+      "id": "cod-ituri-civil-administration-2003-began-work",
+      "record_set": "cod-ituri-civil-administration-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.interim-authority-started",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-25",
+        "end": "2003-04-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ituri Interim Administration",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Instituce začaly pracovat. Pro další obce mimo Bunii jsou ve zprávě z listopadu zmíněny dílčí kroky."
+    },
+    {
+      "id": "cod-ituri-civil-administration-2003-special-assembly",
+      "record_set": "cod-ituri-civil-administration-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.ituri-special-assembly",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-25",
+        "end": "2003-04-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 32,
+      "unit": "members",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Členové zvláštního shromáždění."
+    },
+    {
+      "id": "cod-ituri-civil-administration-2003-executive-organ",
+      "record_set": "cod-ituri-civil-administration-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.ituri-executive-organ",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-25",
+        "end": "2003-04-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 18,
+      "unit": "members",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Členové výkonného orgánu."
+    },
+    {
+      "id": "cod-ituri-civil-administration-2003-subcommissions",
+      "record_set": "cod-ituri-civil-administration-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.ituri-subcommissions",
+      "period": {
+        "kind": "event",
+        "start": "2003-04-25",
+        "end": "2003-04-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "subcommissions",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Podkomise pro bezpečnost a příměří, veřejné služby a právní stát, humanitární pomoc a obnovu."
+    },
+    {
+      "id": "cod-ituri-civil-administration-2003-operating-requirement",
+      "record_set": "cod-ituri-civil-administration-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.operating-funding-requirement",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-05-27",
+        "end": "2003-05-27",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 300000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "monuc-may-2003",
+          "locator": "S. 4, odst. 13"
+        }
+      ],
+      "notes": "Předpokládaný rozpočet na první tři měsíce. Podle zprávy se prostředky zatím nepodařilo získat."
+    },
+    {
+      "id": "cod-ituri-civil-administration-2003-state-support-visit",
+      "record_set": "cod-ituri-civil-administration-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.transitional-ministers-visited",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-01",
+        "end": "2003-08-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 3, odst. 12"
+        }
+      ],
+      "notes": "Tři ministři přechodné vlády navštívili Bunii, kde vyjádřili podporu přechodné správě."
+    },
+    {
+      "id": "cod-ituri-civil-administration-2003-housing-cases",
+      "record_set": "cod-ituri-civil-administration-2003",
+      "subject": {
+        "kind": "region",
+        "id": "CD-OR",
+        "source_label": "Ituri district, Province Orientale",
+        "mapping": "source-narrower"
+      },
+      "metric": "civil-administration.housing-disputes-handled",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-11-17",
+        "end": "2003-11-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Cases of illegally occupied housing in Bunia",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 3, odst. 11"
+        }
+      ],
+      "notes": "Dobová zpráva dokládá, že přechodná správa v Bunii řešila obsazování domů. Jde o popis probíhající práce."
+    },
+    {
+      "id": "cod-national-transition-2003-cabinet-commissions-operating",
+      "record_set": "cod-national-transition-2003",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "civil-administration.transitional-cabinet-meetings",
+      "period": {
+        "kind": "event",
+        "start": "2003-07-25",
+        "end": "2003-07-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Council of Ministers and four inter-ministerial commissions",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 9, odst. 30"
+        }
+      ],
+      "notes": "Od tohoto dne rada ministrů a čtyři mezirezortní komise pravidelně zasedaly."
+    },
+    {
+      "id": "cod-national-transition-2003-legislature-inauguration",
+      "record_set": "cod-national-transition-2003",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "civil-administration.transitional-parliament-inaugurated",
+      "period": {
+        "kind": "event",
+        "start": "2003-08-22",
+        "end": "2003-08-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "National Assembly and Senate in Kinshasa",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 9, odst. 31"
+        }
+      ],
+      "notes": "V čele shromáždění Olivier Kamitatu (MLC), v čele Senátu Marini Bodho (občanská společnost)."
+    },
+    {
+      "id": "cod-national-transition-2003-assembly-first-ordinary-session",
+      "record_set": "cod-national-transition-2003",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "civil-administration.transitional-assembly-first-ordinary-session",
+      "period": {
+        "kind": "event",
+        "start": "2003-10-06",
+        "end": "2003-10-06",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "National Assembly",
+      "citations": [
+        {
+          "source_id": "monuc-nov-2003",
+          "locator": "S. 9, odst. 31"
+        }
+      ],
+      "notes": "Zahájení prvního řádného zasedání přechodného Národního shromáždění."
+    }
+  ],
+  "open_questions": [
+    "Dohledat originální text dodatku s přesným dnem podpisu, údaji o právní účinnosti a vlastními jmény signatářů.",
+    "Zjistit působnost správy mimo Bunii a skutečné platby. Zprávy potvrzují počáteční rozpočtovou potřebu a kroky k místnímu rozšíření."
+  ]
+}
