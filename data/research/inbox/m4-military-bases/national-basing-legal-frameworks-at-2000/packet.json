@@ -1,0 +1,327 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-military-bases",
+  "batch_id": "national-basing-legal-frameworks-at-2000",
+  "state": "ready",
+  "summary": "Historické ústavní a smluvní souvislosti k 1. lednu 2000 pro Česko, Panamu, Palau a Island. Institucionální pravomoci, datování změn a výslovně potvrzené ukončení dřívější smluvní přítomnosti v Panamě.",
+  "sources": [
+    {
+      "id": "czech-300-2000",
+      "publisher": "Parlament České republiky, přepis Sbírky zákonů vydavatelství Sagit",
+      "title": "Ústavní zákon č. 300/2000 Sb.",
+      "url": "https://www.sagit.cz/info/sb00300",
+      "accessed_on": "2026-12-10",
+      "edition": "Sbírka zákonů, částka 85/2000, původní znění.",
+      "published_on": "2000-09-06"
+    },
+    {
+      "id": "us-panama-canal-act",
+      "publisher": "United States Congress, United States Statutes at Large",
+      "title": "Panama Canal Act of 1979, Public Law 96-70",
+      "url": "https://www.govinfo.gov/content/pkg/STATUTE-93/pdf/STATUTE-93-Pg452.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "93 Stat. 452 a násl., Public Law 96-70."
+    },
+    {
+      "id": "us-gao-panama-transition",
+      "publisher": "United States General Accounting Office",
+      "title": "Defense Inventory: Most Excess Property in Panama Was Disposed of Properly, but Some Control Weaknesses Existed",
+      "url": "https://www.gao.gov/assets/gao-01-32.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "GAO-01-32.",
+      "published_on": "2000-11-09"
+    },
+    {
+      "id": "us-palau-original-compact",
+      "publisher": "United States Congress, United States Statutes at Large",
+      "title": "Compact of Free Association with Palau, Public Law 99-658",
+      "url": "https://www.govinfo.gov/content/pkg/STATUTE-100/pdf/STATUTE-100-Pg3672.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "100 Stat. 3672 a násl., původní text dohody v Public Law 99-658."
+    },
+    {
+      "id": "us-doi-palau-status",
+      "publisher": "U.S. Department of the Interior, Office of Insular Affairs",
+      "title": "Palau, Political Status",
+      "url": "https://www.doi.gov/oia/islands/palau",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "nato-iceland-history",
+      "publisher": "NATO",
+      "title": "Iceland and NATO",
+      "url": "https://www.nato.int/en/about-us/nato-history/history-by-theme/my-country-and-nato/iceland-and-nato",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-constitutional-oversight-opening-provision",
+      "record_set": "cze-constitutional-oversight",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-forces-constitutional-reference",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "čl. 39 odst. 3 Ústavy České republiky",
+      "citations": [
+        {
+          "source_id": "czech-300-2000",
+          "locator": "Čl. I bod 1, citace předchozího znění „s pobytem cizích vojsk na území České republiky“; čl. III"
+        }
+      ],
+      "notes": "Novela výslovně reprodukuje původní formulaci článku 39 odst. 3. Její změna nastala až po výchozím datu."
+    },
+    {
+      "id": "cze-constitutional-oversight-amendment-effective",
+      "record_set": "cze-constitutional-oversight",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.oversight-amendment-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2000-12-01",
+        "end": "2000-12-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-12-01",
+      "citations": [
+        {
+          "source_id": "czech-300-2000",
+          "locator": "Záhlaví částky 85/2000, čl. I body 1–2 a čl. III"
+        }
+      ],
+      "notes": "Vyhlášení 6. září 2000. Účinnost od prvního dne třetího následujícího měsíce, tedy 1. prosince 2000."
+    },
+    {
+      "id": "cze-constitutional-oversight-parliamentary-consent",
+      "record_set": "cze-constitutional-oversight",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.general-foreign-forces-consent-authority",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-01",
+        "end": "2000-12-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Parlament České republiky",
+      "citations": [
+        {
+          "source_id": "czech-300-2000",
+          "locator": "Čl. I bod 2, novelizovaný čl. 43 odst. 3 písm. b), odst. 4–6"
+        }
+      ],
+      "notes": "Ústava přisuzuje Parlamentu obecnou pravomoc vyslovit souhlas s pobytem; norma vymezuje i zvláštní pravomoci vlády a parlamentní dohled."
+    },
+    {
+      "id": "pan-treaty-transition-agreement-signed",
+      "record_set": "pan-treaty-transition",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Republic of Panama",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.framework-signed-date",
+      "period": {
+        "kind": "event",
+        "start": "1977-09-07",
+        "end": "1977-09-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1977-09-07",
+      "citations": [
+        {
+          "source_id": "us-panama-canal-act",
+          "locator": "§ 3(a)(1), 93 Stat. 455"
+        }
+      ],
+      "notes": "Datum podpisu Panamské průplavové smlouvy. Prováděcí zákon USA uvádí obě smluvní strany."
+    },
+    {
+      "id": "pan-treaty-transition-withdrawal-deadline",
+      "record_set": "pan-treaty-transition",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Republic of Panama",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.treaty-withdrawal-deadline",
+      "period": {
+        "kind": "event",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-12-31",
+      "citations": [
+        {
+          "source_id": "us-gao-panama-transition",
+          "locator": "s. 3, úvodní odstavec, a s. 6, Background"
+        }
+      ],
+      "notes": "GAO uvádí smluvní termín ukončení americké vojenské přítomnosti podle Panamské průplavové smlouvy."
+    },
+    {
+      "id": "pan-treaty-transition-withdrawal-confirmed",
+      "record_set": "pan-treaty-transition",
+      "subject": {
+        "kind": "government",
+        "id": "PAN",
+        "source_label": "Republic of Panama",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.treaty-withdrawal-completed",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "us-gao-panama-transition",
+          "locator": "s. 3, úvodní odstavec, závěr o stavu k 31. prosinci 1999"
+        }
+      ],
+      "notes": "GAO zpětně potvrzuje stažení v rozsahu provedení této smlouvy do 31. prosince 1999. Rozsah záznamu tvoří tato historická smluvní změna."
+    },
+    {
+      "id": "plw-free-association-compact-began",
+      "record_set": "plw-free-association",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Republic of Palau",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.framework-entered-into-force-year",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1994-01-01",
+        "end": "1994-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "1994",
+      "citations": [
+        {
+          "source_id": "us-doi-palau-status",
+          "locator": "Political Status, první odstavec"
+        }
+      ],
+      "notes": "Ministerstvo vnitra USA uvádí vznik režimu Compact of Free Association s nezávislostí Palau v roce 1994."
+    },
+    {
+      "id": "plw-free-association-responsibility",
+      "record_set": "plw-free-association",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Republic of Palau",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.treaty-external-defense-counterparty",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "USA",
+      "citations": [
+        {
+          "source_id": "us-palau-original-compact",
+          "locator": "Title Three, Article I, § 312, 100 Stat. 3695, první věta"
+        },
+        {
+          "source_id": "us-doi-palau-status",
+          "locator": "Political Status, první odstavec"
+        }
+      ],
+      "notes": "Dohoda přiřazuje Spojeným státům smluvní odpovědnost za bezpečnost a obranu Palau; záznam má státní a právní rozsah."
+    },
+    {
+      "id": "isl-bilateral-framework-bilateral-agreement",
+      "record_set": "isl-bilateral-framework",
+      "subject": {
+        "kind": "government",
+        "id": "ISL",
+        "source_label": "Iceland",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.framework-signed-year",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1951-01-01",
+        "end": "1951-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "1951",
+      "citations": [
+        {
+          "source_id": "nato-iceland-history",
+          "locator": "Časová osa, položka 1951, bilaterální dohoda"
+        }
+      ],
+      "notes": "NATO datuje podpis dvoustranné obranné dohody mezi Islandem a Spojenými státy do roku 1951."
+    },
+    {
+      "id": "isl-bilateral-framework-bilateral-counterparty",
+      "record_set": "isl-bilateral-framework",
+      "subject": {
+        "kind": "government",
+        "id": "ISL",
+        "source_label": "Iceland",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.bilateral-agreement-counterparty",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "USA",
+      "citations": [
+        {
+          "source_id": "nato-iceland-history",
+          "locator": "A vital ally in the middle of the ocean, národní institucionální popis dvoustranné dohody"
+        }
+      ],
+      "notes": "Dvoustranný právní rámec se Spojenými státy popsaný NATO pro období zahrnující rok 2000."
+    }
+  ],
+  "open_questions": [
+    "Kde je přístupné úplné původní vyhlášené znění české ústavy účinné k 1. lednu 2000 pro souběžnou citaci?",
+    "Které další dobové národní a smluvní prameny dokládají správní příslušnost k výchozímu datu?"
+  ]
+}
