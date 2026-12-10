@@ -1656,6 +1656,10 @@ test('opens a national naval summary and separates current fleet counts from the
   await expect(value('Surface fleet')).toHaveText('6')
   await expect(value('Of which aircraft carriers')).toHaveText('1')
   await expect(value('Submarines')).toHaveText('2')
+  const inventory = page.getByRole('table', { name: 'Equipment inventory' })
+  await expect(inventory.getByRole('row', { name: 'Tanks 24 50 / 100', exact: true })).toBeVisible()
+  await expect(inventory.getByRole('row', { name: 'Other surface ships 5 55 / 100', exact: true })).toBeVisible()
+  await expect(inventory.getByRole('row', { name: 'Aircraft carriers 1 60 / 100', exact: true })).toBeVisible()
   await expect(fleet.getByRole('table', { name: 'Fleet history' })).toHaveCount(0)
 
   let { date } = await (await request.get(world)).json()
@@ -1668,10 +1672,19 @@ test('opens a national naval summary and separates current fleet counts from the
   await expect(fleet.getByRole('table', { name: 'Fleet history' }).getByRole('row')).toHaveCount(3)
   await expect(page.getByRole('button', { name: 'Lydia · Navy · Submarines 3', exact: true })).toBeVisible()
   await expect(value('Of which submarine spending')).toBeVisible()
+  await expect(inventory.getByRole('row', { name: 'Submarines 3 62 / 100', exact: true })).toBeVisible()
   const state = await (await request.get(world + '/security?territory=LYD')).json()
   const navy = state.defense.composition.services.find(service => service.plan.branch === 'Navy')
   expect(navy.plan.submarinePersonnel).toBe(45)
   expect(navy.plan.personnel).toBe(150)
   const spending = state.defense.composition.services.reduce((total, service) => total + service.spent, 0)
   expect(spending).toBeCloseTo(state.defense.lastMonthlySpending, 9)
+  const battles = await (await request.get(world + '/battles?region=LYD-01')).json()
+  const battle = battles[0]
+  const days = await (await request.get(world + '/battles/' + encodeURIComponent(battle.id) + '/history?date=2000-01-10')).json()
+  const calculation = days.find(day => day.calculation?.equipment?.length)?.calculation
+  expect(calculation?.equipment).toEqual(expect.arrayContaining([
+    expect.objectContaining({ category: 'Tanks', opposingCategory: 'Aircraft' }),
+    expect.objectContaining({ category: 'Aircraft', opposingCategory: 'Tanks' }),
+  ]))
 })

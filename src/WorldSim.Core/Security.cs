@@ -16,7 +16,8 @@ public sealed record SecurityDefinition(ImmutableArray<DefenseDefinition> Defens
     ImmutableArray<DefenseEvidence>? PeriodEvidence = null,
     ImmutableArray<MediationChannel>? MediationChannels = null, string? VitalRatesCatalog = null,
     ImmutableArray<TradeCaseDefinition>? TradeCases = null, ImmutableArray<HistoricalTradeCase>? TradeArchive = null,
-    string? RegionalVitalRatesCatalog = null, ImmutableArray<NavalInventory>? NavalInventories = null);
+    string? RegionalVitalRatesCatalog = null, ImmutableArray<NavalInventory>? NavalInventories = null,
+    ImmutableArray<GameEquipmentMatch>? EquipmentMatches = null);
 
 public sealed record NavalInventory(string CountryId, DateOnly EffectiveOn, int? SurfaceFleet, int? Submarines,
     EvidenceStatus Evidence, string Source, DateOnly? ObservedOn = null, int? AircraftCarriers = null);
@@ -37,7 +38,16 @@ public sealed record EscalationReview(DateOnly On, EscalationAssessment ViewedBy
 
 public sealed record DefenseDefinition(string CountryId, int? ActivePersonnel, int? Reserves, double? BudgetShare,
     double OpeningReadiness, MilitaryComposition? Composition = null, MobilizationPolicy? Mobilization = null,
-    ImmutableArray<DefenseBudgetRevision>? BudgetRevisions = null, ImmutableArray<BranchAssignment>? BranchAssignments = null);
+    ImmutableArray<DefenseBudgetRevision>? BudgetRevisions = null, ImmutableArray<BranchAssignment>? BranchAssignments = null,
+    ImmutableArray<GameEquipment>? Equipment = null);
+
+[JsonConverter(typeof(JsonStringEnumConverter<EquipmentCategory>))]
+public enum EquipmentCategory { Tanks, ArmoredVehicles, Aircraft, SurfaceShips, AircraftCarriers, Submarines }
+
+public sealed record GameEquipment(EquipmentCategory Category, int Level, int? Count = null);
+public sealed record GameEquipmentMatch(EquipmentCategory First, EquipmentCategory Second);
+public sealed record EquipmentComparison(EquipmentCategory Category, double SideA, double SideB, double Adjustment,
+    EquipmentCategory? OpposingCategory = null);
 
 public sealed record BranchAssignment(DateOnly Month, MilitaryBranch From, MilitaryBranch To, int Personnel);
 
@@ -219,7 +229,9 @@ public sealed record BattleDay(string BattleId, DateOnly Date, string Status, do
 
 public sealed record BattleCalculation(double PreviousScore, double Participation, double Readiness, double Morale,
     double Exhaustion, double Noise, double Availability, double BaseChange,
-    double? StandingAvailability = null, IReadOnlyList<RegionalAccessRestriction>? AccessRestrictions = null)
+    double? StandingAvailability = null, IReadOnlyList<RegionalAccessRestriction>? AccessRestrictions = null,
+    IReadOnlyList<EquipmentComparison>? Equipment = null)
 {
-    public double Difference => Participation + Readiness + Morale + Exhaustion;
+    public double EquipmentAdjustment => Equipment?.Count > 0 ? Equipment.Average(item => item.Adjustment) : 0;
+    public double Difference => Participation + Readiness + Morale + Exhaustion + EquipmentAdjustment;
 }

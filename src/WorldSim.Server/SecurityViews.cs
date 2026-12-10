@@ -149,6 +149,9 @@ internal static class SecurityViews
             country.CurrencyId,
             currency.UnitsPerDollar,
             Defense = defense,
+            Equipment = runner.Scenario.Map == "fiction" && runner.Scenario.Security is { } rules
+                ? FictionalEquipment.At(rules.Defense.FirstOrDefault(item => item.CountryId == country.Id),
+                    rules.NavalInventories ?? [], run.World.Date) : [],
             NavalInventory = (runner.Scenario.Security?.NavalInventories ?? [])
                 .Where(item => item.CountryId == country.Id && item.EffectiveOn <= run.World.Date)
                 .OrderBy(item => item.EffectiveOn).ToArray(),

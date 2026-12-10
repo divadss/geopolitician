@@ -59,6 +59,7 @@
         }
       }
     ],
+    "equipmentMatches": [{ "first": "Tanks", "second": "Aircraft" }],
     "navalInventories": [
       { "countryId": "LYD", "effectiveOn": "2000-01-01", "surfaceFleet": 6, "aircraftCarriers": 1, "submarines": 2, "evidence": "Reported", "source": "Fictional laboratory fleet register" },
       { "countryId": "LYD", "effectiveOn": "2000-03-01", "surfaceFleet": 6, "aircraftCarriers": 1, "submarines": 3, "evidence": "Reported", "source": "Fictional laboratory fleet register" }
@@ -66,6 +67,11 @@
     "defense": [
       {
         "countryId": "ARV",
+        "equipment": [
+          { "category": "Tanks", "count": 40, "level": 60 },
+          { "category": "ArmoredVehicles", "count": 48, "level": 50 },
+          { "category": "Aircraft", "count": 8, "level": 50 }
+        ],
         "activePersonnel": 4300,
         "reserves": 500,
         "budgetShare": 0.02,
@@ -87,6 +93,14 @@
       },
       {
         "countryId": "LYD",
+        "equipment": [
+          { "category": "Tanks", "count": 24, "level": 50 },
+          { "category": "ArmoredVehicles", "count": 60, "level": 40 },
+          { "category": "Aircraft", "count": 16, "level": 50 },
+          { "category": "SurfaceShips", "level": 55 },
+          { "category": "AircraftCarriers", "level": 60 },
+          { "category": "Submarines", "level": 62 }
+        ],
         "activePersonnel": 3200,
         "reserves": 500,
         "budgetShare": 0.02,

@@ -67,6 +67,15 @@ internal static class SecurityData
                 item.BudgetShare is { } share && !Between(share, 0, 1) || !Between(item.OpeningReadiness, 0, 100)))
             throw new InvalidDataException("Invalid opening defense records.");
 
+        var equipmentPairs = new HashSet<(EquipmentCategory, EquipmentCategory)>();
+        foreach (var item in security.EquipmentMatches ?? [])
+        {
+            if (scenario.Map != "fiction" || !Enum.IsDefined(item.First) || !Enum.IsDefined(item.Second) ||
+                item.First == item.Second || !equipmentPairs.Add(item.First < item.Second
+                    ? (item.First, item.Second) : (item.Second, item.First)))
+                throw new InvalidDataException("Invalid fictional equipment pairing.");
+        }
+
         var inventoryDates = new HashSet<(string Country, DateOnly On)>();
         foreach (var item in security.NavalInventories ?? [])
         {
@@ -92,6 +101,12 @@ internal static class SecurityData
             if (defense.BranchAssignments?.Any(item => item.Month.Day != 1 || item.Month < scenario.Start || item.From == item.To ||
                 item.Personnel <= 0 || !KnownBranch(item.From) || !KnownBranch(item.To)) == true)
                 throw new InvalidDataException($"Invalid service branch assignment for {defense.CountryId}.");
+            if (defense.Equipment is { } equipment && (scenario.Map != "fiction" || equipment.IsDefaultOrEmpty ||
+                equipment.Select(item => item.Category).Distinct().Count() != equipment.Length ||
+                equipment.Any(item => !Enum.IsDefined(item.Category) || item.Level is < 0 or > 100 || item.Count is < 0 ||
+                    (item.Count is null) != FictionalEquipment.UsesFleetRegister(item.Category) ||
+                    item.Count is null && !inventoryDates.Any(entry => entry.Country == defense.CountryId))))
+                throw new InvalidDataException($"Invalid fictional equipment roster for {defense.CountryId}.");
             ValidateDefenseRevisions(defense, scenario.Start);
 
             bool KnownBranch(MilitaryBranch branch) => defense.Composition is { } services &&

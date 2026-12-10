@@ -662,6 +662,7 @@ export interface TradeDocket {
 export type TerritorialTerm = 'ReturnControl' | 'Cede'
 
 export interface SecurityProfile {
+  equipment: { category: string; count: number | null; level: number }[]
   navalInventory: { effectiveOn: string; observedOn: string | null; surfaceFleet: number | null;
     submarines: number | null; aircraftCarriers: number | null; evidence: string; source: string }[]
   date: string
@@ -749,6 +750,7 @@ export interface BattleDay {
   participation: { countryId: string; side: 'A' | 'B'; allocatedShare: number; readiness: number; morale: number; actorName: string | null }[] | null
   calculation: { previousScore: number; participation: number; readiness: number; morale: number; exhaustion: number;
     noise: number; availability: number; baseChange: number; difference: number; standingAvailability: number | null;
+    equipmentAdjustment: number; equipment: { category: string; opposingCategory: string | null; sideA: number; sideB: number; adjustment: number }[] | null;
     accessRestrictions: { id: string; from: string; until: string; factor: number; reason: string }[] | null } | null
 }
 

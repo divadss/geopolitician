@@ -32,6 +32,10 @@ const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 const vitalRates = new Intl.NumberFormat('en', { maximumFractionDigits: 3 })
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
 const pageSize = 30
+const equipmentNames: Record<string, string> = {
+  Tanks: 'Tanks', ArmoredVehicles: 'Armored vehicles', Aircraft: 'Aircraft',
+  SurfaceShips: 'Other surface ships', AircraftCarriers: 'Aircraft carriers', Submarines: 'Submarines',
+}
 const voteRules: Record<string, string> = {
   Majority: 'Majority of votes cast', TwoThirds: 'Two-thirds of votes cast',
   CouncilProcedural: 'Nine votes in favour', CouncilSubstantive: 'Nine votes in favour and no permanent-member veto',
@@ -235,6 +239,9 @@ async function showDay(date: string) {
               <div><dt>Readiness</dt><dd>{{ numbers.format(view.battle.latest.calculation.readiness) }}</dd></div>
               <div><dt>Morale</dt><dd>{{ numbers.format(view.battle.latest.calculation.morale) }}</dd></div>
               <div><dt>Exhaustion</dt><dd>{{ numbers.format(view.battle.latest.calculation.exhaustion) }}</dd></div>
+              <div v-if="view.battle.latest.calculation.equipment?.length">
+                <dt>Equipment adjustment</dt><dd>{{ numbers.format(view.battle.latest.calculation.equipmentAdjustment) }}</dd>
+              </div>
               <div><dt>Daily variation</dt><dd>{{ numbers.format(view.battle.latest.calculation.noise) }}</dd></div>
               <div><dt>Base change</dt><dd>{{ numbers.format(view.battle.latest.calculation.baseChange) }}</dd></div>
               <div><dt>Regional accessibility</dt><dd>{{ percent.format(view.battle.latest.calculation.availability) }}</dd></div>
@@ -244,6 +251,16 @@ async function showDay(date: string) {
                 <dt>{{ restriction.reason }}</dt><dd>{{ percent.format(restriction.factor) }} · {{ restriction.from }} – {{ restriction.until }}</dd>
               </div>
             </dl>
+            <table v-if="view.battle.latest.calculation.equipment?.length" aria-label="Equipment comparison">
+              <thead><tr><th scope="col">Equipment</th><th scope="col">Side A</th><th scope="col">Side B</th><th scope="col">Balance</th></tr></thead>
+              <tbody>
+                <tr v-for="group in view.battle.latest.calculation.equipment" :key="group.category + '/' + group.opposingCategory">
+                  <th scope="row">{{ equipmentNames[group.category] }}<template v-if="group.opposingCategory"> / {{ equipmentNames[group.opposingCategory] }}</template></th>
+                  <td>{{ numbers.format(group.sideA) }}</td><td>{{ numbers.format(group.sideB) }}</td>
+                  <td>{{ numbers.format(group.adjustment) }}</td>
+                </tr>
+              </tbody>
+            </table>
             <table v-if="view.battle.latest.participation?.length" aria-label="Allocated participation">
               <thead><tr><th>Participant</th><th>Side</th><th>Committed share</th><th>Readiness</th><th>Morale</th></tr></thead>
               <tbody>
@@ -310,6 +327,18 @@ async function showDay(date: string) {
         <div v-if="profile.spendingShare != null"><dt>Share of monthly GDP</dt><dd>{{ percent.format(profile.spendingShare) }}</dd></div>
       </dl>
       <p v-else>Defense accounts unavailable.</p>
+      <section v-if="profile.equipment.length" aria-label="Equipment">
+        <h3>Equipment</h3>
+        <table aria-label="Equipment inventory">
+          <thead><tr><th scope="col">Category</th><th scope="col">Count</th><th scope="col">Level</th></tr></thead>
+          <tbody>
+            <tr v-for="item in profile.equipment" :key="item.category">
+              <th scope="row">{{ equipmentNames[item.category] }}</th>
+              <td>{{ count(item.count) }}</td><td>{{ item.level }} / 100</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
       <section v-if="navy || fleet" aria-label="Naval fleet">
         <h3>Navy</h3>
         <dl>

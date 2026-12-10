@@ -385,6 +385,38 @@ public sealed class SecurityTests
     }
 
     [Fact]
+    public void FictionalEquipmentChangesTheConfirmedContestScore()
+    {
+        var fixture = Fixture();
+        var input = fixture.Security!;
+        var dispute = input.Disputes[0] with
+        {
+            WarSince = fixture.Start,
+            OngoingAtOpening = true,
+            Fronts = [input.Disputes[0].Fronts[0]]
+        };
+        var first = input.Defense[0] with { OpeningReadiness = 73 };
+        var baseRules = input with { Defense = [first, input.Defense[1]], Disputes = [dispute] };
+        var basic = new WorldEngine(fixture with { Security = baseRules });
+        var before = Assert.Single(basic.Advance(basic.Create(), false).Security!.BattleUpdates);
+
+        var upgradedRules = baseRules with
+        {
+            Defense =
+            [
+                first with { Equipment = [new(EquipmentCategory.Tanks, 80, 40)] },
+                input.Defense[1] with { Equipment = [new(EquipmentCategory.Tanks, 20, 40)] }
+            ]
+        };
+        var upgraded = new WorldEngine(fixture with { Security = upgradedRules });
+        var after = Assert.Single(upgraded.Advance(upgraded.Create(), false).Security!.BattleUpdates);
+        var calculation = Assert.IsType<BattleCalculation>(after.Calculation);
+        Assert.Equal(EquipmentCategory.Tanks, Assert.Single(calculation.Equipment!).Category);
+        Assert.Equal(2.4, calculation.EquipmentAdjustment, 10);
+        Assert.True(after.Score > before.Score);
+    }
+
+    [Fact]
     public void FictionalRecoveryAccountsReconcileServiceLossesPopulationFundingAndFood()
     {
         var scenario = StrategicFixture();
