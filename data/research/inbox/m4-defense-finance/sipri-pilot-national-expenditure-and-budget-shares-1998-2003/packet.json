@@ -1,0 +1,5011 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-defense-finance",
+  "batch_id": "sipri-pilot-national-expenditure-and-budget-shares-1998-2003",
+  "state": "ready",
+  "summary": "Národní roční výdaje podle SIPRI pro Česko, Slovensko, Polsko, Jižní Koreu a Spojené království v letech 1998–2003.",
+  "sources": [
+    {
+      "id": "sipri-milex-2025",
+      "publisher": "Stockholm International Peace Research Institute",
+      "title": "SIPRI Military Expenditure Database 1949–2025",
+      "url": "https://www.sipri.org/sites/default/files/SIPRI-Milex-data-1949-2025_v1.2.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "2026 release, v1.2"
+    },
+    {
+      "id": "sipri-milex-method",
+      "publisher": "Stockholm International Peace Research Institute",
+      "title": "SIPRI military expenditure data, sources and methods",
+      "url": "https://www.sipri.org/databases/milex/sources-and-methods",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "sipri-national-kor-1998-expenditure-local-fiscal",
+      "record_set": "sipri-national-kor-1998",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14656200000000,
+      "unit": "KRW_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BB111, Korea, South, 1998; Footnotes 58."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-1999-expenditure-local-fiscal",
+      "record_set": "sipri-national-kor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14379000000000,
+      "unit": "KRW_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BC111, Korea, South, 1999; Footnotes 58."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2000-expenditure-local-fiscal",
+      "record_set": "sipri-national-kor-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15608500000000,
+      "unit": "KRW_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BD111, Korea, South, 2000; Footnotes 58."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2001-expenditure-local-fiscal",
+      "record_set": "sipri-national-kor-2001",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16707800000000,
+      "unit": "KRW_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BE111, Korea, South, 2001; Footnotes 58."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2002-expenditure-local-fiscal",
+      "record_set": "sipri-national-kor-2002",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17642500000000,
+      "unit": "KRW_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BF111, Korea, South, 2002; Footnotes 58."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2003-expenditure-local-fiscal",
+      "record_set": "sipri-national-kor-2003",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18883500000000,
+      "unit": "KRW_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BG111, Korea, South, 2003; Footnotes 58."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-cze-1998-expenditure-local-fiscal",
+      "record_set": "sipri-national-cze-1998",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 37643100000,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BB138, Czechia, 1998; Footnotes 71."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-1999-expenditure-local-fiscal",
+      "record_set": "sipri-national-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41688100000,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BC138, Czechia, 1999; Footnotes 71."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2000-expenditure-local-fiscal",
+      "record_set": "sipri-national-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 44669700000,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BD138, Czechia, 2000; Footnotes 71."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2001-expenditure-local-fiscal",
+      "record_set": "sipri-national-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 44977500000,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BE138, Czechia, 2001; Footnotes 71."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2002-expenditure-local-fiscal",
+      "record_set": "sipri-national-cze-2002",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48924100000,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BF138, Czechia, 2002; Footnotes 71."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2003-expenditure-local-fiscal",
+      "record_set": "sipri-national-cze-2003",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 53193900000,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BG138, Czechia, 2003; Footnotes 71."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-pol-1998-expenditure-local-fiscal",
+      "record_set": "sipri-national-pol-1998",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12132700000,
+      "unit": "PLN_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BB148, Poland, 1998; Footnotes 78."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-1999-expenditure-local-fiscal",
+      "record_set": "sipri-national-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12800100000,
+      "unit": "PLN_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BC148, Poland, 1999; Footnotes 78."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2000-expenditure-local-fiscal",
+      "record_set": "sipri-national-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13673200000,
+      "unit": "PLN_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BD148, Poland, 2000; Footnotes 78."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2001-expenditure-local-fiscal",
+      "record_set": "sipri-national-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14863500000,
+      "unit": "PLN_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BE148, Poland, 2001; Footnotes 78."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2002-expenditure-local-fiscal",
+      "record_set": "sipri-national-pol-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15406900000,
+      "unit": "PLN_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BF148, Poland, 2002; Footnotes 78."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2003-expenditure-local-fiscal",
+      "record_set": "sipri-national-pol-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16140700000,
+      "unit": "PLN_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BG148, Poland, 2003; Footnotes 78."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-svk-1998-expenditure-local-fiscal",
+      "record_set": "sipri-national-svk-1998",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 465000000,
+      "unit": "EUR_current_retroconverted",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BB151, Slovakia, 1998; Footnotes ‖."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-1999-expenditure-local-fiscal",
+      "record_set": "sipri-national-svk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 449200000,
+      "unit": "EUR_current_retroconverted",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BC151, Slovakia, 1999; Footnotes ‖."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2000-expenditure-local-fiscal",
+      "record_set": "sipri-national-svk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 523100000,
+      "unit": "EUR_current_retroconverted",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BD151, Slovakia, 2000; Footnotes ‖."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2001-expenditure-local-fiscal",
+      "record_set": "sipri-national-svk-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 632400000,
+      "unit": "EUR_current_retroconverted",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BE151, Slovakia, 2001; Footnotes ‖."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2002-expenditure-local-fiscal",
+      "record_set": "sipri-national-svk-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 662100000,
+      "unit": "EUR_current_retroconverted",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BF151, Slovakia, 2002; Footnotes ‖."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2003-expenditure-local-fiscal",
+      "record_set": "sipri-national-svk-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 762300000,
+      "unit": "EUR_current_retroconverted",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BG151, Slovakia, 2003; Footnotes ‖."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-gbr-1998-expenditure-local-fiscal",
+      "record_set": "sipri-national-gbr-1998",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1998-04-01",
+        "end": "1999-03-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25132709344.569595,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BB183, United Kingdom, 1998; Footnotes 91."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-1999-expenditure-local-fiscal",
+      "record_set": "sipri-national-gbr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-04-01",
+        "end": "2000-03-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25212098158.17748,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BC183, United Kingdom, 1999; Footnotes 91."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2000-expenditure-local-fiscal",
+      "record_set": "sipri-national-gbr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-04-01",
+        "end": "2001-03-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 26267271860.736,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BD183, United Kingdom, 2000; Footnotes 91."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2001-expenditure-local-fiscal",
+      "record_set": "sipri-national-gbr-2001",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-04-01",
+        "end": "2002-03-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27841057674.096,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BE183, United Kingdom, 2001; Footnotes 91."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2002-expenditure-local-fiscal",
+      "record_set": "sipri-national-gbr-2002",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-04-01",
+        "end": "2003-03-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 30081592928.888,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BF183, United Kingdom, 2002; Footnotes 91."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2003-expenditure-local-fiscal",
+      "record_set": "sipri-national-gbr-2003",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.fiscal",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-04-01",
+        "end": "2004-03-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 32717731406.744003,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency financial years!BG183, United Kingdom, 2003; Footnotes 91."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-kor-1998-expenditure-local-calendar",
+      "record_set": "sipri-national-kor-1998",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14656200000000,
+      "unit": "KRW_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BA110, Korea, South, 1998; Footnotes 58."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-1999-expenditure-local-calendar",
+      "record_set": "sipri-national-kor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14379000000000,
+      "unit": "KRW_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BB110, Korea, South, 1999; Footnotes 58."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2000-expenditure-local-calendar",
+      "record_set": "sipri-national-kor-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15608500000000,
+      "unit": "KRW_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BC110, Korea, South, 2000; Footnotes 58."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2001-expenditure-local-calendar",
+      "record_set": "sipri-national-kor-2001",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16707800000000,
+      "unit": "KRW_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BD110, Korea, South, 2001; Footnotes 58."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2002-expenditure-local-calendar",
+      "record_set": "sipri-national-kor-2002",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 17642500000000,
+      "unit": "KRW_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BE110, Korea, South, 2002; Footnotes 58."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2003-expenditure-local-calendar",
+      "record_set": "sipri-national-kor-2003",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 18883500000000,
+      "unit": "KRW_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BF110, Korea, South, 2003; Footnotes 58."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-cze-1998-expenditure-local-calendar",
+      "record_set": "sipri-national-cze-1998",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 37643100000,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BA137, Czechia, 1998; Footnotes 71."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-1999-expenditure-local-calendar",
+      "record_set": "sipri-national-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41688100000,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BB137, Czechia, 1999; Footnotes 71."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2000-expenditure-local-calendar",
+      "record_set": "sipri-national-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 44669700000,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BC137, Czechia, 2000; Footnotes 71."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2001-expenditure-local-calendar",
+      "record_set": "sipri-national-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 44977500000,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BD137, Czechia, 2001; Footnotes 71."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2002-expenditure-local-calendar",
+      "record_set": "sipri-national-cze-2002",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48924100000,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BE137, Czechia, 2002; Footnotes 71."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2003-expenditure-local-calendar",
+      "record_set": "sipri-national-cze-2003",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 53193900000,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BF137, Czechia, 2003; Footnotes 71."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-pol-1998-expenditure-local-calendar",
+      "record_set": "sipri-national-pol-1998",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12132700000,
+      "unit": "PLN_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BA147, Poland, 1998; Footnotes 78."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-1999-expenditure-local-calendar",
+      "record_set": "sipri-national-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12800100000,
+      "unit": "PLN_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BB147, Poland, 1999; Footnotes 78."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2000-expenditure-local-calendar",
+      "record_set": "sipri-national-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13673200000,
+      "unit": "PLN_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BC147, Poland, 2000; Footnotes 78."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2001-expenditure-local-calendar",
+      "record_set": "sipri-national-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14863500000,
+      "unit": "PLN_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BD147, Poland, 2001; Footnotes 78."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2002-expenditure-local-calendar",
+      "record_set": "sipri-national-pol-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15406900000,
+      "unit": "PLN_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BE147, Poland, 2002; Footnotes 78."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2003-expenditure-local-calendar",
+      "record_set": "sipri-national-pol-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16140700000,
+      "unit": "PLN_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BF147, Poland, 2003; Footnotes 78."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-svk-1998-expenditure-local-calendar",
+      "record_set": "sipri-national-svk-1998",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 465000000,
+      "unit": "EUR_current_retroconverted",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BA150, Slovakia, 1998; Footnotes ‖."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-1999-expenditure-local-calendar",
+      "record_set": "sipri-national-svk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 449200000,
+      "unit": "EUR_current_retroconverted",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BB150, Slovakia, 1999; Footnotes ‖."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2000-expenditure-local-calendar",
+      "record_set": "sipri-national-svk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 523100000,
+      "unit": "EUR_current_retroconverted",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BC150, Slovakia, 2000; Footnotes ‖."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2001-expenditure-local-calendar",
+      "record_set": "sipri-national-svk-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 632400000,
+      "unit": "EUR_current_retroconverted",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BD150, Slovakia, 2001; Footnotes ‖."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2002-expenditure-local-calendar",
+      "record_set": "sipri-national-svk-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 662100000,
+      "unit": "EUR_current_retroconverted",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BE150, Slovakia, 2002; Footnotes ‖."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2003-expenditure-local-calendar",
+      "record_set": "sipri-national-svk-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 762300000,
+      "unit": "EUR_current_retroconverted",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BF150, Slovakia, 2003; Footnotes ‖."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-gbr-1998-expenditure-local-calendar",
+      "record_set": "sipri-national-gbr-1998",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 24890908908.756844,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BA182, United Kingdom, 1998; Footnotes 91."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-1999-expenditure-local-calendar",
+      "record_set": "sipri-national-gbr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25192250954.77551,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BB182, United Kingdom, 1999; Footnotes 91."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2000-expenditure-local-calendar",
+      "record_set": "sipri-national-gbr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 26003478435.096367,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BC182, United Kingdom, 2000; Footnotes 91."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2001-expenditure-local-calendar",
+      "record_set": "sipri-national-gbr-2001",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27447611220.756004,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BD182, United Kingdom, 2001; Footnotes 91."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2002-expenditure-local-calendar",
+      "record_set": "sipri-national-gbr-2002",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 29521459115.19,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BE182, United Kingdom, 2002; Footnotes 91."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2003-expenditure-local-calendar",
+      "record_set": "sipri-national-gbr-2003",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 32058696787.280003,
+      "unit": "GBP_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BF182, United Kingdom, 2003; Footnotes 91."
+        }
+      ],
+      "notes": "Částka podle definice celkových výdajů SIPRI. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-kor-1998-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-kor-1998",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10457.957529,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!AZ109, Korea, South, 1998; Footnotes 58."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-1999-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-kor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12095.186824,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BA109, Korea, South, 1999; Footnotes 58."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2000-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-kor-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13801.107024,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BB109, Korea, South, 2000; Footnotes 58."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2001-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-kor-2001",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12941.850828,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BC109, Korea, South, 2001; Footnotes 58."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2002-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-kor-2002",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14101.703315,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BD109, Korea, South, 2002; Footnotes 58."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2003-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-kor-2003",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15847.047272,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BE109, Korea, South, 2003; Footnotes 58."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-cze-1998-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-cze-1998",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1166.100977,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!AZ136, Czechia, 1998; Footnotes 71."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-1999-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1205.930126,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BA136, Czechia, 1999; Footnotes 71."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2000-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1157.293585,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BB136, Czechia, 2000; Footnotes 71."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2001-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1182.519041,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BC136, Czechia, 2001; Footnotes 71."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2002-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-cze-2002",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1494.38956,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BD136, Czechia, 2002; Footnotes 71."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2003-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-cze-2003",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1885.706689,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BE136, Czechia, 2003; Footnotes 71."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-pol-1998-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-pol-1998",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3491.022616,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!AZ146, Poland, 1998; Footnotes 78."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-1999-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3226.555351,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BA146, Poland, 1999; Footnotes 78."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2000-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3146.106713,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BB146, Poland, 2000; Footnotes 78."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2001-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3630.645595,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BC146, Poland, 2001; Footnotes 78."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2002-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-pol-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3776.173214,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BD146, Poland, 2002; Footnotes 78."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2003-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-pol-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4150.261759,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BE146, Poland, 2003; Footnotes 78."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-svk-1998-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-svk-1998",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 397.592216,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!AZ149, Slovakia, 1998; Footnotes ‖."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-1999-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-svk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 327.169171,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BA149, Slovakia, 1999; Footnotes ‖."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2000-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-svk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 342.322769,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BB149, Slovakia, 2000; Footnotes ‖."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2001-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-svk-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 393.996598,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BC149, Slovakia, 2001; Footnotes ‖."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2002-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-svk-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 440.059286,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BD149, Slovakia, 2002; Footnotes ‖."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2003-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-svk-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 624.508455,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BE149, Slovakia, 2003; Footnotes ‖."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-gbr-1998-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-gbr-1998",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41222.125833,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!AZ181, United Kingdom, 1998; Footnotes 91."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-1999-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-gbr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40760.400667,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BA181, United Kingdom, 1999; Footnotes 91."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2000-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-gbr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 39343.711273,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BB181, United Kingdom, 2000; Footnotes 91."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2001-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-gbr-2001",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 39512.579944,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BC181, United Kingdom, 2001; Footnotes 91."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2002-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-gbr-2002",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 44245.265998,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BD181, United Kingdom, 2002; Footnotes 91."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2003-expenditure-nominal-usd-calendar",
+      "record_set": "sipri-national-gbr-2003",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.nominal-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 52343.122277,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Current US$!BE181, United Kingdom, 2003; Footnotes 91."
+        }
+      ],
+      "notes": "Přepočet v běžných dolarových cenách a kurzem daného roku. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-kor-1998-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-kor-1998",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 20037.196269,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BA109, Korea, South, 1998; Footnotes 58."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-1999-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-kor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 19499.690987,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BB109, Korea, South, 1999; Footnotes 58."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2000-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-kor-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 20699.45061,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BC109, Korea, South, 2000; Footnotes 58."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2001-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-kor-2001",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 21291.470295,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BD109, Korea, South, 2001; Footnotes 58."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2002-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-kor-2002",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 21878.263837,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BE109, Korea, South, 2002; Footnotes 58."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2003-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-kor-2003",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 22622.076247,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BF109, Korea, South, 2003; Footnotes 58."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-cze-1998-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-cze-1998",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3595.110704,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BA136, Czechia, 1998; Footnotes 71."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-1999-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3898.185382,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BB136, Czechia, 1999; Footnotes 71."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2000-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4025.029386,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BC136, Czechia, 2000; Footnotes 71."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2001-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3872.215322,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BD136, Czechia, 2001; Footnotes 71."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2002-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-cze-2002",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4133.330602,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BE136, Czechia, 2002; Footnotes 71."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2003-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-cze-2003",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4488.732851,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BF136, Czechia, 2003; Footnotes 71."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-pol-1998-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-pol-1998",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7746.897811,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BA146, Poland, 1998; Footnotes 78."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-1999-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7627.374095,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BB146, Poland, 1999; Footnotes 78."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2000-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7413.673672,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BC146, Poland, 2000; Footnotes 78."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2001-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7645.562302,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BD146, Poland, 2001; Footnotes 78."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2002-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-pol-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7776.907119,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BE146, Poland, 2002; Footnotes 78."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2003-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-pol-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8092.061123,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BF146, Poland, 2003; Footnotes 78."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-svk-1998-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-svk-1998",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1480.944607,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BA149, Slovakia, 1998; Footnotes ‖."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-1999-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-svk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1293.85785,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BB149, Slovakia, 1999; Footnotes ‖."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2000-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-svk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1344.852929,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BC149, Slovakia, 2000; Footnotes ‖."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2001-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-svk-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1514.824574,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BD149, Slovakia, 2001; Footnotes ‖."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2002-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-svk-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1537.875171,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BE149, Slovakia, 2002; Footnotes ‖."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2003-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-svk-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1631.086577,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BF149, Slovakia, 2003; Footnotes ‖."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-gbr-1998-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-gbr-1998",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59264.94012,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BA181, United Kingdom, 1998; Footnotes 91."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-1999-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-gbr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 58949.083303,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BB181, United Kingdom, 1999; Footnotes 91."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2000-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-gbr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60135.948408,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BC181, United Kingdom, 2000; Footnotes 91."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2001-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-gbr-2001",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 62517.677399,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BD181, United Kingdom, 2001; Footnotes 91."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2002-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-gbr-2002",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 66234.272382,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BE181, United Kingdom, 2002; Footnotes 91."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2003-expenditure-real-usd-calendar",
+      "record_set": "sipri-national-gbr-2003",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.real-usd.calendar",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 70950.182982,
+      "unit": "million_USD_2024_constant",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Constant (2024) US$!BF181, United Kingdom, 2003; Footnotes 91."
+        }
+      ],
+      "notes": "Stálé ceny a směnný kurz roku 2024. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-kor-1998-expenditure-share-gdp",
+      "record_set": "sipri-national-kor-1998",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.794442,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!AZ109, Korea, South, 1998; Footnotes 58."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-1999-expenditure-share-gdp",
+      "record_set": "sipri-national-kor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.492577,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BA109, Korea, South, 1999; Footnotes 58."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2000-expenditure-share-gdp",
+      "record_set": "sipri-national-kor-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.309863,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BB109, Korea, South, 2000; Footnotes 58."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2001-expenditure-share-gdp",
+      "record_set": "sipri-national-kor-2001",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.280234,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BC109, Korea, South, 2001; Footnotes 58."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2002-expenditure-share-gdp",
+      "record_set": "sipri-national-kor-2002",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.169448,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BD109, Korea, South, 2002; Footnotes 58."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2003-expenditure-share-gdp",
+      "record_set": "sipri-national-kor-2003",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.175241,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BE109, Korea, South, 2003; Footnotes 58."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-cze-1998-expenditure-share-gdp",
+      "record_set": "sipri-national-cze-1998",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.735598,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!AZ136, Czechia, 1998; Footnotes 71."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-1999-expenditure-share-gdp",
+      "record_set": "sipri-national-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.838687,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BA136, Czechia, 1999; Footnotes 71."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2000-expenditure-share-gdp",
+      "record_set": "sipri-national-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.86147,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BB136, Czechia, 2000; Footnotes 71."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2001-expenditure-share-gdp",
+      "record_set": "sipri-national-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.735528,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BC136, Czechia, 2001; Footnotes 71."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2002-expenditure-share-gdp",
+      "record_set": "sipri-national-cze-2002",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.809011,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BD136, Czechia, 2002; Footnotes 71."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2003-expenditure-share-gdp",
+      "record_set": "sipri-national-cze-2003",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.877522,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BE136, Czechia, 2003; Footnotes 71."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-pol-1998-expenditure-share-gdp",
+      "record_set": "sipri-national-pol-1998",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.991658,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!AZ146, Poland, 1998; Footnotes 78."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-1999-expenditure-share-gdp",
+      "record_set": "sipri-national-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.890142,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BA146, Poland, 1999; Footnotes 78."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2000-expenditure-share-gdp",
+      "record_set": "sipri-national-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.819045,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BB146, Poland, 2000; Footnotes 78."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2001-expenditure-share-gdp",
+      "record_set": "sipri-national-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.892704,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BC146, Poland, 2001; Footnotes 78."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2002-expenditure-share-gdp",
+      "record_set": "sipri-national-pol-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.890974,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BD146, Poland, 2002; Footnotes 78."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2003-expenditure-share-gdp",
+      "record_set": "sipri-national-pol-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.898904,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BE146, Poland, 2003; Footnotes 78."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-svk-1998-expenditure-share-gdp",
+      "record_set": "sipri-national-svk-1998",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.735351,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!AZ149, Slovakia, 1998; Footnotes ‖."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-1999-expenditure-share-gdp",
+      "record_set": "sipri-national-svk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.569853,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BA149, Slovakia, 1999; Footnotes ‖."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2000-expenditure-share-gdp",
+      "record_set": "sipri-national-svk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.653704,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BB149, Slovakia, 2000; Footnotes ‖."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2001-expenditure-share-gdp",
+      "record_set": "sipri-national-svk-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.843338,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BC149, Slovakia, 2001; Footnotes ‖."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2002-expenditure-share-gdp",
+      "record_set": "sipri-national-svk-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.776389,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BD149, Slovakia, 2002; Footnotes ‖."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2003-expenditure-share-gdp",
+      "record_set": "sipri-national-svk-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.849753,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BE149, Slovakia, 2003; Footnotes ‖."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-gbr-1998-expenditure-share-gdp",
+      "record_set": "sipri-national-gbr-1998",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.482131,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!AZ181, United Kingdom, 1998; Footnotes 91."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-1999-expenditure-share-gdp",
+      "record_set": "sipri-national-gbr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.406764,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BA181, United Kingdom, 1999; Footnotes 91."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2000-expenditure-share-gdp",
+      "record_set": "sipri-national-gbr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.353769,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BB181, United Kingdom, 2000; Footnotes 91."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2001-expenditure-share-gdp",
+      "record_set": "sipri-national-gbr-2001",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.385624,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BC181, United Kingdom, 2001; Footnotes 91."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2002-expenditure-share-gdp",
+      "record_set": "sipri-national-gbr-2002",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.471147,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BD181, United Kingdom, 2002; Footnotes 91."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2003-expenditure-share-gdp",
+      "record_set": "sipri-national-gbr-2003",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-gdp",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.539299,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BE181, United Kingdom, 2003; Footnotes 91."
+        }
+      ],
+      "notes": "Podíl na hrubém domácím produktu podle zdrojové řady. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-kor-1998-expenditure-share-government-spending",
+      "record_set": "sipri-national-kor-1998",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16.416625,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!N111, Korea, South, 1998; Footnotes 58."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-1999-expenditure-share-government-spending",
+      "record_set": "sipri-national-kor-1999",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.526508,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!O111, Korea, South, 1999; Footnotes 58."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2000-expenditure-share-government-spending",
+      "record_set": "sipri-national-kor-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.417785,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!P111, Korea, South, 2000; Footnotes 58."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2001-expenditure-share-government-spending",
+      "record_set": "sipri-national-kor-2001",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.459631,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!Q111, Korea, South, 2001; Footnotes 58."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2002-expenditure-share-government-spending",
+      "record_set": "sipri-national-kor-2002",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.656556,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!R111, Korea, South, 2002; Footnotes 58."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-kor-2003-expenditure-share-government-spending",
+      "record_set": "sipri-national-kor-2003",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Korea, South",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 12.173439,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!S111, Korea, South, 2003; Footnotes 58."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Pro roky před 2009 platí poznámka SIPRI o vyloučených zvláštních fondech. Modré označení zdroje, odhad SIPRI."
+    },
+    {
+      "id": "sipri-national-cze-1998-expenditure-share-government-spending",
+      "record_set": "sipri-national-cze-1998",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.167582,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!N138, Czechia, 1998; Footnotes 71."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-1999-expenditure-share-government-spending",
+      "record_set": "sipri-national-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.49449,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!O138, Czechia, 1999; Footnotes 71."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2000-expenditure-share-government-spending",
+      "record_set": "sipri-national-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.582791,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!P138, Czechia, 2000; Footnotes 71."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2001-expenditure-share-government-spending",
+      "record_set": "sipri-national-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.026576,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!Q138, Czechia, 2001; Footnotes 71."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2002-expenditure-share-government-spending",
+      "record_set": "sipri-national-cze-2002",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.071092,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!R138, Czechia, 2002; Footnotes 71."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-cze-2003-expenditure-share-government-spending",
+      "record_set": "sipri-national-cze-2003",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.835564,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!S138, Czechia, 2003; Footnotes 71."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. SIPRI má vlastní rozsah výdajů a časovou řadu."
+    },
+    {
+      "id": "sipri-national-pol-1998-expenditure-share-government-spending",
+      "record_set": "sipri-national-pol-1998",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.560943,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!N148, Poland, 1998; Footnotes 78."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-1999-expenditure-share-government-spending",
+      "record_set": "sipri-national-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.501229,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!O148, Poland, 1999; Footnotes 78."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2000-expenditure-share-government-spending",
+      "record_set": "sipri-national-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.244226,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!P148, Poland, 2000; Footnotes 78."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2001-expenditure-share-government-spending",
+      "record_set": "sipri-national-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.241068,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!Q148, Poland, 2001; Footnotes 78."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2002-expenditure-share-government-spending",
+      "record_set": "sipri-national-pol-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.195847,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!R148, Poland, 2002; Footnotes 78."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-pol-2003-expenditure-share-government-spending",
+      "record_set": "sipri-national-pol-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.176821,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!S148, Poland, 2003; Footnotes 78."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Rozsah řady omezuje poznámka SIPRI k některým výdajům ostatních kapitol a dodatečným výdajům."
+    },
+    {
+      "id": "sipri-national-svk-1998-expenditure-share-government-spending",
+      "record_set": "sipri-national-svk-1998",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.799951,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!N151, Slovakia, 1998; Footnotes ‖."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-1999-expenditure-share-government-spending",
+      "record_set": "sipri-national-svk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.276441,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!O151, Slovakia, 1999; Footnotes ‖."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2000-expenditure-share-government-spending",
+      "record_set": "sipri-national-svk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.130836,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!P151, Slovakia, 2000; Footnotes ‖."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2001-expenditure-share-government-spending",
+      "record_set": "sipri-national-svk-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.061657,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!Q151, Slovakia, 2001; Footnotes ‖."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2002-expenditure-share-government-spending",
+      "record_set": "sipri-national-svk-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.902741,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!R151, Slovakia, 2002; Footnotes ‖."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-svk-2003-expenditure-share-government-spending",
+      "record_set": "sipri-national-svk-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovakia",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.551316,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!S151, Slovakia, 2003; Footnotes ‖."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. SIPRI přepočítalo starší částky na nynější euro. V původním období se účtovalo ve slovenských korunách."
+    },
+    {
+      "id": "sipri-national-gbr-1998-expenditure-share-government-spending",
+      "record_set": "sipri-national-gbr-1998",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.228144,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!N183, United Kingdom, 1998; Footnotes 91."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-1999-expenditure-share-government-spending",
+      "record_set": "sipri-national-gbr-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.118144,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!O183, United Kingdom, 1999; Footnotes 91."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2000-expenditure-share-government-spending",
+      "record_set": "sipri-national-gbr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.957304,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!P183, United Kingdom, 2000; Footnotes 91."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2001-expenditure-share-government-spending",
+      "record_set": "sipri-national-gbr-2001",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.905251,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!Q183, United Kingdom, 2001; Footnotes 91."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2002-expenditure-share-government-spending",
+      "record_set": "sipri-national-gbr-2002",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.89018,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!R183, United Kingdom, 2002; Footnotes 91."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    },
+    {
+      "id": "sipri-national-gbr-2003-expenditure-share-government-spending",
+      "record_set": "sipri-national-gbr-2003",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.share-government-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.842385,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of Govt. spending!S183, United Kingdom, 2003; Footnotes 91."
+        },
+        {
+          "source_id": "sipri-milex-method",
+          "locator": "Spending shares and sources, general government spending."
+        }
+      ],
+      "notes": "Jmenovatel z IMF World Economic Outlook zahrnuje všechny úrovně vlády. Pro řadu od finančního roku 2001 platí přechod na údaj Net Cash Requirement."
+    }
+  ],
+  "open_questions": [
+    "Doplnit doložené schválené národní součty a závěrečné účty a sladit jejich rozsah s řadami SIPRI.",
+    "Ověřit původní částky ve slovenských korunách a české kapitoly v dobových přílohách zákonů.",
+    "Doložit civilní stránku fiskální metodiky, například rozsah penzí a dalších vykazovaných kategorií v národních pramenech."
+  ]
+}
