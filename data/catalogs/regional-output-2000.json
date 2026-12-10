@@ -1,0 +1,41 @@
+{
+  "year": 2000,
+  "countries": {
+    "CZE": {
+      "sourceUrl": "https://csu.gov.cz/docs/107508/7cbb9e59-da10-6832-11d8-fd97ab43a9d9/13-810102.pdf?version=1.0#page=40",
+      "packet": "data/research/inbox/m3-opening-statistics/cze-period-boundary-gdp-2000/packet.json",
+      "unit": "CZK_millions_current",
+      "regionalGdp": {
+        "CZ-10": 492708,
+        "CZ-20": 179728,
+        "CZ-31": 108716,
+        "CZ-32": 103386,
+        "CZ-41": 48300,
+        "CZ-42": 129874,
+        "CZ-51": 69268,
+        "CZ-52": 94021,
+        "CZ-53": 82910,
+        "CZ-63": 81039,
+        "CZ-64": 197929,
+        "CZ-71": 96535,
+        "CZ-72": 95169,
+        "CZ-80": 205248
+      }
+    },
+    "SVK": {
+      "sourceUrl": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nama_10r_3gdp?lang=en&sinceTimePeriod=1999&untilTimePeriod=2001&geo=CZ010&geo=CZ020&geo=CZ031&geo=CZ032&geo=CZ041&geo=CZ042&geo=CZ051&geo=CZ052&geo=CZ053&geo=CZ063&geo=CZ064&geo=CZ071&geo=CZ072&geo=CZ080&geo=SK010&geo=SK021&geo=SK022&geo=SK023&geo=SK031&geo=SK032&geo=SK041&geo=SK042&unit=MIO_EUR",
+      "packet": "data/research/inbox/m3-opening-statistics/cze-svk-regional-accounts-2000-2001/packet.json",
+      "unit": "EUR_millions_current",
+      "regionalGdp": {
+        "SK-BC": 2239.44,
+        "SK-BL": 5790.74,
+        "SK-KI": 2844.09,
+        "SK-NI": 2496.18,
+        "SK-PV": 1961.43,
+        "SK-TA": 2327.53,
+        "SK-TC": 2384.21,
+        "SK-ZI": 2324.96
+      }
+    }
+  }
+}

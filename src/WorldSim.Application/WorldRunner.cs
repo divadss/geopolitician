@@ -18,11 +18,11 @@ public sealed class WorldRunner
 
     public WorldRunner(Scenario scenario, IRunStore store, TimeProvider clock)
     {
-        Scenario = scenario;
         _store = store;
         _clock = clock;
-        _engine = new WorldEngine(scenario);
         var (existing, discardedBranch) = store.Load(scenario.Id, scenario.SaveGeneration);
+        Scenario = existing is null ? scenario : RestoreOpeningOutput(scenario, existing.OpeningRegionalOutput);
+        _engine = new WorldEngine(Scenario);
         if (existing is not null && _engine.CanRestore(existing.World))
         {
             var restored = RestoreElections(existing);
@@ -32,11 +32,45 @@ public sealed class WorldRunner
         }
         else
         {
-            _current = new(Guid.NewGuid(), Guid.NewGuid(), scenario.Id, true, _engine.Create(), 1, true, 0, scenario.SaveGeneration);
+            if (!ReferenceEquals(Scenario, scenario))
+            {
+                Scenario = scenario;
+                _engine = new WorldEngine(scenario);
+            }
+
+            var openingOutput = scenario.OriginalRegionalOutput is { } original
+                ? scenario.Countries.SelectMany(country => country.Regions)
+                    .Where(region => original.ContainsKey(region.Id))
+                    .ToDictionary(region => region.Id, region => region.MonthlyOutputMillions, StringComparer.Ordinal)
+                : null;
+            _current = new(Guid.NewGuid(), Guid.NewGuid(), scenario.Id, true, _engine.Create(), 1, true, 0,
+                scenario.SaveGeneration, openingOutput);
             _store.Commit(_current, IsAnnualCheckpoint(scenario.Start) ? [_current] : [], [],
                 discardedBranch: discardedBranch ?? existing?.BranchId);
         }
         ResetClock();
+    }
+
+    private static Scenario RestoreOpeningOutput(Scenario scenario, IReadOnlyDictionary<string, double>? saved)
+    {
+        if (saved is null && scenario.OriginalRegionalOutput is null) return scenario;
+
+        // Older runs used the original output. Newer runs carry their own calibrated values.
+        double Output(RegionDefinition region) => saved is not null && saved.TryGetValue(region.Id, out var output)
+            ? output
+            : scenario.OriginalRegionalOutput?.GetValueOrDefault(region.Id, region.MonthlyOutputMillions) ??
+                region.MonthlyOutputMillions;
+
+        return scenario with
+        {
+            Countries = [.. scenario.Countries.Select(country =>
+                country.Regions.Any(region => region.MonthlyOutputMillions != Output(region))
+                    ? country with
+                    {
+                        Regions = [.. country.Regions.Select(region => region with { MonthlyOutputMillions = Output(region) })]
+                    }
+                    : country)]
+        };
     }
 
     public Scenario Scenario { get; }

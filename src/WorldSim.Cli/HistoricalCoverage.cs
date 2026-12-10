@@ -15,6 +15,7 @@ internal static partial class HistoricalCoverage
     private static readonly JsonSerializerOptions Options = new(ScenarioLoader.JsonOptions) { WriteIndented = true };
     private static readonly string[] PhysicalLayers = ["climate", "land-cover"];
     private static readonly string[] CrimeanRegions = ["UA-43", "UA-40"];
+    private static readonly string[] OpeningRegionalGdpCountries = ["CZE", "SVK"];
     private static readonly string[] OpeningAdministrationAreas = ["KOS", "TLS", "PSX", "PS-WBK", "PS-GZZ", "SAH", "SDS"];
     private const string CensusAllocation = "Census regional share reconciled to national population";
     private const string EstimateAllocation = "Published regional population share reconciled to national population";
@@ -141,6 +142,17 @@ internal static partial class HistoricalCoverage
 
         var engine = new WorldEngine(scenario);
         var state = engine.Create();
+        var originalRegionalOutput = scenario.OriginalRegionalOutput;
+        var openingOutput = state.Regions.ToDictionary(region => region.Id, region => region.NominalOutput, StringComparer.Ordinal);
+        var calibratedOutputCountries = countries.Values.Where(country =>
+            country.Regions.Any(region => originalRegionalOutput?.ContainsKey(region.Id) == true)).ToArray();
+        if (!OpeningRegionalGdpCountries.All(id => calibratedOutputCountries.Any(country => country.Id == id)) ||
+            calibratedOutputCountries.Any(country =>
+                country.Regions.Any(region => !originalRegionalOutput!.ContainsKey(region.Id) ||
+                    openingOutput[region.Id] != region.MonthlyOutputMillions) ||
+                Math.Abs(country.Regions.Sum(region => originalRegionalOutput![region.Id]) -
+                    country.Regions.Sum(region => openingOutput[region.Id])) > 0.000001))
+            issues.Add("Regional GDP must calibrate the Czech and Slovak opening economies and preserve the national totals.");
         while (state.Date < scenario.Start.AddMonths(1)) state = engine.Advance(state, shockEnabled: false);
         var settledRegions = state.Regions.Count(region => region.Accounts is { } accounts &&
             double.IsFinite(region.RealOutput) && accounts.Month == scenario.Start);
@@ -186,6 +198,7 @@ internal static partial class HistoricalCoverage
                     row.GetProperty("basis").GetString() == "GHS-POP regional share reconciled to national population"),
                 CensusCalibratedRegions = censuses.Sum(entry => referenceGroups[entry.Name].Count()),
                 ReferenceCalibratedRegions = referenceGroups.Sum(group => group.Count()),
+                RegionalGdpCalibratedRegions = originalRegionalOutput?.Count ?? 0,
                 GeographicAreas = neutralShapes.Length,
                 LandCoverProfiles = history.PhysicalAtlas?.Regions.Values.Count(region => region.LandCover is not null) ?? 0,
                 LocalLandCoverProfiles = history.Terrain.Values.Count(terrain => terrain.LandCover is not null),

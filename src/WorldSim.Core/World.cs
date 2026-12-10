@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Text.Json.Serialization;
 
 namespace WorldSim.Core;
 
@@ -36,7 +37,11 @@ public sealed record Scenario(
     IReadOnlyList<CivicInput>? CivicInputs = null, IReadOnlyList<InstitutionalReform>? InstitutionalReforms = null,
     string? HistoricalCatalog = null, HistoricalWorld? History = null, string? RegionalCalibration = null,
     SecurityDefinition? Security = null, string? SecurityCatalog = null, TechnologyDefinition? Technology = null,
-    MigrationDefinition? Migration = null);
+    MigrationDefinition? Migration = null)
+{
+    [JsonIgnore]
+    public IReadOnlyDictionary<string, double>? OriginalRegionalOutput { get; init; }
+}
 
 public sealed record RegionState(
     string Id, double EnergyStock, double EnergyCoverage, double EnergyImports, double EnergyExports,
@@ -70,7 +75,9 @@ public sealed record WorldState(
 
 public sealed record RunState(
     Guid RunId, Guid BranchId, string ScenarioId, bool ShockEnabled, WorldState World,
-    int Speed, bool Paused, long ClockRemainder, int SaveGeneration = 0);
+    int Speed, bool Paused, long ClockRemainder, int SaveGeneration = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyDictionary<string, double>? OpeningRegionalOutput = null);
 
 public sealed record WorldCommand(Guid Id, string Kind, int? Speed, ArmyOrder? Army = null, PeaceOrder? Peace = null,
     TradeOrder? Trade = null);

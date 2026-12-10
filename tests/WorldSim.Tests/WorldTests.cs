@@ -36,6 +36,75 @@ public sealed class WorldTests : IDisposable
         Assert.Equal(10_255_063, czechia.Regions.Sum(region => region.Population));
     }
 
+    [Theory]
+    [InlineData("CZE", "CZ-10", 14, 492708, 1984831)]
+    [InlineData("SVK", "SK-BL", 8, 5790.74, 22368.58)]
+    public void RegionalGdpAllocatesTheEntireDomesticOpeningOutput(string id, string capital, int count,
+        double publishedCapital, double publishedTotal)
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var country = Assert.Single(scenario.Countries, item => item.Id == id);
+        Assert.Equal(count, country.Regions.Length);
+        var original = Assert.IsAssignableFrom<IReadOnlyDictionary<string, double>>(scenario.OriginalRegionalOutput);
+        Assert.Equal(22, original.Count);
+
+        var openingOutput = country.Regions.Sum(region => region.MonthlyOutputMillions);
+        Assert.Equal(country.Regions.Sum(region => original[region.Id]), openingOutput, 8);
+        var world = new WorldEngine(scenario).Create();
+        var capitalOutput = Assert.Single(world.Regions, region => region.Id == capital).NominalOutput;
+        Assert.Equal(publishedCapital / publishedTotal, capitalOutput / openingOutput, 10);
+        Assert.True(capitalOutput > original[capital]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RegionalGdpRestartsKeepTheirOriginalProductionBaseline(bool legacy)
+    {
+        const string capital = "CZ-10";
+        var calibrated = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var original = Assert.IsAssignableFrom<IReadOnlyDictionary<string, double>>(calibrated.OriginalRegionalOutput);
+        var uncalibrated = calibrated with
+        {
+            OriginalRegionalOutput = null,
+            Countries = [.. calibrated.Countries.Select(country => country with
+            {
+                Regions = [.. country.Regions.Select(region => region with
+                {
+                    MonthlyOutputMillions = original.GetValueOrDefault(region.Id, region.MonthlyOutputMillions)
+                })]
+            })]
+        };
+        var baseline = legacy ? uncalibrated : calibrated;
+        var openingOutput = baseline.Countries.SelectMany(country => country.Regions)
+            .Single(region => region.Id == capital).MonthlyOutputMillions;
+
+        using var store = Store();
+        var first = new WorldRunner(baseline, store, new ManualClock());
+        Run(first, "month");
+        var saved = first.Current;
+        Assert.Equal(legacy, saved.OpeningRegionalOutput is null);
+
+        var reopened = new WorldRunner(legacy ? calibrated : uncalibrated, store, new ManualClock());
+        Assert.Equal(saved.BranchId, reopened.Current.BranchId);
+        Assert.Equal(saved.World.Date, reopened.Current.World.Date);
+        Assert.Equal(openingOutput, reopened.Scenario.Countries.SelectMany(country => country.Regions)
+            .Single(region => region.Id == capital).MonthlyOutputMillions);
+        Assert.Equal(openingOutput, reopened.Checkpoint(baseline.Start)!.World.Regions
+            .Single(region => region.Id == capital).NominalOutput);
+
+        var engine = new WorldEngine(baseline);
+        var expected = saved.World;
+        do
+        {
+            expected = engine.Advance(expected, saved.ShockEnabled);
+        } while (expected.Date.Day != 1);
+        Run(reopened, "month");
+        var settled = reopened.Current.World.Regions.Single(region => region.Id == capital);
+        Assert.NotNull(settled.Accounts);
+        Assert.Equal(expected.Regions.Single(region => region.Id == capital).NominalOutput, settled.NominalOutput, 8);
+    }
+
     [Fact]
     public void EnergyDisruptionPreservesStocksAndExposesForeignEffects()
     {

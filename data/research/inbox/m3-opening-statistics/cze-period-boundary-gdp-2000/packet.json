@@ -1,0 +1,399 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-opening-statistics",
+  "batch_id": "cze-period-boundary-gdp-2000",
+  "state": "ready",
+  "summary": "HDP roku 2000 za všech 14 českých krajů v dobovém členění CZ-NUTS3 a kontrolní součet za Česko.",
+  "sources": [
+    {
+      "id": "czso-yearbook-2002",
+      "publisher": "Český statistický úřad, Krajská reprezentace Ostrava",
+      "title": "Statistická ročenka Moravskoslezského kraje 2002",
+      "url": "https://csu.gov.cz/docs/107508/7cbb9e59-da10-6832-11d8-fd97ab43a9d9/13-810102.pdf?version=1.0#page=40",
+      "accessed_on": "2026-12-10",
+      "edition": "Prosinec 2002, kód 13-8101-02, údaje k 30. 9. 2002"
+    }
+  ],
+  "records": [
+    {
+      "id": "czso-cze-2000-gdp",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1984833,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Česká republika, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ],
+      "notes": "Součet zveřejněných krajských hodnot je 1 984 831 mil. Kč. Rozdíl 2 mil. Kč vůči republikovému řádku odpovídá zaokrouhlení řádků."
+    },
+    {
+      "id": "czso-cz-10-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 492708,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Hl. m. Praha, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-20-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 179728,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Středočeský, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-31-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-31",
+        "source_label": "Jihočeský",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 108716,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Jihočeský, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-32-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 103386,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Plzeňský, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-41-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48300,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Karlovarský, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-42-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 129874,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Ústecký, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-51-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 69268,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Liberecký, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-52-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-52",
+        "source_label": "Královéhradecký",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 94021,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Královéhradecký, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-53-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-53",
+        "source_label": "Pardubický",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 82910,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Pardubický, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-63-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 81039,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Vysočina, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-64-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 197929,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Jihomoravský, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-71-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 96535,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Olomoucký, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-72-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-72",
+        "source_label": "Zlínský",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 95169,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Zlínský, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    },
+    {
+      "id": "czso-cz-80-2000-gdp",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský",
+        "mapping": "exact"
+      },
+      "metric": "economy.gdp.current-market-prices",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 205248,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tabulka 1-5, s. 40, řádek Moravskoslezský, sloupec Celkem v mil. Kč. Předmluva, s. 3–4, vymezuje dobové členění a zaokrouhlení."
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Pro kalibraci trhu práce dohledat krajské výsledky VŠPS 1999–2000 podle bydliště, včetně zaměstnaných a velikosti pracovní síly. Ročenka 2002 popisuje metodiku na s. 96–98 a uvádí krajské výsledky za 2001 v tabulkách 4-10 a 4-11.",
+    "Pro české důchody domácností prověřit ČSÚ, tabulku 13710439, a potvrdit vymezení krajů příslušného vydání. Pro Slovensko dohledat stejný ukazatel, období a odpovídající regiony."
+  ]
+}

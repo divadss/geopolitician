@@ -91,7 +91,11 @@ internal static class HistoricalWorldLoader
                 throw new InvalidDataException($"Invalid opening exchange-rate commitment for {currency.Id}.");
         }
 
-        return scenario with { Countries = [.. countries], Currencies = [.. currencies.Values], History = history };
+        var openingScenario = scenario with { Countries = [.. countries], Currencies = [.. currencies.Values], History = history };
+        return file == "world-2000-profile.json" &&
+            ReadCatalog<HistoricalRegionalOutput.Catalog>(catalog, "regional-output-2000.json") is { } output
+            ? HistoricalRegionalOutput.Apply(openingScenario, output)
+            : openingScenario;
     }
 
     private static T? ReadCatalog<T>(string directory, string name) where T : class
