@@ -1,0 +1,630 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-humanitarian",
+  "batch_id": "sle-final-resettlement-and-services-2002-2003",
+  "state": "ready",
+  "summary": "Závěrečná fáze přesídlování vnitřně vysídlených v Sieře Leone, stavy uprchlíků z Libérie, dobové požadavky na financování a vývoj základních služeb.",
+  "sources": [
+    {
+      "id": "unamsil-sep-2002",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2002/987: Fifteenth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/473453/files/S_2002_987-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-09-05"
+    },
+    {
+      "id": "unamsil-dec-2002",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2002/1417: Sixteenth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/482729/files/S_2002_1417-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-12-24"
+    },
+    {
+      "id": "unamsil-dec-2003",
+      "publisher": "United Nations Secretary-General",
+      "title": "S/2003/1201: 20th report of the Secretary-General on the United Nations Mission in Sierra Leone (UNAMSIL)",
+      "url": "https://digitallibrary.un.org/record/509814/files/S_2003_1201-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-12-23"
+    }
+  ],
+  "records": [
+    {
+      "id": "sle-resettlement-final-phase-people-planned",
+      "record_set": "sle-resettlement-final-phase",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.internally-displaced-persons-target",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-09-05",
+        "end": "2002-09-05",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 11000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-sep-2002",
+          "locator": "S. 8, odst. 40"
+        }
+      ],
+      "notes": "Tehdejší plán přesídlit zbývající osoby a uzavřít tábory do října 2002."
+    },
+    {
+      "id": "sle-resettlement-final-phase-people-resettled",
+      "record_set": "sle-resettlement-final-phase",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.internally-displaced-persons-moved",
+      "period": {
+        "kind": "interval",
+        "start": "2002-12-01",
+        "end": "2002-12-31",
+        "precision": "month"
+      },
+      "status": "published-estimate",
+      "value": 11000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2002",
+          "locator": "S. 9, odst. 30"
+        }
+      ],
+      "notes": "Počet osob přesídlených v závěrečné fázi, hlavně do severních a západních oblastí. Časová kotva označuje měsíc dokončení a počet je souhrn celé fáze."
+    },
+    {
+      "id": "sle-resettlement-final-phase-completion",
+      "record_set": "sle-resettlement-final-phase",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.final-phase-completed",
+      "period": {
+        "kind": "interval",
+        "start": "2002-12-01",
+        "end": "2002-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "early December 2002",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2002",
+          "locator": "S. 9, odst. 30"
+        }
+      ],
+      "notes": "Zpráva popisuje dokončení jako začátek prosince. Denní datum neuvádí."
+    },
+    {
+      "id": "sle-resettlement-final-phase-programme-total",
+      "record_set": "sle-resettlement-final-phase",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "resettlement.internally-displaced-persons-moved",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2002-12-24",
+        "precision": "range"
+      },
+      "status": "published-estimate",
+      "value": 220000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2002",
+          "locator": "S. 9, odst. 30"
+        }
+      ],
+      "notes": "Kumulativní počet od začátku programu v dubnu 2001 do dokončení začátkem prosince 2002. Zahrnuje závěrečných 11 000."
+    },
+    {
+      "id": "sle-liberian-refugees-sep-2002-registered",
+      "record_set": "sle-liberian-refugees-sep-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.liberian-refugees-registered",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-08-31",
+        "end": "2002-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 56000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-sep-2002",
+          "locator": "S. 8, odst. 41"
+        }
+      ],
+      "notes": "Registrovaní uprchlíci z Libérie podle UNHCR, včetně osob v táborech."
+    },
+    {
+      "id": "sle-liberian-refugees-sep-2002-camp",
+      "record_set": "sle-liberian-refugees-sep-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.liberian-refugees-by-accommodation",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-08-31",
+        "end": "2002-08-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 35000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-sep-2002",
+          "locator": "S. 8, odst. 41"
+        }
+      ],
+      "notes": "Podskupina registrovaných, osoby v táborech."
+    },
+    {
+      "id": "sle-liberian-refugees-sep-2002-contingency",
+      "record_set": "sle-liberian-refugees-sep-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.refugee-capacity-in-contingency-plan",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-09-05",
+        "end": "2002-09-05",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 125000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-sep-2002",
+          "locator": "S. 8, odst. 41"
+        }
+      ],
+      "notes": "Kapacitní předpoklad připravenosti pro možný příchod z Libérie do konce roku 2002."
+    },
+    {
+      "id": "sle-liberian-refugees-dec-2002-camps",
+      "record_set": "sle-liberian-refugees-dec-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.liberian-refugees-by-accommodation",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-12-24",
+        "end": "2002-12-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 23000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2002",
+          "locator": "S. 8–9, odst. 29"
+        }
+      ],
+      "notes": "Skupina podle místa pobytu: camps. Snížení stavů v táborech OSN spojuje s poklesem poskytovaných služeb a částečným přesunem lidí do jiných míst."
+    },
+    {
+      "id": "sle-liberian-refugees-dec-2002-urban",
+      "record_set": "sle-liberian-refugees-dec-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.liberian-refugees-by-accommodation",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-12-24",
+        "end": "2002-12-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2002",
+          "locator": "S. 8–9, odst. 29"
+        }
+      ],
+      "notes": "Skupina podle místa pobytu: urban. Snížení stavů v táborech OSN spojuje s poklesem poskytovaných služeb a částečným přesunem lidí do jiných míst."
+    },
+    {
+      "id": "sle-liberian-refugees-dec-2002-border",
+      "record_set": "sle-liberian-refugees-dec-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.liberian-refugees-by-accommodation",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-12-24",
+        "end": "2002-12-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2002",
+          "locator": "S. 8–9, odst. 29"
+        }
+      ],
+      "notes": "Skupina podle místa pobytu: border. Snížení stavů v táborech OSN spojuje s poklesem poskytovaných služeb a částečným přesunem lidí do jiných míst."
+    },
+    {
+      "id": "sle-unhcr-2003-programme-operations-requirement",
+      "record_set": "sle-unhcr-2003-programme",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "humanitarian.operations-funding-requirement",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 28200000,
+      "unit": "USD_current",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2002",
+          "locator": "S. 8–9, odst. 29"
+        }
+      ],
+      "notes": "Požadavek UNHCR pro rok 2003. Zahrnuje repatriaci a reintegraci uprchlíků ze Sierry Leone i ochranu a pomoc uprchlíkům z Libérie. Jde o předpokládanou potřebu financování."
+    },
+    {
+      "id": "sle-social-recovery-reconstruction-primary-school-enrolment-reported-rate-2001",
+      "record_set": "sle-social-recovery",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "reconstruction.primary-school-enrolment-reported-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 42,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2002",
+          "locator": "S. 9, odst. 32"
+        }
+      ],
+      "notes": "Uváděná míra zápisu do základních škol z konzultačního jednání. Zpráva neuvádí definici hrubého či čistého ukazatele ani přesný jmenovatel."
+    },
+    {
+      "id": "sle-social-recovery-reconstruction-primary-school-enrolment-reported-rate-2002",
+      "record_set": "sle-social-recovery",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "reconstruction.primary-school-enrolment-reported-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2002",
+          "locator": "S. 9, odst. 32"
+        }
+      ],
+      "notes": "Uváděná míra zápisu do základních škol z konzultačního jednání. Zpráva neuvádí definici hrubého či čistého ukazatele ani přesný jmenovatel."
+    },
+    {
+      "id": "sle-social-recovery-reconstruction-infant-immunization-reported-rate-2000",
+      "record_set": "sle-social-recovery",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "reconstruction.infant-immunization-reported-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 33,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2002",
+          "locator": "S. 9, odst. 32"
+        }
+      ],
+      "notes": "Uváděná míra očkování kojenců proti hlavním nemocem. Zpráva neuvádí konkrétní antigeny ani přesný jmenovatel."
+    },
+    {
+      "id": "sle-social-recovery-reconstruction-infant-immunization-reported-rate-2002",
+      "record_set": "sle-social-recovery",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "reconstruction.infant-immunization-reported-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 70,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2002",
+          "locator": "S. 9, odst. 32"
+        }
+      ],
+      "notes": "Uváděná míra očkování kojenců proti hlavním nemocem. Zpráva neuvádí konkrétní antigeny ani přesný jmenovatel."
+    },
+    {
+      "id": "sle-social-recovery-benchmarks-adopted",
+      "record_set": "sle-social-recovery",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "reconstruction.recovery-framework-agreed",
+      "period": {
+        "kind": "interval",
+        "start": "2002-11-13",
+        "end": "2002-11-14",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Framework for peace, recovery and development",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2002",
+          "locator": "S. 9–10, odst. 32 a 34"
+        }
+      ],
+      "notes": "Konzultační skupina, Světová banka, UNDP, vláda a partneři. Rámec přijat na konci dvoudenního jednání v Paříži."
+    },
+    {
+      "id": "sle-liberian-refugees-dec-2003-total",
+      "record_set": "sle-liberian-refugees-dec-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.liberian-refugees-total",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-12-23",
+        "end": "2003-12-23",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 67000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2003",
+          "locator": "S. 9, odst. 40"
+        }
+      ],
+      "notes": "Stav uprchlíků z Libérie v Sieře Leone. Celkový počet zahrnuje tábory, města a pohraničí."
+    },
+    {
+      "id": "sle-liberian-refugees-dec-2003-camps",
+      "record_set": "sle-liberian-refugees-dec-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.liberian-refugees-by-accommodation",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-12-23",
+        "end": "2003-12-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 55600,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2003",
+          "locator": "S. 9, odst. 40"
+        }
+      ],
+      "notes": "Stav uprchlíků z Libérie v Sieře Leone. Skupina podle místa pobytu: camps."
+    },
+    {
+      "id": "sle-liberian-refugees-dec-2003-urban",
+      "record_set": "sle-liberian-refugees-dec-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.liberian-refugees-by-accommodation",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-12-23",
+        "end": "2003-12-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8300,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2003",
+          "locator": "S. 9, odst. 40"
+        }
+      ],
+      "notes": "Stav uprchlíků z Libérie v Sieře Leone. Skupina podle místa pobytu: urban."
+    },
+    {
+      "id": "sle-liberian-refugees-dec-2003-border",
+      "record_set": "sle-liberian-refugees-dec-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.liberian-refugees-by-accommodation",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-12-23",
+        "end": "2003-12-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3100,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2003",
+          "locator": "S. 9, odst. 40"
+        }
+      ],
+      "notes": "Stav uprchlíků z Libérie v Sieře Leone. Skupina podle místa pobytu: border."
+    },
+    {
+      "id": "sle-refugee-repatriation-dec-2003-remaining",
+      "record_set": "sle-refugee-repatriation-dec-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.refugees-in-subregion",
+      "period": {
+        "kind": "as-of",
+        "start": "2003-12-23",
+        "end": "2003-12-23",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 40000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2003",
+          "locator": "S. 9, odst. 41"
+        }
+      ],
+      "notes": "Uprchlíci ze Sierry Leone nadále pobývající v západoafrickém subregionu podle odhadu OSN."
+    },
+    {
+      "id": "sle-refugee-repatriation-dec-2003-road-restarted",
+      "record_set": "sle-refugee-repatriation-dec-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "displacement.road-repatriation-resumed",
+      "period": {
+        "kind": "interval",
+        "start": "2003-11-01",
+        "end": "2003-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "Guinea to Sierra Leone",
+      "citations": [
+        {
+          "source_id": "unamsil-dec-2003",
+          "locator": "S. 9, odst. 41"
+        }
+      ],
+      "notes": "Znovu zahájený pozemní návrat uprchlíků v listopadu 2003."
+    }
+  ],
+  "open_questions": [
+    "Doložit rozpad 11 000 přesídlených po okresech a přesný den uzavření jednotlivých táborů. Zpráva OSN popisuje začátek prosince 2002 s převahou severních a západních oblastí.",
+    "Ověřit jmenovatele míry zápisu do škol a proočkovanosti v národních výkazech. Dohledat dokončení oprav a skutečná čerpání."
+  ]
+}
