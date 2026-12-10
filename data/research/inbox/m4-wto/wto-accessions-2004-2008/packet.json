@@ -1,0 +1,1751 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-wto",
+  "batch_id": "wto-accessions-2004-2008",
+  "state": "ready",
+  "summary": "Všech sedm přístupů k WTO po dubnu 2003 do konce roku 2008. Rozhodnutí, protokol, přijetí, oznámení a účinnost jsou časově samostatné.",
+  "sources": [
+    {
+      "id": "wto-accession-npl-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Kingdom of Nepal",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_nepal_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-npl-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/MIN(03)/19: Accession of Kingdom of Nepal, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FMIN03%2F19.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-09-11"
+    },
+    {
+      "id": "wto-accession-npl-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/464: Notification of Acceptance and Entry Into Force, Kingdom of Nepal",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F464.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2004-03-29"
+    },
+    {
+      "id": "wto-accession-khm-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Kingdom of Cambodia",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_cambodge_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-khm-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/MIN(03)/18: Accession of Kingdom of Cambodia, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FMIN03%2F18.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2003-09-11"
+    },
+    {
+      "id": "wto-accession-khm-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/480: Notification of Acceptance and Entry Into Force, Kingdom of Cambodia",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F480.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2004-10-13"
+    },
+    {
+      "id": "wto-accession-sau-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Kingdom of Saudi Arabia",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_arabie_saoudite_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-sau-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/627: Accession of Kingdom of Saudi Arabia, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F627.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2005-11-11"
+    },
+    {
+      "id": "wto-accession-sau-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/503: Notification of Acceptance and Entry Into Force, Kingdom of Saudi Arabia",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F503.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2005-12-14"
+    },
+    {
+      "id": "wto-accession-vnm-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Socialist Republic of Viet Nam",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_vietnam_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-vnm-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/662: Accession of Socialist Republic of Viet Nam, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F662.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2006-11-15"
+    },
+    {
+      "id": "wto-accession-vnm-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/552: Notification of Acceptance and Entry Into Force, Socialist Republic of Viet Nam",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F552.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2006-12-19"
+    },
+    {
+      "id": "wto-accession-ton-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Kingdom of Tonga",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_tonga_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-ton-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/644: Accession of Kingdom of Tonga, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F644.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2006-01-27"
+    },
+    {
+      "id": "wto-accession-ton-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/579: Notification of Acceptance and Entry Into Force, Kingdom of Tonga",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F579.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2007-07-02"
+    },
+    {
+      "id": "wto-accession-ukr-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Ukraine",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_ukraine_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-ukr-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/718: Accession of Ukraine, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F718.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2008-02-13"
+    },
+    {
+      "id": "wto-accession-ukr-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/616: Notification of Acceptance and Entry Into Force, Ukraine",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F616.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2008-04-21"
+    },
+    {
+      "id": "wto-accession-cpv-profile",
+      "publisher": "World Trade Organization",
+      "title": "Accessions: Republic of Cape Verde",
+      "url": "https://www.wto.org/english/thewto_e/acc_e/a1_capvert_e.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wto-accession-cpv-decision",
+      "publisher": "World Trade Organization",
+      "title": "WT/L/715: Accession of Republic of Cape Verde, decision and annexed protocol",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FL%2F715.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2008-01-08"
+    },
+    {
+      "id": "wto-accession-cpv-notice",
+      "publisher": "World Trade Organization",
+      "title": "WT/LET/624: Notification of Acceptance and Entry Into Force, Republic of Cape Verde",
+      "url": "https://docs.wto.org/dol2fe/Pages/SS/directdoc2.aspx?filename=q%3A%2FWT%2FLET%2F624.pdf&Open=True",
+      "accessed_on": "2026-12-10",
+      "published_on": "2008-06-27"
+    }
+  ],
+  "records": [
+    {
+      "id": "wto-accession-npl-approved",
+      "record_set": "wto-accession-npl",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Kingdom of Nepal",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-11",
+        "end": "2003-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-09-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-npl-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-npl-protocol-symbol",
+      "record_set": "wto-accession-npl",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Kingdom of Nepal",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-11",
+        "end": "2003-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/MIN(03)/19",
+      "citations": [
+        {
+          "source_id": "wto-accession-npl-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-npl-publication",
+      "record_set": "wto-accession-npl",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Kingdom of Nepal",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-11",
+        "end": "2003-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-09-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-npl-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-npl-signed",
+      "record_set": "wto-accession-npl",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Kingdom of Nepal",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-12",
+        "end": "2003-09-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-09-12",
+      "citations": [
+        {
+          "source_id": "wto-accession-npl-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-npl-accepted",
+      "record_set": "wto-accession-npl",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Kingdom of Nepal",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-24",
+        "end": "2004-03-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2004-03-24",
+      "citations": [
+        {
+          "source_id": "wto-accession-npl-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-npl-notice",
+      "record_set": "wto-accession-npl",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Kingdom of Nepal",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-29",
+        "end": "2004-03-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2004-03-29",
+      "citations": [
+        {
+          "source_id": "wto-accession-npl-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-npl-notice-symbol",
+      "record_set": "wto-accession-npl",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Kingdom of Nepal",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-29",
+        "end": "2004-03-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/464",
+      "citations": [
+        {
+          "source_id": "wto-accession-npl-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-npl-joined",
+      "record_set": "wto-accession-npl",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Kingdom of Nepal",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2004-04-23",
+        "end": "2004-04-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2004-04-23",
+      "citations": [
+        {
+          "source_id": "wto-accession-npl-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-npl-ordinal",
+      "record_set": "wto-accession-npl",
+      "subject": {
+        "kind": "government",
+        "id": "NPL",
+        "source_label": "Kingdom of Nepal",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2004-04-23",
+        "end": "2004-04-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 147,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-npl-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-khm-approved",
+      "record_set": "wto-accession-khm",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kingdom of Cambodia",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-11",
+        "end": "2003-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-09-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-khm-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-khm-protocol-symbol",
+      "record_set": "wto-accession-khm",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kingdom of Cambodia",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-11",
+        "end": "2003-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/MIN(03)/18",
+      "citations": [
+        {
+          "source_id": "wto-accession-khm-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-khm-publication",
+      "record_set": "wto-accession-khm",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kingdom of Cambodia",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-11",
+        "end": "2003-09-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-09-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-khm-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-khm-signed",
+      "record_set": "wto-accession-khm",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kingdom of Cambodia",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2003-09-12",
+        "end": "2003-09-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2003-09-12",
+      "citations": [
+        {
+          "source_id": "wto-accession-khm-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-khm-accepted",
+      "record_set": "wto-accession-khm",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kingdom of Cambodia",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2004-09-13",
+        "end": "2004-09-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2004-09-13",
+      "citations": [
+        {
+          "source_id": "wto-accession-khm-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-khm-notice",
+      "record_set": "wto-accession-khm",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kingdom of Cambodia",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2004-10-13",
+        "end": "2004-10-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2004-10-13",
+      "citations": [
+        {
+          "source_id": "wto-accession-khm-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-khm-notice-symbol",
+      "record_set": "wto-accession-khm",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kingdom of Cambodia",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2004-10-13",
+        "end": "2004-10-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/480",
+      "citations": [
+        {
+          "source_id": "wto-accession-khm-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-khm-joined",
+      "record_set": "wto-accession-khm",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kingdom of Cambodia",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2004-10-13",
+        "end": "2004-10-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2004-10-13",
+      "citations": [
+        {
+          "source_id": "wto-accession-khm-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-khm-ordinal",
+      "record_set": "wto-accession-khm",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kingdom of Cambodia",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2004-10-13",
+        "end": "2004-10-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 148,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-khm-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-sau-approved",
+      "record_set": "wto-accession-sau",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Kingdom of Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2005-11-11",
+        "end": "2005-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2005-11-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-sau-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-sau-protocol-symbol",
+      "record_set": "wto-accession-sau",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Kingdom of Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2005-11-11",
+        "end": "2005-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/627",
+      "citations": [
+        {
+          "source_id": "wto-accession-sau-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-sau-publication",
+      "record_set": "wto-accession-sau",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Kingdom of Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2005-11-11",
+        "end": "2005-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2005-11-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-sau-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-sau-accepted",
+      "record_set": "wto-accession-sau",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Kingdom of Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2005-11-11",
+        "end": "2005-11-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2005-11-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-sau-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-sau-notice",
+      "record_set": "wto-accession-sau",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Kingdom of Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2005-12-14",
+        "end": "2005-12-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2005-12-14",
+      "citations": [
+        {
+          "source_id": "wto-accession-sau-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-sau-notice-symbol",
+      "record_set": "wto-accession-sau",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Kingdom of Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2005-12-14",
+        "end": "2005-12-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/503",
+      "citations": [
+        {
+          "source_id": "wto-accession-sau-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-sau-joined",
+      "record_set": "wto-accession-sau",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Kingdom of Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2005-12-11",
+        "end": "2005-12-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2005-12-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-sau-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-sau-ordinal",
+      "record_set": "wto-accession-sau",
+      "subject": {
+        "kind": "government",
+        "id": "SAU",
+        "source_label": "Kingdom of Saudi Arabia",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2005-12-11",
+        "end": "2005-12-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 149,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-sau-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vnm-approved",
+      "record_set": "wto-accession-vnm",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Socialist Republic of Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2006-11-07",
+        "end": "2006-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2006-11-07",
+      "citations": [
+        {
+          "source_id": "wto-accession-vnm-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vnm-protocol-symbol",
+      "record_set": "wto-accession-vnm",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Socialist Republic of Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2006-11-07",
+        "end": "2006-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/662",
+      "citations": [
+        {
+          "source_id": "wto-accession-vnm-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-vnm-publication",
+      "record_set": "wto-accession-vnm",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Socialist Republic of Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2006-11-15",
+        "end": "2006-11-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2006-11-15",
+      "citations": [
+        {
+          "source_id": "wto-accession-vnm-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vnm-signed",
+      "record_set": "wto-accession-vnm",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Socialist Republic of Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2006-11-07",
+        "end": "2006-11-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2006-11-07",
+      "citations": [
+        {
+          "source_id": "wto-accession-vnm-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-vnm-accepted",
+      "record_set": "wto-accession-vnm",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Socialist Republic of Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2006-12-12",
+        "end": "2006-12-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2006-12-12",
+      "citations": [
+        {
+          "source_id": "wto-accession-vnm-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vnm-notice",
+      "record_set": "wto-accession-vnm",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Socialist Republic of Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2006-12-19",
+        "end": "2006-12-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2006-12-19",
+      "citations": [
+        {
+          "source_id": "wto-accession-vnm-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vnm-notice-symbol",
+      "record_set": "wto-accession-vnm",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Socialist Republic of Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2006-12-19",
+        "end": "2006-12-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/552",
+      "citations": [
+        {
+          "source_id": "wto-accession-vnm-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vnm-joined",
+      "record_set": "wto-accession-vnm",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Socialist Republic of Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2007-01-11",
+        "end": "2007-01-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2007-01-11",
+      "citations": [
+        {
+          "source_id": "wto-accession-vnm-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vnm-ordinal",
+      "record_set": "wto-accession-vnm",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Socialist Republic of Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2007-01-11",
+        "end": "2007-01-11",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 150,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-vnm-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-vnm-protocol-profile-date",
+      "record_set": "wto-accession-vnm",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Socialist Republic of Viet Nam",
+        "mapping": "exact"
+      },
+      "metric": "accession.profile-reported-protocol-date",
+      "period": {
+        "kind": "event",
+        "start": "2006-11-15",
+        "end": "2006-11-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2006-11-15",
+      "citations": [
+        {
+          "source_id": "wto-accession-vnm-profile",
+          "locator": "V. Protocol of Accession"
+        },
+        {
+          "source_id": "wto-accession-vnm-decision",
+          "locator": "p. 1, circulation date and decision heading"
+        }
+      ],
+      "notes": "Přehled uvádí datum oběhu dokumentu jako datum protokolu. Schválené znění přílohy je doloženo rozhodnutím ze dne 2006-11-07."
+    },
+    {
+      "id": "wto-accession-ton-approved",
+      "record_set": "wto-accession-ton",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Kingdom of Tonga",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2005-12-15",
+        "end": "2005-12-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2005-12-15",
+      "citations": [
+        {
+          "source_id": "wto-accession-ton-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ton-protocol-symbol",
+      "record_set": "wto-accession-ton",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Kingdom of Tonga",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2005-12-15",
+        "end": "2005-12-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/644",
+      "citations": [
+        {
+          "source_id": "wto-accession-ton-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-ton-publication",
+      "record_set": "wto-accession-ton",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Kingdom of Tonga",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2006-01-27",
+        "end": "2006-01-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2006-01-27",
+      "citations": [
+        {
+          "source_id": "wto-accession-ton-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ton-signed",
+      "record_set": "wto-accession-ton",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Kingdom of Tonga",
+        "mapping": "exact"
+      },
+      "metric": "accession.signature-date",
+      "period": {
+        "kind": "event",
+        "start": "2005-12-15",
+        "end": "2005-12-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2005-12-15",
+      "citations": [
+        {
+          "source_id": "wto-accession-ton-notice",
+          "locator": "p. 1, notification first substantive paragraph"
+        }
+      ],
+      "notes": "Podpis uvedený v oznámení depozitáře o následném přijetí protokolu."
+    },
+    {
+      "id": "wto-accession-ton-accepted",
+      "record_set": "wto-accession-ton",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Kingdom of Tonga",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2007-06-27",
+        "end": "2007-06-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2007-06-27",
+      "citations": [
+        {
+          "source_id": "wto-accession-ton-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ton-notice",
+      "record_set": "wto-accession-ton",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Kingdom of Tonga",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2007-07-02",
+        "end": "2007-07-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2007-07-02",
+      "citations": [
+        {
+          "source_id": "wto-accession-ton-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ton-notice-symbol",
+      "record_set": "wto-accession-ton",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Kingdom of Tonga",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2007-07-02",
+        "end": "2007-07-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/579",
+      "citations": [
+        {
+          "source_id": "wto-accession-ton-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ton-joined",
+      "record_set": "wto-accession-ton",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Kingdom of Tonga",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2007-07-27",
+        "end": "2007-07-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2007-07-27",
+      "citations": [
+        {
+          "source_id": "wto-accession-ton-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ],
+      "notes": "Datum 27. července stanovil depozitář. Přehled přístupu uvádí 22. července 2007."
+    },
+    {
+      "id": "wto-accession-ton-ordinal",
+      "record_set": "wto-accession-ton",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Kingdom of Tonga",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2007-07-27",
+        "end": "2007-07-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 151,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-ton-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ton-joined-profile-discrepancy",
+      "record_set": "wto-accession-ton",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Kingdom of Tonga",
+        "mapping": "exact"
+      },
+      "metric": "accession.profile-reported-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2007-07-22",
+        "end": "2007-07-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2007-07-22",
+      "citations": [
+        {
+          "source_id": "wto-accession-ton-profile",
+          "locator": "VIII. Date of Membership"
+        }
+      ],
+      "notes": "Pro doložený vstup použít datum z oznámení depozitáře WT/LET/579."
+    },
+    {
+      "id": "wto-accession-ukr-approved",
+      "record_set": "wto-accession-ukr",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-02-05",
+        "end": "2008-02-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-02-05",
+      "citations": [
+        {
+          "source_id": "wto-accession-ukr-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ukr-protocol-symbol",
+      "record_set": "wto-accession-ukr",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2008-02-05",
+        "end": "2008-02-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/718",
+      "citations": [
+        {
+          "source_id": "wto-accession-ukr-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-ukr-publication",
+      "record_set": "wto-accession-ukr",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-02-13",
+        "end": "2008-02-13",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-02-13",
+      "citations": [
+        {
+          "source_id": "wto-accession-ukr-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ukr-accepted",
+      "record_set": "wto-accession-ukr",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-04-16",
+        "end": "2008-04-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-04-16",
+      "citations": [
+        {
+          "source_id": "wto-accession-ukr-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ukr-notice",
+      "record_set": "wto-accession-ukr",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-04-21",
+        "end": "2008-04-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-04-21",
+      "citations": [
+        {
+          "source_id": "wto-accession-ukr-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ukr-notice-symbol",
+      "record_set": "wto-accession-ukr",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2008-04-21",
+        "end": "2008-04-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/616",
+      "citations": [
+        {
+          "source_id": "wto-accession-ukr-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ukr-joined",
+      "record_set": "wto-accession-ukr",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-05-16",
+        "end": "2008-05-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-05-16",
+      "citations": [
+        {
+          "source_id": "wto-accession-ukr-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-ukr-ordinal",
+      "record_set": "wto-accession-ukr",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukraine",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2008-05-16",
+        "end": "2008-05-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 152,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-ukr-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-cpv-approved",
+      "record_set": "wto-accession-cpv",
+      "subject": {
+        "kind": "government",
+        "id": "CPV",
+        "source_label": "Republic of Cape Verde",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-date",
+      "period": {
+        "kind": "event",
+        "start": "2007-12-18",
+        "end": "2007-12-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2007-12-18",
+      "citations": [
+        {
+          "source_id": "wto-accession-cpv-decision",
+          "locator": "p. 1, title of decision and operative paragraph 1"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-cpv-protocol-symbol",
+      "record_set": "wto-accession-cpv",
+      "subject": {
+        "kind": "government",
+        "id": "CPV",
+        "source_label": "Republic of Cape Verde",
+        "mapping": "exact"
+      },
+      "metric": "accession.protocol-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2007-12-18",
+        "end": "2007-12-18",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/L/715",
+      "citations": [
+        {
+          "source_id": "wto-accession-cpv-decision",
+          "locator": "p. 1 symbol and appended Protocol of Accession"
+        }
+      ],
+      "notes": "Označení protokolu při schválení jeho znění. Případný pozdější oběh a podpis jsou datovány samostatně."
+    },
+    {
+      "id": "wto-accession-cpv-publication",
+      "record_set": "wto-accession-cpv",
+      "subject": {
+        "kind": "government",
+        "id": "CPV",
+        "source_label": "Republic of Cape Verde",
+        "mapping": "exact"
+      },
+      "metric": "accession.decision-document-circulation-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-01-08",
+        "end": "2008-01-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-01-08",
+      "citations": [
+        {
+          "source_id": "wto-accession-cpv-decision",
+          "locator": "p. 1, document heading and circulation date"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-cpv-accepted",
+      "record_set": "wto-accession-cpv",
+      "subject": {
+        "kind": "government",
+        "id": "CPV",
+        "source_label": "Republic of Cape Verde",
+        "mapping": "exact"
+      },
+      "metric": "accession.acceptance-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-06-23",
+        "end": "2008-06-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-06-23",
+      "citations": [
+        {
+          "source_id": "wto-accession-cpv-notice",
+          "locator": "p. 1, date of acceptance or deposit in first substantive paragraph"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-cpv-notice",
+      "record_set": "wto-accession-cpv",
+      "subject": {
+        "kind": "government",
+        "id": "CPV",
+        "source_label": "Republic of Cape Verde",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-06-27",
+        "end": "2008-06-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-06-27",
+      "citations": [
+        {
+          "source_id": "wto-accession-cpv-notice",
+          "locator": "p. 1, dated heading"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-cpv-notice-symbol",
+      "record_set": "wto-accession-cpv",
+      "subject": {
+        "kind": "government",
+        "id": "CPV",
+        "source_label": "Republic of Cape Verde",
+        "mapping": "exact"
+      },
+      "metric": "accession.notification-symbol",
+      "period": {
+        "kind": "event",
+        "start": "2008-06-27",
+        "end": "2008-06-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "WT/LET/624",
+      "citations": [
+        {
+          "source_id": "wto-accession-cpv-notice",
+          "locator": "p. 1, footer"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-cpv-joined",
+      "record_set": "wto-accession-cpv",
+      "subject": {
+        "kind": "government",
+        "id": "CPV",
+        "source_label": "Republic of Cape Verde",
+        "mapping": "exact"
+      },
+      "metric": "accession.effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2008-07-23",
+        "end": "2008-07-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2008-07-23",
+      "citations": [
+        {
+          "source_id": "wto-accession-cpv-notice",
+          "locator": "p. 1, date of entry into force and WTO membership"
+        }
+      ]
+    },
+    {
+      "id": "wto-accession-cpv-ordinal",
+      "record_set": "wto-accession-cpv",
+      "subject": {
+        "kind": "government",
+        "id": "CPV",
+        "source_label": "Republic of Cape Verde",
+        "mapping": "exact"
+      },
+      "metric": "accession.member-order",
+      "period": {
+        "kind": "event",
+        "start": "2008-07-23",
+        "end": "2008-07-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 153,
+      "unit": "ordinal_member_number",
+      "citations": [
+        {
+          "source_id": "wto-accession-cpv-profile",
+          "locator": "VIII. Date of Membership, ordinal member number"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "Pokračovat dalšími přístupy v letech 2012–2024.",
+    "Při integraci použít pro Tongu datum 27. července 2007 z oznámení depozitáře. Původní lhůta v protokolu byla 31. července 2006. Navazující prodloužení vyžaduje samostatný dokument."
+  ]
+}
