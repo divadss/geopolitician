@@ -8,6 +8,7 @@ data/research/
   BACKLOG.md
   PROGRESS.tsv
   targets.tsv
+  party-platforms-coverage.tsv
   schema/packet.schema.json
   templates/packet.json
   examples/m4-local-demography/czechia-2000/packet.json
@@ -27,7 +28,7 @@ data/research/
 ## Nové požadavky a sledování práce
 
 - **Pořadník se průběžně rozšiřuje.** Když přibude požadavek na dohledání dat, doplň do [pořadníku](BACKLOG.md) jeho ID, prioritu, požadované údaje, období, pokrytí a výchozí podklady. Založ mu řádek v [evidenci postupu](PROGRESS.tsv). Jednotlivé nové mezery s konkrétním herním ID lze rozepsat v [seznamu mezer](targets.tsv).
-- **Po každé dávce aktualizuj evidenci postupu.** U každého úkolu uveď stav, datum aktualizace, cesty k odevzdaným dávkám, stručně co je hotové a co zbývá nebo brání dokončení. Dávky můžeš předávat průběžně i v rámci částečně hotového úkolu.
+- **Po každé dávce aktualizuj evidenci postupu.** U každého úkolu uveď stav, datum aktualizace, cesty k odevzdaným dávkám, stručně co je hotové a co zbývá nebo brání dokončení. Dávky můžeš předávat průběžně i v rámci částečně hotového úkolu. U profilů politických stran aktualizuj také [pokrytí po všech zemích](party-platforms-coverage.tsv).
 - **Pravidelně commituj a pushuj na dohodnutou větev.** Pushni každou zkontrolovanou dávku hned, jak je připravená k použití. Pokud rešerše trvá déle, nejpozději na konci pracovního dne pushni použitelné části a aktuální evidenci. V každém commitu přidej změněné dávky i jejich stav v evidenci, případně nové zadání. Tak může integrátor pracovat s hotovými daty už během rešerše.
 
 | Stav v `PROGRESS.tsv` | Význam |

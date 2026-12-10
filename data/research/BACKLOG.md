@@ -6,6 +6,8 @@ Nové požadavky přidávej do odpovídající sekce a současně je založ v [e
 
 ## M4 · Diplomacie, konflikty a demografie
 
+Vojenské rešerše mají nejvyšší prioritu. Navazující zadání jsou v [samostatném oddílu pro armády](#armády--připravenost-podpora-a-obnova-sil).
+
 | ID a priorita | Rozsah a konkrétní údaje | Stávající vstup pro porovnání |
 | --- | --- | --- |
 | **m4-agreements** · P0 | Začni Etiopií a Eritreou, DR Kongem, Sierrou Leone a Angolou. Doplň postup od jednání k potvrzení příměří a míru, změny schválených mandátů OSN, signatáře, prostředníka, datum podpisu a účinnosti, číslo dokumentu a podmínky týkající se civilní správy, návratu obyvatel nebo kompenzací. V Kongu začni dokumenty k Lusace a dohodám z Pretorie a Luandy. V Sieře Leone navazuj na Lomé a dohody v Abuji, v Angole prověř Luenu. U Etiopie a Eritreje rozliš již doložené příměří z června a dohodu z prosince 2000 od následných rozhodnutí o civilní správě. | `data/catalogs/security-2000.json` a `territorial-administrations-2000.json` |
@@ -14,6 +16,7 @@ Nové požadavky přidávej do odpovídající sekce a současně je založ v [e
 | **m4-humanitarian** · P1 | Pro stejné čtyři konfliktní případy vyhledej veřejné souhrny obyvatel mimo domov, nového vysídlení, návratů, registrovaných civilních obětí a financovaných oprav za 1999–2003. Zapiš původ a oblast pobytu, rozhodné datum, zda jde o stav nebo tok, metodiku, rozmezí a známé překryvy. U obnovy odděl příslib, skutečnou platbu a dokončenou opravu. | `security-2000.json`, oddíly `civilianImpacts` a `reconstructionGrants` |
 | **m4-military-bases** · P0 | Zmapuj dobové konvenční základny, posádky, vojenská letiště a námořní přístavy k 1. 1. 2000 pro všech 200 zemí a správních celků scénáře World 2000 podle [evidence pokrytí](military-bases-coverage.tsv). Ke skutečnému nebo odhadnutému personálu přidej vazbu na herní region. [Podrobné zadání](#m4-military-bases) | `armed-forces-1999.json`, `security-2000.json` a [herní atlas](../../web/public/maps/atlas.json) |
 | **m4-force-inventories** · P0 | Zmapuj výchozí dobové počty personálu a techniky a jejich rozložení po herních regionech k 1. 1. 2000. Samostatnou dávku věnuj historickým souhrnům jaderných hlavic a doloženým hostitelským státům. [Podrobné zadání](#m4-force-inventories) | `armed-forces-1999.json`, `security-2000.json` a [herní atlas](../../web/public/maps/atlas.json) |
+| **m4-equipment-models** · P0 | Zjisti pro všechny státy a správní celky World 2000, které modely a varianty konvenční techniky byly v činné službě k 1. lednu 2000. Dolož počty a navrhni srovnatelné herní hodnocení 0–100 pro každý model. [Podrobné zadání](#m4-equipment-models) | `security-2000.json`, oddíl `equipmentModelInventories` |
 | **m4-public-defense** · P1 | Dohledávej zveřejněné historické státní souhrny z let 1999–2000 pro země označené v [seznamu mezer](targets.tsv). Uveď celkový počet aktivních osob, definici zahrnutých složek a skutečné výdaje se vztahem k fiskálnímu roku, měně a cenovému základu. Pokud země doloženě neměla stálé ozbrojené síly, zapiš doloženou absenci. Doplň veřejné dobové součty techniky po kategoriích. Začni hladinovými loděmi, letadlovými loděmi, ponorkami, vojenskými letadly, tanky a obrněnými vozidly. Uveď referenční datum a zda součet zahrnuje rezervu. Letadlové lodě započítej do hladinového součtu pouze jednou. Pro ponorky odděl součet plavidel, personál a výdajový podíl námořnictva. U bývalé infrastruktury sbírej archivní civilní převody a znovuvyužití, například doplnění panamského případu o účinnost a přebírající civilní správu na úrovni regionu. | `armed-forces-1999.json` a `security-2000.json` |
 | **m4-local-demography** · P1 | Pro Česko, Německo a Japonsko nejprve porovnej skutečně narozené, zemřelé a střední stav obyvatel v odpovídajících regionech za 1999–2001. Přidej datum sčítání, definici bydliště, historický kód a změnu hranice, pokud je ovlivněn časový trend. Pro Česko jsou integrovaná data za rok 2000 v dobových hranicích. Pro roky 1999 a 2001 ještě ověř shodné územní vymezení u krajů dotčených přesunem obcí v roce 2005. Pro Japonsko dohledávej srovnatelné sazby pro všechny obyvatele. Poté rozšiř místní sazby podle dostupnosti a eviduj související počty. | `regional-vital-rates-2000.json`, `vital-rates-2000.json`, `regional-population-2000.json` a `opening-regional-evidence-2000.json` |
 
@@ -30,6 +33,21 @@ První dávky zpracuj pro Česko a Slovensko, hlavní dobové vojenské mocnosti
 
 Výsledky dávej do `inbox/m4-force-inventories/<batch-id>/packet.json` po státech nebo ucelených skupinách. Celostátní položku ulož se subjektem `government`, regionální se subjektem `region`. U zahraniční přítomnosti spoj držitele a hostitele stejným `record_set`. Používej stálé klíče, například `defense.personnel.active.army`, `defense.equipment.tanks.in-service`, `defense.equipment.aircraft-carriers.in-service` a `defense.nuclear.warheads.stockpile`. Do každého záznamu přidej rozsah kategorie, referenční datum a lokátor ve zdroji. Výchozí zdroje hledej v dobových výročenkách, vojenských ročenkách, parlamentních archivech, veřejných hlášeních OSN a publikovaných historických přehledech zásob. U hodnot bez přímého dokladu použij co nejpřesnější obhajitelný odhad podle [pravidel rešerše](README.md). Po každé dávce aktualizuj [stav](PROGRESS.tsv) a změny pushni podle společného zadání.
 
+### m4-equipment-models
+
+Pokryj všechny země a správní celky World 2000 podle kódů v [herním atlasu](../../web/public/maps/atlas.json). První dávku připrav pro Česko a Slovensko. Potom zpracuj účastníky konfliktů z M4, hlavní dobové uživatele a státy s letadlovými loděmi či ponorkami. Pokračuj po ostatních zemích po ucelených dávkách. Eviduj i země, u nichž je doloženo, že danou složku nebo kategorii neměly.
+
+- Zapisuj jednotlivé modely, varianty a lodní třídy. Pokryj tanky, obrněná vozidla, vojenská letadla, ostatní hladinové lodě, letadlové lodě a ponorky. Používej stejný název pro stejnou dobovou variantu ve všech státech. Pokud například stát používal tři typy tanků, každý typ dostane vlastní počet a skóre. Dělostřelectvo a další dosud nepodporované kategorie eviduj samostatně pro pozdější zapojení.
+- Pro každý model dolož nebo odhadni počet kusů v činné službě. Uveď rozhodné datum a vymezení státního součtu. Odděluj aktivní kusy, skladované kusy, objednané kusy a vyřazené kusy. Zkontroluj součet modelů proti součtu kategorie a odstraň dvojí započtení mezi variantami i mezi ostatními hladinovými loděmi a letadlovými loděmi.
+- Navrhni celé číslo 0–100 pro model v rámci světové nabídky jeho kategorie kolem roku 2000. Nula označuje nejslabší tehdy používanou techniku v kategorii a sto nejlepší. U každé kategorie zvol společné srovnávací modely a používej je konzistentně napříč státy. Hodnoť dobovou variantu, její celkovou způsobilost a spolehlivost. Národní počet kusů, výcvik a okamžitou připravenost eviduj zvlášť. Zdůvodni rozdíly mezi modely a případné odlišné skóre národní modernizace.
+- Vycházej z dobových ročenek, veřejných inventářů, rozpočtových nebo parlamentních materiálů a historických přehledů. Uveď vydavatele, odkaz, stránku nebo tabulku a referenční datum. Když se přesný počet nebo srovnání nedá dohledat, zpracuj nejpřesnější obhajitelný kvalifikovaný odhad. Uveď postup, použité podklady a rozsah nejistoty. Nulu v počtu použij pro doloženou absenci.
+
+Použij `inbox/m4-equipment-models/<batch-id>/packet.json` a [společnou šablonu](templates/packet.json). Jednu dvojici hodnot pro zemi, model a datum spoj přes `record_set`, například `cze-tanks-model-x-2000-01-01`. Subjekt je `government` s herním kódem země. Zapiš `defense.equipment.tanks.in-service` s jednotkou `units` a `defense.equipment.tanks.level` s jednotkou `score-0-100`. Stejně použij klíče `armored-vehicles`, `aircraft`, `surface-ships`, `aircraft-carriers` a `submarines`. Název modelu nebo třídy uveď v poznámce u obou hodnot.
+
+Pro integraci odpovídá jedné dvojici položka `equipmentModelInventories` s poli `countryId`, `category`, `model`, `effectiveOn`, `observedOn`, `count`, `level`, `evidence`, `source` a případně `levelSource`. Kategorie mají herní názvy `Tanks`, `ArmoredVehicles`, `Aircraft`, `SurfaceShips`, `AircraftCarriers` a `Submarines`. Zařazení do archivu podkladů nevyžaduje build aplikace.
+
+Po každé zkontrolované dávce aktualizuj [stav úkolu](PROGRESS.tsv) s hotovými zeměmi a kategoriemi, odkazy na dávky a seznamem mezer. Každou dávku i evidenci commituj a pushni podle [společného zadání](README.md), aby šly podklady průběžně zapojovat. Nové požadavky přidej sem a do evidence postupu.
+
 ### m4-military-bases
 
 Cílem je rozdělit výchozí konvenční síly mezi doložené domovské posádky pozemních vojsk, vojenská letiště a domovské přístavy v celé hře. Rozsah tvoří všech 200 zemí a správních celků výchozího scénáře včetně těch, pro které chybí celostátní součet nebo které neměly stálé ozbrojené síly. Referenční datum je **1. ledna 2000**. Přednost mají archivní podklady za roky 1999–2000. Pozdější soupis lze použít k odhadu pouze s doloženou návazností na stav kolem roku 2000.
@@ -41,6 +59,66 @@ Cílem je rozdělit výchozí konvenční síly mezi doložené domovské posád
 
 Dávky odevzdávej jako `inbox/m4-military-bases/<batch-id>/packet.json`, například `inbox/m4-military-bases/rus-basing-1999-2000/packet.json`. Každé doložené zařízení nebo územní souhrn označ vlastním `record_set`. Používej subjekty `region` a `government` podle rozsahu a pole `subject.source_label` pro dobové označení. Typ zařízení a počty piš do samostatných záznamů, například `defense.basing.site-type` s hodnotou `garrison`, `airfield` nebo `naval-base` a `defense.basing.active-personnel` s jednotkou `people`. Pro oblast zahrnující více herních regionů označ rozsah v `notes` a použij odpovídající `mapping`. Ke každému faktu uveď vydavatele, odkaz, stranu či tabulku, referenční datum a vymezení. Začínej dobovými přehledy obrany, veřejnými vojenskými ročenkami, archivními záznamy posádkových měst a dobovými přehledy letectva a loďstva. Po každé dávce aktualizuj [stav úkolu](PROGRESS.tsv) a [pokrytí zemí](military-bases-coverage.tsv) a pushni je podle společného zadání. Pro každou zemi v evidenci vyplň stav, datum, cesty k dávkám a chybějící složky nebo regiony. Použij stejné stavy jako v hlavní evidenci. Za hotovou označ zemi, u níž jsou pokryty všechny použitelné složky a vysvětlen rozsah zbývající nejistoty.
 
+## Armády · Připravenost, podpora a obnova sil
+
+Začni prvními pěti úkoly s prioritou P0. První dávky uzavři na úrovni státu a složky, potom doplň další země podle [seznamu pilotů](targets.tsv) a souhrnného pokrytí v [evidenci](PROGRESS.tsv). Cílem je pokrýt World 2000, včetně zemí bez některé vojenské složky. Pro výchozí hodnoty použij stav k 1. lednu 2000 nebo nejbližší výkaz z let 1999–2001. Časové řady a změny kapacit veď samostatně. Vycházej z veřejných historických statistik, výročních zpráv, zákonů a archivních rozpočtů. Uveď rozsah zdroje, ověř národní součty a dolož použitý odhad či rozpětí. Metodika předání a průběžného pushování je v [README](README.md).
+
+| ID a priorita | Rozsah | Stávající vstup pro porovnání |
+| --- | --- | --- |
+| [**m4-force-readiness**](#m4-force-readiness) · P0 | Struktura sil po složkách, skutečné obsazení, výcvik a provozuschopnost. | `armed-forces-1999.json`, `security-2000.json` |
+| [**m4-mobilization**](#m4-mobilization) · P0 | Služební zákony, typy záloh, nástupy a propuštění v dobových souhrnech. | `armed-forces-1999.json`, `security-2000.json` |
+| [**m4-military-support**](#m4-military-support) · P0 | Doprava, servis a zdravotnické zabezpečení v celostátních souhrnech. | `formation-network-2000.json`, `armed-forces-1999.json`, `transport-2000.json` |
+| [**m4-air-defense**](#m4-air-defense) · P0 | Dobové národní souhrny PVO a členění letectva podle rolí. | `security-2000.json`, `10-m4-laboratory.json` |
+| [**m4-naval-readiness**](#m4-naval-readiness) · P0 | Provozní stav plavidel, námořní letectvo, pomocná plavidla a posádky. | `security-2000.json`, oddíl `navalInventories`, a `armed-forces-1999.json` |
+| [**m4-defense-finance**](#m4-defense-finance) · P1 | Skutečné výdaje po složkách, provoz, modernizace a historické dodávky. | `armed-forces-1999.json`, `security-2000.json` |
+| [**m4-conflict-calibration**](#m4-conflict-calibration) · P1 | Ověřovací případy nasazení, personálních ztrát, příměří a obnovy. | `security-2000.json`, `docs/M4.md` |
+
+### m4-force-readiness
+
+Začni Českem, Slovenskem, Německem, Polskem a USA. Po složkách dolož počet útvarů podle velikostní kategorie, rozlišení pěších, mechanizovaných a podpůrných útvarů a tabulkový i skutečný stav. U přechodu mezi strukturami zaznamenej účinnost reorganizace. Nadřazená velitelství a jejich podřízené útvary kontroluj proti dvojímu započtení. Personál slaď s `m4-force-inventories`.
+
+U připravenosti eviduj dostupné dobové souhrny za celou složku, například podíl provozuschopné techniky, průměrné výcvikové hodiny, obsazenost a podíl techniky v údržbě. U každé míry vysvětli čitatele, jmenovatele a dobovou definici. Pro herní skóre 0–100 použij jednotná pravidla v dané složce, srovnávací případy a přiznanou nejistotu. Věk a kvalitu modelu ponech v `m4-equipment-models`.
+
+Příklady klíčů `defense.structure.land.mechanized-formations`, `defense.readiness.air.serviceable-share` a `defense.training.air.hours-per-pilot`.
+
+### m4-mobilization
+
+Začni Českem, Slovenskem, Finskem, Švýcarskem a Izraelem. Dolož právní režim služby a záloh k výchozímu datu, délku služby a data změn. Rozliš registrované, aktuálně vycvičené a povolané zálohy, aktivní službu, pravidelné odvody a dobrovolný nástup. U dobových ročních nebo měsíčních souhrnů zaznamenej zvlášť skutečné nástupy, propuštění a změnu stavu aktivního personálu. Nominální velikost zálohy sama nestačí k odhadu dostupných lidí. Pro herní propojení s ekonomikou uveď dobový počet obyvatel v odpovídající věkové skupině a velikost civilní pracovní síly.
+
+Příklady klíčů `defense.service.term-months`, `defense.reserves.trained-personnel`, `defense.mobilization.callups` a `defense.mobilization.releases`. [Česká Sbírka zákonů](https://e-sbirka.gov.cz/)
+
+### m4-military-support
+
+Začni Českem, Polskem, Německem a Kanadou. Ve veřejných státních nebo složkových souhrnech hledej kategorie přepravní techniky, dostupnou kapacitu dopravního letectva a lodní přepravy, servisní kapacitu a skutečné výdaje na provoz a údržbu. Odděl techniku ve vlastnictví složky, pronajatou přepravu a civilní kapacitu dostupnou podle doložené dohody. U zdravotnické podpory eviduj souhrn kapacity, využití a doložených návratů do služby. Při přepočtu uveď jednotku i období, například počet přepravních prostředků k datu nebo skutečně přepravené osoby a náklad za rok.
+
+Pro herní pohyb podlož obecné kategorie mobility pěchoty, mechanizovaných a podpůrných útvarů dobovým složením a dostupností dopravy. Civilní průchodnost a kapacity uzlů převezmi z `m3-transport`, `m3-port-capacity` a `m3-airport-capacity`. Rozpočtové podklady sdílej s `m4-defense-finance`.
+
+Příklady klíčů `defense.support.transport-aircraft.in-service`, `defense.support.maintenance.expenditure` a `defense.support.medical.treatment-capacity`.
+
+### m4-air-defense
+
+Začni Českem, Slovenskem, Polskem, Švédskem a Japonskem. Pro herní kalibraci dolož veřejné historické souhrny na úrovni státu a složky. U PVO rozliš pozemní systémy podle široké kategorie, jejich doložený počet v činné službě a v rezervě a období zavedení nebo vyřazení. U letectva rozliš stíhací, úderné, průzkumné, dopravní, výcvikové a vrtulníkové jednotky. U víceúčelové techniky započítej tentýž kus do národního součtu jednou a veď samostatné značky rolí. Kód modelu a součet podlož z `m4-equipment-models`, dostupnost techniky z `m4-force-readiness`. Pro případný herní souhrn síly PVO zaznamenej srovnávací případy a rozsah nejistoty.
+
+Příklady klíčů `defense.air-defense.ground-systems.in-service`, `defense.aviation.fighter.in-service` a `defense.aviation.transport.in-service`.
+
+### m4-naval-readiness
+
+Začni Austrálií, Spojeným královstvím, Francií, USA a Japonskem. Ověř roční počty aktivních, opravovaných a rezervních plavidel po třídách. Vedle hladinových bojových lodí, letadlových lodí a ponorek zahrň hlídková plavidla, zásobovací a transportní lodě a námořní letectvo. Eviduj zvlášť posádky a pobřežní podporu. U letecké složky letadlové lodě rozliš běžný dobový stav jednotky, kapacitu a typická zaměření letectva podle veřejných historických souhrnů. Uváděj datum uvedení do služby a vyřazení, aby se nesčítaly rozdílné stavy. U ponorek eviduj třídu, provozní status a druh pohonu odděleně od politického jaderného statusu země. Domovské přístavy převezmi z `m4-military-bases` a státní součet slaď s `m4-force-inventories`.
+
+Příklady klíčů `defense.navy.submarines.active`, `defense.navy.auxiliary-ships.active` a `defense.navy.carrier-air-wing.personnel`. [Historie lodí amerického námořnictva](https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories.html)
+
+### m4-defense-finance
+
+Začni Českem, Slovenskem, Polskem, Jižní Koreou a Spojeným královstvím. Pro roky 1998–2003 zaznamenej schválený rozpočet, skutečné výdaje, změny rozpočtu a členění na složky, personál, výcvik a provoz, údržbu, výzkum a investice. Dodrž původní fiskální rok a měnu. Uveď, kde se liší rozsah započtených penzí, civilních zaměstnanců, polovojenských sil a zahraniční pomoci. U programů modernizace zachyť historické agregované počty převzaté techniky a data zavedení. Rozliš kontrakt, výdaj, skutečnou dodávku a uvedení do služby. Nové záznamy propoj s dobovými inventáři podle modelu a roku.
+
+Příklady klíčů `defense.budget.approved`, `defense.expenditure.operations` a `defense.procurement.deliveries`. [Archiv národních rozpočtů SIPRI](https://www.sipri.org/databases/national-budget-archive) · [Metodika výdajů SIPRI](https://www.sipri.org/databases/milex/sources-and-methods)
+
+### m4-conflict-calibration
+
+Začni případy Etiopie–Eritrea, DR Kongo, Sierra Leone a Angola z let 1999–2003. Vyber souvislá období s veřejným přehledem účastníků, délky bojů, agregovaného nasazení, personálních ztrát a změn kontroly, příměří a obnovy. Vojenské ztráty rozděl na doložené kategorie podle definice zdroje. Rozliš stavy a přírůstky, dolní a horní odhad a dobový údaj od pozdější revize. Ve fázi obnovy dolož veřejné souhrny demobilizace, ošetření a obnovy služeb. Pro civilní ztráty a vysídlení použij `m4-humanitarian`, pro právní podmínky územních změn `m4-agreements`. Účelem dávky je srovnat souhrnné výsledky simulace s doloženým obdobím.
+
+Příklady klíčů `defense.conflict.personnel-losses.reported`, `defense.recovery.demobilized-personnel` a `defense.conflict.active-period.days`. [Datové sady a metodiky UCDP](https://ucdp.uu.se/downloads/)
+
 ## M3 · Historický atlas, měny a doprava
 
 | ID a priorita | Rozsah a konkrétní údaje | Stávající vstup pro porovnání |
@@ -49,22 +127,176 @@ Dávky odevzdávej jako `inbox/m4-military-bases/<batch-id>/packet.json`, např�
 | **m3-flags** · P0/P1 | Začni pěti chybějícími srovnáními výchozí vlajky v [seznamu mezer](targets.tsv). Dolož použitý úřední symbol, období užívání, správu, sporné či paralelní varianty, výnos nebo archivní obraz a práva k vyobrazení. U všech ostatních vlajek ověř právní platnost a vzhled, zejména změny okolo roku 2000. První další subnárodní dávku zaměř na české kraje s jasně doloženou platností k výchozímu datu nebo s pozdějším datem zavedení. | `flag-reference-1999.json`, `flag-artwork-audit-2000.json` a `territorial-flags-2000.json` |
 | **m3-physical** · P1 | [Seznam mezer](targets.tsv) uvádí 4 regiony bez klimatu a 13 bez pokryvu. Pro každý najdi dobovou klasifikaci nebo zdrojový rastr s obdobím, rozlišením, licencí, pokrytím a metodou přiřazení. U ostrůvků zaznamenej, zda zdroj jejich plochu vůbec zachycuje. | `physical-atlas-2000.json` a volitelný vstup GLC2000 popsaný v `docs/M3.md` |
 | **m3-money** · P1 | Pro zbývající mezery dle [seznamu](targets.tsv) ověř skutečný režim kurzu na konci roku 1999, kotvu, měnu úřední a obíhající hotovost, emitenta bankovek a odděleně orgán měnové politiky. Pro Západní Saharu uveď zvlášť doložené příslušnosti a územní rozsah každého dokladu. U pozdějších změn odděl datum úředního přijetí, začátek oběhu nové hotovosti, konec přijímání staré a pevný přepočet účtů. U Východního Timoru dohledávej přesná data pravidel o rupii a skutečný oběh podle oblasti. Případná simulovaná účetní měna má vlastní ID. | `world-2000-profile.json`, `exchange-arrangements-1999.json`, `monetary-authorities-2000.json` a `monetary-calendar-2000.json` |
-| **m3-transport** · P1 | Doplnit měření 1999–2000 pro existující civilní uzly bez pozorování. První dávku zaměř na středoevropská letiště a koridory, druhou na přístavy severní Evropy a poté na chybějící hlavní uzly v dalších regionech. U letišť rozliš cestující, odbavené cestující, pohyby letadel a tuny nákladu. U přístavů odděl tuny, TEU, lodní přístupy a kapacitu. U drah a kanálů potřebujeme dobové spojení, směr, provozní období a vytížení v tunách, cestujících nebo vlacích za jasné období. | `transport-2000.json`, `transport-observations-1999.json`, `airport-traffic-1999.json` a `port-throughput-1999.json` |
-| **m3-opening-statistics** · P1 | Regionální populace, zaměstnanost, důchody a produkce z 1999–2001. Začni českými a slovenskými kraji, poté zeměmi bez regionálních referencí. U sčítání zaznamenej datum a definici obyvatel, součet skupiny a mapování hranic. U ekonomických dat uveď pojmenování ukazatele, běžné či stálé ceny, bázi měny a zda jde o regionální HDP nebo jeho odhad. Pro zaměstnanost a velikost pracovní síly dohledávej výběrová šetření domácností podle bydliště a uveď věkový základ. Dobová ročenka ČSÚ 2002 obsahuje krajské výsledky VŠPS 2001 v tabulkách 4-10 a 4-11 a metodiku na s. 96–98. Pro čisté disponibilní důchody domácností prověř českou tabulku 13710439 (1999–2003), potvrď hranice a dohledávej srovnatelnou slovenskou řadu. Stávající referenční počty mění jen nově doložený rozdíl. | `opening-regional-evidence-2000.json`, `opening-statistics-audit-2000.json`, `regional-population-2000.json` a `regional-output-2000.json` |
+| **m3-transport** · P1 | Doplnit měření 1999–2000 pro existující civilní uzly bez pozorování. První dávku zaměř na středoevropská letiště a koridory, druhou na přístavy severní Evropy a poté na chybějící hlavní uzly v dalších regionech. U letišť rozliš cestující, odbavené cestující, pohyby letadel a tuny nákladu. U přístavů odděl tuny, TEU a lodní přístupy. Výzkum skutečné kapacity veď v navazujících úkolech pro přístavy a letiště. U drah a kanálů potřebujeme dobové spojení, směr, provozní období a vytížení v tunách, cestujících nebo vlacích za jasné období. | `transport-2000.json`, `transport-observations-1999.json`, `airport-traffic-1999.json` a `port-throughput-1999.json` |
+| [**m3-port-capacity**](#m3-port-capacity) · P1 | Projektovaná a provozní kapacita přístavů po druzích nákladu, skutečný výkon a datované změny terminálů. | `transport-2000.json`, `port-throughput-1999.json` |
+| [**m3-airport-capacity**](#m3-airport-capacity) · P1 | Kapacity odbavení cestujících, nákladu a pohybů letadel ve výchozím roce. | `transport-2000.json`, `airport-traffic-1999.json` |
+| **m3-opening-statistics** · P0 | Regionální populace, zaměstnanost, důchody a produkce z 1999–2001. Začni českými a slovenskými kraji, poté zeměmi bez regionálních referencí. U sčítání zaznamenej datum a definici obyvatel, součet skupiny a mapování hranic. U ekonomických dat uveď pojmenování ukazatele, běžné či stálé ceny, bázi měny a zda jde o regionální HDP nebo jeho odhad. Pro zaměstnanost a velikost pracovní síly dohledávej výběrová šetření domácností podle bydliště a uveď věkový základ. Dobová ročenka ČSÚ 2002 obsahuje krajské výsledky VŠPS 2001 v tabulkách 4-10 a 4-11 a metodiku na s. 96–98. Pro čisté disponibilní důchody domácností prověř českou tabulku 13710439 (1999–2003), potvrď hranice a dohledávej srovnatelnou slovenskou řadu. Po první dávce rozšiřuj podle [podrobného zadání](#m3-opening-statistics). Stávající referenční počty mění jen nově doložený rozdíl. | `opening-regional-evidence-2000.json`, `opening-statistics-audit-2000.json`, `regional-population-2000.json` a `regional-output-2000.json` |
 
 Výchozí prameny k M3. [ČÚZK](https://atom.cuzk.gov.cz/) · [Česká Sbírka zákonů](https://e-sbirka.gov.cz/) · [GTAmap a omezení vydání](https://gtamapdata.org/download) · [IMF AREAER 1999](https://www.imf.org/en/publications/annual-report-on-exchange-arrangements-and-exchange-restrictions/issues/2016/12/30/annual-report-on-exchange-arrangements-and-exchange-restrictions-1999-3203) · [Archiv výročních zpráv civilního letectví ICAO](https://www.icao.int/annual-reports-council) · [UNCTAD Review of Maritime Transport 2000](https://unctad.org/publication/review-maritime-transport-2000)
+
+### m3-port-capacity
+
+První dávky připrav pro Rotterdam, Hamburk, Antverpy, Felixstowe a Singapur. Potom pokryj hlavní přístavy po kontinentech a klíčové uzly z civilní dopravní sítě hry. Pro dobový stav kolem 1. ledna 2000 hledej projektovanou a provozně dostupnou roční kapacitu po terminálech. Rozliš kontejnery v TEU, sypký a kapalný náklad v tunách, vozidla nebo přepravní jednotky Ro-Ro a cestující trajektů. Vedle kapacity ulož skutečnou roční překládku, případnou měsíční špičku a období provozu či rozšíření terminálu.
+
+Na portovní součet navazuj jen nepřekrývajícími se terminály. Zaznamenej sdílenou kapacitu víceúčelového terminálu a odliš překládku od místního dovozu a vývozu. Porovnej stejnou jednotku, období a hranici přístavu. U duplicitních identifikátorů jednoho přístavu přidej odkaz na společný záznam. Pokud znáš jen překládku, nejvyšší doložený výkon použij jako dolní mez odhadu kapacity. Dolož, zda další odhad vychází z provozních hodin, počtu terminálů nebo srovnatelného uzlu.
+
+Příklady klíčů `transport.port.containers.capacity.design`, `transport.port.liquid-bulk.capacity.operational` a `transport.port.containers.throughput`. První prameny jsou výroční zprávy přístavních správ a dobové přehledy překládky. [UNCTAD, Review of Maritime Transport 2000](https://unctad.org/publication/review-maritime-transport-2000)
+
+### m3-airport-capacity
+
+První dávky připrav pro Prahu–Ruzyni, Varšavu–Okęcie, Frankfurt, Naritu a Singapur–Changi. Potom pokryj vnitrostátní a mezinárodní uzly hry po regionech. Hledej nominální a provozně dostupnou kapacitu terminálů v cestujících za rok, nákladní kapacitu v tunách za rok a případně zveřejněnou hodinovou kapacitu pohybů letadel. Samostatně zapiš skutečné počty cestujících, pohybů a nákladu za stejné období. Uveď sezónní špičky, pokud jsou doložené, a datuj nové terminály, dráhy nebo změny deklarované kapacity.
+
+Rozliš kapacitu dráhy, terminálu a odbavení nákladu. U skutečných statistik popiš, zda zahrnují tranzit, přestupy, poštu nebo nestandardně vymezený provoz. Nominální výkon uzlu odhaduj z doložených parametrů ve srovnatelném období a uveď, která část letiště jej omezuje. Pokud je veřejně doložen pouze provoz, eviduj jej jako provoz a pro kapacitu uveď doložitelnou mez.
+
+Příklady klíčů `transport.airport.passengers.capacity.operational`, `transport.airport.cargo.capacity.design` a `transport.airport.movements.peak-hour`. Výchozí prameny jsou archivy provozovatelů a dobové přehledy civilního letectví. [Výroční zprávy ICAO](https://www.icao.int/annual-reports-council)
+
+Dávky pro obě kategorie ukládej pod vlastní `task-id` se subjektem `transport-site` a přesným ID z `transport-2000.json`. Pozdější změny veď pod datem uvedení do provozu. Po každé dávce aktualizuj [stav](PROGRESS.tsv) a pushni ji podle [README](README.md).
 
 ## M1, M2 a M5 · Kalibrace a vstupy pro další etapy
 
 | ID a priorita | Rozsah a konkrétní údaje | Stávající vstup pro porovnání |
 | --- | --- | --- |
-| **m1-work-services** · P1 | Pro 1999–2001 pracovní síla, zaměstnanost a odpracované hodiny po sektorech, mzdy v dobové měně, financování a kapacity škol a zdravotnictví, jízdné a jednotka přepravního výkonu. Začni zeměmi se zdroji na úrovni ADM1. Pokaždé uveď populaci v jmenovateli, přepočet měny, roční/měsíční periodu, skutečnost versus nominální kapacitu a pokrytí. | `data/scenarios/00-world.json`, `opening-statistics-audit-2000.json` a `docs/DATA.md` |
+| **m1-work-services** · P1 | Pro 1999–2001 pracovní síla, zaměstnanost a odpracované hodiny po sektorech, mzdy v dobové měně, financování a kapacity škol a zdravotnictví, jízdné a jednotka přepravního výkonu. Začni Českem a Slovenskem, potom doplň další země se zdroji na úrovni ADM1. U škol eviduj kapacitu míst, zápisy a učitele. U zdravotnictví lůžka, zdravotníky, skutečné využití a úhrady. U bydlení přidej počet obydlených a volných bytů, nájmy a přetíženost, u vody a kanalizace podíl připojených domácností. Uveď populaci v jmenovateli, rozlišení kapacity a využití a metodiku výdajů. Na regionální pracovní sílu navaž přes `m3-opening-statistics` a na bydlení v migračních koridorech přes `m5-demography-migration`. | `data/scenarios/00-world.json`, `opening-statistics-audit-2000.json` a `docs/DATA.md` |
 | **m2-elections** · P1 | První doložené volby po začátku scénáře a předchozí volby, tehdejší zákon, komora a délka mandátu, typ mandátu, obvody, hlasy, účast, mandáty, kolo a datum nástupu. Začni zeměmi se schématy označenými `estimate` a s chybějícím `termSource` nebo `electionSource`. Ověř v celém scénáři i záznamy mimo rozšiřující katalog. Podklady pro koaliční a toleranční dohody potřebují strany, volební kontext a data účinnosti, změny nebo zániku. | `competitive-calendars.json`, `competitive-ballots.json`, `assemblies-2000*.json` a `elections-2000.json` |
+| [**m2-party-platforms**](#m2-party-platforms) · P1 | Všech 200 zemí a správních celků World 2000. Dobově platné skóre 0–100 pro dvanáct politických os každé strany a samostatná ochota podpořit válku. [Evidence pokrytí](party-platforms-coverage.tsv). | `assemblies-2000*.json`, `competitive-ballots.json`, `political-affiliations-2000.json` |
 | **m2-institutions-safety** · P1 | Dolož právní mandát vlády a parlamentní kontrolu ve výchozím roce pro konkrétní státy chybějící v katalogu institucionální evidence. Přidej dobové veřejné statistiky národní nebo ADM1 o evidovaných deliktech, podílu oznámení ze šetření, vyřízených případech, čekání u soudů a ukazatelích důvěry. Samostatně zapiš celkový výskyt ze šetření a policejní evidenci. | `institution-evidence-1999.json` a `docs/M2.md` |
 | **m5-demography-migration** · P2 | Pro 1995–2005 získat roční věkovou strukturu, věkově specifickou plodnost a úmrtnost a migrační toky mezi srovnatelnými územími. Zapiš směr, datum, druh přesunu, počet osob a případné pokrytí návratů. Čistou migraci, přistěhování, vystěhování a stav obyvatel v zahraničí eviduj samostatnými ukazateli. Pro první kalibraci zpracuj česko-německou vazbu v letech 1999–2001, včetně kapacity volného bydlení, přeshraničního přijetí a dat změn pravidel. Podrobnosti jsou v [první rešeršní dávce](inbox/m5-demography-migration/czech-german-corridor/packet.json). | `vital-rates-2000.json`, `regional-population-2000.json` a `docs/SPECIFICATION.md` |
-| **m5-real-economy** · P2 | Pro 1999–2003 připrav R&D výdaje, čas a měřítko zavádění technologie, měsíční pobyty a sezónnost, přístupy k dopravě a tarifům, historické výnosy a spotřebu plodin, zásoby, vodní odběry, civilní obchod s energiemi a surovinami. Uveď konkrétní komoditu či službu, jednotku, měsíční nebo roční rozsah, pokrytí a typ pozorování. Pro první kalibraci použij souvislou sadu zemí, například Česko, Německo a Norsko. | `data/scenarios/00-world.json`, existující testovací scénáře a `docs/SPECIFICATION.md` |
+| **m5-real-economy** · P2 | Pro 1999–2003 připrav výdaje na výzkum a vývoj, čas a měřítko zavádění technologie, měsíční pobyty a sezónnost cestovního ruchu, přístup k dopravě a vodní odběry podle odvětví. Pro plodiny, energii, suroviny a obchod využij navazující úkoly v oddílu [Vstupy pro další etapy](#vstupy-pro-další-etapy). Uveď konkrétní komoditu či službu, jednotku, měsíční nebo roční rozsah, pokrytí a typ pozorování. Pro první kalibraci použij souvislou sadu zemí, například Česko, Německo a Norsko. | `data/scenarios/00-world.json`, existující testovací scénáře a `docs/SPECIFICATION.md` |
 | **m5-finance-events** · P2 | Pro dobové finanční a další krize zajisti výchozí a následný údaj. U financí hledej úvěry, sazby, dluh, rezervy a vnější financování se shodnými definicemi. Pro český bankovní sektor navazuj na rozvahu z let 1999–2000. Doplň měsíční úvěrové toky, odpisy a přesuny pohledávek a jednotný základ nesplácených úvěrů. U IPB navazuj na známé čerpání obou úvěrů a roční platby. Dohledávej splatnost a splátky jistiny, výši úroků, čisté výběry vkladů, protistrany převodů, financování ČKA/KOB a pozdější inkaso z postoupených aktiv. Zachovej oddělené stavy záruk, úvěry, pořízení aktiv a čisté fiskální náklady. Pro další země dohledávej celková a likvidní aktiva, úvěry včetně nesplácených, klientské vklady, ostatní financování, účetní kapitál a sazby při shodném pokrytí institucí. Pro sdílenou měnovou politiku zahrň srovnatelné členy eurozóny. U katastrof a občanských událostí z katalogu vyber doložitelné příklady s datem, územím, délkou, výchozí hodnotou, dopadem, intervalem nejistoty a dobou návratu k výchozímu stavu. Pravděpodobnost hledej jako četnost u srovnatelné populace nebo období s uvedenou velikostí vzorku. | `events.cs.json`, `data/fixtures/reference-scenarios.cs.json` a `docs/SPECIFICATION.md` |
 
 Výchozí prameny ke kalibraci. [IPU Parline](https://data.ipu.org/data-explorer/) · [International IDEA](https://www.idea.int/data-tools/data/electoral-system-design-database) · [ILOSTAT](https://ilostat.ilo.org/data/) · [World Bank WDI](https://datacatalog.worldbank.org/search/dataset/0037712/world-development-indicators) · [WHO Data](https://data.who.int/) · [FAOSTAT](https://www.fao.org/faostat/) · [AQUASTAT](https://www.fao.org/aquastat/en/)
+
+### m2-party-platforms
+
+Pokryj **všech 200 zemí a správních celků scénáře World 2000** podle [evidence pokrytí](party-platforms-coverage.tsv), která vychází přímo ze [seznamu zemí scénáře](../scenarios/00-world.json). Zpracuj každou skutečnou politickou stranu ve vládě, opozici, zastupitelských sborech a na herních kandidátkách včetně menších stran. Po počátečních sněmovnách Česka a Slovenska dokonči zbývající piloty v pořadí uvedeném v evidenci a pak všemi zbývajícími zeměmi. Podrobnější pilotní zadání jsou v [targets.tsv](targets.tsv). Pro stav k 1. lednu 2000 vycházej z programu a dokladů platných v té době. Strany, které vznikly až po startu, zařaď od první doložené účasti ve hře a další významné změny zpracuj s novým datem. Volební koalice může mít vlastní společný profil, pokud je doložený její společný postoj. Souhrnné položky typu „ostatní“ nebo „nezávislí“ označ v evidenci jako agregáty.
+
+Zahrň i samostatné správní celky bez vlastní sněmovny nebo s jiným dobovým politickým statusem. U vazby na parlament jiné země uveď dobovou příslušnost, platnost a odkaz na příslušný stranický profil. U doložené absence politických stran zaznamenej nulu v počtu stran, období a zdroj. Chybějící katalog ani chybějící pramen nepovažuj za doloženou absenci. Pokud ve zdrojích strany existují, ale herní registr je ještě neobsahuje, eviduj dobové názvy a mezeru v přiřazení.
+
+#### Politické osy stran
+
+Pro každou stranu vyplň všech dvanáct os podle škály ze [specifikace](../../docs/SPECIFICATION.md#411-politický-profil-země-a-regionů). Hodnoť, jaké uspořádání strana prosazovala. Program, doložené hlasování strany a skutečný stav institucí eviduj samostatně. Na společné škále používej body 0, 25, 50, 75 a 100 jako srovnávací kotvy. Uváděj celé číslo nebo interval odpovídající síle důkazů.
+
+| Osa | Klíč ukazatele | 0 | 100 |
+| --- | --- | --- | --- |
+| Politická soutěž | `politics.party.axis.competition` | Uzavřený přístup k moci | Otevřená soutěž s možností vystřídat vládu |
+| Omezení výkonné moci | `politics.party.axis.executive-checks` | Exekutiva bez účinného dohledu | Vymahatelná kontrola nezávislými institucemi |
+| Občanské svobody | `politics.party.axis.civil-liberties` | Potlačování projevu, sdružování a soukromí | Široká a vymahatelná ochrana těchto svobod |
+| Ekonomická svoboda | `politics.party.axis.economic-freedom` | Silná omezení podnikání a směny | Otevřený vstup, volba a předvídatelná pravidla |
+| Společenský progresivismus | `politics.party.axis.social-progress` | Důraz na zachování tradičních norem | Široká podpora změn a osobních voleb |
+| Decentralizace | `politics.party.axis.decentralization` | Rozhodování soustředěné v centru | Většina pravomocí a zdrojů na místní úrovni |
+| Přímá účast | `politics.party.axis.direct-participation` | Rozhodují výhradně zástupci nebo úzké vedení | Běžné závazné přímé rozhodování |
+| Sekularita institucí | `politics.party.axis.secularity` | Konečné slovo mají náboženské autority | Veřejná moc je nezávislá na vyznání |
+| Tržní koordinace | `politics.party.axis.market-coordination` | Výrobu a příděly určuje plán | Výrobu a distribuci řídí převážně trh |
+| Přerozdělování | `politics.party.axis.redistribution` | Malé přesuny společných zdrojů | Rozsáhlé přesuny přes daně, transfery nebo společné fondy |
+| Civilní kontrola armády | `politics.party.axis.civilian-control` | Armádní vedení má poslední slovo v civilních věcech | Civilní autority řídí mandát, rozpočet i jmenování |
+| Otevřenost vůči zahraničí | `politics.party.axis.international-openness` | Silné omezení zahraničních vazeb | Široká spolupráce, obchod a pohyb osob |
+
+U ekonomické svobody ulož také pět složek pod klíči `politics.party.economic.business-entry`, `contracts`, `trade`, `property-rights` a `choice` se stejnou předponou. V herní metodice souhrn odpovídá průměru těchto složek. U progresivismu ulož čtyři složky pod `politics.party.social.family-choices`, `gender-roles`, `personal-choices` a `social-change` se stejnou předponou. Souhrn vypočti jejich průměrem. U neúplných složek popiš, zda a jak lze souhrn ještě obhájit. Tržní koordinaci, přerozdělování a ekonomickou svobodu vyhodnocuj každou zvlášť.
+
+#### Ochota připustit válku
+
+Pod klíčem `politics.party.war-willingness` uveď odhad 0–100 pro ochotu strany podpořit použití ozbrojených sil mimo bezprostřední obranu vlastního území. Hodnota 0 vyjadřuje soustavné odmítání, 25 připuštění jen za mimořádných podmínek, 50 posuzování případ od případu, 75 pravidelnou podporu ve více takových situacích a 100 soustavné prosazování i z vlastní iniciativy. Skóre je herní parametr odvozený z doložených postojů.
+
+V podkladech samostatně rozliš obranu vlastního území, kolektivní obranu spojence, mírovou misi, zahraniční bojové nasazení a podporu zahájení konfliktu. U hlasování dolož přesný předmět mandátu, datum, stanovisko klubu, počty pro a proti a významná zdržení nebo chybějící údaje. Odliš postoj strany od postoje jednotlivého představitele a od rozhodnutí koaliční vlády. Vojenské výdaje nebo jedno zahraniční hlasování samy o sobě nedokládají obecnou ochotu válčit. Pro případný rozpor mezi programem a hlasováním ulož oba podklady a vysvětli, jak ovlivnily skóre.
+
+#### Formát a předání
+
+- Použij `inbox/m2-party-platforms/<batch-id>/packet.json`. Identitu hledej v `assemblies-2000.json`, `assemblies-2000-supplement.json`, `competitive-ballots.json` a `political-affiliations-2000.json`. Slaď dobové názvy, volební koalice, přejmenování a případné odlišné kódy pro tentýž subjekt v jednotlivých katalozích. Novému nebo nejistému přiřazení uveď detaily v `notes`.
+- Pro jednu stranu a období spoj záznamy společným `record_set`, například `cze-cz2-platform-2000-01-01`. Použij existující typ subjektu `other` se složeným identifikátorem vlády a herní strany, například `CZE/CZ2`, a dobovým názvem ve `source_label`. Pro každý ukazatel vytvoř samostatný záznam s jednotkou `score-0-100`. U historických dokladů uveď zdroj, verzi, lokátor a období platnosti.
+- Odvozená skóre ulož jako `qualified-estimate`, popřípadě `published-estimate`, pokud přebíráš kompatibilní existující odhad. Uveď převod původní škály, srovnávací kotvy, předpoklady, důvěru a obhajitelný interval. Publikovaný podíl tématu v programu nebo stranická rodina jsou jen jedním podkladem. U mezer udělej nejpřesnější obhajitelný kvalifikovaný odhad. Pokud nestačí ani k tomu, zapiš osu jako `unresolved` s hodnotou `null`. Skóre 50 používej pro doložený střed či podmíněnou pozici.
+- Po dávce vyplň u dotčených zemí stav, odkazy na dávky, počet identifikovaných a zpracovaných stran a zbývající mezery v [evidenci pokrytí](party-platforms-coverage.tsv). Uveď, které strany a období zbývají, případně jaké prameny jsi prověřil bez obhajitelného výsledku. Zpracovanou stranu započítej až po vyhodnocení všech 12 os, jejich dílčích složek a ochoty připustit válku v relevantních obdobích. Nedohledané hodnoty označ výslovně.
+- Úkol označ jako `ready`, až bude v evidenci vyhodnoceno všech 200 zemí a správních celků a u žádné nezůstane neprověřený seznam stran nebo období. Souhrn pokrytí a seznam zbývajících nejistot zaznamenej do [PROGRESS.tsv](PROGRESS.tsv). Po každé dávce evidenci a podklady commituj a pushuj podle [společného zadání](README.md).
+
+Začni dobovými programy, oficiálními usneseními a volebními dokumenty stran, parlamentními hlasováními a koaličními dohodami. Pro srovnání použij odborné databáze s dokumentovanými škálami a pokrytím. [Manifesto Project](https://manifestoproject.wzb.eu/information/documents/corpus) · [Metodika CHES 1999–2019](https://www.chesdata.eu/s/1999-2019_CHES_codebook.pdf) · [Poslanecká sněmovna 1998–2002](https://www.psp.cz/eknih/1998ps/index.htm) · [Archiv britského parlamentu](https://www.parliament.uk/commons-hansard/)
+
+## Vstupy pro další etapy
+
+Cílem je pokrýt celý scénář **World 2000** v rozsahu dostupných dat. Začni piloty z [targets.tsv](targets.tsv), potom rozšiřuj pokrytí po státech a ucelených skupinách. Pro výchozí účty použij roky 1999–2000 a pro ověření změn přidej dostupné sousední roky. U regionální dávky uveď počet pokrytých herních regionů a očekávaný počet v dané zemi. U komoditních a diplomatických dávek vypiš pokryté komodity, státy nebo dvojice. Po každé dávce aktualizuj [stav](PROGRESS.tsv) a změny commituj a pushni podle [společného zadání](README.md). Pokud údaj po prověření pramenů chybí, vypracuj co nejpřesnější obhajitelný odhad s postupem a rozpětím. Doloženou nulu, publikovaný odhad a chybějící údaj eviduj samostatně.
+
+| ID a priorita | Rozsah | Stávající vstup pro porovnání |
+| --- | --- | --- |
+| [**m3-opening-statistics**](#m3-opening-statistics) · P0 | Regionální HDP, zaměstnanost, populace a příjmy. | `regional-output-2000.json`, `opening-regional-evidence-2000.json`, `opening-statistics-audit-2000.json` |
+| [**m3-regional-wellbeing**](#m3-regional-wellbeing) · P0 | Dobová spokojenost se životem a podklady pro regionální odhady. | `life-satisfaction-2000.json`, `opening-statistics-audit-2000.json` |
+| [**m4-bilateral-relations**](#m4-bilateral-relations) · P0 | Výchozí směrové diplomatické vztahy, smlouvy a změny po startu. | `security-2000.json`, `organizations-2000.json` |
+| [**m5-strategic-resources**](#m5-strategic-resources) · P0 | Zásoby nerostů, těžba, zpracování a civilní závislost. | `00-world.json`, `physical-atlas-2000.json` |
+| [**m5-food-balances**](#m5-food-balances) · P0 | Sklizeň, spotřeba, skladové zásoby, ceny a obchod s potravinami. | `00-world.json`, `10-m4-laboratory.json` |
+| [**m5-energy-balances**](#m5-energy-balances) · P0 | Státní bilance, energetický mix, spotřeba, skladové zásoby a přeshraniční toky. | `00-world.json`, `transport-2000.json` |
+| [**m5-energy-regional**](#m5-energy-regional) · P0 | Rozložení výroby, výkonu, spotřeby a skladovací kapacity po herních regionech. | `00-world.json`, `physical-atlas-2000.json` |
+| [**m5-sector-accounts**](#m5-sector-accounts) · P1 | Odvětvové účty a závislost výroby na vstupních dodávkách. | `regional-output-2000.json`, `00-world.json`, `docs/SPECIFICATION.md` |
+| [**m5-bilateral-trade**](#m5-bilateral-trade) · P1 | Směrový obchod po komoditách, obchodní náklady a civilní logistika. | `transport-2000.json`, `security-2000.json`, `00-world.json` |
+
+### m3-opening-statistics
+
+Česko a Slovensko už mají zapojené podíly regionálního HDP. Doplň k nim pracovní sílu ve výchozích letech a disponibilní příjem domácností. Pro HDP rozšiř pokrytí nejprve na Německo, Polsko a Japonsko, potom na další země. Cílem je mít za každou zemi společnou sadu regionů a kontrolní národní agregát.
+
+- Dohledávej celkový HDP nebo hrubou přidanou hodnotu, HDP na obyvatele, sektory, populaci, pracovní sílu, zaměstnané a nezaměstnané osoby, aktivitní míru a disponibilní příjem nebo reálné mzdy. Uchovej původní měnu a cenový rok. Odděl nominální hodnoty, stálé ceny a paritu kupní síly, údaje podle bydliště a podle pracoviště i různé věkové jmenovatele.
+- Uveď mapování dobového statistického území na herní region. U podílů HDP ověř součet proti státu a vysvětli případnou mimoregionální produkci. Zaměstnanost pro výchozí herní ukazatel odvozuj z počtu zaměstnaných a pracovní síly podle stejné definice. Sazby porovnávej podle odpovídajících vah. Při chybějícím regionálním HDP zkus odhad z dobové struktury zaměstnanosti a odvětvové produktivity a dolož, jak se podíly vážou na národní součet.
+
+Příklady klíčů `economy.gdp.total`, `labor.force.resident`, `labor.employed.resident` a `households.disposable-income`. Výchozí prameny jsou regionální účty a národní výběrová šetření pracovních sil. [Regionální účty Eurostatu](https://ec.europa.eu/eurostat/en/web/national-accounts/methodology/european-accounts/regional-accounts) · [ILOSTAT](https://ilostat.ilo.org/data/)
+
+### m3-regional-wellbeing
+
+Začni dobovými šetřeními v Česku, Slovensku a Německu a prověř regionální rozlišení v Japonsku. Preferuj zjištění z let 1999–2001. Okolní roky použij s uvedením času sběru a zdůvodněním případného odhadu pro rok 2000. Dolož původní otázku nebo číslo proměnné, škálu a její směr, reprezentativní územní úroveň, velikost dílčího vzorku, použité váhy a známou nejistotu. Rozliš spokojenost se životem, důvěru ve stát a podporu vlády.
+
+Jestliže šetření pokrývá jen stát nebo má malý regionální vzorek, hledej nezávislá dobová měření o reálných příjmech, nezaměstnanosti, dostupnosti bydlení a veřejných služeb. Kvalifikovaný odhad otestuj na zemi či regionech s přímým šetřením. Popiš převod na herní škálu, použité regionální odchylky a vazbu na národní průměr. Pokud jsou podklady slabé, zachovej nejistotu místo uměle přesných rozdílů.
+
+Příklady klíčů `wellbeing.life-satisfaction.mean`, `wellbeing.life-satisfaction.sample-size` a `wellbeing.life-satisfaction.game-score`. [EVS 1999](https://europeanvaluesstudy.eu/surveys/surveys-evs/survey-1999/) · [WVS Wave 4](https://www.worldvaluessurvey.org/AJDocumentationSmpl.jsp?CndWAVE=4)
+
+### m4-bilateral-relations
+
+Jako první zpracuj dvojice Česko–Slovensko, Česko–Německo, Rusko–Ukrajina a Etiopie–Eritrea. Potom pokryj sousedy, klíčové partnery, státy ve sporu a ostatní dvojice s dohledatelnými vztahy. Výchozí stav ověř k 1. 1. 2000 a navazující změny veď samostatně od jejich účinnosti. U případů obsažených v `m4-agreements`, `m4-wto` nebo `m4-sanctions-aid` odkazuj na již dohledané záznamy.
+
+- Zapiš uznání a zastoupení, stav styků, smluvní závazky, záruky, existující spory, sankce, pomoc a významné změny postojů. Uveď protistranu, směr, datum a pramen. U smluv rozliš podpis, ratifikaci, účinnost a případný konec.
+- Ulož směr A → B a B → A samostatně pod společným `record_set` pro dvojici a období. Pokud evidence umožní navrhnout výchozí vztah na herní škále −100 až +100, zdůvodni hodnotu a srovnej ji s doloženým případem spolupráce, běžných vztahů, sporu a ozbrojeného konfliktu. Zastoupení samo neurčuje skóre. U nejasných dvojic zaznamenej míru nejistoty. Nula v herním skóre vyžaduje obhajitelný neutrální výchozí stav.
+
+Příklady klíčů `diplomacy.representation.level`, `diplomacy.recognition.status` a `diplomacy.relationship.game-score`. Právní skutečnosti ověř v dobových smlouvách a vládních záznamech. [Diplomatic Exchange](https://correlatesofwar.org/data-sets/diplomatic-exchange/) · [Archiv smluv OSN](https://treaties.un.org/)
+
+### m5-strategic-resources
+
+Začni ropou, zemním plynem, uhlím, železnou rudou, mědí, bauxitem a fosfáty. Doplň nikl, kobalt, lithium a vzácné zeminy podle tehdejší výroby a využití. První dávky zpracuj po komoditě pro vybrané státy z `targets.tsv`, potom pokryj hlavní producenty a dovozce na všech kontinentech. V rámci státu přiřaď dobovou těžbu k herním regionům v rozsahu, který dokládají zdroje.
+
+- Zapiš známé vytěžitelné zásoby k rozhodnému datu, širší geologické zdroje, skladové zásoby, skutečnou těžbu za období a roční kapacitu jako samostatné ukazatele. Uveď přesnou kategorii zásob, jednotku a v případě rud rozdíl mezi množstvím rudy a obsaženého kovu.
+- Doplň hlavní zpracování, domácí využití a obchod se surovým i zpracovaným produktem. Obchodní toky slaď s `m5-bilateral-trade`. U regionálního rozpisu ponech případný státní zbytek nepřiřazený a popiš srovnání s národním součtem. Pozdější změny klasifikace nebo komerčně vytěžitelných zásob datuj samostatně.
+
+Příklady klíčů `resources.copper.reserves.recoverable`, `resources.copper.mine-output` a `resources.copper.refining-capacity`. [BGS, archiv světových nerostných statistik](https://www.bgs.ac.uk/mineralsuk/statistics/world-mineral-statistics/world-mineral-statistics-archive/) · [USGS, statistické přehledy](https://www.usgs.gov/centers/national-minerals-information-center/statistical-summary) · [Energetické statistiky OSN](https://unstats.un.org/unsd/energystats/data/)
+
+### m5-food-balances
+
+První dávky připrav pro Česko a Slovensko a pro významné producenty a dovozce podle seznamu pilotů. Začni pšenicí, rýží a kukuřicí. Potom doplň brambory a další kořenové plodiny, olejniny, luštěniny, cukr, živočišné produkty a ryby podle významu pro danou zemi. Priority určuj podle dobového podílu na stravě, produkci nebo dovozu.
+
+- U sklizně hledej plochu, výnos, skutečnou produkci, hlavní pěstitelské regiony a měsíce sklizně. U bilancí doplň počáteční a konečné zásoby, dovoz a vývoz, potraviny pro přímou spotřebu, krmivo, osivo, zpracování, ztráty a doložené ceny. Kde lze, odděl státní a komerční zásoby.
+- Uveď kalendářní nebo hospodářský rok, jednotky a převody, například z neloupané na mletou rýži. Ověř, že výroba plus dovoz a úbytek zásob odpovídají vývozu a uvedeným způsobům domácího užití. Rozdíl eviduj samostatně. Rozliš dostupnost potravin na obyvatele od skutečné spotřeby domácností a počasí, výpadky nebo omezení obchodu od výchozího průměru.
+
+Příklady klíčů `food.wheat.harvest-tonnes`, `food.wheat.stock.opening` a `food.wheat.use.food`. [FAOSTAT, produkce a historické potravinové bilance](https://faostat.fao.org/faostat/)
+
+### m5-energy-balances
+
+Začni Česko–Slovenskem a dvojicemi Německo–Polsko a Norsko–Švédsko. Dolož výrobu a instalovaný výkon podle zdroje, spotřebu domácností a průmyslu, ztráty, zásoby paliv a čisté i hrubé toky elektřiny a paliv. Rozliš MW výkonu, GWh vyrobené nebo dodané energie a paliva v původních jednotkách. Pro porovnání paliv přidej výhřevnost a metodiku převodu. U civilních propojení uveď směr, dobovou nominální kapacitu a odděleně skutečně využitý tok. Doplň zdrojem doložené sezónní profily a výpadky pro kalibraci. Rozliš domácí výrobu, dovozní závislost, zásobu na začátku a na konci období a sezónní změny. Hledej časově srovnatelné bilance elektřiny a dálkového tepla i paliv pro transformaci. Těžbu a ložiskové zásoby převezmi z `m5-strategic-resources` a regionální kapacity z `m5-energy-regional`.
+
+Příklady klíčů `energy.electricity.generation.net`, `energy.electricity.installed-capacity` a `energy.electricity.flow.import`. [Energetické statistiky OSN](https://unstats.un.org/unsd/energystats/data/) · [Datový prohlížeč IEA](https://www.iea.org/data-and-statistics/data-tools/energy-statistics-data-browser)
+
+### m5-energy-regional
+
+Připrav regionální energetické profily pro Česko, Slovensko, Německo, Polsko, Norsko a Japonsko. Rozšiřuj podle dobových státních a regionálních ročenek na ostatní země. Začni stavem kapacit k 1. lednu 2000 a výrobou a spotřebou za roky 1999–2001. Uveď pokrytí herních regionů a národní kontrolní součet po zdrojích. U oblastí bez podrobné bilance rozliš doložený stav a odhadnuté rozdělení národního součtu.
+
+- Pro každý region dohledávej instalovaný a dostupný elektrický výkon podle zdroje, skutečnou hrubou a čistou výrobu, spotřebu podle odvětví, dálkové teplo, vytížení zdrojů a doložené sezónní profily. U změn kapacit uveď datum uvedení do provozu či odstavení. Odděl elektrický a tepelný výkon, výrobu a dodávku do sítě.
+- Pro civilní palivovou infrastrukturu dolož regionální souhrny rafinace, skladovací kapacity paliv a jejich skutečné zásoby, kapacitu zásobníků zemního plynu a přečerpávacích elektráren. Uváděj stav zásob nebo energii v zásobníku odděleně od výkonu nebo maximálního toku. Potrubní a elektrické toky a doložené smluvní výměny propoj s `m5-energy-balances`, dobovou těžbu se `m5-strategic-resources`.
+- Pro herní výchozí kalibraci dolož tam, kde to statistiky umožní, podíl dovozu na spotřebě, odlišnou spotřebu průmyslu a domácností, ztráty a doložené změny po dobových výpadcích. Rozliš roční průměr a doloženou měsíční špičku. U agregace překrývajících se regionů nebo provozovatelů uveď způsob odstranění součtových duplicit.
+
+Příklady klíčů `energy.region.electricity.capacity.installed`, `energy.region.electricity.generation.net`, `energy.region.gas.storage.working-volume` a `energy.region.electricity.consumption.industry`. [Energetické statistiky OSN](https://unstats.un.org/unsd/energystats/data/) · [Datový prohlížeč IEA](https://www.iea.org/data-and-statistics/data-tools/energy-statistics-data-browser)
+
+### m5-sector-accounts
+
+Pro Česko, Německo a Japonsko připrav tabulky dodávek a užití nebo vstupů a výstupů s referencí co nejblíže roku 2000. Dolož podíly hrubé přidané hodnoty, zaměstnanosti, mezd, mezispotřeby, fixních investic a dovezených vstupů pro zemědělství, těžbu, energetiku, zpracovatelský průmysl, stavebnictví a služby. Uveď původní odvětvové členění a převod do herních skupin. Odděl domácí od dovozních vstupů, produkci od přidané hodnoty a základní ceny od cen kupujících. Regionální rozložení opři o dobové účty nebo zdůvodněné podíly zaměstnanosti a produktivity. Součty srovnej s `m3-opening-statistics`.
+
+Příklady klíčů `economy.sector.manufacturing.gva`, `economy.sector.manufacturing.imported-input-share` a `economy.sector.manufacturing.fixed-investment`. [Odvětvové tabulky OECD](https://www.oecd.org/en/data/datasets/input-output-tables.html)
+
+### m5-bilateral-trade
+
+Začni trasami Česko–Německo, Česko–Slovensko, USA–Kanada a Čína–Japonsko. Sestav roční směrové matice za 1999–2001, u hlavních komodit podle dostupnosti měsíční. Uveď vykazující stát, partnera, původ nebo poslední zemi odeslání, směr, komoditní kód a verzi HS nebo SITC, hmotnost, hodnotu a měnu. U dovozu a vývozu zaznamenej základ ocenění CIF nebo FOB, reexport, vykázané a zrcadlové toky. Při rozdílu mezi protistranami zachovej obě pozorování.
+
+Doplň dobové efektivní clo, dopravu, časy přepravy a kapacity civilních koridorů, pokud jsou doložené. Využij podklady z `m3-transport`; pro změny sazeb a omezení navazuj na `m4-wto` a `m4-sanctions-aid`. Trasu uloženou jen jako dohad eviduj s odpovídající nejistotou. Národní komoditní součty slaď s `m5-food-balances`, `m5-strategic-resources` a `m5-energy-balances`.
+
+Příklady klíčů `trade.goods.import.value`, `trade.goods.export.net-weight` a `trade.goods.tariff.effective-rate`. Pro zopakování výběru dat uveď filtry státu, partnera, produktu a období. [UN Comtrade](https://comtradeplus.un.org/) · [IMF, směrový obchod se zbožím](https://data.imf.org/Datasets/IMTS)
 
 Milníky ověření, vydání a hostování sleduje [plán projektu](../../docs/STATUS.md). Historické podklady využívají společný postup rešerše a integrace.

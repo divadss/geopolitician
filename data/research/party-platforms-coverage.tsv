@@ -1,0 +1,201 @@
+subject_id	subject_name	status	updated_on	batches	parties_in_scope	parties_reviewed	remaining
+CZE	Czechia	open	2026-12-10	-	-	0	První vlna. Ověřit seznam dobových stran, pokrytí os a časově platné změny podle targets.tsv.
+SVK	Slovakia	open	2026-12-10	-	-	0	První vlna. Ověřit seznam dobových stran, pokrytí os a časově platné změny podle targets.tsv.
+DEU	Germany	open	2026-12-10	-	-	0	První vlna. Ověřit seznam dobových stran, pokrytí os a časově platné změny podle targets.tsv.
+POL	Poland	open	2026-12-10	-	-	0	První vlna. Ověřit seznam dobových stran, pokrytí os a časově platné změny podle targets.tsv.
+GBR	United Kingdom	open	2026-12-10	-	-	0	První vlna. Ověřit seznam dobových stran, pokrytí os a časově platné změny podle targets.tsv.
+USA	United States of America	open	2026-12-10	-	-	0	První vlna. Ověřit seznam dobových stran, pokrytí os a časově platné změny podle targets.tsv.
+JPN	Japan	open	2026-12-10	-	-	0	První vlna. Ověřit seznam dobových stran, pokrytí os a časově platné změny podle targets.tsv.
+ZAF	South Africa	open	2026-12-10	-	-	0	První vlna. Ověřit seznam dobových stran, pokrytí os a časově platné změny podle targets.tsv.
+BRA	Brazil	open	2026-12-10	-	-	0	První vlna. Ověřit seznam dobových stran, pokrytí os a časově platné změny podle targets.tsv.
+AFG	Afghanistan	open	2026-12-10	-	-	0	-
+AGO	Angola	open	2026-12-10	-	-	0	-
+ALB	Albania	open	2026-12-10	-	-	0	-
+AND	Andorra	open	2026-12-10	-	-	0	-
+ARE	United Arab Emirates	open	2026-12-10	-	-	0	-
+ARG	Argentina	open	2026-12-10	-	-	0	-
+ARM	Armenia	open	2026-12-10	-	-	0	-
+ATG	Antigua and Barbuda	open	2026-12-10	-	-	0	-
+AUS	Australia	open	2026-12-10	-	-	0	-
+AUT	Austria	open	2026-12-10	-	-	0	-
+AZE	Azerbaijan	open	2026-12-10	-	-	0	-
+BDI	Burundi	open	2026-12-10	-	-	0	-
+BEL	Belgium	open	2026-12-10	-	-	0	-
+BEN	Benin	open	2026-12-10	-	-	0	-
+BFA	Burkina Faso	open	2026-12-10	-	-	0	-
+BGD	Bangladesh	open	2026-12-10	-	-	0	-
+BGR	Bulgaria	open	2026-12-10	-	-	0	-
+BHR	Bahrain	open	2026-12-10	-	-	0	-
+BHS	The Bahamas	open	2026-12-10	-	-	0	-
+BIH	Bosnia and Herzegovina	open	2026-12-10	-	-	0	-
+BLR	Belarus	open	2026-12-10	-	-	0	-
+BLZ	Belize	open	2026-12-10	-	-	0	-
+BOL	Bolivia	open	2026-12-10	-	-	0	-
+BRB	Barbados	open	2026-12-10	-	-	0	-
+BRN	Brunei	open	2026-12-10	-	-	0	-
+BTN	Bhutan	open	2026-12-10	-	-	0	-
+BWA	Botswana	open	2026-12-10	-	-	0	-
+CAF	Central African Republic	open	2026-12-10	-	-	0	-
+CAN	Canada	open	2026-12-10	-	-	0	-
+CHE	Switzerland	open	2026-12-10	-	-	0	-
+CHL	Chile	open	2026-12-10	-	-	0	-
+CHN	People's Republic of China	open	2026-12-10	-	-	0	-
+CIV	Ivory Coast	open	2026-12-10	-	-	0	-
+CMR	Cameroon	open	2026-12-10	-	-	0	-
+COD	Democratic Republic of the Congo	open	2026-12-10	-	-	0	-
+COG	Republic of the Congo	open	2026-12-10	-	-	0	-
+COK	Cook Islands	open	2026-12-10	-	-	0	-
+COL	Colombia	open	2026-12-10	-	-	0	-
+COM	Comoros	open	2026-12-10	-	-	0	-
+CPV	Cape Verde	open	2026-12-10	-	-	0	-
+CRI	Costa Rica	open	2026-12-10	-	-	0	-
+CUB	Cuba	open	2026-12-10	-	-	0	-
+CYP	Cyprus	open	2026-12-10	-	-	0	-
+DJI	Djibouti	open	2026-12-10	-	-	0	-
+DMA	Dominica	open	2026-12-10	-	-	0	-
+DNK	Denmark	open	2026-12-10	-	-	0	-
+DOM	Dominican Republic	open	2026-12-10	-	-	0	-
+DZA	Algeria	open	2026-12-10	-	-	0	-
+ECU	Ecuador	open	2026-12-10	-	-	0	-
+EGY	Egypt	open	2026-12-10	-	-	0	-
+ERI	Eritrea	open	2026-12-10	-	-	0	-
+ESP	Spain	open	2026-12-10	-	-	0	-
+EST	Estonia	open	2026-12-10	-	-	0	-
+ETH	Ethiopia	open	2026-12-10	-	-	0	-
+FIN	Finland	open	2026-12-10	-	-	0	-
+FJI	Fiji	open	2026-12-10	-	-	0	-
+FRA	France	open	2026-12-10	-	-	0	-
+FSM	Federated States of Micronesia	open	2026-12-10	-	-	0	-
+GAB	Gabon	open	2026-12-10	-	-	0	-
+GEO	Georgia	open	2026-12-10	-	-	0	-
+GHA	Ghana	open	2026-12-10	-	-	0	-
+GIN	Guinea	open	2026-12-10	-	-	0	-
+GMB	The Gambia	open	2026-12-10	-	-	0	-
+GNB	Guinea-Bissau	open	2026-12-10	-	-	0	-
+GNQ	Equatorial Guinea	open	2026-12-10	-	-	0	-
+GRC	Greece	open	2026-12-10	-	-	0	-
+GRD	Grenada	open	2026-12-10	-	-	0	-
+GTM	Guatemala	open	2026-12-10	-	-	0	-
+GUY	Guyana	open	2026-12-10	-	-	0	-
+HND	Honduras	open	2026-12-10	-	-	0	-
+HRV	Croatia	open	2026-12-10	-	-	0	-
+HTI	Haiti	open	2026-12-10	-	-	0	-
+HUN	Hungary	open	2026-12-10	-	-	0	-
+IDN	Indonesia	open	2026-12-10	-	-	0	-
+IND	India	open	2026-12-10	-	-	0	-
+IRL	Ireland	open	2026-12-10	-	-	0	-
+IRN	Iran	open	2026-12-10	-	-	0	-
+IRQ	Iraq	open	2026-12-10	-	-	0	-
+ISL	Iceland	open	2026-12-10	-	-	0	-
+ISR	Israel	open	2026-12-10	-	-	0	-
+ITA	Italy	open	2026-12-10	-	-	0	-
+JAM	Jamaica	open	2026-12-10	-	-	0	-
+JOR	Jordan	open	2026-12-10	-	-	0	-
+KAZ	Kazakhstan	open	2026-12-10	-	-	0	-
+KEN	Kenya	open	2026-12-10	-	-	0	-
+KGZ	Kyrgyzstan	open	2026-12-10	-	-	0	-
+KHM	Cambodia	open	2026-12-10	-	-	0	-
+KIR	Kiribati	open	2026-12-10	-	-	0	-
+KNA	Saint Kitts and Nevis	open	2026-12-10	-	-	0	-
+KOR	South Korea	open	2026-12-10	-	-	0	-
+KOS	Kosovo	open	2026-12-10	-	-	0	-
+KWT	Kuwait	open	2026-12-10	-	-	0	-
+LAO	Laos	open	2026-12-10	-	-	0	-
+LBN	Lebanon	open	2026-12-10	-	-	0	-
+LBR	Liberia	open	2026-12-10	-	-	0	-
+LBY	Libya	open	2026-12-10	-	-	0	-
+LCA	Saint Lucia	open	2026-12-10	-	-	0	-
+LIE	Liechtenstein	open	2026-12-10	-	-	0	-
+LKA	Sri Lanka	open	2026-12-10	-	-	0	-
+LSO	Lesotho	open	2026-12-10	-	-	0	-
+LTU	Lithuania	open	2026-12-10	-	-	0	-
+LUX	Luxembourg	open	2026-12-10	-	-	0	-
+LVA	Latvia	open	2026-12-10	-	-	0	-
+MAR	Morocco	open	2026-12-10	-	-	0	-
+MCO	Monaco	open	2026-12-10	-	-	0	-
+MDA	Moldova	open	2026-12-10	-	-	0	-
+MDG	Madagascar	open	2026-12-10	-	-	0	-
+MDV	Maldives	open	2026-12-10	-	-	0	-
+MEX	Mexico	open	2026-12-10	-	-	0	-
+MHL	Marshall Islands	open	2026-12-10	-	-	0	-
+MKD	North Macedonia	open	2026-12-10	-	-	0	-
+MLI	Mali	open	2026-12-10	-	-	0	-
+MLT	Malta	open	2026-12-10	-	-	0	-
+MMR	Myanmar	open	2026-12-10	-	-	0	-
+MNE	Montenegro	open	2026-12-10	-	-	0	Ověřit dobovou politickou správu, vazbu na příslušný zastupitelský sbor a účast místních stran v relevantních obdobích.
+MNG	Mongolia	open	2026-12-10	-	-	0	-
+MOZ	Mozambique	open	2026-12-10	-	-	0	-
+MRT	Mauritania	open	2026-12-10	-	-	0	-
+MUS	Mauritius	open	2026-12-10	-	-	0	-
+MWI	Malawi	open	2026-12-10	-	-	0	-
+MYS	Malaysia	open	2026-12-10	-	-	0	-
+NAM	Namibia	open	2026-12-10	-	-	0	-
+NER	Niger	open	2026-12-10	-	-	0	-
+NGA	Nigeria	open	2026-12-10	-	-	0	-
+NIC	Nicaragua	open	2026-12-10	-	-	0	-
+NIU	Niue	open	2026-12-10	-	-	0	-
+NLD	Netherlands	open	2026-12-10	-	-	0	-
+NOR	Norway	open	2026-12-10	-	-	0	-
+NPL	Nepal	open	2026-12-10	-	-	0	-
+NRU	Nauru	open	2026-12-10	-	-	0	-
+NZL	New Zealand	open	2026-12-10	-	-	0	-
+OMN	Oman	open	2026-12-10	-	-	0	-
+PAK	Pakistan	open	2026-12-10	-	-	0	-
+PAN	Panama	open	2026-12-10	-	-	0	-
+PER	Peru	open	2026-12-10	-	-	0	-
+PHL	Philippines	open	2026-12-10	-	-	0	-
+PLW	Palau	open	2026-12-10	-	-	0	-
+PNG	Papua New Guinea	open	2026-12-10	-	-	0	-
+PRK	North Korea	open	2026-12-10	-	-	0	-
+PRT	Portugal	open	2026-12-10	-	-	0	-
+PRY	Paraguay	open	2026-12-10	-	-	0	-
+PSX	Palestine	open	2026-12-10	-	-	0	-
+QAT	Qatar	open	2026-12-10	-	-	0	-
+ROU	Romania	open	2026-12-10	-	-	0	-
+RUS	Russia	open	2026-12-10	-	-	0	-
+RWA	Rwanda	open	2026-12-10	-	-	0	-
+SAH	Western Sahara	open	2026-12-10	-	-	0	-
+SAU	Saudi Arabia	open	2026-12-10	-	-	0	-
+SDN	Sudan	open	2026-12-10	-	-	0	-
+SDS	South Sudan	open	2026-12-10	-	-	0	Ověřit dobovou politickou správu, vazbu na příslušný zastupitelský sbor a účast místních stran v relevantních obdobích.
+SEN	Senegal	open	2026-12-10	-	-	0	-
+SGP	Singapore	open	2026-12-10	-	-	0	-
+SLB	Solomon Islands	open	2026-12-10	-	-	0	-
+SLE	Sierra Leone	open	2026-12-10	-	-	0	-
+SLV	El Salvador	open	2026-12-10	-	-	0	-
+SMR	San Marino	open	2026-12-10	-	-	0	-
+SOM	Somalia	open	2026-12-10	-	-	0	-
+SRB	Serbia	open	2026-12-10	-	-	0	-
+STP	São Tomé and Príncipe	open	2026-12-10	-	-	0	-
+SUR	Suriname	open	2026-12-10	-	-	0	-
+SVN	Slovenia	open	2026-12-10	-	-	0	-
+SWE	Sweden	open	2026-12-10	-	-	0	-
+SWZ	Eswatini	open	2026-12-10	-	-	0	-
+SYC	Seychelles	open	2026-12-10	-	-	0	-
+SYR	Syria	open	2026-12-10	-	-	0	-
+TCD	Chad	open	2026-12-10	-	-	0	-
+TGO	Togo	open	2026-12-10	-	-	0	-
+THA	Thailand	open	2026-12-10	-	-	0	-
+TJK	Tajikistan	open	2026-12-10	-	-	0	-
+TKM	Turkmenistan	open	2026-12-10	-	-	0	-
+TLS	East Timor	open	2026-12-10	-	-	0	-
+TON	Tonga	open	2026-12-10	-	-	0	-
+TTO	Trinidad and Tobago	open	2026-12-10	-	-	0	-
+TUN	Tunisia	open	2026-12-10	-	-	0	-
+TUR	Turkey	open	2026-12-10	-	-	0	-
+TUV	Tuvalu	open	2026-12-10	-	-	0	-
+TWN	Taiwan	open	2026-12-10	-	-	0	-
+TZA	Tanzania	open	2026-12-10	-	-	0	-
+UGA	Uganda	open	2026-12-10	-	-	0	-
+UKR	Ukraine	open	2026-12-10	-	-	0	-
+URY	Uruguay	open	2026-12-10	-	-	0	-
+UZB	Uzbekistan	open	2026-12-10	-	-	0	-
+VAT	Vatican City	open	2026-12-10	-	-	0	-
+VCT	Saint Vincent and the Grenadines	open	2026-12-10	-	-	0	-
+VEN	Venezuela	open	2026-12-10	-	-	0	-
+VNM	Vietnam	open	2026-12-10	-	-	0	-
+VUT	Vanuatu	open	2026-12-10	-	-	0	-
+WSM	Samoa	open	2026-12-10	-	-	0	-
+YEM	Yemen	open	2026-12-10	-	-	0	-
+ZMB	Zambia	open	2026-12-10	-	-	0	-
+ZWE	Zimbabwe	open	2026-12-10	-	-	0	-
