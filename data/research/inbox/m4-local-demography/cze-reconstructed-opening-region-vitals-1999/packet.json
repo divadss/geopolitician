@@ -1,0 +1,2195 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-local-demography",
+  "batch_id": "cze-reconstructed-opening-region-vitals-1999",
+  "state": "ready",
+  "summary": "Obecní bilance ČSÚ za rok 1999 přepočtené k hranicím čtyř krajů k 1. 1. 2000. Pro Moravskoslezský kraj se údaje opírají i o původní krajskou ročenku, která uvádí střední stav a přestěhování.",
+  "sources": [
+    {
+      "id": "cze-law-387-2004",
+      "publisher": "Sbírka zákonů ČR, text Sagit",
+      "title": "Zákon č. 387/2004 Sb., o změnách hranic krajů",
+      "url": "https://www.sagit.cz/info/sb04387",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "czso-msk-yearbook-2001",
+      "publisher": "Český statistický úřad",
+      "title": "Statistická ročenka Moravskoslezského kraje 2001",
+      "url": "https://csu.gov.cz/docs/107508/7b86c2b3-c9a0-73c7-15fe-c175a5d725b2/13-810101.pdf?version=1.0#page=73",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "cz0631",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Havlíčkův Brod",
+      "url": "https://csu.gov.cz/docs/107516/d7d3bd59-562a-852f-f429-314684db192d/cz0631.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0632",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Jihlava",
+      "url": "https://csu.gov.cz/docs/107516/70601909-26b8-7aad-e4ac-c96a7261a824/cz0632.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0633",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Pelhřimov",
+      "url": "https://csu.gov.cz/docs/107516/9aa8ab5b-7e01-7729-b706-1e9fad725e4d/cz0633.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0634",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Třebíč",
+      "url": "https://csu.gov.cz/docs/107516/9989bf53-2b7a-ebac-43b0-4e293427c538/cz0634.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0635",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Žďár nad Sázavou",
+      "url": "https://csu.gov.cz/docs/107516/f61efb9a-8e42-38f1-796c-59d5782e471f/cz0635.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0641",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Blansko",
+      "url": "https://csu.gov.cz/docs/107516/86f6a116-feec-d8c1-33cf-3c449e3f1221/cz0641.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0642",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Brno-město",
+      "url": "https://csu.gov.cz/docs/107516/3ca01830-ce17-77e2-868d-14115b95c509/cz0642.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0643",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Brno-venkov",
+      "url": "https://csu.gov.cz/docs/107516/f91bac66-0264-f006-0251-7432d7d7940c/cz0643.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0644",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Břeclav",
+      "url": "https://csu.gov.cz/docs/107516/8ae03457-2ad1-cf3a-8df8-24270b81923c/cz0644.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0645",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Hodonín",
+      "url": "https://csu.gov.cz/docs/107516/d1420a40-fa73-5f4d-c317-5b795fdbbccc/cz0645.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0646",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Vyškov",
+      "url": "https://csu.gov.cz/docs/107516/68320ad7-536a-3107-b5f8-a4f6311ea97f/cz0646.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0647",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Znojmo",
+      "url": "https://csu.gov.cz/docs/107516/b29cb210-616b-cdfb-f7cb-e7c996562258/cz0647.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0711",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Jeseník",
+      "url": "https://csu.gov.cz/docs/107516/369cfa77-4f85-039d-4afc-c8d875b7d0eb/cz0711.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0712",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Olomouc",
+      "url": "https://csu.gov.cz/docs/107516/e2c5027d-a431-eabd-d357-700f87007692/cz0712.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0713",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Prostějov",
+      "url": "https://csu.gov.cz/docs/107516/303e750a-1d1b-3b82-3c73-db0cd1e2bd07/cz0713.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0714",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Přerov",
+      "url": "https://csu.gov.cz/docs/107516/60c523ae-6163-5336-56df-0a5f5ee76b4c/cz0714.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0715",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Šumperk",
+      "url": "https://csu.gov.cz/docs/107516/2ca1e719-50fc-44e3-b149-a408db24eb81/cz0715.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0801",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Bruntál",
+      "url": "https://csu.gov.cz/docs/107516/3fc681c3-8637-1dbf-b10b-f451ba0b8a69/cz0801.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0802",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Frýdek-Místek",
+      "url": "https://csu.gov.cz/docs/107516/14e4d1a6-3bf1-835b-ac9e-dc775e7cacb9/cz0802.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0803",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Karviná",
+      "url": "https://csu.gov.cz/docs/107516/b12a5af8-dba3-6eec-8d1b-541c62362b1e/cz0803.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0804",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Nový Jičín",
+      "url": "https://csu.gov.cz/docs/107516/ca2f12c1-3f92-2d90-d69b-d06b2a864d2a/cz0804.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0805",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Opava",
+      "url": "https://csu.gov.cz/docs/107516/202af82d-0e52-bae8-7b98-aba2707117e3/cz0805.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    },
+    {
+      "id": "cz0806",
+      "publisher": "Český statistický úřad",
+      "title": "Databáze demografických údajů za obce ČR: Ostrava-město",
+      "url": "https://csu.gov.cz/docs/107516/b6954a42-6352-4f31-9296-b7884bec44b2/cz0806.xlsx",
+      "accessed_on": "2026-12-10",
+      "edition": "Územní změny, počty obyvatel, narození, zemřelí, stěhování 1971–2025"
+    }
+  ],
+  "records": [
+    {
+      "id": "cz-63-vitals-1999-births",
+      "record_set": "cz-63-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 4659,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "cz0631",
+          "locator": "List CZ0631, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0632",
+          "locator": "List CZ0632, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0633",
+          "locator": "List CZ0633, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0634",
+          "locator": "List CZ0634, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0635",
+          "locator": "List CZ0635, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-63-vitals-1999-deaths",
+      "record_set": "cz-63-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 5408,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "cz0631",
+          "locator": "List CZ0631, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0632",
+          "locator": "List CZ0632, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0633",
+          "locator": "List CZ0633, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0634",
+          "locator": "List CZ0634, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0635",
+          "locator": "List CZ0635, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-63-vitals-1999-opening",
+      "record_set": "cz-63-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 522240,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0631",
+          "locator": "List CZ0631, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0632",
+          "locator": "List CZ0632, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0633",
+          "locator": "List CZ0633, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0634",
+          "locator": "List CZ0634, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0635",
+          "locator": "List CZ0635, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-63-vitals-1999-closing",
+      "record_set": "cz-63-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 521446,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0631",
+          "locator": "List CZ0631, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0632",
+          "locator": "List CZ0632, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0633",
+          "locator": "List CZ0633, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0634",
+          "locator": "List CZ0634, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0635",
+          "locator": "List CZ0635, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-63-vitals-1999-natural",
+      "record_set": "cz-63-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -749,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0631",
+          "locator": "List CZ0631, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0632",
+          "locator": "List CZ0632, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0633",
+          "locator": "List CZ0633, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0634",
+          "locator": "List CZ0634, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0635",
+          "locator": "List CZ0635, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-63-vitals-1999-migration",
+      "record_set": "cz-63-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -45,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0631",
+          "locator": "List CZ0631, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0632",
+          "locator": "List CZ0632, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0633",
+          "locator": "List CZ0633, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0634",
+          "locator": "List CZ0634, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0635",
+          "locator": "List CZ0635, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999. Rozdíl součtů obecních příchodů a odchodů. Pohyby uvnitř kraje se v čistém saldu vyruší."
+    },
+    {
+      "id": "cz-63-vitals-1999-growth",
+      "record_set": "cz-63-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -794,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0631",
+          "locator": "List CZ0631, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0632",
+          "locator": "List CZ0632, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0633",
+          "locator": "List CZ0633, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0634",
+          "locator": "List CZ0634, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0635",
+          "locator": "List CZ0635, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-63-vitals-1999-midyear-approximate",
+      "record_set": "cz-63-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-63",
+        "source_label": "Vysočina",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 521843,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0631",
+          "locator": "List CZ0631, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0632",
+          "locator": "List CZ0632, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0633",
+          "locator": "List CZ0633, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0634",
+          "locator": "List CZ0634, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0635",
+          "locator": "List CZ0635, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ a srovnání s ročenkami 2001 a 2002.",
+        "method": "Průměr krajských součtů k 1. 1. a 31. 12. 1999, po zpětném přiřazení obcí.",
+        "assumptions": [
+          "Průběh uvnitř roku aproximován lineárně. Největší odchylka od dobového údaje v kontrolních letech 2000–2001 je 163.5 osob."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 521679,
+          "upper": 522007
+        }
+      },
+      "notes": "Odhad pro 1. 7. 1999 v dobových hranicích. Rozpětí slouží jako citlivost podle dvou kontrolních let."
+    },
+    {
+      "id": "cz-64-vitals-1999-births",
+      "record_set": "cz-64-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 9548,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "cz0641",
+          "locator": "List CZ0641, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0642",
+          "locator": "List CZ0642, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0644",
+          "locator": "List CZ0644, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0645",
+          "locator": "List CZ0645, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0646",
+          "locator": "List CZ0646, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0647",
+          "locator": "List CZ0647, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-64-vitals-1999-deaths",
+      "record_set": "cz-64-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 11967,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "cz0641",
+          "locator": "List CZ0641, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0642",
+          "locator": "List CZ0642, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0644",
+          "locator": "List CZ0644, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0645",
+          "locator": "List CZ0645, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0646",
+          "locator": "List CZ0646, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0647",
+          "locator": "List CZ0647, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-64-vitals-1999-opening",
+      "record_set": "cz-64-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1138201,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0641",
+          "locator": "List CZ0641, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0642",
+          "locator": "List CZ0642, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0644",
+          "locator": "List CZ0644, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0645",
+          "locator": "List CZ0645, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0646",
+          "locator": "List CZ0646, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0647",
+          "locator": "List CZ0647, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-64-vitals-1999-closing",
+      "record_set": "cz-64-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1137315,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0641",
+          "locator": "List CZ0641, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0642",
+          "locator": "List CZ0642, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0644",
+          "locator": "List CZ0644, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0645",
+          "locator": "List CZ0645, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0646",
+          "locator": "List CZ0646, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0647",
+          "locator": "List CZ0647, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-64-vitals-1999-natural",
+      "record_set": "cz-64-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -2419,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0641",
+          "locator": "List CZ0641, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0642",
+          "locator": "List CZ0642, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0644",
+          "locator": "List CZ0644, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0645",
+          "locator": "List CZ0645, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0646",
+          "locator": "List CZ0646, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0647",
+          "locator": "List CZ0647, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-64-vitals-1999-migration",
+      "record_set": "cz-64-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 1533,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0641",
+          "locator": "List CZ0641, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0642",
+          "locator": "List CZ0642, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0644",
+          "locator": "List CZ0644, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0645",
+          "locator": "List CZ0645, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0646",
+          "locator": "List CZ0646, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0647",
+          "locator": "List CZ0647, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999. Rozdíl součtů obecních příchodů a odchodů. Pohyby uvnitř kraje se v čistém saldu vyruší."
+    },
+    {
+      "id": "cz-64-vitals-1999-growth",
+      "record_set": "cz-64-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -886,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0641",
+          "locator": "List CZ0641, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0642",
+          "locator": "List CZ0642, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0644",
+          "locator": "List CZ0644, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0645",
+          "locator": "List CZ0645, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0646",
+          "locator": "List CZ0646, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0647",
+          "locator": "List CZ0647, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-64-vitals-1999-midyear-approximate",
+      "record_set": "cz-64-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-64",
+        "source_label": "Jihomoravský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1137758,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0641",
+          "locator": "List CZ0641, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0642",
+          "locator": "List CZ0642, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0643",
+          "locator": "List CZ0643, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0644",
+          "locator": "List CZ0644, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0645",
+          "locator": "List CZ0645, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0646",
+          "locator": "List CZ0646, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0647",
+          "locator": "List CZ0647, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 1; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ a srovnání s ročenkami 2001 a 2002.",
+        "method": "Průměr krajských součtů k 1. 1. a 31. 12. 1999, po zpětném přiřazení obcí.",
+        "assumptions": [
+          "Průběh uvnitř roku aproximován lineárně. Největší odchylka od dobového údaje v kontrolních letech 2000–2001 je 708.5 osob."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 1137049,
+          "upper": 1138467
+        }
+      },
+      "notes": "Odhad pro 1. 7. 1999 v dobových hranicích. Rozpětí slouží jako citlivost podle dvou kontrolních let."
+    },
+    {
+      "id": "cz-71-vitals-1999-births",
+      "record_set": "cz-71-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 5601,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "cz0711",
+          "locator": "List CZ0711, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0713",
+          "locator": "List CZ0713, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0714",
+          "locator": "List CZ0714, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0715",
+          "locator": "List CZ0715, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-71-vitals-1999-deaths",
+      "record_set": "cz-71-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 6545,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "cz0711",
+          "locator": "List CZ0711, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0713",
+          "locator": "List CZ0713, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0714",
+          "locator": "List CZ0714, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0715",
+          "locator": "List CZ0715, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-71-vitals-1999-opening",
+      "record_set": "cz-71-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 642961,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0711",
+          "locator": "List CZ0711, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0713",
+          "locator": "List CZ0713, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0714",
+          "locator": "List CZ0714, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0715",
+          "locator": "List CZ0715, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-71-vitals-1999-closing",
+      "record_set": "cz-71-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 642016,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0711",
+          "locator": "List CZ0711, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0713",
+          "locator": "List CZ0713, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0714",
+          "locator": "List CZ0714, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0715",
+          "locator": "List CZ0715, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-71-vitals-1999-natural",
+      "record_set": "cz-71-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -944,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0711",
+          "locator": "List CZ0711, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0713",
+          "locator": "List CZ0713, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0714",
+          "locator": "List CZ0714, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0715",
+          "locator": "List CZ0715, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-71-vitals-1999-migration",
+      "record_set": "cz-71-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -1,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0711",
+          "locator": "List CZ0711, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0713",
+          "locator": "List CZ0713, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0714",
+          "locator": "List CZ0714, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0715",
+          "locator": "List CZ0715, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999. Rozdíl součtů obecních příchodů a odchodů. Pohyby uvnitř kraje se v čistém saldu vyruší."
+    },
+    {
+      "id": "cz-71-vitals-1999-growth",
+      "record_set": "cz-71-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": -945,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0711",
+          "locator": "List CZ0711, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0713",
+          "locator": "List CZ0713, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0714",
+          "locator": "List CZ0714, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0715",
+          "locator": "List CZ0715, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-71-vitals-1999-midyear-approximate",
+      "record_set": "cz-71-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-71",
+        "source_label": "Olomoucký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 642488,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0711",
+          "locator": "List CZ0711, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0713",
+          "locator": "List CZ0713, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0714",
+          "locator": "List CZ0714, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cz0715",
+          "locator": "List CZ0715, rok=1999, sloupec Stav 1.1. a Stav 31.12."
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ a srovnání s ročenkami 2001 a 2002.",
+        "method": "Průměr krajských součtů k 1. 1. a 31. 12. 1999, po zpětném přiřazení obcí.",
+        "assumptions": [
+          "Průběh uvnitř roku aproximován lineárně. Největší odchylka od dobového údaje v kontrolních letech 2000–2001 je 189 osob."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 642298,
+          "upper": 642678
+        }
+      },
+      "notes": "Odhad pro 1. 7. 1999 v dobových hranicích. Rozpětí slouží jako citlivost podle dvou kontrolních let."
+    },
+    {
+      "id": "cz-80-vitals-1999-births",
+      "record_set": "cz-80-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.live-count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11403,
+      "unit": "live births",
+      "citations": [
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0801",
+          "locator": "List CZ0801, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0802",
+          "locator": "List CZ0802, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0803",
+          "locator": "List CZ0803, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0804",
+          "locator": "List CZ0804, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0805",
+          "locator": "List CZ0805, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cz0806",
+          "locator": "List CZ0806, rok=1999, sloupec Narození"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        },
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "s. 73, tabulka 3-1, sloupec 1999"
+        }
+      ],
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-80-vitals-1999-deaths",
+      "record_set": "cz-80-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.count",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12823,
+      "unit": "deaths",
+      "citations": [
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0801",
+          "locator": "List CZ0801, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0802",
+          "locator": "List CZ0802, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0803",
+          "locator": "List CZ0803, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0804",
+          "locator": "List CZ0804, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0805",
+          "locator": "List CZ0805, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cz0806",
+          "locator": "List CZ0806, rok=1999, sloupec Zemřelí"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        },
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "s. 73, tabulka 3-1, sloupec 1999"
+        }
+      ],
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-80-vitals-1999-opening",
+      "record_set": "cz-80-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-start",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-01-01",
+        "end": "1999-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1283911,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0801",
+          "locator": "List CZ0801, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0802",
+          "locator": "List CZ0802, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0803",
+          "locator": "List CZ0803, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0804",
+          "locator": "List CZ0804, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0805",
+          "locator": "List CZ0805, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cz0806",
+          "locator": "List CZ0806, rok=1999, sloupec Stav 1.1."
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        }
+      ],
+      "estimation": {
+        "search": "Obecní bilance ČSÚ, zákon 387/2004 Sb. a soudobé krajské ročenky 2001–2002 pro kontrolní roky.",
+        "method": "Součet vykázaných obecních počtů za rok 1999. Obce v § 1 a § 2 zákona vráceny do výchozího kraje.",
+        "assumptions": [
+          "Ponechána ostatní přiřazení obcí ve zdrojových okresních souborech. V letech 2000–2001 tento postup reprodukuje všech osm dobových počtů živě narozených a počty zemřelých s nejvýše jednotkovou odchylkou."
+        ],
+        "confidence": "high"
+      },
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-80-vitals-1999-closing",
+      "record_set": "cz-80-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.year-end",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1281410,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0801",
+          "locator": "List CZ0801, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0802",
+          "locator": "List CZ0802, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0803",
+          "locator": "List CZ0803, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0804",
+          "locator": "List CZ0804, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0805",
+          "locator": "List CZ0805, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cz0806",
+          "locator": "List CZ0806, rok=1999, sloupec Stav 31.12."
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        },
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "s. 73, tabulka 3-1, sloupec 1999"
+        }
+      ],
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-80-vitals-1999-natural",
+      "record_set": "cz-80-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.natural-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1420,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0801",
+          "locator": "List CZ0801, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0802",
+          "locator": "List CZ0802, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0803",
+          "locator": "List CZ0803, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0804",
+          "locator": "List CZ0804, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0805",
+          "locator": "List CZ0805, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cz0806",
+          "locator": "List CZ0806, rok=1999, sloupec Přírůstek přirozený"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        },
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "s. 73, tabulka 3-1, sloupec 1999"
+        }
+      ],
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-80-vitals-1999-migration",
+      "record_set": "cz-80-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.net",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -1081,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0801",
+          "locator": "List CZ0801, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0802",
+          "locator": "List CZ0802, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0803",
+          "locator": "List CZ0803, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0804",
+          "locator": "List CZ0804, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0805",
+          "locator": "List CZ0805, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cz0806",
+          "locator": "List CZ0806, rok=1999, sloupec Přírůstek migrační"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        },
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "s. 73, tabulka 3-1, sloupec 1999"
+        }
+      ],
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999. Rozdíl součtů obecních příchodů a odchodů. Pohyby uvnitř kraje se v čistém saldu vyruší."
+    },
+    {
+      "id": "cz-80-vitals-1999-growth",
+      "record_set": "cz-80-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.total-change",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -2501,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cz0712",
+          "locator": "List CZ0712, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0801",
+          "locator": "List CZ0801, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0802",
+          "locator": "List CZ0802, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0803",
+          "locator": "List CZ0803, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0804",
+          "locator": "List CZ0804, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0805",
+          "locator": "List CZ0805, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cz0806",
+          "locator": "List CZ0806, rok=1999, sloupec Přírůstek celkový"
+        },
+        {
+          "source_id": "cze-law-387-2004",
+          "locator": "§ 2; přechodná účinnost § 9"
+        },
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "s. 73, tabulka 3-1, sloupec 1999"
+        }
+      ],
+      "notes": "Území v hranicích k 1. 1. 2000, přepočtené zpět na rok 1999."
+    },
+    {
+      "id": "cz-80-vitals-1999-midyear",
+      "record_set": "cz-80-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.population.mid-year",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-07-01",
+        "end": "1999-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1282554,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "s. 73, tabulka 3-1, sloupec 1999"
+        }
+      ],
+      "notes": "Dobový kraj."
+    },
+    {
+      "id": "cz-80-vitals-1999-birth-crude-rate",
+      "record_set": "cz-80-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.births.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.9,
+      "unit": "births_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "s. 73, tabulka 3-1, sloupec 1999"
+        }
+      ],
+      "notes": "Dobový kraj."
+    },
+    {
+      "id": "cz-80-vitals-1999-death-crude-rate",
+      "record_set": "cz-80-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.deaths.crude-rate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10.0,
+      "unit": "deaths_per_1000_people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "s. 73, tabulka 3-1, sloupec 1999"
+        }
+      ],
+      "notes": "Dobový kraj."
+    },
+    {
+      "id": "cz-80-vitals-1999-inbound-from-outside-region",
+      "record_set": "cz-80-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.inflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3785,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "s. 73, tabulka 3-1, sloupec 1999"
+        }
+      ],
+      "notes": "Dobový kraj. Stěhování vyjadřuje změny trvalého bydliště přes hranici kraje."
+    },
+    {
+      "id": "cz-80-vitals-1999-outbound-to-outside-region",
+      "record_set": "cz-80-vitals-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-80",
+        "source_label": "Moravskoslezský kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.migration.outflow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4866,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "czso-msk-yearbook-2001",
+          "locator": "s. 73, tabulka 3-1, sloupec 1999"
+        }
+      ],
+      "notes": "Dobový kraj. Stěhování vyjadřuje změny trvalého bydliště přes hranici kraje."
+    }
+  ],
+  "open_questions": [
+    "Původní krajský střední stav 1. 7. 1999 zůstává k ověření u Vysočiny, Jihomoravského a Olomouckého kraje. Uvedené průměry krajních stavů jsou odhady.",
+    "V kontrolních letech 2000–2001 vycházejí z obecních součtů u Vysočiny o jedno úmrtí méně a v Jihomoravském kraji o jedno více než v dobové ročence. Přesná příčina odchylky vyžaduje původní tabulky.",
+    "Srovnání s dřívějším výpisem Eurostatu 1999 ukazuje různé pokrytí i při použití dnešních hranic. Například v Olomouckém kraji výpis udává 5 212 narozených a 6 153 zemřelých, součet dnešních okresních souborů ČSÚ 5 649 a 6 580. Okres Jeseník v obecním zdroji zaznamenává 387 narození a 432 úmrtí. Úplná metodika rozdílu v Eurostatu zůstává otevřená.",
+    "Příchody a odchody ze zbývajících krajů přes jejich hranici vyžadují dvojice původ–cíl nebo dobovou krajskou tabulku. Součty obecních pohybů v obou směrech zahrnují i vnitrokrajské přesuny."
+  ]
+}
