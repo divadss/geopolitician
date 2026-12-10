@@ -1,0 +1,1345 @@
+{
+  "schema_version": 1,
+  "task_id": "m1-work-services",
+  "batch_id": "prague-transit-fares-and-service-volume-1999-2001",
+  "state": "ready",
+  "summary": "Dobová přeprava, vozokilometry, provozní náklady a tržby Dopravního podniku hl. m. Prahy 1999–2001. Ceny jízdného a podmínky odbavení v pásmech P + 0.",
+  "sources": [
+    {
+      "id": "udi-1999",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy, archiv TSK",
+      "title": "Ročenka dopravy Praha 1999",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-1999-cz.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "udi-2000",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy, archiv TSK",
+      "title": "Ročenka dopravy Praha 2000",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-2000-cz.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "udi-2001",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy, archiv TSK",
+      "title": "Ročenka dopravy Praha 2001",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-2001-cz.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "dpp-annual-2001",
+      "publisher": "Dopravní podnik hl. m. Prahy",
+      "title": "Výroční zpráva 2001",
+      "url": "https://www.dpp.cz/cs/data/V%C3%BDro%C4%8Dn%C3%AD%20zpr%C3%A1vy/DPP_VYROCNI_ZPRAVA_2001.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "pid-history",
+      "publisher": "Pražská integrovaná doprava",
+      "title": "Historický přehled PID",
+      "url": "https://pid.cz/o-systemu/historicky-prehled-pid/",
+      "accessed_on": "2026-12-10"
+    }
+  ],
+  "records": [
+    {
+      "id": "prague-dpp-service-1999-metro-passengers",
+      "record_set": "prague-dpp-service-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 428075,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "PDF s. 23, tabulka Základní údaje o městské hromadné dopravě za rok 1999, řádek Přepravené osoby za rok."
+        }
+      ],
+      "notes": "Přepravní výkon DPP. Počty přepravených osob v Praze, v tisících. Jde o výkony dopravy a jejich součet podle metodiky ročenky."
+    },
+    {
+      "id": "prague-dpp-service-1999-metro-vehicle-km",
+      "record_set": "prague-dpp-service-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.vehicle-kilometres.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41057,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "PDF s. 23, tabulka Základní údaje o městské hromadné dopravě za rok 1999, řádek Ujeté vozokilometry za rok."
+        }
+      ],
+      "notes": "Skutečně ujeté vozokilometry Dopravního podniku hl. m. Prahy."
+    },
+    {
+      "id": "prague-dpp-service-1999-tram-passengers",
+      "record_set": "prague-dpp-service-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.tram",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 316585,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "PDF s. 23, tabulka Základní údaje o městské hromadné dopravě za rok 1999, řádek Přepravené osoby za rok."
+        }
+      ],
+      "notes": "Přepravní výkon DPP. Počty přepravených osob v Praze, v tisících. Jde o výkony dopravy a jejich součet podle metodiky ročenky."
+    },
+    {
+      "id": "prague-dpp-service-1999-tram-vehicle-km",
+      "record_set": "prague-dpp-service-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.vehicle-kilometres.tram",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 46930,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "PDF s. 23, tabulka Základní údaje o městské hromadné dopravě za rok 1999, řádek Ujeté vozokilometry za rok."
+        }
+      ],
+      "notes": "Skutečně ujeté vozokilometry Dopravního podniku hl. m. Prahy."
+    },
+    {
+      "id": "prague-dpp-service-1999-bus-passengers",
+      "record_set": "prague-dpp-service-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.bus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 308321,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "PDF s. 23, tabulka Základní údaje o městské hromadné dopravě za rok 1999, řádek Přepravené osoby za rok."
+        }
+      ],
+      "notes": "Přepravní výkon DPP. Počty přepravených osob v Praze, v tisících. Jde o výkony dopravy a jejich součet podle metodiky ročenky."
+    },
+    {
+      "id": "prague-dpp-service-1999-bus-vehicle-km",
+      "record_set": "prague-dpp-service-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.vehicle-kilometres.bus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 64957,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "PDF s. 23, tabulka Základní údaje o městské hromadné dopravě za rok 1999, řádek Ujeté vozokilometry za rok."
+        }
+      ],
+      "notes": "Skutečně ujeté vozokilometry Dopravního podniku hl. m. Prahy. Autobusy včetně příměstských linek DPP."
+    },
+    {
+      "id": "prague-dpp-service-1999-all-modes-passengers",
+      "record_set": "prague-dpp-service-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1052981,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "PDF s. 23, tabulka Základní údaje o městské hromadné dopravě za rok 1999, řádek Přepravené osoby za rok."
+        }
+      ],
+      "notes": "Přepravní výkon DPP. Počty přepravených osob v Praze, v tisících. Jde o výkony dopravy a jejich součet podle metodiky ročenky."
+    },
+    {
+      "id": "prague-dpp-service-1999-people",
+      "record_set": "prague-dpp-service-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12497,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "PDF s. 23, tabulka Základní údaje o městské hromadné dopravě za rok 1999, řádek Počet zaměstnanců DP hl. m. Prahy."
+        }
+      ],
+      "notes": "Počet zaměstnanců provozovatele DPP."
+    },
+    {
+      "id": "prague-dpp-service-1999-revenue",
+      "record_set": "prague-dpp-service-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare-revenue",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2197,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "PDF s. 23, tabulka Základní údaje o městské hromadné dopravě za rok 1999, řádek Tržby z jízdného."
+        }
+      ],
+      "notes": "Tržby DPP v běžných Kč podle ročenky."
+    },
+    {
+      "id": "prague-dpp-service-1999-cost",
+      "record_set": "prague-dpp-service-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operating-costs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9219,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "PDF s. 23, tabulka Základní údaje o městské hromadné dopravě za rok 1999, řádek Provozní náklady."
+        }
+      ],
+      "notes": "Provozní náklady DPP v běžných Kč."
+    },
+    {
+      "id": "prague-dpp-service-1999-ratio",
+      "record_set": "prague-dpp-service-1999",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare-revenue-cost-ratio",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 23.83,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "PDF s. 23, tabulka Základní údaje o městské hromadné dopravě za rok 1999, řádek Podíl tržby/náklady."
+        }
+      ],
+      "notes": "Podíl tržeb z jízdného na provozních nákladech."
+    },
+    {
+      "id": "prague-dpp-service-2000-metro-passengers",
+      "record_set": "prague-dpp-service-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 423187,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 25, tabulka Základní údaje o městské hromadné dopravě za rok 2000, řádek Přepravené osoby za rok."
+        }
+      ],
+      "notes": "Přepravní výkon DPP. Počty přepravených osob v Praze, v tisících. Jde o výkony dopravy a jejich součet podle metodiky ročenky."
+    },
+    {
+      "id": "prague-dpp-service-2000-metro-vehicle-km",
+      "record_set": "prague-dpp-service-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.vehicle-kilometres.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40713,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 25, tabulka Základní údaje o městské hromadné dopravě za rok 2000, řádek Ujeté vozokilometry za rok."
+        }
+      ],
+      "notes": "Skutečně ujeté vozokilometry Dopravního podniku hl. m. Prahy."
+    },
+    {
+      "id": "prague-dpp-service-2000-tram-passengers",
+      "record_set": "prague-dpp-service-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.tram",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 315220,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 25, tabulka Základní údaje o městské hromadné dopravě za rok 2000, řádek Přepravené osoby za rok."
+        }
+      ],
+      "notes": "Přepravní výkon DPP. Počty přepravených osob v Praze, v tisících. Jde o výkony dopravy a jejich součet podle metodiky ročenky."
+    },
+    {
+      "id": "prague-dpp-service-2000-tram-vehicle-km",
+      "record_set": "prague-dpp-service-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.vehicle-kilometres.tram",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 46856,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 25, tabulka Základní údaje o městské hromadné dopravě za rok 2000, řádek Ujeté vozokilometry za rok."
+        }
+      ],
+      "notes": "Skutečně ujeté vozokilometry Dopravního podniku hl. m. Prahy."
+    },
+    {
+      "id": "prague-dpp-service-2000-bus-passengers",
+      "record_set": "prague-dpp-service-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.bus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 294763,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 25, tabulka Základní údaje o městské hromadné dopravě za rok 2000, řádek Přepravené osoby za rok."
+        }
+      ],
+      "notes": "Přepravní výkon DPP. Počty přepravených osob v Praze, v tisících. Jde o výkony dopravy a jejich součet podle metodiky ročenky."
+    },
+    {
+      "id": "prague-dpp-service-2000-bus-vehicle-km",
+      "record_set": "prague-dpp-service-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.vehicle-kilometres.bus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 65414,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 25, tabulka Základní údaje o městské hromadné dopravě za rok 2000, řádek Ujeté vozokilometry za rok."
+        }
+      ],
+      "notes": "Skutečně ujeté vozokilometry Dopravního podniku hl. m. Prahy. Autobusy včetně příměstských linek DPP."
+    },
+    {
+      "id": "prague-dpp-service-2000-all-modes-passengers",
+      "record_set": "prague-dpp-service-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1033170,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 25, tabulka Základní údaje o městské hromadné dopravě za rok 2000, řádek Přepravené osoby za rok."
+        }
+      ],
+      "notes": "Přepravní výkon DPP. Počty přepravených osob v Praze, v tisících. Jde o výkony dopravy a jejich součet podle metodiky ročenky."
+    },
+    {
+      "id": "prague-dpp-service-2000-all-modes-vehicle-km",
+      "record_set": "prague-dpp-service-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.vehicle-kilometres.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 152983,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 25, tabulka Základní údaje o městské hromadné dopravě za rok 2000, řádek Ujeté vozokilometry za rok."
+        }
+      ],
+      "notes": "Skutečně ujeté vozokilometry Dopravního podniku hl. m. Prahy. Autobusy včetně příměstských linek DPP."
+    },
+    {
+      "id": "prague-dpp-service-2000-people",
+      "record_set": "prague-dpp-service-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12499,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 25, tabulka Základní údaje o městské hromadné dopravě za rok 2000, řádek Počet zaměstnanců DP hl. m. Prahy."
+        }
+      ],
+      "notes": "Počet zaměstnanců provozovatele DPP."
+    },
+    {
+      "id": "prague-dpp-service-2000-revenue",
+      "record_set": "prague-dpp-service-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare-revenue",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2451,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 25, tabulka Základní údaje o městské hromadné dopravě za rok 2000, řádek Tržby z jízdného."
+        }
+      ],
+      "notes": "Tržby DPP v běžných Kč podle ročenky."
+    },
+    {
+      "id": "prague-dpp-service-2000-cost",
+      "record_set": "prague-dpp-service-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operating-costs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10236,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 25, tabulka Základní údaje o městské hromadné dopravě za rok 2000, řádek Provozní náklady."
+        }
+      ],
+      "notes": "Provozní náklady DPP v běžných Kč. Ročenka uvádí očištění o prodané cenné papíry a vklady."
+    },
+    {
+      "id": "prague-dpp-service-2000-ratio",
+      "record_set": "prague-dpp-service-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare-revenue-cost-ratio",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 23.94,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 25, tabulka Základní údaje o městské hromadné dopravě za rok 2000, řádek Podíl tržby/náklady."
+        }
+      ],
+      "notes": "Podíl tržeb z jízdného na provozních nákladech."
+    },
+    {
+      "id": "prague-dpp-service-2001-metro-passengers",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 442448,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Přepravené osoby za rok."
+        }
+      ],
+      "notes": "Přepravní výkon DPP. Počty přepravených osob v Praze, v tisících. Jde o výkony dopravy a jejich součet podle metodiky ročenky."
+    },
+    {
+      "id": "prague-dpp-service-2001-metro-vehicle-km",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.vehicle-kilometres.metro",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40374,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Ujeté vozokilometry za rok."
+        }
+      ],
+      "notes": "Skutečně ujeté vozokilometry Dopravního podniku hl. m. Prahy."
+    },
+    {
+      "id": "prague-dpp-service-2001-tram-passengers",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.tram",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 332488,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Přepravené osoby za rok."
+        }
+      ],
+      "notes": "Přepravní výkon DPP. Počty přepravených osob v Praze, v tisících. Jde o výkony dopravy a jejich součet podle metodiky ročenky."
+    },
+    {
+      "id": "prague-dpp-service-2001-tram-vehicle-km",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.vehicle-kilometres.tram",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 46474,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Ujeté vozokilometry za rok."
+        }
+      ],
+      "notes": "Skutečně ujeté vozokilometry Dopravního podniku hl. m. Prahy."
+    },
+    {
+      "id": "prague-dpp-service-2001-bus-passengers",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.bus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 310560,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Přepravené osoby za rok."
+        }
+      ],
+      "notes": "Přepravní výkon DPP. Počty přepravených osob v Praze, v tisících. Jde o výkony dopravy a jejich součet podle metodiky ročenky."
+    },
+    {
+      "id": "prague-dpp-service-2001-bus-vehicle-km",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.vehicle-kilometres.bus",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 61696,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Ujeté vozokilometry za rok."
+        }
+      ],
+      "notes": "Skutečně ujeté vozokilometry Dopravního podniku hl. m. Prahy. Za provoz na území Prahy. Výkon mimo Prahu je uveden samostatně."
+    },
+    {
+      "id": "prague-dpp-service-2001-all-modes-passengers",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1085496,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Přepravené osoby za rok."
+        }
+      ],
+      "notes": "Přepravní výkon DPP. Počty přepravených osob v Praze, v tisících. Jde o výkony dopravy a jejich součet podle metodiky ročenky."
+    },
+    {
+      "id": "prague-dpp-service-2001-all-modes-vehicle-km",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.vehicle-kilometres.all-modes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 148544,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Ujeté vozokilometry za rok."
+        }
+      ],
+      "notes": "Skutečně ujeté vozokilometry Dopravního podniku hl. m. Prahy. Za provoz na území Prahy. Výkon mimo Prahu je uveden samostatně."
+    },
+    {
+      "id": "prague-dpp-service-2001-people",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.employment",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12631,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Počet zaměstnanců DP hl. m. Prahy."
+        }
+      ],
+      "notes": "Počet zaměstnanců provozovatele DPP."
+    },
+    {
+      "id": "prague-dpp-service-2001-revenue",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare-revenue",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2622,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Tržby z jízdného."
+        }
+      ],
+      "notes": "Tržby DPP v běžných Kč podle ročenky."
+    },
+    {
+      "id": "prague-dpp-service-2001-cost",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.operating-costs",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11097,
+      "unit": "CZK_millions_current",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Provozní náklady."
+        }
+      ],
+      "notes": "Provozní náklady DPP v běžných Kč."
+    },
+    {
+      "id": "prague-dpp-service-2001-ratio",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare-revenue-cost-ratio",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 23.63,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Podíl tržby/náklady."
+        }
+      ],
+      "notes": "Podíl tržeb z jízdného na provozních nákladech."
+    },
+    {
+      "id": "prague-dpp-service-2001-extraurban-bus-passengers",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.passengers.bus-beyond-city",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 18843,
+      "unit": "thousand_passengers",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Přepravené osoby mimo území Prahy za rok."
+        }
+      ],
+      "notes": "Autobusové přepravní výkony DPP mimo území Prahy."
+    },
+    {
+      "id": "prague-dpp-service-2001-extraurban-bus-vehicle-km",
+      "record_set": "prague-dpp-service-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.vehicle-kilometres.bus-beyond-city",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1366,
+      "unit": "thousand_vehicle_km",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 20, tabulka Základní údaje o městské hromadné dopravě za rok 2001, řádek Ujeté vozokilometry mimo území Prahy za rok."
+        }
+      ],
+      "notes": "Autobusové dopravní výkony DPP mimo území Prahy."
+    },
+    {
+      "id": "prague-pid-1998-2005-base-ticket",
+      "record_set": "prague-pid-1998-2005",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare.adult-transfer",
+      "period": {
+        "kind": "interval",
+        "start": "1998-01-01",
+        "end": "2005-06-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 12,
+      "unit": "CZK_current_per_ticket",
+      "citations": [
+        {
+          "source_id": "pid-history",
+          "locator": "Rok 1998, 1. leden, a rok 2005, 1. červenec. Změny ceny základní jízdenky."
+        }
+      ],
+      "notes": "Platnost ceny základní jízdenky mezi dvěma doloženými změnami tarifu. Výroční zpráva DPP 2001 potvrzuje 12 Kč pro pásmo P + 0."
+    },
+    {
+      "id": "prague-pid-2000-onboard-sales",
+      "record_set": "prague-pid-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.onboard-ticket-sales-started",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Sales by drivers aboard Prague urban buses",
+      "citations": [
+        {
+          "source_id": "pid-history",
+          "locator": "Rok 2000, 1. leden."
+        }
+      ],
+      "notes": "Doplňkový prodej jízdenek u řidičů městských linek. Historický přehled pro tento den neuvádí cenu."
+    },
+    {
+      "id": "prague-pid-2001-adult-transfer-sold-by-driver",
+      "record_set": "prague-pid-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare.adult-transfer-sold-by-driver",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15,
+      "unit": "CZK_current_per_ticket",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "S. 90, Přehled druhů jízdních dokladů v roce 2001, pásmo P + 0."
+        }
+      ],
+      "notes": "Plnocenná přestupní při koupi u řidiče městského autobusu. Tarif pro území Prahy v pásmech P + 0 v dobových Kč."
+    },
+    {
+      "id": "prague-pid-2001-concession-transfer",
+      "record_set": "prague-pid-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare.concession-transfer",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "CZK_current_per_ticket",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "S. 90, Přehled druhů jízdních dokladů v roce 2001, pásmo P + 0."
+        }
+      ],
+      "notes": "Zvýhodněná přestupní na 60, respektive 90 minut, pro dvě navazující pásma. Tarif pro území Prahy v pásmech P + 0 v dobových Kč."
+    },
+    {
+      "id": "prague-pid-2001-concession-transfer-sold-by-driver",
+      "record_set": "prague-pid-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare.concession-transfer-sold-by-driver",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9,
+      "unit": "CZK_current_per_ticket",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "S. 90, Přehled druhů jízdních dokladů v roce 2001, pásmo P + 0."
+        }
+      ],
+      "notes": "Zvýhodněná přestupní při koupi u řidiče. Tarif pro území Prahy v pásmech P + 0 v dobových Kč."
+    },
+    {
+      "id": "prague-pid-2001-adult-local-non-transfer",
+      "record_set": "prague-pid-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare.adult-local-non-transfer",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8,
+      "unit": "CZK_current_per_ticket",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "S. 90, Přehled druhů jízdních dokladů v roce 2001, pásmo P + 0."
+        }
+      ],
+      "notes": "Plnocenná krátkodobá místní, bez přestupu. Tarif pro území Prahy v pásmech P + 0 v dobových Kč."
+    },
+    {
+      "id": "prague-pid-2001-child-local-non-transfer",
+      "record_set": "prague-pid-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare.child-local-non-transfer",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "CZK_current_per_ticket",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "S. 90, Přehled druhů jízdních dokladů v roce 2001, pásmo P + 0."
+        }
+      ],
+      "notes": "Zvýhodněná krátkodobá místní pro děti ve věku 6 až 15 let. Tarif pro území Prahy v pásmech P + 0 v dobových Kč."
+    },
+    {
+      "id": "prague-pid-2001-adult-day",
+      "record_set": "prague-pid-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare.adult-day",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 70,
+      "unit": "CZK_current_per_ticket",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "S. 90, Přehled druhů jízdních dokladů v roce 2001, pásmo P + 0."
+        }
+      ],
+      "notes": "Plnocenný doklad s platností 24 hodin. Tarif pro území Prahy v pásmech P + 0 v dobových Kč."
+    },
+    {
+      "id": "prague-pid-2001-adult-month-personal",
+      "record_set": "prague-pid-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare.adult-month-personal",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 420,
+      "unit": "CZK_current_per_ticket",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "S. 90, Přehled druhů jízdních dokladů v roce 2001, pásmo P + 0."
+        }
+      ],
+      "notes": "Zvýhodněné občanské měsíční předplatné. Tarif pro území Prahy v pásmech P + 0 v dobových Kč."
+    },
+    {
+      "id": "prague-pid-2001-adult-quarter-personal",
+      "record_set": "prague-pid-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare.adult-quarter-personal",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1150,
+      "unit": "CZK_current_per_ticket",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "S. 90, Přehled druhů jízdních dokladů v roce 2001, pásmo P + 0."
+        }
+      ],
+      "notes": "Zvýhodněné občanské čtvrtletní předplatné. Tarif pro území Prahy v pásmech P + 0 v dobových Kč."
+    },
+    {
+      "id": "prague-pid-2001-adult-year-personal",
+      "record_set": "prague-pid-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hlavní město Praha",
+        "mapping": "exact"
+      },
+      "metric": "transport.transit.fare.adult-year-personal",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3800,
+      "unit": "CZK_current_per_ticket",
+      "citations": [
+        {
+          "source_id": "dpp-annual-2001",
+          "locator": "S. 90, Přehled druhů jízdních dokladů v roce 2001, pásmo P + 0."
+        }
+      ],
+      "notes": "Zvýhodněné občanské roční předplatné. Tarif pro území Prahy v pásmech P + 0 v dobových Kč."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobový úplný tarif pro příměstská pásma, včetně času a ceny jízdenky pro jednotlivé druhy cest. Městská tabulka pokrývá pásma P + 0.",
+    "U výpočtů za cestující na kilometr používat shodné územní pokrytí. Vozokilometry autobusů DPP 1999 a 2000 zahrnují příměstské linky."
+  ]
+}
