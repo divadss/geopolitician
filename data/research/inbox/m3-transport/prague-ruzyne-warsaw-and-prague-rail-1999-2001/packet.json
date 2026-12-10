@@ -1,0 +1,965 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-transport",
+  "batch_id": "prague-ruzyne-warsaw-and-prague-rail-1999-2001",
+  "state": "ready",
+  "summary": "Praha–Ruzyně a další středoevropská letiště. Odbavení, pohyby letadel, zboží a pošta v ročenkách ÚDI a srovnání ICAO. Příměstský úsek Praha hlavní nádraží – Praha-Kolovraty.",
+  "sources": [
+    {
+      "id": "udi-1999",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy, archiv TSK",
+      "title": "Ročenka dopravy Praha 1999",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-1999-cz.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Dobová ročenka dopravy za rok 1999"
+    },
+    {
+      "id": "udi-2000",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy, archiv TSK",
+      "title": "Ročenka dopravy Praha 2000",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-2000-cz.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Dobová ročenka dopravy za rok 2000"
+    },
+    {
+      "id": "udi-2001",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy, archiv TSK",
+      "title": "Ročenka dopravy Praha 2001",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-2001-cz.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Dobová ročenka dopravy za rok 2001"
+    },
+    {
+      "id": "md-icao-airports",
+      "publisher": "Ministerstvo dopravy ČR, zdroj ICAO",
+      "title": "Ročenka dopravy 2003, tabulka 5.4.4 Počty odbavených cestujících na významných letištích",
+      "url": "https://www.sydos.cz/cs/rocenka-2003/Rocenka/htm_cz/cz03_544.htm",
+      "accessed_on": "2026-12-10",
+      "edition": "Ročenka dopravy 2003, údaje 1995–2000 v milionech cestujících"
+    }
+  ],
+  "records": [
+    {
+      "id": "prg-udi-1999-passengers",
+      "record_set": "prg-udi-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4823000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "Kap. Letecká doprava, s. 45, odstavec začínající V roce 1999 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Odbavené osoby podle pražské ročenky. Hodnota v původním vydání je zaokrouhlena na tisíce. Souhrn ICAO v ročence Ministerstva dopravy používá odlišnou hodnotu. Definice přímého tranzitu se v odstavci neuvádí."
+    },
+    {
+      "id": "prg-udi-1999-freight",
+      "record_set": "prg-udi-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25968,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "Kap. Letecká doprava, s. 45, odstavec začínající V roce 1999 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Zboží v tunách. Pošta je uvedena samostatně."
+    },
+    {
+      "id": "prg-udi-1999-mail",
+      "record_set": "prg-udi-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.mail",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3834,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "Kap. Letecká doprava, s. 45, odstavec začínající V roce 1999 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Pošta v tunách. Zboží je uvedeno samostatně."
+    },
+    {
+      "id": "prg-udi-1999-flight-operations",
+      "record_set": "prg-udi-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.flight-operations",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 89615,
+      "unit": "flight_operations",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "Kap. Letecká doprava, s. 45, odstavec začínající V roce 1999 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Počet pohybů letadel za rok podle ročenky. Následující vydání (2000) uvádí 94 117 pohybů v roce 2000 a meziroční přírůstek 5 498, což dává alternativních 88 619 za rok 1999. Rozpor zůstává otevřený."
+    },
+    {
+      "id": "prg-udi-1999-annual-capacity",
+      "record_set": "prg-udi-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passenger-capacity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6200000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "Kap. Letecká doprava, s. 45, první odstavec."
+        }
+      ],
+      "notes": "Celková roční kapacita odbavených osob uvedená v ročence. Jde o možný výkon zařízení."
+    },
+    {
+      "id": "prg-udi-2000-passengers",
+      "record_set": "prg-udi-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5554000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, odstavec začínající V roce 2000 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Odbavené osoby podle pražské ročenky. Hodnota v původním vydání je zaokrouhlena na tisíce. Souhrn ICAO v ročence Ministerstva dopravy používá odlišnou hodnotu. Definice přímého tranzitu se v odstavci neuvádí."
+    },
+    {
+      "id": "prg-udi-2000-freight",
+      "record_set": "prg-udi-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 30284,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, odstavec začínající V roce 2000 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Zboží v tunách. Pošta je uvedena samostatně."
+    },
+    {
+      "id": "prg-udi-2000-mail",
+      "record_set": "prg-udi-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.mail",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4609,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, odstavec začínající V roce 2000 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Pošta v tunách. Zboží je uvedeno samostatně."
+    },
+    {
+      "id": "prg-udi-2000-flight-operations",
+      "record_set": "prg-udi-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.flight-operations",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 94117,
+      "unit": "flight_operations",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, odstavec začínající V roce 2000 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Počet pohybů letadel za rok podle ročenky."
+    },
+    {
+      "id": "prg-udi-2000-annual-capacity",
+      "record_set": "prg-udi-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passenger-capacity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6200000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, první odstavec."
+        }
+      ],
+      "notes": "Celková roční kapacita odbavených osob uvedená v ročence. Jde o možný výkon zařízení."
+    },
+    {
+      "id": "prg-udi-2001-passengers",
+      "record_set": "prg-udi-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6100000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "Kap. Letecká doprava, s. 49, odstavec začínající V roce 2001 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Odbavené osoby podle pražské ročenky. Hodnota v původním vydání je zaokrouhlena na desetinu milionu."
+    },
+    {
+      "id": "prg-udi-2001-freight",
+      "record_set": "prg-udi-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 29571,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "Kap. Letecká doprava, s. 49, odstavec začínající V roce 2001 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Zboží v tunách. Pošta je uvedena samostatně."
+    },
+    {
+      "id": "prg-udi-2001-mail",
+      "record_set": "prg-udi-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.mail",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4394,
+      "unit": "tonnes",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "Kap. Letecká doprava, s. 49, odstavec začínající V roce 2001 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Pošta v tunách. Zboží je uvedeno samostatně."
+    },
+    {
+      "id": "prg-udi-2001-flight-operations",
+      "record_set": "prg-udi-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.flight-operations",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 97542,
+      "unit": "flight_operations",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "Kap. Letecká doprava, s. 50, první odstavec."
+        }
+      ],
+      "notes": "Počet pohybů letadel za rok podle ročenky."
+    },
+    {
+      "id": "prg-udi-2001-annual-capacity",
+      "record_set": "prg-udi-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passenger-capacity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6200000,
+      "unit": "people_per_year",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "Kap. Letecká doprava, s. 48, první odstavec."
+        }
+      ],
+      "notes": "Celková roční kapacita odbavených osob uvedená v ročence. Jde o možný výkon zařízení."
+    },
+    {
+      "id": "prg-udi-2000-passengers-01",
+      "record_set": "prg-udi-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 296300,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. 9 Letecká doprava, s. 51, odstavec k roku 2000."
+        }
+      ],
+      "notes": "Odbavení cestující v lednu. Zdroj uvádí tisíce s jedním desetinným místem."
+    },
+    {
+      "id": "prg-udi-2000-passengers-08",
+      "record_set": "prg-udi-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Letiště Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 621100,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. 9 Letecká doprava, s. 51, odstavec k roku 2000."
+        }
+      ],
+      "notes": "Odbavení cestující v srpnu. Zdroj uvádí tisíce s jedním desetinným místem."
+    },
+    {
+      "id": "airport-prague-ruzyne-icao-1999-passengers",
+      "record_set": "airport-prague-ruzyne-icao-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Česká republika (Praha Ruzyně)",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4800000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Česká republika (Praha Ruzyně), sloupec 1999, v milionech."
+        }
+      ],
+      "notes": "Zveřejněná hodnota ICAO v milionech, v ročence MD zaokrouhlená na dvě desetinná místa. Městská ročenka za rok 1999 uvádí 4823000 odbavených osob."
+    },
+    {
+      "id": "airport-prague-ruzyne-icao-2000-passengers",
+      "record_set": "airport-prague-ruzyne-icao-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Česká republika (Praha Ruzyně)",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5790000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Česká republika (Praha Ruzyně), sloupec 2000, v milionech."
+        }
+      ],
+      "notes": "Zveřejněná hodnota ICAO v milionech, v ročence MD zaokrouhlená na dvě desetinná místa. Městská ročenka za rok 2000 uvádí 5554000 odbavených osob."
+    },
+    {
+      "id": "airport-waw-icao-1999-passengers",
+      "record_set": "airport-waw-icao-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Polsko (Warsaw Okecie)",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3400000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Polsko (Warsaw Okecie), sloupec 1999, v milionech."
+        }
+      ],
+      "notes": "Zveřejněná hodnota ICAO v milionech, v ročence MD zaokrouhlená na dvě desetinná místa. Archiv provozovatele uvádí zhruba 4 miliony cestujících. Rozdíl přesahuje zveřejněnou přesnost hodnoty ICAO."
+    },
+    {
+      "id": "airport-waw-icao-2000-passengers",
+      "record_set": "airport-waw-icao-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Polsko (Warsaw Okecie)",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4330000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Polsko (Warsaw Okecie), sloupec 2000, v milionech."
+        }
+      ],
+      "notes": "Zveřejněná hodnota ICAO v milionech, v ročence MD zaokrouhlená na dvě desetinná místa."
+    },
+    {
+      "id": "airport-vie-icao-1999-passengers",
+      "record_set": "airport-vie-icao-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-vie",
+        "source_label": "Rakousko (Vienna Schwechat)",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11050000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Rakousko (Vienna Schwechat), sloupec 1999, v milionech."
+        }
+      ],
+      "notes": "Zveřejněná hodnota ICAO v milionech, v ročence MD zaokrouhlená na dvě desetinná místa."
+    },
+    {
+      "id": "airport-vie-icao-2000-passengers",
+      "record_set": "airport-vie-icao-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-vie",
+        "source_label": "Rakousko (Vienna Schwechat)",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11790000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Rakousko (Vienna Schwechat), sloupec 2000, v milionech."
+        }
+      ],
+      "notes": "Zveřejněná hodnota ICAO v milionech, v ročence MD zaokrouhlená na dvě desetinná místa."
+    },
+    {
+      "id": "airport-bud-icao-1999-passengers",
+      "record_set": "airport-bud-icao-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-bud",
+        "source_label": "Maďarsko (Budapest Ferihegy)",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4330000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Maďarsko (Budapest Ferihegy), sloupec 1999, v milionech."
+        }
+      ],
+      "notes": "Zveřejněná hodnota ICAO v milionech, v ročence MD zaokrouhlená na dvě desetinná místa."
+    },
+    {
+      "id": "airport-bud-icao-2000-passengers",
+      "record_set": "airport-bud-icao-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-bud",
+        "source_label": "Maďarsko (Budapest Ferihegy)",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4670000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Maďarsko (Budapest Ferihegy), sloupec 2000, v milionech."
+        }
+      ],
+      "notes": "Zveřejněná hodnota ICAO v milionech, v ročence MD zaokrouhlená na dvě desetinná místa."
+    },
+    {
+      "id": "airport-bts-icao-1999-passengers",
+      "record_set": "airport-bts-icao-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-bts",
+        "source_label": "Slovenská republika (Bratislava M.R.Štefánika)",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 270000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Slovenská republika (Bratislava M.R.Štefánika), sloupec 1999, v milionech."
+        }
+      ],
+      "notes": "Zveřejněná hodnota ICAO v milionech, v ročence MD zaokrouhlená na dvě desetinná místa."
+    },
+    {
+      "id": "airport-bts-icao-2000-passengers",
+      "record_set": "airport-bts-icao-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-bts",
+        "source_label": "Slovenská republika (Bratislava M.R.Štefánika)",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 280000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Slovenská republika (Bratislava M.R.Štefánika), sloupec 2000, v milionech."
+        }
+      ],
+      "notes": "Zveřejněná hodnota ICAO v milionech, v ročence MD zaokrouhlená na dvě desetinná místa."
+    },
+    {
+      "id": "prague-main-kolovraty-udi-1999-weekday-passengers",
+      "record_set": "prague-main-kolovraty-udi-1999",
+      "subject": {
+        "kind": "route",
+        "id": null,
+        "source_label": "Praha hlavní nádraží – Praha-Kolovraty",
+        "mapping": "unresolved"
+      },
+      "metric": "transport.rail.section-passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17322,
+      "unit": "passengers_per_workday",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "PDF s. 24, tabulka Nejzatíženější úseky v příměstské železniční dopravě na území Prahy."
+        }
+      ],
+      "notes": "Počet cestujících na úseku příměstské železnice za průměrný pracovní den v obou směrech. Praha hlavní nádraží je krajní uzel úseku."
+    },
+    {
+      "id": "prague-main-kolovraty-udi-2000-weekday-passengers",
+      "record_set": "prague-main-kolovraty-udi-2000",
+      "subject": {
+        "kind": "route",
+        "id": null,
+        "source_label": "Praha hlavní nádraží – Praha-Kolovraty",
+        "mapping": "unresolved"
+      },
+      "metric": "transport.rail.section-passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17370,
+      "unit": "passengers_per_workday",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 27, tabulka Nejzatíženější úseky v příměstské železniční dopravě na území Prahy."
+        }
+      ],
+      "notes": "Počet cestujících na úseku příměstské železnice za průměrný pracovní den v obou směrech. Praha hlavní nádraží je krajní uzel úseku."
+    },
+    {
+      "id": "prague-main-kolovraty-udi-2000-weekday-trains",
+      "record_set": "prague-main-kolovraty-udi-2000",
+      "subject": {
+        "kind": "route",
+        "id": null,
+        "source_label": "Praha hlavní nádraží – Praha-Kolovraty",
+        "mapping": "unresolved"
+      },
+      "metric": "transport.rail.section-trains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60,
+      "unit": "trains_per_workday",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "PDF s. 27, tabulka Nejzatíženější úseky v příměstské železniční dopravě na území Prahy."
+        }
+      ],
+      "notes": "Počet příměstských vlaků na daném úseku za průměrný pracovní den v obou směrech."
+    },
+    {
+      "id": "prague-main-kolovraty-udi-2001-weekday-passengers",
+      "record_set": "prague-main-kolovraty-udi-2001",
+      "subject": {
+        "kind": "route",
+        "id": null,
+        "source_label": "Praha hlavní nádraží – Praha-Kolovraty",
+        "mapping": "unresolved"
+      },
+      "metric": "transport.rail.section-passengers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16629,
+      "unit": "passengers_per_workday",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 21, tabulka Nejzatíženější úseky v příměstské železniční dopravě na území Prahy."
+        }
+      ],
+      "notes": "Počet cestujících na úseku příměstské železnice za průměrný pracovní den v obou směrech. Praha hlavní nádraží je krajní uzel úseku."
+    },
+    {
+      "id": "prague-main-kolovraty-udi-2001-weekday-trains",
+      "record_set": "prague-main-kolovraty-udi-2001",
+      "subject": {
+        "kind": "route",
+        "id": null,
+        "source_label": "Praha hlavní nádraží – Praha-Kolovraty",
+        "mapping": "unresolved"
+      },
+      "metric": "transport.rail.section-trains",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60,
+      "unit": "trains_per_workday",
+      "citations": [
+        {
+          "source_id": "udi-2001",
+          "locator": "PDF s. 21, tabulka Nejzatíženější úseky v příměstské železniční dopravě na území Prahy."
+        }
+      ],
+      "notes": "Počet příměstských vlaků na daném úseku za průměrný pracovní den v obou směrech."
+    },
+    {
+      "id": "prague-main-kolovraty-udi-2000-distance",
+      "record_set": "prague-main-kolovraty-udi-2000",
+      "subject": {
+        "kind": "route",
+        "id": null,
+        "source_label": "Praha hlavní nádraží – Praha-Kolovraty",
+        "mapping": "unresolved"
+      },
+      "metric": "transport.rail.section-length",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17,
+      "unit": "km",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "S. 25, tabulka tří nejdůležitějších železničních směrů, řádek Praha-Kolovraty – Praha hlavní nádraží."
+        }
+      ],
+      "notes": "Provozní parametr výslovně uvedený pro směr z Kolovrat na pražské hlavní nádraží."
+    },
+    {
+      "id": "prague-main-kolovraty-udi-2000-ride-time",
+      "record_set": "prague-main-kolovraty-udi-2000",
+      "subject": {
+        "kind": "route",
+        "id": null,
+        "source_label": "Praha hlavní nádraží – Praha-Kolovraty",
+        "mapping": "unresolved"
+      },
+      "metric": "transport.rail.scheduled-time",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 23,
+      "unit": "minutes",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "S. 25, tabulka tří nejdůležitějších železničních směrů, řádek Praha-Kolovraty – Praha hlavní nádraží."
+        }
+      ],
+      "notes": "Provozní parametr výslovně uvedený pro směr z Kolovrat na pražské hlavní nádraží."
+    }
+  ],
+  "open_questions": [
+    "Dohledat původní letištní výkazy a harmonizovat počty odbavených osob v Praze a Varšavě a pohyby letadel v Praze roku 1999. Ročenky uvádějí odlišné hodnoty.",
+    "Doplnit náklad a pohyby ve Varšavě a souhrnný počet cestujících za samotné hlavní nádraží. ÚDI dokládá vytížení konkrétního železničního úseku."
+  ]
+}
