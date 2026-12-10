@@ -71,7 +71,7 @@
       "citations": [
         {
           "source_id": "uk-hoc-election-statistics",
-          "locator": "Table 1c, United Kingdom, 1997 — CON"
+          "locator": "Table 1b, United Kingdom, 1997 — CON"
         }
       ],
       "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
@@ -125,7 +125,7 @@
       "citations": [
         {
           "source_id": "uk-hoc-election-statistics",
-          "locator": "Table 1c, United Kingdom, 1997 — LAB"
+          "locator": "Table 1b, United Kingdom, 1997 — LAB"
         }
       ],
       "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
@@ -179,7 +179,7 @@
       "citations": [
         {
           "source_id": "uk-hoc-election-statistics",
-          "locator": "Table 1c, United Kingdom, 1997 — LD"
+          "locator": "Table 1b, United Kingdom, 1997 — LD"
         }
       ],
       "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
@@ -233,7 +233,7 @@
       "citations": [
         {
           "source_id": "uk-hoc-election-statistics",
-          "locator": "Table 5, Scotland, 1997 — SNP"
+          "locator": "Table 1j, Scotland, 1997 — SNP"
         }
       ],
       "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
@@ -260,7 +260,7 @@
       "citations": [
         {
           "source_id": "uk-hoc-election-statistics",
-          "locator": "Table 4, Wales, 1997 — PC"
+          "locator": "Table 1h, Wales, 1997 — PC"
         }
       ],
       "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
@@ -287,7 +287,7 @@
       "citations": [
         {
           "source_id": "uk-hoc-election-statistics",
-          "locator": "Table 6, Northern Ireland, 1997 — UUP"
+          "locator": "Table 1l, Northern Ireland, 1997 — UUP"
         }
       ],
       "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
@@ -314,7 +314,7 @@
       "citations": [
         {
           "source_id": "uk-hoc-election-statistics",
-          "locator": "Table 6, Northern Ireland, 1997 — SDLP"
+          "locator": "Table 1l, Northern Ireland, 1997 — SDLP"
         }
       ],
       "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
@@ -341,7 +341,7 @@
       "citations": [
         {
           "source_id": "uk-hoc-election-statistics",
-          "locator": "Table 6, Northern Ireland, 1997 — DUP"
+          "locator": "Table 1l, Northern Ireland, 1997 — DUP"
         }
       ],
       "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ. Dobová Demokratická unionistická strana odpovídá GB24, ve scénáři označené Ulster Democratic Unionist Party."
@@ -368,7 +368,7 @@
       "citations": [
         {
           "source_id": "uk-hoc-election-statistics",
-          "locator": "Table 6, Northern Ireland, 1997 — SF"
+          "locator": "Table 1l, Northern Ireland, 1997 — SF"
         }
       ],
       "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ."
@@ -395,7 +395,7 @@
       "citations": [
         {
           "source_id": "uk-hoc-election-statistics",
-          "locator": "Table 6, Northern Ireland, 1997 — Other; Table 14b, North Down 1995 by-election — UKU gain"
+          "locator": "Table 1l, Northern Ireland, 1997 — Other; Table 14b, North Down 1995 by-election — UKU gain"
         },
         {
           "source_id": "uk-hansard-mccartney",
@@ -426,7 +426,7 @@
       "citations": [
         {
           "source_id": "uk-hoc-election-statistics",
-          "locator": "Table 2, Great Britain, 1997 — Other"
+          "locator": "Table 1d, Great Britain, 1997 — Other"
         },
         {
           "source_id": "uk-hansard-bell",
@@ -434,37 +434,6 @@
         }
       ],
       "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ. Volební mandát nezávislého kandidáta nebo úřadu předsedy sněmovny. Evidence stran jej nezapočítává."
-    },
-    {
-      "id": "gbr-gb998-opening-election-1997-votes",
-      "record_set": "gbr-gb998-opening-election-1997",
-      "subject": {
-        "kind": "other",
-        "id": "GBR/GB998",
-        "source_label": "Independent, Martin Bell",
-        "mapping": "exact"
-      },
-      "metric": "politics.party.election.votes",
-      "period": {
-        "kind": "event",
-        "start": "1997-05-01",
-        "end": "1997-05-01",
-        "precision": "day"
-      },
-      "status": "documented",
-      "value": 30515,
-      "unit": "votes",
-      "citations": [
-        {
-          "source_id": "uk-constituency-results",
-          "locator": "1997 | Tatton | oth_votes; all non-Conservative votes went to the independent candidate"
-        },
-        {
-          "source_id": "uk-hansard-bell",
-          "locator": "Tatton, from 1 May 1997."
-        }
-      ],
-      "notes": "Hlasy jediného protikandidáta konzervativního poslance v Tattonu."
     },
     {
       "id": "gbr-gb-speaker-opening-election-1997-seats",
@@ -488,7 +457,7 @@
       "citations": [
         {
           "source_id": "uk-hoc-election-statistics",
-          "locator": "Table 2, Great Britain, 1997 — Other"
+          "locator": "Table 1d, Great Britain, 1997 — Other"
         },
         {
           "source_id": "uk-hansard-boothroyd",
@@ -498,15 +467,15 @@
       "notes": "Výsledek všeobecných voleb z 1. května 1997 používaný jako výchozí volební základ. Volební mandát nezávislého kandidáta nebo úřadu předsedy sněmovny. Evidence stran jej nezapočítává."
     },
     {
-      "id": "gbr-gb-speaker-opening-election-1997-votes",
-      "record_set": "gbr-gb-speaker-opening-election-1997",
+      "id": "gbr-opening-election-1997-valid-votes",
+      "record_set": "gbr-opening-election-1997",
       "subject": {
-        "kind": "other",
-        "id": "GBR/GB-SPEAKER",
-        "source_label": "Speaker, Betty Boothroyd",
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
         "mapping": "exact"
       },
-      "metric": "politics.party.election.votes",
+      "metric": "politics.election.valid-votes",
       "period": {
         "kind": "event",
         "start": "1997-05-01",
@@ -514,19 +483,19 @@
         "precision": "day"
       },
       "status": "documented",
-      "value": 36696,
+      "value": 31286284,
       "unit": "votes",
       "citations": [
         {
           "source_id": "uk-constituency-results",
-          "locator": "1997 | West Bromwich West | oth_votes and total_votes"
+          "locator": "election=1997, sum of total_votes over 659 constituency rows"
         },
         {
-          "source_id": "uk-hansard-boothroyd",
-          "locator": "Office of Speaker, 27 April 1992 to 23 October 2000."
+          "source_id": "uk-hoc-election-statistics",
+          "locator": "Table 1a, United Kingdom, 1997: 31.29 million votes"
         }
       ],
-      "notes": "Počet hlasů předsedkyně v obvodu West Bromwich West."
+      "notes": "Celostátní součet hlasů ze všech 659 obvodů. Seskupený sloupec ostatních hlasů se nerozděluje mezi jednotlivé kandidáty."
     },
     {
       "id": "gbr-gb6-platform-2000-01-01-programme-title",
