@@ -1,0 +1,2119 @@
+{
+  "schema_version": 1,
+  "task_id": "m2-elections",
+  "batch_id": "sle-parliament-and-presidency-1996-2002",
+  "state": "ready",
+  "summary": "Parlamentní a prezidentské volby v Sieře Leone roku 1996 a 2002, volební pravidla roku 2002, mandáty a doložené varianty účasti a počtů hlasů.",
+  "sources": [
+    {
+      "id": "ipu-1996",
+      "publisher": "Inter-Parliamentary Union",
+      "title": "Sierra Leone: Parliament, elections held in 1996",
+      "url": "https://data.ipu.org/election-summary/HTML/2281_96.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "ipu-2002",
+      "publisher": "Inter-Parliamentary Union",
+      "title": "Sierra Leone: Parliament, elections held in 2002",
+      "url": "https://data.ipu.org/election-summary/HTML/2281_02.htm",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "un-2001-1195",
+      "publisher": "United Nations Security Council",
+      "title": "Twelfth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/454614/files/S_2001_1195-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-12-13",
+      "edition": "S/2001/1195"
+    },
+    {
+      "id": "un-2002-267",
+      "publisher": "United Nations Security Council",
+      "title": "Thirteenth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/459947/files/S_2002_267-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-03-14",
+      "edition": "S/2002/267"
+    },
+    {
+      "id": "un-2002-679",
+      "publisher": "United Nations Security Council",
+      "title": "Fourteenth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/467378/files/S_2002_679-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "2002-06-19",
+      "edition": "S/2002/679"
+    }
+  ],
+  "records": [
+    {
+      "id": "sle-parliament-1996-first-round",
+      "record_set": "sle-parliament-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.polling-round",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "round",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Dates of elections / renewal"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-1996-chamber",
+      "record_set": "sle-parliament-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.chamber",
+      "period": {
+        "kind": "event",
+        "start": "1996-02-26",
+        "end": "1996-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Parliament",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Dates of elections / renewal"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-1996-direct-seats",
+      "record_set": "sle-parliament-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.directly-elected-seats",
+      "period": {
+        "kind": "event",
+        "start": "1996-02-26",
+        "end": "1996-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 68,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Purpose of elections and distribution of seats according to sex"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-1996-total-seats",
+      "record_set": "sle-parliament-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.chamber-size",
+      "period": {
+        "kind": "event",
+        "start": "1996-02-26",
+        "end": "1996-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 80,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Purpose of elections and distribution of seats according to sex"
+        },
+        {
+          "source_id": "un-2002-267",
+          "locator": "S. 4–5, odst. 22"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-1996-chiefs-seats",
+      "record_set": "sle-parliament-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.reserved-paramount-chiefs-seats",
+      "period": {
+        "kind": "event",
+        "start": "1996-02-26",
+        "end": "1996-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Purpose of elections and distribution of seats according to sex"
+        },
+        {
+          "source_id": "un-2002-267",
+          "locator": "S. 4–5, odst. 22"
+        }
+      ],
+      "notes": "Rozdíl mezi 80 členy a 68 přímo volenými. V souladu s výchozím obsazením v assemblies-2000-supplement.json."
+    },
+    {
+      "id": "sle-parliament-1996-registered-ipu",
+      "record_set": "sle-parliament-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.registered-electors",
+      "period": {
+        "kind": "event",
+        "start": "1996-02-26",
+        "end": "1996-02-26",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 1500000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, round no 1, elections results"
+        }
+      ],
+      "notes": "Zaokrouhlený počet v IPU. S/2002/267 odst. 24 uvádí 1 566 000."
+    },
+    {
+      "id": "sle-parliament-1996-registered-un",
+      "record_set": "sle-parliament-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.registered-electors",
+      "period": {
+        "kind": "event",
+        "start": "1996-02-26",
+        "end": "1996-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1566000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "S. 5, odst. 24, srovnávací údaj pro rok 1996"
+        }
+      ],
+      "notes": "Dobový srovnávací údaj OSN. IPU uvádí přibližně 1 500 000."
+    },
+    {
+      "id": "sle-parliament-1996-voters",
+      "record_set": "sle-parliament-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.voters",
+      "period": {
+        "kind": "event",
+        "start": "1996-02-26",
+        "end": "1996-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 750858,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, round no 1, elections results"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-1996-turnout",
+      "record_set": "sle-parliament-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.turnout",
+      "period": {
+        "kind": "event",
+        "start": "1996-02-26",
+        "end": "1996-02-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 50.06,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, round no 1, elections results"
+        }
+      ],
+      "notes": "IPU používá zaokrouhlený počet zapsaných 1 500 000. Při 1 566 000 zapsaných podle OSN by stejný čitatel dal přibližně 47,95 %."
+    },
+    {
+      "id": "sle-parliament-1996-first-sitting",
+      "record_set": "sle-parliament-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.parliament-first-sitting",
+      "period": {
+        "kind": "event",
+        "start": "1996-04-02",
+        "end": "1996-04-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1996-04-02",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Background and outcome of elections"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-1996-sierra-leone-peoples-party-votes",
+      "record_set": "sle-parliament-1996-sierra-leone-peoples-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-votes",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 269888,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-sierra-leone-peoples-party-share",
+      "record_set": "sle-parliament-1996-sierra-leone-peoples-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-vote-share",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 35.94,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-sierra-leone-peoples-party-seats",
+      "record_set": "sle-parliament-1996-sierra-leone-peoples-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-seats",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 27,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of seats"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-1996-united-national-peoples-party-votes",
+      "record_set": "sle-parliament-1996-united-national-peoples-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-votes",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 165219,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-united-national-peoples-party-share",
+      "record_set": "sle-parliament-1996-united-national-peoples-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-vote-share",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 22,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-united-national-peoples-party-seats",
+      "record_set": "sle-parliament-1996-united-national-peoples-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-seats",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 17,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of seats"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-1996-peoples-democratic-party-votes",
+      "record_set": "sle-parliament-1996-peoples-democratic-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-votes",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 114429,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-peoples-democratic-party-share",
+      "record_set": "sle-parliament-1996-peoples-democratic-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-vote-share",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 15.24,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-peoples-democratic-party-seats",
+      "record_set": "sle-parliament-1996-peoples-democratic-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-seats",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 12,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of seats"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-1996-all-peoples-congress-votes",
+      "record_set": "sle-parliament-1996-all-peoples-congress",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-votes",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 42467,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-all-peoples-congress-share",
+      "record_set": "sle-parliament-1996-all-peoples-congress",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-vote-share",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 5.66,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-all-peoples-congress-seats",
+      "record_set": "sle-parliament-1996-all-peoples-congress",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-seats",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of seats"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-1996-national-unity-party-votes",
+      "record_set": "sle-parliament-1996-national-unity-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-votes",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 39285,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-national-unity-party-share",
+      "record_set": "sle-parliament-1996-national-unity-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-vote-share",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 5.23,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-national-unity-party-seats",
+      "record_set": "sle-parliament-1996-national-unity-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-seats",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of seats"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-1996-democratic-centre-party-votes",
+      "record_set": "sle-parliament-1996-democratic-centre-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-votes",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 35632,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-democratic-centre-party-share",
+      "record_set": "sle-parliament-1996-democratic-centre-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-vote-share",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 4.75,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-democratic-centre-party-seats",
+      "record_set": "sle-parliament-1996-democratic-centre-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-seats",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of seats"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-1996-others-votes",
+      "record_set": "sle-parliament-1996-others",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-votes",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 79282,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-others-share",
+      "record_set": "sle-parliament-1996-others",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-vote-share",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 10.55,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Hlasy a podíl jsou přepis IPU. Součet uvedených hlasů je 746 202, o 4 656 méně než počet hlasujících. Jmenovatel procent nebyl zveřejněn."
+    },
+    {
+      "id": "sle-parliament-1996-others-seats",
+      "record_set": "sle-parliament-1996-others",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-seats",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Statistics, distribution of seats"
+        }
+      ]
+    },
+    {
+      "id": "sle-president-1996-first-round",
+      "record_set": "sle-president-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.polling-round",
+      "period": {
+        "kind": "interval",
+        "start": "1996-02-26",
+        "end": "1996-02-27",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "round",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Background and outcome of elections"
+        }
+      ]
+    },
+    {
+      "id": "sle-president-1996-second-round",
+      "record_set": "sle-president-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.polling-round",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "round",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Background and outcome of elections"
+        }
+      ]
+    },
+    {
+      "id": "sle-president-1996-winner",
+      "record_set": "sle-president-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential-winner",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ahmad Tejan Kabbah",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Background and outcome of elections"
+        }
+      ]
+    },
+    {
+      "id": "sle-president-1996-runner-up",
+      "record_set": "sle-president-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential-runoff-opponent",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-15",
+        "end": "1996-03-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "John Karifa-Smart",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Background and outcome of elections"
+        }
+      ]
+    },
+    {
+      "id": "sle-president-1996-taking-office",
+      "record_set": "sle-president-1996",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.president-taking-office",
+      "period": {
+        "kind": "event",
+        "start": "1996-03-29",
+        "end": "1996-03-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ahmad Tejan Kabbah",
+      "citations": [
+        {
+          "source_id": "ipu-1996",
+          "locator": "Background and outcome of elections"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-chamber",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.chamber",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Parliament",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Background and outcome of elections"
+        },
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-ordinary-polling",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.ordinary-polling-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-05-14",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Background and outcome of elections"
+        },
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-first-round",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.polling-round",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "round",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, round no 1, elections results"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-total-seats",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.chamber-size",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 124,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "S. 4–5, odst. 22"
+        },
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-direct-seats",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.directly-elected-seats",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 112,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "S. 4–5, odst. 22"
+        },
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-chiefs-seats",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.reserved-paramount-chiefs-seats",
+      "period": {
+        "kind": "event",
+        "start": "2002-06-10",
+        "end": "2002-06-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "S. 4–5, odst. 22"
+        },
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-chiefs-polling",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.paramount-chiefs-polling-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-06-10",
+        "end": "2002-06-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-06-10",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Background and outcome of elections"
+        },
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-first-sitting",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.parliament-first-sitting",
+      "period": {
+        "kind": "event",
+        "start": "2002-06-25",
+        "end": "2002-06-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-06-25",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Background and outcome of elections"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-law-adopted",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.electoral-law-adopted",
+      "period": {
+        "kind": "event",
+        "start": "2002-01-31",
+        "end": "2002-01-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Revised electoral law (district block electoral system)",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "S. 4–5, odst. 22"
+        }
+      ],
+      "notes": "Zpráva OSN potvrzuje přijetí parlamentem. Datum promulgace a znění zákona nebyly ověřeny."
+    },
+    {
+      "id": "sle-parliament-2002-commission-law-adopted",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.electoral-commission-law-adopted",
+      "period": {
+        "kind": "event",
+        "start": "2002-01-22",
+        "end": "2002-01-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "National Electoral Commission",
+      "citations": [
+        {
+          "source_id": "un-2002-267",
+          "locator": "S. 4–5, odst. 22"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-system",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.assembly-mandate-type",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "District block electoral system, district party lists",
+      "citations": [
+        {
+          "source_id": "un-2001-1195",
+          "locator": "S. 5–6, odst. 38"
+        },
+        {
+          "source_id": "un-2002-267",
+          "locator": "S. 4–5, odst. 22"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-districts",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.assembly-constituencies",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 14,
+      "unit": "districts",
+      "citations": [
+        {
+          "source_id": "un-2001-1195",
+          "locator": "S. 5–6, odst. 38"
+        },
+        {
+          "source_id": "un-2002-267",
+          "locator": "S. 4–5, odst. 22"
+        }
+      ],
+      "notes": "Dvanáct správních obvodů a dva volební obvody. Rezervovaná křesla paramount chiefs mají vlastní volbu."
+    },
+    {
+      "id": "sle-parliament-2002-district-seats",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.assembly-constituency-seats",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8,
+      "unit": "seats_per_district",
+      "citations": [
+        {
+          "source_id": "un-2001-1195",
+          "locator": "S. 5–6, odst. 38"
+        },
+        {
+          "source_id": "un-2002-267",
+          "locator": "S. 4–5, odst. 22"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-threshold",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.assembly-district-threshold",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12.5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Background and outcome of elections"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-registered-ipu-background",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.registered-electors",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2329161,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Background and outcome of elections"
+        }
+      ],
+      "notes": "IPU v textu přisuzuje číslo konečným údajům NEC. Statistická část téže stránky uvádí 2 342 547."
+    },
+    {
+      "id": "sle-parliament-2002-registered-ipu-statistics",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.registered-electors",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2342547,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, round no 1, elections results"
+        }
+      ],
+      "notes": "Alternativní údaj v tabulce IPU. Text stejné stránky uvádí 2 329 161."
+    },
+    {
+      "id": "sle-parliament-2002-voters-ipu",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.voters",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1950492,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, round no 1, elections results"
+        }
+      ],
+      "notes": "Statistika IPU pro parlamentní volbu. Rozdíl ve vykázaném rozsahu nebo metodice proti souhrnnému údaji OSN zůstává otevřený."
+    },
+    {
+      "id": "sle-parliament-2002-turnout-ipu",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.turnout",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 83,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, round no 1, elections results"
+        }
+      ],
+      "notes": "IPU počítá z 2 342 547 registrovaných, zdroj uvádí hodnotu zaokrouhlenou na celé procento."
+    },
+    {
+      "id": "sle-parliament-2002-voters-un",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.voters",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1907465,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ],
+      "notes": "OSN uvádí údaj NEC společně u prezidentské a parlamentní volby bez rozlišení. IPU uvádí za parlamentní volby 1 950 492."
+    },
+    {
+      "id": "sle-parliament-2002-turnout-un",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.turnout",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 81,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ],
+      "notes": "Souhrnné vyjádření OSN k prezidentské a parlamentní volbě. Jmenovatel není v odstavci vyčíslen."
+    },
+    {
+      "id": "sle-parliament-2002-parties-ipu",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.contesting-assembly-parties",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10,
+      "unit": "parties",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Background and outcome of elections"
+        }
+      ],
+      "notes": "IPU uvádí 10 a OSN uvádí 11. Shodu je třeba ověřit v seznamu kandidujících stran NEC."
+    },
+    {
+      "id": "sle-parliament-2002-parties-un",
+      "record_set": "sle-parliament-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.contesting-assembly-parties",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 11,
+      "unit": "parties",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ],
+      "notes": "IPU uvádí 10 a OSN uvádí 11. Shodu je třeba ověřit v seznamu kandidujících stran NEC."
+    },
+    {
+      "id": "sle-parliament-2002-sierra-leone-peoples-party-votes",
+      "record_set": "sle-parliament-2002-sierra-leone-peoples-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-votes",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1352206,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Přepis zveřejněných hodnot IPU. Počty hlasů a podíly všech tří stran neodpovídají společnému celostátnímu jmenovateli ani po zaokrouhlení. Vyžaduje potvrzení z výsledkových listin NEC."
+    },
+    {
+      "id": "sle-parliament-2002-sierra-leone-peoples-party-share",
+      "record_set": "sle-parliament-2002-sierra-leone-peoples-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-vote-share",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 69.9,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Přepis zveřejněných hodnot IPU. Počty hlasů a podíly všech tří stran neodpovídají společnému celostátnímu jmenovateli ani po zaokrouhlení. Vyžaduje potvrzení z výsledkových listin NEC."
+    },
+    {
+      "id": "sle-parliament-2002-sierra-leone-peoples-party-seats",
+      "record_set": "sle-parliament-2002-sierra-leone-peoples-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-seats",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 83,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, distribution of seats"
+        },
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-all-peoples-congress-votes",
+      "record_set": "sle-parliament-2002-all-peoples-congress",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-votes",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 409022,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Přepis zveřejněných hodnot IPU. Počty hlasů a podíly všech tří stran neodpovídají společnému celostátnímu jmenovateli ani po zaokrouhlení. Vyžaduje potvrzení z výsledkových listin NEC."
+    },
+    {
+      "id": "sle-parliament-2002-all-peoples-congress-share",
+      "record_set": "sle-parliament-2002-all-peoples-congress",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-vote-share",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 19.8,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Přepis zveřejněných hodnot IPU. Počty hlasů a podíly všech tří stran neodpovídají společnému celostátnímu jmenovateli ani po zaokrouhlení. Vyžaduje potvrzení z výsledkových listin NEC."
+    },
+    {
+      "id": "sle-parliament-2002-all-peoples-congress-seats",
+      "record_set": "sle-parliament-2002-all-peoples-congress",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-seats",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 27,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, distribution of seats"
+        },
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-parliament-2002-peace-and-liberation-party-votes",
+      "record_set": "sle-parliament-2002-peace-and-liberation-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-votes",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 69778,
+      "unit": "votes",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Přepis zveřejněných hodnot IPU. Počty hlasů a podíly všech tří stran neodpovídají společnému celostátnímu jmenovateli ani po zaokrouhlení. Vyžaduje potvrzení z výsledkových listin NEC."
+    },
+    {
+      "id": "sle-parliament-2002-peace-and-liberation-party-share",
+      "record_set": "sle-parliament-2002-peace-and-liberation-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-vote-share",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3.6,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, distribution of votes"
+        }
+      ],
+      "notes": "Přepis zveřejněných hodnot IPU. Počty hlasů a podíly všech tří stran neodpovídají společnému celostátnímu jmenovateli ani po zaokrouhlení. Vyžaduje potvrzení z výsledkových listin NEC."
+    },
+    {
+      "id": "sle-parliament-2002-peace-and-liberation-party-seats",
+      "record_set": "sle-parliament-2002-peace-and-liberation-party",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.party-seats",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "seats",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Statistics, distribution of seats"
+        },
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-president-2002-ordinary-polling",
+      "record_set": "sle-president-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.ordinary-polling-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2002-05-14",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-president-2002-system",
+      "record_set": "sle-president-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential-mandate-type",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Direct popular vote, one nationwide constituency",
+      "citations": [
+        {
+          "source_id": "un-2001-1195",
+          "locator": "S. 5–6, odst. 38"
+        },
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-president-2002-candidates",
+      "record_set": "sle-president-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential-candidates",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 9,
+      "unit": "candidates",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-president-2002-winner",
+      "record_set": "sle-president-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential-winner",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ahmad Tejan Kabbah",
+      "citations": [
+        {
+          "source_id": "ipu-2002",
+          "locator": "Background and outcome of elections"
+        },
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-president-2002-taking-office",
+      "record_set": "sle-president-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.president-taking-office",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-19",
+        "end": "2002-05-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ahmad Tejan Kabbah",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 2–5"
+        }
+      ]
+    },
+    {
+      "id": "sle-president-2002-ahmad-tejan-kabbah-share",
+      "record_set": "sle-president-2002-ahmad-tejan-kabbah",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential-candidate-vote-share",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 70.06,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 3"
+        }
+      ],
+      "notes": "Prezidentská volba. Strana Sierra Leone People’s Party."
+    },
+    {
+      "id": "sle-president-2002-ernest-koroma-share",
+      "record_set": "sle-president-2002-ernest-koroma",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential-candidate-vote-share",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 22.35,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 3"
+        }
+      ],
+      "notes": "Prezidentská volba. Strana All People’s Congress."
+    },
+    {
+      "id": "sle-president-2002-johnny-paul-koroma-share",
+      "record_set": "sle-president-2002-johnny-paul-koroma",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential-candidate-vote-share",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 3"
+        }
+      ],
+      "notes": "Prezidentská volba. Strana Peace and Liberation Party."
+    },
+    {
+      "id": "sle-president-2002-ruf-party-candidate-share",
+      "record_set": "sle-president-2002-ruf-party-candidate",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "election.presidential-candidate-vote-share",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-14",
+        "end": "2002-05-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1.7,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "un-2002-679",
+          "locator": "S. 1, odst. 3"
+        }
+      ],
+      "notes": "Prezidentská volba. Strana Revolutionary United Front Party."
+    }
+  ],
+  "open_questions": [
+    "Dohledat originální znění přepracovaného volebního zákona přijatého 31. ledna 2002, datum promulgace a rozhodné znění ústavy pro délku mandátu.",
+    "Ověřit tabulkové a textové počty voličů a účast za rok 2002 ve výkazech NEC podle druhu hlasování. IPU a OSN se rozcházejí i v počtu stran v parlamentní soutěži.",
+    "Dohledat výsledkové listiny po obvodech a plné prezidentské výsledky 1996 a 2002. V souhrnu IPU pro parlamentní volbu 2002 si počty hlasů a podíly neodpovídají."
+  ]
+}
