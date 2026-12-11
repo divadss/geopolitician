@@ -5,6 +5,8 @@ namespace WorldSim.Simulation;
 
 internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefinition definition)
 {
+    private readonly Dictionary<string, int> _home = scenario.Countries.SelectMany((country, index) =>
+        country.Regions.Select(region => (region.Id, index))).ToDictionary(item => item.Id, item => item.index);
     private readonly Dictionary<string, long> _population = scenario.Countries.SelectMany(country => country.Regions)
         .ToDictionary(item => item.Id, item => item.Population, StringComparer.Ordinal);
     private readonly Dictionary<string, IReadOnlyList<HistoricalYearCalibration>> _history = scenario.Countries
@@ -195,7 +197,7 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
         return requested - remaining;
     }
 
-    public SecurityState SettleVitalBalances(SecurityState state, DateOnly month, MigrationState? migration)
+    public SecurityState SettleVitalBalances(SecurityState state, DateOnly month, MigrationState? migration, IReadOnlyList<CountryState>? countries = null)
     {
         if (definition.VitalRates is not { IsEmpty: false } rates) return state;
         var previous = (state.VitalBalances ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
@@ -211,6 +213,12 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
             var observed = history?.LastOrDefault(year => year.Year <= month.Year);
             var birthRate = AdjustRate(rate.AnnualBirthRate, anchor?.BirthRate, observed?.BirthRate);
             var deathRate = AdjustRate(rate.AnnualOrdinaryDeathRate, anchor?.DeathRate, observed?.DeathRate);
+            if (month.Year > (history is null ? scenario.Start.Year : history[^1].Year) &&
+                countries?[_home[rate.RegionId]].Development is { } development)
+            {
+                birthRate *= development.FertilityFactor;
+                deathRate *= development.MortalityFactor;
+            }
             var birthForecast = birthRate * population / 12 + (old?.BirthRemainder ?? 0);
             var deathForecast = deathRate * population / 12 + (old?.DeathRemainder ?? 0);
             var births = (long)Math.Floor(birthForecast);

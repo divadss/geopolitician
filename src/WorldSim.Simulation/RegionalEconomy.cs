@@ -54,13 +54,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     public (double Services, double Funding) AssessTravel(RegionState old, DateOnly month, EnergyBalance energy,
         double exchangeRate, double incomeTaxRate, double taxBaseRatio, FoodSupply? staple, DefenseAllocation defense = default,
         FoodAidAllocation foodAid = default, double productionLoss = 0, long populationChange = 0, double pensionPayments = 0,
-        double payrollContributionRate = 0, double flexibleTransfers = 1, double publicFinancing = 1)
+        double payrollContributionRate = 0, double flexibleTransfers = 1, double publicFinancing = 1, double trend = 1)
     {
         var shortage = 1 - energy.IndustrialCoverage(region.IndustrialEnergy);
         var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel - defense.RecoveringWorkers);
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers);
         var services = PlanServiceLabor(old, shortage, civilianWorkers);
-        var potential = Potential(month);
+        var potential = Potential(month) * trend;
         var payroll = (industry.WageBase + services.WageBase) * WageScale(old, PriceLevel(month, false)) * potential + defense.Payroll + PublicPayroll(old, publicFinancing);
         var incomeTax = IncomeTax(payroll, incomeTaxRate, taxBaseRatio);
         var savings = old.Accounts?.HouseholdSavings ?? region.MonthlyOutputMillions * 0.5;
@@ -80,7 +80,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         double productionLoss = 0, long populationChange = 0, double capitalDamageShare = 0, InvestmentCredit? credit = null,
         double seasonalHarvestLoss = 0, double publicConstructionBudget = 0, double publicOperatingCost = 0,
         double pensionPayments = 0, double publicMaintenance = 0, double payrollContributionRate = 0, double flexibleTransfers = 1,
-        IndustrialTradeSettlement industrialTrade = default)
+        IndustrialTradeSettlement industrialTrade = default, double trend = 1)
     {
         var energyPrice = EnergyPriceUsd * exchangeRate;
         var foodBasePrice = staple is { } traded ? traded.ReferencePriceUsd * referenceExchangeRate
@@ -89,7 +89,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var coverage = energy.IndustrialCoverage(region.IndustrialEnergy);
         var shortage = 1 - coverage;
         var past = old.Accounts;
-        var potential = Potential(month);
+        var potential = Potential(month) * trend;
         var prices = past?.NextPrices ?? new GoodsPrices(old.PriceIndex, old.PriceIndex, old.PriceIndex);
         var openingInventory = past?.IndustryInventory ?? _industry * InventoryTargetShare;
         var industrialExports = industrialTrade.ExportUnits * prices.Industry;
@@ -137,7 +137,12 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var referenceIncome = Economy.ReferenceHouseholdIncome(resources * potential, referenceIncomeTaxRate, referencePayrollContributionRate,
             _wageMultiplier, civilPurchasesShare);
         var demandIncome = demandCalibration is { } consumption ? resources * potential * nominalBase * consumption.ConsumptionShare / 0.92 : referenceIncome;
-        var demand = Math.Clamp((past?.HouseholdIncome ?? demandIncome) / demandIncome, 0.1, 2);
+        // Households smooth a temporary income loss using liquid savings. Purchases still clear
+        // against the actual cash balance after staple, energy and travel bills.
+        var spendingBase = past?.HouseholdIncome ?? demandIncome;
+        if (demandCalibration is not null)
+            spendingBase += Math.Min(Math.Max(0, demandIncome - spendingBase), openingSavings * 0.08);
+        var demand = Math.Clamp(spendingBase / demandIncome, 0.1, 2);
         var effectiveSalesTax = salesTaxRate * Economy.TaxCollection;
 
         // Energy and the staple crop have first claim on the household budget.
@@ -195,8 +200,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var investmentOrders = investmentSpending * industryInvestmentShare / prices.Industry;
         var investmentServiceOrders = investmentSpending * (1 - industryInvestmentShare) / prices.Services;
         var technology = (old.TechnologyAdoption?.InUse.Industry ?? old.Technology) / (old.TechnologyReference ?? 1);
-        var industryCapacity = referenceCapital > 0 ?
-            _industry * technology * Math.Clamp(usableCapital / referenceCapital, 0, 1.5) * (1 - productionLoss) : 0;
+        var capitalRatio = referenceCapital > 0 ? Math.Clamp(usableCapital / referenceCapital, 0, 1.5) : 0;
+        var capacity = demandCalibration is null ? capitalRatio : Math.Pow(capitalRatio, 0.38) * Math.Pow(potential, 0.62);
+        var industryCapacity = _industry * technology * capacity * (1 - productionLoss);
         var industryLaborCapacity = _industry * technology * industry.AvailableShare * potential;
         var energyCapacity = _industry * technology * coverage * potential;
         var constructionOrders = publicConstructionBudget / prices.Industry;

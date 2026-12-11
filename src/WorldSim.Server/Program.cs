@@ -146,6 +146,7 @@ world.MapGet("/infrastructure", (string id) =>
             CargoThroughput = site.CargoThroughput is { } cargo ? new { cargo.Year, cargo.CargoTonnes } : null
         })
     }) : Results.NotFound());
+world.MapGet("/journal", JournalViews.Read);
 world.MapGet("/history", (string id, Worlds worlds) =>
     worlds.Find(id) is { } runner ? Results.Ok(runner.Checkpoints()) : Results.NotFound());
 world.MapGet("/security", SecurityViews.Profile);

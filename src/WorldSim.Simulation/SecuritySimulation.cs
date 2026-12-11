@@ -219,8 +219,8 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
     public WorldState OrderTrade(WorldState state, WorldCommand command) =>
         _trade?.Order(state, command) ?? throw new InvalidOperationException("This world has no trade consultations.");
 
-    public SecurityState SettleVitalBalances(SecurityState security, DateOnly month, MigrationState? migration) =>
-        _recovery?.SettleVitalBalances(security, month, migration) ?? security;
+    public SecurityState SettleVitalBalances(SecurityState security, DateOnly month, MigrationState? migration, IReadOnlyList<CountryState>? countries = null) =>
+        _recovery?.SettleVitalBalances(security, month, migration, countries) ?? security;
 
     public (SecurityState State, Dictionary<string, DefenseAllocation> Regions) Close(SecurityState state, DateOnly month,
         WorldState world, IReadOnlyDictionary<string, RegionDefinition[]>? accountingRegions, Dictionary<string, long> presence,

@@ -16,6 +16,12 @@ The local world is available to observe immediately. To sign in and enable admin
 
 The archive retains every annual checkpoint by default. Set `Archive__RetainedCheckpoints` to a positive integer before starting the server to retain just that many annual checkpoints per branch.
 
+## Read the world journal
+
+Open **Journal** next to **Dispatches** in World 2000. The newspaper groups confirmed reports into daily, weekly or 31-day editions. Change the end date to browse earlier reports, filter by country, or open a headline to inspect its location and cause.
+
+Use **Compare & trends** to follow two countries across up to 600 published months. The profile below the chart shows the latest cabinet decision, age estimates, diplomatic priority, industrial supplies and technology milestones for the selected snapshot. In an existing save the graph starts with the first monthly close after the upgrade. [Model assumptions](docs/M5.md#vývoj-zemí-a-deník)
+
 ## Follow an event
 
 1. In **Find a country**, choose **Czechia**. Select **Central Bohemia** in the region menu or on the map.

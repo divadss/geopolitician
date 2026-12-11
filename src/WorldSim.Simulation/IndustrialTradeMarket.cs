@@ -2,7 +2,8 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal readonly record struct IndustrialTradeSettlement(double ExportUnits, double ImportCost);
+internal readonly record struct IndustrialTradeSettlement(double ExportUnits, double ImportCost,
+    double OrderedUsd = 0, double DeliveredUsd = 0);
 
 internal sealed class IndustrialTradeMarket(
     IReadOnlyList<IndustrialTradeLink> links, Dictionary<string, int> regionIndex,
@@ -17,6 +18,7 @@ internal sealed class IndustrialTradeMarket(
         var count = regions.Length;
         var offers = new double[count];
         var orders = new double[count];
+        var contracted = new double[count];
         var openRoutes = new List<CapacitatedLink>();
         var wars = (world.Security?.Disputes ?? []).Where(dispute => dispute.WarSince is not null && dispute.PeaceOn is null)
             .Select(dispute => BilateralDiplomacy.Key(dispute.SideA, dispute.SideB)).ToHashSet(StringComparer.Ordinal);
@@ -27,13 +29,16 @@ internal sealed class IndustrialTradeMarket(
                 !changedOwners[regionCountries[to]].Contains(to))) continue;
             var exporter = world.Countries[regionCountries[from]];
             var importer = world.Countries[regionCountries[to]];
-            if (exporter.Institutions?.UsesMoney == false || importer.Institutions?.UsesMoney == false ||
-                wars.Contains(BilateralDiplomacy.Key(exporter.Id, importer.Id))) continue;
+            if (exporter.Institutions?.UsesMoney == false || importer.Institutions?.UsesMoney == false) continue;
 
             var inventory = world.Regions[from].Accounts?.IndustryInventory ?? OpeningIndustry(from) * 0.12;
             var expectedOutput = world.Regions[to].Accounts?.Production.Industry.GrossOutput ?? OpeningIndustry(to);
-            offers[from] = inventory * 0.60 * UnitPrice(from) / ExchangeRate(from);
+            contracted[to] += route.Capacity;
             orders[to] = expectedOutput * 0.15 / ExchangeRate(to);
+            if (wars.Contains(BilateralDiplomacy.Key(exporter.Id, importer.Id))) continue;
+            var reliability = Math.Clamp(world.Regions[from].EnergyCoverage, 0, 1)
+                * (0.8 + 0.2 * (exporter.Development?.InputCoverage ?? 1));
+            offers[from] = inventory * 0.60 * UnitPrice(from) / ExchangeRate(from) * reliability;
             openRoutes.Add(route);
         }
 
@@ -54,6 +59,8 @@ internal sealed class IndustrialTradeMarket(
             flows[from] = flows[from] with { ExportUnits = exports[from] * ExchangeRate(from) / UnitPrice(from) };
             flows[to] = flows[to] with { ImportCost = imports[to] * ExchangeRate(to) };
         }
+        for (var index = 0; index < count; index++)
+            flows[index] = flows[index] with { OrderedUsd = Math.Min(orders[index], contracted[index]), DeliveredUsd = imports[index] };
         return flows;
 
         double OpeningIndustry(int index) => regions[index].MonthlyOutputMillions * 0.77 * regions[index].IndustrialShare;

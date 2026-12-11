@@ -113,6 +113,10 @@ public sealed class WorldRunner
     };
 
     public IReadOnlyList<DateOnly> Checkpoints() => _store.CheckpointDates(Current.BranchId);
+    public IReadOnlyList<CountryObservation> Observations(string country, DateOnly through) =>
+        _store.Observations(Current.BranchId, country, through);
+    public IReadOnlyList<WorldEvent> Edition(DateOnly from, DateOnly through) =>
+        _store.ReadEvents(Current.BranchId, through, int.MaxValue, from);
     public IReadOnlyList<WorldEvent> Events(DateOnly through) => _store.ReadEvents(Current.BranchId, through, 50);
     public WorldEvent? Event(string id) => _store.ReadEvent(Current.BranchId, id);
 
@@ -329,6 +333,7 @@ public sealed class WorldRunner
 
     private void Advance(RunState next, int days, WorldCommand? command = null)
     {
+        var observations = new List<CountryObservation>();
         var checkpoints = new List<RunState>();
         var events = new List<WorldEvent>();
         List<BattleDay>? battleDays = null;
@@ -336,6 +341,10 @@ public sealed class WorldRunner
         {
             next = next with { World = _engine.Advance(next.World, next.ShockEnabled) };
             events.AddRange(next.World.Events);
+            if (next.World.Date.Day == 1)
+                foreach (var country in next.World.Countries)
+                    if (country.Development?.Observation is { } data && data.Published == next.World.Date)
+                        observations.Add(data);
             if (next.World.Security is { BattleUpdates.IsDefaultOrEmpty: false } security)
                 (battleDays ??= []).AddRange(security.BattleUpdates);
             if (IsAnnualCheckpoint(next.World.Date))
@@ -348,7 +357,7 @@ public sealed class WorldRunner
         {
             next = next with { Paused = true };
         }
-        _store.Commit(next, checkpoints, events, command, battleDays: battleDays);
+        _store.Commit(next, checkpoints, events, command, battleDays: battleDays, observations: observations);
         _current = next;
     }
 

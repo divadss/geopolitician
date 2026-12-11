@@ -10,6 +10,8 @@ internal static class SimulationAudit
     public static bool Run(Scenario scenario, WorldEngine engine, int days, TextWriter output)
     {
         var regions = scenario.Countries.SelectMany(country => country.Regions).ToArray();
+        var rates = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
+        var openingOutput = scenario.Countries.Sum(c => c.Regions.Sum(r => r.MonthlyOutputMillions) / rates[c.CurrencyId]);
         var openingPopulation = regions.Sum(region => region.Population);
         var regionIds = regions.Select(region => region.Id).ToHashSet(StringComparer.Ordinal);
         var world = engine.Create();
@@ -89,6 +91,12 @@ internal static class SimulationAudit
             {
                 var country = world.Countries[index];
                 var prior = previous.Countries[index];
+                if (country.Development is { } d)
+                {
+                    Check(d.Ages.Children + d.Ages.WorkingAge + d.Ages.Seniors == d.Observation.Population
+                        && d.Observation.Published == world.Date && d.InputCoverage is >= 0 and <= 1
+                        && d.Trend > 0 && double.IsFinite(d.Trend), country.Id, "development accounts");
+                }
                 Check(country.GovernmentSupport is >= 0 and <= 100, country.Id, "government support");
                 if (country.Banking is { Balance: var bank })
                     Check(Balanced(bank.Assets, bank.LiabilitiesAndEquity), country.Id, "bank balance");
@@ -108,6 +116,8 @@ internal static class SimulationAudit
                 {
                     world.Date,
                     population,
+                    realOutputRatio = scenario.GlobalCalibration ? world.Countries.Sum(c => c.Development?.Observation.RealOutputUsd ?? 0) / openingOutput : (double?)null,
+                    milestones = world.Countries.Sum(c => c.Development?.Milestones.Length ?? 0),
                     totalBirths = births,
                     totalOrdinaryDeaths = ordinaryDeaths,
                     totalConflictDeaths = conflictDeaths,

@@ -4,6 +4,7 @@ import { HubConnectionBuilder } from '@microsoft/signalr'
 import MapCanvas from './MapCanvas.vue'
 import AccountPanel from './AccountPanel.vue'
 import DispatchPanel from './DispatchPanel.vue'
+import JournalPanel from './JournalPanel.vue'
 import EconomicPanel from './EconomicPanel.vue'
 import FoodPanel from './FoodPanel.vue'
 import TourismPanel from './TourismPanel.vue'
@@ -1085,6 +1086,10 @@ onUnmounted(() => {
       <div class="lower" :class="{ 'history-open': historyOpen }" :inert="modalInspector || undefined">
         <section class="timeline" aria-label="Archive">
           <button ref="dispatchButton" aria-controls="world-dispatches" :aria-expanded="historyOpen" @click="historyOpen = !historyOpen">Dispatches</button>
+          <JournalPanel
+            v-if="world && scenario?.id === 'world-2000'" :key="scenario.id + date" :world-id="scenario.id"
+            :countries="world.countries" :selected="country?.id" :snapshot="date" @open="openNews"
+          />
           <label><span>Saved snapshot</span>
             <select v-model="date" aria-label="Saved snapshot">
               <option value="">Live view</option>

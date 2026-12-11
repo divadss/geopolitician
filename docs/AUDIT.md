@@ -1,5 +1,25 @@
 # Audit hry k 11. prosinci 2026
 
+## World 2000 po rozšíření M5
+
+Běhy na 3 653 a 7 305 dní se shodují ve všech publikovaných vzorcích za společných deset let. V delším běhu prošlo všech 240 měsíčních uzávěrek bez porušení kontrol včetně nových kontrol věkové bilance, pokrytí průmyslových vstupů a datace výsledků. Samostatný desetiletý audit laboratoře, 11 referenčních scénářů a kontrola M3 rovněž prošly. M3 ověřuje připravenost podkladů k simulaci. Otevřené otázky historické přesnosti trvají.
+
+| Datum zveřejnění | Obyvatelé | Měsíční reálný výstup v % výchozí úrovně | Milníky napříč zeměmi | Vlády s nedoplatky | Banky se záporným kapitálem | Regiony s nedostatkem jídla |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1. 1. 2001 | 6 246 761 726 | 83,6 | 0 | 45 | 0 | 0 |
+| 1. 1. 2010 | 6 951 367 990 | 121,3 | 420 | 19 | 5 | 113 |
+| 1. 1. 2020 | 7 686 434 858 | 185,9 | 725 | 9 | 8 | 141 |
+
+Výstup za prosinec 2009 se při výchozích kurzech změnil z 92,1 % původní úrovně ve staré verzi na 121,3 %. Poměr porovnává úrovně jednotlivých měsíců. Při první uzávěrce dosahuje jen 90,1 % a v prosinci 2000 dále klesá. Takto prudký počáteční propad zůstává otevřeným problémem kalibrace. Citlivost dlouhodobého růstu na investice, chování domácností a technologické změny vyžaduje další historické srovnání.
+
+Prošlo 272 testů .NET, sestavení serveru i klienta, kontrola typů a lint. V Chromiu jsme cíleně ověřili deník, porovnání dvou zemí, omezení dat podle archivního snímku, ovládání na úzkých displejích a průzkumník regionů. Hlavní soubor JavaScriptu má po kompresi gzip přibližně 404 kB.
+
+V prvních deseti letech se narodilo 1 370 821 347 lidí, běžných úmrtí bylo 581 960 724 a simulované konflikty vykázaly 31 dalších úmrtí. Počet obětí je silně omezen pokrytím konfliktů. Věkové struktury jsou odhady. Za stejnou dobu proběhlo 15 348 náhodných událostí ze 428 typů. [Předpoklady modelu](M5.md#vývoj-zemí-a-deník)
+
+## Výchozí audit před rozšířením M5
+
+Následující výsledky popisují stav v revizi `dc975d9`. Slouží jako základ pro srovnání.
+
 Oba scénáře prošly 3 653 denními kroky od 1. ledna 2000 do 1. ledna 2010. V každém z nich proběhlo 120 měsíčních uzávěrek bez porušení níže uvedených kontrol. Historická věrnost závisí na pokrytí dat a na odhadech jednotlivých modelů.
 
 Prošlo 265 testů .NET, 11 referenčních scénářů, kontrola M3 a 50 testů v Chromiu. Po posledních úpravách rozložení se cíleně opakovaly testy zpráv, úzkých displejů, profilu, mapových vrstev a veřejné bezpečnosti. Sestavení, kontrola typů a lint prošly. Vite upozorňuje na velikost hlavního souboru JavaScriptu, který má po kompresi gzip přibližně 400 kB.
@@ -59,6 +79,7 @@ dotnet test tests/WorldSim.Tests -c Release
 dotnet run -c Release --project src/WorldSim.Cli -- verify-scenarios --file data/fixtures/reference-scenarios.cs.json
 dotnet run -c Release --project src/WorldSim.Cli -- m3-coverage data/scenarios/00-world.json web/public
 dotnet run -c Release --project src/WorldSim.Cli -- audit data/scenarios/00-world.json 3653
+dotnet run -c Release --project src/WorldSim.Cli -- audit data/scenarios/00-world.json 7305
 dotnet run -c Release --project src/WorldSim.Cli -- audit data/scenarios/10-m4-laboratory.json 3653
 ```
 

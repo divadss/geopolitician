@@ -2207,3 +2207,36 @@ test('loads equal-area sea regions and shows a transferred fleet at sea', async 
   expect(moved.militaryMarkers).toContainEqual(expect.objectContaining({ countryId: 'AUS', service: 'Navy',
     national: false, territory: expect.objectContaining({ id: destination }) }))
 })
+
+test('reads the journal and compares monthly results without exposing later history', async ({ request, page }) => {
+  const world = '/api/v1/worlds/world-2000'
+  for (let i = 0; i < 2; i++) {
+    const response = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
+    expect(response.ok(), await response.text()).toBe(true)
+  }
+  const endpoint = world + '/journal?country=CZE&partner=SVK'
+  const historical = await (await request.get(endpoint + '&date=2000-01-01')).json()
+  expect(historical.primary.history).toEqual([])
+  expect(historical.comparison.history).toEqual([])
+  expect((await request.get(endpoint + '&date=2000-01-01&through=2000-02-01')).status()).toBe(400)
+  const edition = await (await request.get(endpoint + '&local=true&days=31')).json()
+  expect(edition.primary.history.length).toBeGreaterThanOrEqual(2)
+  expect(edition.items.every(e => e.countryId === 'CZE' || e.partnerCountryId === 'CZE')).toBe(true)
+  expect(edition.primary.report.workingAge).toBeGreaterThan(0)
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Journal', exact: true }).click()
+  const modal = page.getByRole('dialog', { name: 'World journal' })
+  await expect(modal.getByText(/stories ·/)).toBeVisible()
+  await modal.getByLabel('Main country').selectOption('CZE')
+  await modal.getByRole('button', { name: 'Compare & trends' }).click()
+  await modal.getByLabel('Compare with').selectOption('SVK')
+  await expect(modal.getByRole('heading', { name: 'Slovakia' })).toBeVisible()
+  await expect(modal.locator('svg path[fill="none"]')).toHaveCount(2)
+  await modal.getByLabel('Chart metric').selectOption('births')
+  await modal.getByText('Monthly data by publication date').click()
+  await expect(modal.locator('tbody tr')).toHaveCount(edition.primary.history.length)
+  await page.setViewportSize({ width: 320, height: 640 })
+  await expect.poll(() => modal.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await page.keyboard.press('Escape')
+  await expect(modal).not.toBeVisible()
+})

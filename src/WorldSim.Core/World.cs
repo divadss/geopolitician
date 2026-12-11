@@ -88,7 +88,8 @@ public sealed record CountryState(
     ElectionCycle? ElectionCycle = null, ExecutiveCycle? ExecutiveCycle = null,
     ParliamentaryOffices? ParliamentaryOffices = null, ElectionCandidate? LegislativeWinner = null, ParliamentaryOfficeholder? NationalOffice = null,
     AssemblyState? Assembly = null, SafetyState? Safety = null, InstitutionState? Institutions = null,
-    double CrisisInvestmentRisk = 0, BankingState? Banking = null);
+    double CrisisInvestmentRisk = 0, BankingState? Banking = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] Development? Development = null);
 
 public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPerDollar,
     MonetaryFacilityAccounts? LiquidityFacility = null);

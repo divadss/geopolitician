@@ -408,16 +408,17 @@ public sealed partial class WorldEngine
                     var previous = state.Regions[index];
                     var economy = _economies[index];
                     allottedEnergy[index] = economy.AllocateEnergy(previous, month.Month, imports[index], exports[index]);
-                    var populationChange = presence.GetValueOrDefault(previous.Id) - children.GetValueOrDefault(previous.Id);
+                    var (populationChange, retirementBase) = PopulationBases(previousCountry.Development, _regions[index].Population,
+                        presence.GetValueOrDefault(previous.Id), children.GetValueOrDefault(previous.Id));
                     var localRate = state.Currencies[_regionCurrencies[index]].UnitsPerDollar;
-                    var pensions = pensionPerResident * Math.Max(0, _regions[index].Population + populationChange) * localRate / pensionCurrency;
+                    var pensions = pensionPerResident * retirementBase * localRate / pensionCurrency;
                     (serviceCapacity[index], travelFunding[index]) = economy.AssessTravel(previous, month, allottedEnergy[index],
                         localRate,
                         previousCountry.Institutions?.HasState == false ? 0 : previousCountry.IncomeTaxRate, ratio,
                         food?.Supplies[index], defense.Regions?.GetValueOrDefault(previous.Id) ?? default, aid.Regions?[index] ?? default,
                         ProductionLoss(conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, index),
                         populationChange, pensions,
-                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, fiscal[countryIndex].CivilFunding);
+                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, fiscal[countryIndex].CivilFunding, Productivity(previousCountry.Development));
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
                 }
             }
@@ -469,7 +470,8 @@ public sealed partial class WorldEngine
                 var pressure = conflict.Pressure?.GetValueOrDefault(region.Id) ?? default;
                 var populationChange = presence.GetValueOrDefault(region.Id);
                 var present = region.Population + populationChange;
-                var workingAgeChange = populationChange - children.GetValueOrDefault(region.Id);
+                var (workingAgeChange, pensionBasis) = PopulationBases(previous.Development, region.Population,
+                    populationChange, children.GetValueOrDefault(region.Id));
                 var localCurrency = state.Currencies[_regionCurrencies[regionIndex]];
                 var referenceRate = _scenario.Currencies[_regionCurrencies[regionIndex]].ReferenceRate;
                 var fiscalRate = currency.UnitsPerDollar / localCurrency.UnitsPerDollar;
@@ -477,7 +479,7 @@ public sealed partial class WorldEngine
                 var creditShare = nationalSurplus > 0 ? privateSurplus * fiscalRate / nationalSurplus : 1d / regionalIndexes.Length;
                 var credit = bank?.Terms(creditShare, fiscalRate, privateSurplus);
                 var seasonalHarvest = seasonalLosses?.GetValueOrDefault(regionIndex);
-                var pensionBasis = Math.Max(0, region.Population + workingAgeChange);
+
                 var pensions = pensionPerResident * pensionBasis / fiscalRate;
                 pensionPopulation += pensionBasis;
                 var next = _economies[regionIndex].Close(old, month, imports[regionIndex], exports[regionIndex],
@@ -488,7 +490,8 @@ public sealed partial class WorldEngine
                     ProductionLoss(pressure.ProductionLoss, regionIndex), workingAgeChange, pressure.CapitalDamageShare,
                     credit, seasonalHarvest?.LostShare ?? 0,
                     investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
-                    pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default);
+                    pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers, industrialTrade?[regionIndex] ?? default,
+                    Productivity(previous.Development));
                 var productionCause = randomEvents?.Get("production", regionIndex).Cause ?? pressure.CauseId;
                 if (productionCause is not null) next = next with { CauseId = productionCause };
                 var accounts = next.Accounts!;
@@ -683,7 +686,7 @@ public sealed partial class WorldEngine
                 terminals, aid.Regions, seasonalLosses);
         if (funded is not null && serviceSettlement is { } care)
             funded = ConflictImpacts.SettleTreatment(funded, care.Reports, _regionIndex);
-        if (funded is not null) funded = _security!.SettleVitalBalances(funded, month, state.Migration);
+        if (funded is not null) funded = _security!.SettleVitalBalances(funded, month, state.Migration, state.Countries);
         if (funded is not null) funded = SettleReconstructionGrants(funded, state, regions, month, date, events);
         foreach (var (index, regionalIndexes, bank) in bankClosures)
         {
@@ -703,9 +706,10 @@ public sealed partial class WorldEngine
         var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration) : null;
         var technology = _technology.Close(state, regions, month, energyFlows, movedRegions, food?.Market, tradeContacts);
         var publicProjects = investment?.Close(state, regions, date, events);
-        return new(date, state.Revision + 1, [.. regions], settledCountries, currencies,
+        var result = new WorldState(date, state.Revision + 1, [.. regions], settledCountries, currencies,
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, terminals?.Finish(), settledSecurity,
             technology, migration, publicProjects, investment?.Maintenance, randomEvents?.Occurrences);
+        return _scenario.GlobalCalibration ? CloseDevelopment(result, movedRegions, tradeContacts, industrialTrade) : result;
 
         double ProductionLoss(double existing, int index) =>
             randomEvents?.Get("production", index) is { Delta: not 0 } effect ? 1 - (1 - existing) * effect.Factor : existing;
@@ -725,6 +729,10 @@ public sealed partial class WorldEngine
             var plan = FiscalPolicy.For(country, state.Countries[index], month, _openingOutput[index], output,
                 _openingTaxFinancing[index], state.Currencies[_countryCurrencies[index]].PolicyRate,
                 _scenario.Currencies[_countryCurrencies[index]].ReferenceRate);
+            if (state.Countries[index] is { Development.Policy: { } choice, Institutions.HasState: true, Institutions.UsesMoney: true } cabinet &&
+                cabinet.Assembly?.Caretaker != true && choice.Term == cabinet.GovernmentTerm &&
+                (cabinet.Budget?.PaymentArrears is not > 0 || choice.Priority == "Debt stabilization"))
+                plan = plan with { CivilFunding = plan.CivilFunding * choice.Services, FlexibleTransfers = plan.FlexibleTransfers * choice.Transfers };
             plans[index] = plan;
             foreach (var region in regions) regionalFunding[region] = country.Fiscal is null ? 1 : plan.CivilFunding;
         }

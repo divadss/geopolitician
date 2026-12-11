@@ -1,0 +1,201 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    // Workforce and pension profiles already include the opening age mix.
+    private static (long WorkforceChange, long PensionBase) PopulationBases(Development? prior, long opening, long delta, long children)
+    {
+        if (prior is null) return (delta - children, Math.Max(0, opening + delta - children));
+        var age = prior.Ages;
+        var population = Math.Max(1, prior.Observation.Population);
+        long Reweight(long count, double initial) =>
+            (long)Math.Round(Math.Max(0, opening + delta) * Math.Clamp(count / (population * initial), 0.5, 2));
+        return (Reweight(age.WorkingAge, age.InitialWorkingShare) - opening, Reweight(age.Seniors, age.InitialSeniorShare));
+    }
+
+    private static double Productivity(Development? d) => d is null ? 1 :
+        d.Trend * (1 + 0.006 * d.Milestones.Length) * (1 - 0.035 * (1 - d.InputCoverage));
+
+    private WorldState CloseDevelopment(WorldState result, int[][]? moved, HashSet<TradeContact> contacts,
+        IndustrialTradeSettlement[]? supplies)
+    {
+        var date = result.Date;
+        var countries = result.Countries.ToBuilder();
+        var events = result.Events.ToBuilder();
+        var changes = DisplacementLedger.PresenceChanges(result.Security, result.Migration);
+        var vital = (result.Security?.VitalBalances ?? []).ToDictionary(v => v.RegionId);
+        var moves = (result.Migration?.Regions ?? []).ToDictionary(v => v.RegionId);
+        var partners = contacts.SelectMany(c => new[] { (c.First, c.Second), (c.Second, c.First) }).ToLookup(c => c.Item1, c => c.Item2);
+        var security = result.Security;
+        var relations = security?.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
+        var disputed = (security?.Disputes ?? []).Select(d => BilateralDiplomacy.Key(d.SideA, d.SideB)).ToHashSet();
+        var owners = _regionCountries;
+        if (moved is not null)
+        {
+            owners = [.. _regionCountries];
+            for (var i = 0; i < moved.Length; i++)
+                foreach (var region in moved[i]) owners[region] = i;
+        }
+        var deliveries = new Dictionary<(int Buyer, int Seller, string Goal), double>();
+        void Record(int from, int to, string goal, double amount)
+        {
+            if (amount <= 0 || owners[from] == owners[to]) return;
+            var key = (owners[to], owners[from], goal);
+            deliveries[key] = deliveries.GetValueOrDefault(key) + amount;
+        }
+        for (var route = 0; route < _energyRoutes.Length; route++)
+            Record(_energyRoutes[route].From, _energyRoutes[route].To, "Energy security", result.EnergyFlows[route]);
+        foreach (var flow in result.FoodMarket?.Flows ?? [])
+            Record(_regionIndex[flow.FromRegionId], _regionIndex[flow.ToRegionId], "Food security", flow.Delivered);
+        var imports = deliveries.ToLookup(item => item.Key.Buyer);
+        var triggers = result.Events.Where(e => e.Type.Contains("harvest") || e.Type.Contains("energy") || e.Type.Contains("food"))
+            .ToLookup(e => e.CountryId);
+
+        for (var index = 0; index < countries.Count; index++)
+        {
+            var country = countries[index];
+            var definition = _scenario.Countries[index];
+            var old = country.Development;
+            var regions = moved?[index] ?? _countryRegions[index].RegionIndexes;
+            if (regions.Length == 0)
+            {
+                countries[index] = country with { Development = null };
+                continue;
+            }
+            long pop = 0, births = 0, deaths = 0, migration = 0;
+            double output = 0, prices = 0, weights = 0, jobs = 0, workforce = 0, education = 0, health = 0, energy = 0,
+                demand = 0, shortfall = 0, investment = 0, nominal = 0, orders = 0, delivered = 0;
+            foreach (var i in regions)
+            {
+                var region = result.Regions[i];
+                var residents = Math.Max(0, _regions[i].Population + changes.GetValueOrDefault(region.Id));
+                pop += residents;
+                if (vital.TryGetValue(region.Id, out var v))
+                {
+                    births += v.LastMonthBirths;
+                    deaths += v.LastMonthDeaths;
+                }
+                if (moves.TryGetValue(region.Id, out var m)) migration += m.Arrivals - m.Departures;
+                var quote = _scenario.Currencies[_regionCurrencies[i]].UnitsPerDollar;
+                var weight = _regions[i].MonthlyOutputMillions / quote;
+                output += region.RealOutput / quote;
+                prices += region.PriceIndex * weight;
+                weights += weight;
+                var workers = region.Accounts?.LaborForce ?? residents;
+                jobs += region.Employment * workers;
+                workforce += workers;
+                education += region.EducationCoverage * residents;
+                health += region.HealthCoverage * residents;
+                energy += region.EnergyCoverage * residents;
+                if (region.Accounts?.Food is { } food)
+                {
+                    demand += food.Demand;
+                    shortfall += food.UnmetDemand;
+                }
+                var rate = result.Currencies[_regionCurrencies[i]].UnitsPerDollar;
+                investment += (region.Accounts?.Expenditure.FixedInvestment ?? 0) / rate;
+                nominal += region.NominalOutput / rate;
+                orders += supplies?[i].OrderedUsd ?? 0;
+                delivered += supplies?[i].DeliveredUsd ?? 0;
+            }
+            var basis = Math.Max(1, pop);
+            energy = Math.Clamp(energy / basis, 0, 1);
+            education = Math.Clamp(education / basis, 0, 1);
+            health = Math.Clamp(health / basis, 0, 1);
+            var share = nominal > 0 ? Math.Clamp(investment / nominal, 0, 1) : 0;
+            var observation = new CountryObservation(date, country.Id, pop, output, weights > 0 ? prices / weights : 1,
+                jobs / Math.Max(1, workforce), country.GovernmentSupport, country.Debt / result.Currencies[_countryCurrencies[index]].UnitsPerDollar,
+                demand > 0 ? shortfall / demand : 0, energy, births, deaths, migration, nominal);
+            var birthRate = births * 12d / basis;
+            var seniors = _pensions[index].BeneficiariesPerResident;
+            var ages = DevelopmentModel.Age(old?.Ages, pop, births, deaths, migration, birthRate,
+                seniors > 0 ? seniors : 0.21 - 5 * birthRate);
+            var pressure = DevelopmentModel.Escalate(country, observation, triggers[country.Id].FirstOrDefault()?.Id, events);
+            if (old?.Pressure?.Stage != pressure?.Stage)
+            {
+                var penalty = pressure?.Stage switch
+                {
+                    "Public protests" when old?.Pressure?.Stage != "Confidence crisis" => 3,
+                    "Confidence crisis" => 6,
+                    null => -1,
+                    _ => 0
+                };
+                observation = observation with { Support = Math.Clamp(country.GovernmentSupport - penalty, 0, 100) };
+            }
+            var policy = DevelopmentModel.Review(definition, country, observation, share, education, pressure is not null);
+            if (old is not null && old.Policy.Priority != policy.Priority)
+                Publish("cabinet_review", policy.Priority, policy.Reason, pressure?.CauseId);
+
+            var count = old?.Milestones.Length ?? 0;
+            var leader = partners[index].OrderByDescending(i => result.Countries[i].Development?.Milestones.Length ?? 0)
+                .ThenBy(i => result.Countries[i].Id, StringComparer.Ordinal).FirstOrDefault(-1);
+            var lead = leader < 0 ? 0 : Math.Max(0, (result.Countries[leader].Development?.Milestones.Length ?? 0) - count);
+            var research = result.Technology?.Countries[index].LastResearchShare ?? 0;
+            var (progress, achieved) = DevelopmentModel.Innovate(old, research, education, energy, share, lead, date);
+            if (achieved.Length > count)
+                Publish("technology_milestone", achieved[^1].Name, "Funded research and investment enabled nationwide adoption.");
+
+            // Ten percent of contracted capacity is available to rebuild the input buffer.
+            var (coverage, reserve) = DevelopmentModel.Supply(old?.InputReserve ?? 0.5, orders * 0.9, delivered);
+            if ((old?.InputCoverage < 0.9) != (coverage < 0.9))
+                Publish("supply_chain", coverage < 0.9 ? "Industrial inputs disrupted" : "Input deliveries stabilize",
+                    FormattableString.Invariant($"Imports and reserves covered {coverage:P1} of industrial input needs."));
+
+            var interest = old?.Interest;
+            if (country.Institutions?.HasState == false) interest = null;
+            else if (old is null || date.Month == 1 || interest is null || disputed.Contains(BilateralDiplomacy.Key(country.Id, interest.Partner)))
+            {
+                var options = imports[index].GroupBy(x => x.Key.Goal).SelectMany(group =>
+                {
+                    var total = group.Sum(item => item.Value);
+                    var stress = group.Key == "Food security" ? observation.Shortfall : 1 - energy;
+                    return group.Select(item => (Partner: result.Countries[item.Key.Seller].Id, Goal: group.Key,
+                        Share: item.Value / total, Score: item.Value / total * (1 + stress)));
+                }).Where(x => !disputed.Contains(BilateralDiplomacy.Key(country.Id, x.Partner)))
+                    .OrderByDescending(x => x.Score).ThenBy(x => x.Partner, StringComparer.Ordinal).ThenBy(x => x.Goal, StringComparer.Ordinal);
+                var best = options.FirstOrDefault();
+                interest = best.Partner is not null ? new(best.Partner, best.Goal, best.Share, date) :
+                    lead > 0 && !disputed.Contains(BilateralDiplomacy.Key(country.Id, result.Countries[leader].Id))
+                        ? new(result.Countries[leader].Id, "Technology exchange", 0, date) : null;
+                if (interest is not null && old?.Interest is { } last && last.Partner == interest.Partner && last.Goal == interest.Goal)
+                {
+                    interest = interest with { Since = last.Since };
+                    if (date.Month == 1 && security is not null)
+                    {
+                        var partner = interest.Partner;
+                        var key = BilateralDiplomacy.Key(country.Id, partner);
+                        var opening = _scenario.Security?.OpeningRelationships?.TryGetValue(country.Id, out var rows) == true
+                            ? rows.FirstOrDefault(r => r.PartnerId == partner) : null;
+                        var score = BilateralDiplomacy.Score(country.Id, partner, opening, null, relations).Shift(0.5);
+                        relations = relations.SetItem(key, string.CompareOrdinal(country.Id, partner) < 0 ? score : new(score.FromSecond, score.FromFirst));
+                    }
+                }
+                else if (interest is not null && old is not null)
+                    Publish("strategic_interest", interest.Goal, $"Trade with {interest.Partner} has become a diplomatic priority.", partner: interest.Partner);
+            }
+
+            var trend = old?.Trend ?? 1;
+            if (date >= _scenario.Start.AddYears(5))
+            {
+                var growth = 0.012 + (share - 0.16) * 0.12 + (education - 0.5) * 0.015
+                    + research * 0.22 + (observation.Employment - 0.88) * 0.04 - (1 - energy) * 0.04;
+                trend *= Math.Pow(1 + Math.Clamp(growth, -0.025, 0.055), 1d / 12);
+            }
+            var fertility = Math.Clamp(ages.WorkingAge / (basis * ages.InitialWorkingShare) *
+                (1 - 0.15 * observation.Shortfall - 0.05 * (1 - observation.Employment)), 0.7, 1.2);
+            var mortality = Math.Clamp(1 + 3 * (ages.Seniors / (double)basis - ages.InitialSeniorShare)
+                + 0.1 * (1 - health) + 0.2 * observation.Shortfall, 0.8, 1.5);
+            countries[index] = country with { GovernmentSupport = observation.Support, Development = new(observation, ages,
+                policy, pressure, interest, coverage, reserve, progress, achieved, trend, share, education, health, fertility, mortality) };
+
+            void Publish(string type, string title, string reason, string? cause = null, string? partner = null) =>
+                events.Add(new(FormattableString.Invariant($"{date:yyyyMMdd}/{type}/{country.Id}"), type, date, country.Id,
+                    null, title, reason, cause, PartnerCountryId: partner));
+        }
+        if (security is not null && relations.Count > 0) security = security with { DiplomaticRelations = relations };
+        return result with { Countries = countries.ToImmutable(), Events = events.ToImmutable(), Security = security };
+    }
+}

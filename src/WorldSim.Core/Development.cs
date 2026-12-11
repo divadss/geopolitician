@@ -1,0 +1,23 @@
+using System.Collections.Immutable;
+
+namespace WorldSim.Core;
+
+// A measurement is dated by its publication day, not the first day of the period it describes.
+public sealed record CountryObservation(DateOnly Published, string CountryId, long Population,
+    double RealOutputUsd, double PriceIndex, double Employment, double Support, double DebtUsd,
+    double Shortfall, double EnergyCoverage, long Births, long Deaths, long NetMigration, double NominalOutputUsd);
+
+public sealed record AgeStructure(long Children, long WorkingAge, long Seniors,
+    double InitialWorkingShare, double InitialSeniorShare, double InitialChildShare,
+    double ChildRemainder, double SeniorRemainder);
+
+public sealed record TechnologyMilestone(string Name, DateOnly Adopted);
+public sealed record CabinetPolicy(string Priority, string Reason, DateOnly Since, int Term,
+    double Services, double Transfers, double Research);
+public sealed record SocialPressure(string Stage, string CauseId, int Months, double Severity);
+public sealed record ExternalInterest(string Partner, string Goal, double Dependence, DateOnly Since);
+
+public sealed record Development(CountryObservation Observation, AgeStructure Ages, CabinetPolicy Policy,
+    SocialPressure? Pressure, ExternalInterest? Interest, double InputCoverage, double InputReserve,
+    double Innovation, ImmutableArray<TechnologyMilestone> Milestones, double Trend, double InvestmentShare,
+    double Education, double Health, double FertilityFactor, double MortalityFactor);

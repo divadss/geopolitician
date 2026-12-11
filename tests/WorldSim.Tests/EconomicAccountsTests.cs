@@ -51,7 +51,7 @@ public sealed class EconomicAccountsTests
         var engine = new WorldEngine(scenario);
         var state = engine.Create();
         var definitions = scenario.Countries.SelectMany(country => country.Regions.Select(region =>
-            (Region: region, (region.Opening ?? country.Opening ?? OpeningStatistics.Default).LaborForceShare))).ToArray();
+            (Region: region, (region.Opening ?? country.Opening ?? OpeningStatistics.Default).LaborForceShare, country.Id))).ToArray();
         var historicalSample = scenario.Countries.Where(country => country.Id is "CZE" or "DEU" or "JPN" or "POL" or "SVK" or "USA")
             .ToDictionary(country => country.Id, _ => new double[2]);
         for (var month = 0; month < 24; month++)
@@ -66,7 +66,7 @@ public sealed class EconomicAccountsTests
 
             for (var index = 0; index < definitions.Length; index++)
             {
-                var (definition, laborForceShare) = definitions[index];
+                var (definition, laborForceShare, owner) = definitions[index];
                 var before = state.Regions[index];
                 var region = next.Regions[index];
                 var accounts = Assert.IsType<MonthlyAccounts>(region.Accounts);
@@ -96,9 +96,13 @@ public sealed class EconomicAccountsTests
                 var services = accounts.Production.Services;
                 Assert.InRange(industry.WorkedHours, 0, industry.AvailableHours);
                 Assert.InRange(services.WorkedHours, 0, services.AvailableHours);
-                var workforce = (definition.Population + presence.GetValueOrDefault(definition.Id)
-                    - (children?.GetValueOrDefault(definition.Id) ?? 0)) * laborForceShare -
-                    accounts.RecoveringServicePersonnel;
+                var residents = definition.Population + presence.GetValueOrDefault(definition.Id);
+                var development = beforeSettlement.Countries.First(c => c.Id == owner).Development;
+                var equivalent = development is null ? residents - (children?.GetValueOrDefault(definition.Id) ?? 0)
+                    : Math.Round(residents * Math.Clamp(development.Ages.WorkingAge /
+                        (development.Observation.Population * development.Ages.InitialWorkingShare), 0.5, 2));
+                var workforce = equivalent * laborForceShare - accounts.RecoveringServicePersonnel;
+                CloseEnough(workforce, accounts.LaborForce!.Value);
                 var modeledEmployment = workforce > 0 ? (industry.Jobs + services.Jobs + accounts.DefensePersonnel) / workforce : 0;
                 Assert.True(Math.Abs(modeledEmployment - region.Employment) <= 1e-10,
                     $"{region.Id} {accounts.Month:yyyy-MM}: expected {modeledEmployment}, actual {region.Employment}, recovery {accounts.RecoveringServicePersonnel}");

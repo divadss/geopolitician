@@ -27,14 +27,14 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
             using var connection = Open();
             using var version = Create(connection, "PRAGMA user_version;");
             var schema = (long)version.ExecuteScalar()!;
-            if (schema is not (0 or 1 or 2 or 3 or 4))
+            if (schema is not (0 or 1 or 2 or 3 or 4 or 5))
             {
                 throw new InvalidDataException($"Unsupported database version {schema}.");
             }
 
             using var wal = Create(connection, "PRAGMA journal_mode=WAL;");
             wal.ExecuteNonQuery();
-            if (schema == 4) return;
+            if (schema == 5) return;
 
             using var transaction = connection.BeginTransaction();
             using var migration = Create(connection, schema == 0 ? """
@@ -57,6 +57,9 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
                 """ : schema == 1 ? "DELETE FROM checkpoints;" : "SELECT 1;", transaction);
             migration.ExecuteNonQuery();
             using var auxiliaryTables = Create(connection, """
+                CREATE TABLE IF NOT EXISTS observations (
+                    branch TEXT NOT NULL, country TEXT NOT NULL, day INTEGER NOT NULL, payload BLOB NOT NULL,
+                    PRIMARY KEY (branch, country, day)) WITHOUT ROWID;
                 CREATE TABLE IF NOT EXISTS battle_days (
                     branch TEXT NOT NULL, battle TEXT NOT NULL, day INTEGER NOT NULL, payload BLOB NOT NULL,
                     PRIMARY KEY (branch, battle, day)
@@ -67,7 +70,7 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
                 INSERT OR IGNORE INTO run_recovery (scenario, payload, digest) SELECT scenario, payload, digest FROM runs;
                 """, transaction);
             auxiliaryTables.ExecuteNonQuery();
-            using var upgraded = Create(connection, "PRAGMA user_version=4;", transaction);
+            using var upgraded = Create(connection, "PRAGMA user_version=5;", transaction);
             upgraded.ExecuteNonQuery();
             transaction.Commit();
         }
@@ -150,6 +153,7 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         using var restore = BranchQuery(connection, """
             DELETE FROM checkpoints WHERE branch = $branch AND day > $day;
             DELETE FROM events WHERE branch = $branch AND day > $day;
+            DELETE FROM observations WHERE branch = $branch AND day > $day;
             DELETE FROM battle_days WHERE branch = $branch AND day > $day;
             DELETE FROM commands WHERE branch = $branch
                 AND id = (SELECT newest_command FROM run_recovery WHERE scenario = $scenario);
@@ -200,15 +204,16 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         return dates;
     }
 
-    public IReadOnlyList<WorldEvent> ReadEvents(Guid branchId, DateOnly through, int limit)
+    public IReadOnlyList<WorldEvent> ReadEvents(Guid branchId, DateOnly through, int limit, DateOnly? since = null)
     {
         using var connection = Open();
         using var query = BranchQuery(connection, """
-            SELECT payload FROM events WHERE branch = $branch AND day <= $day
+            SELECT payload FROM events WHERE branch = $branch AND day BETWEEN $since AND $day
             ORDER BY day DESC, id DESC LIMIT $limit;
             """, branchId);
         query.Parameters.AddWithValue("$day", through.DayNumber);
         query.Parameters.AddWithValue("$limit", limit);
+        query.Parameters.AddWithValue("$since", since?.DayNumber ?? 0);
         using var reader = query.ExecuteReader();
         var events = new List<WorldEvent>();
         while (reader.Read())
@@ -216,6 +221,22 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
             events.Add(Deserialize<WorldEvent>(reader.GetFieldValue<byte[]>(0)));
         }
         return events;
+    }
+
+    public IReadOnlyList<CountryObservation> Observations(Guid branchId, string country, DateOnly through)
+    {
+        using var connection = Open();
+        using var query = BranchQuery(connection, """
+            SELECT payload FROM observations WHERE branch = $branch AND country = $country AND day <= $day
+            ORDER BY day DESC LIMIT 600;
+            """, branchId);
+        query.Parameters.AddWithValue("$country", country);
+        query.Parameters.AddWithValue("$day", through.DayNumber);
+        using var reader = query.ExecuteReader();
+        var rows = new List<CountryObservation>();
+        while (reader.Read()) rows.Add(Deserialize<CountryObservation>(reader.GetFieldValue<byte[]>(0)));
+        rows.Reverse();
+        return rows;
     }
 
     public WorldEvent? ReadEvent(Guid branchId, string eventId)
@@ -256,7 +277,8 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
     }
 
     public void Commit(RunState stateToCommit, IReadOnlyList<RunState> checkpoints, IReadOnlyList<WorldEvent> events,
-        WorldCommand? command = null, Guid? discardedBranch = null, IReadOnlyList<BattleDay>? battleDays = null)
+        WorldCommand? command = null, Guid? discardedBranch = null, IReadOnlyList<BattleDay>? battleDays = null,
+        IReadOnlyList<CountryObservation>? observations = null)
     {
         using var connection = Open();
         using var transaction = connection.BeginTransaction();
@@ -265,6 +287,7 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
             using var discard = BranchQuery(connection, """
                 DELETE FROM checkpoints WHERE branch = $branch;
                 DELETE FROM events WHERE branch = $branch;
+                DELETE FROM observations WHERE branch = $branch;
                 DELETE FROM commands WHERE branch = $branch;
                 DELETE FROM battle_days WHERE branch = $branch;
                 """, branch, transaction);
@@ -322,6 +345,21 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
             prune.ExecuteNonQuery();
         }
 
+        if (observations is { Count: > 0 })
+        {
+            using var insert = BranchQuery(connection, "INSERT INTO observations VALUES ($branch, $country, $day, $payload);",
+                stateToCommit.BranchId, transaction);
+            var country = insert.Parameters.Add("$country", SqliteType.Text);
+            var day = insert.Parameters.Add("$day", SqliteType.Integer);
+            var payload = insert.Parameters.Add("$payload", SqliteType.Blob);
+            foreach (var item in observations)
+            {
+                country.Value = item.CountryId;
+                day.Value = item.Published.DayNumber;
+                payload.Value = Serialize(item);
+                insert.ExecuteNonQuery();
+            }
+        }
         using var news = BranchQuery(connection, "INSERT INTO events VALUES ($branch, $id, $day, $payload);",
             stateToCommit.BranchId, transaction);
         var newsId = news.Parameters.Add("$id", SqliteType.Text);

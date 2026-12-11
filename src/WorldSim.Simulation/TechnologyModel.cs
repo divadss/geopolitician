@@ -59,8 +59,9 @@ internal sealed class TechnologyModel
             realInvestment[index] = (accounts.Expenditure.PrivateInvestment - services) / prices.Industry + services / prices.Services;
             var investment = realInvestment[index] / quote;
             var output = accounts.RealGdp / quote;
-            record.Funding += _scenario.Countries[treasury].ResearchOutputShare is { } target
+            var research = _scenario.Countries[treasury].ResearchOutputShare is { } target
                 ? Math.Min(investment, Math.Max(0, output) * target) : investment * _policy.ResearchInvestmentShare;
+            record.Funding += Math.Min(investment, research * (world.Countries[treasury].Development?.Policy.Research ?? 1));
             record.Output += output;
             record.Education += region.EducationCoverage * accounts.RealGdp / quote;
             record.IndustrialShare += accounts.Production.Industry.RealOutput / quote;
