@@ -23,7 +23,7 @@ První sadu dávek postav na Česku, Slovensku, Německu a Polsku. Pro ukázku n
 | Pořadí | Vstupy pro první zapojení | Stávající úkoly |
 | --- | --- | --- |
 | 1. Školství a zdravotnictví | Pro Česko a Slovensko vezmi několik krajů. U škol stačí roční poptávka po místech, počet míst, učitelé a veřejné financování. U zdravotnictví uveď personál, využití péče, kapacitu, financování a orientační počet pacientů ošetřených ve vedlejším kraji. Pro obě služby rozliš pozorované využití od kapacity a uveď, jak počty přepočítat na roční příjem žáků nebo měsíční počet ošetření. | `m1-work-services` |
-| 2. Potraviny a cestovní ruch | Začni střední Evropou a několika hlavními vazbami. Pro základní plodiny stačí roční výroba, spotřeba, zásoby, obvyklý měsíc sklizně, referenční cena a hlavní směry obchodu v tunách. Pro turistiku použij počet cest a nocí, dostupná lůžka, obvyklou délku pobytu, výdaje na návštěvu a přibližnou sezónnost. Pro vybrané spoje doplň řádovou kapacitu a jízdné. | `m5-food-balances`, `m5-real-economy`, `m3-transport` |
+| 2. Jídlo a cestovní ruch | Začni střední Evropou a několika hlavními vazbami. Pro jídlo připrav souhrnnou výrobu, potřebu, spotřebu, zásoby, sezónnost, referenční cenu a hlavní směry obchodu na společné škále. Pro turistiku použij počet cest a nocí, dostupná lůžka, obvyklou délku pobytu, výdaje na návštěvu a přibližnou sezónnost. Pro vybrané spoje doplň řádovou kapacitu a jízdné. | `m5-food-balances`, `m5-real-economy`, `m3-transport` |
 | 3. Civilní doprava | Vyber několik hlavních přístavů a letišť s existujícím herním ID a vazbou na zásobované regiony. Odhadni běžnou měsíční kapacitu pro cestující, energii a potraviny odděleně podle možností uzlu. Roční skutečný provoz použij jako podklad pro odhad kapacity a obě hodnoty zapiš zvlášť. | `m3-transport`, `m3-port-capacity`, `m3-airport-capacity`, `m5-energy-balances` |
 | 4. Dobrovolná migrace | Navazuj na česko-německou dávku. Po směrech použij roční hrubý počet změn bydliště, orientační počet dostupných bytů a dobová pravidla přijetí. Zapiš návrh měsíčního toku či limitu zvlášť. Rozliš migraci, dojíždění a nucené vysídlení. | `m5-demography-migration`, `m1-work-services` |
 | 5. Instituce a bankovní krize | Pro změnu a obnovu civilní správy připrav jeden nebo dva doložené příklady s časovou osou výkonu veřejných služeb a převodu pravomocí. U českého bankovního případu navazuj na existující rozvahu a dolož rámec poklesu vkladů, podpory likvidity, doplnění kapitálu a délky zásahu. U ostatních zemí začni několika srovnatelnými národními rozvahami, které se dají účetně uzavřít. Historickou událost zachovej odděleně od parametrů zátěžového scénáře. | `m2-authority-transitions`, `m5-finance-events` |
@@ -244,7 +244,7 @@ Cílem je pokrýt celý scénář **World 2000** v rozsahu dostupných dat. Zač
 | [**m3-regional-wellbeing**](#m3-regional-wellbeing) · P0 | Dobová spokojenost se životem a podklady pro regionální odhady. | `life-satisfaction-2000.json`, `opening-statistics-audit-2000.json` |
 | [**m4-bilateral-relations**](#m4-bilateral-relations) · P0 | Výchozí směrové diplomatické vztahy, smlouvy a změny po startu. | `security-2000.json`, `organizations-2000.json` |
 | [**m5-strategic-resources**](#m5-strategic-resources) · P0 | Zásoby nerostů, těžba, zpracování a civilní závislost. | `00-world.json`, `physical-atlas-2000.json` |
-| [**m5-food-balances**](#m5-food-balances) · P0 | Sklizeň, spotřeba, skladové zásoby, ceny a obchod s potravinami. | `00-world.json`, `10-m4-laboratory.json` |
+| [**m5-food-balances**](#m5-food-balances) · P0 | Souhrnná produkce jídla, potřeba, spotřeba, zásoby, cena a obchod v jedné herní jednotce. | `00-world.json`, `10-m4-laboratory.json` |
 | [**m5-energy-balances**](#m5-energy-balances) · P0 | Státní bilance, energetický mix, spotřeba, skladové zásoby a přeshraniční toky. | `00-world.json`, `transport-2000.json` |
 | [**m5-energy-regional**](#m5-energy-regional) · P0 | Rozložení výroby, výkonu, spotřeby a skladovací kapacity po herních regionech. | `00-world.json`, `physical-atlas-2000.json` |
 | [**m5-sector-accounts**](#m5-sector-accounts) · P1 | Odvětvové účty a závislost výroby na vstupních dodávkách. | `regional-output-2000.json`, `00-world.json`, `docs/SPECIFICATION.md` |
@@ -287,12 +287,12 @@ Příklady klíčů `resources.copper.reserves.recoverable`, `resources.copper.m
 
 ### m5-food-balances
 
-První dávky připrav pro Česko a Slovensko a pro významné producenty a dovozce podle seznamu pilotů. Začni pšenicí, rýží a kukuřicí. Potom doplň brambory a další kořenové plodiny, olejniny, luštěniny, cukr, živočišné produkty a ryby podle významu pro danou zemi. Priority určuj podle dobového podílu na stravě, produkci nebo dovozu.
+První dávky připrav pro Česko, Slovensko a hlavní obchodní partnery. Předávej jednu souhrnnou bilanci jídla a jednu hodnotu dovozu či vývozu pro každý směr a období. Začni dostupnými celkovými údaji a již hotové komoditní rešerše použij jako podklad pro agregaci.
 
-- U sklizně hledej plochu, výnos, skutečnou produkci, hlavní pěstitelské regiony a měsíce sklizně. U bilancí doplň počáteční a konečné zásoby, dovoz a vývoz, potraviny pro přímou spotřebu, krmivo, osivo, zpracování, ztráty a doložené ceny. Kde lze, odděl státní a komerční zásoby.
-- Uveď kalendářní nebo hospodářský rok, jednotky a převody, například z neloupané na mletou rýži. Ověř, že výroba plus dovoz a úbytek zásob odpovídají vývozu a uvedeným způsobům domácího užití. Rozdíl eviduj samostatně. Rozliš dostupnost potravin na obyvatele od skutečné spotřeby domácností a počasí, výpadky nebo omezení obchodu od výchozího průměru.
+- Připrav souhrnnou produkci a její sezónní rozložení, potřebu a spotřebu lidí, počáteční a konečné zásoby, hlavní toky, ztráty a referenční cenu. Odliš jídlo určené lidem od krmiva a jiného užití. Při zpracování a reexportu započti stejný objem jen jednou.
+- Popiš období, pokrytí a jeden společný převod na abstraktní jednotku jídla pro všechny propojené toky a zásoby. Původní čísla ponech jako zdrojovou stopu. Zaznamenej rozdíly v bilanci a u chybějících položek použij doložený kvalifikovaný odhad. U dopravních kapacit a cen uváděj stejnou jednotku jídla jako u bilance.
 
-Příklady klíčů `food.wheat.harvest-tonnes`, `food.wheat.stock.opening` a `food.wheat.use.food`. [FAOSTAT, produkce a historické potravinové bilance](https://faostat.fao.org/faostat/)
+Příklady klíčů `food.aggregate.production`, `food.aggregate.stock.opening`, `food.aggregate.human-consumption` a `food.aggregate.trade`. [FAOSTAT, produkce a historické potravinové bilance](https://faostat.fao.org/faostat/)
 
 ### m5-energy-balances
 
@@ -318,7 +318,7 @@ Příklady klíčů `economy.sector.manufacturing.gva`, `economy.sector.manufact
 
 ### m5-bilateral-trade
 
-Začni trasami Česko–Německo, Česko–Slovensko, USA–Kanada a Čína–Japonsko. Sestav roční směrové matice za 1999–2001, u hlavních komodit podle dostupnosti měsíční. Uveď vykazující stát, partnera, původ nebo poslední zemi odeslání, směr, komoditní kód a verzi HS nebo SITC, hmotnost, hodnotu a měnu. U dovozu a vývozu zaznamenej základ ocenění CIF nebo FOB, reexport, vykázané a zrcadlové toky. Při rozdílu mezi protistranami zachovej obě pozorování.
+Začni trasami Česko–Německo, Česko–Slovensko, USA–Kanada a Čína–Japonsko. Sestav roční směrové matice za 1999–2001, u hlavních komodit podle dostupnosti měsíční. Jídlo předávej jako jediný souhrnný tok podle `m5-food-balances`. U zdrojových záznamů uveď vykazující stát, partnera, původ nebo poslední zemi odeslání, směr, použitý komoditní kód a verzi HS nebo SITC, hmotnost, hodnotu a měnu. U dovozu a vývozu zaznamenej základ ocenění CIF nebo FOB, reexport, vykázané a zrcadlové toky. Při rozdílu mezi protistranami zachovej obě pozorování.
 
 Doplň dobové efektivní clo, dopravu, časy přepravy a kapacity civilních koridorů, pokud jsou doložené. Využij podklady z `m3-transport`; pro změny sazeb a omezení navazuj na `m4-wto` a `m4-sanctions-aid`. Trasu uloženou jen jako dohad eviduj s odpovídající nejistotou. Národní komoditní součty slaď s `m5-food-balances`, `m5-strategic-resources` a `m5-energy-balances`.
 

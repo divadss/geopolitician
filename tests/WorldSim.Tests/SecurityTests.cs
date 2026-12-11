@@ -1308,6 +1308,12 @@ public sealed class SecurityTests
         var defense = opening.Security!.Defense;
         Assert.True(defense.Length >= 165);
         Assert.Equal(59_600, defense.Single(item => item.CountryId == "CZE").ActivePersonnel);
+        var slovakia = defense.Single(item => item.CountryId == "SVK");
+        Assert.Equal(47_480, slovakia.ActivePersonnel);
+        Assert.Equal(1254.012, slovakia.ApprovedMonthlyBudget!.Value, 5);
+        var taiwan = defense.Single(item => item.CountryId == "TWN");
+        Assert.Equal(370_000, taiwan.ActivePersonnel);
+        Assert.Contains("Correlates of War", taiwan.Composition!.Source);
         foreach (var country in defense.Where(item => item.ActivePersonnel > 0))
         {
             var composition = country.Composition!;
@@ -1328,6 +1334,7 @@ public sealed class SecurityTests
         Assert.Equal(opening.Revision, resumed.Revision);
         Assert.Equal(defense.Length, resumed.Security!.Defense.Length);
         Assert.Equal(325_500, resumed.Security.Defense.Single(item => item.CountryId == "ETH").Composition!.Presence.Sum(row => row.Personnel));
+        Assert.Equal(taiwan.ActivePersonnel, resumed.Security.Defense.Single(item => item.CountryId == "TWN").ActivePersonnel);
     }
 
     [Fact]

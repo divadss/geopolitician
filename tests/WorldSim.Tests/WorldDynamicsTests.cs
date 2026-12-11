@@ -1,0 +1,145 @@
+using System.Text.Json;
+using WorldSim.Core;
+using WorldSim.Data;
+using WorldSim.Simulation;
+
+namespace WorldSim.Tests;
+
+public sealed class WorldDynamicsTests
+{
+    private static readonly Lazy<Scenario> Earth = new(() => ScenarioLoader.Load(
+        Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json")));
+
+    [Fact]
+    public void SeasonalEnergyPreservesAnnualDemandAndMonthlyEnergyBalances()
+    {
+        var scenario = Earth.Value;
+        var engine = new WorldEngine(scenario);
+        var state = engine.Create();
+        var prague = scenario.Countries.SelectMany(country => country.Regions).Single(region => region.Id == "CZ-10");
+        var australia = scenario.Countries.Single(country => country.Id == "AUS").Regions.MinBy(region => region.Latitude)!;
+        var northernDemand = new List<double>();
+        var southernDemand = new List<double>();
+        for (var month = 1; month <= 12; month++)
+        {
+            var before = state;
+            state = Advance(engine, state, state.Date.AddMonths(1));
+            var pragueState = Region(state, prague.Id);
+            var accounts = pragueState.Accounts!;
+            northernDemand.Add(accounts.EnergyHouseholdDemand!.Value);
+            southernDemand.Add(Region(state, australia.Id).Accounts!.EnergyHouseholdDemand!.Value);
+            Assert.Equal(Region(before, prague.Id).EnergyStock + prague.EnergyProduction
+                + pragueState.EnergyImports - pragueState.EnergyExports,
+                accounts.EnergyHouseholdUse + accounts.EnergyIndustrialUse + pragueState.EnergyStock, 8);
+        }
+        Assert.Equal(12 * prague.EssentialEnergy, northernDemand.Sum(), 8);
+        Assert.Equal(12 * australia.EssentialEnergy, southernDemand.Sum(), 8);
+        Assert.True(northernDemand[0] > northernDemand[6]);
+        Assert.True(southernDemand[6] > southernDemand[0]);
+    }
+
+    [Fact]
+    public void NeighboringHarvestsShareWeatherAndKeepTheirHistoricalDrought()
+    {
+        var scenario = Earth.Value;
+        var engine = new WorldEngine(scenario);
+        var before = Advance(engine, engine.Create(), new(2000, 8, 31));
+        var observed = engine.Advance(before, true);
+        var baseline = new WorldEngine(scenario with { HarvestWeather = null }).Advance(before, true);
+        var favorable = Assert.Single(observed.Events, item => item.Type == "harvest_weather_gain");
+        var area = scenario.HarvestWeather!.Areas.Single(item => favorable.Id.EndsWith("/" + item.Id, StringComparison.Ordinal));
+        var regions = area.RegionIds.Where(id => id.StartsWith("CZ-", StringComparison.Ordinal)).ToArray();
+        Assert.True(regions.Length > 1);
+        var harvest = Region(observed, regions[0]).Accounts!.Food!.Harvest;
+        foreach (var id in regions)
+        {
+            var region = Region(observed, id);
+            Assert.Equal(favorable.Id, region.Accounts!.Food!.CauseId);
+            Assert.Equal(harvest, region.Accounts.Food.Harvest);
+            Assert.True(region.FoodStock > Region(baseline, id).FoodStock);
+        }
+        Assert.Equal(Region(baseline, "SK-BL").FoodStock, Region(observed, "SK-BL").FoodStock);
+        var replay = new WorldEngine(scenario).Advance(before, true);
+        Assert.Equal(favorable, Assert.Single(replay.Events, item => item.Type == "harvest_weather_gain"));
+        var nextYear = Advance(engine, observed, new(2001, 9, 1));
+        Assert.Contains(nextYear.Events, item => item.Type == "harvest_weather_loss");
+    }
+
+    [Fact]
+    public void OldAgePensionsReachHouseholdsAndReplaceTheGenericTransferTheyCover()
+    {
+        var scenario = Earth.Value;
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var withoutPensions = new WorldEngine(scenario with { Pensions = null });
+        var observed = Advance(engine, opening, new(2000, 2, 1));
+        var baseline = Advance(withoutPensions, withoutPensions.Create(), observed.Date);
+        var budget = Country(observed, "CZE").Budget!;
+        var calibration = Assert.Single(scenario.Pensions ?? []);
+        Assert.Equal(calibration.OpeningBeneficiaries, budget.Pensions!.Beneficiaries);
+        Assert.Equal(calibration.AnnualSpendingMillions / 12, budget.Pensions.Payments, 8);
+        var pensions = 0d;
+        foreach (var definition in scenario.Countries.Single(item => item.Id == "CZE").Regions)
+        {
+            var actual = Region(observed, definition.Id).Accounts!;
+            var old = Region(baseline, definition.Id).Accounts!;
+            var extra = Math.Max(0, actual.PensionPayments - definition.MonthlyOutputMillions * 0.03);
+            Assert.Equal(extra, actual.Transfers - old.Transfers, 8);
+            Assert.Equal(extra, actual.HouseholdIncome - old.HouseholdIncome, 8);
+            pensions += actual.PensionPayments;
+        }
+        Assert.Equal(pensions, budget.Pensions.Payments, 8);
+        Assert.Equal(budget.Revenue - budget.PublicConsumption - budget.Transfers - budget.Interest - budget.PublicInvestment,
+            budget.Balance, 8);
+        Assert.Null(Country(observed, "SVK").Budget!.Pensions);
+    }
+
+    [Fact]
+    public void MaintenanceSpendingControlsAvailabilityAndCarriesThroughSavedMonths()
+    {
+        var scenario = Earth.Value;
+        var engine = new WorldEngine(scenario);
+        var before = Advance(engine, engine.Create(), new(2000, 9, 30));
+        var normal = engine.Advance(before, true);
+        var worn = engine.Advance(WithRevenue(before, 0), true);
+        Assert.Equal(0.97, Maintenance(worn, "CZ-10", PublicCapacityKind.Education).Condition, 8);
+        Assert.Equal(0, Country(worn, "CZE").Budget!.PublicMaintenance);
+        Assert.True(Region(worn, "CZ-10").PublicServices!.Education!.Capacity.PhysicalUnits <
+            Region(normal, "CZ-10").PublicServices!.Education!.Capacity.PhysicalUnits);
+        Assert.True(Region(worn, "SK-BL").PublicServices!.Healthcare!.Capacity.PhysicalUnits <
+            Region(normal, "SK-BL").PublicServices!.Healthcare!.Capacity.PhysicalUnits);
+        Assert.True(TerminalCapacity(worn) < TerminalCapacity(normal));
+
+        var serialized = JsonSerializer.Serialize(worn.PublicMaintenance, ScenarioLoader.JsonOptions);
+        var restored = JsonSerializer.Deserialize<PublicMaintenanceAccount[]>(serialized, ScenarioLoader.JsonOptions)!;
+        var repaired = Advance(engine, WithRevenue(worn with { PublicMaintenance = [.. restored] }, 1_000_000), new(2000, 11, 1));
+        var repair = Maintenance(repaired, "CZ-10", PublicCapacityKind.Education);
+        Assert.Equal(1, repair.Condition);
+        Assert.True(repair.SpentMillionsUsd > repair.RequiredMillionsUsd);
+        var costs = Region(repaired, "CZ-10").Accounts!;
+        Assert.Equal(costs.PublicMaintenance, Country(repaired, "CZE").Budget!.PublicMaintenance, 8);
+        Assert.Equal(0, costs.StatisticalDiscrepancy, 8);
+        Assert.Equal(TerminalCapacity(normal), TerminalCapacity(repaired), 8);
+    }
+
+    private static double TerminalCapacity(WorldState state) => state.CivilTransport!.Terminals
+        .Single(item => item.TerminalId == "kushiro-energy-terminal").Available.Energy;
+
+    private static PublicMaintenanceAccount Maintenance(WorldState state, string target, PublicCapacityKind kind) =>
+        (state.PublicMaintenance ?? []).Single(asset => asset.TargetId == target && asset.Kind == kind);
+
+    private static RegionState Region(WorldState state, string id) => state.Regions.Single(region => region.Id == id);
+    private static CountryState Country(WorldState state, string id) => state.Countries.Single(country => country.Id == id);
+
+    private static WorldState WithRevenue(WorldState state, double revenue) => state with
+    {
+        Countries = [.. state.Countries.Select(country => country.Id is "CZE" or "SVK" or "JPN"
+            ? country with { Budget = country.Budget! with { Revenue = revenue } } : country)]
+    };
+
+    private static WorldState Advance(WorldEngine engine, WorldState state, DateOnly through)
+    {
+        while (state.Date < through) state = engine.Advance(state, true);
+        return state;
+    }
+}

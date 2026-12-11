@@ -2,6 +2,32 @@ namespace WorldSim.Core;
 
 public readonly record struct PartyPlatform(double EconomicFreedom, double SocialProgress)
 {
+    public static PartyPlatform? ForGovernment(CountryDefinition country, CountryState government)
+    {
+        if (country.Assembly?.Parties is not { } parties) return null;
+        if (government.Assembly is { Cabinet.Count: > 0 } assembly)
+        {
+            var seats = 0;
+            double economics = 0, social = 0;
+            foreach (var id in assembly.Cabinet)
+            {
+                if (!parties.TryGetValue(id, out var party)) continue;
+                var weight = Math.Max(1, assembly.Seats.GetValueOrDefault(id));
+                var platform = ForFamily(party.Family);
+                seats += weight;
+                economics += weight * platform.EconomicFreedom;
+                social += weight * platform.SocialProgress;
+            }
+            if (seats > 0) return new(economics / seats, social / seats);
+        }
+
+        var affiliation = government.ParliamentaryOffices?.HeadOfGovernment.Affiliation;
+        var governingParty = affiliation is null ? null : parties.Values.FirstOrDefault(party => party.Name == affiliation);
+        if (governingParty is not null) return ForFamily(governingParty.Family);
+        var incumbent = government.ExecutiveCycle?.Officeholder.PartyId;
+        return incumbent is not null && parties.TryGetValue(incumbent, out var officeParty) ? ForFamily(officeParty.Family) : null;
+    }
+
     public static PartyPlatform ForFamily(int? family) => family switch
     {
         10 => new(54, 80),

@@ -12,7 +12,8 @@ public sealed record BankingDefinition(string CountryId, DateOnly ObservedOn, Ba
 
 public sealed record BankingEvidence(DateOnly On, string Title, string Detail, string Source);
 
-public sealed record BankingShock(DateOnly Month, double DepositWithdrawalShare, double ExtraDefaultShare);
+public sealed record BankingShock(DateOnly Month, double DepositWithdrawalShare = 0, double ExtraDefaultShare = 0,
+    double DepositWithdrawalAmount = 0);
 
 public sealed record BankAssetSale(DateOnly Month, double ShareOfOtherAssets, double Discount);
 

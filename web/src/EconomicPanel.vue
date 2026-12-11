@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { AuthorityFacility, BankingEvidence, BankingState, BudgetAccounts, MonthlyAccounts, TechnologyProgress } from './api'
+import type { AuthorityFacility, BankingEvidence, BankingState, BudgetAccounts, MonthlyAccounts, PublicMaintenance, PublicProject, TechnologyProgress } from './api'
 import { formatMoney } from './money'
 
 const props = defineProps<{
@@ -12,6 +12,8 @@ const props = defineProps<{
   banking: BankingState | null
   authorityFacility: AuthorityFacility | null
   bankingEvidence: BankingEvidence[] | null
+  publicProjects: PublicProject[] | null
+  publicMaintenance?: PublicMaintenance[]
   regional: boolean
   nationalOutput: number
   technology: TechnologyProgress | null
@@ -19,6 +21,10 @@ const props = defineProps<{
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 2 })
 const months = new Intl.DateTimeFormat('en-GB', { year: 'numeric', month: 'long', timeZone: 'UTC' })
+const projectUnits: Record<PublicProject['kind'], string> = {
+  Education: 'school places', Healthcare: 'treatments per month', Passengers: 'passenger trips per month',
+  Energy: 'energy units per month', Food: 'food units per month',
+}
 function money(value: number, rate = props.unitsPerDollar) {
   return formatMoney(value, props.currency, rate)
 }
@@ -89,6 +95,8 @@ const fiscal = computed(() => {
           <dt>Investment funded by bank loans</dt><dd>{{ money(accounts.investmentBorrowing) }}</dd>
         </div>
         <div><dt>Household savings</dt><dd>{{ money(accounts.householdSavings) }}</dd></div>
+        <div v-if="accounts.pensionPayments != null"><dt>Pensions received by households</dt><dd>{{ money(accounts.pensionPayments) }}</dd></div>
+        <div v-if="accounts.publicMaintenance != null"><dt>Public maintenance spending</dt><dd>{{ money(accounts.publicMaintenance) }}</dd></div>
         <div><dt>Productive capital</dt><dd>{{ money(accounts.productiveCapital, referenceUnitsPerDollar) }}</dd></div>
         <div v-if="accounts.conflictCapitalLoss > 0"><dt>Capital lost to conflict</dt><dd>{{ money(accounts.conflictCapitalLoss, referenceUnitsPerDollar) }}</dd></div>
         <template v-if="accounts.capitalRecovery">
@@ -106,11 +114,44 @@ const fiscal = computed(() => {
     <h3>Monthly budget accounts</h3>
     <dl>
       <div v-for="[label, value] in fiscal" :key="label"><dt>{{ label }}</dt><dd>{{ money(value) }}</dd></div>
+      <template v-if="budget.pensions">
+        <div><dt>Old-age pensions within transfers</dt><dd>{{ money(budget.pensions.payments) }}</dd></div>
+        <div><dt>Estimated pension recipients</dt><dd>{{ numbers.format(budget.pensions.beneficiaries) }}</dd></div>
+      </template>
+      <div v-if="budget.publicMaintenance != null"><dt>Maintenance within public-service purchases</dt><dd>{{ money(budget.publicMaintenance) }}</dd></div>
+      <div v-if="budget.publicInvestment > 0"><dt>Public construction spending</dt><dd>{{ money(budget.publicInvestment) }}</dd></div>
       <div v-if="budget.bankEquityPurchase > 0"><dt>Bank equity purchased this month</dt><dd>{{ money(budget.bankEquityPurchase) }}</dd></div>
       <div v-if="budget.publicBankEquityCost > 0"><dt>Public bank equity at cost</dt><dd>{{ money(budget.publicBankEquityCost) }}</dd></div>
     </dl>
   </section>
   <p v-else-if="regional || !banking" class="comparison-note">Detailed accounts become available after the first month.</p>
+  <section v-if="publicProjects?.length" aria-label="Public construction">
+    <h3>Public construction</h3>
+    <details v-for="project in publicProjects" :key="project.id" class="ballot">
+      <summary>{{ project.name }} · {{ project.completedOn ? 'In service' : 'Under construction' }}</summary>
+      <dl>
+        <div><dt>Region</dt><dd>{{ project.regionName }}</dd></div>
+        <div><dt>Started</dt><dd>{{ project.startedOn }}</dd></div>
+        <div><dt>Paid to date</dt><dd>{{ formatMoney(project.spentMillionsUsd, 'USD', 1) }}</dd></div>
+        <div v-if="project.lastSpendMillionsUsd > 0"><dt>Paid at last close</dt><dd>{{ formatMoney(project.lastSpendMillionsUsd, 'USD', 1) }}</dd></div>
+        <template v-if="project.completedOn && project.addedCapacity != null">
+          <div><dt>Opened</dt><dd>{{ project.completedOn }}</dd></div>
+          <div><dt>Capacity added</dt><dd>{{ numbers.format(project.addedCapacity) }} {{ projectUnits[project.kind] }}</dd></div>
+        </template>
+      </dl>
+    </details>
+  </section>
+  <section v-if="publicMaintenance?.length" aria-label="Public maintenance">
+    <h3>Public maintenance</h3>
+    <details v-for="{ name, account } in publicMaintenance" :key="account.targetId + '/' + account.kind" class="ballot">
+      <summary>{{ name }} · {{ percent.format(account.condition) }} of physical capacity available</summary>
+      <dl>
+        <div><dt>Accounting month</dt><dd>{{ months.format(new Date(account.month + 'T00:00:00Z')) }}</dd></div>
+        <div><dt>Routine upkeep cost</dt><dd>{{ formatMoney(account.requiredMillionsUsd, 'USD', 1) }}</dd></div>
+        <div><dt>Upkeep and repairs paid</dt><dd>{{ formatMoney(account.spentMillionsUsd, 'USD', 1) }}</dd></div>
+      </dl>
+    </details>
+  </section>
   <section v-if="banking && !regional" aria-label="Banking sector">
     <h3>Banking sector</h3>
     <dl>

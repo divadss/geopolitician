@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { HubConnectionBuilder } from '@microsoft/signalr'
 import MapCanvas from './MapCanvas.vue'
+import DispatchPanel from './DispatchPanel.vue'
 import EconomicPanel from './EconomicPanel.vue'
 import FoodPanel from './FoodPanel.vue'
 import TourismPanel from './TourismPanel.vue'
@@ -145,7 +146,7 @@ const territoryTabs = computed<TerritoryTab[]>(() => [
   ...(scenario.value?.hasHistoricalProfile ? ['profile'] as const : []),
   ...(country.value?.institutions ? ['politics'] as const : []),
   ...(scenario.value?.hasSecurity ? ['diplomacy', 'military'] as const : []),
-  ...(scenario.value?.hasFoodMarket ? ['food'] as const : []),
+  ...(scenario.value?.hasFoodMarket || region.value?.accounts?.food ? ['food'] as const : []),
   ...(scenario.value?.hasTourism ? ['tourism'] as const : []),
   ...(scenario.value?.hasPublicServices ? ['services'] as const : []),
   ...(scenario.value?.hasCivilTransport ? ['terminals'] as const : []),
@@ -169,13 +170,16 @@ const progress = computed(() => {
   return Math.min(1, state.dayProgress + Math.max(0, now.value - loadedAt.value) * state.speed / 60000)
 })
 const isLive = computed(() => !!world.value && !date.value)
-const rows = computed(() => world.value?.events.slice(0, 12) ?? [])
 const territoryRoutes = computed(() => world.value?.energyRoutes.filter(route =>
   country.value?.regions.some(item => (!region.value || item.id === region.value.id) &&
     (item.id === route.from.id || item.id === route.to.id))) ?? [])
 
 function percent(num: number) { return numbers.format(num * 100) + '%' }
 function displayDate(value: string) { return dates.format(new Date(value + 'T00:00:00Z')) }
+function dispatchLocation(id: string) {
+  const entry = atlasIndex.value.get(id)
+  return entry?.region?.name ?? entry?.country.name ?? id
+}
 function path(id: string) { return '/' + encodeURIComponent(id) }
 function report(reason: unknown) { error.value = reason instanceof Error ? reason.message : String(reason) }
 
@@ -482,6 +486,9 @@ watch(modalInspector, async open => {
   }
 })
 watch([selected, tab, selectedInfrastructureId, () => armyTarget.value?.regionId], () => inspectorBody.value?.scrollTo(0, 0), { flush: 'post' })
+watch(territoryTabs, available => {
+  if (tab.value === 'food' && !available.includes('food')) tab.value = 'overview'
+})
 watch(cause, entry => {
   if (!entry || !causeCard.value) return
   causeCard.value.scrollIntoView({ block: 'nearest' })
@@ -862,15 +869,24 @@ onUnmounted(() => {
                   v-else-if="tab === 'politics' && country.institutions" :profile="country.institutions" :country="country"
                   :region="region" @cause="openCause"
                 />
-                <p v-else-if="tab === 'economy' && !country.usesMoney">This economy tracks staples and energy in physical units.</p>
+                <p v-else-if="tab === 'economy' && !country.usesMoney">This economy tracks food and energy in quantity units.</p>
                 <EconomicPanel
                   v-else-if="tab === 'economy'" :currency="country.currency" :units-per-dollar="country.unitsPerDollar"
                   :reference-units-per-dollar="country.referenceUnitsPerDollar" :accounts="region?.accounts ?? null" :budget="country.budget" :regional="!!region"
                   :national-output="country.nominalOutput" :technology="(region ?? country).technologyProgress ?? null" :banking="country.banking"
                   :authority-facility="country.authorityFacility" :banking-evidence="country.bankingEvidence"
+                  :public-projects="country.publicProjects" :public-maintenance="country.publicMaintenance"
                 />
                 <template v-else-if="tab === 'energy'">
                   <dl aria-label="Energy balance">
+                    <template v-if="region?.accounts?.energyHouseholdDemand != null">
+                      <div><dt>Household energy demand</dt><dd>{{ numbers.format(region.accounts.energyHouseholdDemand) }} units</dd></div>
+                      <div><dt>Household energy supplied</dt><dd>{{ numbers.format(region.accounts.energyHouseholdUse) }} units</dd></div>
+                    </template>
+                    <template v-else-if="!region && country.energy.household">
+                      <div><dt>Household energy demand</dt><dd>{{ numbers.format(country.energy.household.demand) }} units</dd></div>
+                      <div><dt>Household energy supplied</dt><dd>{{ numbers.format(country.energy.household.use) }} units</dd></div>
+                    </template>
                     <div><dt>Industrial energy coverage</dt><dd>{{ percent(region?.energyCoverage ?? country.energy.coverage) }}</dd></div>
                     <div><dt>Energy stock</dt><dd>{{ numbers.format(region?.energyStock ?? country.energy.stock) }} units</dd></div>
                     <div><dt>Imports</dt><dd>{{ numbers.format(region?.energyImports ?? country.energy.imports) }} units</dd></div>
@@ -884,7 +900,7 @@ onUnmounted(() => {
                   </dl>
                 </template>
                 <FoodPanel
-                  v-else-if="tab === 'food'" :region="region" :market="world?.foodMarket ?? null"
+                  v-else-if="tab === 'food'" :region="region" :market="world?.foodMarket ?? null" :has-market="!!scenario?.hasFoodMarket"
                   :currency="country.currency" :units-per-dollar="country.unitsPerDollar" :stock="territory.foodStock" @cause="openCause"
                 />
                 <TourismPanel
@@ -916,7 +932,7 @@ onUnmounted(() => {
                     <template v-if="country.accounting && !region">
                       <div><dt>Population under this fiscal authority</dt><dd>{{ numbers.format(country.accounting.population) }}</dd></div>
                       <div><dt>Output under this fiscal authority</dt><dd>{{ formatMoney(country.accounting.nominalOutput, country.currency, country.unitsPerDollar) }}</dd></div>
-                      <div><dt>Food stocks under this fiscal authority</dt><dd>{{ numbers.format(country.accounting.foodStock) }} units</dd></div>
+                      <div><dt>Food stocks under this fiscal authority</dt><dd>{{ numbers.format(country.accounting.foodStock) }} food units</dd></div>
                     </template>
                   </dl>
                 </template>
@@ -944,15 +960,10 @@ onUnmounted(() => {
           </label>
           <button v-if="date" @click="date = ''">Back to live</button>
         </section>
-        <section v-if="historyOpen" class="dispatches" aria-label="World dispatches">
-          <div class="dispatch-heading"><span class="eyebrow">World dispatches</span><span>{{ rows.length }}</span></div>
-          <div v-if="rows.length" class="dispatch-list">
-            <button v-for="entry in rows" :key="entry.id" @click="openNews(entry)">
-              <time :datetime="entry.date">{{ displayDate(entry.date) }}</time><strong>{{ entry.title }}</strong>
-            </button>
-          </div>
-          <p v-else>Advance to February 2000 to follow the scenario’s energy disruption.</p>
-        </section>
+        <DispatchPanel
+          v-show="historyOpen" :key="scenario?.id" :events="world?.events ?? []"
+          :location-name="dispatchLocation" :format-date="displayDate" @open="openNews"
+        />
       </div>
     </main>
   </div>

@@ -474,9 +474,12 @@ td:first-child, th:first-child { text-align: left; }
 .timeline label { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .timeline label span { color: var(--muted); }
 .dispatch-heading { display: flex; justify-content: space-between; margin: 0 0 8px; color: var(--muted); }
+.dispatch-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); gap: 8px; margin-bottom: 8px; }
+.dispatch-filters label { display: grid; min-width: 0; gap: 4px; color: var(--muted); }
+.dispatch-filters :is(input, select) { width: 100%; min-width: 0; }
 .dispatch-list { display: flex; overflow: auto; gap: 6px; }
 .dispatch-list button { display: grid; text-align: left; gap: 3px; flex: 0 0 auto; font-size: 11px; }
-.dispatch-list time, .dispatches p { color: var(--muted); font-size: 11px; }
+.dispatch-list time, .dispatch-list span, .dispatches p { color: var(--muted); font-size: 11px; }
 .error { position: fixed; z-index: 4; left: 12px; bottom: 72px; max-width: calc(100vw - 24px); border: 1px solid #955854; color: #ffe1d8; background: #462e2d; padding: 8px; margin-bottom: 10px; border-radius: 4px; }
 .inspector-modal .error { z-index: 6; }
 

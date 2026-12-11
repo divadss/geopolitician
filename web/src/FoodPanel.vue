@@ -6,6 +6,7 @@ import { formatMoney } from './money'
 const props = defineProps<{
   region: Region | undefined
   market: FoodMarket | null
+  hasMarket: boolean
   currency: string
   unitsPerDollar: number
   stock: number
@@ -18,26 +19,29 @@ const routes = computed(() => props.market?.routes.filter(route =>
 function percent(value: number) {
   return numbers.format(value * 100) + '%'
 }
+function units(value: number) { return numbers.format(value) + ' food units' }
 </script>
 
 <template>
-  <section aria-label="Staple food market">
-    <h3>Staple food market</h3>
+  <section :aria-label="hasMarket ? 'Food market' : 'Food accounts'">
+    <h3>{{ hasMarket ? 'Food market' : 'Food accounts' }}</h3>
     <template v-if="food">
       <dl>
-        <div><dt>Harvest</dt><dd>{{ numbers.format(food.harvest) }} units</dd></div>
+        <div><dt>Food production</dt><dd>{{ units(food.harvest) }}</dd></div>
         <div><dt>Domestic demand served</dt><dd>{{ percent(food.consumed / food.demand) }}</dd></div>
-        <div><dt>Imports</dt><dd>{{ numbers.format(food.imports) }} units</dd></div>
-        <div><dt>Exports</dt><dd>{{ numbers.format(food.exports) }} units</dd></div>
-        <div v-if="food.aidReceived > 0"><dt>Aid received</dt><dd>{{ numbers.format(food.aidReceived) }} units</dd></div>
-        <div v-if="food.aidSent > 0"><dt>Aid sent</dt><dd>{{ numbers.format(food.aidSent) }} units</dd></div>
-        <div><dt>Closing stock</dt><dd>{{ numbers.format(food.closingStock) }} units</dd></div>
-        <div><dt>Staple price per unit</dt><dd>{{ formatMoney(food.unitPrice, currency, unitsPerDollar) }}</dd></div>
+        <template v-if="hasMarket">
+          <div><dt>Imports</dt><dd>{{ units(food.imports) }}</dd></div>
+          <div><dt>Exports</dt><dd>{{ units(food.exports) }}</dd></div>
+        </template>
+        <div v-if="food.aidReceived > 0"><dt>Aid received</dt><dd>{{ units(food.aidReceived) }}</dd></div>
+        <div v-if="food.aidSent > 0"><dt>Aid sent</dt><dd>{{ units(food.aidSent) }}</dd></div>
+        <div><dt>Closing stock</dt><dd>{{ units(food.closingStock) }}</dd></div>
+        <div><dt>Price per food unit</dt><dd>{{ formatMoney(food.unitPrice, currency, unitsPerDollar) }}</dd></div>
       </dl>
-      <button v-if="food.causeId" class="cause-link" @click="emit('cause', food.causeId)">Why did staple supply change? →</button>
+      <button v-if="food.causeId" class="cause-link" @click="emit('cause', food.causeId)">Why did food supply change? →</button>
     </template>
     <template v-else>
-      <dl><div><dt>Food stock</dt><dd>{{ numbers.format(stock) }} units</dd></div></dl>
+      <dl><div><dt>Food stock</dt><dd>{{ units(stock) }}</dd></div></dl>
       <p v-if="region" class="comparison-note">Detailed food accounts become available after the first month.</p>
     </template>
     <template v-if="routes.length">
@@ -45,7 +49,7 @@ function percent(value: number) {
       <dl>
         <div v-for="route in routes" :key="route.from.id + '/' + route.to.id">
           <dt>{{ route.from.name }} → {{ route.to.name }}</dt>
-          <dd>{{ numbers.format(route.delivered) }} / {{ numbers.format(route.capacity) }} units</dd>
+          <dd>{{ numbers.format(route.delivered) }} / {{ units(route.capacity) }}</dd>
         </div>
       </dl>
     </template>

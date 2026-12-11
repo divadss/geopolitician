@@ -16,7 +16,7 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
         var old = state.Balance;
         var shock = (definition.Shocks ?? []).FirstOrDefault(item => item.Month == month);
         var requested = Math.Min(old.Deposits, (state.Flows?.UnpaidWithdrawals ?? 0) +
-            old.Deposits * (shock?.DepositWithdrawalShare ?? 0));
+            old.Deposits * (shock?.DepositWithdrawalShare ?? 0) + (shock?.DepositWithdrawalAmount ?? 0));
         var sale = (definition.AssetSales ?? []).FirstOrDefault(item => item.Month == month);
         var assetsSold = Math.Min(old.OtherAssets * (sale?.ShareOfOtherAssets ?? 0),
             BankInterventions.SaleCapacity(old, definition.LiquidityFacility));

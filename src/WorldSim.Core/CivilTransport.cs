@@ -5,7 +5,16 @@ namespace WorldSim.Core;
 public sealed record TerminalVolumes(double Passengers, double Energy, double Food);
 
 public sealed record CivilTerminal(string Id, string Name, string Mode, string RegionId, double Longitude, double Latitude,
-    TerminalVolumes MonthlyCapacity);
+    TerminalVolumes MonthlyCapacity)
+{
+    public double CapacityFor(PublicCapacityKind kind) => kind switch
+    {
+        PublicCapacityKind.Passengers => MonthlyCapacity.Passengers,
+        PublicCapacityKind.Energy => MonthlyCapacity.Energy,
+        PublicCapacityKind.Food => MonthlyCapacity.Food,
+        _ => 0,
+    };
+}
 
 public sealed record TerminalConnection(string Traffic, string FromTerminalId, string ToTerminalId);
 public sealed record TerminalDisruption(string TerminalId, DateOnly Month, double LostShare);

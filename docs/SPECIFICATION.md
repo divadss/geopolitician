@@ -1,12 +1,14 @@
 # Svět 2000 · Zadání pro programovacího agenta
 
-**Cíl** · Vytvoř geopolitickou simulaci v prohlížeči, ve které lze sledovat vývoj celého světa od 1. ledna 2000. Uživatel přibližuje politickou mapu, vybírá státy a regiony, mění rychlost času a zjišťuje, co se právě děje, proč k tomu došlo a koho to zasáhne.
+**Cíl** · Vytvoř geopolitickou simulaci v prohlížeči, ve které lze sledovat vývoj celého světa od 1. ledna 2000. Uživatel přibližuje politickou mapu, vybírá státy a regiony, mění rychlost času a zjišťuje, co se právě děje, proč k tomu došlo a koho to zasáhlo.
 
 **Základní režim** · Pozorovatel. Všechny státy se rozhodují samostatně, i když je nikdo nesleduje. Po spuštění se svět může od reálných dějin odchýlit. Uživatel nemusí vydávat příkazy, aby vznikly volby, hospodářský růst, krize, spojenectví a změny hranic.
 
+**Zobrazení výsledků** · Hráč vidí potvrzený stav a výsledky nejpozději k datu otevřeného pohledu. Rozhraní, jeho API, grafy a kronika nesmějí zpřístupňovat projekce budoucí produkce, daňového inkasa ani výsledků jiných ukazatelů a událostí. Z kalendáře lze zobrazovat termíny vyplývající z platných pravidel a přijatých rozhodnutí a také zaznamenané závazky. Předběžné propočty aktérů a oddělené kontrolní běhy slouží simulaci a internímu ověřování.
+
 **Čas a další verze** · Nejpomalejší rychlost posune svět o jeden herní den za jednu skutečnou minutu. Přesná pravidla určuje oddíl 6.3. Pro pozdější přihlášení a zásahy za denní kredity připrav již v první verzi frontu příkazů a stabilní identifikátory. Účty, kredity ani hostovaná databáze nesmějí bránit spuštění lokálního světa.
 
-**Priorita ekonomiky** · Ekonomické vztahy jsou povinnou součástí simulace od M1. U změny daně ukaž samostatně přímý dopad sazby a následnou reakci daňového základu. Každá země má vlastní měnu a měnovou politiku, případně je sdílí v měnové unii. Oddíly 4.2.7–4.2.13 popisují Lafferovu křivku, měnová rozhodnutí, ekonomické zákonitosti, dlouhodobý technologický růst a cestovní ruch. Před rozšířením světa ověř příslušné číselné scénáře v oddílu 5.
+**Priorita ekonomiky** · Ekonomické vztahy jsou povinnou součástí simulace od M1. U potvrzené změny daně ve výsledcích uzavřených období ukaž samostatně přímý dopad sazby a následnou reakci daňového základu. Každá země má vlastní měnu a měnovou politiku, případně je sdílí v měnové unii. Oddíly 4.2.7–4.2.13 popisují Lafferovu křivku, měnová rozhodnutí, ekonomické zákonitosti, dlouhodobý technologický růst a cestovní ruch. Před rozšířením světa ověř příslušné číselné scénáře v oddílu 5.
 
 **Co předat programovacímu agentovi** · K tomuto zadání přilož jen tři soubory JSON. Všechny příklady, výpočty, pravidla a požadavky na vzhled jsou popsány přímo zde. Žádnou samostatnou webovou ukázku, obrázek ani skript k zadání nepotřebuješ. Uživatelské rozhraní vytvoř jako součást aplikace. Historická vstupní data pro skutečný svět získá agent podle oddílů 7 a 8.
 
@@ -56,7 +58,7 @@ Každá etapa končí ukázkou v prohlížeči, testem bez uživatelského rozhr
 | Etapa | Co dodat | Jak ověřit dokončení |
 |---|---|---|
 | M0 · Čas a mapa | Globální mapa s přepínačem Politická / Fyzická / Kombinovaná, ukázka reliéfu, volba ukazatele a mapa hustoty obyvatel na testovacích datech, výběr státu a kraje, první vlajky, pauza, krok, rychlosti od 1 dne za minutu, lokální testovací svět, ukládání, měření výkonu a CI. | Při nejpomalejším tempu nastane první změna data po 60 sekundách. Kliknutí ve dvou úrovních otevře správné údaje. Po 366 dnech od začátku scénáře nastane 1. 1. 2001. Načtení vrátí svět do uloženého okamžiku. |
-| M1 · Živá ekonomika | Základní populace, mapa HDP na obyvatele a nezaměstnanosti, změny ukazatelů s vazbou na události, práce, energie, výroba, ukázkové civilní přístavy a letiště s animovanými obchodními loděmi a letadly, školní a zdravotní kapacity, sezonní sklizeň jedné plodiny, sklad potravin, obchod, ceny, investice, měsíční bilance, výpočet HDP dvěma způsoby, dvě daně, Lafferova křivka, samostatná měna a testovací měnová unie, základ turistických toků a technologického růstu, veřejné služby, životní úroveň a zprávy. | Test z oddílu 5 propojí dva státy. Z grafu lze dohledat změny i jejich příčiny. Zásoby, peníze a obyvatelé se v účetních kontrolách shodují. |
+| M1 · Živá ekonomika | Základní populace, mapa HDP na obyvatele a nezaměstnanosti, změny ukazatelů s vazbou na události, práce, energie, výroba, ukázkové civilní přístavy a letiště s animovanými obchodními loděmi a letadly, školní a zdravotní kapacity, sezonní produkce a zásoby jídla v jedné jednotce, obchod, ceny, investice, měsíční bilance, výpočet HDP dvěma způsoby, dvě daně, Lafferova křivka, samostatná měna a testovací měnová unie, základ turistických toků a technologického růstu, veřejné služby, životní úroveň a zprávy. | Test z oddílu 5 propojí dva státy. Z grafu lze dohledat změny i jejich příčiny. Zásoby, peníze a obyvatelé se v účetních kontrolách shodují. |
 | M2 · Politika | Volby, nástupnictví, mapa režimů a politických os, formální a skutečné pravomoci, podíly financování služeb a vlastnictví, reformy, vláda bez automatického přepisu režimu, základ kriminality, policie, soudů, protestů a nepokojů podle oddílů 4.1.3 a 4.1.4. | Ověř pokles výskytu při růstu evidence a pokojné shromáždění bez škod. Proběhne volební cyklus i předání moci bez voleb. V malých scénářích lze reformami dosáhnout obou bezstátních modelů i obnovit stát. |
 | M3 · Svět roku 2000 | Import všech území dle registru scénáře, členění regionů, celosvětová fyzická mapa, dobové velké civilní přístavy a letiště, souhrnné údaje o terénu, jejich vliv na dostupnost a hospodářské vazby, vyznání, historické instituce, představitelé, organizace, měny, jaderná politika, smluvní postavení, záruky a všechny dobové vlajky. | Každé území lze otevřít. Ověř úplnost měnových oblastí, odchylky od historických měn a správné přiřazení vlajek i bez internetu. Report ukáže původ, pokrytí a nejistotu podle zemí i proměnných. Všechny státy se skutečně simulují. |
 | M4 · Armády a mezinárodní vztahy | Složení armád, regionální vojenské značky, vojenské přístavy a letiště, personál a zálohy, rozpočty, civilní kontrola, obousměrné diplomatické vztahy, smlouvy, organizace, hlasování, sankce, jaderné odstrašení, diplomacie při krizích, války, regionální bitvy podle oddílu 4.3.1, příměří, mír a změny správy. | Přehraj příklad dvou bitev z oddílu 5. Ověř vliv terénu na tempo postupu mezi regiony, změnu počtu aktivních příslušníků i přechod k civilní správě. Ukaž částečné příměří, hlasování o návrhu a rozdíl mezi slíbenou a doručenou pomocí. Změna kontroly se promítne do mapy a účetnictví. |
@@ -116,11 +118,11 @@ Následující nabídku doplňuj současně s příslušnými moduly. Každý ú
 | Obyvatelstvo a společnost | Hustota obyvatel, populační růst, porodnost, úmrtnost, přirozený přírůstek, saldo migrace na 1 000 obyvatel, podíl obyvatel ve věku 65+, spokojenost, podíl vybraného vyznání |
 | Volby a vláda | Volební účast, vítěz posledních voleb, podíl hlasů vybrané strany, podpora vlády, důvěra v instituce. Výsledky stran porovnávej v rámci stejných voleb. |
 | Veřejné finance | Dluh a rozpočtové saldo v poměru k HDP, sazba vybrané daně, skutečně vybrané daně v poměru k HDP, výdaje na veřejné služby na obyvatele, primární saldo a úroky vůči příjmům |
-| Měna a zahraniční vazby | Měna a měnová oblast, režim kurzu, základní a očekávaná reálná sazba, odchylka od inflačního cíle, změna kurzu vůči zvolené měně, běžný účet vůči HDP, pokrytí dovozu rezervami v měsících, podíl nesplácených úvěrů |
+| Měna a zahraniční vazby | Měna a měnová oblast, režim kurzu, základní sazba, reálná sazba podle uzavřené inflace, odchylka od inflačního cíle, změna kurzu vůči zvolené měně, běžný účet vůči HDP, pokrytí dovozu rezervami v měsících, podíl nesplácených úvěrů |
 | Vzdělání, zdraví a doprava | Podíl obyvatel s vybraným stupněm vzdělání, pokrytí poptávky po výuce a zdravotní péči, dostupnost dopravy, průměrná doba dojížďky |
 | Zdroje, energie a technologie | Těžba vybrané suroviny, závislost na dovozu, pokrytí spotřeby energie, využívaná technologická úroveň odvětví, odstup od světové hranice, tempo zavádění, podíl výzkumu na HDP, pokrytí internetem |
 | Cestovní ruch | Příjezdy, přenocování na obyvatele, sezonní obsazenost, cestovní příjmy a výdaje, podíl přidané hodnoty cestovního ruchu, země původu návštěvníků |
-| Příroda a zemědělství | Dostupnost vody, odchylka sklizně, výnos plodiny na hektar, zásoby potravin ve dnech spotřeby, zasažení katastrofou a postup obnovy |
+| Příroda a zemědělství | Dostupnost vody, odchylka souhrnné produkce jídla, zásoby jídla ve dnech spotřeby, zasažení katastrofou a postup obnovy |
 | Kriminalita a policie | Odhad výskytu a evidované skutky podle kategorie na 100 000 obyvatel, míra oznamování, důvěra v policii, pocit bezpečí, počet policejních úvazků na 100 000 obyvatel, nevyřízené věci a čekání na soud |
 | Veřejný život | Témata sporů, dny pokojných shromáždění, stávkové hodiny, dny nepokojů, stav závazků a dostupnost služeb |
 | Mezinárodní vztahy a bezpečnost | Vztahy k vybrané zemi v obou směrech, podíl partnera na obchodu, členství v organizaci či alianci, politická správa, skutečná kontrola, konflikty, civilní kontrola armády, výdaje na obranu vůči HDP |
@@ -388,6 +390,8 @@ Pro mapu počítej roční míru jako součet skutků za posledních 12 uzavřen
 
 Používej jen aktivní kombinace území, odvětví a produktů. Obchoduj zejména přes existující vazby. Kandidáty nových obchodních partnerů obnovuj občas nebo po velkém výpadku. Rozpočet obyvatelstva, banky i výrobní sektor představují souhrnné účty. V simulaci nevzniknou domácnosti, jednotlivé podniky, banky ani jednotlivé úvěrové smlouvy.
 
+**Jednotka jídla** · Jídlo tvoří v modelu jedinou souhrnnou položku. Výrobu, potřebu, spotřebu, zásoby, dovoz, vývoz, přepravní kapacitu i pomoc eviduj ve stejné abstraktní jednotce. Cena vyjadřuje hodnotu jedné takové jednotky a dostupnost podíl pokryté potřeby. Dobové údaje použij k odhadu souhrnné bilance na společné škále pro propojené regiony. Členění zdrojů podle plodin či výrobků patří do kalibračních podkladů.
+
 #### 4.2.2 Měsíční uzávěrka a výroba
 
 1. **Otevření měsíce.** Načti konečné zásoby a finanční stavy minulého období. Uplatni platné daně, smlouvy a omezení. Omez dostupnou kapacitu podle doby trvání poruchy. Deset dní výpadku v třicetidenním měsíci se při rovnoměrné výrobě projeví v jedné třetině měsíční kapacity.
@@ -401,6 +405,8 @@ Používej jen aktivní kombinace území, odvětví a produktů. Obchoduj zejm�
 U jednoduchých výrobních řetězců vyhodnoť základní vstupy před navazující výrobou. U cyklických závislostí vycházej z počátečních zásob a potvrzených dodávek. Pro první verzi můžeš v takovém cyklu zpřístupnit nový mezivýrobek až následující měsíc. Při inicializaci doplň odpovídající provozní zásoby a vysvětli toto zjednodušení. Nulový stav na obou stranách cyklu nesmí vytvořit výrobu z pouhých objednávek.
 
 #### 4.2.3 Suroviny, kapitál a investice
+
+- Rozlož základní poptávku domácností po energii během roku podle klimatického pásma a polokoule. Měsíční rozložení zachovává původní roční objem poptávky. Údržbu veřejných zařízení financuj podle priorit vlády a rozpočtu. Její čerpání ovlivní dostupnou kapacitu zařízení, školy ji použijí při příjmu žáků.
 
 - Postupně rozliš ropu, plyn, uhlí, elektřinu, železnou rudu, měď, další strategické nerosty, hnojiva, stroje a elektroniku. U nerostů eviduj dostupné zásoby v zemi, těžební kapacitu, aktuální těžbu a již vytěžené skladové zásoby. Objev ložiska rozšíří potenciál. Těžbu umožní až investice s časovým odstupem.
 - **Kapitál na konci období** = počáteční kapitál + dokončené investice − opotřebení − mimořádné škody. Rozpracovanou výstavbu veď jako investiční tok a oddělený objem nedokončených kapacit. Její pozdější uvedení do provozu nezvyšuje HDP podruhé. Údržba může zpomalit opotřebení.
@@ -437,9 +443,11 @@ Základem je **hrubá přidaná hodnota odvětví = hodnota produkce − mezispo
 - **Nezávislá kontrola.** Spočti HDP také jako konečnou spotřebu obyvatelstva a veřejných institucí + hrubou tvorbu kapitálu včetně změny zásob + vývoz − dovoz. Veřejnou investici započti mezi investice, sociální transfer až prostřednictvím skutečné spotřeby. Přecenění starých zásob samo o sobě není vyrobené množství. Nevysvětlený rozdíl obou metod vykaž a dohledávej, nikdy jej nerozpouštěj do náhodné položky.
 - **Nominální a reálný HDP.** Nominální hodnoty oceňuj běžnými cenami. Pro první verzi reálného HDP použij pevné ceny společného základního roku na produkci i vstupy. Deflátor HDP a index spotřebitelských cen zobraz zvlášť. Pro mezinárodní mapu drž stálý srovnávací převod a uváděj cenový rok. Změnu tržního kurzu nesmí uživatel zaměnit za skutečný růst produktu.
 - **Regiony a státy.** Přiřazuj přidanou hodnotu podle místa výroby. Celostátní čisté daně z produktů rozděl podle doloženého základu nebo označeného odhadu. Pokud rozdělení nelze podložit, zobraz za region hrubou přidanou hodnotu a zřetelně ji odliš od HDP. Vnitrostátní obchod se při konsolidaci vyruší. Změna hranic musí mít samostatný příspěvek k rozdílu mezi dvěma obdobími.
-- **Výhled a revize.** Odděl uzavřené období, průběžný odhad a očekávání vlády. V grafu ukaž změnu proti stejnému období loni, u odvětví příspěvky k růstu a u růstu na obyvatele také vliv změny populace. Pro odvětví bez srovnatelného základu nevytvářej nekonečná procenta.
+- **Výsledky a revize.** Ukaž uzavřené hodnoty a jejich potvrzené revize. V grafu ukaž změnu proti stejnému období loni, u odvětví příspěvky k růstu a u růstu na obyvatele také vliv změny populace. Pro odvětví bez srovnatelného základu nevytvářej nekonečná procenta.
 
 #### 4.2.7 Daně, rozpočet a veřejný dluh
+
+U států s kalibrací zaúčtuj starobní důchody každý měsíc jako mandatorní část transferů a jako příjem domácností. O jejich výplatu sniž výnosy dostupné pro plánování údržby a výstavby. Přednost mají doložené souhrny výdajů a odhad příjemců.
 
 | Příjem | Základ v modelu | Co mění výsledný výběr |
 |---|---|---|
@@ -475,9 +483,9 @@ U proporcionální daně odděl **předpis = základ × sazba** a **inkaso = př
 | DPH | Cena včetně daně, přenos do cen, změna koupeného množství, osvobození a přeshraniční nákupy. Při ceně bez daně p a sazbě t je konečná cena při plném přenosu p × (1 + t). | Náhrada zboží, změna objemu spotřeby a cestovního ruchu. Pro DPH nepoužívej rovnici čistého pracovního příjmu. |
 | Spotřební daň a clo | Sazbu na jednotku násob skutečným objemem, procentní sazbu násob příslušnou hodnotou. | Levnější náhrady, jiný původ zboží, omezení dovozu či reakce partnera. |
 
-**Co vidí hráč.** V detailu země otevři kartu **Daně → Lafferova křivka**. Při volbě daně, sazby a horizontu ukaž současný bod, statickou projekci, křivku po reakci ekonomiky a rozpětí citlivosti. Umožni první měsíc, 12 a 36 měsíců. Rozliš hodnotu za vybraný měsíc a součet od účinnosti. Při porovnání nominálních částek přes více let nabídni i stálé ceny. Vedle inkasa dané daně zobraz celkové příjmy, saldo, reálný HDP, zaměstnanost a příjem obyvatel. Maximum jedné daně není cílem každé vlády. Vláda zvažuje i růst, služby, financování dluhu, rozdělení nákladů a své politické cíle.
+**Co vidí hráč.** Karta **Daně** ukazuje platnou sazbu a skutečné inkaso za uzavřená období. Po účinné změně sazby lze ve stejných uzavřených obdobích vysvětlit vliv sazby a měnícího se daňového základu. Rozliš hodnotu za vybraný měsíc a součet od účinnosti. Při porovnání nominálních částek přes více let nabídni i stálé ceny. Vedle inkasa dané daně zobraz potvrzené celkové příjmy, saldo, reálný HDP, zaměstnanost a příjem obyvatel.
 
-**Odhad bez zásahu do hry.** Rychlý náhled vytvoř z uložené kalibrace. Na vyžádání porovnej několik sazeb v oddělených pracovních kopiích stejného snímku. Pro každou dvojici drž srovnatelné vnější podmínky a u nejistých výsledků ukaž více běhů. Přehled označ jako modelový odhad. Pokud maximum vychází na okraji zkoumaného rozsahu nebo rozdíl splývá s nejistotou, uveď „Vrchol nelze spolehlivě určit“. V pozorovatelském režimu posuvník nemění zákon. Přepočet nesmí pozměnit stav náhody živého světa, spotřebovat kredity ani brzdit denní krok. Úplnou křivku nepočítej průběžně pro všechny státy.
+**Interní porovnání sazeb.** Ověř Lafferovu křivku a citlivost na kalibraci oddělenými kontrolními běhy ze stejného snímku. Zachovej srovnatelné vnější podmínky a podle potřeby ověř horizont 1, 12 a 36 měsíců. Výsledky patří do kontrol simulace a kalibrace. Výpočty běží mimo živý svět a zachovávají jeho stav.
 
 #### 4.2.8 Měna, úvěry a bankovní krize
 
@@ -528,7 +536,7 @@ Na existující obchodní vazbě mezi územími rozliš **námořní, leteckou, 
 1. **Nabídka přepravy.** U každé aktivní vazby a dostupného druhu dopravy eviduj zbývající kapacitu za období, obvyklou cenu, dobu přepravy, spolehlivost a již zpožděný objem. Kapacitu přístavů a letišť sdílejí všechny civilní vazby regionu. Vojenský symbol sám o sobě nezvyšuje kapacitu pro civilní obchod.
 2. **Volba způsobu dopravy.** Ověř dostupnost obou konců a potřebné návaznosti. Při porovnání nabídek zohledni cenu v cíli, časovou citlivost zboží, riziko zpoždění a dosud volnou kapacitu. Část objemu lze přesunout jinam, jen pokud je k dispozici skutečná náhradní přeprava. Zboží bez přepravy zůstává u zdroje nebo jako nevyřízená poptávka podle sjednaného stavu.
 3. **Společný objem.** Ulož za období a komoditu jeden souhrnný obchod mezi vývozcem a dovozcem, k němu rozdělení objemu mezi alternativní spojení. U návazné trasy může být stejná tuna zaznamenána ve výkonu lodní i pozemní dopravy. Ve vývozu, dovozu a přírůstku zásob se objeví jednou. Platby za dopravu účtuj jako službu podle poskytujícího území. U pouhého tranzitu nepřipisuj přístavní zemi plnou hodnotu zboží.
-4. **Omezení provozu.** Události z katalogu o zpoždění námořní přepravy a přetížení odbavení využij přímo. Při omezení letištní kapacity postupuj podle stejných pravidel dostupnosti. Odděl nově odeslaný objem, náklad na cestě, skutečně přijatý objem a výhled příštího období. Přesměrování ani navrácení kapacity nesmí zvýšit sklad před skutečným přijetím.
+4. **Omezení provozu.** Události z katalogu o zpoždění námořní přepravy a přetížení odbavení využij přímo. Při omezení letištní kapacity postupuj podle stejných pravidel dostupnosti. Odděl nově odeslaný objem, náklad na cestě a skutečně přijatý objem. Přesměrování ani navrácení kapacity nesmí zvýšit sklad před skutečným přijetím.
 5. **Zobrazení toku.** Loď nebo letadlo zobraz jen pro existující obchodní spojení s potvrzeným pohybem v daném období nebo se zbožím na cestě. Rozjednané dohody bez přepravy mohou být vidět jako přerušované plánované vazby bez pohybujících se značek. U zastavené přepravy zobraz důvod a zadržený objem. Pokud je k dispozici jen měsíční součet, popiš animaci jako přehled za měsíc a neodvozuj z ní přesný čas příjezdu.
 
 #### 4.2.10 Ekonomické zákonitosti a jejich role v simulaci
@@ -543,7 +551,7 @@ Na existující obchodní vazbě mezi územími rozliš **námořní, leteckou, 
 | Klesající mezní produkt kapitálu | Při stejné práci a technologii použij pro odhad potenciálu např. `Y* = A × K^α × L^(1−α)`, kde 0 < α < 1, K je využitelný kapitál, L práce upravená o kvalifikaci a A použitá produktivita. Normalizuj na výchozí hodnoty. | Druhá stejně velká investice přidá méně potenciálního produktu než první. Tento odhad nahrazuje odpovídající kapacitní limit. Znovu jím nenásob skutečnou výrobu. |
 | Okunův zákon | Ověřuj vztah změny míry nezaměstnanosti vůči rozdílu mezi růstem skutečného a potenciálního produktu. Připusť zpoždění a rozdíly v odpracované době, účasti i produktivitě. | Při delší recesi prověř růst nezaměstnanosti. Když zaměstnanost již vychází z odvětví, nepřičítej další ztráty míst podle regrese. |
 | Phillipsova křivka s očekáváními | Napjatý trh práce a očekávaná inflace ovlivňují příští mzdová vyjednávání. Nabídkové šoky působí přes náklady výroby a dovozu. | Cenový šok energie může současně zvýšit inflaci i nezaměstnanost. Kontrolní vztah nesmí podruhé navyšovat vypočtené CPI. |
-| Fisherův vztah | Očekávaná reálná sazba je `(1 + nominální sazba) / (1 + očekávaná inflace) − 1`. Použij srovnatelnou splatnost a desetinné podíly. Zpětný výpočet se skutečnou inflací ukaž zvlášť. | Vyšší nominální sazba při ještě rychleji rostoucích očekávaných cenách nemusí znamenat přísnější podmínky. |
+| Fisherův vztah | Pro interní rozhodování odvoď očekávanou reálnou sazbu jako `(1 + nominální sazba) / (1 + očekávaná inflace) − 1`. Použij srovnatelnou splatnost a desetinné podíly. Hráči ukaž zpětný výpočet se skutečnou inflací. | Vyšší nominální sazba při ještě rychleji rostoucích očekávaných cenách nemusí znamenat přísnější podmínky. |
 | Taylorovo pravidlo a měnové trilema | Uplatni rozhodování autority z oddílu 4.2.8. Plná volnost sazeb, zcela pevný kurz a neomezené kapitálové toky nemohou dlouhodobě fungovat současně bez přizpůsobení. | Při tlaku na pevný kurz ukaž, jak se změnily rezervy, sazba, průchodnost kapitálových toků nebo kurzový režim. |
 | Fiskální multiplikátor a vytěsnění | Sleduj, kolik dodatečné poptávky pokryje domácí výroba, kolik dovoz a kolik se přenese do cen. Reakce úvěrů, rezerv a sazeb může omezit soukromé investice. | Porovnej stejnou veřejnou zakázku v ekonomice s volnou kapacitou a v ekonomice na hranici možností. Multiplikátor měř jako výsledek porovnání, nepřidávej jej k HDP zvlášť. |
 | Automatické stabilizátory | Při poklesu zdanitelných příjmů se mění inkaso a podle pravidel podpory také transfery. Zohledni výdajové limity a dostupné financování. | Při neměnných sazbách může v recesi vzrůst schodek a čisté příjmy obyvatel mohou klesnout méně než hrubé mzdy. |
@@ -588,7 +596,7 @@ V záložce **Hospodářství** zobraz na první obrazovce reálný růst na oby
 - **Proč se změnil HDP?** Rozlož změnu podle odvětví a ukaž hlavní příčiny, například omezení energie, změnu vývozu a uvedení investice do provozu.
 - **Proč zdražilo bydlení nebo zboží?** Rozliš náklady vstupů, kurz, daně, změnu poptávky a nedostatek. U vzájemně závislých vlivů uveď společný nebo nevysvětlený příspěvek. Nesčítej dvakrát stejné dopady.
 - **Kam jdou peníze?** Ukaž plán a čerpání, běžné a mimořádné položky, náklady obsluhy dluhu a návaznost výdajů na skutečně poskytované služby.
-- **Koho zasáhne problém v zahraničí?** Z detailu suroviny zvýrazni příslušné partnery a regiony, které mají omezenou výrobu. Rozliš probíhající ztrátu, zatím odvrácenou ztrátu díky zásobám a budoucí riziko.
+- **Koho zasáhl problém v zahraničí?** Z detailu suroviny zvýrazni příslušné partnery a regiony, které mají omezenou výrobu. Rozliš potvrzený výpadek a výpadek, který v uzavřeném období pokryly zásoby.
 
 **Životní úroveň** · Za region sleduj příjem na obyvatele po daních a transferech, cenový index, dostupnost bydlení a podíl výdajů na základní potřeby. Při růstu nominálního příjmu o 5 % a cen o 10 % se reálná kupní síla změní o `1,05 / 1,10 − 1 ≈ −4,55 %`. Nerovnost lze vyjádřit jedním souhrnným indexem, pokud je k dispozici. Ze samotného průměru ji nelze určit.
 
@@ -801,12 +809,14 @@ Každý řádek pracuje s několika údaji za region nebo stát. Změna rozpočt
 | Nákladní doprava | Přepravní kapacita, náklady, průměrné zpoždění a objem ve zpoždění za významnou vazbu | Nižší kapacita omezí obchod. Dodávka přesunutá do dalšího měsíce smí zvýšit sklad jen při přijetí. |
 | Zdravotnictví | Potřeba péče, financovaná kapacita, personální kapacita, pokrytí a neuspokojená potřeba | Dostupný objem omezí nejnižší kapacita po převodu do stejných jednotek. Sousední region využije jen volnou část. Dlouhodobý nedostatek ovlivní nemocnost, účast na práci a úmrtnost. |
 | Bydlení | Bytová kapacita, tempo výstavby, nájemní index a obsazenost | Příliv obyvatel zvyšuje poptávku. Výstavba reaguje pomaleji. Rostoucí náklady mohou snížit přitažlivost regionu pro přistěhování. |
-| Zemědělství | Plocha hlavních plodin, kalendář sezony, voda, obvyklý výnos, sklad a ztráty | Při sklizni jednou přičti plochu krát skutečný výnos. Nedostatek vody či dřívější mráz upraví výnos. Zásoby, dovoz a dostupnost dopravy určí tlak na ceny potravin. |
+| Zemědělství | Souhrnná sezonní produkce jídla, voda, zásoby a ztráty | Při sklizni přičti potvrzenou produkci v jednotkách jídla. Nedostatek vody či dřívější mráz upraví produkci. Zásoby, dovoz a dostupnost dopravy určí tlak na cenu jídla. |
 | Přírodní katastrofy | Dlouhodobé ohrožení, podíl zasažené kapacity, odolnost, finanční škoda a tempo obnovy | Jedna povodeň může mít různý dopad ve více krajích. Obnovu omez financemi a kapacitou stavebnictví. Ztrátu již odečtenou z výroby podruhé neodečítej z HDP. |
 | Voda a životní prostředí | Dostupné zdroje, spotřeba, kvalita ovzduší, zatížení a dohody sousedů | Sucho omezí výnos a některá odvětví. Dlouhodobá zátěž se projeví ve zdraví. Povodí je společný rizikový faktor pro kraje. |
 | Technologie | Výzkum, dostupné znalosti, kvalifikace, financování a používaná úroveň v odvětvích | Podle oddílu 4.2.11 se znalosti zavádějí postupně. Rozdíly mezi regiony závisejí na vzdělání, investicích a infrastruktuře. |
 | Cestovní ruch | Sezona, náklady návštěvy, lůžkonoci, dostupná osobní doprava a útrata | Podle oddílu 4.2.12 ovlivní tržby, zaměstnanost a zatížení služeb. Příjezd turistů nemění trvalou populaci. |
 | Instituce a informace | Účinnost správy, důvěra, dostupnost médií, přesnost a stáří statistik | Zákon, rozpočtové krytí a skutečné provedení mají vlastní termíny. Vláda může reagovat pozdě nebo podle odhadu, který bude později zpřesněn. |
+
+**Veřejné investice** · Stát může při doloženém nedostatku financovat nové dopravní zařízení nebo rozšířit kapacitu dopravy, škol či nemocnic. Výběr, schválenou měsíční částku i tempo aktivní výstavby ovlivňuje program právě vládnoucího kabinetu. U koalice váží programy počty mandátů. Samostatně zohledni příjmy, dluh a dostupnost dodávek. Dodané stavební vstupy jednou započti jako veřejnou investici ve výdajovém HDP a v rozpočtu. Kapacitu zpřístupni po dokončení. U škol a nemocnic mají vlastní pravidla provozní výdaje, personál a přijetí žáků nebo pacientů. Hráči ukaž proběhlé platby, stav stavby a skutečně uvedenou kapacitu.
 
 #### 4.4.1 Trvalé vlastnosti krajiny a dočasné podmínky
 
@@ -847,9 +857,9 @@ Základní rozhodování implementuj lokálně pomocí pravidel a hodnocení var
 2. **Rozsah** · Zapiš stabilní ID, datum vzniku a účinnosti, místo, účastníky, zasažené státy a regiony a odkazy na příčiny. U přeshraniční události vytvoř jeden společný záznam a dílčí dopady podle zemí. Při zveřejnění pozdější zprávy o téže události nevytvářej další škodu.
 3. **První účinek** · Změň konkrétní stav, například počet pracovních míst, dodané tuny, délku přepravy, sazbu, členství nebo obsazení úřadu. Účinek může být jednorázový, dočasný, postupný nebo trvat až do zrušení rozhodnutí. Při překryvu dvou opatření odděl jejich příspěvky. Po skončení jednoho neobnovuj bezmyšlenkovitě původní hodnotu před oběma.
 4. **Přepočet** · Nejprve vyrovnej peníze, zásoby a přesuny. Potom vypočti regionální ukazatele a z jejich příslušných základů celostátní hodnoty. Událost s poklesem zaměstnanosti nepřičítá další ruční postih k národní míře nezaměstnanosti.
-5. **Historie** · Pro každou vysvětlovanou změnu zachovej jednotku, období, ID území, výchozí hodnotu, výsledek, hlavní příčiny a očekávané opožděné následky. Odděl přímou změnu od odhadu budoucího dopadu.
+5. **Historie** · Pro každou vysvětlovanou změnu zachovej jednotku, období, ID území, výchozí hodnotu, výsledek a hlavní příčiny. Opožděné následky připoj po jejich potvrzení.
 
-**Proklik oběma směry** · Kliknutí na událost otevře karty „Ihned“, „Do 12 měsíců“ a „Dlouhodobě“. U každé odděl naměřenou změnu od předpokládané. Kliknutí na bod grafu ukáže základ výpočtu, souběžné události a doložené příspěvky. U nelineárních dopadů neslibuj přesný podíl jednotlivých příčin. Uživatel může porovnat zasažený region s celou zemí a přepnout pohled na 1, 5, 20 let nebo celou historii.
+**Proklik oběma směry** · Kliknutí na událost ukáže přímý dopad a následky potvrzené k datu pohledu. Kliknutí na bod grafu ukáže základ výpočtu, souběžné události a doložené příspěvky. U nelineárních dopadů neslibuj přesný podíl jednotlivých příčin. Uživatel může porovnat zasažený region s celou zemí a přepnout pohled na 1, 5, 20 let nebo celou historii.
 
 **Kalibrace náhody** · Nejprve ověř podmínku a odstup od posledního výskytu. Pro způsobilý případ s výchozí šancí p a nezáporným koeficientem rizika m použij `pSkutečná = 1 − (1 − p)^m`. Výchozí m je 1. Pokud region v průmyslovém útlumu splňuje podmínku a souběh dalších problémů zdvojnásobí riziko, výchozí 2 % ročně se změní na 3,96 %. Při m = 0 je výsledek vždy nula. Použité faktory ukládej vedle losu. Stejný problém nezapočítej současně do vstupní podmínky i násobitele bez výslovného zdůvodnění.
 
@@ -911,7 +921,7 @@ Při přechodu ze schématu 1 použij nové rozsahy, období a podmínky podle s
 
 | Událost | Základní šance | Rozsah a období | Podmínka | První účinek |
 |---|---:|---|---|---|
-| Mimořádně příznivý vývoj úrody | 8 % | region první úrovně · sezona | V regionu je příznivá půdní vláha před sklizní | Zvyš odhad výnosu dotčených plodin v rámci regionu. |
+| Mimořádně příznivý vývoj úrody | 8 % | region první úrovně · sezona | V regionu je příznivá půdní vláha před sklizní | Zvyš souhrnnou produkci jídla při sklizni. |
 | Pozdní mráz | 3 % | region první úrovně · sezona | Riziko jarních mrazů v období růstu plodin | Zaznamenej společnou odchylku pro zasažené regiony. |
 | Dlouhé sucho v povodí | 4 % | region první úrovně · rok | Dlouhodobý deficit srážek v regionu | Propoj dopad sucha na zásoby vody v regionech téhož povodí. |
 | Významná povodeň | 1,5 % | region první úrovně · rok | Vysoký odtok a zranitelnost regionu vůči záplavám | Pod společným ID odhadni škody ve všech zasažených regionech. |
@@ -1173,7 +1183,7 @@ Hodnoty testu vycházejí z `B_n = B_cíl + (B_ref − B_cíl) × (1 − λ)^n`.
 | Kontrolní scénář | Očekávaný výsledek |
 |---|---|
 | Nepřímá daň | Při ceně bez daně 100, sazbě 20 % a plném přenosu je cena 120. Pokud se prodá 80 kusů, předpis DPH činí 1 600. Při výpočtu ze spotřebitelské ceny použij 120 × 20/120 na kus. |
-| Komparativní výhoda | A za stejnou jednotku práce vyrobí 12 jednotek obilí nebo 6 strojů, B vyrobí 4 jednotky obilí nebo 4 stroje. V A stojí jeden stroj 2 jednotky obilí, v B jednu. I při vyšší absolutní produktivitě A v obou výrobcích je relativní výhoda A v obilí a B ve strojích. |
+| Komparativní výhoda | A za stejnou jednotku práce vyrobí 12 jednotek jídla nebo 6 strojů, B vyrobí 4 jednotky jídla nebo 4 stroje. V A stojí jeden stroj 2 jednotky jídla, v B jednu. I při vyšší absolutní produktivitě A v obou položkách je relativní výhoda A v produkci jídla a B ve strojích. |
 | Produktivita a kapitál | Při α = 0,5, stejné technologii a práci je přírůstek potenciálu při růstu kapitálu ze 100 na 200 větší než při růstu z 200 na 300. Nedostatek energie může skutečnou produkci udržet pod oběma hodnotami. |
 | Fisherův vztah a rozhodnutí o sazbě | Při sazbě 6 % a očekávané inflaci 4 % je reálná sazba přibližně 1,92 %. V samostatném testu nastav neutrální reálnou sazbu 1 %, očekávanou inflaci 4 %, cíl 2 %, mezeru −2 % a koeficienty a = b = 0,5. Taylorův cíl je 5 % před vyhlazením. |
 | Samostatné měny | A má kurz 20, B kurz 5. Částka 100 v B má hodnotu 400 v A. Změna sazby A nesmí přímo přepsat sazbu B. Při novém kurzu A = 25 má stejná částka z B hodnotu 500 v A. Samotným přeceněním nevznikla žádná dodatečná produkce. |
@@ -1562,7 +1572,7 @@ Výchozí stav platí k **1. 1. 2000 na začátku dne**. Později vydané rekons
 | Mezinárodní organizace | K 1. 1. 2000 má EU 15 členů, NATO 19. Ověř jednotlivé členy, složení orgánů a platná pravidla. Příští rozšíření vyžaduje výsledek jednání v simulaci. |
 | Hospodářství | Na začátku roku ověř zásoby, měny, jednotky, ceny, objem výroby, dovozní vazby, splatný dluh a jeho úročení. Rozpočtová hotovost a devizové rezervy se nepřekrývají. |
 | Jaderná politika | Načti pouze doložený veřejný stav, smlouvy a výslovné záruky platné 1. 1. 2000. Pozdější závěry přezkumných konferencí ani budoucí změny dohod nepředepisuj. |
-| Přelom zemědělského roku | Inicializuj zásoby, již oseté plochy a rozpracované sezony. Plodina zasetá na podzim 1999 může být sklizena v roce 2000. Její budoucí výnos zatím není znám. |
+| Přelom zemědělského roku | Inicializuj zásoby jídla a zaznamenej probíhající zemědělskou sezonu. Výsledek nové sklizně vstoupí do bilance v době vypořádání. |
 | Balkán | Svazová republika Jugoslávie zahrnuje Srbsko a Černou Horu. Kosovo má zvláštní správu UNMIK. Zobrazení musí rozlišit stát a správu. |
 | Súdán | Jediný stát, ve kterém lze sledovat odlišné regiony a vnitřní konflikt. Samostatný Jižní Súdán do počátečního seznamu nepatří. |
 | Východní Timor | Zachyť přechodnou správu UNTAET a probíhající politický proces. Budoucí výsledek ponech simulaci. |
@@ -1758,7 +1768,7 @@ Testuj pomocí řízeného zdroje času, například `FakeTimeProvider`, bez če
 - Kompletní místní balíček vlajek s verzemi pro historické zobrazení, licenční evidencí, vizuálním přehledem a reportem pokrytí.
 - Nástroj pro opakovatelný import, soupis zdrojů a licencí, přehled odhadů, nepokrytých regionů a zjednodušených volebních systémů.
 - Katalog událostí s podmínkami, pravděpodobnostmi, prodlevami, navazujícími ukazateli a návodem k přidání nové události.
-- Přehled sazeb a měnových oblastí, srovnání daňových scénářů, zprávu o kalibraci a ukázku společného vývoje technologie, cestovního ruchu a směnného kurzu.
+- Hráčský přehled sazeb, inkasa a měnových oblastí k datu pohledu, interní srovnání daňových scénářů, zprávu o kalibraci a ukázku společného vývoje technologie, cestovního ruchu a směnného kurzu v uzavřených obdobích.
 - Popis modelu, jednotek, konfiguračních vah a rozhodování států. Uveď, jak přidat surovinu, změnit volební pravidlo a vytvořit alternativní scénář bez zásahu do enginu.
 - Přehled skutečně použitých verzí včetně postupu aktualizace. U technologických experimentů zapiš, co bylo nasazeno, co zůstalo volitelné a co měření nepotvrdilo.
 - Výsledky kontrol čistoty kódu, testů a měření výkonu s porovnáním před a po změnách, ukázku obnovení uloženého světa a srovnání skupin běhů s jedinou změnou ve výchozích podmínkách. Rozdíl jedné dvojice průběhů nepřisuzuj automaticky dané změně.
@@ -1887,13 +1897,13 @@ The original Czech brief ends above. Keep this section in English and update it 
 The next M1 task is cross-border food trade. The roadmap records the acceptance checks for domestic demand priority, route capacity, stock balances and purchasing power. [Implementation status and roadmap](STATUS.md)
 
 
-### 2026-12-07 · Staple-food trade and harvest shortfall
+### 2026-12-07 · Food trade and harvest shortfall
 
-Implemented §§4.2.2, 4.2.4, 4.2.6 and 4.2.9 for a first staple market in the fictional laboratory. Three regions trade one staple crop. Monthly settlement reserves domestic needs first, respects route capacity, books both ends at the same USD price and carries remaining stocks forward. The Food panel shows actual purchases, stocks, prices, deliveries and a paired harvest comparison. Archived months retain their settled routes and causal dispatches.
+Implemented §§4.2.2, 4.2.4, 4.2.6 and 4.2.9 for a first food market in the fictional laboratory. Three regions trade aggregate food in one abstract unit. Monthly settlement reserves domestic needs first, respects route capacity, books both ends at the same USD price and carries remaining stocks forward. The Food panel shows actual purchases, stocks, prices and deliveries. The paired harvest comparison verifies the mechanism. Archived months retain their settled routes and causal dispatches.
 
 In the August 2000 scenario, Highlands meets its domestic needs before sharing scarce exports. Imports cover **25%** of demand in Lydia's Capital Shore and **15%** in Vesper's East Cape. With a normal harvest, coverage is **100%** and **60%** respectively because East Cape's route still has a capacity limit. Checks cover stock and monetary reconciliation over 24 months, route ordering, the unchanged capacity bottleneck, and the saved history shown in the browser.
 
-The demonstration uses illustrative prices, one staple and direct routes. Cross-border tourism, freight costs, spoilage and a wider historical market remain future stages. See [Implementation status and roadmap](STATUS.md).
+The demonstration uses illustrative prices and direct routes. Cross-border tourism, freight costs, spoilage and a wider historical market remain future stages. See [Implementation status and roadmap](STATUS.md).
 
 Release verification passed 32 .NET tests and three browser flows. Game-engine measurements are recorded in [Performance](PERFORMANCE.md).
 

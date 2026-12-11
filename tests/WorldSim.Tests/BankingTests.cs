@@ -239,6 +239,27 @@ public sealed class BankingTests
         Assert.Null(opening.Flows);
     }
 
+    [Fact]
+    public void CzechJuneSettlementAppliesTheObservedCashWithdrawalOnce()
+    {
+        var scenario = Load("00-world.json");
+        var engine = new WorldEngine(scenario);
+        var beforeClose = Through(engine, engine.Create(), new DateOnly(2000, 6, 30));
+        var observed = engine.Advance(beforeClose, false);
+        var baseline = new WorldEngine(scenario with
+        {
+            Banking = [.. scenario.Banking!.Value.Select(item => item with { Shocks = null })]
+        }).Advance(beforeClose, false);
+
+        var bank = Bank(observed, "CZE");
+        Assert.Equal(1600, bank.Flows!.Withdrawals);
+        Assert.Equal(0, bank.Flows.UnpaidWithdrawals);
+        Assert.Equal(1600, Bank(baseline, "CZE").Balance.LiquidAssets - bank.Balance.LiquidAssets, 6);
+        Assert.Equal(bank.Balance.Assets, bank.Balance.LiabilitiesAndEquity, 6);
+        Assert.Single(observed.Events, item => item.Type == "bank_deposit_withdrawals" && item.CountryId == "CZE");
+        Assert.Equal(0, Bank(Through(engine, observed, new DateOnly(2000, 8, 1)), "CZE").Flows!.Withdrawals);
+    }
+
     private static Scenario Load(string filename) =>
         ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", filename));
 

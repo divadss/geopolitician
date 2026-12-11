@@ -692,7 +692,7 @@ function drawTerminals() {
       label.type = 'button'
       label.className = 'trade-marker'
       label.textContent = '⛴'
-      label.title = from.name + ' to ' + to.name + ': ' + movement.delivered + ' staple-food units'
+      label.title = from.name + ' to ' + to.name + ': ' + movement.delivered + ' food units'
       label.addEventListener('click', event => {
         event.stopPropagation()
         emit('terminal', to.id, to.regionId)

@@ -170,8 +170,9 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
     }
 
     public SecurityState MeasureTradeImpacts(SecurityState security, WorldState opening, DateOnly month, bool harvestShortfallEnabled,
-        FoodMarket market, FoodMarketState actual, CivilTransportNetwork.TerminalMonth? terminals, FoodAidAllocation[]? aid) =>
-        _tradeImpacts?.Close(security, opening, month, harvestShortfallEnabled, market, actual, _sanctions!, terminals, aid) ?? security;
+        FoodMarket market, FoodMarketState actual, CivilTransportNetwork.TerminalMonth? terminals, FoodAidAllocation[]? aid,
+        IReadOnlyDictionary<int, HarvestAdjustment>? harvestAdjustments) =>
+        _tradeImpacts?.Close(security, opening, month, harvestShortfallEnabled, market, actual, _sanctions!, terminals, aid, harvestAdjustments) ?? security;
 
     public WorldState OrderTrade(WorldState state, WorldCommand command) =>
         _trade?.Order(state, command) ?? throw new InvalidOperationException("This world has no trade consultations.");

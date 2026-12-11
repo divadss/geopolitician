@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace WorldSim.Core;
 
 public sealed record SectorAccounts(
@@ -16,9 +18,10 @@ public sealed record ProductionAccounts(
 
 public sealed record ExpenditureAccounts(
     double HouseholdConsumption, double GovernmentConsumption, double FixedInvestment,
-    double InventoryChange, double Exports, double Imports)
+    double InventoryChange, double Exports, double Imports, double PublicInvestment = 0)
 {
     public double Gdp => HouseholdConsumption + GovernmentConsumption + FixedInvestment + InventoryChange + Exports - Imports;
+    public double PrivateInvestment => FixedInvestment - PublicInvestment;
 }
 
 public sealed record GoodsPrices(double Industry, double Services, double Food);
@@ -30,7 +33,10 @@ public sealed record MonthlyAccounts(
     double EnergyHouseholdUse, double EnergyIndustrialUse, GoodsPrices NextPrices, FoodAccounts? Food = null,
     TourismAccounts? Tourism = null, double? StapleCoverage = null, double DefensePersonnel = 0, double ConflictCapitalLoss = 0,
     CapitalRecoveryAccounts? CapitalRecovery = null, double? InvestmentBorrowing = null,
-    double RecoveringServicePersonnel = 0, double VeteranBenefits = 0)
+    double RecoveringServicePersonnel = 0, double VeteranBenefits = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? EnergyHouseholdDemand = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PensionPayments = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PublicMaintenance = 0)
 {
     public double StatisticalDiscrepancy => Production.Gdp - Expenditure.Gdp;
     public double GdpDeflator => RealGdp > 0 ? 100 * Production.Gdp / RealGdp : 0;
@@ -42,8 +48,13 @@ public sealed record CapitalRecoveryAccounts(double Unrestored, double Restored,
 public sealed record BudgetAccounts(
     double Revenue, double PublicConsumption, double Transfers, double Interest,
     double NewBorrowing, double PrincipalRepaid, double Cash, double BankEquityPurchase = 0,
-    double PublicBankEquityCost = 0)
+    double PublicBankEquityCost = 0, double PublicInvestment = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PensionAccounts? Pensions = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PublicMaintenance = 0)
 {
-    public double PrimaryBalance => Revenue - PublicConsumption - Transfers;
+    public double PrimaryBalance => Revenue - PublicConsumption - Transfers - PublicInvestment;
     public double Balance => PrimaryBalance - Interest;
 }
+
+public sealed record PensionDefinition(string CountryId, double AnnualSpendingMillions, long OpeningBeneficiaries, string Source);
+public sealed record PensionAccounts(double Payments, long Beneficiaries);

@@ -77,7 +77,7 @@ public sealed class EconomicAccountsTests
                 {
                     CloseEnough(past.HouseholdSavings + accounts.HouseholdIncome - accounts.Expenditure.HouseholdConsumption,
                         accounts.HouseholdSavings, accounts.Expenditure.HouseholdConsumption);
-                    CloseEnough(past.ProductiveCapital + accounts.Expenditure.FixedInvestment / past.NextPrices.Industry
+                    CloseEnough(past.ProductiveCapital + accounts.Expenditure.PrivateInvestment / past.NextPrices.Industry
                         - accounts.Depreciation, accounts.ProductiveCapital);
                 }
 
@@ -105,6 +105,7 @@ public sealed class EconomicAccountsTests
                 CloseEnough(regions.Sum(item => item.IncomeTax), country.IncomeTaxCollected);
                 CloseEnough(regions.Sum(item => item.Transfers), budget.Transfers);
                 CloseEnough(regions.Sum(item => item.Expenditure.GovernmentConsumption), budget.PublicConsumption);
+                CloseEnough(regions.Sum(item => item.Expenditure.PublicInvestment), budget.PublicInvestment);
                 CloseEnough(opening.Debt + budget.NewBorrowing - budget.PrincipalRepaid, country.Debt);
                 CloseEnough((opening.Budget?.Cash ?? 0) + budget.Balance + budget.NewBorrowing - budget.PrincipalRepaid,
                     budget.Cash, Math.Abs(budget.Balance));

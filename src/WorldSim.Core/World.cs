@@ -37,7 +37,10 @@ public sealed record Scenario(
     IReadOnlyList<CivicInput>? CivicInputs = null, IReadOnlyList<InstitutionalReform>? InstitutionalReforms = null,
     string? HistoricalCatalog = null, HistoricalWorld? History = null, string? RegionalCalibration = null,
     SecurityDefinition? Security = null, string? SecurityCatalog = null, TechnologyDefinition? Technology = null,
-    MigrationDefinition? Migration = null, ImmutableArray<BankingDefinition>? Banking = null)
+    MigrationDefinition? Migration = null, ImmutableArray<BankingDefinition>? Banking = null,
+    ImmutableArray<SeasonalHarvestShortfall>? SeasonalHarvestShortfalls = null, PublicInvestmentDefinition? PublicInvestment = null,
+    bool SeasonalHouseholdEnergy = false, HarvestWeatherDefinition? HarvestWeather = null,
+    ImmutableArray<PensionDefinition>? Pensions = null)
 {
     [JsonIgnore]
     public IReadOnlyDictionary<string, double>? OriginalRegionalOutput { get; init; }
@@ -72,7 +75,8 @@ public sealed record WorldState(
     ImmutableArray<CountryState> Countries, ImmutableArray<CurrencyState> Currencies, ImmutableArray<double> EnergyFlows,
     ImmutableArray<WorldEvent> Events, FoodMarketState? FoodMarket = null, TourismState? Tourism = null,
     PublicServicesState? PublicServices = null, CivilTransportState? CivilTransport = null, SecurityState? Security = null,
-    TechnologyState? Technology = null, MigrationState? Migration = null);
+    TechnologyState? Technology = null, MigrationState? Migration = null, ImmutableArray<PublicProjectAccount>? PublicProjects = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<PublicMaintenanceAccount>? PublicMaintenance = null);
 
 public sealed record RunState(
     Guid RunId, Guid BranchId, string ScenarioId, bool ShockEnabled, WorldState World,

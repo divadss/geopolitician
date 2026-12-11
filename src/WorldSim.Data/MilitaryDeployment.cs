@@ -7,7 +7,7 @@ namespace WorldSim.Data;
 internal static class MilitaryDeployment
 {
     private sealed record Catalog(int ReferenceYear, string Source, ImmutableArray<Observation> Forces);
-    private sealed record Observation(string CountryId, int ActivePersonnel, string? AirRegion, string? NavalRegion);
+    private sealed record Observation(string CountryId, int ActivePersonnel, string? AirRegion, string? NavalRegion, string? Source = null);
 
     public static SecurityDefinition Apply(Scenario scenario, SecurityDefinition security, string path)
     {
@@ -20,7 +20,6 @@ internal static class MilitaryDeployment
         var original = security.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         var fronts = security.Disputes.Where(item => item.OngoingAtOpening || item.WarSince is not null)
             .SelectMany(item => item.Fronts).Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
-        var provenance = $"National total: World Bank WDI ({catalog.ReferenceYear}). Regional stationing and service composition are scenario estimates.";
         foreach (var item in catalog.Forces)
         {
             if (!countries.TryGetValue(item.CountryId, out var country) || item.ActivePersonnel < 0 ||
@@ -31,7 +30,11 @@ internal static class MilitaryDeployment
                 ?? new DefenseDefinition(item.CountryId, item.ActivePersonnel, null, null, 50);
             prior = prior with { ActivePersonnel = prior.ActivePersonnel ?? item.ActivePersonnel };
             if (prior.ActivePersonnel > 0 && prior.Composition?.Presence.Any(row => row.Personnel > 0) != true)
+            {
+                var source = item.Source ?? $"World Bank WDI ({catalog.ReferenceYear})";
+                var provenance = $"National total: {source}. Regional stationing and service composition are scenario estimates.";
                 prior = prior with { Composition = Deploy(country, item, prior, fronts, provenance) };
+            }
             original[item.CountryId] = prior;
         }
         return security with { Defense = [.. original.Values] };

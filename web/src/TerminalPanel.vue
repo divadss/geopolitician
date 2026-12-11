@@ -19,7 +19,7 @@ const activeId = computed(() => terminal.value?.terminal.id)
 const categories: { key: TerminalTraffic; label: string }[] = [
   { key: 'passengers', label: 'Passenger trips' },
   { key: 'energy', label: 'Energy units' },
-  { key: 'food', label: 'Staple-food units' },
+  { key: 'food', label: 'Food units' },
 ]
 const capacity = computed(() => {
   const view = terminal.value

@@ -17,19 +17,23 @@ internal sealed class PublicServiceModel
 
     public PublicServiceModel(Scenario scenario, PublicServicesDefinition definition, IReadOnlyDictionary<string, int> regionIndex)
     {
-        _definition = definition;
-        _profiles = [.. definition.Regions.Select(item => (regionIndex[item.RegionId], item))];
+        _definition = definition with
+        {
+            HealthcareLinks = [.. definition.HealthcareLinks.Where(item => regionIndex.ContainsKey(item.ProviderRegionId) &&
+                regionIndex.ContainsKey(item.ResidenceRegionId))]
+        };
+        _profiles = [.. definition.Regions.Where(item => regionIndex.ContainsKey(item.RegionId)).Select(item => (regionIndex[item.RegionId], item))];
         _regions = [.. scenario.Countries.SelectMany(country => country.Regions)];
         _countryIds = [.. scenario.Countries.SelectMany(country => country.Regions.Select(_ => country.Id))];
         // Healthcare moves capacity from a provider to its patients' region of residence.
-        _referralRoutes = [.. definition.HealthcareLinks.Select(link =>
+        _referralRoutes = [.. _definition.HealthcareLinks.Select(link =>
             new CapacitatedLink(regionIndex[link.ProviderRegionId], regionIndex[link.ResidenceRegionId], link.MonthlyCapacity))];
         _restrictedRoute = -1;
         if (definition.HealthcareRestriction is { } restriction)
         {
-            for (var index = 0; index < definition.HealthcareLinks.Length; index++)
+            for (var index = 0; index < _definition.HealthcareLinks.Length; index++)
             {
-                var link = definition.HealthcareLinks[index];
+                var link = _definition.HealthcareLinks[index];
                 if (link.ResidenceRegionId == restriction.ResidenceRegionId && link.ProviderRegionId == restriction.ProviderRegionId)
                 {
                     _restrictedRoute = index;
@@ -40,11 +44,13 @@ internal sealed class PublicServiceModel
     }
 
     public PublicServiceSettlement Close(WorldState world, DateOnly month, bool staffingShockEnabled, bool connectionShockEnabled,
-        IReadOnlyDictionary<string, ConflictPressure>? conflict = null, IReadOnlyDictionary<string, long>? presence = null)
+        IReadOnlyDictionary<string, ConflictPressure>? conflict = null, IReadOnlyDictionary<string, long>? presence = null,
+        PublicInvestmentModel.Month? investment = null)
     {
         var date = month.AddMonths(1);
         var staffing = staffingShockEnabled && _definition.SchoolStaffShortage?.Month == month ? _definition.SchoolStaffShortage : null;
-        var restriction = connectionShockEnabled && _definition.HealthcareRestriction?.Month == month ? _definition.HealthcareRestriction : null;
+        var restriction = connectionShockEnabled && _restrictedRoute >= 0 && _definition.HealthcareRestriction?.Month == month
+            ? _definition.HealthcareRestriction : null;
         var capacity = new ServiceCapacity?[_regions.Length];
         var schools = new SchoolIntake?[_regions.Length];
         var local = new long[_regions.Length];
@@ -61,7 +67,7 @@ internal sealed class PublicServiceModel
             if (settings.Education is { } education && month.Month == _definition.AdmissionMonth)
             {
                 var lostFte = staffing?.RegionId == settings.RegionId ? staffing.UnavailableFte : 0;
-                var places = Prepare(education, appropriation, lostFte, present);
+                var places = Prepare(education, appropriation, lostFte, present, settings.RegionId, PublicCapacityKind.Education, investment);
                 var admitted = Math.Min(places.Demand, places.UsableUnits);
                 string? cause = null;
                 if (lostFte > 0)
@@ -76,7 +82,7 @@ internal sealed class PublicServiceModel
 
             if (settings.Healthcare is { } healthcare)
             {
-                var care = Prepare(healthcare, appropriation, 0, present);
+                var care = Prepare(healthcare, appropriation, 0, present, settings.RegionId, PublicCapacityKind.Healthcare, investment);
                 var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;
                 care = care with
                 {
@@ -153,9 +159,17 @@ internal sealed class PublicServiceModel
 
     private static long WholeUnits(double value) => (long)Math.Floor(Math.BitIncrement(value));
 
-    private static ServiceCapacity Prepare(ServiceCapacityDefinition settings, double appropriation, double lostFte, double presence) =>
-        new((int)Math.Min(int.MaxValue, Math.Round(settings.Demand * presence)), settings.FundedUnits, settings.PhysicalUnits, settings.StaffFte - lostFte,
-            settings.UnitsPerFte, appropriation * settings.PublicBudgetShare);
+    private static ServiceCapacity Prepare(ServiceCapacityDefinition settings, double appropriation, double lostFte, double presence,
+        string region, PublicCapacityKind kind, PublicInvestmentModel.Month? investment)
+    {
+        var physical = investment?.AddedCapacity(region, kind) ?? 0;
+        var operation = investment?.OperatingService(region, kind) ?? default;
+        var condition = investment?.Condition(region, kind) ?? 1;
+        var staff = (settings.StaffFte - lostFte) + Math.Ceiling(operation.Capacity * 1000 / settings.UnitsPerFte) / 1000;
+        return new((int)Math.Min(int.MaxValue, Math.Round(settings.Demand * presence)), (int)(settings.FundedUnits + operation.Capacity),
+            (int)((settings.PhysicalUnits + physical) * condition), staff, settings.UnitsPerFte,
+            appropriation * settings.PublicBudgetShare + operation.Funding);
+    }
 
     private static string EventId(DateOnly date, string type, string region) =>
         FormattableString.Invariant($"{date:yyyy-MM-dd}/{type}/{region}");

@@ -15,6 +15,67 @@ async function chooseAdditionalSection(scope, name) {
   await navigation.getByRole('button', { name, exact: true }).click()
 }
 
+test('opens regional aggregate food accounts in the main game', async ({ page }) => {
+  await page.route(/\/api\/v1\/worlds\/world-2000\?[^#]*territory=SK-BL/, async route => {
+    const response = await route.fetch()
+    const snapshot = await response.json()
+    const region = snapshot.countries.find(item => item.id === 'SVK').regions.find(item => item.id === 'SK-BL')
+    region.accounts = { ...region.accounts, food: {
+      harvest: 8.5644, demand: 1, consumed: 1, imports: 0, exports: 0, closingStock: 7.5644, unitPrice: 1,
+      aidReceived: 0, aidSent: 0, causeId: null,
+    } }
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('SVK')
+  await page.getByRole('combobox', { name: 'Explore region' }).selectOption('SK-BL')
+  const navigation = page.getByRole('group', { name: 'Territory view' })
+  await navigation.getByLabel('More sections').click()
+  await navigation.getByRole('button', { name: 'Food', exact: true }).click()
+  const food = page.getByRole('region', { name: 'Food accounts' })
+  await expect(food.getByText('8.56 food units', { exact: true })).toBeVisible()
+  await expect(food.getByText('7.56 food units', { exact: true })).toBeVisible()
+})
+
+test('combines dispatch search, country, region and type across the available news', async ({ page }) => {
+  await page.route(/\/api\/v1\/worlds\/world-2000(?:\?|$)/, async route => {
+    const response = await route.fetch()
+    const snapshot = await response.json()
+    const entry = (id, type, countryId, regionId, title, explanation = '') => ({
+      id, type, date: snapshot.date, countryId, regionId, title, explanation, causeId: null,
+    })
+    snapshot.events = [
+      ...Array.from({ length: 12 }, (_, index) => entry('energy-' + index, 'regional_energy_shortage', 'CZE', 'CZ-10', `Energy dispatch ${index}`)),
+      entry('sk-capital', 'harvest_shortfall', 'SVK', 'SK-BL', 'Lower harvest', 'Dry conditions reduced output.'),
+      entry('sk-east', 'harvest_shortfall', 'SVK', 'SK-KI', 'Eastern harvest falls'),
+      entry('sk-capital-energy', 'regional_energy_shortage', 'SVK', 'SK-BL', 'Power shortage'),
+    ]
+    await route.fulfill({ response, json: snapshot })
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Dispatches', exact: true }).click()
+  const panel = page.getByRole('region', { name: 'World dispatches' })
+  await expect(panel.getByRole('status')).toHaveText('15 of 15')
+  const country = panel.getByRole('combobox', { name: 'Country', exact: true })
+  const region = panel.getByRole('combobox', { name: 'Region', exact: true })
+  await country.selectOption('SVK')
+  await expect(panel.getByRole('status')).toHaveText('3 of 15')
+  await region.selectOption('SK-BL')
+  await expect(panel.getByRole('status')).toHaveText('2 of 15')
+  await panel.getByRole('combobox', { name: 'Event type' }).selectOption('harvest_shortfall')
+  await expect(panel.getByRole('status')).toHaveText('1 of 15')
+  await panel.getByRole('searchbox', { name: 'Search dispatches' }).fill('dry Bratislava')
+  await expect(panel.getByRole('button', { name: /Lower harvest/ })).toBeVisible()
+  await panel.getByRole('searchbox', { name: 'Search dispatches' }).fill('unmatched')
+  await expect(panel.getByText('No dispatches match these filters.')).toBeVisible()
+  await panel.getByRole('searchbox', { name: 'Search dispatches' }).fill('')
+  await panel.getByRole('button', { name: /Lower harvest/ }).click()
+  await expect(page.getByRole('heading', { name: 'Lower harvest' })).toBeVisible()
+  await country.selectOption('CZE')
+  await expect(region).toHaveValue('')
+  await expect(panel.getByRole('status')).toHaveText('0 of 15')
+})
+
 test('opens historical profiles and dated flags from the local atlas', async ({ page, request }) => {
   test.setTimeout(90_000)
   const profile = async id => (await request.get('/api/v1/worlds/world-2000/profile?territory=' + id + '&date=2000-01-01')).json()
@@ -1873,4 +1934,31 @@ test('shows monetary lending and treasury equity with dated Czech bank records',
   expect(recap.banking.flows.intervention.publicEquityPurchase).toBe(recap.budget.bankEquityPurchase)
   await expect(page.getByRole('region', { name: 'National budget accounts' })
     .getByText('Public bank equity at cost', { exact: true })).toBeVisible()
+})
+
+test('shows settled pensions, maintenance and household energy in World 2000', async ({ request, page }) => {
+  const world = '/api/v1/worlds/world-2000'
+  const opening = await (await request.get(world)).json()
+  if (opening.date < '2000-02-01') {
+    const response = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    expect(response.ok()).toBeTruthy()
+  }
+  const settled = await (await request.get(world, { params: { territory: 'CZE' } })).json()
+  const czechia = settled.countries.find(item => item.id === 'CZE')
+  expect(czechia.budget.pensions.payments).toBeGreaterThan(0)
+  expect(czechia.budget.transfers).toBeGreaterThanOrEqual(czechia.budget.pensions.payments)
+  expect(czechia.budget.publicMaintenance).toBeGreaterThan(0)
+  expect(czechia.energy.household.demand).toBeGreaterThan(0)
+
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await page.getByRole('button', { name: 'Economy', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'National budget accounts' })
+    .getByText('Old-age pensions within transfers', { exact: true })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Public maintenance' }).getByText(/Prague schools/)).toBeVisible()
+  await chooseAdditionalSection(page, 'Energy')
+  await expect(page.getByLabel('Energy balance').getByText('Household energy supplied', { exact: true })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Explore region' }).selectOption('CZ-10')
+  await chooseAdditionalSection(page, 'Energy')
+  await expect(page.getByLabel('Energy balance').getByText('Household energy demand', { exact: true })).toBeVisible()
 })

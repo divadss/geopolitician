@@ -227,10 +227,13 @@ public sealed class WorldRunner
         Compare(Scenario.Start, (Scenario.Shock?.End ?? Scenario.Start.AddMonths(3)).AddMonths(1),
             state => _engine.Advance(state, shockEnabled: false));
 
-    public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareHarvest() =>
-        Scenario.FoodMarket?.Shortfall is { } shortfall
-            ? Compare(shortfall.Month, shortfall.Month.AddMonths(3),
-                state => _engine.Advance(state, shockEnabled: true, harvestShortfallEnabled: false)) : [];
+    public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareHarvest()
+    {
+        var months = (Scenario.SeasonalHarvestShortfalls ?? []).Select(item => item.Month).ToList();
+        if (Scenario.FoodMarket?.Shortfall is { } shortfall) months.Add(shortfall.Month);
+        return months.Count > 0 ? Compare(months.Min(), months.Max().AddMonths(3),
+            state => _engine.Advance(state, shockEnabled: true, harvestShortfallEnabled: false)) : [];
+    }
 
     public IReadOnlyList<(WorldState Observed, WorldState Baseline)> CompareTourism() =>
         Scenario.Tourism?.Restriction is { } restriction

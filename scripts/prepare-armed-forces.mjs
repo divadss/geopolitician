@@ -68,14 +68,23 @@ airports.set('ETH', { id: 'ET-OR' })
 airports.set('ERI', { id: 'ER-MA' })
 ports.delete('ETH')
 ports.set('ERI', { id: 'ER-SK' })
+// Taiwan is a single modeled region. These are service anchors for the simulation.
+airports.set('TWN', { id: 'TWN' })
+ports.set('TWN', { id: 'TWN' })
 const landlocked = new Set('AFG AND ARM AUT AZE BFA BDI BTN BOL BWA CAF CHE CZE ETH HUN KAZ KGZ KOS LAO LIE LSO LUX MDA MKD MLI MNG MWI NER NPL PRY RWA SMR SVK SWZ TCD TJK TKM UGA UZB VAT ZMB ZWE'.split(' '))
 const records = new Map(observations.filter(item => item.date === String(year) && Number.isInteger(item.value) && item.value >= 0)
-  .map(item => [item.countryiso3code, item.value]))
+  .map(item => [item.countryiso3code, { activePersonnel: item.value }]))
+// World Bank WDI has no Taiwan observation. See the national-personnel source review in data/research.
+if (!records.has('TWN')) records.set('TWN', {
+  activePersonnel: 370_000,
+  source: 'Correlates of War, National Material Capabilities v7 (1999, TAW, ACDA 2002 p. 67)',
+})
 const forces = countries.filter(country => records.has(country.id)).sort((a, b) => a.id.localeCompare(b.id)).map(country => ({
   countryId: country.id,
-  activePersonnel: records.get(country.id),
+  activePersonnel: records.get(country.id).activePersonnel,
   ...(airports.has(country.id) ? { airRegion: airports.get(country.id).id } : {}),
   ...(!landlocked.has(country.id) && ports.has(country.id) ? { navalRegion: ports.get(country.id).id } : {}),
+  ...(records.get(country.id).source ? { source: records.get(country.id).source } : {}),
 }))
 
 await writeFile(file('data/catalogs/armed-forces-1999.json'),

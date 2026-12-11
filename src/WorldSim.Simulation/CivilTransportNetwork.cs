@@ -14,15 +14,17 @@ internal sealed class CivilTransportNetwork
 
     public CivilTransportNetwork(Scenario scenario, CivilTransportDefinition definition)
     {
-        _definition = definition;
-        var terminalIndex = definition.Terminals.Select((terminal, index) => (terminal.Id, index)).ToDictionary();
         var owners = scenario.Countries.SelectMany(country => country.Regions.Select(region => (Region: region.Id, country.Id)))
             .ToDictionary(item => item.Region, item => item.Id, StringComparer.Ordinal);
-        _countryIds = [.. definition.Terminals.Select(terminal => owners[terminal.RegionId])];
-        _disruptedTerminal = definition.Disruption is { } disruption ? terminalIndex[disruption.TerminalId] : -1;
+        _definition = definition with { Terminals = [.. definition.Terminals.Where(terminal => owners.ContainsKey(terminal.RegionId))] };
+        var terminalIndex = _definition.Terminals.Select((terminal, index) => (terminal.Id, index)).ToDictionary();
+        _countryIds = [.. _definition.Terminals.Select(terminal => owners[terminal.RegionId])];
+        _disruptedTerminal = definition.Disruption is { } disruption ? terminalIndex.GetValueOrDefault(disruption.TerminalId, -1) : -1;
         var groups = new[] { new List<Binding>(), new List<Binding>(), new List<Binding>() };
         foreach (var connection in definition.Connections)
         {
+            if (!terminalIndex.TryGetValue(connection.FromTerminalId, out var from) ||
+                !terminalIndex.TryGetValue(connection.ToTerminalId, out var to)) continue;
             var traffic = connection.Traffic switch
             {
                 "passengers" => TerminalTraffic.Passengers,
@@ -30,9 +32,8 @@ internal sealed class CivilTransportNetwork
                 "food" => TerminalTraffic.Food,
                 _ => throw new InvalidDataException("Unknown terminal traffic.")
             };
-            var from = terminalIndex[connection.FromTerminalId];
-            var to = terminalIndex[connection.ToTerminalId];
-            var route = FindRoute(scenario, traffic, definition.Terminals[from].RegionId, definition.Terminals[to].RegionId);
+            var route = FindRoute(scenario, traffic, _definition.Terminals[from].RegionId, _definition.Terminals[to].RegionId);
+            if (route < 0) continue;
             var price = traffic switch
             {
                 TerminalTraffic.Energy => RegionalEconomy.EnergyPriceUsd,
@@ -46,8 +47,10 @@ internal sealed class CivilTransportNetwork
         _bindings = [.. groups.Select(group => group.ToArray())];
     }
 
-    public TerminalMonth Open(DateOnly month, bool disruptionEnabled, ImmutableArray<ConflictTerminalExposure>? conflict = null) =>
-        new(this, month, disruptionEnabled && _definition.Disruption?.Month == month ? _definition.Disruption : null, conflict);
+    public TerminalMonth Open(DateOnly month, bool disruptionEnabled, ImmutableArray<ConflictTerminalExposure>? conflict = null,
+        PublicInvestmentModel.Month? investment = null) =>
+        new(this, month, disruptionEnabled && _disruptedTerminal >= 0 && _definition.Disruption?.Month == month
+            ? _definition.Disruption : null, conflict, investment);
 
     private static int FindRoute(Scenario scenario, TerminalTraffic traffic, string from, string to)
     {
@@ -58,16 +61,9 @@ internal sealed class CivilTransportNetwork
             TerminalTraffic.Food => scenario.FoodMarket!.Links.Select(link => (link.FromRegionId, link.ToRegionId)),
             _ => throw new ArgumentOutOfRangeException(nameof(traffic))
         };
-        return routes.Select((route, index) => (route, index)).Single(item => item.route == (from, to)).index;
+        return routes.Select((route, index) => (route, index)).Where(item => item.route == (from, to))
+            .Select(item => item.index).DefaultIfEmpty(-1).Single();
     }
-
-    private static double Capacity(CivilTerminal terminal, TerminalTraffic traffic) => traffic switch
-    {
-        TerminalTraffic.Passengers => terminal.MonthlyCapacity.Passengers,
-        TerminalTraffic.Energy => terminal.MonthlyCapacity.Energy,
-        TerminalTraffic.Food => terminal.MonthlyCapacity.Food,
-        _ => throw new ArgumentOutOfRangeException(nameof(traffic))
-    };
 
     private readonly record struct Binding(int Route, int From, int To, TerminalConnection Connection,
         double ReferencePriceMillionsUsd, double ContractedEnergy);
@@ -84,11 +80,13 @@ internal sealed class CivilTransportNetwork
         private readonly Dictionary<(TerminalTraffic Traffic, string Region), (string Id, double Shortfall)> _importerCauses = [];
         private readonly Dictionary<int, int> _energyMovements = [];
         private readonly double[,] _handled;
+        private readonly PublicInvestmentModel.Month? _investment;
 
         public TerminalMonth(CivilTransportNetwork network, DateOnly month, TerminalDisruption? disruption,
-            ImmutableArray<ConflictTerminalExposure>? conflict)
+            ImmutableArray<ConflictTerminalExposure>? conflict, PublicInvestmentModel.Month? investment)
         {
             _network = network;
+            _investment = investment;
             _date = month.AddMonths(1);
             var days = DateTime.DaysInMonth(month.Year, month.Month);
             var exposure = (conflict ?? []).ToDictionary(item => item.TerminalId, StringComparer.Ordinal);
@@ -316,7 +314,15 @@ internal sealed class CivilTransportNetwork
 
         private double Available(int index, TerminalTraffic traffic, bool restricted)
         {
-            var capacity = Capacity(_network._definition.Terminals[index], traffic);
+            var terminal = _network._definition.Terminals[index];
+            var kind = traffic switch
+            {
+                TerminalTraffic.Passengers => PublicCapacityKind.Passengers,
+                TerminalTraffic.Energy => PublicCapacityKind.Energy,
+                _ => PublicCapacityKind.Food
+            };
+            var capacity = terminal.CapacityFor(kind) + (_investment?.AddedCapacity(terminal.Id, kind) ?? 0);
+            capacity *= _investment?.Condition(terminal.Id, kind) ?? 1;
             if (restricted) capacity *= 1 - _losses[index].LostShare;
             return traffic == TerminalTraffic.Passengers ? Math.Floor(Math.BitIncrement(capacity)) : capacity;
         }
@@ -325,7 +331,7 @@ internal sealed class CivilTransportNetwork
         {
             TerminalTraffic.Passengers => "passenger trips",
             TerminalTraffic.Energy => "energy units",
-            TerminalTraffic.Food => "staple-food units",
+            TerminalTraffic.Food => "food units",
             _ => throw new ArgumentOutOfRangeException(nameof(traffic))
         };
     }

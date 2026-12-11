@@ -26,7 +26,7 @@ internal sealed class FoodMarket
 
     public FoodSettlement Close(WorldState world, DateOnly month, bool shortfallEnabled,
         CivilTransportNetwork.TerminalMonth? terminals = null, FoodAidAllocation[]? aid = null, double[]? stapleCapacities = null,
-        bool recordTerminals = true)
+        bool recordTerminals = true, IReadOnlyDictionary<int, HarvestAdjustment>? harvestAdjustments = null)
     {
         var routes = stapleCapacities is null ? _routes :
             _routes.Select((route, index) => route with { Capacity = stapleCapacities[index] }).ToArray();
@@ -42,6 +42,7 @@ internal sealed class FoodMarket
         foreach (var (index, profile) in _profiles)
         {
             var harvest = month.Month == profile.HarvestMonth ? profile.AnnualHarvest : 0;
+            harvest *= 1 - (harvestAdjustments?.GetValueOrDefault(index).LostShare ?? 0);
             if (shortfall is not null && index == _shortfallIndex)
             {
                 harvest *= 1 - shortfall.LostShare;
@@ -63,7 +64,8 @@ internal sealed class FoodMarket
             var normalOffers = (double[])offers.Clone();
             var normalNeeds = (double[])needs.Clone();
             var humanitarian = aid?[_shortfallIndex] ?? default;
-            var normalBalance = world.Regions[_shortfallIndex].FoodStock + profile.AnnualHarvest +
+            var normalHarvest = profile.AnnualHarvest * (1 - (harvestAdjustments?.GetValueOrDefault(_shortfallIndex).LostShare ?? 0));
+            var normalBalance = world.Regions[_shortfallIndex].FoodStock + normalHarvest +
                 humanitarian.Received - humanitarian.Sent - profile.MonthlyDemand;
             normalOffers[_shortfallIndex] = Math.Max(0, normalBalance - Math.Max(0, humanitarian.Received - profile.MonthlyDemand));
             normalNeeds[_shortfallIndex] = Math.Max(0, -normalBalance);

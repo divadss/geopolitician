@@ -13,6 +13,29 @@ public sealed class FoodMarketTests : IDisposable
     private readonly DirectoryInfo _directory = Directory.CreateTempSubdirectory("worldsim-food-");
 
     [Fact]
+    public void SlovakDroughtReducesTheAugustHarvestAndSharesOneCause()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var engine = new WorldEngine(scenario);
+        var beforeClose = Advance(engine, SettlementDate.AddDays(-1));
+        var baseline = engine.Advance(beforeClose, true, harvestShortfallEnabled: false);
+        var observed = engine.Advance(beforeClose, true);
+        var drought = Assert.Single(observed.Events, item => item.Type == "harvest_shortfall");
+        Assert.Equal("SVK", drought.CountryId);
+        Assert.Null(drought.RegionId);
+        Assert.DoesNotContain(baseline.Events, item => item.Type == "harvest_shortfall");
+
+        foreach (var region in scenario.Countries.Single(item => item.Id == "SVK").Regions)
+        {
+            var food = Food(observed, region.Id);
+            Assert.Equal(12.2 * (1 - 0.298), food.Harvest, 9);
+            Assert.Equal(12.2 * 0.298, Region(baseline, region.Id).FoodStock - food.ClosingStock, 9);
+            Assert.Equal(drought.Id, food.CauseId);
+        }
+        Assert.Equal(Region(baseline, "CZ-10").FoodStock, Region(observed, "CZ-10").FoodStock);
+    }
+
+    [Fact]
     public void ShortfallServesDomesticDemandBeforeDividingScarceExports()
     {
         using var store = Store();

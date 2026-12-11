@@ -6,8 +6,16 @@ public sealed record StapleRegion(string RegionId, double MonthlyDemand, double 
 public sealed record FoodLink(string FromRegionId, string ToRegionId, double MonthlyCapacity);
 public sealed record HarvestShortfall(string RegionId, DateOnly Month, double LostShare);
 
+public sealed record SeasonalHarvestShortfall(string CountryId, DateOnly Month, double LostShare, string Source)
+{
+    public const int HarvestMonth = 8;
+}
+
 public sealed record FoodMarketDefinition(double ReferencePriceUsd, ImmutableArray<StapleRegion> Regions,
     ImmutableArray<FoodLink> Links, HarvestShortfall? Shortfall);
+
+public sealed record HarvestWeatherDefinition(int Seed, ImmutableArray<HarvestWeatherArea> Areas);
+public sealed record HarvestWeatherArea(string Id, string Name, ImmutableArray<string> RegionIds);
 
 public sealed record FoodTradeFlow(string FromRegionId, string ToRegionId, double Capacity, double Delivered);
 public sealed record FoodMarketState(double UnitPriceUsd, ImmutableArray<FoodTradeFlow> Flows);

@@ -886,6 +886,13 @@
       "navalRegion": "TR-34"
     },
     {
+      "countryId": "TWN",
+      "activePersonnel": 370000,
+      "airRegion": "TWN",
+      "navalRegion": "TWN",
+      "source": "Correlates of War, National Material Capabilities v7 (1999, TAW, ACDA 2002 p. 67)"
+    },
+    {
       "countryId": "TZA",
       "activePersonnel": 35400,
       "airRegion": "TZ-02",

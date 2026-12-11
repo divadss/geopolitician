@@ -242,6 +242,7 @@ export interface MonthlyAccounts {
     householdConsumption: number
     governmentConsumption: number
     fixedInvestment: number
+    publicInvestment: number
     inventoryChange: number
     exports: number
     imports: number
@@ -254,6 +255,10 @@ export interface MonthlyAccounts {
   conflictCapitalLoss: number
   capitalRecovery: { unrestored: number; restored: number; settledSpending: number; externalGrantSpending: number } | null
   investmentBorrowing: number | null
+  energyHouseholdDemand?: number
+  energyHouseholdUse: number
+  pensionPayments?: number
+  publicMaintenance?: number
   food: FoodAccounts | null
   tourism: TourismAccounts | null
 }
@@ -292,6 +297,7 @@ export interface BankingEvidence {
 export interface BudgetAccounts {
   revenue: number
   publicConsumption: number
+  publicInvestment: number
   transfers: number
   interest: number
   newBorrowing: number
@@ -300,6 +306,8 @@ export interface BudgetAccounts {
   primaryBalance: number
   bankEquityPurchase: number
   publicBankEquityCost: number
+  pensions?: { payments: number; beneficiaries: number }
+  publicMaintenance?: number
 }
 
 export interface Region extends Territory {
@@ -386,7 +394,7 @@ export interface Country extends Territory {
   usesMoney: boolean
   governmentSupport: number
   governmentTerm: number
-  energy: { coverage: number; stock: number; imports: number; exports: number }
+  energy: { coverage: number; stock: number; imports: number; exports: number; household?: { demand: number; use: number } }
   election: {
     chamber: string
     termYears: number
@@ -449,6 +457,33 @@ export interface Country extends Territory {
   banking: BankingState | null
   authorityFacility: AuthorityFacility | null
   bankingEvidence: BankingEvidence[] | null
+  publicProjects: PublicProject[] | null
+  publicMaintenance?: PublicMaintenance[]
+}
+
+export interface PublicProject {
+  id: string
+  name: string
+  regionId: string
+  regionName: string
+  kind: 'Education' | 'Healthcare' | 'Passengers' | 'Energy' | 'Food'
+  startedOn: string
+  completedOn: string | null
+  spentMillionsUsd: number
+  lastSpendMillionsUsd: number
+  addedCapacity: number | null
+}
+
+export interface PublicMaintenance {
+  name: string
+  account: {
+    targetId: string
+    kind: PublicProject['kind']
+    month: string
+    condition: number
+    requiredMillionsUsd: number
+    spentMillionsUsd: number
+  }
 }
 
 export interface SafetySummary {
@@ -514,6 +549,7 @@ export interface PublicSafety {
 
 export interface WorldEvent {
   id: string
+  type: string
   date: string
   countryId: string
   regionId: string | null

@@ -24,7 +24,7 @@ internal sealed class HumanitarianAid(Scenario scenario, SecurityDefinition defi
                 security.InternationalDecisions?.Any(item => item.ProposalId == requirement && item.Adopted) != true) continue;
             offers = offers.Add(new(offer.Id, date, []));
             if (events is not null)
-                Publish(offer, date, "aid_pledged", "Food aid pledged", FormattableString.Invariant($"{offer.PledgedUnits:N2} staple units pledged; {offer.Purpose}"), events);
+                Publish(offer, date, "aid_pledged", "Food aid pledged", FormattableString.Invariant($"{offer.PledgedUnits:N2} food units pledged; {offer.Purpose}"), events);
         }
         return security with { FoodAid = offers };
     }
@@ -64,7 +64,7 @@ internal sealed class HumanitarianAid(Scenario scenario, SecurityDefinition defi
                 Received = allocations[to].Received + amount,
                 ReceivedValueUsd = allocations[to].ReceivedValueUsd + value
             };
-            Publish(offer, reportDate, "aid_delivered", "Food aid delivered", FormattableString.Invariant($"{amount:N2} staple units received; {offer.Purpose}"), events);
+            Publish(offer, reportDate, "aid_delivered", "Food aid delivered", FormattableString.Invariant($"{amount:N2} food units received; {offer.Purpose}"), events);
             return program with { Deliveries = program.Deliveries.Add(new(month, reportDate, amount)) };
         }).ToImmutableArray();
         return (security with { FoodAid = updated }, allocations);

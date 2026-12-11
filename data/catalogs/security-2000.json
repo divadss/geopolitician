@@ -149,7 +149,8 @@
         ],
         "presence": []
       }
-    }
+    },
+    { "countryId": "SVK", "budgetShare": 0.01584772274054, "openingReadiness": 50 }
   ],
   "disputes": [
     {

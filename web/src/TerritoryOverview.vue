@@ -24,7 +24,7 @@ const indicators = computed(() => [
   ...(props.country.usesMoney
     ? [{ name: 'GDP per capita', value: '$' + number.format(territory.value.gdpPerCapita) }]
     : props.region?.stapleCoverage != null
-      ? [{ name: 'Staple needs covered', value: percentage.format(props.region.stapleCoverage) }]
+      ? [{ name: 'Food needs covered', value: percentage.format(props.region.stapleCoverage) }]
       : []),
   { name: 'Employment', value: percentage.format(territory.value.employment) },
   { name: 'Satisfaction', value: number.format(territory.value.satisfaction), unit: '/ 100' },

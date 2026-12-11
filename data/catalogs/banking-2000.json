@@ -21,10 +21,16 @@
     "monthlyPrincipalShare": 0.008,
     "monthlyDefaultShare": 0.002,
     "monthlyWriteOffShare": 0.01,
+    "shocks": [{ "month": "2000-06-01", "depositWithdrawalAmount": 1600 }],
     "evidence": [
       {
         "on": "2000-06-14", "title": "Deposit run intensifies",
         "detail": "IPB reported a decline in deposits totaling CZK 17,000 million from 12 to 14 June. Withdrawals included cash and transfers to other banks.",
+        "source": "https://www.cnb.cz/export/sites/cnb/cs/dohled-financni-trh/.galleries/download/Zprava_pro_PS_IPB_cerven_2000.pdf#page=24"
+      },
+      {
+        "on": "2000-06-15", "title": "IPB reports cash withdrawals",
+        "detail": "IPB reported CZK 1,600 million of cash withdrawals. The simulation treats this observed cash component as a one-off June outflow from the sector. Transfers between banks and bank-specific guarantees remain historical observations.",
         "source": "https://www.cnb.cz/export/sites/cnb/cs/dohled-financni-trh/.galleries/download/Zprava_pro_PS_IPB_cerven_2000.pdf#page=24"
       },
       {

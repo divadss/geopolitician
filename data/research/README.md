@@ -61,6 +61,10 @@ Pomlčka označuje dosud nevyplněnou položku. Sloupec `batches` obsahuje relat
 
 ## Předání k integraci
 
+Pro jídlo předávej souhrnné hodnoty ve společné abstraktní herní jednotce. Údaje o jednotlivých plodinách a výrobcích použij jako podklad pro kalibraci souhrnu. [Zadání pro bilanci jídla](BACKLOG.md#m5-food-balances)
+
 Předávej dávky, jakmile obsahují souvislou sadu vstupů pro jeden pilot. Uveď herní ID, období, jednotku a rozsah každého vstupu. Souhrny a jejich odvozené regionální části slaď tak, aby je šlo použít bez dvojího započtení. V `open_questions` uveď mezery, které mohou změnit výsledek simulace. Detailní členění doplňuj v dalších dávkách podle potřeby integrace.
 
 Aktualizaci `data/catalogs/`, scénářů, sestavených map a kontrolní běh provádí integrátor. Pro integraci používej odpovídající katalogy a importéry uvedené v [pořadníku](BACKLOG.md) a příkazy z [datové dokumentace](../../docs/DATA.md).
+
+Jakmile nová dávka dodá obhajitelné vstupy pro laboratorní mechaniku, integrátor ji zapojí do World 2000 podle [pravidla integrace](../../AGENTS.md). Stačí ověřený pilot s jasně popsanými odhady.

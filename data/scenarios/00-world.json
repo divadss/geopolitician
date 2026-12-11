@@ -8,6 +8,65 @@
   "securityCatalog": "security-2000.json",
   "historicalCatalog": "world-2000-profile.json",
   "electionCatalog": "competitive-calendars.json",
+  "seasonalHouseholdEnergy": true,
+  "harvestWeather": {
+    "seed": 2000,
+    "areas": [
+      { "id": "bohemia", "name": "Bohemia", "regionIds": ["CZ-10", "CZ-20", "CZ-31", "CZ-32", "CZ-41", "CZ-42", "CZ-51", "CZ-52", "CZ-53"] },
+      { "id": "morava-western-slovakia", "name": "Moravia and western Slovakia", "regionIds": ["CZ-63", "CZ-64", "CZ-71", "CZ-72", "CZ-80", "SK-BL", "SK-NI", "SK-TC", "SK-TA"] },
+      { "id": "carpathian-slovakia", "name": "Central and eastern Slovakia", "regionIds": ["SK-BC", "SK-KI", "SK-PV", "SK-ZI"] }
+    ]
+  },
+  "pensions": [
+    { "countryId": "CZE", "annualSpendingMillions": 123700, "openingBeneficiaries": 1879883,
+      "source": "https://data.mpsv.cz/documents/20142/372765/zprava_2004.pdf/fcd580db-692a-3d3e-5c84-29ff1233dbab#page=30" }
+  ],
+  "publicServices": {
+    "admissionMonth": 9,
+    "regions": [
+      { "regionId": "CZ-10", "education": { "demand": 11750, "fundedUnits": 11200, "physicalUnits": 11300, "staffFte": 732.3, "unitsPerFte": 16, "publicBudgetShare": 0.18 } },
+      {
+        "regionId": "SK-BL",
+        "education": { "demand": 5560, "fundedUnits": 5560, "physicalUnits": 5852, "staffFte": 374, "unitsPerFte": 15, "publicBudgetShare": 0.082 },
+        "healthcare": { "demand": 15400, "fundedUnits": 14000, "physicalUnits": 21724, "staffFte": 1200.38, "unitsPerFte": 12, "publicBudgetShare": 0.22 }
+      }
+    ],
+    "healthcareLinks": []
+  },
+  "civilTransport": {
+    "terminals": [
+      { "id": "korsakov-energy-terminal", "name": "Korsakov", "mode": "port", "regionId": "RU-SA",
+        "longitude": 142.76667, "latitude": 46.61667, "monthlyCapacity": { "passengers": 0, "energy": 24, "food": 0 } },
+      { "id": "kushiro-energy-terminal", "name": "Kushiro", "mode": "port", "regionId": "JP-01",
+        "longitude": 144.36667, "latitude": 42.98333, "monthlyCapacity": { "passengers": 0, "energy": 12, "food": 0 } }
+    ],
+    "connections": [{ "traffic": "energy", "fromTerminalId": "korsakov-energy-terminal", "toTerminalId": "kushiro-energy-terminal" }]
+  },
+  "publicInvestment": {
+    "revenueShare": 0.05,
+    "debtToAnnualOutputLimit": 1.5,
+    "maintenance": [
+      { "targetId": "CZ-10", "kind": "Education", "monthlyCostMillionsUsd": 0.075 },
+      { "targetId": "SK-BL", "kind": "Education", "monthlyCostMillionsUsd": 0.045 },
+      { "targetId": "SK-BL", "kind": "Healthcare", "monthlyCostMillionsUsd": 0.160 },
+      { "targetId": "korsakov-energy-terminal", "kind": "Energy", "monthlyCostMillionsUsd": 0.100 },
+      { "targetId": "kushiro-energy-terminal", "kind": "Energy", "monthlyCostMillionsUsd": 0.130 }
+    ],
+    "projects": [
+      { "id": "prague-school-capacity", "name": "Prague school expansion", "targetId": "CZ-10", "kind": "Education",
+        "addedCapacity": 600, "costMillionsUsd": 7.2, "constructionMonths": 6, "monthlyOperatingCostMillionsUsd": 0.24 },
+      { "id": "bratislava-hospital-capacity", "name": "Bratislava hospital expansion", "targetId": "SK-BL", "kind": "Healthcare",
+        "addedCapacity": 1500, "costMillionsUsd": 18, "constructionMonths": 8, "monthlyOperatingCostMillionsUsd": 0.5 },
+      { "id": "kushiro-cargo-capacity", "name": "Kushiro energy terminal expansion", "targetId": "kushiro-energy-terminal", "kind": "Energy",
+        "addedCapacity": 10, "costMillionsUsd": 12, "constructionMonths": 6, "monthlyOperatingCostMillionsUsd": 0.15 }
+    ]
+  },
+  "seasonalHarvestShortfalls": [
+    {
+      "countryId": "SVK", "month": "2000-08-01", "lostShare": 0.298,
+      "source": "Slovak Ministry of Agriculture, Green Report 2001: national cereal yields of 3.86 t/ha in 1999 and 2.71 t/ha in 2000. The national change is applied uniformly to the model's August harvest."
+    }
+  ],
   "institutionalReforms": [
     {
       "id": "regional-government-act",

@@ -424,7 +424,7 @@
       "eligibilityCs": "V regionu je příznivá půdní vláha před sklizní",
       "cooldownMonths": 0,
       "onsetDelayMonths": 0,
-      "firstEffectCs": "Zvyš odhad výnosu dotčených plodin v rámci regionu",
+      "firstEffectCs": "Zvyš souhrnnou produkci jídla při sklizni",
       "metricsToObserve": [
         "yieldForecast",
         "harvestTonnes"
@@ -474,6 +474,19 @@
       "cooldownMonths": 6,
       "onsetDelayMonths": 0,
       "firstEffectCs": "Pod společným ID odhadni škody ve všech zasažených regionech",
+      "historicalCalibration": {
+        "caseId": "prague-flood-2002",
+        "regionId": "CZ-10",
+        "impactStartedOn": "2002-08-12",
+        "metroNetworkRestoredOn": "2003-03-22",
+        "metroNetworkRestorationDays": 222,
+        "annualCapacityThousandsOfPassengerPlaceKm": [
+          { "year": 2001, "metro": 7132399, "allModes": 17494228 },
+          { "year": 2002, "metro": 6443280, "allModes": 17519018 },
+          { "year": 2003, "metro": 7290246, "allModes": 18010263 }
+        ],
+        "researchPacket": "inbox/m5-finance-events/prague-2002-flood-transit-disruption-and-recovery/packet.json"
+      },
       "metricsToObserve": [
         "damagedHousing",
         "displacedPopulation"

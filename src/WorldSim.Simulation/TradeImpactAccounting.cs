@@ -10,7 +10,8 @@ internal sealed class TradeImpactAccounting(Scenario scenario, SecurityDefinitio
 
     public SecurityState Close(SecurityState security, WorldState opening, DateOnly month, bool harvestShortfallEnabled,
         FoodMarket market, FoodMarketState actual, EnergySanctions sanctions,
-        CivilTransportNetwork.TerminalMonth? terminals, FoodAidAllocation[]? aid)
+        CivilTransportNetwork.TerminalMonth? terminals, FoodAidAllocation[]? aid,
+        IReadOnlyDictionary<int, HarvestAdjustment>? harvestAdjustments)
     {
         if (security.Sanctions is not { IsEmpty: false } records) return security;
         var definition = scenario.FoodMarket!;
@@ -25,7 +26,8 @@ internal sealed class TradeImpactAccounting(Scenario scenario, SecurityDefinitio
             {
                 var capacities = definition.Links.Select(link => link.MonthlyCapacity).ToArray();
                 sanctions.Settle(security, month, capacities, out _, SanctionInstrument.Staples, excluding: id);
-                baseline = market.Close(opening, month, harvestShortfallEnabled, terminals, aid, capacities, recordTerminals: false).Market;
+                baseline = market.Close(opening, month, harvestShortfallEnabled, terminals, aid, capacities,
+                    recordTerminals: false, harvestAdjustments: harvestAdjustments).Market;
             }
 
             var actualFlows = actual.Flows.Where(MatchesBilateralRoute).ToArray();

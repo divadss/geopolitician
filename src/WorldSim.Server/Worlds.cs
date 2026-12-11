@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.SignalR;
 using WorldSim.Application;
 using WorldSim.Core;
@@ -77,7 +78,13 @@ internal sealed record CountryView(string Id, string Name, string Currency, doub
     double[] PoliticalAxes, InstitutionView? Institutions, bool IsState, bool UsesMoney, long PresentPopulation,
     AccountingTerritoryView? Accounting = null, TechnologyView? TechnologyProgress = null, MigrationView? Migration = null,
     BankingState? Banking = null, AuthorityFacilityView? AuthorityFacility = null,
-    IReadOnlyList<BankingEvidence>? BankingEvidence = null);
+    IReadOnlyList<BankingEvidence>? BankingEvidence = null, IReadOnlyList<PublicProjectView>? PublicProjects = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<PublicMaintenanceView>? PublicMaintenance = null);
+
+internal sealed record PublicProjectView(string Id, string Name, string RegionId, string RegionName, PublicCapacityKind Kind,
+    DateOnly StartedOn, DateOnly? CompletedOn, double SpentMillionsUsd, double LastSpendMillionsUsd, double? AddedCapacity);
+
+internal sealed record PublicMaintenanceView(string Name, PublicMaintenanceAccount Account);
 
 internal sealed record AuthorityFacilityView(string Currency, double UnitsPerDollar, MonetaryFacilityAccounts Accounts);
 
@@ -106,7 +113,9 @@ internal sealed record OfficeView(string Title, string Affiliation, DateOnly InO
 internal sealed record ExecutiveView(string Office, string Affiliation, DateOnly TermStarted, int TermYears,
     DateOnly? NextElection, bool RecordedPollingDate, DateOnly? Inauguration, CandidateView? PresidentElect,
     IReadOnlyList<CandidateView>? Candidates, int? NextTermYears, int? MaximumTerms, bool LifetimeLimit, bool Runoff);
-internal sealed record EnergyView(double Coverage, double Stock, double Imports, double Exports);
+internal sealed record EnergyView(double Coverage, double Stock, double Imports, double Exports,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] HouseholdEnergyView? Household = null);
+internal sealed record HouseholdEnergyView(double Demand, double Use);
 
 internal sealed record TourismIndicators(long BedNights, long AvailableBedNights, double ForeignReceiptsUsd,
     double VisitorValueAdded, double GrossValueAdded);
@@ -279,6 +288,18 @@ internal static class WorldViews
     {
         var world = run.World;
         var scenario = runner.Scenario;
+        var terminals = scenario.CivilTransport?.Terminals.ToDictionary(terminal => terminal.Id, StringComparer.Ordinal);
+        var projectDefinitions = (scenario.PublicInvestment?.Projects ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var projects = (world.PublicProjects ?? []).Where(item => projectDefinitions.ContainsKey(item.ProjectId)).Select(account =>
+        {
+            var definition = projectDefinitions[account.ProjectId];
+            var region = definition.Kind is PublicCapacityKind.Education or PublicCapacityKind.Healthcare ? definition.TargetId
+                : terminals?.GetValueOrDefault(definition.TargetId)?.RegionId ?? definition.TargetId;
+            return (account, definition, region);
+        }).ToLookup(item => item.region, StringComparer.Ordinal);
+        var maintenance = world.PublicMaintenance?.ToLookup(
+            account => account.Kind is PublicCapacityKind.Education or PublicCapacityKind.Healthcare ? account.TargetId
+                : terminals?.GetValueOrDefault(account.TargetId)?.RegionId ?? account.TargetId, StringComparer.Ordinal);
         var foreignReceipts = world.Tourism?.Flows.Where(flow => flow.CrossBorder)
             .GroupBy(flow => flow.ToRegionId, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.Sum(flow => flow.SpendingUsd), StringComparer.Ordinal);
@@ -309,6 +330,8 @@ internal static class WorldViews
             var chamberReopening = definition.Assembly?.ChamberTransitions?.FirstOrDefault(change => change.SuspendedOn <= world.Date && world.Date < change.ConvenesOn);
             var industrialDemand = definition.Regions.Sum(region => region.IndustrialEnergy);
             double suppliedIndustry = 0, employment = 0, laborForce = 0;
+            double? householdDemand = null;
+            var householdUse = 0d;
             var opening = definition.Opening ?? OpeningStatistics.Default;
             var regions = new List<RegionView>(definition.Regions.Length);
             foreach (var region in definition.Regions)
@@ -319,6 +342,11 @@ internal static class WorldViews
                 laborForce += regionalLaborForce;
                 employment += regionalLaborForce * value.Employment;
                 suppliedIndustry += value.EnergyCoverage * region.IndustrialEnergy;
+                if (selected && value.Accounts is { EnergyHouseholdDemand: { } energyDemand } energyAccounts)
+                {
+                    householdDemand = (householdDemand ?? 0) + energyDemand;
+                    householdUse += energyAccounts.EnergyHouseholdUse;
+                }
                 var tourism = value.Accounts?.Tourism is { } visitors
                     ? new TourismIndicators(visitors.BedNights, visitors.AvailableBedNights,
                         foreignReceipts?.GetValueOrDefault(value.Id) ?? 0, visitors.VisitorValueAdded,
@@ -354,6 +382,11 @@ internal static class WorldViews
                     (region.Accounts?.Production.ProductTaxes ?? 0)));
             var schoolDemand = regions.Sum(region => (long)(region.PublicServices?.Education?.Capacity.Demand ?? 0));
             var careDemand = regions.Sum(region => (long)(region.PublicServices?.Healthcare?.Capacity.Demand ?? 0));
+            if (scenario.Map == "earth")
+            {
+                if (regions.Any(region => region.PublicServices?.Education is null)) schoolDemand = 0;
+                if (regions.Any(region => region.PublicServices?.Healthcare is null)) careDemand = 0;
+            }
             var nationalServices = schoolDemand == 0 && careDemand == 0 ? null : new ServiceIndicators(
                 schoolDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Education?.Admitted ?? 0) / schoolDemand : null,
                 careDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Healthcare?.ResidentTreatments ?? 0) / careDemand : null);
@@ -369,7 +402,8 @@ internal static class WorldViews
                 state.BudgetBalance, state.Debt, state.GovernmentTerm,
                 new EnergyView(industrialDemand > 0 ? suppliedIndustry / industrialDemand : 1,
                     regions.Sum(region => region.EnergyStock), regions.Sum(region => region.EnergyImports),
-                    regions.Sum(region => region.EnergyExports)),
+                    regions.Sum(region => region.EnergyExports),
+                    householdDemand is { } demand ? new(demand, householdUse) : null),
                 regionalMetrics || selected ? regions : [], selected && isState ? state.Budget : null, nationalTourism,
                 nationalServices,
                 isState && chamberReopening is null && definition.ElectionLaw is { } law && state.ElectionCycle is { } cycle && !(opens > world.Date)
@@ -402,12 +436,25 @@ internal static class WorldViews
                 Banking: selected && usesMoney ? state.Banking : null,
                 AuthorityFacility: selected && usesMoney ? DescribeAuthorityFacility(definition, scenario, world.Date, currency, currencies) : null,
                 BankingEvidence: selected ? (scenario.Banking ?? []).FirstOrDefault(bank => bank.CountryId == definition.Id)?.Evidence
-                    ?.Where(entry => entry.On <= world.Date).OrderBy(entry => entry.On).ToArray() : null));
+                    ?.Where(entry => entry.On <= world.Date).OrderBy(entry => entry.On).ToArray() : null,
+                PublicProjects: selected ? regions.Where(region => territoryId == definition.Id || territoryId == region.Id)
+                    .SelectMany(region => projects[region.Id].Select(item => new PublicProjectView(item.definition.Id, item.definition.Name,
+                        region.Id, region.Name, item.definition.Kind, item.account.StartedOn, item.account.CompletedOn,
+                        item.account.SpentMillionsUsd, item.account.LastSpendMillionsUsd,
+                        item.account.CompletedOn is null ? null : item.definition.AddedCapacity))).ToArray() : null,
+                PublicMaintenance: selected && maintenance is not null
+                    ? regions.Where(region => territoryId == definition.Id || territoryId == region.Id)
+                        .SelectMany(region => maintenance[region.Id].Select(account => new PublicMaintenanceView(
+                            account.Kind switch
+                            {
+                                PublicCapacityKind.Education => $"{region.Name} schools",
+                                PublicCapacityKind.Healthcare => $"{region.Name} healthcare",
+                                _ => terminals?.GetValueOrDefault(account.TargetId)?.Name ?? account.TargetId,
+                            }, account))).ToArray() : null));
         }
 
         var territories = scenario.Countries.SelectMany(country => country.Regions).ToDictionary(region => region.Id,
             region => new RouteEndpoint(region.Id, region.Name, region.Longitude, region.Latitude), StringComparer.Ordinal);
-        var terminals = scenario.CivilTransport?.Terminals.ToDictionary(terminal => terminal.Id, StringComparer.Ordinal);
         var terminalRoutes = scenario.CivilTransport?.Connections.ToDictionary(connection =>
                 (connection.Traffic, terminals![connection.FromTerminalId].RegionId, terminals[connection.ToTerminalId].RegionId),
             connection => (From: terminals![connection.FromTerminalId], To: terminals[connection.ToTerminalId]));
@@ -435,10 +482,31 @@ internal static class WorldViews
         var restrictedTerminals = (scenario.Security?.TransportRestrictions ?? []).Where(rule => activeTransport.Contains(rule.Id))
             .GroupBy(rule => rule.TerminalId, StringComparer.Ordinal).ToDictionary(group => group.Key,
                 group => group.Any(rule => rule.IssuerCountryId is not null) ? "blockade" : "conflict", StringComparer.Ordinal);
-        var civilTransport = scenario.CivilTransport is { } definitions
-            ? new CivilTransportView([.. definitions.Terminals.Select(terminal => new CivilTerminalView(terminal,
-                activity?.GetValueOrDefault(terminal.Id), restrictedTerminals.GetValueOrDefault(terminal.Id)))], world.CivilTransport?.Movements ?? [])
-            : null;
+        CivilTransportView? civilTransport = null;
+        if (scenario.CivilTransport is { } definitions)
+        {
+            var openTerminals = definitions.Terminals.Select(terminal =>
+            {
+                var additions = projects[terminal.RegionId].Where(item => item.definition.TargetId == terminal.Id && item.account.CompletedOn is not null);
+                var capacity = terminal.MonthlyCapacity;
+                foreach (var item in additions)
+                {
+                    var added = item.definition.AddedCapacity;
+                    capacity = item.definition.Kind switch
+                    {
+                        PublicCapacityKind.Passengers => capacity with { Passengers = capacity.Passengers + added },
+                        PublicCapacityKind.Energy => capacity with { Energy = capacity.Energy + added },
+                        PublicCapacityKind.Food => capacity with { Food = capacity.Food + added },
+                        _ => capacity,
+                    };
+                }
+                return terminal with { MonthlyCapacity = capacity };
+            }).Where(terminal => terminal.MonthlyCapacity is { Passengers: > 0 } or { Energy: > 0 } or { Food: > 0 }).ToArray();
+            var openIds = openTerminals.Select(terminal => terminal.Id).ToHashSet(StringComparer.Ordinal);
+            civilTransport = new([.. openTerminals.Select(terminal => new CivilTerminalView(terminal,
+                activity?.GetValueOrDefault(terminal.Id), restrictedTerminals.GetValueOrDefault(terminal.Id)))],
+                [.. (world.CivilTransport?.Movements ?? []).Where(item => openIds.Contains(item.FromTerminalId) && openIds.Contains(item.ToTerminalId))]);
+        }
         var civicMarkers = world.Countries.SelectMany(country => country.Safety?.Issues ?? [])
             .Where(issue => issue.Status != "Resolved" && !issue.Timeline.IsEmpty && territories.ContainsKey(issue.RegionId))
             .GroupBy(issue => issue.RegionId, StringComparer.Ordinal)

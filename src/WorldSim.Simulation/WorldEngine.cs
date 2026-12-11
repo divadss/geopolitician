@@ -18,9 +18,13 @@ public sealed class WorldEngine
     private readonly Dictionary<string, int> _countryIndex;
     private readonly HashSet<int> _importersExposedToShock;
     private readonly FoodMarket? _foodMarket;
+    private readonly ILookup<DateOnly, SeasonalHarvestShortfall> _seasonalHarvestShortfalls;
+    private readonly HarvestWeather? _harvestWeather;
+    private readonly (double MonthlyPerResident, double BeneficiariesPerResident)[] _pensions;
     private readonly TourismMarket? _tourism;
     private readonly PublicServiceModel? _publicServices;
     private readonly CivilTransportNetwork? _civilTransport;
+    private readonly PublicInvestmentModel? _publicInvestment;
     private readonly SecuritySimulation? _security;
     private readonly MigrationMarket? _migration;
     private readonly TechnologyModel _technology;
@@ -48,7 +52,7 @@ public sealed class WorldEngine
             : [];
         _economies = [.. scenario.Countries.SelectMany(country => country.Regions.Select(region =>
             new RegionalEconomy(region, scenario.Currencies[currencies[country.CurrencyId]].UnitsPerDollar,
-                region.Opening ?? country.Opening)))];
+                region.Opening ?? country.Opening, scenario.SeasonalHouseholdEnergy)))];
         _countryRegions = new (int[], double)[scenario.Countries.Length];
         var offset = 0;
         for (var index = 0; index < _countryRegions.Length; index++)
@@ -69,9 +73,20 @@ public sealed class WorldEngine
             sourceRegions.Contains(link.FromRegionId)))];
         _importersExposedToShock = _energyRoutes.Where(route => route.ShockSource).Select(route => route.To).ToHashSet();
         _foodMarket = scenario.FoodMarket is { } market ? new FoodMarket(market, regionIndex) : null;
+        _seasonalHarvestShortfalls = (scenario.SeasonalHarvestShortfalls ?? [])
+            .Where(item => _countryIndex.ContainsKey(item.CountryId)).ToLookup(item => item.Month);
+        _harvestWeather = scenario.HarvestWeather is { } weather ? new(scenario, weather, regionIndex) : null;
+        var pensionPlans = (scenario.Pensions ?? []).ToDictionary(item => item.CountryId, StringComparer.Ordinal);
+        _pensions = [.. scenario.Countries.Select(country =>
+        {
+            if (!pensionPlans.TryGetValue(country.Id, out var pension)) return default;
+            var population = country.Regions.Sum(region => region.Population);
+            return (pension.AnnualSpendingMillions / 12 / population, (double)pension.OpeningBeneficiaries / population);
+        })];
         _tourism = scenario.Tourism is { } tourism ? new TourismMarket(scenario, tourism, regionIndex) : null;
         _publicServices = scenario.PublicServices is { } services ? new PublicServiceModel(scenario, services, regionIndex) : null;
         _civilTransport = scenario.CivilTransport is { } transport ? new CivilTransportNetwork(scenario, transport) : null;
+        _publicInvestment = scenario.PublicInvestment is { } publicInvestment ? new(scenario, publicInvestment, regionIndex) : null;
         _security = scenario.Security is { } security ? new SecuritySimulation(scenario, security) : null;
         _migration = scenario.Migration is { } migration ? new(scenario, migration, regionIndex) : null;
         _technology = new(scenario);
@@ -230,12 +245,13 @@ public sealed class WorldEngine
         var month = new DateOnly(state.Date.Year, state.Date.Month, 1);
         var presence = DisplacementLedger.PresenceChanges(state.Security, state.Migration);
         var movedRegions = AccountingRegions(state.Security);
+        var investment = _publicInvestment?.Plan(state, month, movedRegions);
         var defenseRegions = movedRegions?.Select((indexes, index) => (_scenario.Countries[index].Id, Regions: indexes.Select(i => _regions[i]).ToArray()))
             .ToDictionary(item => item.Id, item => item.Regions, StringComparer.Ordinal);
         var defense = _security is not null && state.Security is { } securityState
             ? _security.Close(securityState, month, state, defenseRegions, presence) : default;
         var aid = defense.State is { } closedSecurity ? _security!.DeliverAid(state, closedSecurity, month, date, events) : default;
-        var terminals = _civilTransport?.Open(month, terminalDisruptionEnabled, state.Security?.Transport?.Exposure);
+        var terminals = _civilTransport?.Open(month, terminalDisruptionEnabled, state.Security?.Transport?.Exposure, investment);
         var shockActive = shock is not null && state.Date >= shock.Start && state.Date < shock.End;
         var imports = new double[_regions.Length];
         var exports = new double[_regions.Length];
@@ -260,7 +276,8 @@ public sealed class WorldEngine
             var committed = new double[_regions.Length];
             for (var index = 0; index < _energyRoutes.Length; index++) committed[_energyRoutes[index].From] += energyFlows[index];
             var surplus = _regions.Select((region, index) => (region.Id, Quantity: Math.Max(0,
-                state.Regions[index].EnergyStock + region.EnergyProduction - region.EssentialEnergy - region.IndustrialEnergy - committed[index])))
+                state.Regions[index].EnergyStock + region.EnergyProduction - _economies[index].HouseholdEnergyDemand(month.Month)
+                - region.IndustrialEnergy - committed[index])))
                 .ToDictionary(item => item.Id, item => item.Quantity, StringComparer.Ordinal);
             terminals.RecoverDeferredEnergy(previousMovements, energyFlows, surplus,
                 index => restrictedRoutes?[index] is null && (!shockActive || !_energyRoutes[index].ShockSource));
@@ -281,15 +298,27 @@ public sealed class WorldEngine
         var crisisRisk = CrisisDiplomacy.InvestmentRisk(state.Security);
         var inflation = new Dictionary<string, (double WeightedChange, double Weight)>(StringComparer.Ordinal);
         var serviceSettlement = _publicServices?.Close(state, month, schoolStaffShortageEnabled, healthcareRestrictionEnabled,
-            conflict.Pressure, presence);
+            conflict.Pressure, presence, investment);
         if (serviceSettlement is { } publishedServices)
         {
             events.AddRange(publishedServices.Events);
         }
-        var food = _foodMarket?.Close(state, month, harvestShortfallEnabled, terminals, aid.Regions, stapleCapacities);
         var harvest = _scenario.FoodMarket?.Shortfall;
         var harvestShock = harvestShortfallEnabled && harvest?.Month == month ? harvest : null;
         var harvestCause = harvestShock is null ? null : EventId(date, "harvest_shortfall", harvestShock.RegionId);
+        Dictionary<int, HarvestAdjustment>? seasonalLosses = null;
+        foreach (var shortfall in harvestShortfallEnabled ? _seasonalHarvestShortfalls[month] : [])
+        {
+            var cause = EventId(date, "harvest_shortfall", shortfall.CountryId);
+            events.Add(new(cause, "harvest_shortfall", date, shortfall.CountryId, null, "Food harvest falls short",
+                FormattableString.Invariant($"The model applies a {shortfall.LostShare:P1} harvest reduction. {shortfall.Source}"), null));
+            seasonalLosses ??= [];
+            foreach (var regionIndex in _countryRegions[_countryIndex[shortfall.CountryId]].RegionIndexes)
+                seasonalLosses.Add(regionIndex, new(shortfall.LostShare, cause));
+        }
+        if (_harvestWeather is not null) seasonalLosses = _harvestWeather.Settle(month, date, seasonalLosses, events);
+        var food = _foodMarket?.Close(state, month, harvestShortfallEnabled, terminals, aid.Regions, stapleCapacities,
+            harvestAdjustments: seasonalLosses);
         var passengerRestriction = _scenario.Tourism?.Restriction;
         var restriction = transportRestrictionEnabled && passengerRestriction?.Month == month ? passengerRestriction : null;
         var travelCause = restriction is null ? null : EventId(date, "passenger_route_restriction", restriction.FromRegionId);
@@ -306,16 +335,22 @@ public sealed class WorldEngine
                 var country = _scenario.Countries[countryIndex];
                 var previousCountry = state.Countries[countryIndex];
                 var ratio = AdjustTaxBase(country, previousCountry);
+                var pensionPerResident = previousCountry.Institutions?.HasState != false && previousCountry.Institutions?.UsesMoney != false
+                    ? _pensions[countryIndex].MonthlyPerResident : 0;
+                var pensionCurrency = state.Currencies[_countryCurrencies[countryIndex]].UnitsPerDollar;
                 foreach (var index in movedRegions?[countryIndex] ?? _countryRegions[countryIndex].RegionIndexes)
                 {
                     var previous = state.Regions[index];
                     var economy = _economies[index];
-                    allottedEnergy[index] = economy.AllocateEnergy(previous, imports[index], exports[index]);
+                    allottedEnergy[index] = economy.AllocateEnergy(previous, month.Month, imports[index], exports[index]);
+                    var populationChange = presence.GetValueOrDefault(previous.Id);
+                    var localRate = state.Currencies[_regionCurrencies[index]].UnitsPerDollar;
+                    var pensions = pensionPerResident * Math.Max(0, _regions[index].Population + populationChange) * localRate / pensionCurrency;
                     (serviceCapacity[index], travelFunding[index]) = economy.AssessTravel(previous, allottedEnergy[index],
-                        state.Currencies[_regionCurrencies[index]].UnitsPerDollar,
+                        localRate,
                         previousCountry.Institutions?.HasState == false ? 0 : previousCountry.IncomeTaxRate, ratio,
                         food?.Supplies[index], defense.Regions?.GetValueOrDefault(previous.Id) ?? default, aid.Regions?[index] ?? default,
-                        conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, presence.GetValueOrDefault(previous.Id));
+                        conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, populationChange, pensions);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
                 }
             }
@@ -338,6 +373,8 @@ public sealed class WorldEngine
             var investmentRisk = Economy.Adjust(previous.CrisisInvestmentRisk, crisisRisk.GetValueOrDefault(previous.Id), 0.35);
             var hasState = previous.Institutions?.HasState != false;
             var usesMoney = previous.Institutions?.UsesMoney != false;
+            var pension = _pensions[index];
+            var pensionPerResident = hasState && usesMoney ? pension.MonthlyPerResident : 0;
             var incomeTaxRate = hasState ? previous.IncomeTaxRate : 0;
             var salesTaxRate = hasState ? definition.SalesTaxRate : 0;
             var publicFinancing = hasState && _openingTaxFinancing[index] > 0
@@ -349,8 +386,9 @@ public sealed class WorldEngine
             var regionalIndexes = movedRegions?[index] ?? openingRegions;
             var (bank, regionalSurpluses, nationalSurplus) = PrepareBanking(index, regionalIndexes, state, month, currency);
             if (bank is not null) bankClosures.Add((index, regionalIndexes, bank));
-            double nominal = 0, incomeTax = 0, salesTax = 0, publicServices = 0, publicConsumption = 0, transfers = 0;
+            double nominal = 0, incomeTax = 0, salesTax = 0, publicServices = 0, publicConsumption = 0, transfers = 0, publicInvestment = 0;
             double weightedSatisfaction = 0, purchasingPower = 0, disruptionTransfers = 0, alternativeServices = 0;
+            double pensionPayments = 0, publicMaintenance = 0;
             WorldEvent? civicCause = null;
             long people = 0;
             foreach (var regionIndex in regionalIndexes)
@@ -367,14 +405,20 @@ public sealed class WorldEngine
                 var privateSurplus = regionalSurpluses?.GetValueOrDefault(regionIndex) ?? 0;
                 var creditShare = nationalSurplus > 0 ? privateSurplus * fiscalRate / nationalSurplus : 1d / regionalIndexes.Length;
                 var credit = bank?.Terms(creditShare, fiscalRate, privateSurplus);
+                var seasonalHarvest = seasonalLosses?.GetValueOrDefault(regionIndex);
+                var pensions = pensionPerResident * Math.Max(0, present) / fiscalRate;
                 var next = _economies[regionIndex].Close(old, month, imports[regionIndex], exports[regionIndex],
                     localCurrency.UnitsPerDollar, localCurrency.PolicyRate, referenceRate, incomeTaxRate,
                     definition.IncomeTaxRate, ratio, salesTaxRate, staple, allottedEnergy?[regionIndex],
                     tourism?.Regions[regionIndex], publicFinancing, hasState, usesMoney,
                     defense.Regions?.GetValueOrDefault(region.Id) ?? default, aid.Regions?[regionIndex] ?? default, investmentRisk,
-                    pressure.ProductionLoss, populationChange, pressure.CapitalDamageShare, credit);
+                    pressure.ProductionLoss, populationChange, pressure.CapitalDamageShare, credit, seasonalHarvest?.LostShare ?? 0,
+                    investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
+                    pensions, investment?.MaintenanceCost(regionIndex) ?? 0);
                 if (pressure.CauseId is not null) next = next with { CauseId = pressure.CauseId };
                 var accounts = next.Accounts!;
+                if (seasonalHarvest?.CauseId is { } seasonalCause && accounts.Food is { } seasonalFood)
+                    accounts = accounts with { Food = seasonalFood with { CauseId = seasonalCause } };
                 if (terminals?.ImporterCause(TerminalTraffic.Food, region.Id) is { } foodRestrictionCause && accounts.Food is { } staples)
                     accounts = accounts with { Food = staples with { CauseId = foodRestrictionCause } };
                 if (terminals?.ImporterCause(TerminalTraffic.Passengers, region.Id) is { } travelRestrictionCause && accounts.Tourism is { } trips)
@@ -407,16 +451,16 @@ public sealed class WorldEngine
                     if (region.Id == harvestShock!.RegionId)
                     {
                         events.Add(new(harvestCause, "harvest_shortfall", date, definition.Id, region.Id,
-                            "Staple harvest falls short",
-                            FormattableString.Invariant($"The harvest was {harvestShock.LostShare:P0} below normal. Domestic staple demand had priority over exports."),
+                            "Food harvest falls short",
+                            FormattableString.Invariant($"The harvest was {harvestShock.LostShare:P0} below normal. Domestic food demand had priority over exports."),
                             null));
                         next = next with { Accounts = accounts with { Food = foodAccounts with { CauseId = harvestCause } } };
                     }
                     else if (staple is { ExposedToShortfall: true } && foodAccounts.UnmetDemand > 1e-10)
                     {
                         var id = EventId(date, "food_import_shortage", region.Id);
-                        events.Add(new(id, "food_import_shortage", date, definition.Id, region.Id, "Staple imports run short",
-                            FormattableString.Invariant($"Purchases covered {foodAccounts.Consumed / foodAccounts.Demand:P1} of staple demand after imports."),
+                        events.Add(new(id, "food_import_shortage", date, definition.Id, region.Id, "Food imports run short",
+                            FormattableString.Invariant($"Purchases covered {foodAccounts.Consumed / foodAccounts.Demand:P1} of food demand after imports."),
                             harvestCause));
                         next = next with { Accounts = accounts with { Food = foodAccounts with { CauseId = id } } };
                     }
@@ -462,6 +506,9 @@ public sealed class WorldEngine
                 salesTax += accounts.Production.ProductTaxes * fiscalRate;
                 publicServices += accounts.Production.PublicServices * fiscalRate;
                 publicConsumption += accounts.Expenditure.GovernmentConsumption * fiscalRate;
+                publicInvestment += accounts.Expenditure.PublicInvestment * fiscalRate;
+                pensionPayments += accounts.PensionPayments * fiscalRate;
+                publicMaintenance += accounts.PublicMaintenance * fiscalRate;
                 if (!hasState)
                     alternativeServices += Economy.PublicServiceBudget(region.MonthlyOutputMillions, old.PriceIndex) *
                         (previous.Institutions!.Practice.ProviderChoice / 100) * fiscalRate;
@@ -486,12 +533,15 @@ public sealed class WorldEngine
             var bankIntervention = bank?.Intervention;
             var equityPurchase = bankIntervention?.PublicEquityPurchase ?? 0;
             var budget = Economy.SettleBudget(incomeTax + salesTax, publicConsumption, transfers, interest,
-                previous.Debt, (previous.Budget?.Cash ?? 0) - (bankIntervention?.TreasuryCashUsed ?? 0));
+                previous.Debt, (previous.Budget?.Cash ?? 0) - (bankIntervention?.TreasuryCashUsed ?? 0), publicInvestment);
             budget = budget with
             {
                 NewBorrowing = budget.NewBorrowing + (bankIntervention?.TreasuryDebtIssued ?? 0),
                 BankEquityPurchase = equityPurchase,
-                PublicBankEquityCost = (previous.Budget?.PublicBankEquityCost ?? 0) + equityPurchase
+                PublicBankEquityCost = (previous.Budget?.PublicBankEquityCost ?? 0) + equityPurchase,
+                Pensions = pensionPerResident > 0
+                    ? new(pensionPayments, (long)Math.Round(Math.Max(0, people) * pension.BeneficiariesPerResident)) : null,
+                PublicMaintenance = publicMaintenance
             };
             var updated = previous with { GovernmentSupport = approval, CrisisInvestmentRisk = investmentRisk };
             // Legislative ballots use the approval available before the accounting period closes.
@@ -505,7 +555,7 @@ public sealed class WorldEngine
                 closed = closed with
                 {
                     Safety = civic.Settle(reviewed, month, people > 0 ? purchasingPower / people : 0,
-                        publicServices + alternativeServices, civicCause, events, authority),
+                        publicServices - publicMaintenance + alternativeServices, civicCause, events, authority),
                 };
             }
             if (disruptionTransfers > 0)
@@ -528,7 +578,8 @@ public sealed class WorldEngine
         var currencies = CloseCurrencies(state, date, inflation);
         var funded = conflict.State;
         if (funded is not null && food is not null)
-            funded = _security!.MeasureTradeImpacts(funded, state, month, harvestShortfallEnabled, _foodMarket!, food.Market, terminals, aid.Regions);
+            funded = _security!.MeasureTradeImpacts(funded, state, month, harvestShortfallEnabled, _foodMarket!, food.Market,
+                terminals, aid.Regions, seasonalLosses);
         if (funded is not null && serviceSettlement is { } care)
             funded = ConflictImpacts.SettleTreatment(funded, care.Reports, _regionIndex);
         if (funded is not null) funded = _security!.SettleVitalBalances(funded, month, state.Migration);
@@ -549,9 +600,10 @@ public sealed class WorldEngine
             funded = funded with { Transport = transport with { Exposure = [] } };
         var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration) : null;
         var technology = _technology.Close(state, regions, month, energyFlows, movedRegions);
+        var publicProjects = investment?.Close(state, regions, date, events);
         return new(date, state.Revision + 1, [.. regions], settledCountries, currencies,
             [.. energyFlows], events.ToImmutable(), food?.Market, tourism?.State, serviceSettlement?.State, terminals?.Finish(), settledSecurity,
-            technology, migration);
+            technology, migration, publicProjects, investment?.Maintenance);
     }
 
     private (BankingModel.BankingMonth? Month, Dictionary<int, double>? Surpluses, double TotalSurplus) PrepareBanking(
@@ -611,6 +663,10 @@ public sealed class WorldEngine
     private static void PublishBankStress(CountryState country, BankingState bank, DateOnly date,
         ImmutableArray<WorldEvent>.Builder events)
     {
+        if (bank.Flows is { Withdrawals: > 0 } flows)
+            events.Add(new(EventId(date, "bank_deposit_withdrawals", country.Id), "bank_deposit_withdrawals", date,
+                country.Id, null, "Bank deposits withdrawn", FormattableString.Invariant(
+                    $"Banks paid {flows.Withdrawals:N0} million in their accounting currency from available liquidity."), null));
         if (bank.Flows?.Intervention is { } support)
         {
             if (support.LiquidityDrawn > 0)

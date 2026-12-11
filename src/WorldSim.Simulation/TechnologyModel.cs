@@ -50,7 +50,7 @@ internal sealed class TechnologyModel
             var treasury = researchOwners[index];
             ref var record = ref funding[treasury];
             var quote = _scenario.Currencies[_currencies[_home[index]]].UnitsPerDollar;
-            var investment = accounts.Expenditure.FixedInvestment /
+            var investment = accounts.Expenditure.PrivateInvestment /
                 (world.Regions[index].Accounts?.NextPrices.Industry ?? world.Regions[index].PriceIndex) / quote;
             record.Funding += investment * _policy.ResearchInvestmentShare;
             record.Output += accounts.RealGdp / quote;
@@ -90,7 +90,7 @@ internal sealed class TechnologyModel
             var knowledge = countries[researchOwners[index]].Knowledge;
             var accounts = region.Accounts!;
             var capital = accounts.ProductiveCapital;
-            var financing = capital > 0 ? Math.Clamp(accounts.Expenditure.FixedInvestment / capital * 30, 0, 1) : 0;
+            var financing = capital > 0 ? Math.Clamp(accounts.Expenditure.PrivateInvestment / capital * 30, 0, 1) : 0;
             var skills = Math.Clamp(region.EducationCoverage, 0, 1);
             var access = Math.Clamp(region.EnergyCoverage, 0, 1);
             var bottleneck = Math.Min(financing, Math.Min(skills, access));

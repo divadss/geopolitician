@@ -16,14 +16,14 @@ public static class Economy
         output * (0.77 * 0.71 * (1 - referenceIncomeTaxRate * TaxCollection) + 0.23);
 
     public static BudgetAccounts SettleBudget(double revenue, double publicConsumption, double transfers, double interest,
-        double openingDebt, double openingCash)
+        double openingDebt, double openingCash, double publicInvestment = 0)
     {
-        var balance = revenue - publicConsumption - transfers - interest;
+        var balance = revenue - publicConsumption - transfers - publicInvestment - interest;
         var cashBeforeFinancing = openingCash + balance;
         var borrowing = Math.Max(0, -cashBeforeFinancing);
         var repayment = Math.Min(openingDebt, Math.Max(0, balance));
         return new(revenue, publicConsumption, transfers, interest, borrowing, repayment,
-            cashBeforeFinancing + borrowing - repayment);
+            cashBeforeFinancing + borrowing - repayment, PublicInvestment: publicInvestment);
     }
 
     public const double TaxCollection = 0.9;

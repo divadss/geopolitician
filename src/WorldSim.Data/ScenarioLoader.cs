@@ -152,6 +152,32 @@ public static class ScenarioLoader
         {
             ValidateFoodMarket(foodMarket, scenario.Start, regions);
         }
+        var seasonalShortfalls = scenario.SeasonalHarvestShortfalls ?? [];
+        var marketRegions = (scenario.FoodMarket?.Regions ?? []).Select(profile => profile.RegionId).ToHashSet(StringComparer.Ordinal);
+        if (seasonalShortfalls.Any(item => string.IsNullOrEmpty(item.CountryId) || !countries.TryGetValue(item.CountryId, out var country) ||
+            item.Month.Day != 1 || item.Month.Month != SeasonalHarvestShortfall.HarvestMonth || item.Month < scenario.Start || item.Month.Year >= 9999 ||
+            !double.IsFinite(item.LostShare) || item.LostShare is <= 0 or > 1 || string.IsNullOrWhiteSpace(item.Source) ||
+            country.Regions.Any(region => marketRegions.Contains(region.Id))) ||
+            seasonalShortfalls.Select(item => (item.CountryId, item.Month)).Distinct().Count() != seasonalShortfalls.Length)
+        {
+            throw new InvalidDataException("A seasonal shortfall must reference a unique country and harvest month outside the staple market.");
+        }
+        if (scenario.HarvestWeather is { } weather)
+        {
+            var areas = new HashSet<string>(StringComparer.Ordinal);
+            var assigned = new HashSet<string>(StringComparer.Ordinal);
+            if (weather.Areas.IsDefaultOrEmpty || weather.Areas.Any(area => string.IsNullOrWhiteSpace(area.Id) || !areas.Add(area.Id) ||
+                string.IsNullOrWhiteSpace(area.Name) || area.RegionIds.IsDefaultOrEmpty ||
+                area.RegionIds.Any(region => string.IsNullOrWhiteSpace(region) || !regions.ContainsKey(region) || !assigned.Add(region))))
+                throw new InvalidDataException("Invalid harvest weather areas. Regions must be known and assigned only once.");
+        }
+        var pensionCountries = new HashSet<string>(StringComparer.Ordinal);
+        if ((scenario.Pensions ?? []).Any(pension => string.IsNullOrWhiteSpace(pension.CountryId) ||
+            !countries.TryGetValue(pension.CountryId, out var country) || !pensionCountries.Add(pension.CountryId) ||
+            !double.IsFinite(pension.AnnualSpendingMillions) || pension.AnnualSpendingMillions <= 0 ||
+            pension.OpeningBeneficiaries <= 0 || pension.OpeningBeneficiaries > country.Regions.Sum(region => region.Population) ||
+            !IsHistoricalSource(pension.Source)))
+            throw new InvalidDataException("Invalid pension calibration.");
         if (scenario.Tourism is { } tourism)
         {
             ValidateTourism(tourism, scenario.Start, regions);
@@ -169,6 +195,7 @@ public static class ScenarioLoader
             if (scenario.Migration is { } migration)
                 MigrationData.Validate(migration, regions.Keys, countries.Keys);
         }
+        PublicInvestmentData.Validate(scenario);
         if (scenario.Technology is { } technology &&
             (!InRange(technology.ResearchInvestmentShare) || !InRange(technology.MonthlyAdoptionLimit) || !InRange(technology.AnnualTradeDiffusion)))
             throw new InvalidDataException("Technology policy shares must be between zero and one.");
@@ -431,11 +458,14 @@ public static class ScenarioLoader
     private static bool MatchesRoute(Scenario scenario, string traffic, CivilTerminal from, CivilTerminal to) =>
         traffic switch
         {
-            "energy" => from.Mode == "port" && from.MonthlyCapacity.Energy > 0 && to.MonthlyCapacity.Energy > 0
+            "energy" => from.Mode == "port" && PublicInvestmentData.CanHandle(scenario, from, PublicCapacityKind.Energy)
+                && PublicInvestmentData.CanHandle(scenario, to, PublicCapacityKind.Energy)
                 && scenario.EnergyLinks.Count(link => link.FromRegionId == from.RegionId && link.ToRegionId == to.RegionId) == 1,
-            "food" => from.MonthlyCapacity.Food > 0 && to.MonthlyCapacity.Food > 0
+            "food" => PublicInvestmentData.CanHandle(scenario, from, PublicCapacityKind.Food)
+                && PublicInvestmentData.CanHandle(scenario, to, PublicCapacityKind.Food)
                 && scenario.FoodMarket?.Links.Count(link => link.FromRegionId == from.RegionId && link.ToRegionId == to.RegionId) == 1,
-            "passengers" => from.MonthlyCapacity.Passengers > 0 && to.MonthlyCapacity.Passengers > 0
+            "passengers" => PublicInvestmentData.CanHandle(scenario, from, PublicCapacityKind.Passengers)
+                && PublicInvestmentData.CanHandle(scenario, to, PublicCapacityKind.Passengers)
                 && scenario.Tourism?.Links.Count(link => link.FromRegionId == from.RegionId && link.ToRegionId == to.RegionId
                     && link.Mode == (from.Mode == "airport" ? "air" : "sea")) == 1,
             _ => false

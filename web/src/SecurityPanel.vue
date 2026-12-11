@@ -715,14 +715,14 @@ async function showDay(date: string) {
           <p>{{ program.purpose }}</p>
           <dl>
             <div><dt>Origin → destination</dt><dd>{{ program.origin }} → {{ program.destination }}</dd></div>
-            <div><dt>Pledged on {{ program.pledgedOn }}</dt><dd>{{ numbers.format(program.pledgedUnits) }} staple units</dd></div>
-            <div><dt>Delivered</dt><dd>{{ numbers.format(program.delivered) }} staple units</dd></div>
-            <div><dt>Monthly delivery capacity</dt><dd>{{ numbers.format(program.monthlyCapacity) }} staple units</dd></div>
+            <div><dt>Pledged on {{ program.pledgedOn }}</dt><dd>{{ numbers.format(program.pledgedUnits) }} food units</dd></div>
+            <div><dt>Delivered</dt><dd>{{ numbers.format(program.delivered) }} food units</dd></div>
+            <div><dt>Monthly delivery capacity</dt><dd>{{ numbers.format(program.monthlyCapacity) }} food units</dd></div>
             <div><dt>Recipient's trust in donor</dt><dd>+{{ numbers.format(program.recipientTrust) }}</dd></div>
           </dl>
           <ul v-if="program.deliveries.length">
             <li v-for="delivery in program.deliveries" :key="delivery.month">
-              {{ delivery.reportedOn }} · {{ numbers.format(delivery.units) }} staple units received
+              {{ delivery.reportedOn }} · {{ numbers.format(delivery.units) }} food units received
             </li>
           </ul>
         </details>
@@ -733,7 +733,7 @@ async function showDay(date: string) {
           <summary>{{ item.issuer }} → {{ item.target }} · {{ item.record.endedOn ? 'Ended' : item.record.implementedOn ? 'In effect' : 'Approved' }}</summary>
           <p>{{ item.purpose }}</p>
           <dl>
-            <div><dt>{{ item.instrument === 'Staples' ? 'Commercial staple restrictions' : 'Energy export restrictions' }}</dt><dd>{{ percent.format(item.restrictedShare) }}</dd></div>
+            <div><dt>{{ item.instrument === 'Staples' ? 'Commercial food restrictions' : 'Energy export restrictions' }}</dt><dd>{{ percent.format(item.restrictedShare) }}</dd></div>
             <div><dt>Approved</dt><dd>{{ item.record.approvedOn }}</dd></div>
             <div v-if="item.record.implementedOn"><dt>Implemented</dt><dd>{{ item.record.implementedOn }}</dd></div>
             <div><dt>{{ item.record.reviewedOn ? 'Reviewed' : 'Review scheduled' }}</dt><dd>{{ item.record.reviewedOn ?? item.reviewOn }}</dd></div>

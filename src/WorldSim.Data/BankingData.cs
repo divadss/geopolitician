@@ -42,7 +42,8 @@ internal static class BankingData
             var months = new HashSet<DateOnly>();
             foreach (var shock in item.Shocks ?? [])
                 if (!months.Add(shock.Month) || !Month(shock.Month) ||
-                    !Share(shock.DepositWithdrawalShare) || !Share(shock.ExtraDefaultShare))
+                    !Share(shock.DepositWithdrawalShare) || !Share(shock.ExtraDefaultShare) ||
+                    !Nonnegative(shock.DepositWithdrawalAmount) || shock.DepositWithdrawalAmount > 0 && shock.DepositWithdrawalShare > 0)
                     throw new InvalidDataException($"Invalid banking stress schedule for {item.CountryId}.");
 
             months.Clear();
