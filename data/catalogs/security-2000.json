@@ -250,7 +250,20 @@
         "presence": []
       }
     },
-    { "countryId": "SVK", "budgetShare": 0.01584772274054, "openingReadiness": 50 }
+    { "countryId": "SVK", "budgetShare": 0.01584772274054, "openingReadiness": 50 },
+    {
+      "countryId": "POL",
+      "openingReadiness": 50,
+      "budgetRevisions": [
+        {
+          "id": "pol-2000-national-defense-appropriation",
+          "approvedOn": "2000-02-03",
+          "effectiveMonth": "2000-03-01",
+          "reason": "The Polish State Budget Act for 2000 was published on 3 February. Annex 2, heading 98, approved PLN 10,297.266 million for national defense. The simulation applies the monthly equivalent from March.",
+          "budgetShare": 0.01369920270743
+        }
+      ]
+    }
   ],
   "disputes": [
     {

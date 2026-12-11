@@ -1,0 +1,307 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-defense-finance",
+  "batch_id": "pol-dated-2000-national-defense-appropriation-pilot",
+  "state": "ready",
+  "summary": "Datovaný strop polského schváleného státního rozpočtu, oddíl 98, pro World 2000. Běžný běh od ledna do prosince ověřil jednu autorizaci, jedno nabytí účinnosti a strop 858,1055 milionu PLN měsíčně od března.",
+  "sources": [
+    {
+      "id": "pol-law-2000-print",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej",
+      "title": "Ustawa budżetowa na rok 2000 z dnia 21 stycznia 2000 r.",
+      "url": "https://eli.gov.pl/api/acts/DU/2000/85/text/O/D20000085.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "Dz.U. 2000 nr 7 poz. 85, původní znění."
+    },
+    {
+      "id": "pol-law-2000-text",
+      "publisher": "Sejm Rzeczypospolitej Polskiej",
+      "title": "Ustawa budżetowa na rok 2000, čitelné znění čl. 54",
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2000/85/text.html",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "pol-law-2000-metadata",
+      "publisher": "Sejm Rzeczypospolitej Polskiej",
+      "title": "ELI, metadata zákona Dz.U. 2000 nr 7 poz. 85",
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2000/85",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "world-2000-scenario",
+      "publisher": "Geopolitician",
+      "title": "World 2000, výchozí data a scénářová metodika",
+      "url": "https://github.com/divadss/geopolitician/blob/master/data/scenarios/00-world.json",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "pol-national-defense-appropriation-2000-act-date",
+      "record_set": "pol-national-defense-appropriation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.act-dated",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-21",
+        "end": "2000-01-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-01-21",
+      "citations": [
+        {
+          "source_id": "pol-law-2000-print",
+          "locator": "Titulní řádek Dz.U. nr 7 a začátek položky 85, strana PDF 1."
+        },
+        {
+          "source_id": "pol-law-2000-metadata",
+          "locator": "Pole announcementDate, entryIntoForce a validFrom."
+        }
+      ]
+    },
+    {
+      "id": "pol-national-defense-appropriation-2000-publication-date",
+      "record_set": "pol-national-defense-appropriation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.act-promulgated",
+      "period": {
+        "kind": "event",
+        "start": "2000-02-03",
+        "end": "2000-02-03",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-02-03",
+      "citations": [
+        {
+          "source_id": "pol-law-2000-print",
+          "locator": "Titulní řádek Dz.U. nr 7 a začátek položky 85, strana PDF 1."
+        },
+        {
+          "source_id": "pol-law-2000-text",
+          "locator": "Článek 54, den vyhlášení a zpětná působnost."
+        },
+        {
+          "source_id": "pol-law-2000-metadata",
+          "locator": "Pole announcementDate, entryIntoForce a validFrom."
+        }
+      ]
+    },
+    {
+      "id": "pol-national-defense-appropriation-2000-retroactive-date",
+      "record_set": "pol-national-defense-appropriation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.act-retroactive-valid-from",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-01-01",
+      "citations": [
+        {
+          "source_id": "pol-law-2000-text",
+          "locator": "Článek 54, den vyhlášení a zpětná působnost."
+        },
+        {
+          "source_id": "pol-law-2000-metadata",
+          "locator": "Pole announcementDate, entryIntoForce a validFrom."
+        }
+      ],
+      "notes": "Zákon byl vyhlášen a vstoupil v účinnost 3. února. Obecná zpětná působnost je od 1. ledna s výjimkami vyjmenovanými v čl. 54."
+    },
+    {
+      "id": "pol-national-defense-appropriation-2000-annual",
+      "record_set": "pol-national-defense-appropriation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10297266,
+      "unit": "thousand_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-law-2000-print",
+          "locator": "Příloha 2, souhrn podle funkcí, strana PDF 26, funkce 98 Obrona narodowa."
+        }
+      ],
+      "notes": "Celková schválená částka funkčního oddílu napříč dotčenými kapitolami státního rozpočtu. Oddíl sám neurčuje použitelný rozpis po jednotlivých službách."
+    },
+    {
+      "id": "pol-national-defense-appropriation-2000-scenario-monthly",
+      "record_set": "pol-national-defense-appropriation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.scenario-monthly-ceiling",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": 858.1055,
+      "unit": "million_PLN_current_per_month",
+      "citations": [
+        {
+          "source_id": "pol-law-2000-print",
+          "locator": "Příloha 2, souhrn podle funkcí, strana PDF 26, funkce 98 Obrona narodowa."
+        },
+        {
+          "source_id": "pol-law-2000-text",
+          "locator": "Článek 54, den vyhlášení a zpětná působnost."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřen původní schválený zákon a vyhlášení. Příloha stanoví roční plán.",
+        "method": "Schválených 10 297,266 milionu PLN děleno dvanácti měsíci.",
+        "assumptions": [
+          "Jednotná měsíční sazba používá první celý měsíc po vyhlášení. Simulace nevyrovnává leden a únor zpětně. Měsíční účetní čerpání v této dávce doloženo není."
+        ],
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "pol-national-defense-appropriation-2000-scenario-share",
+      "record_set": "pol-national-defense-appropriation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.scenario-opening-output-share",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": 0.01369920270743,
+      "unit": "share_of_opening_monthly_output",
+      "citations": [
+        {
+          "source_id": "pol-law-2000-print",
+          "locator": "Příloha 2, souhrn podle funkcí, strana PDF 26, funkce 98 Obrona narodowa."
+        },
+        {
+          "source_id": "world-2000-scenario",
+          "locator": "Polské regiony a jejich měsíční výchozí produkce po načtení standardních katalogů."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřen roční výdajový plán a součet měsíční produkce načtených polských regionů 62 639,083334 milionu PLN.",
+        "method": "Měsíční strop 858,1055 milionu PLN dělený výchozí měsíční produkcí.",
+        "assumptions": [
+          "Jmenovatel je výchozí produkce ve World 2000. Podíl slouží k přepočtu pevného nominálního stropu."
+        ],
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "pol-national-defense-appropriation-2000-scenario-effective-month",
+      "record_set": "pol-national-defense-appropriation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.scenario-effective-month",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-01",
+        "end": "2000-03-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "2000-03-01",
+      "citations": [
+        {
+          "source_id": "pol-law-2000-print",
+          "locator": "Titulní řádek Dz.U. nr 7 a začátek položky 85, strana PDF 1."
+        },
+        {
+          "source_id": "pol-law-2000-text",
+          "locator": "Článek 54, den vyhlášení a zpětná působnost."
+        },
+        {
+          "source_id": "world-2000-scenario",
+          "locator": "Polské regiony a jejich měsíční výchozí produkce po načtení standardních katalogů."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřen den výtisku sbírky a článek o působnosti.",
+        "method": "Zařazení do prvního celého rozpočtového měsíce po vyhlášení 3. února.",
+        "assumptions": [
+          "Datum je simulační měsíční hranice. Zákonná působnost od ledna je doložena samostatně."
+        ],
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "pol-national-defense-appropriation-2000-monthly-outturn",
+      "record_set": "pol-national-defense-appropriation-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.monthly-cash-outturn",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "pol-law-2000-print",
+          "locator": "Příloha 2, souhrn podle funkcí, strana PDF 26, funkce 98 Obrona narodowa."
+        }
+      ],
+      "notes": "Příloha a registry jsou zdrojem schválené roční částky a dat zákona. Neobsahují měsíční výkazy skutečného peněžního plnění, které by doložily průběh nebo sezonní rozpětí čerpání."
+    }
+  ],
+  "open_questions": [
+    "Dohledat prozatímní limity za leden a únor nebo vládní dokumenty s průběhem čerpání.",
+    "Pro další roky provázat následná schválení. Herní strop se v současném modelu mění další autorizací, bez automatického přechodu na nový kalendářní rok.",
+    "Ověřit skutečnou účetní klasifikaci a výdaje po rozpočtových kapitolách před kalibrací podílů jednotlivých služeb."
+  ]
+}
