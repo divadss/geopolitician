@@ -1,0 +1,2113 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-food-balances",
+  "batch_id": "czsk-one-unit-food-balance-and-prague-market-pilot-2000",
+  "state": "ready",
+  "summary": "Společná jednotka jídla pro české a slovenské roční bilance a český dvoukrajový pilot podle FAOSTAT, Ministerstva zemědělství ČR, slovenských podkladů a Eurostatu.",
+  "sources": [
+    {
+      "id": "eurostat-comext-food-corridors",
+      "publisher": "Eurostat, Comext",
+      "title": "EU trade since 1988 by HS2-4-6 and CN8, DS-045409",
+      "url": "https://ec.europa.eu/eurostat/api/comext/dissemination/statistics/1.0/data/DS-045409?lang=en&freq=A&reporter=CZ&reporter=SK&reporter=DE&reporter=PL&reporter=AT&partner=CZ&partner=SK&partner=DE&partner=PL&partner=AT&flow=1&flow=2&product=0701&product=1001&product=1002&product=1003&product=1004&product=1005&product=1006&product=1205&product=1206&product=1701&indicators=VALUE_IN_EUROS&indicators=QUANTITY_IN_100KG&time=1999&time=2000&time=2001",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "eurostat-comext-trade-definition",
+      "publisher": "Eurostat",
+      "title": "International trade in goods, reference metadata",
+      "url": "https://ec.europa.eu/eurostat/cache/metadata/en/ext_go_agg_esms.htm",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "eurostat-national-crops",
+      "publisher": "Eurostat",
+      "title": "Crop production in EU standard humidity, APRO_CPSH1",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/apro_cpsh1?lang=EN&geo=CZ&geo=SK&time=2000&time=2001",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "eurostat-regional-crops",
+      "publisher": "Eurostat",
+      "title": "Crop production by NUTS 2 region, APRO_CPSHR",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/apro_cpshr?lang=EN&geo=CZ01&geo=CZ02&geo=CZ03&geo=CZ04&geo=CZ05&geo=CZ06&geo=CZ07&geo=CZ08&geo=SK01&geo=SK02&geo=SK03&geo=SK04&time=2000&time=2001",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "faostat-historic-fbs",
+      "publisher": "FAOSTAT",
+      "title": "Food Balances (old methodology and population), Czechia and Slovakia, 1999–2001",
+      "url": "https://bulks-faostat.fao.org/production/FoodBalanceSheetsHistoric_E_All_Data_(Normalized).zip",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "faostat-prices",
+      "publisher": "Food and Agriculture Organization of the United Nations",
+      "title": "FAOSTAT Producer Prices, normalized bulk download",
+      "url": "https://bulks-faostat.fao.org/production/Prices_E_All_Data_(Normalized).zip",
+      "accessed_on": "2026-12-10",
+      "edition": "Datový archiv z 9. října 2026."
+    },
+    {
+      "id": "mze-green-2002",
+      "publisher": "Ministerstvo zemědělství ČR",
+      "title": "Zpráva o stavu zemědělství České republiky za rok 2002 – tabulky k části A",
+      "url": "https://mze.gov.cz/public/portal/mze/-q264701---Y8OHyRjt/tabulky-k-casti-a?_linka=a246941",
+      "accessed_on": "2026-12-10",
+      "edition": "Vydání 2003, původní sešit XLS."
+    },
+    {
+      "id": "sk-rvl-grain-financing-may-2001",
+      "publisher": "Ministerstvo pôdohospodárstva Slovenskej republiky",
+      "title": "Návrh na použitie prostriedkov určených v roku 2000 na elimináciu dopadov katastrofálneho sucha na dovoz obilia v roku 2001",
+      "url": "https://rokovania.gov.sk/RVL/Material/125/1",
+      "accessed_on": "2026-12-10",
+      "published_on": "2001-05-03",
+      "edition": "UV-3161/2001, hlavný materiál a pôvodné prílohy č. 4 a 5."
+    },
+    {
+      "id": "world2000-food-population",
+      "publisher": "geopolitician, World 2000",
+      "title": "Výchozí obyvatelstvo regionů a kalendář sklizně World 2000",
+      "url": "https://github.com/divadss/geopolitician/blob/a271bdf013ddb335ab017e1fe36222167481d35d/data/scenarios/00-world.json",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "food-unit-cze-conversion-cereals-domestic-supply-2000",
+      "record_set": "food-unit-cze-conversion-cereals-domestic-supply",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.conversion.cereals-domestic-supply",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 0.571045,
+      "unit": "food_unit_per_thousand_tonnes",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Součet roční potravinové energie Česka a Slovenska z položky Grand Total je převeden na jednotky po 3,5 miliardy kcal a vydělen součtem jejich domácí nabídky obilovin v tisících tun za rok 2000.",
+        "assumptions": [
+          "Obiloviny jsou škálovací ukazatel pro celkové jídlo, společný pro obě země.",
+          "Meze vycházejí z krajních ročních podílů obou zemí v letech 1999–2001 s desetiprocentní rezervou."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.484811,
+          "upper": 0.704177
+        }
+      },
+      "notes": "Společný česko-slovenský převod pro agregované nabídky, toky a zásoby. Potravinová energie přímo převáděná z kcal se tímto koeficientem znovu nenásobí."
+    },
+    {
+      "id": "food-unit-cze-human-consumption-2000",
+      "record_set": "food-unit-cze-human-consumption",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.human-consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 3300.109,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Národní denní nabídka kcal krát roční populace a 366 dní, děleno 3,5 miliardy kcal.",
+        "assumptions": [
+          "Nabídka potravin je v prvním pilotu náhrada roční skutečné spotřeby."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 2970.098,
+          "upper": 3630.12
+        }
+      },
+      "notes": "Přepočet roční dostupné potravinové energie. Položka FAOSTAT měří nabídku potravin pro lidi na hlavu."
+    },
+    {
+      "id": "food-unit-cze-production-2000",
+      "record_set": "food-unit-cze-production",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 3693.519,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5511 (Production), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Výkaz FAOSTAT pro obiloviny bez piva udává 6468.0 tisíc tun. Pro herní bilanci se násobí společným koeficientem 0.571045.",
+        "assumptions": [
+          "Převod aproximuje souhrnné jídlo na základě jednoho společného hmotnostního ukazatele."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 3135.759,
+          "upper": 4554.619
+        }
+      },
+      "notes": "Jeden celoherní ekvivalent jídla představuje 3,5 miliardy kcal. Hmotnostní proxy převádí tisíc tun obilovin společným koeficientem 0.571045. Rozsah vychází z národní obilné bilance."
+    },
+    {
+      "id": "food-unit-cze-imports-2000",
+      "record_set": "food-unit-cze-imports",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.imports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 163.319,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5611 (Import quantity), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Výkaz FAOSTAT pro obiloviny bez piva udává 286.0 tisíc tun. Pro herní bilanci se násobí společným koeficientem 0.571045.",
+        "assumptions": [
+          "Převod aproximuje souhrnné jídlo na základě jednoho společného hmotnostního ukazatele."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 138.656,
+          "upper": 201.395
+        }
+      },
+      "notes": "Jeden celoherní ekvivalent jídla představuje 3,5 miliardy kcal. Hmotnostní proxy převádí tisíc tun obilovin společným koeficientem 0.571045. Rozsah vychází z národní obilné bilance."
+    },
+    {
+      "id": "food-unit-cze-exports-2000",
+      "record_set": "food-unit-cze-exports",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 895.969,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5911 (Export quantity), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Výkaz FAOSTAT pro obiloviny bez piva udává 1569.0 tisíc tun. Pro herní bilanci se násobí společným koeficientem 0.571045.",
+        "assumptions": [
+          "Převod aproximuje souhrnné jídlo na základě jednoho společného hmotnostního ukazatele."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 760.669,
+          "upper": 1104.854
+        }
+      },
+      "notes": "Jeden celoherní ekvivalent jídla představuje 3,5 miliardy kcal. Hmotnostní proxy převádí tisíc tun obilovin společným koeficientem 0.571045. Rozsah vychází z národní obilné bilance."
+    },
+    {
+      "id": "food-unit-cze-stock-withdrawal-2000",
+      "record_set": "food-unit-cze-stock-withdrawal",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.stock.withdrawal",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 508.23,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5074 (Stock Variation), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Výkaz FAOSTAT pro obiloviny bez piva udává 890.0 tisíc tun. Pro herní bilanci se násobí společným koeficientem 0.571045.",
+        "assumptions": [
+          "Převod aproximuje souhrnné jídlo na základě jednoho společného hmotnostního ukazatele."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 431.482,
+          "upper": 626.718
+        }
+      },
+      "notes": "Jeden celoherní ekvivalent jídla představuje 3,5 miliardy kcal. Hmotnostní proxy převádí tisíc tun obilovin společným koeficientem 0.571045. Rozsah vychází z národní obilné bilance."
+    },
+    {
+      "id": "food-unit-cze-domestic-supply-2000",
+      "record_set": "food-unit-cze-domestic-supply",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.domestic-supply",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 3469.098,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Výkaz FAOSTAT pro obiloviny bez piva udává 6075.0 tisíc tun. Pro herní bilanci se násobí společným koeficientem 0.571045.",
+        "assumptions": [
+          "Převod aproximuje souhrnné jídlo na základě jednoho společného hmotnostního ukazatele."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 2945.228,
+          "upper": 4277.877
+        }
+      },
+      "notes": "Jeden celoherní ekvivalent jídla představuje 3,5 miliardy kcal. Hmotnostní proxy převádí tisíc tun obilovin společným koeficientem 0.571045. Rozsah vychází z národní obilné bilance."
+    },
+    {
+      "id": "food-unit-cze-losses-2000",
+      "record_set": "food-unit-cze-losses",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.losses",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 34.263,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5123 (Losses), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Výkaz FAOSTAT pro obiloviny bez piva udává 60.0 tisíc tun. Pro herní bilanci se násobí společným koeficientem 0.571045.",
+        "assumptions": [
+          "Převod aproximuje souhrnné jídlo na základě jednoho společného hmotnostního ukazatele."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 29.089,
+          "upper": 42.251
+        }
+      },
+      "notes": "Jeden celoherní ekvivalent jídla představuje 3,5 miliardy kcal. Hmotnostní proxy převádí tisíc tun obilovin společným koeficientem 0.571045. Rozsah vychází z národní obilné bilance."
+    },
+    {
+      "id": "food-unit-cze-stock-opening-2000",
+      "record_set": "food-unit-cze-stock-opening",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.stock.opening",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 2814.795,
+      "unit": "food_unit",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "mze-green-2002",
+          "locator": "List a3.1-01ob, tabulka A3.1/01 | řádek 3, buňka E3, 1999/00."
+        },
+        {
+          "source_id": "mze-green-2002",
+          "locator": "List a3.1-01ob, tabulka A3.1/01 | řádek 14, buňka E14, 1999/00."
+        },
+        {
+          "source_id": "mze-green-2002",
+          "locator": "List a3.1-01ob, tabulka A3.1/01 | řádek 4, buňka E4, 1999/00."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Červencová zásoba 1682.4 tisíc t plus roční sklizeň 6928.4 tisíc t po letním sklizňovém pulzu minus polovina ročního čistého čerpání 7363.2 tisíc t. Převod koeficientem 0.571045.",
+        "assumptions": [
+          "Do ledna proběhne celá hlavní sklizeň předchozího kalendářního roku.",
+          "Citlivost předpokládá, že od července do prosince proběhla třetina až dvě třetiny čistého ročního čerpání."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1782.872,
+          "upper": 4352.48
+        }
+      },
+      "notes": "Lednový odhad z marketingového roku. Zásoba na přelomu kalendářních let má odlišné časové vymezení od vykázaných červnových stavů."
+    },
+    {
+      "id": "food-unit-cze-stock-closing-2001",
+      "record_set": "food-unit-cze-stock-closing",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.stock.closing",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 2520.735,
+      "unit": "food_unit",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "mze-green-2002",
+          "locator": "List a3.1-01ob, tabulka A3.1/01 | řádek 3, buňka F3, 2000/01."
+        },
+        {
+          "source_id": "mze-green-2002",
+          "locator": "List a3.1-01ob, tabulka A3.1/01 | řádek 14, buňka F14, 2000/01."
+        },
+        {
+          "source_id": "mze-green-2002",
+          "locator": "List a3.1-01ob, tabulka A3.1/01 | řádek 4, buňka F4, 2000/01."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Červencová zásoba 1247.6 tisíc t plus roční sklizeň 6454.2 tisíc t po letním sklizňovém pulzu minus polovina ročního čistého čerpání 6575.1 tisíc t. Převod koeficientem 0.571045.",
+        "assumptions": [
+          "Do ledna proběhne celá hlavní sklizeň předchozího kalendářního roku.",
+          "Citlivost předpokládá, že od července do prosince proběhla třetina až dvě třetiny čistého ročního čerpání."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1598.172,
+          "upper": 3895.521
+        }
+      },
+      "notes": "Lednový odhad z marketingového roku. Zásoba na přelomu kalendářních let má odlišné časové vymezení od vykázaných červnových stavů."
+    },
+    {
+      "id": "food-unit-svk-human-consumption-2000",
+      "record_set": "food-unit-svk-human-consumption",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.human-consumption",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 1565.194,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Národní denní nabídka kcal krát roční populace a 366 dní, děleno 3,5 miliardy kcal.",
+        "assumptions": [
+          "Nabídka potravin je v prvním pilotu náhrada roční skutečné spotřeby."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 1408.675,
+          "upper": 1721.713
+        }
+      },
+      "notes": "Přepočet roční dostupné potravinové energie. Položka FAOSTAT měří nabídku potravin pro lidi na hlavu."
+    },
+    {
+      "id": "food-unit-svk-production-2000",
+      "record_set": "food-unit-svk-production",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.production",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 1258.583,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5511 (Production), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Výkaz FAOSTAT pro obiloviny bez piva udává 2204.0 tisíc tun. Pro herní bilanci se násobí společným koeficientem 0.571045.",
+        "assumptions": [
+          "Převod aproximuje souhrnné jídlo na základě jednoho společného hmotnostního ukazatele."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1068.524,
+          "upper": 1552.007
+        }
+      },
+      "notes": "Jeden celoherní ekvivalent jídla představuje 3,5 miliardy kcal. Hmotnostní proxy převádí tisíc tun obilovin společným koeficientem 0.571045. Rozsah vychází z národní obilné bilance."
+    },
+    {
+      "id": "food-unit-svk-imports-2000",
+      "record_set": "food-unit-svk-imports",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.imports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 170.171,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5611 (Import quantity), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Výkaz FAOSTAT pro obiloviny bez piva udává 298.0 tisíc tun. Pro herní bilanci se násobí společným koeficientem 0.571045.",
+        "assumptions": [
+          "Převod aproximuje souhrnné jídlo na základě jednoho společného hmotnostního ukazatele."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 144.474,
+          "upper": 209.845
+        }
+      },
+      "notes": "Jeden celoherní ekvivalent jídla představuje 3,5 miliardy kcal. Hmotnostní proxy převádí tisíc tun obilovin společným koeficientem 0.571045. Rozsah vychází z národní obilné bilance."
+    },
+    {
+      "id": "food-unit-svk-exports-2000",
+      "record_set": "food-unit-svk-exports",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.exports",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 302.654,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5911 (Export quantity), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Výkaz FAOSTAT pro obiloviny bez piva udává 530.0 tisíc tun. Pro herní bilanci se násobí společným koeficientem 0.571045.",
+        "assumptions": [
+          "Převod aproximuje souhrnné jídlo na základě jednoho společného hmotnostního ukazatele."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 256.95,
+          "upper": 373.214
+        }
+      },
+      "notes": "Jeden celoherní ekvivalent jídla představuje 3,5 miliardy kcal. Hmotnostní proxy převádí tisíc tun obilovin společným koeficientem 0.571045. Rozsah vychází z národní obilné bilance."
+    },
+    {
+      "id": "food-unit-svk-stock-withdrawal-2000",
+      "record_set": "food-unit-svk-stock-withdrawal",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.stock.withdrawal",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 270.104,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5074 (Stock Variation), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Výkaz FAOSTAT pro obiloviny bez piva udává 473.0 tisíc tun. Pro herní bilanci se násobí společným koeficientem 0.571045.",
+        "assumptions": [
+          "Převod aproximuje souhrnné jídlo na základě jednoho společného hmotnostního ukazatele."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 229.316,
+          "upper": 333.076
+        }
+      },
+      "notes": "Jeden celoherní ekvivalent jídla představuje 3,5 miliardy kcal. Hmotnostní proxy převádí tisíc tun obilovin společným koeficientem 0.571045. Rozsah vychází z národní obilné bilance."
+    },
+    {
+      "id": "food-unit-svk-domestic-supply-2000",
+      "record_set": "food-unit-svk-domestic-supply",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.domestic-supply",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 1396.205,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Výkaz FAOSTAT pro obiloviny bez piva udává 2445.0 tisíc tun. Pro herní bilanci se násobí společným koeficientem 0.571045.",
+        "assumptions": [
+          "Převod aproximuje souhrnné jídlo na základě jednoho společného hmotnostního ukazatele."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1185.363,
+          "upper": 1721.713
+        }
+      },
+      "notes": "Jeden celoherní ekvivalent jídla představuje 3,5 miliardy kcal. Hmotnostní proxy převádí tisíc tun obilovin společným koeficientem 0.571045. Rozsah vychází z národní obilné bilance."
+    },
+    {
+      "id": "food-unit-svk-losses-2000",
+      "record_set": "food-unit-svk-losses",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.losses",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 87.37,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5123 (Losses), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Výkaz FAOSTAT pro obiloviny bez piva udává 153.0 tisíc tun. Pro herní bilanci se násobí společným koeficientem 0.571045.",
+        "assumptions": [
+          "Převod aproximuje souhrnné jídlo na základě jednoho společného hmotnostního ukazatele."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 74.176,
+          "upper": 107.739
+        }
+      },
+      "notes": "Jeden celoherní ekvivalent jídla představuje 3,5 miliardy kcal. Hmotnostní proxy převádí tisíc tun obilovin společným koeficientem 0.571045. Rozsah vychází z národní obilné bilance."
+    },
+    {
+      "id": "food-unit-svk-stock-opening-2000",
+      "record_set": "food-unit-svk-stock-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.stock.opening",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1058.118,
+      "unit": "food_unit",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "sk-rvl-grain-financing-may-2001",
+          "locator": "Příloha 4, list príloha 4, F17, řádek poč.zásoba, 1999/00."
+        },
+        {
+          "source_id": "sk-rvl-grain-financing-may-2001",
+          "locator": "Příloha 4, list príloha 4, F29, řádek kon.zásoba, 1999/00."
+        },
+        {
+          "source_id": "sk-rvl-grain-financing-may-2001",
+          "locator": "Příloha 4, list príloha 4, F16, řádek produkcia, 1999/00."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Červencová zásoba 607.3 tisíc t plus roční sklizeň 2829.4 tisíc t po letním sklizňovém pulzu minus polovina ročního čistého čerpání 3167.5 tisíc t. Převod koeficientem 0.571045.",
+        "assumptions": [
+          "Do ledna proběhne celá hlavní sklizeň předchozího kalendářního roku.",
+          "Citlivost předpokládá, že od července do prosince proběhla třetina až dvě třetiny čistého ročního čerpání."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 637.272,
+          "upper": 1683.987
+        }
+      },
+      "notes": "Lednový odhad z marketingového roku. Zásoba na přelomu kalendářních let má odlišné časové vymezení od vykázaných červnových stavů."
+    },
+    {
+      "id": "food-unit-svk-stock-closing-2001",
+      "record_set": "food-unit-svk-stock-closing",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.stock.closing",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-01-01",
+        "end": "2001-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 804.231,
+      "unit": "food_unit",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "sk-rvl-grain-financing-may-2001",
+          "locator": "Příloha 5, list príloha 5, E14, řádek počiatočné zásoby, 2000/01."
+        },
+        {
+          "source_id": "sk-rvl-grain-financing-may-2001",
+          "locator": "Příloha 4, ř. 7–8, hospodářský rok obilovin od 1. 7. do 30. 6."
+        },
+        {
+          "source_id": "sk-rvl-grain-financing-may-2001",
+          "locator": "Příloha 5, list príloha 5, E26, řádek konečné zásoby+A4, 2000/01."
+        },
+        {
+          "source_id": "sk-rvl-grain-financing-may-2001",
+          "locator": "Příloha 5, list príloha 5, E13, řádek produkcia, 2000/01."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Červencová zásoba 269.2 tisíc t plus roční sklizeň 2201.3 tisíc t po letním sklizňovém pulzu minus polovina ročního čistého čerpání 2124.3 tisíc t. Převod koeficientem 0.571045.",
+        "assumptions": [
+          "Do ledna proběhne celá hlavní sklizeň předchozího kalendářního roku.",
+          "Citlivost předpokládá, že od července do prosince proběhla třetina až dvě třetiny čistého ročního čerpání."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 507.704,
+          "upper": 1246.028
+        }
+      },
+      "notes": "Lednový odhad z marketingového roku. Zásoba na přelomu kalendářních let má odlišné časové vymezení od vykázaných červnových stavů."
+    },
+    {
+      "id": "food-unit-cze-svk-goods-trade-annual-2000",
+      "record_set": "food-unit-cze-svk-goods-trade-annual",
+      "subject": {
+        "kind": "route",
+        "id": "CZE-SVK-goods",
+        "source_label": "Česko a Slovensko – obchodní směr",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.trade.annual",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 17.214,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, reporter=SK, partner=CZ, product=1001, flow=1, indicators=QUANTITY_IN_100KG, time=2000."
+        },
+        {
+          "source_id": "eurostat-comext-trade-definition",
+          "locator": "Oddíl 3.4, obchodní hodnota, čistá hmotnost, země původu u dovozu a země určení u vývozu."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, reporter=SK, partner=CZ, product=1002, flow=1, indicators=QUANTITY_IN_100KG, time=2000."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, reporter=SK, partner=CZ, product=1003, flow=1, indicators=QUANTITY_IN_100KG, time=2000."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, reporter=SK, partner=CZ, product=1004, flow=1, indicators=QUANTITY_IN_100KG, time=2000."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, reporter=SK, partner=CZ, product=1005, flow=1, indicators=QUANTITY_IN_100KG, time=2000."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, reporter=SK, partner=CZ, product=1006, flow=1, indicators=QUANTITY_IN_100KG, time=2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Součet dovozcem vykázané čisté hmotnosti šesti samostatných obilných kategorií, s publikovanými zástupnými hodnotami z celní rešerše. Součet v roce 2000 je 30.144 tisíc tun a násobí se společným koeficientem 0.571045.",
+        "assumptions": [
+          "Propojená herní jednotka používá obilný tok jako zástupný ukazatel celého obchodu s jídlem.",
+          "Rozpětí zahrnuje rozdíly v dobových ročních tocích a převodním koeficientu."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 4.377,
+          "upper": 87.98
+        }
+      },
+      "notes": "Agregovaný obilný proxy tok v historickém směru CZE → SVK."
+    },
+    {
+      "id": "food-unit-svk-cze-goods-trade-annual-2000",
+      "record_set": "food-unit-svk-cze-goods-trade-annual",
+      "subject": {
+        "kind": "route",
+        "id": "SVK-CZE-goods",
+        "source_label": "Česko a Slovensko – obchodní směr",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.trade.annual",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 25.039,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, reporter=CZ, partner=SK, product=1001, flow=1, indicators=QUANTITY_IN_100KG, time=2000."
+        },
+        {
+          "source_id": "eurostat-comext-trade-definition",
+          "locator": "Oddíl 3.4, obchodní hodnota, čistá hmotnost, země původu u dovozu a země určení u vývozu."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, reporter=CZ, partner=SK, product=1002, flow=1, indicators=QUANTITY_IN_100KG, time=2000."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, reporter=CZ, partner=SK, product=1003, flow=1, indicators=QUANTITY_IN_100KG, time=2000."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, reporter=CZ, partner=SK, product=1004, flow=1, indicators=QUANTITY_IN_100KG, time=1999."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, stejné zboží 1004 a rok 2000, tok mezi pilotními zeměmi, QUANTITY_IN_100KG."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, reporter=CZ, partner=SK, product=1005, flow=1, indicators=QUANTITY_IN_100KG, time=2000."
+        },
+        {
+          "source_id": "eurostat-comext-food-corridors",
+          "locator": "DS-045409, reporter=CZ, partner=SK, product=1006, flow=1, indicators=QUANTITY_IN_100KG, time=2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Součet dovozcem vykázané čisté hmotnosti šesti samostatných obilných kategorií, s publikovanými zástupnými hodnotami z celní rešerše. Součet v roce 2000 je 43.848 tisíc tun a násobí se společným koeficientem 0.571045.",
+        "assumptions": [
+          "Propojená herní jednotka používá obilný tok jako zástupný ukazatel celého obchodu s jídlem.",
+          "Rozpětí zahrnuje rozdíly v dobových ročních tocích a převodním koeficientu."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 3.889,
+          "upper": 106.939
+        }
+      },
+      "notes": "Agregovaný obilný proxy tok v historickém směru SVK → CZE."
+    },
+    {
+      "id": "food-unit-cze-reference-price-2000",
+      "record_set": "food-unit-cze-reference-price",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.reference-price",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 0.15524,
+      "unit": "million_USD_current_per_food_unit",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-prices",
+          "locator": "Area Code 167, Item Code 15, Element Code 5532, Year 1999, Months Code 7021."
+        },
+        {
+          "source_id": "faostat-prices",
+          "locator": "Area Code 167, Item Code 15, Element Code 5532, Year 2000, Months Code 7021."
+        },
+        {
+          "source_id": "faostat-prices",
+          "locator": "Area Code 167, Item Code 15, Element Code 5532, Year 2001, Months Code 7021."
+        },
+        {
+          "source_id": "faostat-prices",
+          "locator": "Area Code 199, Item Code 15, Element Code 5532, Year 1999, Months Code 7021."
+        },
+        {
+          "source_id": "faostat-prices",
+          "locator": "Area Code 199, Item Code 15, Element Code 5532, Year 2000, Months Code 7021."
+        },
+        {
+          "source_id": "faostat-prices",
+          "locator": "Area Code 199, Item Code 15, Element Code 5532, Year 2001, Months Code 7021."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Průměr cen pšenice Česka a Slovenska v USD/t se dělí tisícem a společným koeficientem převodu z tisíců tun.",
+        "assumptions": [
+          "Cenová úroveň je aproximační, vyjadřuje referenční farmářskou cenu obilného koše."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.11446,
+          "upper": 0.21328
+        }
+      },
+      "notes": "Společná herní cena jídla založená na dobové ceně při prodeji pšenice od výrobce, se stejnou převodní jednotkou jako ostatní toky."
+    },
+    {
+      "id": "food-unit-cz-10-pilot-monthly-demand-2000",
+      "record_set": "food-unit-cz-10-pilot-monthly-demand",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.pilot.monthly-demand",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 31.429,
+      "unit": "food_unit_per_month",
+      "citations": [
+        {
+          "source_id": "world2000-food-population",
+          "locator": "countries[id=CZE], součet regions[].population a příslušné obyvatelstvo regionu."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Česká roční potravinová energie se rozdělí podle podílu regionu na výchozím počtu obyvatel a dělí se 12.",
+        "assumptions": [
+          "Předpokládá se shodná průměrná potravinová energie na osobu v českých krajích."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 28.286,
+          "upper": 34.572
+        }
+      },
+      "notes": "Regionální příjem energie odvozený z národní nabídky potravin."
+    },
+    {
+      "id": "food-unit-cz-10-pilot-annual-harvest-2000",
+      "record_set": "food-unit-cz-10-pilot-annual-harvest",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.pilot.annual-harvest",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 24.207,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5511 (Production), Year 2000."
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ01, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ02, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ03, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ04, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ05, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ06, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ07, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ08, time=2000"
+        },
+        {
+          "source_id": "eurostat-national-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ, time=2000"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Národní proxy výroby je rozdělena podle podílu kraje na sklizni obilovin Eurostatu (0.6554%).",
+        "assumptions": [
+          "Podíl obilovin aproximuje regionální rozložení celkové výroby."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 20.551,
+          "upper": 29.85
+        }
+      },
+      "notes": "Souhrnný roční přítok tuzemského jídla ve scénářové sklizni."
+    },
+    {
+      "id": "food-unit-cz-10-pilot-opening-stock-2000",
+      "record_set": "food-unit-cz-10-pilot-opening-stock",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.pilot.opening-stock",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 170.068,
+      "unit": "food_unit",
+      "citations": [
+        {
+          "source_id": "world2000-food-population",
+          "locator": "countries[id=CZE], součet regions[].population a příslušné obyvatelstvo regionu."
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ01, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ02, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ03, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ04, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ05, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ06, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ07, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ08, time=2000"
+        },
+        {
+          "source_id": "eurostat-national-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ, time=2000"
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "mze-green-2002",
+          "locator": "List a3.1-01ob, tabulka A3.1/01 | řádek 3, buňka E3, 1999/00."
+        },
+        {
+          "source_id": "mze-green-2002",
+          "locator": "List a3.1-01ob, tabulka A3.1/01 | řádek 14, buňka E14, 1999/00."
+        },
+        {
+          "source_id": "mze-green-2002",
+          "locator": "List a3.1-01ob, tabulka A3.1/01 | řádek 4, buňka E4, 1999/00."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Národní lednový odhad se rozdělí průměrem podílu kraje na populaci (11.4284%) a podílu na sklizni (0.6554%).",
+        "assumptions": [
+          "Zásoby se vytvářejí jak v místech spotřeby, tak v okolí výroby. Skutečné rozmístění skladů tím není měřeno."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 107.72,
+          "upper": 262.973
+        }
+      },
+      "notes": "Výchozí regionální podíl odhadované české lednové zásoby."
+    },
+    {
+      "id": "food-unit-cz-20-pilot-monthly-demand-2000",
+      "record_set": "food-unit-cz-20-pilot-monthly-demand",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.pilot.monthly-demand",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 30.143,
+      "unit": "food_unit_per_month",
+      "citations": [
+        {
+          "source_id": "world2000-food-population",
+          "locator": "countries[id=CZE], součet regions[].population a příslušné obyvatelstvo regionu."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Česká roční potravinová energie se rozdělí podle podílu regionu na výchozím počtu obyvatel a dělí se 12.",
+        "assumptions": [
+          "Předpokládá se shodná průměrná potravinová energie na osobu v českých krajích."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 27.129,
+          "upper": 33.157
+        }
+      },
+      "notes": "Regionální příjem energie odvozený z národní nabídky potravin."
+    },
+    {
+      "id": "food-unit-cz-20-pilot-annual-harvest-2000",
+      "record_set": "food-unit-cz-20-pilot-annual-harvest",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.pilot.annual-harvest",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 715.046,
+      "unit": "food_unit_per_year",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5511 (Production), Year 2000."
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ02, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ01, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ03, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ04, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ05, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ06, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ07, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ08, time=2000"
+        },
+        {
+          "source_id": "eurostat-national-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ, time=2000"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Národní proxy výroby je rozdělena podle podílu kraje na sklizni obilovin Eurostatu (19.3595%).",
+        "assumptions": [
+          "Podíl obilovin aproximuje regionální rozložení celkové výroby."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 607.067,
+          "upper": 881.751
+        }
+      },
+      "notes": "Souhrnný roční přítok tuzemského jídla ve scénářové sklizni."
+    },
+    {
+      "id": "food-unit-cz-20-pilot-opening-stock-2000",
+      "record_set": "food-unit-cz-20-pilot-opening-stock",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.pilot.opening-stock",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 426.727,
+      "unit": "food_unit",
+      "citations": [
+        {
+          "source_id": "world2000-food-population",
+          "locator": "countries[id=CZE], součet regions[].population a příslušné obyvatelstvo regionu."
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ02, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ01, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ03, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ04, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ05, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ06, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ07, time=2000"
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ08, time=2000"
+        },
+        {
+          "source_id": "eurostat-national-crops",
+          "locator": "freq=A, crops=C0000, strucpro=HPRD_HUMD_EU_THS_T, geo=CZ, time=2000"
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "mze-green-2002",
+          "locator": "List a3.1-01ob, tabulka A3.1/01 | řádek 3, buňka E3, 1999/00."
+        },
+        {
+          "source_id": "mze-green-2002",
+          "locator": "List a3.1-01ob, tabulka A3.1/01 | řádek 14, buňka E14, 1999/00."
+        },
+        {
+          "source_id": "mze-green-2002",
+          "locator": "List a3.1-01ob, tabulka A3.1/01 | řádek 4, buňka E4, 1999/00."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Národní lednový odhad se rozdělí průměrem podílu kraje na populaci (10.9608%) a podílu na sklizni (19.3595%).",
+        "assumptions": [
+          "Zásoby se vytvářejí jak v místech spotřeby, tak v okolí výroby. Skutečné rozmístění skladů tím není měřeno."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 270.286,
+          "upper": 659.842
+        }
+      },
+      "notes": "Výchozí regionální podíl odhadované české lednové zásoby."
+    },
+    {
+      "id": "food-unit-cz-20-cz-10-food-pilot-route-monthly-capacity-2000",
+      "record_set": "food-unit-cz-20-cz-10-food-pilot-route-monthly-capacity",
+      "subject": {
+        "kind": "route",
+        "id": "CZ-20-CZ-10-food",
+        "source_label": "Česko a Slovensko – obchodní směr",
+        "mapping": "exact"
+      },
+      "metric": "food.aggregate.pilot.route.monthly-capacity",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 29.412,
+      "unit": "food_unit_per_month",
+      "citations": [
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 167 (Czechia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2501 (Population), Element 511 (Total Population - Both sexes), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2901 (Grand Total), Element 664 (Food supply (kcal/capita/day)), Year 2000."
+        },
+        {
+          "source_id": "faostat-historic-fbs",
+          "locator": "Area 199 (Slovakia), Item 2905 (Cereals - Excluding Beer), Element 5301 (Domestic supply quantity), Year 2000."
+        },
+        {
+          "source_id": "world2000-food-population",
+          "locator": "countries[id=CZE], součet regions[].population a příslušné obyvatelstvo regionu."
+        },
+        {
+          "source_id": "eurostat-regional-crops",
+          "locator": "Eurostat apro_cpshr, CZ01 a CZ02, cereals for grain, 2000. Územní podíly jsou zdrojovou stopou domácího přepočtu."
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dobové bilance, ceny a zdrojové poznámky, včetně ročních údajů pro roky 1999–2001 tam, kde existují.",
+        "method": "Strop je průměrná měsíční potravinová poptávka Prahy snížená o jednu dvanáctinu jejího celoročního odhadu sklizně.",
+        "assumptions": [
+          "Základní kapacita vykrývá průměrný modelový místní schodek; chybí přímá dobová měření přepravy."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 22.059,
+          "upper": 36.765
+        }
+      },
+      "notes": "Návrh kapacity spoje mezi Středočeským krajem a Prahou. Během roku se skutečné dodávky řídí stavem zásob."
+    }
+  ],
+  "open_questions": [
+    "Spotřební údaje označují roční dostupnou energii. Obilné výkazy určují zástupné produkční, obchodní a zásobní součty v jedné jednotce.",
+    "Bilance v herních jednotkách zachovává strukturu hrubé obilné dostupnosti. Tato dostupnost a přepočtená lidská spotřeba mají rozdílné zdrojové vymezení.",
+    "Lednová zásoba, regionální rozdělení a kapacita spoje jsou kvalifikované odhady. Pro slovenskou integraci současně řešit souběh existujícího národního sklizňového výpadku a regionálního trhu."
+  ]
+}

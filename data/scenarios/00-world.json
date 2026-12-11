@@ -21,6 +21,16 @@
     { "countryId": "CZE", "annualSpendingMillions": 123700, "openingBeneficiaries": 1879883,
       "source": "https://data.mpsv.cz/documents/20142/372765/zprava_2004.pdf/fcd580db-692a-3d3e-5c84-29ff1233dbab#page=30" }
   ],
+  "foodMarket": {
+    "referencePriceUsd": 0.15524,
+    "regions": [
+      { "regionId": "CZ-10", "monthlyDemand": 31.429, "annualHarvest": 24.207, "harvestMonth": 8, "openingStock": 170.068 },
+      { "regionId": "CZ-20", "monthlyDemand": 30.143, "annualHarvest": 715.046, "harvestMonth": 8, "openingStock": 426.727 }
+    ],
+    "links": [
+      { "fromRegionId": "CZ-20", "toRegionId": "CZ-10", "monthlyCapacity": 29.412 }
+    ]
+  },
   "publicServices": {
     "admissionMonth": 9,
     "regions": [
