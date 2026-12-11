@@ -271,7 +271,9 @@ public static class ScenarioLoader
             : baseline.Date < start && assembly.ConveningSource is null);
         if ((country.ElectionLaw is null && (string.IsNullOrWhiteSpace(assembly.Chamber) || assembly.Results is { Count: > 0 })) ||
             assembly.Parties is not { Count: > 0 } ||
-            assembly.Parties.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || string.IsNullOrWhiteSpace(pair.Value?.Name)) ||
+            assembly.Parties.Any(pair => string.IsNullOrWhiteSpace(pair.Key) || string.IsNullOrWhiteSpace(pair.Value?.Name) ||
+                pair.Value.Platform is { } platform && (pair.Value.Unaffiliated || platform.From == default || platform.Until <= platform.From ||
+                    !InScoreRange(platform.EconomicFreedom) || !InScoreRange(platform.SocialProgress))) ||
             !validOpeningDate || !ValidAssemblyBaseline(assembly.Opening, assembly.Parties) ||
             assembly.Results is null || assembly.Results.Any(pair => pair.Value is not { } result ||
                 pair.Key != result.Date.Year || result.Date < start || result.Date <= convening ||
@@ -282,6 +284,8 @@ public static class ScenarioLoader
         ValidateEarlyElectionMotions(country, assembly, start);
         ParliamentaryEventsData.Validate(country, assembly, start);
     }
+
+    private static bool InScoreRange(double value) => value is >= 0 and <= 100;
 
     private static void ValidateEarlyElectionMotions(CountryDefinition country, AssemblyDefinition assembly, DateOnly start)
     {

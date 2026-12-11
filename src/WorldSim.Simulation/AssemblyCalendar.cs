@@ -236,11 +236,11 @@ internal static class AssemblyCalendar
             return historical.ToArray();
         }
 
-        var leadPlatform = PartyPlatform.ForFamily(profile.Parties[lead].Family);
+        var leadPlatform = PartyPlatform.ForParty(profile.Parties[lead], assembly.Election);
         var seatCount = assembly.Seats[lead];
         List<string> cabinet = [lead];
         foreach (var partner in ranked.Skip(1)
-            .OrderBy(id => leadPlatform.DistanceFrom(PartyPlatform.ForFamily(profile.Parties[id].Family))
+            .OrderBy(id => leadPlatform.DistanceFrom(PartyPlatform.ForParty(profile.Parties[id], assembly.Election))
                 - (assembly.Cabinet?.Contains(id, StringComparer.Ordinal) == true ? 8 : 0)))
         {
             cabinet.Add(partner);

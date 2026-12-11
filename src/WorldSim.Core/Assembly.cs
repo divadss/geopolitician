@@ -7,7 +7,8 @@ public sealed record AssemblyDefinition(IReadOnlyDictionary<string, AssemblyPart
     IReadOnlyList<ChamberTransition>? ChamberTransitions = null, ConstituencyRule? Constituencies = null,
     IReadOnlyList<ConfidenceWithdrawal>? ConfidenceWithdrawals = null);
 
-public sealed record AssemblyParty(string Name, int? Family = null, bool Unaffiliated = false);
+public sealed record AssemblyParty(string Name, int? Family = null, bool Unaffiliated = false,
+    PartyPlatformPeriod? Platform = null);
 
 public sealed record AssemblyBaseline(DateOnly Date, int Size, IReadOnlyDictionary<string, int> Seats,
     IReadOnlyList<string>? Cabinet = null, DateOnly? Appointed = null, bool Estimated = false, string? Source = null,

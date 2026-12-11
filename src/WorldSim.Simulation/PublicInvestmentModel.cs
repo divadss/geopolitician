@@ -90,7 +90,7 @@ internal sealed class PublicInvestmentModel
             var canSpend = government.Institutions?.HasState != false && government.Institutions?.UsesMoney != false;
             var budget = government.Budget;
             var axes = government.Institutions?.Practice.Axes ?? InstitutionProfiles.Opening(_countries[country]).Practice.Axes;
-            var marketPreference = (PartyPlatform.ForGovernment(_countries[country], government)?.EconomicFreedom ?? axes.MarketCoordination) / 100;
+            var marketPreference = (PartyPlatform.ForGovernment(_countries[country], government, month)?.EconomicFreedom ?? axes.MarketCoordination) / 100;
             var servicePriority = 1.25 - 0.5 * marketPreference;
             var transportPriority = 0.75 + 0.5 * marketPreference;
             var governmentShare = _definition.RevenueShare * (1 - 0.5 * marketPreference);

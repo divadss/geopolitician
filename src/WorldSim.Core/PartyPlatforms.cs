@@ -1,8 +1,10 @@
 namespace WorldSim.Core;
 
+public sealed record PartyPlatformPeriod(DateOnly From, DateOnly Until, double EconomicFreedom, double SocialProgress);
+
 public readonly record struct PartyPlatform(double EconomicFreedom, double SocialProgress)
 {
-    public static PartyPlatform? ForGovernment(CountryDefinition country, CountryState government)
+    public static PartyPlatform? ForGovernment(CountryDefinition country, CountryState government, DateOnly date)
     {
         if (country.Assembly?.Parties is not { } parties) return null;
         if (government.Assembly is { Cabinet.Count: > 0 } assembly)
@@ -13,7 +15,7 @@ public readonly record struct PartyPlatform(double EconomicFreedom, double Socia
             {
                 if (!parties.TryGetValue(id, out var party)) continue;
                 var weight = Math.Max(1, assembly.Seats.GetValueOrDefault(id));
-                var platform = ForFamily(party.Family);
+                var platform = ForParty(party, date);
                 seats += weight;
                 economics += weight * platform.EconomicFreedom;
                 social += weight * platform.SocialProgress;
@@ -23,10 +25,15 @@ public readonly record struct PartyPlatform(double EconomicFreedom, double Socia
 
         var affiliation = government.ParliamentaryOffices?.HeadOfGovernment.Affiliation;
         var governingParty = affiliation is null ? null : parties.Values.FirstOrDefault(party => party.Name == affiliation);
-        if (governingParty is not null) return ForFamily(governingParty.Family);
+        if (governingParty is not null) return ForParty(governingParty, date);
         var incumbent = government.ExecutiveCycle?.Officeholder.PartyId;
-        return incumbent is not null && parties.TryGetValue(incumbent, out var officeParty) ? ForFamily(officeParty.Family) : null;
+        return incumbent is not null && parties.TryGetValue(incumbent, out var officeParty) ? ForParty(officeParty, date) : null;
     }
+
+    public static PartyPlatform ForParty(AssemblyParty party, DateOnly date) =>
+        party.Platform is { } platform && date >= platform.From && date < platform.Until
+            ? new(platform.EconomicFreedom, platform.SocialProgress)
+            : ForFamily(party.Family);
 
     public static PartyPlatform ForFamily(int? family) => family switch
     {

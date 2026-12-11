@@ -42,14 +42,14 @@ internal static class InstitutionViews
     }
 
     public static InstitutionView Describe(CountryDefinition country, CountryState state, InstitutionalProfile opening,
-        InstitutionState? current)
+        InstitutionState? current, DateOnly date)
     {
         var government = state.Assembly?.Cabinet ?? [];
         var groups = country.Assembly?.Parties;
         var parties = groups is null ? [] : government.Where(groups.ContainsKey).Select(id =>
         {
             var group = groups[id];
-            var (market, social) = PartyPlatform.ForFamily(group.Family);
+            var (market, social) = PartyPlatform.ForParty(group, date);
             return new PoliticalProgramView(PoliticalViews.PartyLabel(group.Name), market, social);
         }).ToArray();
         var total = government.Sum(id => state.Assembly?.Seats.GetValueOrDefault(id) ?? 0);
@@ -57,7 +57,7 @@ internal static class InstitutionViews
         if (government.Count > 1 && groups is not null && total > 0)
         {
             var goals = government.Select(id => (Seats: state.Assembly!.Seats.GetValueOrDefault(id),
-                Platform: PartyPlatform.ForFamily(groups[id].Family))).ToArray();
+                Platform: PartyPlatform.ForParty(groups[id], date))).ToArray();
             compromise = new(goals.Sum(goal => goal.Seats * goal.Platform.EconomicFreedom) / total,
                 goals.Sum(goal => goal.Seats * goal.Platform.SocialProgress) / total);
         }
