@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-military-bases",
+  "batch_id": "european-neutrality-constitutional-basing-rules-at-2000",
+  "state": "ready",
+  "summary": "Dobová ústavní pravidla k zahraničním základnám a vojenské přítomnosti v Rakousku, na Maltě a v Moldavsku.",
+  "sources": [
+    {
+      "id": "aut-neutrality-original",
+      "publisher": "Republik Österreich, Bundesgesetzblatt",
+      "title": "Bundesverfassungsgesetz vom 26. Oktober 1955 über die Neutralität Österreichs",
+      "url": "https://www.ris.bka.gv.at/Dokumente/BgblPdf/1955_211_0/1955_211_0.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "BGBl. Nr. 211/1955, Stammfassung.",
+      "published_on": "1955-11-04"
+    },
+    {
+      "id": "aut-neutrality-article-1-ris",
+      "publisher": "Republik Österreich, Rechtsinformationssystem des Bundes",
+      "title": "Neutralitätsgesetz, Art. 1, Bundesrecht konsolidiert",
+      "url": "https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10000267&Artikel=1",
+      "accessed_on": "2026-12-11",
+      "edition": "Čl. I, účinné znění od 5. listopadu 1955."
+    },
+    {
+      "id": "mlt-constitution",
+      "publisher": "Republic of Malta, Legislation Malta",
+      "title": "Constitution of Malta",
+      "url": "https://legislation.mt/eli/const/eng",
+      "accessed_on": "2026-12-11",
+      "edition": "Oficiální konsolidace s vyznačením novely IV.1987.2 u čl. 1."
+    },
+    {
+      "id": "mda-constitution-court",
+      "publisher": "Constitutional Court of the Republic of Moldova",
+      "title": "Constitution of the Republic of Moldova, English text",
+      "url": "https://constcourt.md/public/files/file/Actele%20Curtii/acte_en/MDA_Constitution_EN.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "Anglické konsolidované znění s přechodnými ustanoveními."
+    }
+  ],
+  "records": [
+    {
+      "id": "aut-neutrality-effective",
+      "record_set": "aut-neutrality",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Österreich",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.neutrality-law-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1955-11-05",
+        "end": "1955-11-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1955-11-05",
+      "citations": [
+        {
+          "source_id": "aut-neutrality-original",
+          "locator": "BGBl. Nr. 211/1955, s. 1151, záhlaví vyhlášení a čl. I"
+        },
+        {
+          "source_id": "aut-neutrality-article-1-ris",
+          "locator": "Čl. I, Inkrafttretensdatum"
+        }
+      ],
+      "notes": "Rakouský právní registr uvádí účinnost od 5. listopadu 1955, den po vyhlášení. Den přijetí zákona je 26. říjen 1955."
+    },
+    {
+      "id": "aut-neutrality-rule",
+      "record_set": "aut-neutrality",
+      "subject": {
+        "kind": "government",
+        "id": "AUT",
+        "source_label": "Österreich",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-base-constitutional-prohibition",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "aut-neutrality-original",
+          "locator": "Čl. I odst. 2, BGBl. Nr. 211/1955"
+        },
+        {
+          "source_id": "aut-neutrality-article-1-ris",
+          "locator": "Čl. I odst. 2, znění účinné od 05.11.1955"
+        }
+      ],
+      "notes": "Ústavní zákon o neutralitě nepřipouští zřízení vojenských základen cizích států na rakouském území."
+    },
+    {
+      "id": "mlt-constitution-neutrality-amendment-year",
+      "record_set": "mlt-constitution-neutrality",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.neutrality-provision-amendment-year",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1987-01-01",
+        "end": "1987-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "1987",
+      "citations": [
+        {
+          "source_id": "mlt-constitution",
+          "locator": "S. 6, Chapter I, čl. 1, poznámka v levém okraji „IV.1987.2“"
+        }
+      ],
+      "notes": "Oficiální konsolidace přiřazuje změnu u čl. 1 k zákonu IV z roku 1987, čl. 2."
+    },
+    {
+      "id": "mlt-constitution-neutrality-rule",
+      "record_set": "mlt-constitution-neutrality",
+      "subject": {
+        "kind": "government",
+        "id": "MLT",
+        "source_label": "Malta",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-base-constitutional-prohibition",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "mlt-constitution",
+          "locator": "S. 6, Chapter I, čl. 1 odst. 3 písm. a) a poznámka „IV.1987.2“"
+        }
+      ],
+      "notes": "Ustanovení o neutralitě výslovně zakazuje cizí vojenské základny na maltském území. Ústava zvlášť upravuje další způsoby využití zařízení."
+    },
+    {
+      "id": "mda-constitution-neutrality-effective",
+      "record_set": "mda-constitution-neutrality",
+      "subject": {
+        "kind": "government",
+        "id": "MDA",
+        "source_label": "Republic of Moldova",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.constitution-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "1994-08-27",
+        "end": "1994-08-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1994-08-27",
+      "citations": [
+        {
+          "source_id": "mda-constitution-court",
+          "locator": "Title VII, Final and Transitory Provisions, Article I(2)"
+        }
+      ],
+      "notes": "Konsolidované znění zachovává v přechodných ustanoveních účinnost moldavské ústavy od 27. srpna 1994."
+    },
+    {
+      "id": "mda-constitution-neutrality-rule",
+      "record_set": "mda-constitution-neutrality",
+      "subject": {
+        "kind": "government",
+        "id": "MDA",
+        "source_label": "Republic of Moldova",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-troop-stationing-constitutional-prohibition",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "mda-constitution-court",
+          "locator": "Title I, čl. 11 odst. 1 a 2; Title VII, Article I(2)"
+        }
+      ],
+      "notes": "Čl. 11 vyhlašuje stálou neutralitu a nepřipouští umístění cizích vojsk na území. Záznam zachycuje normativní stav na úrovni státu."
+    }
+  ],
+  "open_questions": [
+    "Kde je přímo dostupné úplné původní vyhlášené znění maltské novely IV/1987 včetně data účinnosti?",
+    "Které další dobové národní a smluvní prameny dokládají právní rámec k výchozímu datu?"
+  ]
+}

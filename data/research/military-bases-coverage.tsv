@@ -8,7 +8,7 @@ ARG	Argentina	open	2026-12-10	-	-
 ARM	Armenia	open	2026-12-10	-	-
 ATG	Antigua and Barbuda	open	2026-12-10	-	-
 AUS	Australia	open	2026-12-10	-	-
-AUT	Austria	open	2026-12-10	-	-
+AUT	Austria	partial	2026-12-11	inbox/m4-military-bases/european-neutrality-constitutional-basing-rules-at-2000/packet.json	Doložena účinnost ústavního zákona o neutralitě a pravidlo pro cizí základny. Úplné dobové územní pokrytí otevřené.
 AZE	Azerbaijan	open	2026-12-10	-	-
 BDI	Burundi	open	2026-12-10	-	-
 BEL	Belgium	open	2026-12-10	-	-
@@ -109,14 +109,14 @@ LUX	Luxembourg	open	2026-12-10	-	-
 LVA	Latvia	open	2026-12-10	-	-
 MAR	Morocco	open	2026-12-10	-	-
 MCO	Monaco	open	2026-12-10	-	-
-MDA	Moldova	open	2026-12-10	-	-
+MDA	Moldova	partial	2026-12-11	inbox/m4-military-bases/european-neutrality-constitutional-basing-rules-at-2000/packet.json	Doloženo dobové ústavní ustanovení o cizích vojscích podle znění ústavního soudu. Úplné dobové územní pokrytí otevřené.
 MDG	Madagascar	open	2026-12-10	-	-
 MDV	Maldives	open	2026-12-10	-	-
 MEX	Mexico	open	2026-12-10	-	-
 MHL	Marshall Islands	partial	2026-12-11	inbox/m4-military-bases/pacific-free-association-defense-at-2000/packet.json	Doložena státní smluvní odpovědnost za obranu. Úplné dobové územní pokrytí otevřené.
 MKD	North Macedonia	open	2026-12-10	-	-
 MLI	Mali	open	2026-12-10	-	-
-MLT	Malta	open	2026-12-10	-	-
+MLT	Malta	partial	2026-12-11	inbox/m4-military-bases/european-neutrality-constitutional-basing-rules-at-2000/packet.json	Doloženo dobové ústavní ustanovení o cizích základnách podle úřední konsolidace. Úplné dobové územní pokrytí otevřené.
 MMR	Myanmar	open	2026-12-10	-	-
 MNE	Montenegro	open	2026-12-10	-	-
 MNG	Mongolia	open	2026-12-10	-	-
