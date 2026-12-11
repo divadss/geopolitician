@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-conflict-calibration",
+  "batch_id": "sle-reintegration-closure-and-civilian-services-2003-2004",
+  "state": "ready",
+  "summary": "Potvrzení uzavření prvního programu návratu do civilního života v Sieře Leone a dobový rozsah obnovy školství a zdravotnictví.",
+  "sources": [
+    {
+      "id": "un-sle-2004-228",
+      "publisher": "United Nations Security Council",
+      "title": "Twenty-first report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/517874/files/S_2004_228-EN.pdf?download=1",
+      "accessed_on": "2026-12-11",
+      "published_on": "2004-03-19",
+      "edition": "S/2004/228."
+    },
+    {
+      "id": "un-sle-2003-1201",
+      "publisher": "United Nations Security Council",
+      "title": "Twentieth report of the Secretary-General on the United Nations Mission in Sierra Leone",
+      "url": "https://digitallibrary.un.org/record/509814/files/S_2003_1201-EN.pdf",
+      "accessed_on": "2026-12-11",
+      "published_on": "2003-12-23",
+      "edition": "S/2003/1201."
+    }
+  ],
+  "records": [
+    {
+      "id": "sle-civilian-reintegration-closure-actual-closure",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.closed",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 16, str. 5, skutečné uzavření a střednědobé formy pomoci."
+        }
+      ],
+      "notes": "Datum skutečného uzavření prvního programu oznámené zpětně."
+    },
+    {
+      "id": "sle-civilian-reintegration-closure-actual-beneficiaries",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.medium-term-beneficiaries",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 51000,
+      "unit": "person",
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 16, str. 5, skutečné uzavření a střednědobé formy pomoci."
+        }
+      ],
+      "notes": "Souhrn osob, které čerpaly střednědobou podporu. Zahrnuje různé typy programů."
+    },
+    {
+      "id": "sle-civilian-reintegration-closure-actual-minus-forecast",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.beneficiaries-revision",
+      "period": {
+        "kind": "event",
+        "start": "2003-12-31",
+        "end": "2003-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": -1000,
+      "unit": "person",
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 16, str. 5, skutečné uzavření a střednědobé formy pomoci."
+        },
+        {
+          "source_id": "un-sle-2003-1201",
+          "locator": "Odst. 27, str. 6, předběžných 52 000 při uzavření."
+        }
+      ],
+      "notes": "Zpětně vykázaných 51 000 minus dříve předpokládaných 52 000 osob. Porovnání zaokrouhlených součtů dvou zpráv."
+    },
+    {
+      "id": "sle-civilian-reintegration-closure-remaining-cash-enrollment",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.cash-support-caseload",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-19",
+        "end": "2004-03-19",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3500,
+      "unit": "person",
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 16, str. 5, skutečné uzavření a střednědobé formy pomoci."
+        }
+      ],
+      "notes": "Přibližný počet osob určených k jednorázové podpoře. Stav plánu výplaty ke dni zprávy."
+    },
+    {
+      "id": "sle-civilian-reintegration-closure-skills-program-length",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.skills-program-duration",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-19",
+        "end": "2004-03-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6,
+      "unit": "month",
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 16, str. 5, skutečné uzavření a střednědobé formy pomoci."
+        }
+      ],
+      "notes": "Délka popsaných vzdělávacích kurzů, druh střednědobé podpory."
+    },
+    {
+      "id": "sle-civilian-reintegration-closure-demobilized-children",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.demobilized-children",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-19",
+        "end": "2004-03-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 6845,
+      "unit": "person",
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 21, str. 6, předběžné vyhodnocení UNAMSIL."
+        }
+      ],
+      "notes": "Souhrnný historický počet demobilizovaných dětí citovaný ve zprávě."
+    },
+    {
+      "id": "sle-civilian-reintegration-closure-unicef-education-children",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-reintegration.children-in-unicef-education",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-19",
+        "end": "2004-03-19",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 3000,
+      "unit": "person",
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 21, str. 6, předběžné vyhodnocení UNAMSIL."
+        }
+      ],
+      "notes": "Přibližný počet přijatých do komunitního vzdělávacího programu UNICEF."
+    },
+    {
+      "id": "sle-civilian-reintegration-closure-postwar-enrollment-growth",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-services.primary-enrollment-growth",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-19",
+        "end": "2004-03-19",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 70,
+      "unit": "percent_change",
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 34, str. 8, školy a zápis do základních škol."
+        }
+      ],
+      "notes": "Změna počtu zapsaných žáků za poslední dva školní roky podle výročního přehledu OSN."
+    },
+    {
+      "id": "sle-civilian-reintegration-closure-war-health-capacity-lower",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-services.war-health-capacity.lower",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-19",
+        "end": "2004-03-19",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 5,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 35, str. 9, odhad úrovně kapacity zdravotních služeb podle mise."
+        }
+      ],
+      "notes": "Zpráva OSN hodnotí úroveň kapacity zdravotnictví rozpětím. Datum patří zprávě. Váhy a referenční jmenovatel nejsou v odstavci vyčísleny."
+    },
+    {
+      "id": "sle-civilian-reintegration-closure-war-health-capacity-upper",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-services.war-health-capacity.upper",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-19",
+        "end": "2004-03-19",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 10,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 35, str. 9, odhad úrovně kapacity zdravotních služeb podle mise."
+        }
+      ],
+      "notes": "Zpráva OSN hodnotí úroveň kapacity zdravotnictví rozpětím. Datum patří zprávě. Váhy a referenční jmenovatel nejsou v odstavci vyčísleny."
+    },
+    {
+      "id": "sle-civilian-reintegration-closure-postwar-health-capacity-lower",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-services.postwar-health-capacity.lower",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-19",
+        "end": "2004-03-19",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 40,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 35, str. 9, odhad úrovně kapacity zdravotních služeb podle mise."
+        }
+      ],
+      "notes": "Zpráva OSN hodnotí úroveň kapacity zdravotnictví rozpětím. Datum patří zprávě. Váhy a referenční jmenovatel nejsou v odstavci vyčísleny."
+    },
+    {
+      "id": "sle-civilian-reintegration-closure-postwar-health-capacity-upper",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-services.postwar-health-capacity.upper",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-19",
+        "end": "2004-03-19",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 50,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 35, str. 9, odhad úrovně kapacity zdravotních služeb podle mise."
+        }
+      ],
+      "notes": "Zpráva OSN hodnotí úroveň kapacity zdravotnictví rozpětím. Datum patří zprávě. Váhy a referenční jmenovatel nejsou v odstavci vyčísleny."
+    },
+    {
+      "id": "sle-civilian-reintegration-closure-health-recovery-midrange",
+      "record_set": "sle-civilian-reintegration-closure",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.recovery.civilian-services.postwar-health-capacity.calibration",
+      "period": {
+        "kind": "event",
+        "start": "2004-03-19",
+        "end": "2004-03-19",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 45,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "un-sle-2004-228",
+          "locator": "Odst. 35, str. 9, odhad úrovně kapacity zdravotních služeb podle mise."
+        }
+      ],
+      "estimation": {
+        "search": "Dobová zpráva OSN vyjadřuje březnovou obnovu jen rozmezím a upozorňuje na nerovnoměrnou dostupnost.",
+        "method": "Volím střed doloženého rozpětí 40–50 %.",
+        "assumptions": [
+          "Bodová hodnota představuje hrubý střed celostátního popisu mise.",
+          "Rozložení mezi jednotlivými oblastmi zůstává různorodé."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 40,
+          "upper": 50
+        }
+      },
+      "notes": "Orientační vstup pro kalibraci obnovy celostátních civilních služeb v březnu 2004."
+    }
+  ],
+  "open_questions": [
+    "Dohledat skutečně vyplacené jednorázové příspěvky a celkové výdaje stejného programu.",
+    "Pro měření civilní obnovy prověřit, jak UNAMSIL naplnila jmenovatel kapacity zdravotní péče."
+  ]
+}
