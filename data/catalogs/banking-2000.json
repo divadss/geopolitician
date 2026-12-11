@@ -74,5 +74,42 @@
         "source": "https://www.cnb.cz/export/sites/cnb/en/about_cnb/.galleries/performance/annual_reports/download/vz_2000_en.pdf#page=24"
       }
     ]
+  },
+  {
+    "countryId": "SVK",
+    "observedOn": "1999-12-31",
+    "source": "https://nbs.sk/_img/Documents/_Publikacie/AnnualReport/ENG1999/AR1999_chap07.pdf#page=24",
+    "opening": {
+      "loans": 337234.5,
+      "nonperformingLoans": 68112.7,
+      "liquidAssets": 40573.9,
+      "otherAssets": 391955.6,
+      "deposits": 464730.2,
+      "otherFunding": 288654.8,
+      "equity": 16379.0
+    },
+    "referenceLoanRate": 0.1255,
+    "openingPortfolioRate": 0.14,
+    "referenceDepositRate": 0.0985,
+    "investmentCreditShare": 0.159,
+    "minimumCapitalRatio": 0.0378,
+    "minimumLiquidityRatio": 0.08,
+    "monthlyPrincipalShare": 0.0436,
+    "monthlyDefaultShare": 0.009,
+    "monthlyWriteOffShare": 0.01,
+    "evidence": [
+      {
+        "on": "1999-12-31",
+        "title": "Opening balance after restructuring",
+        "detail": "The NBS reported that about SKK 82.3 billion of impaired loans had been transferred from three banks under restructuring. The observed end-1999 balance already reflects the earlier transfers.",
+        "source": "https://nbs.sk/_img/Documents/_Publikacie/AnnualReport/ENG1999/AR1999_chap03.pdf#page=4"
+      },
+      {
+        "on": "2000-12-31",
+        "title": "Year-end comparison for the Slovak banking sector",
+        "detail": "Under its supervisory definition, the NBS reported SKK 847.0 billion in assets, SKK 408.2 billion in loans and SKK 88.6 billion in classified loans. This observation is a historical comparison for the simulated closing balance.",
+        "source": "https://nbs.sk/_img/Documents/_Publikacie/AnnualReport/ENG2000/AR2000_chap03.pdf#page=6"
+      }
+    ]
   }
 ]

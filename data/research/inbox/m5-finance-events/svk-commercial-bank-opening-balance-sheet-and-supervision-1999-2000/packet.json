@@ -1,0 +1,1776 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-finance-events",
+  "batch_id": "svk-commercial-bank-opening-balance-sheet-and-supervision-1999-2000",
+  "state": "ready",
+  "summary": "Slovenské obchodní banky a pobočky zahraničních bank k 31. prosinci 1999. Popsány původní výkazové položky, účetní sestavení a regulační parametry. Skutečné změny do konce roku 2000 jsou uvedeny jako srovnání.",
+  "sources": [
+    {
+      "id": "nbs-1999-appendices",
+      "publisher": "Národná banka Slovenska",
+      "title": "Annual Report 1999, Appendices",
+      "url": "https://nbs.sk/_img/Documents/_Publikacie/AnnualReport/ENG1999/AR1999_chap07.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "nbs-1999-supervision",
+      "publisher": "Národná banka Slovenska",
+      "title": "Annual Report 1999, Banking Supervision",
+      "url": "https://nbs.sk/_img/Documents/_Publikacie/AnnualReport/ENG1999/AR1999_chap03.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "nbs-1999-monetary",
+      "publisher": "Národná banka Slovenska",
+      "title": "Annual Report 1999, Report on Monetary Development",
+      "url": "https://nbs.sk/_img/Documents/_Publikacie/AnnualReport/ENG1999/AR1999_chap02.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "nbs-2000-supervision",
+      "publisher": "Národná banka Slovenska",
+      "title": "Annual Report 2000, Banking Supervision",
+      "url": "https://nbs.sk/_img/Documents/_Publikacie/AnnualReport/ENG2000/AR2000_chap03.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "world-banking-peer",
+      "publisher": "World 2000",
+      "title": "Stávající český sektorový bankovní model a jeho výchozí koeficienty",
+      "url": "https://github.com/divadss/geopolitician/blob/409f0d833285c8366dc3abc4597c52ad4afbf6a1/data/catalogs/banking-2000.json",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "svk-banking-opening-gross-assets",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.gross-assets",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 769764.0,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Total assets."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-cash-items",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.cash-items",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 15024.1,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Cash items."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-clearing-accounts",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.clearing-accounts",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2201.8,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Accounts of issuing banks and postal checking accounts."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-central-bank-reserve-accounts",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.central-bank-reserve-accounts",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 41427.6,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Money reserve accounts with the NBS."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-treasury-bills",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.treasury-bills",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 15448.0,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Treasury bills purchased."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-short-term-bills",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.short-term-bills",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7900.0,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Short-terms T/Bs purchased and other similar items."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-standard-customer-credits",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.standard-customer-credits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 217561.1,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Standard credits to customers."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-customer-claims-with-reservation",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.customer-claims-with-reservation",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 51560.7,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Standard claims with reservation (customers)."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-classified-customer-claims",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.classified-customer-claims",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 68112.7,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Classified claims (customers)."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-interest-on-classified-customer-loans",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.interest-on-classified-customer-loans",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3759.1,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek interest on non-performing loans."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-substandard-claims",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.substandard-claims",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 11188.4,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Sub-standard claims."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-doubtful-claims",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.doubtful-claims",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8459.7,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Doubtful and controversial debts."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-loss-claims",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.loss-claims",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 48464.6,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Loss-making debts."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-commercial-claims",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.commercial-claims",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12503.4,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Credits for commercial claims."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-short-term-standard-credit",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.short-term-standard-credit",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 60890.2,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Short-term credits."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-medium-term-standard-credit",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.medium-term-standard-credit",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 107952.6,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Medium-term credits."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-long-term-standard-credit",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.long-term-standard-credit",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 36214.9,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999. Řádek Long-term credits."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-gross-liabilities-and-equity",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.gross-liabilities-and-equity",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 769764.0,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Total liabilities."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-customer-current-accounts",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.customer-current-accounts",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 96169.9,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Current accounts of customers."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-customer-time-deposits",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.customer-time-deposits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 209939.7,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Time deposits of customers."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-customer-savings-deposits",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.customer-savings-deposits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 158620.6,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Savings deposits."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-share-capital",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.share-capital",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 48241.8,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Share capital."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-funds-from-profits",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.funds-from-profits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12877.6,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Funds allocated from profits."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-share-premium",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.share-premium",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 947.3,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Share premium funds."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-other-capital-funds",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.other-capital-funds",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3201.5,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Other capital funds."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-valuation-of-property-shares",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.valuation-of-property-shares",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 283.7,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Gains / losses from valuation of property shares."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-share-capital-revaluation",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.share-capital-revaluation",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 599.2,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Gains / losses from revaluation of share capital."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-retained-earnings",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.retained-earnings",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5307.7,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Retained earnings from previous years (+)."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-accumulated-past-losses",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.accumulated-past-losses",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": -25558.1,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Accumulated losses from previous years (-)."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-current-period-profit-loss",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.current-period-profit-loss",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": -29521.7,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Profit and loss account (+, -)."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-profit-or-loss-pending-approval",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.profit-or-loss-pending-approval",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 0.0,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Profit or loss in process of approval (+, -)."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-reserves",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.opening.reserves",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 47170.6,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999. Řádek Reserves."
+        }
+      ],
+      "notes": "Původní publikovaná hodnota v desetinkách milionu Sk z prosincového výkazu obchodních bank a poboček."
+    },
+    {
+      "id": "svk-banking-opening-opening-loans",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.opening.loans",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 337234.5,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999."
+        }
+      ],
+      "notes": "Součet standardních úvěrů klientům, standardních pohledávek s výhradou a klasifikovaných klientských pohledávek."
+    },
+    {
+      "id": "svk-banking-opening-opening-npl",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.opening.nonperforming-loans",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 68112.7,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena rozvaha obchodních bank NBS, dohledová metodika a roční srovnání.",
+        "method": "Herní aproximace nesplácených úvěrů sčítá podstandardní, pochybné a ztrátové klientské pohledávky.",
+        "assumptions": [
+          "Dolní hranice odpočítává dlužné úroky. Širší obezřetnostní součty NBS mají jiné pokrytí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 64353.6,
+          "upper": 68112.7
+        }
+      },
+      "notes": "Prosincová skupina klasifikovaných klientských pohledávek bez samostatné skupiny standardních pohledávek s výhradou."
+    },
+    {
+      "id": "svk-banking-opening-opening-liquid",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.opening.liquid-assets",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 40573.9,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena rozvaha obchodních bank NBS, dohledová metodika a roční srovnání.",
+        "method": "K užší likviditě přiřaď čtyři vybrané snadno dostupné skupiny aktiv z prosincové rozvahy.",
+        "assumptions": [
+          "Rozpětí mění zacházení se zúčtováním a rezervními účty. Jednotlivé smluvní splatnosti v souhrnné tabulce nejsou."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 38372.1,
+          "upper": 82001.5
+        }
+      },
+      "notes": "Součet hotovostních položek, zúčtovacích účtů a dvou skupin krátkých poukázek. Povinné rezervní účty jsou zahrnuté do ostatních aktiv."
+    },
+    {
+      "id": "svk-banking-opening-opening-other-assets",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.opening.other-assets",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 391955.6,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999."
+        }
+      ],
+      "notes": "Rozdíl mezi publikovanými celkovými aktivy a herními úvěry a likviditou. Zachovává účetní rozsah původní historické tabulky."
+    },
+    {
+      "id": "svk-banking-opening-opening-deposits",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.opening.deposits",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 464730.2,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999."
+        }
+      ],
+      "notes": "Součet běžných, termínovaných a spořicích klientských vkladů. Klientské úvěry bankám, mezibankovní a veřejné položky zůstávají v ostatním financování."
+    },
+    {
+      "id": "svk-banking-opening-opening-equity",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.opening.book-equity",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 16379.0,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999."
+        },
+        {
+          "source_id": "nbs-2000-supervision",
+          "locator": "S. 75 / PDF s. 6, Slovak banking sector performance, tabulka statků v tisících Sk."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena rozvaha obchodních bank NBS, dohledová metodika a roční srovnání.",
+        "method": "Sčítá základní kapitál, fondy ze zisku, emisní ážio, ostatní kapitálové fondy, přecenění a vykázané výsledky minulých a běžného období.",
+        "assumptions": [
+          "Rozpětí zohledňuje klasifikaci přecenění a stálého financování zahraničních poboček. Obecné rezervy 47 170,6 mil. Sk jsou mimo základ."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 15379.0,
+          "upper": 20974.0
+        }
+      },
+      "notes": "Odvozený účetní kapitál ze zveřejněných kapitálových a výsledkových řádků. Regulátor pro kapitálovou přiměřenost používá jiný základ."
+    },
+    {
+      "id": "svk-banking-opening-opening-other-funding",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.opening.other-funding",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 288654.8,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999."
+        }
+      ],
+      "notes": "Rozdíl mezi publikovanými pasivy včetně kapitálu a herními klientskými vklady a kapitálem. Zahrnuje existující ostatní zdroje, rezervy a mezibankovní úvěry."
+    },
+    {
+      "id": "svk-banking-opening-loan-rate-new",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.opening.loan-rate-new",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-01",
+        "end": "1999-12-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12.55,
+      "unit": "percent_per_year",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 139 / PDF s. 20, Average Lending Rates of Commercial Banks, NEW LOANS IN TOTAL, prosinec 1999."
+        }
+      ],
+      "notes": "Roční sazba publikovaná za měsíc prosinec."
+    },
+    {
+      "id": "svk-banking-opening-loan-rate-portfolio",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.opening.loan-rate-portfolio",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-01",
+        "end": "1999-12-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 14.0,
+      "unit": "percent_per_year",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 139 / PDF s. 20, Average Lending Rates of Commercial Banks, TOTAL VOLUME OF LOANS, prosinec 1999."
+        }
+      ],
+      "notes": "Roční sazba publikovaná za měsíc prosinec."
+    },
+    {
+      "id": "svk-banking-opening-deposit-rate",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.opening.deposit-rate",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-01",
+        "end": "1999-12-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 9.85,
+      "unit": "percent_per_year",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 142 / PDF s. 23, Average Monthly Deposit Rates - Total Deposits, Total, prosinec 1999."
+        }
+      ],
+      "notes": "Roční sazba publikovaná za měsíc prosinec."
+    },
+    {
+      "id": "svk-banking-opening-investment-credit-share",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.parameter.investment-credit-share",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 0.159,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 138 / PDF s. 19, Total Volume of Loans, úvěry podle účelu, Investment, prosinec 1999."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena rozvaha obchodních bank NBS, dohledová metodika a roční srovnání.",
+        "method": "Prosincový podíl investičních úvěrů 15,9 % v členění podle účelu slouží jako proxy financování investic.",
+        "assumptions": [
+          "Účel existujících úvěrů je přibližný obraz úvěrového financování nové investice."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.1,
+          "upper": 0.3
+        }
+      },
+      "notes": "Podíl investic, pro který model poptává úvěr."
+    },
+    {
+      "id": "svk-banking-opening-minimum-capital-ratio",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.parameter.minimum-capital-ratio",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 0.0378,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999."
+        },
+        {
+          "source_id": "nbs-1999-supervision",
+          "locator": "S. 78–79, 3.1 Capital Adequacy a 3.3 Liquidity."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena rozvaha obchodních bank NBS, dohledová metodika a roční srovnání.",
+        "method": "Dobové minimum 8 % rizikově vážených aktiv 363,7 mld. Sk se přepočte na publikační bázi celkových aktiv 769,764 mld. Sk.",
+        "assumptions": [
+          "Poměr rizikově vážených a všech aktiv je fixní zhruba na úrovni při startu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0.03,
+          "upper": 0.05
+        }
+      },
+      "notes": "Modelový kapitálový práh vztažený k celým aktivům."
+    },
+    {
+      "id": "svk-banking-opening-minimum-liquidity-ratio",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.parameter.minimum-liquidity-ratio",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 0.08,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "nbs-1999-monetary",
+          "locator": "S. 61 / PDF s. 42, poměr povinných rezerv snížen z 9 na 8 % v roce 1999."
+        },
+        {
+          "source_id": "nbs-1999-supervision",
+          "locator": "S. 78–79, 3.1 Capital Adequacy a 3.3 Liquidity."
+        },
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 144 / PDF s. 25, Liabilities of Commercial Banks, prosinec 1999."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena rozvaha obchodních bank NBS, dohledová metodika a roční srovnání.",
+        "method": "Hodnota 8 % přebírá číselný řád dobového poměru povinných rezerv jako měřítko bezpečné likvidity modelu.",
+        "assumptions": [
+          "Dobový dohled samostatně požadoval nejméně stoprocentní poměr aktiv a závazků splatných do měsíce. Model používá jiný jmenovatel."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.05,
+          "upper": 0.12
+        }
+      },
+      "notes": "Modelový ukazatel likvidních aktiv proti všem klientským vkladům."
+    },
+    {
+      "id": "svk-banking-opening-monthly-principal-share",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.parameter.monthly-principal-share",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 0.0436,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena rozvaha obchodních bank NBS, dohledová metodika a roční srovnání.",
+        "method": "Prosincový stav standardních úvěrů se rozdělí na krátkodobé a obchodní, střednědobé a dlouhodobé úvěry. Pro každou skupinu se použije rovnoměrné splacení za 12, 36 nebo 96 měsíců.",
+        "assumptions": [
+          "Dobové hrubé měsíční inkaso jistiny je otevřené. Zvolený průměr převádí skupiny podle splatnosti na modelové inkaso."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.025,
+          "upper": 0.075
+        }
+      },
+      "notes": "Měsíční splatnost portfolia pro herní model."
+    },
+    {
+      "id": "svk-banking-opening-monthly-default-share",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.parameter.monthly-default-share",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 0.009,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999."
+        },
+        {
+          "source_id": "nbs-1999-supervision",
+          "locator": "S. 78–79, 3.1 Capital Adequacy a 3.3 Liquidity."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena rozvaha obchodních bank NBS, dohledová metodika a roční srovnání.",
+        "method": "Nárůst klasifikovaných klientských pohledávek od ledna do listopadu 1999 se rozpočítá po měsících a vztáhne k obvyklé velikosti standardních pohledávek v témže období.",
+        "assumptions": [
+          "Čistá změna třídy zohledňuje i překlasifikování. Prosincový jednorázový převod špatných úvěrů je vynechaný."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.004,
+          "upper": 0.017
+        }
+      },
+      "notes": "Hrubý odhad měsíčního zhoršování kvality portfolia při začátku scénáře."
+    },
+    {
+      "id": "svk-banking-opening-monthly-write-off-share",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.pilot.parameter.monthly-write-off-share",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 0.01,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "nbs-1999-appendices",
+          "locator": "S. 143 / PDF s. 24, Assets of Commercial Banks, prosinec 1999."
+        },
+        {
+          "source_id": "world-banking-peer",
+          "locator": "CZE, monthlyWriteOffShare jako regionální referenční součinitel."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena rozvaha obchodních bank NBS, dohledová metodika a roční srovnání.",
+        "method": "Použit výchozí český sektorový předpoklad jedno procento nespláceného portfolia za měsíc.",
+        "assumptions": [
+          "Zahrnuté historické přeúčtování úvěrů mezi bankami a konsolidační agenturou má jiný účel a do pravidelného odpisu nevstupuje."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.003,
+          "upper": 0.025
+        }
+      },
+      "notes": "Měsíční ustálená ztráta z nesplácených úvěrů pro pilot."
+    },
+    {
+      "id": "svk-banking-opening-regulatory-capital-1999",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.regulatory-capital",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 19400,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-supervision",
+          "locator": "S. 78–79, 3.1 Capital Adequacy a 3.3 Liquidity."
+        }
+      ],
+      "notes": "Regulatorní kapitál je zde samostatný dobový dohledový údaj zaokrouhlený NBS na stovky milionů Sk."
+    },
+    {
+      "id": "svk-banking-opening-risk-weighted-assets-1999",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.source.risk-weighted-assets",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 363700.0,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-supervision",
+          "locator": "S. 78–79, 3.1 Capital Adequacy a 3.3 Liquidity."
+        }
+      ],
+      "notes": "Rizikově vážená aktiva na bázi dohledové metodiky. Slouží pro převod modelového kapitálového poměru."
+    },
+    {
+      "id": "svk-banking-opening-comparison-gross-assets-1999",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.comparison.gross-assets",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 769764.045,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-2000-supervision",
+          "locator": "S. 75 / PDF s. 6, Slovak banking sector performance, tabulka statků v tisících Sk."
+        }
+      ],
+      "notes": "Původní obezřetnostní srovnávací řada. Širší kategorie úvěrů a jejich klasifikace mají odlišný rozsah od herní rozvahy."
+    },
+    {
+      "id": "svk-banking-opening-comparison-gross-assets-2000",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.comparison.gross-assets",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 846954.662,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-2000-supervision",
+          "locator": "S. 75 / PDF s. 6, Slovak banking sector performance, tabulka statků v tisících Sk."
+        }
+      ],
+      "notes": "Původní obezřetnostní srovnávací řada. Širší kategorie úvěrů a jejich klasifikace mají odlišný rozsah od herní rozvahy."
+    },
+    {
+      "id": "svk-banking-opening-comparison-broad-loans-1999",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.comparison.broad-loans",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 411357.286,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-2000-supervision",
+          "locator": "S. 75 / PDF s. 6, Slovak banking sector performance, tabulka statků v tisících Sk."
+        }
+      ],
+      "notes": "Původní obezřetnostní srovnávací řada. Širší kategorie úvěrů a jejich klasifikace mají odlišný rozsah od herní rozvahy."
+    },
+    {
+      "id": "svk-banking-opening-comparison-broad-loans-2000",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.comparison.broad-loans",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 408229.708,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-2000-supervision",
+          "locator": "S. 75 / PDF s. 6, Slovak banking sector performance, tabulka statků v tisících Sk."
+        }
+      ],
+      "notes": "Původní obezřetnostní srovnávací řada. Širší kategorie úvěrů a jejich klasifikace mají odlišný rozsah od herní rozvahy."
+    },
+    {
+      "id": "svk-banking-opening-comparison-broad-classified-loans-1999",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.comparison.broad-classified-loans",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 119271.144,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-2000-supervision",
+          "locator": "S. 75 / PDF s. 6, Slovak banking sector performance, tabulka statků v tisících Sk."
+        }
+      ],
+      "notes": "Původní obezřetnostní srovnávací řada. Širší kategorie úvěrů a jejich klasifikace mají odlišný rozsah od herní rozvahy."
+    },
+    {
+      "id": "svk-banking-opening-comparison-broad-classified-loans-2000",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.comparison.broad-classified-loans",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 88573.806,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-2000-supervision",
+          "locator": "S. 75 / PDF s. 6, Slovak banking sector performance, tabulka statků v tisících Sk."
+        }
+      ],
+      "notes": "Původní obezřetnostní srovnávací řada. Širší kategorie úvěrů a jejich klasifikace mají odlišný rozsah od herní rozvahy."
+    },
+    {
+      "id": "svk-banking-opening-comparison-regulatory-capital-adequacy-1999",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.comparison.regulatory-capital-adequacy",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 5.34,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nbs-2000-supervision",
+          "locator": "S. 75 / PDF s. 6, Slovak banking sector performance, tabulka statků v tisících Sk."
+        }
+      ],
+      "notes": "Původní obezřetnostní srovnávací řada. Širší kategorie úvěrů a jejich klasifikace mají odlišný rozsah od herní rozvahy."
+    },
+    {
+      "id": "svk-banking-opening-comparison-regulatory-capital-adequacy-2000",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.comparison.regulatory-capital-adequacy",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-12-31",
+        "end": "2000-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 2.44,
+      "unit": "percent",
+      "citations": [
+        {
+          "source_id": "nbs-2000-supervision",
+          "locator": "S. 75 / PDF s. 6, Slovak banking sector performance, tabulka statků v tisících Sk."
+        }
+      ],
+      "notes": "Původní obezřetnostní srovnávací řada. Širší kategorie úvěrů a jejich klasifikace mají odlišný rozsah od herní rozvahy."
+    },
+    {
+      "id": "svk-banking-opening-restructuring-transfer-1999",
+      "record_set": "svk-banking-opening",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenský bankovní sektor",
+        "mapping": "exact"
+      },
+      "metric": "banking.evidence.restructuring.transferred-impaired-loans",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-31",
+        "end": "1999-12-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 82300,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nbs-1999-supervision",
+          "locator": "S. 77 / PDF s. 4, rozbor dvou fází restrukturalizace a převod špatných úvěrů."
+        }
+      ],
+      "notes": "Řádový objem již převedených špatných úvěrů z rekapitalizovaných bank. Účetní převod je zahrnut v počátečním stavu sektoru a neúčtuje se znovu."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové měsíční inkaso splátek, odpisy, transfery pohledávek a likviditu po splatnostech ve srovnatelné definici.",
+    "Doložit čisté realizované finanční a rozpočtové toky z restrukturalizace bank v průběhu roku 2000.",
+    "Rozšířit další srovnatelné národní piloty o samostatná aktiva, úvěry, vklady a účetní kapitál."
+  ]
+}
