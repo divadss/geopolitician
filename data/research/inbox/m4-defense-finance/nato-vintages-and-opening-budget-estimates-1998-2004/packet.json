@@ -1,0 +1,4724 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-defense-finance",
+  "batch_id": "nato-vintages-and-opening-budget-estimates-1998-2004",
+  "state": "ready",
+  "summary": "Dobová národní vydání NATO pro Česko, Německo a Polsko, první slovenský řádek v NATO a kvalifikované odhady chybějících pilotních rozpočtových ukazatelů.",
+  "sources": [
+    {
+      "id": "nato-release-2000",
+      "publisher": "NATO",
+      "title": "Financial and Economic Data Relating to NATO Defence",
+      "url": "https://www.nato.int/content/dam/nato/legacy-wcm/media_pdf/pdf_2000_12/20100614_p00-107e.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "2000 release, press release M-DPC-2(2000)107."
+    },
+    {
+      "id": "nato-release-2001",
+      "publisher": "NATO",
+      "title": "Financial and Economic Data Relating to NATO Defence",
+      "url": "https://www.nato.int/content/dam/nato/legacy-wcm/media_pdf/pdf_2001_12/20100614_p01-156e.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "2001 release, press release M-DPC-2(2001)156."
+    },
+    {
+      "id": "nato-russia-release-2005",
+      "publisher": "NATO",
+      "title": "NATO–Russia Compendium of Financial and Economic Data Relating to Defence",
+      "url": "https://www.nato.int/content/dam/nato/legacy-wcm/media_pdf/pdf_2005_06/20090902_p050609.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "9 June 2005, NATO/Russia unclassified."
+    },
+    {
+      "id": "sipri-milex-2025",
+      "publisher": "Stockholm International Peace Research Institute",
+      "title": "SIPRI Military Expenditure Database 1949–2025",
+      "url": "https://www.sipri.org/sites/default/files/SIPRI-Milex-data-1949-2025_v1.2.xlsx",
+      "accessed_on": "2026-12-11",
+      "edition": "2026 release, v1.2."
+    },
+    {
+      "id": "ecb-slovakia-changeover",
+      "publisher": "European Central Bank",
+      "title": "Slovakia (since 1 January 2009)",
+      "url": "https://www.ecb.europa.eu/euro/changeover/slovakia/html/index.en.html",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "pol-eli-budget-act-1998",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej",
+      "title": "Ustawa budżetowa na rok 1998",
+      "url": "https://eli.gov.pl/api/acts/DU/1998/156/text/O/D19980156.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "pol-eli-budget-act-1999",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej",
+      "title": "Ustawa budżetowa na rok 1999",
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/1999/154/text.html",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "pol-eli-budget-act-2000",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej",
+      "title": "Ustawa budżetowa na rok 2000",
+      "url": "https://eli.gov.pl/api/acts/DU/2000/85/text/O/D20000085.pdf",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "nato-release-2000-cze-1999-total",
+      "record_set": "nato-release-2000-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41167,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Czech Republic, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO."
+    },
+    {
+      "id": "nato-release-2000-cze-1999-personnel-share",
+      "record_set": "nato-release-2000-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 46.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Czech Republic, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-cze-1999-equipment-share",
+      "record_set": "nato-release-2000-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Czech Republic, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-cze-1999-infrastructure-share",
+      "record_set": "nato-release-2000-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Czech Republic, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-cze-1999-other-share",
+      "record_set": "nato-release-2000-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 29.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Czech Republic, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-cze-2000-total",
+      "record_set": "nato-release-2000-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 44022,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e."
+    },
+    {
+      "id": "nato-release-2000-cze-2000-personnel-share",
+      "record_set": "nato-release-2000-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 42.7,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-cze-2000-equipment-share",
+      "record_set": "nato-release-2000-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 21.7,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-cze-2000-infrastructure-share",
+      "record_set": "nato-release-2000-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.5,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-cze-2000-other-share",
+      "record_set": "nato-release-2000-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 31.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-deu-1999-total",
+      "record_set": "nato-release-2000-deu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59854,
+      "unit": "million_DEM_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Germany, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO."
+    },
+    {
+      "id": "nato-release-2000-deu-1999-personnel-share",
+      "record_set": "nato-release-2000-deu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Germany, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-deu-1999-equipment-share",
+      "record_set": "nato-release-2000-deu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.2,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Germany, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-deu-1999-infrastructure-share",
+      "record_set": "nato-release-2000-deu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Germany, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-deu-1999-other-share",
+      "record_set": "nato-release-2000-deu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 21.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Germany, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-deu-2000-total",
+      "record_set": "nato-release-2000-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 59617,
+      "unit": "million_DEM_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e."
+    },
+    {
+      "id": "nato-release-2000-deu-2000-personnel-share",
+      "record_set": "nato-release-2000-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 59.4,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-deu-2000-equipment-share",
+      "record_set": "nato-release-2000-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-deu-2000-infrastructure-share",
+      "record_set": "nato-release-2000-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-deu-2000-other-share",
+      "record_set": "nato-release-2000-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 21.5,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-pol-1999-total",
+      "record_set": "nato-release-2000-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12599,
+      "unit": "million_PLN_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Poland, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO."
+    },
+    {
+      "id": "nato-release-2000-pol-1999-personnel-share",
+      "record_set": "nato-release-2000-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 62.4,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Poland, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-pol-1999-equipment-share",
+      "record_set": "nato-release-2000-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Poland, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-pol-1999-infrastructure-share",
+      "record_set": "nato-release-2000-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.4,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Poland, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-pol-1999-other-share",
+      "record_set": "nato-release-2000-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Poland, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-pol-2000-total",
+      "record_set": "nato-release-2000-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14065,
+      "unit": "million_PLN_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e."
+    },
+    {
+      "id": "nato-release-2000-pol-2000-personnel-share",
+      "record_set": "nato-release-2000-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 61.5,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-pol-2000-equipment-share",
+      "record_set": "nato-release-2000-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10.7,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-pol-2000-infrastructure-share",
+      "record_set": "nato-release-2000-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2.0,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2000-pol-2000-other-share",
+      "record_set": "nato-release-2000-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 25.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2000",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-cze-1999-total",
+      "record_set": "nato-release-2001-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41057,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Czech Republic, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO."
+    },
+    {
+      "id": "nato-release-2001-cze-1999-personnel-share",
+      "record_set": "nato-release-2001-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 46.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Czech Republic, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-cze-1999-equipment-share",
+      "record_set": "nato-release-2001-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Czech Republic, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-cze-1999-infrastructure-share",
+      "record_set": "nato-release-2001-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Czech Republic, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-cze-1999-other-share",
+      "record_set": "nato-release-2001-cze-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 29.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Czech Republic, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-cze-2000-total",
+      "record_set": "nato-release-2001-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 44314,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO."
+    },
+    {
+      "id": "nato-release-2001-cze-2000-personnel-share",
+      "record_set": "nato-release-2001-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 42.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-cze-2000-equipment-share",
+      "record_set": "nato-release-2001-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22.5,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-cze-2000-infrastructure-share",
+      "record_set": "nato-release-2001-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-cze-2000-other-share",
+      "record_set": "nato-release-2001-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 31.5,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-cze-2001-total",
+      "record_set": "nato-release-2001-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 45277,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Czech Republic, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e."
+    },
+    {
+      "id": "nato-release-2001-cze-2001-personnel-share",
+      "record_set": "nato-release-2001-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 46,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Czech Republic, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-cze-2001-equipment-share",
+      "record_set": "nato-release-2001-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 20.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Czech Republic, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-cze-2001-infrastructure-share",
+      "record_set": "nato-release-2001-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.6,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Czech Republic, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-cze-2001-other-share",
+      "record_set": "nato-release-2001-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 29.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Czech Republic, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-deu-1999-total",
+      "record_set": "nato-release-2001-deu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59854,
+      "unit": "million_DEM_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Germany, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO."
+    },
+    {
+      "id": "nato-release-2001-deu-1999-personnel-share",
+      "record_set": "nato-release-2001-deu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Germany, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-deu-1999-equipment-share",
+      "record_set": "nato-release-2001-deu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.2,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Germany, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-deu-1999-infrastructure-share",
+      "record_set": "nato-release-2001-deu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Germany, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-deu-1999-other-share",
+      "record_set": "nato-release-2001-deu-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 21.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Germany, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-deu-2000-total",
+      "record_set": "nato-release-2001-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59758,
+      "unit": "million_DEM_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO."
+    },
+    {
+      "id": "nato-release-2001-deu-2000-personnel-share",
+      "record_set": "nato-release-2001-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60.7,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-deu-2000-equipment-share",
+      "record_set": "nato-release-2001-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.5,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-deu-2000-infrastructure-share",
+      "record_set": "nato-release-2001-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-deu-2000-other-share",
+      "record_set": "nato-release-2001-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 20.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-deu-2001-total",
+      "record_set": "nato-release-2001-deu-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 59858,
+      "unit": "million_DEM_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Germany, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e."
+    },
+    {
+      "id": "nato-release-2001-deu-2001-personnel-share",
+      "record_set": "nato-release-2001-deu-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 61.2,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Germany, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-deu-2001-equipment-share",
+      "record_set": "nato-release-2001-deu-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 13.0,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Germany, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-deu-2001-infrastructure-share",
+      "record_set": "nato-release-2001-deu-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4.7,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Germany, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-deu-2001-other-share",
+      "record_set": "nato-release-2001-deu-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 21.0,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Germany, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-pol-1999-total",
+      "record_set": "nato-release-2001-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12599,
+      "unit": "million_PLN_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Poland, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO."
+    },
+    {
+      "id": "nato-release-2001-pol-1999-personnel-share",
+      "record_set": "nato-release-2001-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 62.4,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Poland, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-pol-1999-equipment-share",
+      "record_set": "nato-release-2001-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Poland, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-pol-1999-infrastructure-share",
+      "record_set": "nato-release-2001-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.4,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Poland, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-pol-1999-other-share",
+      "record_set": "nato-release-2001-pol-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Poland, 1999."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-pol-2000-total",
+      "record_set": "nato-release-2001-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13418,
+      "unit": "million_PLN_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO."
+    },
+    {
+      "id": "nato-release-2001-pol-2000-personnel-share",
+      "record_set": "nato-release-2001-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 62.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-pol-2000-equipment-share",
+      "record_set": "nato-release-2001-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-pol-2000-infrastructure-share",
+      "record_set": "nato-release-2001-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-pol-2000-other-share",
+      "record_set": "nato-release-2001-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-pol-2001-total",
+      "record_set": "nato-release-2001-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14287,
+      "unit": "million_PLN_current",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 1, tabulka 1, běžné ceny a kurzy, Poland, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e."
+    },
+    {
+      "id": "nato-release-2001-pol-2001-personnel-share",
+      "record_set": "nato-release-2001-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 65.0,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to personnel expenditures, Poland, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-pol-2001-equipment-share",
+      "record_set": "nato-release-2001-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 9.0,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to equipment expenditures, Poland, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-pol-2001-infrastructure-share",
+      "record_set": "nato-release-2001-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to infrastructure expenditures, Poland, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-release-2001-pol-2001-other-share",
+      "record_set": "nato-release-2001-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 24.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, % devoted to other expenditures, Poland, 2001."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2000-total",
+      "record_set": "nato-russia-release-2005-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 44314,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2000-personnel-share",
+      "record_set": "nato-russia-release-2005-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 42.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2000-equipment-share",
+      "record_set": "nato-russia-release-2005-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22.5,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2000-infrastructure-share",
+      "record_set": "nato-russia-release-2005-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2000-other-share",
+      "record_set": "nato-russia-release-2005-cze-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 31.5,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Czech Republic, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2001-total",
+      "record_set": "nato-russia-release-2005-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 45277,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Czech Republic, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2001-personnel-share",
+      "record_set": "nato-russia-release-2005-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 46.0,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Czech Republic, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2001-equipment-share",
+      "record_set": "nato-russia-release-2005-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 20.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Czech Republic, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2001-infrastructure-share",
+      "record_set": "nato-russia-release-2005-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.6,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Czech Republic, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2001-other-share",
+      "record_set": "nato-russia-release-2005-cze-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 29.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Czech Republic, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2002-total",
+      "record_set": "nato-russia-release-2005-cze-2002",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 48449,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Czech Republic, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2002-personnel-share",
+      "record_set": "nato-russia-release-2005-cze-2002",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 45.5,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Czech Republic, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2002-equipment-share",
+      "record_set": "nato-russia-release-2005-cze-2002",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17.5,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Czech Republic, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2002-infrastructure-share",
+      "record_set": "nato-russia-release-2005-cze-2002",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Czech Republic, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2002-other-share",
+      "record_set": "nato-russia-release-2005-cze-2002",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 30.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Czech Republic, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2003-total",
+      "record_set": "nato-russia-release-2005-cze-2003",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 52457,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Czech Republic, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2003-personnel-share",
+      "record_set": "nato-russia-release-2005-cze-2003",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Czech Republic, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2003-equipment-share",
+      "record_set": "nato-russia-release-2005-cze-2003",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19.5,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Czech Republic, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2003-infrastructure-share",
+      "record_set": "nato-russia-release-2005-cze-2003",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.2,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Czech Republic, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2003-other-share",
+      "record_set": "nato-russia-release-2005-cze-2003",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 34.4,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Czech Republic, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2004-total",
+      "record_set": "nato-russia-release-2005-cze-2004",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 50993,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Czech Republic, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2004-personnel-share",
+      "record_set": "nato-russia-release-2005-cze-2004",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 51.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Czech Republic, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2004-equipment-share",
+      "record_set": "nato-russia-release-2005-cze-2004",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 15.4,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Czech Republic, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2004-infrastructure-share",
+      "record_set": "nato-russia-release-2005-cze-2004",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 5.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Czech Republic, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-cze-2004-other-share",
+      "record_set": "nato-russia-release-2005-cze-2004",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czech Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 27.7,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Czech Republic, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2000-total",
+      "record_set": "nato-russia-release-2005-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59758,
+      "unit": "million_DEM_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2000-personnel-share",
+      "record_set": "nato-russia-release-2005-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60.7,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2000-equipment-share",
+      "record_set": "nato-russia-release-2005-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.5,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2000-infrastructure-share",
+      "record_set": "nato-russia-release-2005-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2000-other-share",
+      "record_set": "nato-russia-release-2005-deu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 20.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Germany, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2001-total",
+      "record_set": "nato-russia-release-2005-deu-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59943,
+      "unit": "million_DEM_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Germany, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2001-personnel-share",
+      "record_set": "nato-russia-release-2005-deu-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Germany, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2001-equipment-share",
+      "record_set": "nato-russia-release-2005-deu-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14.0,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Germany, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2001-infrastructure-share",
+      "record_set": "nato-russia-release-2005-deu-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.4,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Germany, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2001-other-share",
+      "record_set": "nato-russia-release-2005-deu-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 21.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Germany, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2002-total",
+      "record_set": "nato-russia-release-2005-deu-2002",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 31168,
+      "unit": "million_EUR_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Germany, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2002-personnel-share",
+      "record_set": "nato-russia-release-2005-deu-2002",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 59.4,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Germany, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2002-equipment-share",
+      "record_set": "nato-russia-release-2005-deu-2002",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Germany, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2002-infrastructure-share",
+      "record_set": "nato-russia-release-2005-deu-2002",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.4,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Germany, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2002-other-share",
+      "record_set": "nato-russia-release-2005-deu-2002",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Germany, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2003-total",
+      "record_set": "nato-russia-release-2005-deu-2003",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 31060,
+      "unit": "million_EUR_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Germany, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2003-personnel-share",
+      "record_set": "nato-russia-release-2005-deu-2003",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Germany, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2003-equipment-share",
+      "record_set": "nato-russia-release-2005-deu-2003",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Germany, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2003-infrastructure-share",
+      "record_set": "nato-russia-release-2005-deu-2003",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Germany, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2003-other-share",
+      "record_set": "nato-russia-release-2005-deu-2003",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22.0,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Germany, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2004-total",
+      "record_set": "nato-russia-release-2005-deu-2004",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 30610,
+      "unit": "million_EUR_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Germany, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2004-personnel-share",
+      "record_set": "nato-russia-release-2005-deu-2004",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 59.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Germany, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2004-equipment-share",
+      "record_set": "nato-russia-release-2005-deu-2004",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Germany, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2004-infrastructure-share",
+      "record_set": "nato-russia-release-2005-deu-2004",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Germany, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-deu-2004-other-share",
+      "record_set": "nato-russia-release-2005-deu-2004",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 22.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Germany, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2000-total",
+      "record_set": "nato-russia-release-2005-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13418,
+      "unit": "million_PLN_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2000-personnel-share",
+      "record_set": "nato-russia-release-2005-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 62.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2000-equipment-share",
+      "record_set": "nato-russia-release-2005-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2000-infrastructure-share",
+      "record_set": "nato-russia-release-2005-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2000-other-share",
+      "record_set": "nato-russia-release-2005-pol-2000",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Poland, 2000."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2001-total",
+      "record_set": "nato-russia-release-2005-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14455,
+      "unit": "million_PLN_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Poland, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2001-personnel-share",
+      "record_set": "nato-russia-release-2005-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 64.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Poland, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2001-equipment-share",
+      "record_set": "nato-russia-release-2005-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Poland, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2001-infrastructure-share",
+      "record_set": "nato-russia-release-2005-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.2,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Poland, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2001-other-share",
+      "record_set": "nato-russia-release-2005-pol-2001",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 24.6,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Poland, 2001."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2002-total",
+      "record_set": "nato-russia-release-2005-pol-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14581,
+      "unit": "million_PLN_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Poland, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2002-personnel-share",
+      "record_set": "nato-russia-release-2005-pol-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 64.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Poland, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2002-equipment-share",
+      "record_set": "nato-russia-release-2005-pol-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Poland, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2002-infrastructure-share",
+      "record_set": "nato-russia-release-2005-pol-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.7,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Poland, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2002-other-share",
+      "record_set": "nato-russia-release-2005-pol-2002",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 22.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Poland, 2002."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2003-total",
+      "record_set": "nato-russia-release-2005-pol-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15431,
+      "unit": "million_PLN_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Poland, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2003-personnel-share",
+      "record_set": "nato-russia-release-2005-pol-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 64.6,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Poland, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2003-equipment-share",
+      "record_set": "nato-russia-release-2005-pol-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12.4,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Poland, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2003-infrastructure-share",
+      "record_set": "nato-russia-release-2005-pol-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Poland, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2003-other-share",
+      "record_set": "nato-russia-release-2005-pol-2003",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 20.9,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Poland, 2003."
+        }
+      ],
+      "notes": "Hodnota v tomto vydání dobové řady NATO. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2004-total",
+      "record_set": "nato-russia-release-2005-pol-2004",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 16901,
+      "unit": "million_PLN_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Poland, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2004-personnel-share",
+      "record_set": "nato-russia-release-2005-pol-2004",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 60.6,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Poland, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2004-equipment-share",
+      "record_set": "nato-russia-release-2005-pol-2004",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 14.6,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Poland, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2004-infrastructure-share",
+      "record_set": "nato-russia-release-2005-pol-2004",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3.8,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Poland, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-pol-2004-other-share",
+      "record_set": "nato-russia-release-2005-pol-2004",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 21.1,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Poland, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-svk-2004-total",
+      "record_set": "nato-russia-release-2005-svk-2004",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 23575,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 5, tabulka 1, běžné ceny a kurzy, Slovak Republic, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Vydání z roku 2005 používá změněnou definici celkových výdajů od roku 2002."
+    },
+    {
+      "id": "nato-russia-release-2005-svk-2004-personnel-share",
+      "record_set": "nato-russia-release-2005-svk-2004",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 49.7,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to personnel expenditures, Slovak Republic, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-svk-2004-equipment-share",
+      "record_set": "nato-russia-release-2005-svk-2004",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 11.6,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to equipment expenditures, Slovak Republic, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-svk-2004-infrastructure-share",
+      "record_set": "nato-russia-release-2005-svk-2004",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 7.3,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to infrastructure expenditures, Slovak Republic, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "nato-russia-release-2005-svk-2004-other-share",
+      "record_set": "nato-russia-release-2005-svk-2004",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2004-01-01",
+        "end": "2004-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 31.4,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, % devoted to other expenditures, Slovak Republic, 2004."
+        }
+      ],
+      "notes": "Hodnota odhadu v dobové řadě NATO, sloupec e. Zaokrouhlení jednotlivých podílů může ovlivnit součet."
+    },
+    {
+      "id": "svk-sipri-skk-1998-total",
+      "record_set": "svk-sipri-skk-1998",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.reexpressed",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 14009,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BA150, Slovakia, nominální řada v EUR."
+        },
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Úvodní odstavec, pevný konverzní kurz 30,1260 SKK za EUR."
+        }
+      ],
+      "estimation": {
+        "search": "Dobová řada NATO a list místní měny SIPRI. V řadě použitelné pro otevření je Slovensko vyjádřeno v EUR.",
+        "method": "Nominální částku v EUR násobím pevným kurzem 30,1260 a zaokrouhluji na celé miliony SKK.",
+        "assumptions": [
+          "SIPRI uvádí historické eurové hodnoty ve stejné peněžní základně jako pevný kurz při přechodu na euro.",
+          "Odhad přebírá vymezení výdajů i zaokrouhlení databáze SIPRI."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Zpětný přepočet série SIPRI, která uvádí historické hodnoty v eurech."
+    },
+    {
+      "id": "svk-sipri-skk-1999-total",
+      "record_set": "svk-sipri-skk-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.reexpressed",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 13533,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BB150, Slovakia, nominální řada v EUR."
+        },
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Úvodní odstavec, pevný konverzní kurz 30,1260 SKK za EUR."
+        }
+      ],
+      "estimation": {
+        "search": "Dobová řada NATO a list místní měny SIPRI. V řadě použitelné pro otevření je Slovensko vyjádřeno v EUR.",
+        "method": "Nominální částku v EUR násobím pevným kurzem 30,1260 a zaokrouhluji na celé miliony SKK.",
+        "assumptions": [
+          "SIPRI uvádí historické eurové hodnoty ve stejné peněžní základně jako pevný kurz při přechodu na euro.",
+          "Odhad přebírá vymezení výdajů i zaokrouhlení databáze SIPRI."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Zpětný přepočet série SIPRI, která uvádí historické hodnoty v eurech."
+    },
+    {
+      "id": "svk-sipri-skk-2000-total",
+      "record_set": "svk-sipri-skk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.reexpressed",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 15759,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BC150, Slovakia, nominální řada v EUR."
+        },
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Úvodní odstavec, pevný konverzní kurz 30,1260 SKK za EUR."
+        }
+      ],
+      "estimation": {
+        "search": "Dobová řada NATO a list místní měny SIPRI. V řadě použitelné pro otevření je Slovensko vyjádřeno v EUR.",
+        "method": "Nominální částku v EUR násobím pevným kurzem 30,1260 a zaokrouhluji na celé miliony SKK.",
+        "assumptions": [
+          "SIPRI uvádí historické eurové hodnoty ve stejné peněžní základně jako pevný kurz při přechodu na euro.",
+          "Odhad přebírá vymezení výdajů i zaokrouhlení databáze SIPRI."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Zpětný přepočet série SIPRI, která uvádí historické hodnoty v eurech."
+    },
+    {
+      "id": "svk-sipri-skk-2001-total",
+      "record_set": "svk-sipri-skk-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.reexpressed",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 19052,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BD150, Slovakia, nominální řada v EUR."
+        },
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Úvodní odstavec, pevný konverzní kurz 30,1260 SKK za EUR."
+        }
+      ],
+      "estimation": {
+        "search": "Dobová řada NATO a list místní měny SIPRI. V řadě použitelné pro otevření je Slovensko vyjádřeno v EUR.",
+        "method": "Nominální částku v EUR násobím pevným kurzem 30,1260 a zaokrouhluji na celé miliony SKK.",
+        "assumptions": [
+          "SIPRI uvádí historické eurové hodnoty ve stejné peněžní základně jako pevný kurz při přechodu na euro.",
+          "Odhad přebírá vymezení výdajů i zaokrouhlení databáze SIPRI."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Zpětný přepočet série SIPRI, která uvádí historické hodnoty v eurech."
+    },
+    {
+      "id": "svk-sipri-skk-2002-total",
+      "record_set": "svk-sipri-skk-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.reexpressed",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 19946,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BE150, Slovakia, nominální řada v EUR."
+        },
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Úvodní odstavec, pevný konverzní kurz 30,1260 SKK za EUR."
+        }
+      ],
+      "estimation": {
+        "search": "Dobová řada NATO a list místní měny SIPRI. V řadě použitelné pro otevření je Slovensko vyjádřeno v EUR.",
+        "method": "Nominální částku v EUR násobím pevným kurzem 30,1260 a zaokrouhluji na celé miliony SKK.",
+        "assumptions": [
+          "SIPRI uvádí historické eurové hodnoty ve stejné peněžní základně jako pevný kurz při přechodu na euro.",
+          "Odhad přebírá vymezení výdajů i zaokrouhlení databáze SIPRI."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Zpětný přepočet série SIPRI, která uvádí historické hodnoty v eurech."
+    },
+    {
+      "id": "svk-sipri-skk-2003-total",
+      "record_set": "svk-sipri-skk-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.expenditure.local.reexpressed",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 22965,
+      "unit": "million_SKK_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BF150, Slovakia, nominální řada v EUR."
+        },
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Úvodní odstavec, pevný konverzní kurz 30,1260 SKK za EUR."
+        }
+      ],
+      "estimation": {
+        "search": "Dobová řada NATO a list místní měny SIPRI. V řadě použitelné pro otevření je Slovensko vyjádřeno v EUR.",
+        "method": "Nominální částku v EUR násobím pevným kurzem 30,1260 a zaokrouhluji na celé miliony SKK.",
+        "assumptions": [
+          "SIPRI uvádí historické eurové hodnoty ve stejné peněžní základně jako pevný kurz při přechodu na euro.",
+          "Odhad přebírá vymezení výdajů i zaokrouhlení databáze SIPRI."
+        ],
+        "confidence": "medium"
+      },
+      "notes": "Zpětný přepočet série SIPRI, která uvádí historické hodnoty v eurech."
+    },
+    {
+      "id": "svk-nato-proxy-2000-personnel",
+      "record_set": "svk-nato-proxy-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.personnel",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 50,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, personnel, Slovak Republic, 2004e."
+        },
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, personnel, Czech Republic, Germany, Poland, 1999–2001."
+        }
+      ],
+      "estimation": {
+        "search": "Dobová vydání NATO 2000–2001 a pozdější slovenský řádek za 2004 ve vydání 2005.",
+        "method": "Použiji první publikovaný slovenský podíl za 2004 a zaokrouhlím ho na celé procento. Meze zachycují krajní hodnoty slovenské kotvy a devíti sousedních pozorování.",
+        "assumptions": [
+          "Slovenská struktura v roce 2004 dává hrubou kotvu pro rok 2000.",
+          "Změna metodiky NATO a doba přistoupení Slovenska snižují přenositelnost."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 42.8,
+          "upper": 65.0
+        }
+      },
+      "notes": "Orientační vstup pro pilot. Rozpětí vychází z pozorovaných podílů a zaokrouhlené slovenské hodnoty."
+    },
+    {
+      "id": "svk-nato-proxy-2000-equipment",
+      "record_set": "svk-nato-proxy-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.equipment",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 12,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, equipment, Slovak Republic, 2004e."
+        },
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, equipment, Czech Republic, Germany, Poland, 1999–2001."
+        }
+      ],
+      "estimation": {
+        "search": "Dobová vydání NATO 2000–2001 a pozdější slovenský řádek za 2004 ve vydání 2005.",
+        "method": "Použiji první publikovaný slovenský podíl za 2004 a zaokrouhlím ho na celé procento. Meze zachycují krajní hodnoty slovenské kotvy a devíti sousedních pozorování.",
+        "assumptions": [
+          "Slovenská struktura v roce 2004 dává hrubou kotvu pro rok 2000.",
+          "Změna metodiky NATO a doba přistoupení Slovenska snižují přenositelnost."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 8.8,
+          "upper": 22.5
+        }
+      },
+      "notes": "Orientační vstup pro pilot. Rozpětí vychází z pozorovaných podílů a zaokrouhlené slovenské hodnoty."
+    },
+    {
+      "id": "svk-nato-proxy-2000-infrastructure",
+      "record_set": "svk-nato-proxy-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.infrastructure",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 7,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, infrastructure, Slovak Republic, 2004e."
+        },
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, infrastructure, Czech Republic, Germany, Poland, 1999–2001."
+        }
+      ],
+      "estimation": {
+        "search": "Dobová vydání NATO 2000–2001 a pozdější slovenský řádek za 2004 ve vydání 2005.",
+        "method": "Použiji první publikovaný slovenský podíl za 2004 a zaokrouhlím ho na celé procento. Meze zachycují krajní hodnoty slovenské kotvy a devíti sousedních pozorování.",
+        "assumptions": [
+          "Slovenská struktura v roce 2004 dává hrubou kotvu pro rok 2000.",
+          "Změna metodiky NATO a doba přistoupení Slovenska snižují přenositelnost."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1.4,
+          "upper": 7.3
+        }
+      },
+      "notes": "Orientační vstup pro pilot. Rozpětí vychází z pozorovaných podílů a zaokrouhlené slovenské hodnoty."
+    },
+    {
+      "id": "svk-nato-proxy-2000-other",
+      "record_set": "svk-nato-proxy-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovak Republic",
+        "mapping": "exact"
+      },
+      "metric": "defense.nato.expenditure.share.other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 31,
+      "unit": "percent_of_nato_defense_expenditure",
+      "citations": [
+        {
+          "source_id": "nato-russia-release-2005",
+          "locator": "PDF str. 9, tabulka 5, other, Slovak Republic, 2004e."
+        },
+        {
+          "source_id": "nato-release-2001",
+          "locator": "PDF str. 5, tabulka 5, other, Czech Republic, Germany, Poland, 1999–2001."
+        }
+      ],
+      "estimation": {
+        "search": "Dobová vydání NATO 2000–2001 a pozdější slovenský řádek za 2004 ve vydání 2005.",
+        "method": "Použiji první publikovaný slovenský podíl za 2004 a zaokrouhlím ho na celé procento. Meze zachycují krajní hodnoty slovenské kotvy a devíti sousedních pozorování.",
+        "assumptions": [
+          "Slovenská struktura v roce 2004 dává hrubou kotvu pro rok 2000.",
+          "Změna metodiky NATO a doba přistoupení Slovenska snižují přenositelnost."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 20.9,
+          "upper": 31.5
+        }
+      },
+      "notes": "Orientační vstup pro pilot. Rozpětí vychází z pozorovaných podílů a zaokrouhlené slovenské hodnoty."
+    },
+    {
+      "id": "pol-approved-proxy-1999-estimated-total",
+      "record_set": "pol-approved-proxy-1999",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Poland",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 9300,
+      "unit": "million_PLN_current",
+      "citations": [
+        {
+          "source_id": "pol-eli-budget-act-1998",
+          "locator": "Příloha 2, PDF str. 13, funkční oddíl 98, 8 263 923 tis. PLN."
+        },
+        {
+          "source_id": "pol-eli-budget-act-1999",
+          "locator": "Čl. 2 odkazuje na přílohu 2. Elektronické znění Sejmu uvádí, že přílohy obsahuje původní tištěná Sbírka zákonů."
+        },
+        {
+          "source_id": "pol-eli-budget-act-2000",
+          "locator": "Příloha 2, PDF str. 26, funkční oddíl 98, 10 297 266 tis. PLN."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno vyhlášené znění a dostupné přílohy v ELI a Sejmu.",
+        "method": "Aritmetický průměr původních schválených hodnot za 1998 a 2000, zaokrouhlený na 100 milionů PLN. Sousední hodnoty tvoří meze.",
+        "assumptions": [
+          "Hodnota za rok 1999 leží mezi dvěma sousedními schválenými rozpočty.",
+          "Funkční oddíl 98 mezi roky zachovává přibližně shodný rozsah."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 8263.923,
+          "upper": 10297.266
+        }
+      },
+      "notes": "Orientační schválený národní plán ve funkčním oddílu 98, podle rozpočtů za sousední roky."
+    }
+  ],
+  "open_questions": [
+    "Dohledat slovenské původní rozpočtové výkazy a polskou přílohu č. 2 za rok 1999.",
+    "Vymezit rozdíl mezi vykázanými výdaji NATO a závěrečnými účty jednotlivých států."
+  ]
+}
