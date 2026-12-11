@@ -1,0 +1,4248 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-force-inventories",
+  "batch_id": "japan-white-paper-national-aircraft-and-ship-counts-1999-2001",
+  "state": "ready",
+  "summary": "Celostátní přibližné dobové součty bojových letadel a námořních plavidel v přílohách japonských obranných bílých knih 1999, 2000 a 2001.",
+  "sources": [
+    {
+      "id": "jpn-defense-white-paper-1999",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 1999, 資料7 主要国・地域の兵力一覧（概数）",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/1999/siryo/main/dg11007a.htm",
+      "accessed_on": "2026-12-11",
+      "edition": "Použité zdroje, poznámka 1: The Military Balance 1998–1999, Jane’s 1998–1999."
+    },
+    {
+      "id": "jpn-defense-white-paper-2000",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 2000, 資料6 主要国・地域の兵力一覧（概数）",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/2000/siryo/main/dg12006a.htm",
+      "accessed_on": "2026-12-11",
+      "edition": "Použité zdroje, poznámka 1: The Military Balance 1999–2000, Jane’s 2000–2001."
+    },
+    {
+      "id": "jpn-defense-white-paper-2001",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 2001, 資料5 主要国・地域の兵力一覧（概数）",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/2001/siryo/main/dg13005a.htm",
+      "accessed_on": "2026-12-11",
+      "edition": "Použité zdroje, poznámka 1: The Military Balance 2000–2001, Jane’s 2001–2002."
+    }
+  ],
+  "records": [
+    {
+      "id": "chn-jpnwp-air-edition-1999",
+      "record_set": "chn-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "Čína",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4030,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, 中国, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "usa-jpnwp-air-edition-1999",
+      "record_set": "usa-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Spojené státy americké",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3780,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, 米国, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "rus-jpnwp-air-edition-1999",
+      "record_set": "rus-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Rusko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2710,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, ロシア, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "ukr-jpnwp-air-edition-1999",
+      "record_set": "ukr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukrajina",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1040,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, ウクライナ, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "ind-jpnwp-air-edition-1999",
+      "record_set": "ind-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "Indie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 860,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, インド, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "prk-jpnwp-air-edition-1999",
+      "record_set": "prk-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "Severní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 610,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, 北朝鮮, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "syr-jpnwp-air-edition-1999",
+      "record_set": "syr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "SYR",
+        "source_label": "Sýrie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 600,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, シリア, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "egy-jpnwp-air-edition-1999",
+      "record_set": "egy-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 600,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, エジプト, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "fra-jpnwp-air-edition-1999",
+      "record_set": "fra-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Francie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 590,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, フランス, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "twn-jpnwp-air-edition-1999",
+      "record_set": "twn-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 560,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, 台湾, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "kor-jpnwp-air-edition-1999",
+      "record_set": "kor-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 520,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, 韓国, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "deu-jpnwp-air-edition-1999",
+      "record_set": "deu-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 520,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, ドイツ, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "gbr-jpnwp-air-edition-1999",
+      "record_set": "gbr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "Spojené království",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 500,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, 英国, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "isr-jpnwp-air-edition-1999",
+      "record_set": "isr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Izrael",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 500,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, イスラエル, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "tur-jpnwp-air-edition-1999",
+      "record_set": "tur-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turecko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 440,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, トルコ, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "jpn-jpnwp-air-edition-1999",
+      "record_set": "jpn-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 510,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, 日本, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Domácí údaj k 31. březnu 1999, tedy ke konci předchozího japonského fiskálního roku. Zahrnuje letecké síly s výjimkou transportních strojů a pevná křídla námořních sil."
+    },
+    {
+      "id": "usa-jpnwp-navy-edition-1999",
+      "record_set": "usa-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Spojené státy americké",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 950,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, 米国, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "rus-jpnwp-navy-edition-1999",
+      "record_set": "rus-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Rusko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 980,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, ロシア, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "chn-jpnwp-navy-edition-1999",
+      "record_set": "chn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "Čína",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 830,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, 中国, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "gbr-jpnwp-navy-edition-1999",
+      "record_set": "gbr-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "Spojené království",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 280,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, 英国, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "fra-jpnwp-navy-edition-1999",
+      "record_set": "fra-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Francie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 320,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, フランス, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "ind-jpnwp-navy-edition-1999",
+      "record_set": "ind-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "Indie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 160,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, インド, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "twn-jpnwp-navy-edition-1999",
+      "record_set": "twn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 380,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, 台湾, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "tur-jpnwp-navy-edition-1999",
+      "record_set": "tur-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turecko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 230,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, トルコ, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "ita-jpnwp-navy-edition-1999",
+      "record_set": "ita-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Itálie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 170,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, イタリア, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "esp-jpnwp-navy-edition-1999",
+      "record_set": "esp-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 140,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, スペイン, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "deu-jpnwp-navy-edition-1999",
+      "record_set": "deu-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 190,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, ドイツ, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "bra-jpnwp-navy-edition-1999",
+      "record_set": "bra-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazílie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 200,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, ブラジル, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "idn-jpnwp-navy-edition-1999",
+      "record_set": "idn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonésie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 120,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, インドネシア, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "mex-jpnwp-navy-edition-1999",
+      "record_set": "mex-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexiko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 250,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, メキシコ, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "irn-jpnwp-navy-edition-1999",
+      "record_set": "irn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "IRN",
+        "source_label": "Írán",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 211,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, イラン, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 1999. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "jpn-jpnwp-navy-edition-1999",
+      "record_set": "jpn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 150,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, 日本, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Domácí údaj k 31. březnu 1999, tedy ke konci předchozího japonského fiskálního roku."
+    },
+    {
+      "id": "chn-jpnwp-air-edition-2000",
+      "record_set": "chn-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "Čína",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 4080,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 中国, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "usa-jpnwp-air-edition-2000",
+      "record_set": "usa-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Spojené státy americké",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3560,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 米国, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "rus-jpnwp-air-edition-2000",
+      "record_set": "rus-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Rusko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2180,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, ロシア, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "ind-jpnwp-air-edition-2000",
+      "record_set": "ind-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "Indie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 860,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, インド, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "twn-jpnwp-air-edition-2000",
+      "record_set": "twn-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 660,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 台湾, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "fra-jpnwp-air-edition-2000",
+      "record_set": "fra-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Francie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 620,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, フランス, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "egy-jpnwp-air-edition-2000",
+      "record_set": "egy-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 600,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, エジプト, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "prk-jpnwp-air-edition-2000",
+      "record_set": "prk-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "Severní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 590,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 北朝鮮, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "syr-jpnwp-air-edition-2000",
+      "record_set": "syr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "SYR",
+        "source_label": "Sýrie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 590,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, シリア, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "ukr-jpnwp-air-edition-2000",
+      "record_set": "ukr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukrajina",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 580,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, ウクライナ, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "kor-jpnwp-air-edition-2000",
+      "record_set": "kor-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 520,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 韓国, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "deu-jpnwp-air-edition-2000",
+      "record_set": "deu-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 520,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, ドイツ, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "gbr-jpnwp-air-edition-2000",
+      "record_set": "gbr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "Spojené království",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 510,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 英国, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "isr-jpnwp-air-edition-2000",
+      "record_set": "isr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Izrael",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 510,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, イスラエル, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "grc-jpnwp-air-edition-2000",
+      "record_set": "grc-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Řecko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 460,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, ギリシャ, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "jpn-jpnwp-air-edition-2000",
+      "record_set": "jpn-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-03-31",
+        "end": "2000-03-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 500,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 日本, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Domácí údaj k 31. březnu 2000, tedy ke konci předchozího japonského fiskálního roku. Zahrnuje letecké síly s výjimkou transportních strojů a pevná křídla námořních sil."
+    },
+    {
+      "id": "usa-jpnwp-navy-edition-2000",
+      "record_set": "usa-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Spojené státy americké",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 970,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, 米国, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "rus-jpnwp-navy-edition-2000",
+      "record_set": "rus-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Rusko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 950,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, ロシア, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "chn-jpnwp-navy-edition-2000",
+      "record_set": "chn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "Čína",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 800,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, 中国, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "gbr-jpnwp-navy-edition-2000",
+      "record_set": "gbr-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "Spojené království",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 280,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, 英国, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "fra-jpnwp-navy-edition-2000",
+      "record_set": "fra-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Francie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 300,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, フランス, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "ind-jpnwp-navy-edition-2000",
+      "record_set": "ind-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "Indie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 160,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, インド, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "twn-jpnwp-navy-edition-2000",
+      "record_set": "twn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 350,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, 台湾, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "tur-jpnwp-navy-edition-2000",
+      "record_set": "tur-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turecko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 230,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, トルコ, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "ita-jpnwp-navy-edition-2000",
+      "record_set": "ita-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Itálie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 170,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, イタリア, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "deu-jpnwp-navy-edition-2000",
+      "record_set": "deu-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 190,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, ドイツ, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "esp-jpnwp-navy-edition-2000",
+      "record_set": "esp-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 130,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, スペイン, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "bra-jpnwp-navy-edition-2000",
+      "record_set": "bra-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazílie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 180,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, ブラジル, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "idn-jpnwp-navy-edition-2000",
+      "record_set": "idn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonésie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 120,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, インドネシア, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "grc-jpnwp-navy-edition-2000",
+      "record_set": "grc-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Řecko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 210,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, ギリシャ, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "irn-jpnwp-navy-edition-2000",
+      "record_set": "irn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "IRN",
+        "source_label": "Írán",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 260,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, イラン, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2000. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "jpn-jpnwp-navy-edition-2000",
+      "record_set": "jpn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-03-31",
+        "end": "2000-03-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 140,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, 日本, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Domácí údaj k 31. březnu 2000, tedy ke konci předchozího japonského fiskálního roku."
+    },
+    {
+      "id": "chn-jpnwp-air-edition-2001",
+      "record_set": "chn-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "Čína",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3600,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 中国, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "usa-jpnwp-air-edition-2001",
+      "record_set": "usa-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Spojené státy americké",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3530,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 米国, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "rus-jpnwp-air-edition-2001",
+      "record_set": "rus-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Rusko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 1960,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, ロシア, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "ind-jpnwp-air-edition-2001",
+      "record_set": "ind-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "Indie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 870,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, インド, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "twn-jpnwp-air-edition-2001",
+      "record_set": "twn-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 620,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 台湾, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "kor-jpnwp-air-edition-2001",
+      "record_set": "kor-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 610,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 韓国, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "egy-jpnwp-air-edition-2001",
+      "record_set": "egy-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 590,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, エジプト, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "prk-jpnwp-air-edition-2001",
+      "record_set": "prk-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "Severní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 590,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 北朝鮮, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "syr-jpnwp-air-edition-2001",
+      "record_set": "syr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "SYR",
+        "source_label": "Sýrie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 590,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, シリア, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "fra-jpnwp-air-edition-2001",
+      "record_set": "fra-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Francie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 590,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, フランス, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "ukr-jpnwp-air-edition-2001",
+      "record_set": "ukr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukrajina",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 580,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, ウクライナ, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "isr-jpnwp-air-edition-2001",
+      "record_set": "isr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Izrael",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 510,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, イスラエル, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "tur-jpnwp-air-edition-2001",
+      "record_set": "tur-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turecko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 560,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, トルコ, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "deu-jpnwp-air-edition-2001",
+      "record_set": "deu-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 510,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, ドイツ, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "gbr-jpnwp-air-edition-2001",
+      "record_set": "gbr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "Spojené království",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 480,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 英国, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Hvězdička ve zdroji uvádí zahrnutí bojových letadel letectva, námořnictva a námořní pěchoty. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "jpn-jpnwp-air-edition-2001",
+      "record_set": "jpn-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 490,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 日本, poznámky 1–3"
+        }
+      ],
+      "notes": "Přibližný počet bojových letadel ve sloupci 作戦機数. Domácí údaj k 31. březnu 2001, tedy ke konci předchozího japonského fiskálního roku. Zahrnuje letecké síly s výjimkou transportních strojů a pevná křídla námořních sil."
+    },
+    {
+      "id": "usa-jpnwp-navy-edition-2001",
+      "record_set": "usa-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Spojené státy americké",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 970,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, 米国, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "rus-jpnwp-navy-edition-2001",
+      "record_set": "rus-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Rusko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 740,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, ロシア, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "chn-jpnwp-navy-edition-2001",
+      "record_set": "chn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "Čína",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 770,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, 中国, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "gbr-jpnwp-navy-edition-2001",
+      "record_set": "gbr-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "Spojené království",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 270,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, 英国, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "fra-jpnwp-navy-edition-2001",
+      "record_set": "fra-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Francie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 270,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, フランス, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "ind-jpnwp-navy-edition-2001",
+      "record_set": "ind-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "Indie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 160,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, インド, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "tur-jpnwp-navy-edition-2001",
+      "record_set": "tur-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turecko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 230,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, トルコ, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "bra-jpnwp-navy-edition-2001",
+      "record_set": "bra-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazílie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 170,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, ブラジル, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "twn-jpnwp-navy-edition-2001",
+      "record_set": "twn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 340,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, 台湾, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "ita-jpnwp-navy-edition-2001",
+      "record_set": "ita-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Itálie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 160,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, イタリア, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "esp-jpnwp-navy-edition-2001",
+      "record_set": "esp-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 140,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, スペイン, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "deu-jpnwp-navy-edition-2001",
+      "record_set": "deu-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 160,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, ドイツ, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "idn-jpnwp-navy-edition-2001",
+      "record_set": "idn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonésie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 120,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, インドネシア, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "kor-jpnwp-navy-edition-2001",
+      "record_set": "kor-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 200,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, 韓国, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "grc-jpnwp-navy-edition-2001",
+      "record_set": "grc-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Řecko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 210,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, ギリシャ, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Tabulka je ve vydání 2001. Z jednoroční edice nelze určit přesný rozhodný den pro jednotlivý stát."
+    },
+    {
+      "id": "jpn-jpnwp-navy-edition-2001",
+      "record_set": "jpn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 140,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, 日本, poznámky 1–3"
+        }
+      ],
+      "notes": "Počet plavidel v námořním sloupci japonské ročenky podle Jane’s. Nelze jej přímo srovnávat s užší definicí válečných plavidel UNROCA. Domácí údaj k 31. březnu 2001, tedy ke konci předchozího japonského fiskálního roku."
+    },
+    {
+      "id": "bra-jpnwp-navy-opening-estimate",
+      "record_set": "bra-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "BRA",
+        "source_label": "Brazílie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 180,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, ブラジル, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, ブラジル, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, ブラジル, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 170,
+          "upper": 200
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "chn-jpnwp-air-opening-estimate",
+      "record_set": "chn-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "Čína",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 4080,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 中国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, 中国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 中国, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 3600,
+          "upper": 4080
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice. Zahrnuje vyznačené letecké, námořní a námořní pěší složky."
+    },
+    {
+      "id": "chn-jpnwp-navy-opening-estimate",
+      "record_set": "chn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "Čína",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 800,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, 中国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, 中国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, 中国, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 770,
+          "upper": 830
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "deu-jpnwp-air-opening-estimate",
+      "record_set": "deu-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 520,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, ドイツ, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, ドイツ, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, ドイツ, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 510,
+          "upper": 520
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice. Zahrnuje vyznačené letecké, námořní a námořní pěší složky."
+    },
+    {
+      "id": "deu-jpnwp-navy-opening-estimate",
+      "record_set": "deu-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 190,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, ドイツ, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, ドイツ, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, ドイツ, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 160,
+          "upper": 190
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "egy-jpnwp-air-opening-estimate",
+      "record_set": "egy-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "EGY",
+        "source_label": "Egypt",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 600,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, エジプト, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, エジプト, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, エジプト, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 590,
+          "upper": 600
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice."
+    },
+    {
+      "id": "esp-jpnwp-navy-opening-estimate",
+      "record_set": "esp-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Španělsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 130,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, スペイン, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, スペイン, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, スペイン, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 130,
+          "upper": 140
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "fra-jpnwp-air-opening-estimate",
+      "record_set": "fra-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Francie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 620,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, フランス, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, フランス, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, フランス, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 590,
+          "upper": 620
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice. Zahrnuje vyznačené letecké, námořní a námořní pěší složky."
+    },
+    {
+      "id": "fra-jpnwp-navy-opening-estimate",
+      "record_set": "fra-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Francie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 300,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, フランス, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, フランス, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, フランス, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 270,
+          "upper": 320
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "gbr-jpnwp-air-opening-estimate",
+      "record_set": "gbr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "Spojené království",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 510,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 英国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 英国, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 480,
+          "upper": 510
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice. Zahrnuje vyznačené letecké, námořní a námořní pěší složky."
+    },
+    {
+      "id": "gbr-jpnwp-navy-opening-estimate",
+      "record_set": "gbr-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "Spojené království",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 280,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, 英国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, 英国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, 英国, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 270,
+          "upper": 280
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "grc-jpnwp-air-opening-estimate",
+      "record_set": "grc-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Řecko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 460,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, ギリシャ, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Pro stejný rozsah je dostupná jediná hodnota. Samostatnou číselnou mez pramen neurčuje.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice. Zahrnuje vyznačené letecké, námořní a námořní pěší složky."
+    },
+    {
+      "id": "grc-jpnwp-navy-opening-estimate",
+      "record_set": "grc-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "GRC",
+        "source_label": "Řecko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 210,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, ギリシャ, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, ギリシャ, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 210,
+          "upper": 210
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "idn-jpnwp-navy-opening-estimate",
+      "record_set": "idn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonésie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 120,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, インドネシア, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, インドネシア, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, インドネシア, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 120,
+          "upper": 120
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "ind-jpnwp-air-opening-estimate",
+      "record_set": "ind-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "Indie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 860,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, インド, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, インド, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, インド, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 860,
+          "upper": 870
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice. Zahrnuje vyznačené letecké, námořní a námořní pěší složky."
+    },
+    {
+      "id": "ind-jpnwp-navy-opening-estimate",
+      "record_set": "ind-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "Indie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 160,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, インド, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, インド, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, インド, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 160,
+          "upper": 160
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "irn-jpnwp-navy-opening-estimate",
+      "record_set": "irn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "IRN",
+        "source_label": "Írán",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 260,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, イラン, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, イラン, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 211,
+          "upper": 260
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "isr-jpnwp-air-opening-estimate",
+      "record_set": "isr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Izrael",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 510,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, イスラエル, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, イスラエル, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, イスラエル, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 500,
+          "upper": 510
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice."
+    },
+    {
+      "id": "ita-jpnwp-navy-opening-estimate",
+      "record_set": "ita-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Itálie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 170,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, イタリア, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, イタリア, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, イタリア, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 160,
+          "upper": 170
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "jpn-jpnwp-air-opening-estimate",
+      "record_set": "jpn-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 500,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 日本, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, 日本, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 日本, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Japonský fiskální stav z 31. března 2000 je o čtvrtletí pozdější než rozhodný den. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 490,
+          "upper": 510
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice."
+    },
+    {
+      "id": "jpn-jpnwp-navy-opening-estimate",
+      "record_set": "jpn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 140,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, 日本, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, 日本, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, 日本, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Japonský fiskální stav z 31. března 2000 je o čtvrtletí pozdější než rozhodný den. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 140,
+          "upper": 150
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "kor-jpnwp-air-opening-estimate",
+      "record_set": "kor-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 520,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 韓国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, 韓国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 韓国, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 520,
+          "upper": 610
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice. Zahrnuje vyznačené letecké, námořní a námořní pěší složky."
+    },
+    {
+      "id": "kor-jpnwp-navy-opening-estimate",
+      "record_set": "kor-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 200,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, 韓国, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2001. Pro stejný rozsah je dostupná jediná hodnota. Samostatnou číselnou mez pramen neurčuje.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "mex-jpnwp-navy-opening-estimate",
+      "record_set": "mex-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "MEX",
+        "source_label": "Mexiko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 250,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, メキシコ, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 1999. Pro stejný rozsah je dostupná jediná hodnota. Samostatnou číselnou mez pramen neurčuje.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "prk-jpnwp-air-opening-estimate",
+      "record_set": "prk-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "Severní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 590,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 北朝鮮, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 北朝鮮, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 590,
+          "upper": 590
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice."
+    },
+    {
+      "id": "rus-jpnwp-air-opening-estimate",
+      "record_set": "rus-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Rusko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 2180,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, ロシア, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, ロシア, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, ロシア, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 1960,
+          "upper": 2710
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice. Zahrnuje vyznačené letecké, námořní a námořní pěší složky."
+    },
+    {
+      "id": "rus-jpnwp-navy-opening-estimate",
+      "record_set": "rus-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Rusko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 950,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, ロシア, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, ロシア, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, ロシア, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 740,
+          "upper": 980
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "syr-jpnwp-air-opening-estimate",
+      "record_set": "syr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "SYR",
+        "source_label": "Sýrie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 590,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, シリア, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, シリア, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, シリア, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 590,
+          "upper": 600
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice."
+    },
+    {
+      "id": "tur-jpnwp-air-opening-estimate",
+      "record_set": "tur-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turecko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 440,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, トルコ, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 1999. Pro stejný rozsah je dostupná jediná hodnota. Samostatnou číselnou mez pramen neurčuje.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice. Zahrnuje vyznačené letecké, námořní a námořní pěší složky."
+    },
+    {
+      "id": "tur-jpnwp-navy-opening-estimate",
+      "record_set": "tur-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "TUR",
+        "source_label": "Turecko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 230,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, トルコ, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, トルコ, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, トルコ, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 230,
+          "upper": 230
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "twn-jpnwp-air-opening-estimate",
+      "record_set": "twn-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 660,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 台湾, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, 台湾, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 台湾, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 560,
+          "upper": 660
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice. Zahrnuje vyznačené letecké, námořní a námořní pěší složky."
+    },
+    {
+      "id": "twn-jpnwp-navy-opening-estimate",
+      "record_set": "twn-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 350,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, 台湾, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, 台湾, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, 台湾, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 340,
+          "upper": 380
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    },
+    {
+      "id": "ukr-jpnwp-air-opening-estimate",
+      "record_set": "ukr-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "UKR",
+        "source_label": "Ukrajina",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 580,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, ウクライナ, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, ウクライナ, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, ウクライナ, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 580,
+          "upper": 1040
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice. Zahrnuje vyznačené letecké, námořní a námořní pěší složky."
+    },
+    {
+      "id": "usa-jpnwp-air-opening-estimate",
+      "record_set": "usa-jpnwp-air",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Spojené státy americké",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 3560,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 航空兵力・作戦機数, 米国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 航空兵力・作戦機数, 米国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 航空兵力・作戦機数, 米国, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 3530,
+          "upper": 3780
+        }
+      },
+      "notes": "Přibližný počet bojových letadel ve vymezení zvolené edice. Zahrnuje vyznačené letecké, námořní a námořní pěší složky."
+    },
+    {
+      "id": "usa-jpnwp-navy-opening-estimate",
+      "record_set": "usa-jpnwp-navy",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "Spojené státy americké",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 970,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-defense-white-paper-2000",
+          "locator": "資料6, 海上兵力・隻数, 米国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-1999",
+          "locator": "資料7, 海上兵力・隻数, 米国, poznámky 1–3"
+        },
+        {
+          "source_id": "jpn-defense-white-paper-2001",
+          "locator": "資料5, 海上兵力・隻数, 米国, poznámky 1–3"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání japonské obranné bílé knihy za 1999, 2000 a 2001.",
+        "method": "Použita nejbližší edice k roku 2000, vydání 2000. Rozpětí pokrývá ověřené sousední edice se stejným označením rozsahu.",
+        "assumptions": [
+          "Roční publikace dává řádově použitelnou výchozí hodnotu.",
+          "Pokud se označení zahrnutých složek mezi vydáními liší, nepoužívá se k výpočtu stejného rozpětí."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 950,
+          "upper": 970
+        }
+      },
+      "notes": "Počet plavidel podle širšího námořního sloupce beze změny jeho vymezení."
+    }
+  ],
+  "open_questions": [
+    "Námořní součty je třeba pro hru porovnat s oddělenými počty hladinových lodí, letadlových lodí a ponorek. Vymezení námořního sloupce pokrývá širší souhrn vlastního loďstva.",
+    "U leteckých řad se ve zdrojích mění označení zahrnutých složek. Pro rozpětí byla použita vydání se stejným označením, včetně poznámek k vlastní japonské řadě.",
+    "Dávky UNROCA, NIDS a japonské bílé knihy používají různé dobové součty držeb. Při výběru jedné herní hodnoty zohledněte rozsah kategorií a referenční období."
+  ]
+}
