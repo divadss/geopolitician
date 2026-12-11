@@ -24,14 +24,24 @@
   "publicServices": {
     "admissionMonth": 9,
     "regions": [
-      { "regionId": "CZ-10", "education": { "demand": 11750, "fundedUnits": 11200, "physicalUnits": 11300, "staffFte": 732.3, "unitsPerFte": 16, "publicBudgetShare": 0.18 } },
+      {
+        "regionId": "CZ-10",
+        "education": { "demand": 11750, "fundedUnits": 11200, "physicalUnits": 11300, "staffFte": 732.3, "unitsPerFte": 16, "publicBudgetShare": 0.18 },
+        "healthcare": { "demand": 18621, "fundedUnits": 26330, "physicalUnits": 35472, "staffFte": 3309.27, "unitsPerFte": 8, "publicBudgetShare": 0.12 }
+      },
+      {
+        "regionId": "CZ-20",
+        "healthcare": { "demand": 19651, "fundedUnits": 14218, "physicalUnits": 21754, "staffFte": 1207.75, "unitsPerFte": 12, "publicBudgetShare": 0.12 }
+      },
       {
         "regionId": "SK-BL",
         "education": { "demand": 5560, "fundedUnits": 5560, "physicalUnits": 5852, "staffFte": 374, "unitsPerFte": 15, "publicBudgetShare": 0.082 },
         "healthcare": { "demand": 15400, "fundedUnits": 14000, "physicalUnits": 21724, "staffFte": 1200.38, "unitsPerFte": 12, "publicBudgetShare": 0.22 }
       }
     ],
-    "healthcareLinks": []
+    "healthcareLinks": [
+      { "residenceRegionId": "CZ-20", "providerRegionId": "CZ-10", "monthlyCapacity": 3850, "travelMinutes": 45 }
+    ]
   },
   "civilTransport": {
     "terminals": [

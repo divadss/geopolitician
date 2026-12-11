@@ -1,0 +1,780 @@
+{
+  "schema_version": 1,
+  "task_id": "m1-work-services",
+  "batch_id": "cze-prague-central-bohemia-inpatient-referral-pilot-2000-2001",
+  "state": "ready",
+  "summary": "Český pilot měsíční lůžkové péče a mezikrajského toku Středočeský kraj – Praha. Modelové směrové odhady vycházejí z vykázaných krajských odchodů a přijetí v letech 2000 a 2001.",
+  "sources": [
+    {
+      "id": "czso-yearbook-2002",
+      "publisher": "Český statistický úřad, Krajská reprezentace Ostrava",
+      "title": "Statistická ročenka Moravskoslezského kraje 2002",
+      "url": "https://csu.gov.cz/docs/107508/7cbb9e59-da10-6832-11d8-fd97ab43a9d9/13-810102.pdf?version=1.0#page=40",
+      "accessed_on": "2026-12-10",
+      "edition": "Prosinec 2002, kód 13-8101-02, údaje k 30. 9. 2002"
+    },
+    {
+      "id": "uzis-health-yearbook-2000",
+      "publisher": "Ústav zdravotnických informací a statistiky České republiky",
+      "title": "Zdravotnická ročenka ČR 2000",
+      "url": "https://www.uzis.cz/sites/default/files/knihovna/zdrroccz2000.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "uzis-hospital-report-2000",
+      "publisher": "Ústav zdravotnických informací a statistiky České republiky",
+      "title": "Hospitalizovaní 2000",
+      "url": "https://www.uzis.cz/sites/default/files/knihovna/hosp2000.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "uzis-hospital-report-2001",
+      "publisher": "Ústav zdravotnických informací a statistiky České republiky",
+      "title": "Hospitalizovaní 2001",
+      "url": "https://www.uzis.cz/sites/default/files/knihovna/hosp2001.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "world2000-czech-location-input",
+      "publisher": "geopolitician, World 2000",
+      "title": "Výchozí souřadnice českých krajů ve scénáři World 2000",
+      "url": "https://github.com/divadss/geopolitician/blob/ab2e7e0e3d5bda9db09a7ac819f0fedafe2a8f09/data/scenarios/00-world.json",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "cz-referral-pilot-cz-20-cz-10-2000-value",
+      "record_set": "cz-referral-pilot-cz-20-cz-10-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.registry.interregional-pair.annual-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 45078,
+      "unit": "hospitalization_case",
+      "citations": [
+        {
+          "source_id": "uzis-hospital-report-2000",
+          "locator": "Tab. 4.3 a 4.4, všech 14 krajských úhrnů přijetí odjinud a případů mimo kraj bydliště. Směr Středočeský kraj → Hl. m. Praha."
+        },
+        {
+          "source_id": "world2000-czech-location-input",
+          "locator": "countries[id=CZE], pole regions[].latitude a regions[].longitude"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Iterativně vyvážená matice 14 × 14 má nulovou diagonálu, známé součty odchodů a přijetí a výchozí váhu exp(−vzdálenost / 80 km). Meze vycházejí ze stejných vah s parametry 45 a 140 km.",
+        "assumptions": [
+          "Vzdálenost je vzdálenost mezi scénářovými body krajů.",
+          "Toky mezi jinými kraji se omezují jejich známými součty."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 39374,
+          "upper": 52553
+        }
+      },
+      "notes": "Případy obyvatel kraje Středočeský kraj ošetřené v kraji Hl. m. Praha. Jde o výpočet ze zveřejněných okrajových součtů."
+    },
+    {
+      "id": "cz-referral-pilot-cz-10-cz-20-2000-value",
+      "record_set": "cz-referral-pilot-cz-10-cz-20-2000",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.registry.interregional-pair.annual-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 5579,
+      "unit": "hospitalization_case",
+      "citations": [
+        {
+          "source_id": "uzis-hospital-report-2000",
+          "locator": "Tab. 4.3 a 4.4, všech 14 krajských úhrnů přijetí odjinud a případů mimo kraj bydliště. Směr Hl. m. Praha → Středočeský kraj."
+        },
+        {
+          "source_id": "world2000-czech-location-input",
+          "locator": "countries[id=CZE], pole regions[].latitude a regions[].longitude"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Iterativně vyvážená matice 14 × 14 má nulovou diagonálu, známé součty odchodů a přijetí a výchozí váhu exp(−vzdálenost / 80 km). Meze vycházejí ze stejných vah s parametry 45 a 140 km.",
+        "assumptions": [
+          "Vzdálenost je vzdálenost mezi scénářovými body krajů.",
+          "Toky mezi jinými kraji se omezují jejich známými součty."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 4242,
+          "upper": 7801
+        }
+      },
+      "notes": "Případy obyvatel kraje Hl. m. Praha ošetřené v kraji Středočeský kraj. Jde o výpočet ze zveřejněných okrajových součtů."
+    },
+    {
+      "id": "cz-referral-pilot-cz-20-cz-10-2001-value",
+      "record_set": "cz-referral-pilot-cz-20-cz-10-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.registry.interregional-pair.annual-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 46904,
+      "unit": "hospitalization_case",
+      "citations": [
+        {
+          "source_id": "uzis-hospital-report-2001",
+          "locator": "Tab. 4.3 a 4.4, všech 14 krajských úhrnů přijetí odjinud a případů mimo kraj bydliště. Směr Středočeský kraj → Hl. m. Praha."
+        },
+        {
+          "source_id": "world2000-czech-location-input",
+          "locator": "countries[id=CZE], pole regions[].latitude a regions[].longitude"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Iterativně vyvážená matice 14 × 14 má nulovou diagonálu, známé součty odchodů a přijetí a výchozí váhu exp(−vzdálenost / 80 km). Meze vycházejí ze stejných vah s parametry 45 a 140 km.",
+        "assumptions": [
+          "Vzdálenost je vzdálenost mezi scénářovými body krajů.",
+          "Toky mezi jinými kraji se omezují jejich známými součty."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 41174,
+          "upper": 54379
+        }
+      },
+      "notes": "Případy obyvatel kraje Středočeský kraj ošetřené v kraji Hl. m. Praha. Jde o výpočet ze zveřejněných okrajových součtů."
+    },
+    {
+      "id": "cz-referral-pilot-cz-10-cz-20-2001-value",
+      "record_set": "cz-referral-pilot-cz-10-cz-20-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.registry.interregional-pair.annual-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 6081,
+      "unit": "hospitalization_case",
+      "citations": [
+        {
+          "source_id": "uzis-hospital-report-2001",
+          "locator": "Tab. 4.3 a 4.4, všech 14 krajských úhrnů přijetí odjinud a případů mimo kraj bydliště. Směr Hl. m. Praha → Středočeský kraj."
+        },
+        {
+          "source_id": "world2000-czech-location-input",
+          "locator": "countries[id=CZE], pole regions[].latitude a regions[].longitude"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Iterativně vyvážená matice 14 × 14 má nulovou diagonálu, známé součty odchodů a přijetí a výchozí váhu exp(−vzdálenost / 80 km). Meze vycházejí ze stejných vah s parametry 45 a 140 km.",
+        "assumptions": [
+          "Vzdálenost je vzdálenost mezi scénářovými body krajů.",
+          "Toky mezi jinými kraji se omezují jejich známými součty."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 4660,
+          "upper": 8428
+        }
+      },
+      "notes": "Případy obyvatel kraje Hl. m. Praha ošetřené v kraji Středočeský kraj. Jde o výpočet ze zveřejněných okrajových součtů."
+    },
+    {
+      "id": "cz-referral-pilot-route-cz20-cz10-monthly-value",
+      "record_set": "cz-referral-pilot-route-cz20-cz10-monthly",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.referral-link.monthly-capacity",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 3850,
+      "unit": "hospitalization_case_per_month",
+      "citations": [
+        {
+          "source_id": "uzis-hospital-report-2000",
+          "locator": "Tab. 4.3, str. 96, a 4.4, str. 97–100, krajské úhrny pro směrový odhad."
+        },
+        {
+          "source_id": "uzis-hospital-report-2001",
+          "locator": "Tab. 4.3, str. 98, a 4.4, str. 99–102, krajské úhrny pro směrový odhad."
+        },
+        {
+          "source_id": "world2000-czech-location-input",
+          "locator": "countries[id=CZE], pole regions[].latitude a regions[].longitude"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Průměr odhadovaných ročních dvojic za roky 2000 a 2001 dělený 12 se zaokrouhluje na 50 případů.",
+        "assumptions": [
+          "Průměrný modelovaný tok slouží jako náhrada chybějící přímé evidence kapacity."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 3281,
+          "upper": 4532
+        }
+      },
+      "notes": "Návrh měsíčního stropu spojení ze Středočeského kraje do Prahy."
+    },
+    {
+      "id": "cz-referral-pilot-route-cz20-cz10-travel-value",
+      "record_set": "cz-referral-pilot-route-cz20-cz10-travel",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.referral-link.travel-time",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 45,
+      "unit": "minute",
+      "citations": [
+        {
+          "source_id": "world2000-czech-location-input",
+          "locator": "countries[id=CZE], pole regions[].latitude a regions[].longitude"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Vzdálenost mezi body scénáře 22.1 km se násobí silničním koeficientem 1,35. Pro výpočet se používá průměrná rychlost 45 km/h a pět minut na začátku a konci dohromady. Výsledek se zaokrouhluje na 5 minut.",
+        "assumptions": [
+          "Jde o scénářovou hodnotu pro souhrnný mezikrajský tok. Odhad nepopisuje konkrétní nemocnici nebo místo bydliště."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 25,
+          "upper": 75
+        }
+      },
+      "notes": "Scénářová doba přesunu mezi Středočeským krajem a Prahou."
+    },
+    {
+      "id": "cz-referral-pilot-public-insurance-inpatient-2000-value",
+      "record_set": "cz-referral-pilot-public-insurance-inpatient-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "health.finance.inpatient-insurance-spending",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 53189,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Tab. 5.8, str. 185, ústavní péče zdravotních pojišťoven."
+        }
+      ],
+      "notes": "Předběžná částka všech zdravotních pojišťoven za ústavní péči."
+    },
+    {
+      "id": "cz-referral-pilot-cz-20-demand-value",
+      "record_set": "cz-referral-pilot-cz-20-demand",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.pilot.demand",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 19651,
+      "unit": "hospitalization_case_per_month",
+      "citations": [
+        {
+          "source_id": "uzis-hospital-report-2000",
+          "locator": "Tab. 4.4, str. 97, Středočeský, kraj trvalého bydliště."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Roční případy obyvatel kraje dělené dvanácti.",
+        "assumptions": [
+          "Roční evidence slouží k přepočtu na výchozí měsíční hodnotu. Rozpětí představuje scénářovou citlivost."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 16703,
+          "upper": 22599
+        }
+      },
+      "notes": "Modelová měsíční poptávka po lůžkové péči."
+    },
+    {
+      "id": "cz-referral-pilot-cz-20-funded-value",
+      "record_set": "cz-referral-pilot-cz-20-funded",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.pilot.funded",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 14218,
+      "unit": "hospitalization_case_per_month",
+      "citations": [
+        {
+          "source_id": "uzis-hospital-report-2000",
+          "locator": "Tab. 4.4, str. 97, Středočeský, kraj trvalého bydliště."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Roční vykázané případy vlastních obyvatel ošetřené ve svém kraji dělené dvanácti. Pilot přiděluje tento financovaný objem místní péči.",
+        "assumptions": [
+          "Roční evidence slouží k přepočtu na výchozí měsíční hodnotu. Rozpětí představuje scénářovou citlivost."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 12085,
+          "upper": 16351
+        }
+      },
+      "notes": "Odhad financované kapacity v rozsahu pilotu."
+    },
+    {
+      "id": "cz-referral-pilot-cz-20-physical-value",
+      "record_set": "cz-referral-pilot-cz-20-physical",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.pilot.physical",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 21754,
+      "unit": "hospitalization_case_per_month",
+      "citations": [
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Tab. 3.1.3, str. 114, oddíl Nemocnice, Středočeský."
+        },
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Str. 104, poznámky ke kapitole 3, kraj podle sídla poskytovatele."
+        },
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Tab. 3.4.2, str. 127, Středočeský."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Lůžka krát 366 dní děleno 12 a průměrnou délkou pobytu.",
+        "assumptions": [
+          "Roční evidence slouží k přepočtu na výchozí měsíční hodnotu. Rozpětí představuje scénářovou citlivost."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 18491,
+          "upper": 22842
+        }
+      },
+      "notes": "Nominální měsíční počet případů při využití lůžek."
+    },
+    {
+      "id": "cz-referral-pilot-cz-20-units-per-physician-value",
+      "record_set": "cz-referral-pilot-cz-20-units-per-physician",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.pilot.units-per-physician",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 12,
+      "unit": "hospitalization_case_per_fte_month",
+      "citations": [
+        {
+          "source_id": "uzis-hospital-report-2000",
+          "locator": "Tab. 4.4, str. 97, Středočeský, kraj trvalého bydliště."
+        },
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Tab. 3.1.3, str. 114, oddíl Nemocnice, Středočeský."
+        },
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Str. 104, poznámky ke kapitole 3, kraj podle sídla poskytovatele."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Financované měsíční případy přepočtené na úvazek nemocničního lékaře, zaokrouhleno nahoru.",
+        "assumptions": [
+          "Roční evidence slouží k přepočtu na výchozí měsíční hodnotu. Rozpětí představuje scénářovou citlivost."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 10,
+          "upper": 14
+        }
+      },
+      "notes": "Herní převod úvazku na kapacitu."
+    },
+    {
+      "id": "cz-referral-pilot-cz-20-budget-value",
+      "record_set": "cz-referral-pilot-cz-20-budget",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-20",
+        "source_label": "Středočeský kraj",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.pilot.public-budget-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 0.12,
+      "unit": "fraction_of_model_public_service_budget",
+      "citations": [
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Tab. 5.8, str. 185, ústavní péče zdravotních pojišťoven."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tab. 1-5, str. 40, Česká republika, HDP 2000 v běžných cenách."
+        },
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Tab. 5.9, str. 186, ústavní péče a nemocnice VZP."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Výdaje všech pojišťoven na ústavní péči se násobí podílem nemocnic na ústavní péči VZP 37 109/41 420. Tato částka se dělí modelovou základnou ve výši 20 % národního nominálního HDP.",
+        "assumptions": [
+          "Národní struktura je scénářovým měřítkem pro oba kraje.",
+          "Výchozí modelová úroveň cen má index 1."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.1,
+          "upper": 0.15
+        }
+      },
+      "notes": "Podíl herní veřejné apropriační základny pro lůžkovou péči v tomto pilotu."
+    },
+    {
+      "id": "cz-referral-pilot-cz-10-demand-value",
+      "record_set": "cz-referral-pilot-cz-10-demand",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.pilot.demand",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 18621,
+      "unit": "hospitalization_case_per_month",
+      "citations": [
+        {
+          "source_id": "uzis-hospital-report-2000",
+          "locator": "Tab. 4.4, str. 97, Praha hl. m., kraj trvalého bydliště."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Roční případy obyvatel kraje dělené dvanácti.",
+        "assumptions": [
+          "Roční evidence slouží k přepočtu na výchozí měsíční hodnotu. Rozpětí představuje scénářovou citlivost."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 15828,
+          "upper": 21414
+        }
+      },
+      "notes": "Modelová měsíční poptávka po lůžkové péči."
+    },
+    {
+      "id": "cz-referral-pilot-cz-10-funded-value",
+      "record_set": "cz-referral-pilot-cz-10-funded",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.pilot.funded",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 26330,
+      "unit": "hospitalization_case_per_month",
+      "citations": [
+        {
+          "source_id": "uzis-hospital-report-2000",
+          "locator": "Tab. 4.3, str. 96, Praha hl. m., kraj hospitalizace."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Roční vykázané případy podle poskytovatele dělené dvanácti.",
+        "assumptions": [
+          "Roční evidence slouží k přepočtu na výchozí měsíční hodnotu. Rozpětí představuje scénářovou citlivost."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 22380,
+          "upper": 30279
+        }
+      },
+      "notes": "Odhad financované kapacity v rozsahu pilotu."
+    },
+    {
+      "id": "cz-referral-pilot-cz-10-physical-value",
+      "record_set": "cz-referral-pilot-cz-10-physical",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.pilot.physical",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 35472,
+      "unit": "hospitalization_case_per_month",
+      "citations": [
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Tab. 3.1.3, str. 114, oddíl Nemocnice, Praha hl. m.."
+        },
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Str. 104, poznámky ke kapitole 3, kraj podle sídla poskytovatele."
+        },
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Tab. 3.4.2, str. 127, Praha hl. m.."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Lůžka krát 366 dní děleno 12 a průměrnou délkou pobytu.",
+        "assumptions": [
+          "Roční evidence slouží k přepočtu na výchozí měsíční hodnotu. Rozpětí představuje scénářovou citlivost."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 30151,
+          "upper": 37246
+        }
+      },
+      "notes": "Nominální měsíční počet případů při využití lůžek."
+    },
+    {
+      "id": "cz-referral-pilot-cz-10-units-per-physician-value",
+      "record_set": "cz-referral-pilot-cz-10-units-per-physician",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.pilot.units-per-physician",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 8,
+      "unit": "hospitalization_case_per_fte_month",
+      "citations": [
+        {
+          "source_id": "uzis-hospital-report-2000",
+          "locator": "Tab. 4.3, str. 96, Praha hl. m., kraj hospitalizace."
+        },
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Tab. 3.1.3, str. 114, oddíl Nemocnice, Praha hl. m.."
+        },
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Str. 104, poznámky ke kapitole 3, kraj podle sídla poskytovatele."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Financované měsíční případy přepočtené na úvazek nemocničního lékaře, zaokrouhleno nahoru.",
+        "assumptions": [
+          "Roční evidence slouží k přepočtu na výchozí měsíční hodnotu. Rozpětí představuje scénářovou citlivost."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 6,
+          "upper": 10
+        }
+      },
+      "notes": "Herní převod úvazku na kapacitu."
+    },
+    {
+      "id": "cz-referral-pilot-cz-10-budget-value",
+      "record_set": "cz-referral-pilot-cz-10-budget",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Hl. m. Praha",
+        "mapping": "exact"
+      },
+      "metric": "health.hospital.pilot.public-budget-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 0.12,
+      "unit": "fraction_of_model_public_service_budget",
+      "citations": [
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Tab. 5.8, str. 185, ústavní péče zdravotních pojišťoven."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "Tab. 1-5, str. 40, Česká republika, HDP 2000 v běžných cenách."
+        },
+        {
+          "source_id": "uzis-health-yearbook-2000",
+          "locator": "Tab. 5.9, str. 186, ústavní péče a nemocnice VZP."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové ročenky ÚZIS, registr hospitalizovaných a výchozí podklady scénáře World 2000.",
+        "method": "Výdaje všech pojišťoven na ústavní péči se násobí podílem nemocnic na ústavní péči VZP 37 109/41 420. Tato částka se dělí modelovou základnou ve výši 20 % národního nominálního HDP.",
+        "assumptions": [
+          "Národní struktura je scénářovým měřítkem pro oba kraje.",
+          "Výchozí modelová úroveň cen má index 1."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.1,
+          "upper": 0.15
+        }
+      },
+      "notes": "Podíl herní veřejné apropriační základny pro lůžkovou péči v tomto pilotu."
+    }
+  ],
+  "open_questions": [
+    "Regionální směrová matice je odhad vyvážený na zveřejněné úhrny. Přímý počet pro konkrétní dvojici krajů se v použité ročence nezveřejňuje.",
+    "Podíl financování vychází z národní struktury pojišťoven. Regionální účetní přehledy a rozlišení skutečných jízdních časů potřebují další zdroj."
+  ]
+}
