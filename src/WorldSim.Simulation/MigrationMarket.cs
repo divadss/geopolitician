@@ -8,21 +8,24 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
     private readonly Dictionary<string, long> _opening = scenario.Countries.SelectMany(item => item.Regions)
         .ToDictionary(item => item.Id, item => item.Population, StringComparer.Ordinal);
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
-    private readonly MigrationRoute[] _routes = definition.Routes.OrderBy(item => item.Id, StringComparer.Ordinal).ToArray();
+    private readonly MigrationRegion[] _regions = definition.Regions.Where(item => indexes.ContainsKey(item.RegionId)).ToArray();
+    private readonly MigrationRoute[] _routes = definition.Routes
+        .Where(item => indexes.ContainsKey(item.FromRegionId) && indexes.ContainsKey(item.ToRegionId))
+        .OrderBy(item => item.Id, StringComparer.Ordinal).ToArray();
 
     public MigrationState Close(WorldState world, SecurityState? security, DateOnly month, DateOnly date,
         ImmutableArray<WorldEvent>.Builder events)
     {
         var change = DisplacementLedger.PresenceChanges(security, world.Migration);
         var guests = (security?.Displacement ?? []).ToLookup(item => item.HostRegionId);
-        var residents = definition.Regions.ToDictionary(item => item.RegionId,
+        var residents = _regions.ToDictionary(item => item.RegionId,
             item => Math.Max(0, _opening[item.RegionId] + change.GetValueOrDefault(item.RegionId)), StringComparer.Ordinal);
-        var available = definition.Regions.ToDictionary(item => item.RegionId, item =>
+        var available = _regions.ToDictionary(item => item.RegionId, item =>
         {
             var eligible = Math.Max(0, residents[item.RegionId] - guests[item.RegionId].Sum(guest => (long)guest.Away));
             return Math.Min(Math.Max(0, eligible - 1), (long)Math.Floor(eligible * item.MonthlyDepartureShare));
         }, StringComparer.Ordinal);
-        var housing = definition.Regions.ToDictionary(item => item.RegionId,
+        var housing = _regions.ToDictionary(item => item.RegionId,
             item => Math.Max(0, item.HousingCapacity - residents[item.RegionId]), StringComparer.Ordinal);
         var admission = (definition.EntryRules ?? []).Where(item => item.From <= month && (item.Until is null || item.Until > month))
             .ToDictionary(item => item.CountryId, item => (long)item.MonthlyAdmissions, StringComparer.Ordinal);
@@ -64,7 +67,7 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
         var previous = world.Migration?.Regions.ToDictionary(item => item.RegionId, StringComparer.Ordinal) ?? [];
         var arrivals = flows.ToLookup(item => item.ToRegionId, StringComparer.Ordinal);
         var departures = flows.ToLookup(item => item.FromRegionId, StringComparer.Ordinal);
-        var totals = definition.Regions.Select(item =>
+        var totals = _regions.Select(item =>
         {
             var inbound = arrivals[item.RegionId].Sum(flow => (long)flow.Moved);
             var outbound = departures[item.RegionId].Sum(flow => (long)flow.Moved);
