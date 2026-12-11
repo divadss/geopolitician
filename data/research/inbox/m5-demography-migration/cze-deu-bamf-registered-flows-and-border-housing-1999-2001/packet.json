@@ -1,0 +1,1127 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-demography-migration",
+  "batch_id": "cze-deu-bamf-registered-flows-and-border-housing-1999-2001",
+  "state": "ready",
+  "summary": "Úplná německá směrová evidence stěhování, registrace podle občanství, přeshraniční práce a hrubá bytová kapacita českého pohraničního pilotu.",
+  "sources": [
+    {
+      "id": "bamf-migrationsbericht-2005",
+      "publisher": "Bundesamt für Migration und Flüchtlinge, Statistisches Bundesamt, Bundesagentur für Arbeit",
+      "title": "Migrationsbericht 2005",
+      "url": "https://www.bamf.de/SharedDocs/Anlagen/DE/Forschung/Migrationsberichte/migrationsbericht-2005.pdf?__blob=publicationFile&v=12",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "cze-residence-act-326-1999",
+      "publisher": "Sbírka zákonů České republiky, přepis Sagit",
+      "title": "Zákon č. 326/1999 Sb., o pobytu cizinců na území České republiky",
+      "url": "https://www.sagit.cz/info/sb99326",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "czso-yearbook-2002",
+      "publisher": "Český statistický úřad, Krajská reprezentace Ostrava",
+      "title": "Statistická ročenka Moravskoslezského kraje 2002",
+      "url": "https://csu.gov.cz/docs/107508/7cbb9e59-da10-6832-11d8-fd97ab43a9d9/13-810102.pdf?version=1.0#page=265",
+      "accessed_on": "2026-12-11",
+      "edition": "Prosinec 2002, kód 13-8101-02, údaje k 30. 9. 2002"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-deu-mobility-1999-inflow-czech-residence",
+      "record_set": "cze-deu-mobility-1999",
+      "subject": {
+        "kind": "route",
+        "id": "CZE-DEU-migration",
+        "source_label": "Česko → Německo",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.inflow-czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10326,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep. Rok 1999."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "cze-deu-mobility-1999-outflow-czech-residence",
+      "record_set": "cze-deu-mobility-1999",
+      "subject": {
+        "kind": "route",
+        "id": "DEU-CZE-migration",
+        "source_label": "Německo → Česko",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.outflow-czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7864,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep. Rok 1999."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "cze-deu-mobility-1999-inflow-czech-citizenship",
+      "record_set": "cze-deu-mobility-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.inflow-czech-citizenship",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9345,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 19, str. 120, Zuzüge, české občanství. Rok 1999."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "cze-deu-mobility-1999-outflow-czech-citizenship",
+      "record_set": "cze-deu-mobility-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.outflow-czech-citizenship",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7076,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 20, Fortzüge, české občanství. Rok 1999."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "cze-deu-mobility-1999-commuter-permits-first-time-czech",
+      "record_set": "cze-deu-mobility-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.commuter-permits-first-time-czech",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1486,
+      "unit": "permit",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 41, str. 155, Česká republika, řádek pod davon: erstmalig beschäftigt. Rok 1999."
+        }
+      ],
+      "notes": "Počet prvních pracovních povolení pro přeshraniční zaměstnání s bydlištěm v ČR."
+    },
+    {
+      "id": "cze-deu-mobility-1999-net-czech-residence",
+      "record_set": "cze-deu-mobility-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.net-czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2462,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep."
+        },
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep."
+        }
+      ],
+      "notes": "Příchody z Česka minus odchody do Česka podle pobytového ukazatele."
+    },
+    {
+      "id": "cze-deu-mobility-1999-from-czechia-monthly",
+      "record_set": "cze-deu-mobility-1999",
+      "subject": {
+        "kind": "route",
+        "id": "CZE-DEU-migration",
+        "source_label": "Česko → Německo",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 860.5,
+      "unit": "registered_move_per_month",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep."
+        }
+      ],
+      "notes": "Roční vykázaná stěhování dělená dvanácti pro vstup do měsíčního modelu. Počet zahrnuje skutečné registrace."
+    },
+    {
+      "id": "cze-deu-mobility-1999-to-czechia-monthly",
+      "record_set": "cze-deu-mobility-1999",
+      "subject": {
+        "kind": "route",
+        "id": "DEU-CZE-migration",
+        "source_label": "Německo → Česko",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 655.3,
+      "unit": "registered_move_per_month",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep."
+        }
+      ],
+      "notes": "Roční vykázaná stěhování dělená dvanácti pro vstup do měsíčního modelu. Počet zahrnuje skutečné registrace."
+    },
+    {
+      "id": "cze-deu-mobility-1999-german-commuter-rule",
+      "record_set": "cze-deu-mobility-1999",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.cross-border-work.residence-rule",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Přeshraniční práce českých občanů byla přípustná v režimu zvláštního pracovního a pobytového oprávnění pro pohraničí.",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Str. 97, Grenzarbeitnehmer, odkaz na § 6 Anwerbestoppausnahmeverordnung."
+        }
+      ],
+      "notes": "Historický přístup k zaměstnání při zachování bydliště na české straně. Povolení dokládá jiný právní a statistický jev než registrace stěhování."
+    },
+    {
+      "id": "cze-deu-mobility-2000-inflow-czech-residence",
+      "record_set": "cze-deu-mobility-2000",
+      "subject": {
+        "kind": "route",
+        "id": "CZE-DEU-migration",
+        "source_label": "Česko → Německo",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.inflow-czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12252,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep. Rok 2000."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "cze-deu-mobility-2000-outflow-czech-residence",
+      "record_set": "cze-deu-mobility-2000",
+      "subject": {
+        "kind": "route",
+        "id": "DEU-CZE-migration",
+        "source_label": "Německo → Česko",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.outflow-czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9368,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep. Rok 2000."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "cze-deu-mobility-2000-inflow-czech-citizenship",
+      "record_set": "cze-deu-mobility-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.inflow-czech-citizenship",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11148,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 19, str. 120, Zuzüge, české občanství. Rok 2000."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "cze-deu-mobility-2000-outflow-czech-citizenship",
+      "record_set": "cze-deu-mobility-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.outflow-czech-citizenship",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8735,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 20, Fortzüge, české občanství. Rok 2000."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "cze-deu-mobility-2000-commuter-permits-first-time-czech",
+      "record_set": "cze-deu-mobility-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.commuter-permits-first-time-czech",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1675,
+      "unit": "permit",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 41, str. 155, Česká republika, řádek pod davon: erstmalig beschäftigt. Rok 2000."
+        }
+      ],
+      "notes": "Počet prvních pracovních povolení pro přeshraniční zaměstnání s bydlištěm v ČR."
+    },
+    {
+      "id": "cze-deu-mobility-2000-net-czech-residence",
+      "record_set": "cze-deu-mobility-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.net-czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2884,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep."
+        },
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep."
+        }
+      ],
+      "notes": "Příchody z Česka minus odchody do Česka podle pobytového ukazatele."
+    },
+    {
+      "id": "cze-deu-mobility-2000-from-czechia-monthly",
+      "record_set": "cze-deu-mobility-2000",
+      "subject": {
+        "kind": "route",
+        "id": "CZE-DEU-migration",
+        "source_label": "Česko → Německo",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1021.0,
+      "unit": "registered_move_per_month",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep."
+        }
+      ],
+      "notes": "Roční vykázaná stěhování dělená dvanácti pro vstup do měsíčního modelu. Počet zahrnuje skutečné registrace."
+    },
+    {
+      "id": "cze-deu-mobility-2000-to-czechia-monthly",
+      "record_set": "cze-deu-mobility-2000",
+      "subject": {
+        "kind": "route",
+        "id": "DEU-CZE-migration",
+        "source_label": "Německo → Česko",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 780.7,
+      "unit": "registered_move_per_month",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep."
+        }
+      ],
+      "notes": "Roční vykázaná stěhování dělená dvanácti pro vstup do měsíčního modelu. Počet zahrnuje skutečné registrace."
+    },
+    {
+      "id": "cze-deu-mobility-2000-german-commuter-rule",
+      "record_set": "cze-deu-mobility-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.cross-border-work.residence-rule",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Přeshraniční práce českých občanů byla přípustná v režimu zvláštního pracovního a pobytového oprávnění pro pohraničí.",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Str. 97, Grenzarbeitnehmer, odkaz na § 6 Anwerbestoppausnahmeverordnung."
+        }
+      ],
+      "notes": "Historický přístup k zaměstnání při zachování bydliště na české straně. Povolení dokládá jiný právní a statistický jev než registrace stěhování."
+    },
+    {
+      "id": "cze-deu-mobility-2000-czech-long-stay-visa-rule",
+      "record_set": "cze-deu-mobility-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.foreign-residence.long-stay-framework",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Při dlouhodobém pobytu přicházelo podle účelu v úvahu vízum k pobytu nad 90 dnů podle § 30 a další pobytové režimy zákona.",
+      "citations": [
+        {
+          "source_id": "cze-residence-act-326-1999",
+          "locator": "§ 30, vízum nad 90 dnů, a § 190, účinnost od 1. 1. 2000."
+        }
+      ],
+      "notes": "Ustanovení platné od začátku scénáře. Počet vydaných víz a pobytů není odvozen z evidence stěhování."
+    },
+    {
+      "id": "cze-deu-mobility-2001-inflow-czech-residence",
+      "record_set": "cze-deu-mobility-2001",
+      "subject": {
+        "kind": "route",
+        "id": "CZE-DEU-migration",
+        "source_label": "Česko → Německo",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.inflow-czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12206,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep. Rok 2001."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "cze-deu-mobility-2001-outflow-czech-residence",
+      "record_set": "cze-deu-mobility-2001",
+      "subject": {
+        "kind": "route",
+        "id": "DEU-CZE-migration",
+        "source_label": "Německo → Česko",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.outflow-czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9304,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep. Rok 2001."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "cze-deu-mobility-2001-inflow-czech-citizenship",
+      "record_set": "cze-deu-mobility-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.inflow-czech-citizenship",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10986,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 19, str. 120, Zuzüge, české občanství. Rok 2001."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "cze-deu-mobility-2001-outflow-czech-citizenship",
+      "record_set": "cze-deu-mobility-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.outflow-czech-citizenship",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8526,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 20, Fortzüge, české občanství. Rok 2001."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "cze-deu-mobility-2001-commuter-permits-first-time-czech",
+      "record_set": "cze-deu-mobility-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.commuter-permits-first-time-czech",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2029,
+      "unit": "permit",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 41, str. 155, Česká republika, řádek pod davon: erstmalig beschäftigt. Rok 2001."
+        }
+      ],
+      "notes": "Počet prvních pracovních povolení pro přeshraniční zaměstnání s bydlištěm v ČR."
+    },
+    {
+      "id": "cze-deu-mobility-2001-net-czech-residence",
+      "record_set": "cze-deu-mobility-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.net-czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2902,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep."
+        },
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep."
+        }
+      ],
+      "notes": "Příchody z Česka minus odchody do Česka podle pobytového ukazatele."
+    },
+    {
+      "id": "cze-deu-mobility-2001-from-czechia-monthly",
+      "record_set": "cze-deu-mobility-2001",
+      "subject": {
+        "kind": "route",
+        "id": "CZE-DEU-migration",
+        "source_label": "Česko → Německo",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1017.2,
+      "unit": "registered_move_per_month",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep."
+        }
+      ],
+      "notes": "Roční vykázaná stěhování dělená dvanácti pro vstup do měsíčního modelu. Počet zahrnuje skutečné registrace."
+    },
+    {
+      "id": "cze-deu-mobility-2001-to-czechia-monthly",
+      "record_set": "cze-deu-mobility-2001",
+      "subject": {
+        "kind": "route",
+        "id": "DEU-CZE-migration",
+        "source_label": "Německo → Česko",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 775.3,
+      "unit": "registered_move_per_month",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep."
+        }
+      ],
+      "notes": "Roční vykázaná stěhování dělená dvanácti pro vstup do měsíčního modelu. Počet zahrnuje skutečné registrace."
+    },
+    {
+      "id": "cze-deu-mobility-2001-german-commuter-rule",
+      "record_set": "cze-deu-mobility-2001",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.cross-border-work.residence-rule",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Přeshraniční práce českých občanů byla přípustná v režimu zvláštního pracovního a pobytového oprávnění pro pohraničí.",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Str. 97, Grenzarbeitnehmer, odkaz na § 6 Anwerbestoppausnahmeverordnung."
+        }
+      ],
+      "notes": "Historický přístup k zaměstnání při zachování bydliště na české straně. Povolení dokládá jiný právní a statistický jev než registrace stěhování."
+    },
+    {
+      "id": "cze-deu-mobility-2001-czech-long-stay-visa-rule",
+      "record_set": "cze-deu-mobility-2001",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.foreign-residence.long-stay-framework",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Při dlouhodobém pobytu přicházelo podle účelu v úvahu vízum k pobytu nad 90 dnů podle § 30 a další pobytové režimy zákona.",
+      "citations": [
+        {
+          "source_id": "cze-residence-act-326-1999",
+          "locator": "§ 30, vízum nad 90 dnů, a § 190, účinnost od 1. 1. 2000."
+        }
+      ],
+      "notes": "Ustanovení platné od začátku scénáře. Počet vydaných víz a pobytů není odvozen z evidence stěhování."
+    },
+    {
+      "id": "border-housing-cz-32-2001-dwellings-without-permanent-occupancy",
+      "record_set": "border-housing-cz-32-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "housing.census.dwellings-without-permanent-occupancy",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-01",
+        "end": "2001-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 35484,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Plzeňský, 5. sloupec s údaji. Metodika s. 256–257."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Plzeňský, 6. sloupec s údaji. Metodika s. 256–257."
+        }
+      ],
+      "notes": "Celkový bytový fond minus trvale obydlené byty. Obsahuje i byty pro příležitostné užívání."
+    },
+    {
+      "id": "border-housing-cz-32-2001-housing-availability-planning",
+      "record_set": "border-housing-cz-32-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-32",
+        "source_label": "Plzeňský",
+        "mapping": "exact"
+      },
+      "metric": "housing.migration.planning-available-stock",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-01",
+        "end": "2001-03-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 3548,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Plzeňský, 5. sloupec s údaji. Metodika s. 256–257."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Plzeňský, 6. sloupec s údaji. Metodika s. 256–257."
+        }
+      ],
+      "estimation": {
+        "search": "Sčítání potvrzuje fond bez trvalého obyvatele. Dostupná tabulka nerozlišuje byty volné k pronájmu od příležitostného užívání.",
+        "method": "Modelový střed je desetina rozdílu celkového a trvale obydleného fondu. Dolní a horní scénář používají 5 % a 20 % stejného pozorovaného fondu.",
+        "assumptions": [
+          "Podíl 5–20 % je zvolený plánovací převod obsazenosti na potenciální nabídku.",
+          "Byty a migranti se v prostoru a čase mohou míjet."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1774,
+          "upper": 7097
+        }
+      },
+      "notes": "Modelový zásobník bytů na české straně pohraničního pilotu, bez předpokladu okamžitého tržního uvolnění všech jednotek."
+    },
+    {
+      "id": "border-housing-cz-41-2001-dwellings-without-permanent-occupancy",
+      "record_set": "border-housing-cz-41-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "housing.census.dwellings-without-permanent-occupancy",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-01",
+        "end": "2001-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 9573,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Karlovarský, 5. sloupec s údaji. Metodika s. 256–257."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Karlovarský, 6. sloupec s údaji. Metodika s. 256–257."
+        }
+      ],
+      "notes": "Celkový bytový fond minus trvale obydlené byty. Obsahuje i byty pro příležitostné užívání."
+    },
+    {
+      "id": "border-housing-cz-41-2001-housing-availability-planning",
+      "record_set": "border-housing-cz-41-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-41",
+        "source_label": "Karlovarský",
+        "mapping": "exact"
+      },
+      "metric": "housing.migration.planning-available-stock",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-01",
+        "end": "2001-03-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 957,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Karlovarský, 5. sloupec s údaji. Metodika s. 256–257."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Karlovarský, 6. sloupec s údaji. Metodika s. 256–257."
+        }
+      ],
+      "estimation": {
+        "search": "Sčítání potvrzuje fond bez trvalého obyvatele. Dostupná tabulka nerozlišuje byty volné k pronájmu od příležitostného užívání.",
+        "method": "Modelový střed je desetina rozdílu celkového a trvale obydleného fondu. Dolní a horní scénář používají 5 % a 20 % stejného pozorovaného fondu.",
+        "assumptions": [
+          "Podíl 5–20 % je zvolený plánovací převod obsazenosti na potenciální nabídku.",
+          "Byty a migranti se v prostoru a čase mohou míjet."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 479,
+          "upper": 1915
+        }
+      },
+      "notes": "Modelový zásobník bytů na české straně pohraničního pilotu, bez předpokladu okamžitého tržního uvolnění všech jednotek."
+    },
+    {
+      "id": "border-housing-cz-42-2001-dwellings-without-permanent-occupancy",
+      "record_set": "border-housing-cz-42-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "housing.census.dwellings-without-permanent-occupancy",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-01",
+        "end": "2001-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 36563,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Ústecký, 5. sloupec s údaji. Metodika s. 256–257."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Ústecký, 6. sloupec s údaji. Metodika s. 256–257."
+        }
+      ],
+      "notes": "Celkový bytový fond minus trvale obydlené byty. Obsahuje i byty pro příležitostné užívání."
+    },
+    {
+      "id": "border-housing-cz-42-2001-housing-availability-planning",
+      "record_set": "border-housing-cz-42-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký",
+        "mapping": "exact"
+      },
+      "metric": "housing.migration.planning-available-stock",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-01",
+        "end": "2001-03-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 3656,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Ústecký, 5. sloupec s údaji. Metodika s. 256–257."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Ústecký, 6. sloupec s údaji. Metodika s. 256–257."
+        }
+      ],
+      "estimation": {
+        "search": "Sčítání potvrzuje fond bez trvalého obyvatele. Dostupná tabulka nerozlišuje byty volné k pronájmu od příležitostného užívání.",
+        "method": "Modelový střed je desetina rozdílu celkového a trvale obydleného fondu. Dolní a horní scénář používají 5 % a 20 % stejného pozorovaného fondu.",
+        "assumptions": [
+          "Podíl 5–20 % je zvolený plánovací převod obsazenosti na potenciální nabídku.",
+          "Byty a migranti se v prostoru a čase mohou míjet."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1828,
+          "upper": 7313
+        }
+      },
+      "notes": "Modelový zásobník bytů na české straně pohraničního pilotu, bez předpokladu okamžitého tržního uvolnění všech jednotek."
+    },
+    {
+      "id": "border-housing-cz-51-2001-dwellings-without-permanent-occupancy",
+      "record_set": "border-housing-cz-51-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "housing.census.dwellings-without-permanent-occupancy",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-01",
+        "end": "2001-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 27411,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Liberecký, 5. sloupec s údaji. Metodika s. 256–257."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Liberecký, 6. sloupec s údaji. Metodika s. 256–257."
+        }
+      ],
+      "notes": "Celkový bytový fond minus trvale obydlené byty. Obsahuje i byty pro příležitostné užívání."
+    },
+    {
+      "id": "border-housing-cz-51-2001-housing-availability-planning",
+      "record_set": "border-housing-cz-51-2001",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-51",
+        "source_label": "Liberecký",
+        "mapping": "exact"
+      },
+      "metric": "housing.migration.planning-available-stock",
+      "period": {
+        "kind": "event",
+        "start": "2001-03-01",
+        "end": "2001-03-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 2741,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Liberecký, 5. sloupec s údaji. Metodika s. 256–257."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Liberecký, 6. sloupec s údaji. Metodika s. 256–257."
+        }
+      ],
+      "estimation": {
+        "search": "Sčítání potvrzuje fond bez trvalého obyvatele. Dostupná tabulka nerozlišuje byty volné k pronájmu od příležitostného užívání.",
+        "method": "Modelový střed je desetina rozdílu celkového a trvale obydleného fondu. Dolní a horní scénář používají 5 % a 20 % stejného pozorovaného fondu.",
+        "assumptions": [
+          "Podíl 5–20 % je zvolený plánovací převod obsazenosti na potenciální nabídku.",
+          "Byty a migranti se v prostoru a čase mohou míjet."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1371,
+          "upper": 5482
+        }
+      },
+      "notes": "Modelový zásobník bytů na české straně pohraničního pilotu, bez předpokladu okamžitého tržního uvolnění všech jednotek."
+    }
+  ],
+  "open_questions": [
+    "Dohledat českou zrcadlovou evidenci pobytových přesunů a podrobnou nabídku obyvatelných bytů po důvodu neobsazenosti.",
+    "Navázat bydlením na německé straně a srovnat shodu přeshraničních výkazů."
+  ]
+}
