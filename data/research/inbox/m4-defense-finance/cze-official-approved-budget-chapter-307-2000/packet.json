@@ -1,0 +1,545 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-defense-finance",
+  "batch_id": "cze-official-approved-budget-chapter-307-2000",
+  "state": "ready",
+  "summary": "Původní znění zákona č. 58/2000 Sb. potvrzuje celou kapitolu 307 a užší řádek Vojenské výdaje. World 2000 používá užší schválenou částku od května. Běžný běh ověřil jednu autorizaci a strop 3 266,625 milionu Kč měsíčně do prosince 2000.",
+  "sources": [
+    {
+      "id": "cze-act-58-2000",
+      "publisher": "Digitální a informační agentura, e-Sbírka",
+      "title": "Zákon č. 58/2000 Sb., znění účinné od 8. dubna 2000",
+      "url": "https://opendata.eselpoint.gov.cz/esel-esb/eli/cz/sb/2000/58/2000-04-08",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "cze-act-58-2000-original",
+      "publisher": "Digitální a informační agentura, e-Sbírka",
+      "title": "Zákon č. 58/2000 Sb., vyhlášené znění",
+      "url": "https://opendata.eselpoint.gov.cz/esel-esb/eli/cz/sb/2000/58/0000-00-00",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "cze-act-58-2000-annex-3",
+      "publisher": "Digitální a informační agentura, e-Sbírka",
+      "title": "Příloha č. 3 k zákonu č. 58/2000 Sb., přehled výdajů podle kapitol",
+      "url": "https://opendata.eselpoint.gov.cz/esel-esb/pr%C3%A1vn%C3%AD-akt-fragment/4378947",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "cze-act-58-2000-annex-4",
+      "publisher": "Digitální a informační agentura, e-Sbírka",
+      "title": "Příloha č. 4 k zákonu č. 58/2000 Sb., ukazatele kapitoly 307 Ministerstvo obrany",
+      "url": "https://opendata.eselpoint.gov.cz/esel-esb/pr%C3%A1vn%C3%AD-akt-fragment/4379861",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "world-2000-scenario",
+      "publisher": "Geopolitician",
+      "title": "World 2000, výchozí data a scénářová metodika",
+      "url": "https://github.com/divadss/geopolitician/blob/master/data/scenarios/00-world.json",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "cze-approved-budget-chapter-307-2000-publication",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.act-promulgated",
+      "period": {
+        "kind": "event",
+        "start": "2000-03-24",
+        "end": "2000-03-24",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-03-24",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-original",
+          "locator": "Datum od v metadatech vyhlášené verze ze Sbírky zákonů, částka 21."
+        }
+      ]
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-effective",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.act-effective",
+      "period": {
+        "kind": "event",
+        "start": "2000-04-08",
+        "end": "2000-04-08",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-04-08",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000",
+          "locator": "Pole účinnost-znění-od a § 5 o patnáctém dni po vyhlášení."
+        },
+        {
+          "source_id": "cze-act-58-2000-original",
+          "locator": "Datum od v metadatech vyhlášené verze ze Sbírky zákonů, částka 21."
+        }
+      ]
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-annual-total",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.ministry-chapter-total",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 43952500,
+      "unit": "thousand_CZK_current",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-3",
+          "locator": "Ministerstvo obrany, Výdaje celkem v tisících Kč."
+        },
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Výdaje celkem, původní částky v tisících Kč."
+        }
+      ],
+      "notes": "Úhrn celé kapitoly 307 zahrnuje vedle vojenských výdajů i civilní a další položky vykázané v příloze."
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-military",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.military-expenditure-line",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 39199500,
+      "unit": "thousand_CZK_current",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Vojenské výdaje, původní částky v tisících Kč."
+        }
+      ],
+      "notes": "Ukazatel původního schváleného plánu. Dílčí ukazatele mají různé řezy a mohou se překrývat."
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-compensation",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.chapter-wages-and-other-pay",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9335995,
+      "unit": "thousand_CZK_current",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Platy zaměstnanců a ostatní platby za provedenou práci, původní částky v tisících Kč."
+        }
+      ],
+      "notes": "Ukazatel původního schváleného plánu. Dílčí ukazatele mají různé řezy a mohou se překrývat."
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-insurance",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.chapter-employer-insurance",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3099101,
+      "unit": "thousand_CZK_current",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Povinné pojistné placené zaměstnavatelem, původní částky v tisících Kč."
+        }
+      ],
+      "notes": "Ukazatel původního schváleného plánu. Dílčí ukazatele mají různé řezy a mohou se překrývat."
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-capital-reproduction",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.chapter-capital-reproduction",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11856854,
+      "unit": "thousand_CZK_current",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Výdaje účelově určené na financování reprodukce investičního majetku celkem, původní částky v tisících Kč."
+        }
+      ],
+      "notes": "Ukazatel původního schváleného plánu. Dílčí ukazatele mají různé řezy a mohou se překrývat."
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-research",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.chapter-research-and-development",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 551425,
+      "unit": "thousand_CZK_current",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Výdaje na výzkum a vývoj celkem, původní částky v tisících Kč."
+        }
+      ],
+      "notes": "Ukazatel původního schváleného plánu. Dílčí ukazatele mají různé řezy a mohou se překrývat."
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-institutional-research",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.chapter-institutional-research-and-development",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 107400,
+      "unit": "thousand_CZK_current",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Výdaje na výzkum a vývoj, institucionální prostředky, původní částky v tisících Kč."
+        }
+      ],
+      "notes": "Ukazatel původního schváleného plánu. Dílčí ukazatele mají různé řezy a mohou se překrývat."
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-earmarked-research",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.chapter-earmarked-research-and-development",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 444025,
+      "unit": "thousand_CZK_current",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Výdaje na výzkum a vývoj, účelové prostředky, původní částky v tisících Kč."
+        }
+      ],
+      "notes": "Ukazatel původního schváleného plánu. Dílčí ukazatele mají různé řezy a mohou se překrývat."
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-pensions",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.chapter-pensions",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2549000,
+      "unit": "thousand_CZK_current",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Důchody, původní částky v tisících Kč."
+        }
+      ],
+      "notes": "Ukazatel původního schváleného plánu. Dílčí ukazatele mají různé řezy a mohou se překrývat."
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-other-benefits",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.chapter-other-social-benefits",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1277000,
+      "unit": "thousand_CZK_current",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Ostatní sociální dávky, původní částky v tisících Kč."
+        }
+      ],
+      "notes": "Ukazatel původního schváleného plánu. Dílčí ukazatele mají různé řezy a mohou se překrývat."
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-civil-protection",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.chapter-civil-protection",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 840000,
+      "unit": "thousand_CZK_current",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Výdaje na civilní ochranu, původní částky v tisících Kč."
+        }
+      ],
+      "notes": "Ukazatel původního schváleného plánu. Dílčí ukazatele mají různé řezy a mohou se překrývat."
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-scenario-monthly",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.scenario-monthly-ceiling",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": 3266.625,
+      "unit": "million_CZK_current_per_month",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Vojenské výdaje, původní částky v tisících Kč."
+        },
+        {
+          "source_id": "cze-act-58-2000",
+          "locator": "Pole účinnost-znění-od a § 5 o patnáctém dni po vyhlášení."
+        }
+      ],
+      "estimation": {
+        "search": "Přílohy 3 a 4 výslovně odlišují celou kapitolu a řádek Vojenské výdaje.",
+        "method": "Schválených 39 199,5 milionu Kč na řádku Vojenské výdaje děleno dvanácti měsíci.",
+        "assumptions": [
+          "Výchozí model zavádí jedinou sazbu od prvního celého měsíce po účinnosti, bez započtení části dubna a bez zpětného doúčtování."
+        ],
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-scenario-share",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.scenario-opening-output-share",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "qualified-estimate",
+      "value": 0.01633393253811,
+      "unit": "share_of_opening_monthly_output",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Vojenské výdaje, původní částky v tisících Kč."
+        },
+        {
+          "source_id": "world-2000-scenario",
+          "locator": "České regiony a jejich měsíční výchozí produkce po načtení standardních katalogů."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřen roční výdajový plán a součet měsíční produkce českých regionů 199 990,112141 milionu Kč.",
+        "method": "Měsíční strop 3 266,625 milionu Kč dělený výchozí měsíční produkcí.",
+        "assumptions": [
+          "Jmenovatel je výchozí produkce ve World 2000. Podíl slouží k přepočtu pevného nominálního stropu."
+        ],
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-scenario-effective-month",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.scenario-effective-month",
+      "period": {
+        "kind": "event",
+        "start": "2000-05-01",
+        "end": "2000-05-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": "2000-05-01",
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000",
+          "locator": "Pole účinnost-znění-od a § 5 o patnáctém dni po vyhlášení."
+        },
+        {
+          "source_id": "world-2000-scenario",
+          "locator": "České regiony a jejich měsíční výchozí produkce po načtení standardních katalogů."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno vyhlášení 24. března a účinnost 8. dubna.",
+        "method": "Zařazení do prvního celého měsíce po právní účinnosti.",
+        "assumptions": [
+          "Květen je simulační měsíční hranice. Zákonná účinnost je samostatný záznam."
+        ],
+        "confidence": "high"
+      }
+    },
+    {
+      "id": "cze-approved-budget-chapter-307-2000-monthly-outturn",
+      "record_set": "cze-approved-budget-chapter-307-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.monthly-cash-outturn",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "range"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cze-act-58-2000-annex-4",
+          "locator": "Kapitola 307, Vojenské výdaje, původní částky v tisících Kč."
+        }
+      ],
+      "notes": "Schválené přílohy uvádějí roční plán. Je zapotřebí přímý výkaz pokladního plnění pro rozlišení meziměsíčního průběhu a výdajů během rozpočtového provizoria."
+    }
+  ],
+  "open_questions": [
+    "Dohledat prozatímní limity ve čtyřech prvních měsících, měsíční plnění a navazující česká rozpočtová schválení.",
+    "Závazné dílčí ukazatele se mohou překrývat. Pro srovnatelný rozpis provozu, personálu a investic jsou potřebné doplňující účty vojenského řádku.",
+    "Model ponechává strop v platnosti do další autorizace. Přepočet nevyjadřuje historické měsíční plnění."
+  ]
+}

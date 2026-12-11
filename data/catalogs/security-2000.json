@@ -263,6 +263,19 @@
           "budgetShare": 0.01369920270743
         }
       ]
+    },
+    {
+      "countryId": "CZE",
+      "openingReadiness": 50,
+      "budgetRevisions": [
+        {
+          "id": "cze-2000-military-appropriation",
+          "approvedOn": "2000-04-08",
+          "effectiveMonth": "2000-05-01",
+          "reason": "The Czech State Budget Act for 2000 entered into force on 8 April. Annex 4, chapter 307, approved CZK 39,199.5 million under military expenditure. The simulation applies the monthly equivalent from May.",
+          "budgetShare": 0.01633393253811
+        }
+      ]
     }
   ],
   "disputes": [
