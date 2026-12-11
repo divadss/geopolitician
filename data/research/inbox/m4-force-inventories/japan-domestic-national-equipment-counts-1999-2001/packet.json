@@ -1,0 +1,1590 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-force-inventories",
+  "batch_id": "japan-domestic-national-equipment-counts-1999-2001",
+  "state": "ready",
+  "summary": "Tři vydání japonské obranné bílé knihy dokládají domácí celostátní počty vybraných pozemních, námořních a leteckých kategorií techniky. Šest odhadů doplňuje scénář k 1. lednu 2000.",
+  "sources": [
+    {
+      "id": "jpn-wp-1999-ground",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 1999, 資料24 戦車、主要火器などの保有数・性能諸元",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/1999/siryo/img/dg11024a.jpg",
+      "accessed_on": "2026-12-11",
+      "edition": "Vydání 1999, obrazová příloha 24."
+    },
+    {
+      "id": "jpn-wp-1999-navy",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 1999, 資料25 主要艦艇の就役数・性能諸元",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/1999/siryo/img/dg11025a.jpg",
+      "accessed_on": "2026-12-11",
+      "edition": "Vydání 1999, obrazová příloha 25."
+    },
+    {
+      "id": "jpn-wp-1999-air",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 1999, 資料26 主要航空機の保有数・性能諸元",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/1999/siryo/img/dg11026a.jpg",
+      "accessed_on": "2026-12-11",
+      "edition": "Vydání 1999, obrazová příloha 26."
+    },
+    {
+      "id": "jpn-wp-2000-ground",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 2000, 資料39 戦車、主要火器などの保有数・性能諸元",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/2000/siryo/img/dg12039a.jpg",
+      "accessed_on": "2026-12-11",
+      "edition": "Vydání 2000, obrazová příloha 39."
+    },
+    {
+      "id": "jpn-wp-2000-navy",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 2000, 資料40 主要艦艇の就役数・性能諸元",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/2000/siryo/img/dg12040a.jpg",
+      "accessed_on": "2026-12-11",
+      "edition": "Vydání 2000, obrazová příloha 40."
+    },
+    {
+      "id": "jpn-wp-2000-air",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 2000, 資料41 主要航空機の保有数・性能諸元",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/2000/siryo/img/dg12041a.jpg",
+      "accessed_on": "2026-12-11",
+      "edition": "Vydání 2000, obrazová příloha 41."
+    },
+    {
+      "id": "jpn-wp-2001-ground",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 2001, 資料41 戦車、主要火器などの保有数・性能諸元",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/2001/siryo/img/dg13041a.jpg",
+      "accessed_on": "2026-12-11",
+      "edition": "Vydání 2001, obrazová příloha 41."
+    },
+    {
+      "id": "jpn-wp-2001-navy",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 2001, 資料42 主要艦艇の就役数・性能諸元",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/2001/siryo/img/dg13042a.jpg",
+      "accessed_on": "2026-12-11",
+      "edition": "Vydání 2001, obrazová příloha 42."
+    },
+    {
+      "id": "jpn-wp-2001-air",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 2001, 資料43 主要航空機の保有数・性能諸元",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/2001/siryo/img/dg13043a.jpg",
+      "accessed_on": "2026-12-11",
+      "edition": "Vydání 2001, obrazová příloha 43."
+    }
+  ],
+  "records": [
+    {
+      "id": "jpn-domestic-tanks-reported-holdings-observed-1999",
+      "record_set": "jpn-domestic-tanks-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1100,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-ground",
+          "locator": "資料24, 保有数, řádek 戦車"
+        }
+      ],
+      "notes": "Tanky v domácí evidenci japonských pozemních sil."
+    },
+    {
+      "id": "jpn-domestic-armored-vehicles-reported-holdings-observed-1999",
+      "record_set": "jpn-domestic-armored-vehicles-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 710,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-ground",
+          "locator": "資料24, 保有数, řádek 装甲車"
+        }
+      ],
+      "notes": "Obrněná vozidla ve vymezení domácí ročenky. Tanky mají samostatný řádek."
+    },
+    {
+      "id": "jpn-domestic-artillery-field-guns-observed-1999",
+      "record_set": "jpn-domestic-artillery-field-guns",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.artillery.field-guns",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 820,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-ground",
+          "locator": "資料24, 保有数, řádek 野戦砲"
+        }
+      ],
+      "notes": "Polní děla dle domácí ročenky. Raketomety a minomety mají samostatné řádky."
+    },
+    {
+      "id": "jpn-domestic-artillery-rocket-launchers-observed-1999",
+      "record_set": "jpn-domestic-artillery-rocket-launchers",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.artillery.rocket-launchers",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 110,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-ground",
+          "locator": "資料24, 保有数, řádek ロケット弾発射機"
+        }
+      ],
+      "notes": "Samostatná kategorie raketometů v souhrnu pozemních sil."
+    },
+    {
+      "id": "jpn-domestic-tanks-reported-holdings-observed-2000",
+      "record_set": "jpn-domestic-tanks-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-03-31",
+        "end": "2000-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1070,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-ground",
+          "locator": "資料39, 保有数, řádek 戦車"
+        }
+      ],
+      "notes": "Tanky v domácí evidenci japonských pozemních sil."
+    },
+    {
+      "id": "jpn-domestic-armored-vehicles-reported-holdings-observed-2000",
+      "record_set": "jpn-domestic-armored-vehicles-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-03-31",
+        "end": "2000-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 690,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-ground",
+          "locator": "資料39, 保有数, řádek 装甲車"
+        }
+      ],
+      "notes": "Obrněná vozidla ve vymezení domácí ročenky. Tanky mají samostatný řádek."
+    },
+    {
+      "id": "jpn-domestic-artillery-field-guns-observed-2000",
+      "record_set": "jpn-domestic-artillery-field-guns",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.artillery.field-guns",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-03-31",
+        "end": "2000-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 790,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-ground",
+          "locator": "資料39, 保有数, řádek 野戦砲"
+        }
+      ],
+      "notes": "Polní děla dle domácí ročenky. Raketomety a minomety mají samostatné řádky."
+    },
+    {
+      "id": "jpn-domestic-artillery-rocket-launchers-observed-2000",
+      "record_set": "jpn-domestic-artillery-rocket-launchers",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.artillery.rocket-launchers",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-03-31",
+        "end": "2000-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 120,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-ground",
+          "locator": "資料39, 保有数, řádek ロケット弾発射機"
+        }
+      ],
+      "notes": "Samostatná kategorie raketometů v souhrnu pozemních sil."
+    },
+    {
+      "id": "jpn-domestic-tanks-reported-holdings-observed-2001",
+      "record_set": "jpn-domestic-tanks-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1050,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-ground",
+          "locator": "資料41, 保有数, řádek 戦車"
+        }
+      ],
+      "notes": "Tanky v domácí evidenci japonských pozemních sil."
+    },
+    {
+      "id": "jpn-domestic-armored-vehicles-reported-holdings-observed-2001",
+      "record_set": "jpn-domestic-armored-vehicles-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 680,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-ground",
+          "locator": "資料41, 保有数, řádek 装甲車"
+        }
+      ],
+      "notes": "Obrněná vozidla ve vymezení domácí ročenky. Tanky mají samostatný řádek."
+    },
+    {
+      "id": "jpn-domestic-artillery-field-guns-observed-2001",
+      "record_set": "jpn-domestic-artillery-field-guns",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.artillery.field-guns",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 770,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-ground",
+          "locator": "資料41, 保有数, řádek 野戦砲"
+        }
+      ],
+      "notes": "Polní děla dle domácí ročenky. Raketomety a minomety mají samostatné řádky."
+    },
+    {
+      "id": "jpn-domestic-artillery-rocket-launchers-observed-2001",
+      "record_set": "jpn-domestic-artillery-rocket-launchers",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.artillery.rocket-launchers",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 120,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-ground",
+          "locator": "資料41, 保有数, řádek ロケット弾発射機"
+        }
+      ],
+      "notes": "Samostatná kategorie raketometů v souhrnu pozemních sil."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-escorts-observed-1999",
+      "record_set": "jpn-domestic-surface-ships-escorts",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.escorts",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 55,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-navy",
+          "locator": "資料25, 就役数, řádek 護衛艦"
+        }
+      ],
+      "notes": "Doprovodné hladinové lodě."
+    },
+    {
+      "id": "jpn-domestic-submarines-observed-1999",
+      "record_set": "jpn-domestic-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 16,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-navy",
+          "locator": "資料25, 就役数, řádek 潜水艦"
+        }
+      ],
+      "notes": "Ponorky v seznamu plavidel ve službě."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-mine-warfare-observed-1999",
+      "record_set": "jpn-domestic-surface-ships-mine-warfare",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.mine-warfare",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 34,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-navy",
+          "locator": "資料25, 就役数, řádek 機雷艦艇"
+        }
+      ],
+      "notes": "Minová plavidla."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-patrol-vessels-observed-1999",
+      "record_set": "jpn-domestic-surface-ships-patrol-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.patrol-vessels",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-navy",
+          "locator": "資料25, 就役数, řádek 哨戒艦艇"
+        }
+      ],
+      "notes": "Hlídková plavidla."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-transport-vessels-observed-1999",
+      "record_set": "jpn-domestic-surface-ships-transport-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.transport-vessels",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-navy",
+          "locator": "資料25, 就役数, řádek 輸送艦艇"
+        }
+      ],
+      "notes": "Přepravní plavidla."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-auxiliaries-observed-1999",
+      "record_set": "jpn-domestic-surface-ships-auxiliaries",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.auxiliaries",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 29,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-navy",
+          "locator": "資料25, 就役数, řádek 補助艦艇"
+        }
+      ],
+      "notes": "Pomocná plavidla."
+    },
+    {
+      "id": "jpn-domestic-naval-vessels-in-service-observed-1999",
+      "record_set": "jpn-domestic-naval-vessels-in-service",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.in-service",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 147,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-navy",
+          "locator": "資料25, 就役数, řádek 計"
+        }
+      ],
+      "notes": "Celkový počet plavidel ve službě v tomto výkazu."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-observed-1999",
+      "record_set": "jpn-domestic-surface-ships",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 131,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-navy",
+          "locator": "資料25, 就役数, pět hladinových kategorií a kontrolní součet 計"
+        }
+      ],
+      "notes": "Součet doprovodných, minových, hlídkových, přepravních a pomocných hladinových plavidel ve službě. Mezisoučet vypočten z otištěných národních hodnot."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-escorts-observed-2000",
+      "record_set": "jpn-domestic-surface-ships-escorts",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.escorts",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 55,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-navy",
+          "locator": "資料40, 就役数, řádek 護衛艦"
+        }
+      ],
+      "notes": "Doprovodné hladinové lodě. V příloze tohoto vydání není u tabulky uveden přesný den vykázání."
+    },
+    {
+      "id": "jpn-domestic-submarines-observed-2000",
+      "record_set": "jpn-domestic-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-navy",
+          "locator": "資料40, 就役数, řádek 潜水艦"
+        }
+      ],
+      "notes": "Ponorky v seznamu plavidel ve službě. V příloze tohoto vydání není u tabulky uveden přesný den vykázání."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-mine-warfare-observed-2000",
+      "record_set": "jpn-domestic-surface-ships-mine-warfare",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.mine-warfare",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 32,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-navy",
+          "locator": "資料40, 就役数, řádek 機雷艦艇"
+        }
+      ],
+      "notes": "Minová plavidla. V příloze tohoto vydání není u tabulky uveden přesný den vykázání."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-patrol-vessels-observed-2000",
+      "record_set": "jpn-domestic-surface-ships-patrol-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.patrol-vessels",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-navy",
+          "locator": "資料40, 就役数, řádek 哨戒艦艇"
+        }
+      ],
+      "notes": "Hlídková plavidla. V příloze tohoto vydání není u tabulky uveden přesný den vykázání."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-transport-vessels-observed-2000",
+      "record_set": "jpn-domestic-surface-ships-transport-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.transport-vessels",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-navy",
+          "locator": "資料40, 就役数, řádek 輸送艦艇"
+        }
+      ],
+      "notes": "Přepravní plavidla. V příloze tohoto vydání není u tabulky uveden přesný den vykázání."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-auxiliaries-observed-2000",
+      "record_set": "jpn-domestic-surface-ships-auxiliaries",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.auxiliaries",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 29,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-navy",
+          "locator": "資料40, 就役数, řádek 補助艦艇"
+        }
+      ],
+      "notes": "Pomocná plavidla. V příloze tohoto vydání není u tabulky uveden přesný den vykázání."
+    },
+    {
+      "id": "jpn-domestic-naval-vessels-in-service-observed-2000",
+      "record_set": "jpn-domestic-naval-vessels-in-service",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.in-service",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 144,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-navy",
+          "locator": "資料40, 就役数, řádek 計"
+        }
+      ],
+      "notes": "Celkový počet plavidel ve službě v tomto výkazu. V příloze tohoto vydání není u tabulky uveden přesný den vykázání."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-observed-2000",
+      "record_set": "jpn-domestic-surface-ships",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 128,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-navy",
+          "locator": "資料40, 就役数, pět hladinových kategorií a kontrolní součet 計"
+        }
+      ],
+      "notes": "Součet doprovodných, minových, hlídkových, přepravních a pomocných hladinových plavidel ve službě. V příloze tohoto vydání není u tabulky uveden přesný den vykázání. Mezisoučet vypočten z otištěných národních hodnot."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-escorts-observed-2001",
+      "record_set": "jpn-domestic-surface-ships-escorts",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.escorts",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 54,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-navy",
+          "locator": "資料42, 就役数, řádek 護衛艦"
+        }
+      ],
+      "notes": "Doprovodné hladinové lodě."
+    },
+    {
+      "id": "jpn-domestic-submarines-observed-2001",
+      "record_set": "jpn-domestic-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 16,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-navy",
+          "locator": "資料42, 就役数, řádek 潜水艦"
+        }
+      ],
+      "notes": "Ponorky v seznamu plavidel ve službě."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-mine-warfare-observed-2001",
+      "record_set": "jpn-domestic-surface-ships-mine-warfare",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.mine-warfare",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 32,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-navy",
+          "locator": "資料42, 就役数, řádek 機雷艦艇"
+        }
+      ],
+      "notes": "Minová plavidla."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-patrol-vessels-observed-2001",
+      "record_set": "jpn-domestic-surface-ships-patrol-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.patrol-vessels",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-navy",
+          "locator": "資料42, 就役数, řádek 哨戒艦艇"
+        }
+      ],
+      "notes": "Hlídková plavidla."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-transport-vessels-observed-2001",
+      "record_set": "jpn-domestic-surface-ships-transport-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.transport-vessels",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 8,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-navy",
+          "locator": "資料42, 就役数, řádek 輸送艦艇"
+        }
+      ],
+      "notes": "Přepravní plavidla."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-auxiliaries-observed-2001",
+      "record_set": "jpn-domestic-surface-ships-auxiliaries",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.auxiliaries",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 29,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-navy",
+          "locator": "資料42, 就役数, řádek 補助艦艇"
+        }
+      ],
+      "notes": "Pomocná plavidla."
+    },
+    {
+      "id": "jpn-domestic-naval-vessels-in-service-observed-2001",
+      "record_set": "jpn-domestic-naval-vessels-in-service",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.in-service",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 142,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-navy",
+          "locator": "資料42, 就役数, řádek 計"
+        }
+      ],
+      "notes": "Celkový počet plavidel ve službě v tomto výkazu."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-observed-2001",
+      "record_set": "jpn-domestic-surface-ships",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 126,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-navy",
+          "locator": "資料42, 就役数, pět hladinových kategorií a kontrolní součet 計"
+        }
+      ],
+      "notes": "Součet doprovodných, minových, hlídkových, přepravních a pomocných hladinových plavidel ve službě. Mezisoučet vypočten z otištěných národních hodnot."
+    },
+    {
+      "id": "jpn-domestic-attack-helicopters-reported-holdings-observed-1999",
+      "record_set": "jpn-domestic-attack-helicopters-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 87,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-air",
+          "locator": "資料26, 用途 対戦車, 保有数"
+        }
+      ],
+      "notes": "Vrtulníky přímo označené v tabulce jako vyčleněné pro protitankové úkoly."
+    },
+    {
+      "id": "jpn-domestic-combat-aircraft-fighters-observed-1999",
+      "record_set": "jpn-domestic-combat-aircraft-fighters",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.fighters",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 358,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-air",
+          "locator": "資料26, 用途 戦闘, 保有数"
+        }
+      ],
+      "notes": "Součet řádků, které ročenka výslovně řadí do kategorie 戦闘. Mezisoučet vypočten z otištěných národních hodnot."
+    },
+    {
+      "id": "jpn-domestic-aircraft-major-types-observed-1999",
+      "record_set": "jpn-domestic-aircraft-major-types",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft.major-types",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-03-31",
+        "end": "1999-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1166,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-air",
+          "locator": "資料26, 保有数, součet všech otištěných řádků hlavních typů"
+        }
+      ],
+      "notes": "Součet hlavních typů ve všech třech službách otištěných v tabulce. Výběr hlavních typů představuje doloženou dolní mez celého leteckého inventáře. Mezisoučet vypočten z otištěných národních hodnot."
+    },
+    {
+      "id": "jpn-domestic-attack-helicopters-reported-holdings-observed-2000",
+      "record_set": "jpn-domestic-attack-helicopters-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-03-31",
+        "end": "2000-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 88,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-air",
+          "locator": "資料41, 用途 対戦車, 保有数"
+        }
+      ],
+      "notes": "Vrtulníky přímo označené v tabulce jako vyčleněné pro protitankové úkoly."
+    },
+    {
+      "id": "jpn-domestic-combat-aircraft-fighters-observed-2000",
+      "record_set": "jpn-domestic-combat-aircraft-fighters",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.fighters",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-03-31",
+        "end": "2000-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 353,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-air",
+          "locator": "資料41, 用途 戦闘, 保有数"
+        }
+      ],
+      "notes": "Součet řádků, které ročenka výslovně řadí do kategorie 戦闘. Mezisoučet vypočten z otištěných národních hodnot."
+    },
+    {
+      "id": "jpn-domestic-aircraft-major-types-observed-2000",
+      "record_set": "jpn-domestic-aircraft-major-types",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft.major-types",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-03-31",
+        "end": "2000-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1163,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-air",
+          "locator": "資料41, 保有数, součet všech otištěných řádků hlavních typů"
+        }
+      ],
+      "notes": "Součet hlavních typů ve všech třech službách otištěných v tabulce. Výběr hlavních typů představuje doloženou dolní mez celého leteckého inventáře. Mezisoučet vypočten z otištěných národních hodnot."
+    },
+    {
+      "id": "jpn-domestic-attack-helicopters-reported-holdings-observed-2001",
+      "record_set": "jpn-domestic-attack-helicopters-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 89,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-air",
+          "locator": "資料43, 用途 対戦車, 保有数"
+        }
+      ],
+      "notes": "Vrtulníky přímo označené v tabulce jako vyčleněné pro protitankové úkoly."
+    },
+    {
+      "id": "jpn-domestic-combat-aircraft-fighters-observed-2001",
+      "record_set": "jpn-domestic-combat-aircraft-fighters",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.fighters",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 366,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-air",
+          "locator": "資料43, 用途 戦闘, 保有数"
+        }
+      ],
+      "notes": "Součet řádků, které ročenka výslovně řadí do kategorie 戦闘. Mezisoučet vypočten z otištěných národních hodnot."
+    },
+    {
+      "id": "jpn-domestic-aircraft-major-types-observed-2001",
+      "record_set": "jpn-domestic-aircraft-major-types",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft.major-types",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-31",
+        "end": "2001-03-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1179,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2001-air",
+          "locator": "資料43, 保有数, součet všech otištěných řádků hlavních typů"
+        }
+      ],
+      "notes": "Součet hlavních typů ve všech třech službách otištěných v tabulce. Výběr hlavních typů představuje doloženou dolní mez celého leteckého inventáře. Mezisoučet vypočten z otištěných národních hodnot."
+    },
+    {
+      "id": "jpn-domestic-tanks-reported-holdings-opening-estimate",
+      "record_set": "jpn-domestic-tanks-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1070,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-ground",
+          "locator": "資料39, 保有数, řádek 戦車"
+        },
+        {
+          "source_id": "jpn-wp-1999-ground",
+          "locator": "資料24, 保有数, řádek 戦車"
+        },
+        {
+          "source_id": "jpn-wp-2001-ground",
+          "locator": "資料41, 保有数, řádek 戦車"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány domácí tabulky japonských bílých knih 1999 až 2001.",
+        "method": "Pro počet držených tanků převzat nejbližší domácí výkaz ve vydání 2000. Rozpětí vychází ze všech tří dobových výkazů společného rozsahu.",
+        "assumptions": [
+          "Sousledné roční přehledy přibližují stav k 1. lednu 2000.",
+          "Rozsah odpovídá vymezení kategorií v domácích tabulkách."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 1050,
+          "upper": 1100
+        }
+      },
+      "notes": "Rozsah odpovídá domácí evidenci tanků."
+    },
+    {
+      "id": "jpn-domestic-armored-vehicles-reported-holdings-opening-estimate",
+      "record_set": "jpn-domestic-armored-vehicles-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 690,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-ground",
+          "locator": "資料39, 保有数, řádek 装甲車"
+        },
+        {
+          "source_id": "jpn-wp-1999-ground",
+          "locator": "資料24, 保有数, řádek 装甲車"
+        },
+        {
+          "source_id": "jpn-wp-2001-ground",
+          "locator": "資料41, 保有数, řádek 装甲車"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány domácí tabulky japonských bílých knih 1999 až 2001.",
+        "method": "Pro počet držených obrněných vozidel převzat nejbližší domácí výkaz ve vydání 2000. Rozpětí vychází ze všech tří dobových výkazů společného rozsahu.",
+        "assumptions": [
+          "Sousledné roční přehledy přibližují stav k 1. lednu 2000.",
+          "Rozsah odpovídá vymezení kategorií v domácích tabulkách."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 680,
+          "upper": 710
+        }
+      },
+      "notes": "Rozsah odpovídá domácímu součtu obrněných vozidel s tanky vedenými zvlášť."
+    },
+    {
+      "id": "jpn-domestic-attack-helicopters-reported-holdings-opening-estimate",
+      "record_set": "jpn-domestic-attack-helicopters-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 88,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-air",
+          "locator": "資料41, 用途 対戦車, 保有数"
+        },
+        {
+          "source_id": "jpn-wp-1999-air",
+          "locator": "資料26, 用途 対戦車, 保有数"
+        },
+        {
+          "source_id": "jpn-wp-2001-air",
+          "locator": "資料43, 用途 対戦車, 保有数"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány domácí tabulky japonských bílých knih 1999 až 2001.",
+        "method": "Pro počet vyhrazených bitevních vrtulníků převzat nejbližší domácí výkaz ve vydání 2000. Rozpětí vychází ze všech tří dobových výkazů společného rozsahu.",
+        "assumptions": [
+          "Sousledné roční přehledy přibližují stav k 1. lednu 2000.",
+          "Rozsah odpovídá vymezení kategorií v domácích tabulkách."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 87,
+          "upper": 89
+        }
+      },
+      "notes": "Použit počet výslovně vyčleněných protitankových vrtulníků."
+    },
+    {
+      "id": "jpn-domestic-surface-ships-opening-estimate",
+      "record_set": "jpn-domestic-surface-ships",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 128,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-navy",
+          "locator": "資料40, 就役数, pět hladinových kategorií a kontrolní součet 計"
+        },
+        {
+          "source_id": "jpn-wp-1999-navy",
+          "locator": "資料25, 就役数, pět hladinových kategorií a kontrolní součet 計"
+        },
+        {
+          "source_id": "jpn-wp-2001-navy",
+          "locator": "資料42, 就役数, pět hladinových kategorií a kontrolní součet 計"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány domácí tabulky japonských bílých knih 1999 až 2001.",
+        "method": "Pro počet hladinových plavidel ve službě převzat nejbližší domácí výkaz ve vydání 2000. Rozpětí vychází ze všech tří dobových výkazů společného rozsahu.",
+        "assumptions": [
+          "Sousledné roční přehledy přibližují stav k 1. lednu 2000.",
+          "Rozsah odpovídá vymezení kategorií v domácích tabulkách."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 126,
+          "upper": 131
+        }
+      },
+      "notes": "Součet zahrnuje pomocná i bojová hladinová plavidla."
+    },
+    {
+      "id": "jpn-domestic-submarines-opening-estimate",
+      "record_set": "jpn-domestic-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 16,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-2000-navy",
+          "locator": "資料40, 就役数, řádek 潜水艦"
+        },
+        {
+          "source_id": "jpn-wp-1999-navy",
+          "locator": "資料25, 就役数, řádek 潜水艦"
+        },
+        {
+          "source_id": "jpn-wp-2001-navy",
+          "locator": "資料42, 就役数, řádek 潜水艦"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány domácí tabulky japonských bílých knih 1999 až 2001.",
+        "method": "Pro počet ponorek ve službě převzat nejbližší domácí výkaz ve vydání 2000. Rozpětí vychází ze všech tří dobových výkazů společného rozsahu.",
+        "assumptions": [
+          "Sousledné roční přehledy přibližují stav k 1. lednu 2000.",
+          "Rozsah odpovídá vymezení kategorií v domácích tabulkách."
+        ],
+        "confidence": "high",
+        "interval": {
+          "lower": 16,
+          "upper": 16
+        }
+      },
+      "notes": "Všechny tři dobové výkazy uvádějí shodný počet."
+    },
+    {
+      "id": "jpn-domestic-aircraft-carriers-opening-estimate",
+      "record_set": "jpn-domestic-aircraft-carriers",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japonsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft-carriers.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpn-wp-1999-navy",
+          "locator": "資料25, 就役数, řádek 計"
+        },
+        {
+          "source_id": "jpn-wp-2000-navy",
+          "locator": "資料40, 就役数, řádek 計"
+        },
+        {
+          "source_id": "jpn-wp-2001-navy",
+          "locator": "資料42, 就役数, řádek 計"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny tři roční přehledy všech hlavních kategorií plavidel ve službě.",
+        "method": "Všechna plavidla v otištěných součtech jsou přidělena šesti kategoriím. Ve sledovaných vydáních mezi nimi chybí kategorie letadlových lodí.",
+        "assumptions": [
+          "Doprovodná plavidla vybavená pro vrtulníky nejsou v této definici letadlové lodě."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Odhad se vztahuje na samostatné letadlové lodě s palubními letouny s pevnými křídly."
+    }
+  ],
+  "open_questions": [
+    "U celkového leteckého inventáře je dostupný mezisoučet hlavních typů. Úplný součet všech typů vyžaduje širší výkaz.",
+    "Polní děla a raketomety mají v domácí ročence vlastní řádky. Srovnatelný úplný součet dělostřelectva dle mezinárodního vymezení vyžaduje i údaje o zahrnutých minometech.",
+    "Pro plavidla vymezená pravidly UNROCA je nutné ověřit rozsah zahrnutých kategorií. Domácí součet používá šest kategorií plavidel ve službě."
+  ]
+}
