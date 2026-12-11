@@ -1,0 +1,4171 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-force-inventories",
+  "batch_id": "unroca-pilot-country-category-holdings-1999-2001",
+  "state": "ready",
+  "summary": "Archivní celostátní součty podle druhu konvenční techniky pro Austrálii, Česko, Německo, Polsko a Slovensko. Dávka porovnává roční hlášení OSN a návrhy referenčních hodnot pro stav k 1. lednu 2000.",
+  "sources": [
+    {
+      "id": "unroca-category-definitions",
+      "publisher": "United Nations Office for Disarmament Affairs",
+      "title": "UN Register of Conventional Arms, Categories",
+      "url": "https://www.unroca.org/categories",
+      "accessed_on": "2026-12-11",
+      "edition": "Aktuální stránka registru používá i novější názvy kategorií. Pro obsah historické kategorie mají přednost původní roční výkazy."
+    },
+    {
+      "id": "unroca-aus-holdings",
+      "publisher": "United Nations Office for Disarmament Affairs",
+      "title": "UN Register of Conventional Arms, Australia, Military holdings",
+      "url": "https://www.unroca.org/api/australia/",
+      "accessed_on": "2026-12-11",
+      "edition": "milhold, roční pole 1999–2001"
+    },
+    {
+      "id": "unroca-aus-original-1999",
+      "publisher": "United Nations Office for Disarmament Affairs / national submission",
+      "title": "Australia, national submission for 1999",
+      "url": "https://www.unroca.org/en/australia/report/1999/",
+      "accessed_on": "2026-12-11",
+      "edition": "Major conventional arms (Category I–VII) – Military holdings"
+    },
+    {
+      "id": "unroca-cze-holdings",
+      "publisher": "United Nations Office for Disarmament Affairs",
+      "title": "UN Register of Conventional Arms, Czechia, Military holdings",
+      "url": "https://www.unroca.org/api/czech-republic/",
+      "accessed_on": "2026-12-11",
+      "edition": "milhold, roční pole 1999–2001"
+    },
+    {
+      "id": "unroca-cze-original-1999",
+      "publisher": "United Nations Office for Disarmament Affairs / national submission",
+      "title": "Czechia, national submission for 1999",
+      "url": "https://www.unroca.org/en/czech-republic/report/1999/",
+      "accessed_on": "2026-12-11",
+      "edition": "Major conventional arms (Category I–VII) – Military holdings"
+    },
+    {
+      "id": "unroca-deu-holdings",
+      "publisher": "United Nations Office for Disarmament Affairs",
+      "title": "UN Register of Conventional Arms, Germany, Military holdings",
+      "url": "https://www.unroca.org/api/germany/",
+      "accessed_on": "2026-12-11",
+      "edition": "milhold, roční pole 1999–2001"
+    },
+    {
+      "id": "unroca-deu-original-1999",
+      "publisher": "United Nations Office for Disarmament Affairs / national submission",
+      "title": "Germany, national submission for 1999",
+      "url": "https://www.unroca.org/en/germany/report/1999/",
+      "accessed_on": "2026-12-11",
+      "edition": "Major conventional arms (Category I–VII) – Military holdings"
+    },
+    {
+      "id": "unroca-pol-holdings",
+      "publisher": "United Nations Office for Disarmament Affairs",
+      "title": "UN Register of Conventional Arms, Poland, Military holdings",
+      "url": "https://www.unroca.org/api/poland/",
+      "accessed_on": "2026-12-11",
+      "edition": "milhold, roční pole 1999–2001"
+    },
+    {
+      "id": "unroca-pol-original-1999",
+      "publisher": "United Nations Office for Disarmament Affairs / national submission",
+      "title": "Poland, national submission for 1999",
+      "url": "https://www.unroca.org/en/poland/report/1999/",
+      "accessed_on": "2026-12-11",
+      "edition": "Major conventional arms (Category I–VII) – Military holdings"
+    },
+    {
+      "id": "unroca-svk-holdings",
+      "publisher": "United Nations Office for Disarmament Affairs",
+      "title": "UN Register of Conventional Arms, Slovakia, Military holdings",
+      "url": "https://www.unroca.org/api/slovakia/",
+      "accessed_on": "2026-12-11",
+      "edition": "milhold, roční pole 1999–2001"
+    },
+    {
+      "id": "unroca-svk-original-1999",
+      "publisher": "United Nations Office for Disarmament Affairs / national submission",
+      "title": "Slovakia, national submission for 1999",
+      "url": "https://www.unroca.org/en/slovakia/report/1999/",
+      "accessed_on": "2026-12-11",
+      "edition": "Major conventional arms (Category I–VII) – Military holdings"
+    }
+  ],
+  "records": [
+    {
+      "id": "aus-unroca-tanks-1999",
+      "record_set": "aus-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 103,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-aus-original-1999",
+          "locator": "Military holdings, I. Battle tanks, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-tanks-2000",
+      "record_set": "aus-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 103,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-tanks-2001",
+      "record_set": "aus-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 103,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-tanks-opening-estimate",
+      "record_set": "aus-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 103,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-aus-original-1999",
+          "locator": "Military holdings, I. Battle tanks, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 103 až 103 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 103,
+          "upper": 103
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "aus-unroca-armored-vehicles-1999",
+      "record_set": "aus-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 658,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-aus-original-1999",
+          "locator": "Military holdings, II. Armoured combat vehicles, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-armored-vehicles-2000",
+      "record_set": "aus-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 649,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-armored-vehicles-2001",
+      "record_set": "aus-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 880,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-armored-vehicles-opening-estimate",
+      "record_set": "aus-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 658,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-aus-original-1999",
+          "locator": "Military holdings, II. Armoured combat vehicles, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 649 až 880 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 649,
+          "upper": 880
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "aus-unroca-large-calibre-artillery-1999",
+      "record_set": "aus-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 303,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-aus-original-1999",
+          "locator": "Military holdings, III. Large calibre artillery systems, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-large-calibre-artillery-2000",
+      "record_set": "aus-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 272,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2000, amount"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-large-calibre-artillery-2001",
+      "record_set": "aus-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 272,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2001, amount"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-large-calibre-artillery-opening-estimate",
+      "record_set": "aus-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 303,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-aus-original-1999",
+          "locator": "Military holdings, III. Large calibre artillery systems, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 272 až 303 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 272,
+          "upper": 303
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "aus-unroca-combat-aircraft-1999",
+      "record_set": "aus-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 122,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-aus-original-1999",
+          "locator": "Military holdings, IV. (a) Combat aircraft, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-combat-aircraft-2000",
+      "record_set": "aus-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 124,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-combat-aircraft-2001",
+      "record_set": "aus-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 135,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-combat-aircraft-opening-estimate",
+      "record_set": "aus-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 122,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-aus-original-1999",
+          "locator": "Military holdings, IV. (a) Combat aircraft, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 122 až 135 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 122,
+          "upper": 135
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "aus-unroca-attack-helicopters-opening-unresolved",
+      "record_set": "aus-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year 1999–2001"
+        },
+        {
+          "source_id": "unroca-aus-original-1999",
+          "locator": "Military holdings, kategorie V. (a) Attack helicopters bez kvantitativního řádku"
+        }
+      ],
+      "notes": "V letech 1999–2001 chybí zveřejněný číselný součet kategorie V. (a) Attack helicopters. Hlášení o převodech měří pohyb kusů a neposkytují počáteční zásobu pro odhad."
+    },
+    {
+      "id": "aus-unroca-warships-1999",
+      "record_set": "aus-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-aus-original-1999",
+          "locator": "Military holdings, VI. Warships, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Dobové vymezení válečných plavidel v registru. Národní flotila může zahrnovat i další kategorie, podpůrná nebo menší plavidla. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-warships-2000",
+      "record_set": "aus-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=2000, amount"
+        }
+      ],
+      "notes": "Dobové vymezení válečných plavidel v registru. Národní flotila může zahrnovat i další kategorie, podpůrná nebo menší plavidla. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-warships-2001",
+      "record_set": "aus-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=2001, amount"
+        }
+      ],
+      "notes": "Dobové vymezení válečných plavidel v registru. Národní flotila může zahrnovat i další kategorie, podpůrná nebo menší plavidla. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "aus-unroca-warships-opening-estimate",
+      "record_set": "aus-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 17,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-aus-original-1999",
+          "locator": "Military holdings, VI. Warships, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 17 až 19 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 17,
+          "upper": 19
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "aus-unroca-aircraft-opening-unresolved",
+      "record_set": "aus-unroca-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet všech vojenských letadel. Registr vykazuje bojová letadla ve vlastní dobové definici. Pro plný součet chybí údaje o ostatních leteckých kategoriích."
+    },
+    {
+      "id": "aus-unroca-surface-ships-opening-unresolved",
+      "record_set": "aus-unroca-surface-ships",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet hladinových lodí. Agregát válečných plavidel má vlastní registrovou definici. Pro oddělený úplný hladinový součet chybí harmonizované pokrytí všech tříd."
+    },
+    {
+      "id": "aus-unroca-aircraft-carriers-opening-unresolved",
+      "record_set": "aus-unroca-aircraft-carriers",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft-carriers.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-aus-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet letadlových lodí. Agregovaná kategorie válečných plavidel má pro toto období nejednotný rozpad a neumožňuje interpretovat vynechanou řádku jako nulový stav."
+    },
+    {
+      "id": "cze-unroca-tanks-1999",
+      "record_set": "cze-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 792,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-cze-original-1999",
+          "locator": "Military holdings, I. Battle tanks, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "cze-unroca-tanks-2000",
+      "record_set": "cze-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 652,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "cze-unroca-tanks-opening-estimate",
+      "record_set": "cze-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 792,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-cze-original-1999",
+          "locator": "Military holdings, I. Battle tanks, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2000, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 652 až 792 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 652,
+          "upper": 792
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "cze-unroca-armored-vehicles-1999",
+      "record_set": "cze-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1506,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-cze-original-1999",
+          "locator": "Military holdings, II. Armoured combat vehicles, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "cze-unroca-armored-vehicles-2000",
+      "record_set": "cze-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1503,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "cze-unroca-armored-vehicles-opening-estimate",
+      "record_set": "cze-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1506,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-cze-original-1999",
+          "locator": "Military holdings, II. Armoured combat vehicles, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2000, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 1503 až 1506 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 1503,
+          "upper": 1506
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "cze-unroca-large-calibre-artillery-1999",
+      "record_set": "cze-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 740,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-cze-original-1999",
+          "locator": "Military holdings, III. Large calibre artillery systems, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "cze-unroca-large-calibre-artillery-2000",
+      "record_set": "cze-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 648,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2000, amount"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "cze-unroca-large-calibre-artillery-opening-estimate",
+      "record_set": "cze-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 740,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-cze-original-1999",
+          "locator": "Military holdings, III. Large calibre artillery systems, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2000, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 648 až 740 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 648,
+          "upper": 740
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "cze-unroca-combat-aircraft-1999",
+      "record_set": "cze-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 110,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-cze-original-1999",
+          "locator": "Military holdings, IV. (a) Combat aircraft, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "cze-unroca-combat-aircraft-2000",
+      "record_set": "cze-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 97,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "cze-unroca-combat-aircraft-opening-estimate",
+      "record_set": "cze-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 110,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-cze-original-1999",
+          "locator": "Military holdings, IV. (a) Combat aircraft, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2000, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 97 až 110 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 97,
+          "upper": 110
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "cze-unroca-attack-helicopters-1999",
+      "record_set": "cze-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 34,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-cze-original-1999",
+          "locator": "Military holdings, V. (a) Attack helicopters, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojové vrtulníky podle dobové definice. Úhrn všech vojenských vrtulníků má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "cze-unroca-attack-helicopters-2000",
+      "record_set": "cze-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 34,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojové vrtulníky podle dobové definice. Úhrn všech vojenských vrtulníků má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "cze-unroca-attack-helicopters-opening-estimate",
+      "record_set": "cze-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 34,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-cze-original-1999",
+          "locator": "Military holdings, V. (a) Attack helicopters, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=2000, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 34 až 34 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 34,
+          "upper": 34
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "cze-unroca-warships-opening-unresolved",
+      "record_set": "cze-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year 1999–2001"
+        },
+        {
+          "source_id": "unroca-cze-original-1999",
+          "locator": "Military holdings, kategorie VI. Warships bez kvantitativního řádku"
+        }
+      ],
+      "notes": "V letech 1999–2001 chybí zveřejněný číselný součet kategorie VI. Warships. Hlášení o převodech měří pohyb kusů a neposkytují počáteční zásobu pro odhad."
+    },
+    {
+      "id": "cze-unroca-aircraft-opening-unresolved",
+      "record_set": "cze-unroca-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet všech vojenských letadel. Registr vykazuje bojová letadla ve vlastní dobové definici. Pro plný součet chybí údaje o ostatních leteckých kategoriích."
+    },
+    {
+      "id": "cze-unroca-surface-ships-opening-unresolved",
+      "record_set": "cze-unroca-surface-ships",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet hladinových lodí. Agregát válečných plavidel má vlastní registrovou definici. Pro oddělený úplný hladinový součet chybí harmonizované pokrytí všech tříd."
+    },
+    {
+      "id": "cze-unroca-aircraft-carriers-opening-unresolved",
+      "record_set": "cze-unroca-aircraft-carriers",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft-carriers.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet letadlových lodí. Agregovaná kategorie válečných plavidel má pro toto období nejednotný rozpad a neumožňuje interpretovat vynechanou řádku jako nulový stav."
+    },
+    {
+      "id": "cze-unroca-submarines-opening-unresolved",
+      "record_set": "cze-unroca-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-cze-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet ponorek. Agregovaná kategorie válečných plavidel neudává samostatný součet pokrývající i plavidla mimo dobové meze registru."
+    },
+    {
+      "id": "deu-unroca-tanks-1999",
+      "record_set": "deu-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2815,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-deu-original-1999",
+          "locator": "Military holdings, I. Battle tanks, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav. Německý výkaz v tomto součtu výslovně zahrnuje 249 vyřazených tanků čekajících na likvidaci."
+    },
+    {
+      "id": "deu-unroca-tanks-2000",
+      "record_set": "deu-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2521,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-tanks-2001",
+      "record_set": "deu-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2490,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-tanks-opening-estimate",
+      "record_set": "deu-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 2815,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-deu-original-1999",
+          "locator": "Military holdings, I. Battle tanks, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 2490 až 2815 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 2490,
+          "upper": 2815
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "deu-unroca-armored-vehicles-1999",
+      "record_set": "deu-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3994,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-deu-original-1999",
+          "locator": "Military holdings, II. Armoured combat vehicles, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-armored-vehicles-2000",
+      "record_set": "deu-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3924,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-armored-vehicles-2001",
+      "record_set": "deu-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3996,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-armored-vehicles-opening-estimate",
+      "record_set": "deu-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 3994,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-deu-original-1999",
+          "locator": "Military holdings, II. Armoured combat vehicles, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 3924 až 3996 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 3924,
+          "upper": 3996
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "deu-unroca-large-calibre-artillery-1999",
+      "record_set": "deu-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2115,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-deu-original-1999",
+          "locator": "Military holdings, III. Large calibre artillery systems, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-large-calibre-artillery-2000",
+      "record_set": "deu-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2073,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2000, amount"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-large-calibre-artillery-2001",
+      "record_set": "deu-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1735,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2001, amount"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-large-calibre-artillery-opening-estimate",
+      "record_set": "deu-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 2115,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-deu-original-1999",
+          "locator": "Military holdings, III. Large calibre artillery systems, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 1735 až 2115 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 1735,
+          "upper": 2115
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "deu-unroca-combat-aircraft-1999",
+      "record_set": "deu-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 620,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-deu-original-1999",
+          "locator": "Military holdings, IV. (a) Combat aircraft, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-combat-aircraft-2000",
+      "record_set": "deu-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 509,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-combat-aircraft-2001",
+      "record_set": "deu-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 507,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-combat-aircraft-opening-estimate",
+      "record_set": "deu-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 620,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-deu-original-1999",
+          "locator": "Military holdings, IV. (a) Combat aircraft, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 507 až 620 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 507,
+          "upper": 620
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "deu-unroca-attack-helicopters-1999",
+      "record_set": "deu-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 241,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-deu-original-1999",
+          "locator": "Military holdings, V. (a) Attack helicopters, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojové vrtulníky podle dobové definice. Úhrn všech vojenských vrtulníků má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-attack-helicopters-2000",
+      "record_set": "deu-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 243,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojové vrtulníky podle dobové definice. Úhrn všech vojenských vrtulníků má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-attack-helicopters-2001",
+      "record_set": "deu-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 245,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojové vrtulníky podle dobové definice. Úhrn všech vojenských vrtulníků má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-attack-helicopters-opening-estimate",
+      "record_set": "deu-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 241,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-deu-original-1999",
+          "locator": "Military holdings, V. (a) Attack helicopters, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 241 až 245 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 241,
+          "upper": 245
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "deu-unroca-warships-1999",
+      "record_set": "deu-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 73,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-deu-original-1999",
+          "locator": "Military holdings, VI. Warships, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Dobové vymezení válečných plavidel v registru. Národní flotila může zahrnovat i další kategorie, podpůrná nebo menší plavidla. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-warships-2000",
+      "record_set": "deu-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 72,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=2000, amount"
+        }
+      ],
+      "notes": "Dobové vymezení válečných plavidel v registru. Národní flotila může zahrnovat i další kategorie, podpůrná nebo menší plavidla. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-warships-2001",
+      "record_set": "deu-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 66,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=2001, amount"
+        }
+      ],
+      "notes": "Dobové vymezení válečných plavidel v registru. Národní flotila může zahrnovat i další kategorie, podpůrná nebo menší plavidla. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "deu-unroca-warships-opening-estimate",
+      "record_set": "deu-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 73,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-deu-original-1999",
+          "locator": "Military holdings, VI. Warships, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 66 až 73 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 66,
+          "upper": 73
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "deu-unroca-aircraft-opening-unresolved",
+      "record_set": "deu-unroca-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet všech vojenských letadel. Registr vykazuje bojová letadla ve vlastní dobové definici. Pro plný součet chybí údaje o ostatních leteckých kategoriích."
+    },
+    {
+      "id": "deu-unroca-surface-ships-opening-unresolved",
+      "record_set": "deu-unroca-surface-ships",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet hladinových lodí. Agregát válečných plavidel má vlastní registrovou definici. Pro oddělený úplný hladinový součet chybí harmonizované pokrytí všech tříd."
+    },
+    {
+      "id": "deu-unroca-aircraft-carriers-opening-unresolved",
+      "record_set": "deu-unroca-aircraft-carriers",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft-carriers.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet letadlových lodí. Agregovaná kategorie válečných plavidel má pro toto období nejednotný rozpad a neumožňuje interpretovat vynechanou řádku jako nulový stav."
+    },
+    {
+      "id": "deu-unroca-submarines-opening-unresolved",
+      "record_set": "deu-unroca-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-deu-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet ponorek. Agregovaná kategorie válečných plavidel neudává samostatný součet pokrývající i plavidla mimo dobové meze registru."
+    },
+    {
+      "id": "pol-unroca-tanks-1999",
+      "record_set": "pol-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1674,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-pol-original-1999",
+          "locator": "Military holdings, I. Battle tanks, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "pol-unroca-tanks-2001",
+      "record_set": "pol-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1144,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "pol-unroca-tanks-opening-estimate",
+      "record_set": "pol-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1674,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-pol-original-1999",
+          "locator": "Military holdings, I. Battle tanks, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 1144 až 1674 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 1144,
+          "upper": 1674
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "pol-unroca-armored-vehicles-1999",
+      "record_set": "pol-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1437,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-pol-original-1999",
+          "locator": "Military holdings, II. Armoured combat vehicles, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "pol-unroca-armored-vehicles-2001",
+      "record_set": "pol-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1392,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "pol-unroca-armored-vehicles-opening-estimate",
+      "record_set": "pol-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1437,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-pol-original-1999",
+          "locator": "Military holdings, II. Armoured combat vehicles, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 1392 až 1437 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 1392,
+          "upper": 1437
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "pol-unroca-large-calibre-artillery-1999",
+      "record_set": "pol-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1554,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-pol-original-1999",
+          "locator": "Military holdings, III. Large calibre artillery systems, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "pol-unroca-large-calibre-artillery-2001",
+      "record_set": "pol-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1482,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2001, amount"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "pol-unroca-large-calibre-artillery-opening-estimate",
+      "record_set": "pol-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1554,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-pol-original-1999",
+          "locator": "Military holdings, III. Large calibre artillery systems, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 1482 až 1554 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 1482,
+          "upper": 1554
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "pol-unroca-combat-aircraft-1999",
+      "record_set": "pol-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 271,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-pol-original-1999",
+          "locator": "Military holdings, IV. (a) Combat aircraft, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "pol-unroca-combat-aircraft-2001",
+      "record_set": "pol-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 207,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "pol-unroca-combat-aircraft-opening-estimate",
+      "record_set": "pol-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 271,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-pol-original-1999",
+          "locator": "Military holdings, IV. (a) Combat aircraft, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 207 až 271 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 207,
+          "upper": 271
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "pol-unroca-attack-helicopters-1999",
+      "record_set": "pol-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 107,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-pol-original-1999",
+          "locator": "Military holdings, V. (a) Attack helicopters, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojové vrtulníky podle dobové definice. Úhrn všech vojenských vrtulníků má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "pol-unroca-attack-helicopters-2001",
+      "record_set": "pol-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 111,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojové vrtulníky podle dobové definice. Úhrn všech vojenských vrtulníků má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "pol-unroca-attack-helicopters-opening-estimate",
+      "record_set": "pol-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 107,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-pol-original-1999",
+          "locator": "Military holdings, V. (a) Attack helicopters, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 107 až 111 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 107,
+          "upper": 111
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "pol-unroca-warships-1999",
+      "record_set": "pol-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 24,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-pol-original-1999",
+          "locator": "Military holdings, VI. Warships, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Dobové vymezení válečných plavidel v registru. Národní flotila může zahrnovat i další kategorie, podpůrná nebo menší plavidla. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "pol-unroca-warships-2001",
+      "record_set": "pol-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 26,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=2001, amount"
+        }
+      ],
+      "notes": "Dobové vymezení válečných plavidel v registru. Národní flotila může zahrnovat i další kategorie, podpůrná nebo menší plavidla. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "pol-unroca-warships-opening-estimate",
+      "record_set": "pol-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 24,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-pol-original-1999",
+          "locator": "Military holdings, VI. Warships, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 24 až 26 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 24,
+          "upper": 26
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "pol-unroca-aircraft-opening-unresolved",
+      "record_set": "pol-unroca-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet všech vojenských letadel. Registr vykazuje bojová letadla ve vlastní dobové definici. Pro plný součet chybí údaje o ostatních leteckých kategoriích."
+    },
+    {
+      "id": "pol-unroca-surface-ships-opening-unresolved",
+      "record_set": "pol-unroca-surface-ships",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet hladinových lodí. Agregát válečných plavidel má vlastní registrovou definici. Pro oddělený úplný hladinový součet chybí harmonizované pokrytí všech tříd."
+    },
+    {
+      "id": "pol-unroca-aircraft-carriers-opening-unresolved",
+      "record_set": "pol-unroca-aircraft-carriers",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft-carriers.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet letadlových lodí. Agregovaná kategorie válečných plavidel má pro toto období nejednotný rozpad a neumožňuje interpretovat vynechanou řádku jako nulový stav."
+    },
+    {
+      "id": "pol-unroca-submarines-opening-unresolved",
+      "record_set": "pol-unroca-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Polsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-pol-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet ponorek. Agregovaná kategorie válečných plavidel neudává samostatný součet pokrývající i plavidla mimo dobové meze registru."
+    },
+    {
+      "id": "svk-unroca-tanks-1999",
+      "record_set": "svk-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 275,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-svk-original-1999",
+          "locator": "Military holdings, I. Battle tanks, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-tanks-2000",
+      "record_set": "svk-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 272,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-tanks-2001",
+      "record_set": "svk-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 272,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojové tanky ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-tanks-opening-estimate",
+      "record_set": "svk-unroca-tanks",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 275,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-svk-original-1999",
+          "locator": "Military holdings, I. Battle tanks, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=bt, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 272 až 275 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 272,
+          "upper": 275
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "svk-unroca-armored-vehicles-1999",
+      "record_set": "svk-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 622,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-svk-original-1999",
+          "locator": "Military holdings, II. Armoured combat vehicles, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-armored-vehicles-2000",
+      "record_set": "svk-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 622,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-armored-vehicles-2001",
+      "record_set": "svk-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 534,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojová obrněná vozidla ve vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-armored-vehicles-opening-estimate",
+      "record_set": "svk-unroca-armored-vehicles",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.armored-vehicles.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 622,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-svk-original-1999",
+          "locator": "Military holdings, II. Armoured combat vehicles, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=acv, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 534 až 622 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 534,
+          "upper": 622
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "svk-unroca-large-calibre-artillery-1999",
+      "record_set": "svk-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 383,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-svk-original-1999",
+          "locator": "Military holdings, III. Large calibre artillery systems, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-large-calibre-artillery-2000",
+      "record_set": "svk-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 383,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2000, amount"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-large-calibre-artillery-2001",
+      "record_set": "svk-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 374,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2001, amount"
+        }
+      ],
+      "notes": "Dělostřelecké systémy v dobovém vymezení registru. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-large-calibre-artillery-opening-estimate",
+      "record_set": "svk-unroca-large-calibre-artillery",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.large-calibre-artillery.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 383,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-svk-original-1999",
+          "locator": "Military holdings, III. Large calibre artillery systems, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=lcas, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 374 až 383 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 374,
+          "upper": 383
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "svk-unroca-combat-aircraft-1999",
+      "record_set": "svk-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 82,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-svk-original-1999",
+          "locator": "Military holdings, IV. (a) Combat aircraft, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-combat-aircraft-2000",
+      "record_set": "svk-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 82,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-combat-aircraft-2001",
+      "record_set": "svk-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 79,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojová letadla podle dobové definice. Úhrn všech vojenských letadel má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-combat-aircraft-opening-estimate",
+      "record_set": "svk-unroca-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 82,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-svk-original-1999",
+          "locator": "Military holdings, IV. (a) Combat aircraft, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ca_gen, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 79 až 82 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 79,
+          "upper": 82
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "svk-unroca-attack-helicopters-1999",
+      "record_set": "svk-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-svk-original-1999",
+          "locator": "Military holdings, V. (a) Attack helicopters, součet sloupce Number of Items"
+        }
+      ],
+      "notes": "Bojové vrtulníky podle dobové definice. Úhrn všech vojenských vrtulníků má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-attack-helicopters-2000",
+      "record_set": "svk-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=2000, amount"
+        }
+      ],
+      "notes": "Bojové vrtulníky podle dobové definice. Úhrn všech vojenských vrtulníků má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-attack-helicopters-2001",
+      "record_set": "svk-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=2001, amount"
+        }
+      ],
+      "notes": "Bojové vrtulníky podle dobové definice. Úhrn všech vojenských vrtulníků má širší rozsah. Jde o výkaz za uvedený rok. Samotné pole year neurčuje přesný den ani provozní stav."
+    },
+    {
+      "id": "svk-unroca-attack-helicopters-opening-estimate",
+      "record_set": "svk-unroca-attack-helicopters",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.attack-helicopters.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 19,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=1999, amount"
+        },
+        {
+          "source_id": "unroca-svk-original-1999",
+          "locator": "Military holdings, V. (a) Attack helicopters, součet sloupce Number of Items"
+        },
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=2000, amount"
+        },
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ah_gen, values.year=2001, amount"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční výkazy registru OSN za 1999–2001 a původní výkaz za 1999.",
+        "method": "Převzata nejbližší roční hodnota (1999), hodnoty 19 až 19 tvoří rozpětí sousedních doložených let.",
+        "assumptions": [
+          "Roční hlášení poskytuje přibližný stav k začátku scénáře.",
+          "Rozpětí popisuje pozorované roční rozdíly a může podhodnotit změny uvnitř roku.",
+          "Výsledek zachovává rozsah deklarovaných držeb."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 19,
+          "upper": 19
+        }
+      },
+      "notes": "Návrh výchozího evidovaného stavu ve stejné kategorii registru. Rozpětí pokrývá dostupná dobová roční hlášení."
+    },
+    {
+      "id": "svk-unroca-warships-opening-unresolved",
+      "record_set": "svk-unroca-warships",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.warships.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "milhold, tow_acronym=ws, values.year 1999–2001"
+        },
+        {
+          "source_id": "unroca-svk-original-1999",
+          "locator": "Military holdings, kategorie VI. Warships bez kvantitativního řádku"
+        }
+      ],
+      "notes": "V letech 1999–2001 chybí zveřejněný číselný součet kategorie VI. Warships. Hlášení o převodech měří pohyb kusů a neposkytují počáteční zásobu pro odhad."
+    },
+    {
+      "id": "svk-unroca-aircraft-opening-unresolved",
+      "record_set": "svk-unroca-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet všech vojenských letadel. Registr vykazuje bojová letadla ve vlastní dobové definici. Pro plný součet chybí údaje o ostatních leteckých kategoriích."
+    },
+    {
+      "id": "svk-unroca-surface-ships-opening-unresolved",
+      "record_set": "svk-unroca-surface-ships",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet hladinových lodí. Agregát válečných plavidel má vlastní registrovou definici. Pro oddělený úplný hladinový součet chybí harmonizované pokrytí všech tříd."
+    },
+    {
+      "id": "svk-unroca-aircraft-carriers-opening-unresolved",
+      "record_set": "svk-unroca-aircraft-carriers",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft-carriers.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet letadlových lodí. Agregovaná kategorie válečných plavidel má pro toto období nejednotný rozpad a neumožňuje interpretovat vynechanou řádku jako nulový stav."
+    },
+    {
+      "id": "svk-unroca-submarines-opening-unresolved",
+      "record_set": "svk-unroca-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovensko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines.opening-estimate",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "unroca-svk-holdings",
+          "locator": "Military holdings, kategorie IV až VI, roky 1999–2001"
+        },
+        {
+          "source_id": "unroca-category-definitions",
+          "locator": "Categories, kategorie IV až VI"
+        }
+      ],
+      "notes": "Z použitých ročních hlášení nelze doložit celostátní počet ponorek. Agregovaná kategorie válečných plavidel neudává samostatný součet pokrývající i plavidla mimo dobové meze registru."
+    }
+  ],
+  "open_questions": [
+    "Původní roční hlášení mohou zahrnovat vyřazené kusy, například 249 německých tanků v roce 1999. Počty vyjadřují rozsah hlášení.",
+    "Širší letecké a námořní součty vyžadují odpovídající archivní prameny. Počet australských ponorek už je doložen v inbox/m4-public-defense/aus-national-naval-inventory-1999/packet.json.",
+    "Zdroj: veřejný Registr OSN. Pro další země je třeba rozlišit chybějící výkaz, nevyplněnou kategorii a přímé pozorování či odhad."
+  ]
+}
