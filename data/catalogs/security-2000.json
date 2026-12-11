@@ -275,6 +275,27 @@
           "effectiveMonth": "2000-05-01",
           "reason": "The Czech State Budget Act for 2000 entered into force on 8 April. Annex 4, chapter 307, approved CZK 39,199.5 million under military expenditure. The simulation applies the monthly equivalent from May.",
           "budgetShare": 0.01633393253811
+        },
+        {
+          "id": "cze-2001-military-appropriation-estimate",
+          "approvedOn": "2000-12-29",
+          "effectiveMonth": "2001-01-01",
+          "reason": "Act 491/2000 was published on 29 December and took effect on 1 January. The published Ministry of Defence appropriation implies an estimated military component of CZK 40,228 million using the 1999–2000 budget share.",
+          "budgetShare": 0.01676249539262
+        },
+        {
+          "id": "cze-2002-military-appropriation-estimate",
+          "approvedOn": "2001-12-31",
+          "effectiveMonth": "2002-01-01",
+          "reason": "Act 490/2001 was published on 31 December and took effect on 1 January. The published Ministry of Defence appropriation implies an estimated military component of CZK 42,394 million using the 1999–2000 budget share.",
+          "budgetShare": 0.01766504001379
+        },
+        {
+          "id": "cze-2003-military-appropriation-estimate",
+          "approvedOn": "2002-12-30",
+          "effectiveMonth": "2003-01-01",
+          "reason": "Act 579/2002 was published on 30 December and took effect on 1 January. The published Ministry of Defence appropriation implies an estimated military component of CZK 46,691 million using the 1999–2000 budget share.",
+          "budgetShare": 0.01945554520177
         }
       ]
     }
