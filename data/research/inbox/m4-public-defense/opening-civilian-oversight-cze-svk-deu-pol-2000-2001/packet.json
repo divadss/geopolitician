@@ -1,0 +1,400 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-public-defense",
+  "batch_id": "opening-civilian-oversight-cze-svk-deu-pol-2000-2001",
+  "state": "ready",
+  "summary": "Dobová pravidla civilního rozhodování o zahraničních misích a jmenování vedení v Česku, Slovensku, Německu a Polsku.",
+  "sources": [
+    {
+      "id": "cze-constitution-2000-amendment",
+      "publisher": "Sbírka zákonů České republiky, přepis Sagit",
+      "title": "Ústavní zákon č. 300/2000 Sb.",
+      "url": "https://www.sagit.cz/info/sb00300",
+      "accessed_on": "2026-12-11",
+      "published_on": "2000-09-06"
+    },
+    {
+      "id": "deu-court-1994",
+      "publisher": "Bundesverfassungsgericht, archiv Universität Bern",
+      "title": "Urteil vom 12. Juli 1994, BVerfGE 90, 286, Out-of-area-Einsätze",
+      "url": "https://www.servat.unibe.ch/dfr/bv090286.html",
+      "accessed_on": "2026-12-11",
+      "published_on": "1994-07-12"
+    },
+    {
+      "id": "deu-basic-law-art-60",
+      "publisher": "Bundesministerium der Justiz und für Verbraucherschutz",
+      "title": "Grundgesetz, Art. 60",
+      "url": "https://www.gesetze-im-internet.de/gg/art_60.html",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "deu-basic-law-art-65a",
+      "publisher": "Bundesministerium der Justiz und für Verbraucherschutz",
+      "title": "Grundgesetz, Art. 65a",
+      "url": "https://www.gesetze-im-internet.de/gg/art_65a.html",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "pol-missions-abroad-1998",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej, Sejm",
+      "title": "Ustawa z dnia 17 grudnia 1998 r. o zasadach użycia lub pobytu Sił Zbrojnych Rzeczypospolitej Polskiej poza granicami państwa",
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/1998/1117/text.html",
+      "accessed_on": "2026-12-11",
+      "edition": "Dz.U. 1998 nr 162 poz. 1117, původní znění."
+    },
+    {
+      "id": "pol-constitution-1997",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej, Sejm",
+      "title": "Konstytucja Rzeczypospolitej Polskiej z dnia 2 kwietnia 1997 r.",
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/1997/483/text/O/D19970483.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "Dz.U. 1997 nr 78 poz. 483, původní vyhlášené znění."
+    },
+    {
+      "id": "svk-constitution-1999",
+      "publisher": "Ministerstvo spravodlivosti Slovenskej republiky, Slov-Lex",
+      "title": "Ústava Slovenskej republiky č. 460/1992 Zb.",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/1992/460/19990127.html",
+      "accessed_on": "2026-12-11",
+      "edition": "Časové znění účinné 27. 1. 1999 – 30. 6. 2001."
+    },
+    {
+      "id": "svk-constitutional-amendment-2001",
+      "publisher": "Ministerstvo spravodlivosti Slovenskej republiky, Slov-Lex",
+      "title": "Ústavný zákon č. 90/2001 Z. z.",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2001/90/20010701.html",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "cze-constitution-1993",
+      "publisher": "Ústavní soud České republiky, překlad v archivu Universität Bern",
+      "title": "Constitution of the Czech Republic",
+      "url": "https://www.servat.unibe.ch/icl/ez00000_.html",
+      "accessed_on": "2026-12-11",
+      "edition": "Překlad uvádí znění čl. 43 po novele č. 300/2000 Sb. a znění čl. 63."
+    }
+  ],
+  "records": [
+    {
+      "id": "defense-oversight-cze-foreign-mission-authorization-2000-12-01",
+      "record_set": "defense-oversight-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.governance.foreign-mission-authorization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2001-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Souhlas Parlamentu a vymezená rozhodovací pravomoc vlády s parlamentní kontrolou.",
+      "citations": [
+        {
+          "source_id": "cze-constitution-2000-amendment",
+          "locator": "Čl. I, nové znění čl. 43 odst. 3–6 Ústavy, a čl. III o účinnosti."
+        }
+      ],
+      "notes": "Novela stanovila také informování obou komor o vládním rozhodnutí a možnost jeho zrušení Parlamentem."
+    },
+    {
+      "id": "defense-oversight-deu-foreign-mission-authorization-2000-01-01",
+      "record_set": "defense-oversight-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Bundesrepublik Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "defense.governance.foreign-mission-authorization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2001-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Spolková vláda si k ozbrojenému nasazení zásadně předem vyžádá konstitutivní souhlas Spolkového sněmu.",
+      "citations": [
+        {
+          "source_id": "deu-court-1994",
+          "locator": "Leitsatz 3a a odůvodnění k Parlamentsvorbehalt."
+        }
+      ],
+      "notes": "Rozhodnutí Spolkového ústavního soudu z roku 1994 je dobovým podkladem pro sledované období."
+    },
+    {
+      "id": "defense-oversight-deu-senior-appointments-2000-01-01",
+      "record_set": "defense-oversight-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Bundesrepublik Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "defense.governance.senior-appointments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2001-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Spolkový prezident má ústavní jmenovací pravomoc pro důstojníky s výhradou zákonné úpravy a možnosti delegace.",
+      "citations": [
+        {
+          "source_id": "deu-basic-law-art-60",
+          "locator": "Art. 60 Abs. 1 und 3, Ernennung und Übertragung der Befugnisse."
+        }
+      ],
+      "notes": "Jde o ústavní pravidlo pro jmenování důstojníků. Jednotlivé funkce mohou mít vlastní právní úpravu."
+    },
+    {
+      "id": "defense-oversight-deu-civilian-authority-2000-01-01",
+      "record_set": "defense-oversight-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Bundesrepublik Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "defense.governance.civilian-authority",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2001-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Spolkový ministr obrany podle čl. 65a.",
+      "citations": [
+        {
+          "source_id": "deu-basic-law-art-65a",
+          "locator": "Art. 65a Abs. 1, Befehls- und Kommandogewalt."
+        }
+      ],
+      "notes": "Obecná ústavní pravomoc civilního člena vlády."
+    },
+    {
+      "id": "defense-oversight-pol-foreign-mission-authorization-2000-01-01",
+      "record_set": "defense-oversight-pol",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.governance.foreign-mission-authorization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2001-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Prezident rozhoduje o použití jednotek v zahraničí na návrh vlády nebo předsedy vlády a informuje předsedy obou komor.",
+      "citations": [
+        {
+          "source_id": "pol-missions-abroad-1998",
+          "locator": "Art. 3 ust. 1 i 2, oznamovací povinnost, a art. 13, účinnost od 1. 1. 1999."
+        }
+      ],
+      "notes": "Institut použití jednotek podle čl. 3. Zákon upravuje pobyt odděleně v čl. 4."
+    },
+    {
+      "id": "defense-oversight-pol-senior-appointments-2000-01-01",
+      "record_set": "defense-oversight-pol",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.governance.senior-appointments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2001-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Prezident jmenuje náčelníka generálního štábu a velitele druhů ozbrojených sil na dobu určitou.",
+      "citations": [
+        {
+          "source_id": "pol-constitution-1997",
+          "locator": "Art. 134 ust. 3, Dz.U. str. 2443."
+        }
+      ],
+      "notes": "Ústavní pravomoc prezidenta."
+    },
+    {
+      "id": "defense-oversight-pol-civilian-authority-2000-01-01",
+      "record_set": "defense-oversight-pol",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.governance.civilian-authority",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2001-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Prezident vykonává v době míru ústavní pravomoc prostřednictvím ministra národní obrany.",
+      "citations": [
+        {
+          "source_id": "pol-constitution-1997",
+          "locator": "Art. 134 ust. 1–2, Dz.U. str. 2443."
+        }
+      ],
+      "notes": "Rozdělení civilních funkcí v době míru."
+    },
+    {
+      "id": "defense-oversight-svk-foreign-mission-authorization-2000-01-01",
+      "record_set": "defense-oversight-svk",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.governance.foreign-mission-authorization",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2001-06-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Souhlas k vyslání ozbrojených sil mimo území Slovenska vyslovovala Národní rada.",
+      "citations": [
+        {
+          "source_id": "svk-constitution-1999",
+          "locator": "Čl. 86 písm. k), časové znění od 27. 1. 1999 do 30. 6. 2001."
+        }
+      ],
+      "notes": "Pravidlo účinné k otevření scénáře."
+    },
+    {
+      "id": "defense-oversight-svk-foreign-mission-authorization-2001-07-01",
+      "record_set": "defense-oversight-svk",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.governance.foreign-mission-authorization",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Národní rada a nově také vláda v rozsahu vymezeném ústavou. Na rozhodnutí vlády navazuje informování Národní rady.",
+      "citations": [
+        {
+          "source_id": "svk-constitutional-amendment-2001",
+          "locator": "Čl. I bod 67, změna čl. 119 písm. p), a čl. III o účinnosti."
+        }
+      ],
+      "notes": "Ústavní změna civilního rozhodování v roce 2001."
+    },
+    {
+      "id": "defense-oversight-svk-senior-appointments-2000-01-01",
+      "record_set": "defense-oversight-svk",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.governance.senior-appointments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2001-06-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Prezident jmenuje a povyšuje generály.",
+      "citations": [
+        {
+          "source_id": "svk-constitution-1999",
+          "locator": "Čl. 102 písm. g), jmenování a povyšování generálů."
+        }
+      ],
+      "notes": "Ústavní pravidlo v časovém znění k otevření scénáře."
+    },
+    {
+      "id": "defense-oversight-svk-senior-appointments-2001-07-01",
+      "record_set": "defense-oversight-svk",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Slovenská republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.governance.senior-appointments",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Prezident jmenuje a povyšuje generály.",
+      "citations": [
+        {
+          "source_id": "svk-constitutional-amendment-2001",
+          "locator": "Čl. I bod 53, změna čl. 102 odst. 1 písm. h), a čl. III."
+        }
+      ],
+      "notes": "Ustanovení po ústavní změně z roku 2001."
+    },
+    {
+      "id": "defense-oversight-cze-senior-appointments-2000-01-01",
+      "record_set": "defense-oversight-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.governance.senior-appointments",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2001-12-31",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": "Prezident jmenuje a povyšuje generály. Rozhodnutí podle čl. 63 spolupodepisuje předseda vlády nebo pověřený člen vlády.",
+      "citations": [
+        {
+          "source_id": "cze-constitution-1993",
+          "locator": "Art. 63 para. 1(g) and para. 3, appointment and countersignature."
+        },
+        {
+          "source_id": "cze-constitution-2000-amendment",
+          "locator": "Čl. I a II, změny čl. 43 a čl. 39, beze změny jmenovacího ustanovení čl. 63."
+        }
+      ],
+      "notes": "Ústavní jmenovací pravomoc a spolupodpis v pilotním období."
+    }
+  ],
+  "open_questions": [
+    "Ověřit původní znění českého čl. 43 před účinností novely 300/2000 Sb. ve vyhlášeném historickém přepisu.",
+    "U německého generálního inspektora ověřit konkrétní použití jmenovací pravomoci a delegace pro rok 2000."
+  ]
+}
