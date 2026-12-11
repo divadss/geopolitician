@@ -11,7 +11,7 @@ import CeasefirePanel from './CeasefirePanel.vue'
 
 const props = defineProps<{
   worldId: string; territoryId: string; archiveDate: string; currentDate: string
-  mode: 'diplomacy' | 'military' | 'battle'; battleId: string; revision: number; paused: boolean
+  mode: 'diplomacy' | 'military' | 'battle'; battleId: string; revision: number; paused: boolean; canControl: boolean
 }>()
 const emit = defineEmits<{ battle: [id: string, regionId?: string]; back: []; economy: []; country: [id: string, name: string];
   diplomat: [id: string, name: string]; updated: [] }>()
@@ -99,7 +99,7 @@ function openOffer(regionId: string, battleId: string) {
 
 async function submitPeace(kind: 'peace-propose' | 'peace-accept' | 'peace-decline', regionId: string, offerId?: string) {
   const snapshot = profile.value
-  if (!snapshot || props.archiveDate || !props.paused || sendingPeace.value) return
+  if (!props.canControl || !snapshot || props.archiveDate || !props.paused || sendingPeace.value) return
   const term = territorialTerms.value[regionId]
   if (kind === 'peace-propose' && !term) return
   sendingPeace.value = true
@@ -545,7 +545,7 @@ async function showDay(date: string) {
             <dd>{{ item.controller }} controls the region since {{ item.since }}. Sovereignty belongs to {{ item.sovereign }}.
               <span v-if="item.cessionOn"> Transfer by agreement on {{ item.cessionOn }}.</span>
             </dd>
-            <dd v-if="item.negotiable && !openOffer(item.regionId, item.battleId)">
+            <dd v-if="canControl && item.negotiable && !openOffer(item.regionId, item.battleId)">
               <fieldset class="formation-orders" :disabled="!paused || sendingPeace || profile.revision !== revision">
                 <legend>Territorial proposal</legend>
                 <label>
@@ -585,7 +585,7 @@ async function showDay(date: string) {
           <p v-if="item.offer.respondedOn">Response on {{ item.offer.respondedOn }}.</p>
           <p v-if="item.offer.settledOn">Peace agreement on {{ item.offer.settledOn }}.</p>
           <template
-            v-if="item.offer.canRespond && profile.occupations.some(occupation =>
+            v-if="canControl && item.offer.canRespond && profile.occupations.some(occupation =>
               occupation.battleId === item.offer.battleId && occupation.negotiable)"
           >
             <fieldset
@@ -619,13 +619,13 @@ async function showDay(date: string) {
       <CeasefirePanel
         v-if="profile.ceasefires.length" :key="'ceasefire-' + profile.countryId"
         :cases="profile.ceasefires" :country-id="profile.countryId" :world-id="worldId"
-        :revision="profile.revision" :editable="paused && profile.revision === revision"
+        :revision="profile.revision" :editable="canControl && paused && profile.revision === revision"
         @updated="emit('updated')" @country="(id, name) => emit('diplomat', id, name)"
       />
       <TradePanel
         v-if="profile.trade && (profile.trade.forums.length || profile.trade.cases.length || profile.trade.archive.length)"
         :key="profile.countryId" :docket="profile.trade" :country-id="profile.countryId" :world-id="worldId"
-        :revision="profile.revision" :editable="paused && profile.revision === revision"
+        :revision="profile.revision" :editable="canControl && paused && profile.revision === revision"
         @updated="emit('updated')" @country="(id, name) => emit('diplomat', id, name)"
       />
       <template v-if="profile.memberships.length">

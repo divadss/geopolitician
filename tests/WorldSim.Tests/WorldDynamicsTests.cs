@@ -11,6 +11,48 @@ public sealed class WorldDynamicsTests
         Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json")));
 
     [Fact]
+    public void World2000ReconcilesCzechFoodShipmentsHospitalReferralsAndTourism()
+    {
+        var scenario = Earth.Value;
+        var engine = new WorldEngine(scenario);
+        var state = engine.Create();
+        var route = scenario.FoodMarket!.Links.Single(link => link.FromRegionId == "CZ-20" && link.ToRegionId == "CZ-10");
+        var careRoute = scenario.PublicServices!.HealthcareLinks.Single(link =>
+            link.ResidenceRegionId == "CZ-20" && link.ProviderRegionId == "CZ-10");
+        var delivered = 0d;
+        for (var month = 1; month <= 8; month++)
+        {
+            var before = state;
+            state = Advance(engine, state, state.Date.AddMonths(1));
+            var prague = Region(state, "CZ-10");
+            var bohemia = Region(state, "CZ-20");
+            var food = prague.Accounts!.Food!;
+            var supply = bohemia.Accounts!.Food!;
+            var shipment = state.FoodMarket!.Flows.Single(flow =>
+                flow.FromRegionId == route.FromRegionId && flow.ToRegionId == route.ToRegionId);
+            Assert.InRange(shipment.Delivered, 0, route.MonthlyCapacity);
+            Assert.Equal(shipment.Delivered, food.Imports, 8);
+            Assert.Equal(shipment.Delivered, supply.Exports, 8);
+            Assert.Equal(Region(before, prague.Id).FoodStock + Region(before, bohemia.Id).FoodStock
+                + food.Harvest + supply.Harvest - food.Consumed - supply.Consumed, food.ClosingStock + supply.ClosingStock, 8);
+            delivered += shipment.Delivered;
+
+            var referral = state.PublicServices!.Referrals.Single(item =>
+                item.ProviderRegionId == careRoute.ProviderRegionId && item.ResidenceRegionId == careRoute.ResidenceRegionId);
+            Assert.Equal(careRoute.MonthlyCapacity, referral.Treated);
+            Assert.Equal(referral.Treated, prague.PublicServices!.Healthcare!.IncomingTreatments);
+            Assert.Equal(referral.Treated, bohemia.PublicServices!.Healthcare!.TreatedElsewhere);
+
+            var visit = Assert.Single(state.Tourism!.Flows);
+            Assert.False(visit.CrossBorder);
+            Assert.Equal(visit.BedNights, prague.Accounts.Tourism!.BedNights);
+            Assert.InRange(visit.OvernightTrips + visit.DayTrips, 1, visit.PassengerCapacity);
+            Assert.InRange(visit.BedNights, 0, prague.Accounts.Tourism.AvailableBedNights);
+        }
+        Assert.True(delivered > 0);
+    }
+
+    [Fact]
     public void SeasonalEnergyPreservesAnnualDemandAndMonthlyEnergyBalances()
     {
         var scenario = Earth.Value;

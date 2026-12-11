@@ -12,6 +12,8 @@ powershell -ExecutionPolicy Bypass -File scripts/dev.ps1
 
 On systems with PowerShell 7, run `pwsh -File scripts/dev.ps1`. Open **http://127.0.0.1:5066**. Use `-Port 5070` for another local port or `-SkipRestore` after the dependencies have been installed. The server persists compatible saves in `.local/worlds.db`. The client and map load from local files, and the running application requires no hosted service.
 
+The local world is available to observe immediately. To sign in and enable administrator controls, configure an [OAuth provider and administrator identity](docs/ACCOUNTS.md).
+
 The archive retains every annual checkpoint by default. Set `Archive__RetainedCheckpoints` to a positive integer before starting the server to retain just that many annual checkpoints per branch.
 
 ## Follow an event

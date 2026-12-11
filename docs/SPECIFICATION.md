@@ -1348,7 +1348,7 @@ Pro verzi HTTP API použij například předponu `/api/v1`. V tabulce značí `{
 
 **Trvalá volba databáze M0–M8 a další verze.** Používej SQLite pro lokální i hostovanou aplikaci, identitu, oprávnění, účty, kredity, příkazy, simulační historii i analýzu uložených běhů. Pro nasazení se sdílenými účty používej jeden hlavní soubor na lokálním trvalém disku databázového hostitele. Všechny světy, ve kterých lze utrácet tentýž příděl, musí mít v tomto souboru údaje potřebné pro společné potvrzení kroku a útraty. Neměnné mapové balíčky, vlajky, exporty a velké komprimované snímky mohou zůstat v souborech. Závazná revize a potřebný deník změn zůstávají v SQLite.
 
-**Hostované nasazení M7–M8.** ASP.NET Core za HTTPS obsluhuje identitu, HTTP, SignalR a pracovníka simulace. Začni jedním procesem. Použij `Microsoft.EntityFrameworkCore.Sqlite` pro Identity, migrace a standardní dotazy, `Microsoft.Data.Sqlite` pro měřené dávkové zápisy a operace vyžadující přesné řízení transakce. Ověř kompatibilitu s vybranou verzí .NET a EF Core. Tabulky modulů odděl názvy a prefixy, například `sim_`, `account_`, `credit_` a `outbox_`. Nepředpokládej databázová schémata, automatické sloupce typu rowversion ani řádkové zámky.
+**Hostované nasazení M7–M8.** ASP.NET Core za HTTPS obsluhuje identitu, HTTP, SignalR a pracovníka simulace v jednom procesu. M7 používá ovladače ASP.NET Core pro OAuth a `Microsoft.Data.Sqlite` pro účty, denní příděly a simulační zápisy. Tabulky účtů začínají na `account_`, tabulky kreditů na `credit_`. Nepředpokládej databázová schémata, automatické sloupce typu rowversion ani řádkové zámky.
 
 #### 6.6.1 Jeden koordinovaný zápis, více čtenářů
 
@@ -1776,37 +1776,36 @@ Testuj pomocí řízeného zdroje času, například `FakeTimeProvider`, bez če
 
 **Předání architektury** · Přilož provozní postup pro SQLite včetně nastavení WAL, testů souběhu a obnovy po chybě disku, schéma závislostí, popis životního cyklu příkazu, verze databázového schématu, postup zálohy a obnovy a měření rychlostí. V M0–M6 ověř funkčnost bez účtů. Společné sledování, přihlášení a zásahy připrav v navazujících etapách. Případné převzetí vlády či editor scénáře je samostatné budoucí rozšíření.
 
-## 10. Budoucí verze · Účty, denní kredity a zásahy do světa
+## 10. Účty, denní kredity a budoucí zásahy do světa
 
-**Rozsah** · Od M7 se uživatel může přihlásit. Od M8 může za denně obnovované kredity ovlivňovat vývoj zvoleného státu ve světech s povolenými zásahy. Státy dál samostatně rozhodují o své politice. Zásah mění konkrétní vstup modelu a jeho důsledky se projeví běžnými pravidly. Vše se odehrává uvnitř simulace.
+**Rozsah** · M7 poskytuje přihlášení, denní připisování kreditů, správu herního času a přehled účtů pro administrátora. M8 teprve přidá pravidla pro utrácení a zásahy ve světě.
 
-**Co je návrh k doladění** · Denní obnova kreditů je požadavek. Příděl 100 kreditů, půlnoc v pásmu Europe/Prague, nepřevádění zůstatku, ceny, síla a četnost zásahů jsou nastavitelné výchozí návrhy pro testování. Referenční konfigurace je v souboru `svet-2000-zasahy.json`. Katalog samovolných událostí zůstává v `svet-2000-udalosti.json`. Jejich pravděpodobnosti se cenami zásahů nemění.
+**Příděl** · Účet získá 100 kreditů za první přihlášení nebo návštěvu v platné relaci za den. Dny se počítají v pásmu Europe/Prague a získané kredity se sčítají. Referenční katalog `svet-2000-zasahy.json` je návrh pro etapu M8.
 
 ### 10.1 Druhy světa a oprávnění
 
 | Režim | Kdo řídí kalendář | Kdo může zasahovat |
 |---|---|---|
-| Lokální pozorování M0–M6 | Místní uživatel. Po odpojení posledního pozorovatele se běh standardně pozastaví. | Nikdo. Provoz bez účtů. |
-| Hostované pozorování od M7 | Vlastník nebo správce světa. V nastavení určí, zda běh pokračuje bez diváků. | Nikdo. Přihlášení samo zásahy nezapne. |
+| Lokální a hostované pozorování | Nakonfigurovaný administrátor. Ostatní návštěvníci mohou sledovat stejný svět. | Stávající ruční příkazy jsou dostupné administrátorovi. |
 | Interaktivní svět od M8 | Vlastník či správce. Všichni pozorují stejný čas. | Přihlášený účet s oprávněním v daném světě podle povoleného katalogu. Divák může zůstat jen pozorovatelem. |
 
 Vytvářej světy s vypnutými zásahy, dokud tvůrce výslovně nezvolí interaktivní režim. Na mapě i v seznamu světů zobraz režim a verzi pravidel. Prohlížení staršího data je místní volba uživatele. Příkaz smí mířit jen na aktuální živou větev. Při pozastavení světa nové zásahy nepřijímej. Již přijatý příkaz počká do obnovení běhu nebo do vypršení rezervace, podle toho, co nastane dříve.
 
 ### 10.2 Přihlášení a rozhraní hráče
 
-- Pro první hostovanou verzi navrhuji ASP.NET Core Identity s registrací, přihlášením, odhlášením, ověřením e-mailu a obnovou přístupu. Web a API provozuj na stejném původu přes HTTPS. Použij chráněnou cookie relace s `HttpOnly`, `Secure` a vhodným `SameSite`, ověření proti CSRF u měnících požadavků a omezení četnosti pokusů. Chráněné klíče uchovej i přes restart. Případné externí přihlášení navazuj na stejné interní ID účtu.
-- Oprávnění ke čtení, řízení a zásahům ověřuj na serveru pro konkrétní svět a větev, včetně obnovení odběru SignalR. Připojení do skupiny odběratelů samo oprávnění nezakládá. Po odebrání přístupu zruš příslušný odběr. Účet pro vyúčtování odvozuj z ověřené relace.
-- V horní liště zobraz například „65 dostupných · 20 rezervovaných · obnova za 3 h 12 min“. Uživatel otevře seznam přidělení, rezervací, útrat a uvolnění. Každý řádek má skutečné datum, svět, herní datum, cílový stát, cenu, výsledek a odkaz na událost, pokud vznikla.
+- Google, Facebook, Microsoft a GitHub vydávají ověřenou identitu, kterou server přiřadí internímu účtu. Web a API používají stejný HTTPS původ a chráněnou cookie relace. Správcovské příkazy i odhlášení vyžadují ochranu proti CSRF. Klíče relací přetrvají restart. [Nastavení poskytovatelů a správce](ACCOUNTS.md)
+- Server ověřuje správce pro spuštění, pauzu, posun času, změnu rychlosti i ruční příkazy. Hub SignalR poskytuje oznámení o aktualizacích.
+- Lišta ukazuje kreditní zůstatek přihlášeného hráče. Správce má přístup k přehledu všech účtů a jejich zůstatků.
 - V detailu státu otevři **Ovlivnit stát**. Ukaž dostupné i dočasně blokované zásahy, cenu, předpokládaný účinek, trvání, čas nejbližšího dalšího použití a důvod blokace. Při otevření z kraje ukaž zřetelně jméno cílového státu. V potvrzení zobraz předpokládaný zůstatek. Při změně ceny nebo podstatných podmínek vyžádej nové potvrzení.
 - Po potvrzení zobraz stav „Čeká na provedení“, po vyřízení konkrétní výsledek. Uživatel může stránku zavřít a později výsledek dohledat. Veřejná zpráva rozliší zásah hráče od přirozeného jevu. Jméno účtu, e-mail, zůstatek a soukromou historii veřejně nezobrazuj.
 
 ### 10.3 Denní příděl a oddělení obou kalendářů
 
-Každý účet má jeden společný příděl napříč všemi světy, větvemi, zařízeními a otevřenými okny. Kredity veď jako nezáporná celá čísla. Při prvním přístupu každého skutečného dne vytvoř v databázi denní záznam s jedinečným klíčem `(AccountId, CreditDate)`. Získání zůstatku i rezervace musí umět nový den bezpečně založit. Žádná úloha nemusí přesně o půlnoci projít všechny účty.
+Každý účet má jeden společný zůstatek napříč světy, větvemi, zařízeními a otevřenými okny. Kredity jsou nezáporná celá čísla. Při prvním přístupu skutečného dne vznikne denní záznam s jedinečným klíčem `(AccountId, CreditDate)`. Získání zůstatku bezpečně založí chybějící den.
 
 - **Datum přídělu.** Skutečný čas serveru převeď do společného pásma Europe/Prague. Okamžik další obnovy vypočti jako začátek následujícího místního kalendářního dne převedený do UTC. Den při změně letního času může mít 23 nebo 25 hodin. Změna pásma zařízení nesmí založit další příděl.
-- **Zůstatek.** Platí `dostupné = příděl − spotřebováno − rezervováno`. Hodnoty přídělu, útraty a rezervací jsou vždy nezáporné a jejich použití nesmí překročit příděl. Změnu denního limitu uplatni od příštího dne. Nový účet získá příděl pro aktuální den. Po neaktivitě nevytvářej nárok za zmeškané dny.
-- **Půlnoc.** Nový den dostane vlastní příděl 100. Zůstalo-li včera 35, dnes je k dispozici 100. Operaci rezervovanou ve 23:59 vypořádej vůči původnímu dni i při provedení v 00:01. Uvolnění staré rezervace nesmí navýšit dnešní příděl. Aktivnímu prohlížeči pošli nový zůstatek nebo jej při dosažení termínu znovu načti.
+- **Zůstatek.** Zůstatek je součet získaných denních přídělů. Při prvním přihlášení získá účet 100 kreditů. Po neaktivitě vzniká nárok při nové návštěvě pro aktuální den.
+- **Půlnoc.** První návštěva v novém místním dni připíše dalších 100. Aktivní prohlížeč po místní půlnoci načte nový zůstatek.
 - **Nezávislost na světě.** Pauza, 90 herních dní za sekundu, opakované přihlášení, export, návrat do historie, nová větev ani smazání běhu neobnoví denní příděl. Do herního snímku se ukládají následky již uskutečněných zásahů. Účty, příděly a nevyřízené požadavky se do kopie světa nepřenášejí.
 
 ### 10.4 Katalog a pravidla dopadu
@@ -1853,7 +1852,9 @@ Každý účet má jeden společný příděl napříč všemi světy, větvemi,
 
 | HTTP požadavek pod `/api/v1` | Význam |
 |---|---|
-| `GET /me`, `GET /me/credits` | Profil přihlášeného účtu, skutečný den přídělu, dostupné, rezervované a utracené kredity, okamžik další obnovy v UTC a časové pásmo. |
+| `GET /session` | Přihlášený účet, zůstatek, povolení správce, dostupní poskytovatelé a časová pravidla denního přídělu. |
+| `GET /session/sign-in/{provider}`, `POST /session/sign-out` | Přesměrování k poskytovateli nebo ukončení vlastní relace. |
+| `GET /admin/accounts` | Stránkovaný seznam účtů a jejich zůstatků pro správce. |
 | `GET /me/credit-entries` | Stránkovaná historie vlastních operací. |
 | `GET {B}/countries/{countryId}/interventions` | Aktuální nabídka s verzí, názvem, cenou, účinkem, omezeními a důvody nedostupnosti. |
 | `POST {B}/interventions/preview` | Nezávazný náhled pro zemi a typ zásahu. Vrací krátkodobé ID nabídky svázané s účtem, větví, cílem, cenou a verzí pravidel. |
@@ -1867,9 +1868,9 @@ Prohlížeč neposílá výši vlastního přídělu, cenu, částku rozpočtov�
 | Případ | Očekávaný výsledek |
 |---|---|
 | Oprávnění | Anonymní uživatel může sledovat veřejný svět. Přímé volání API, obyčejný řídicí příkaz ani připojení k cizí skupině nesmí obejít kontrolu přihlášení a oprávnění. V pozorovatelském světě nelze utrácet. |
-| Denní příděl | Z přídělu 100 rezervace 20 vytvoří 80 dostupných, 20 rezervovaných a 0 utracených. Provedení ponechá 80 dostupných a 20 utracených. Po půlnoci je dostupných 100. Ověř opakované přihlášení, výpadek na několik dní a oba přechody letního času. |
+| Denní příděl | První návštěva připíše 100. Opakované a souběžné přihlášení v témže dni zůstatek nezvýší. Po týdenní nepřítomnosti další návštěva zvýší zůstatek na 200. |
 | Dvě okna a dva světy | Při 30 dostupných kreditech a dvou souběžných požadavcích za 20 uspěje nejvýše jeden. Stokrát zopakovaný shodný klíč vyvolá nejvýše jednu rezervaci, jednu útratu a jednu kořenovou událost. |
-| Přes půlnoc | Ve 23:59 rezervuj 60. V 00:01 otestuj zvlášť úspěch i uvolnění. Dnešní zůstatek je v obou případech 100. Starý klíč nesmí vytvořit novou platbu. |
+| Přes půlnoc | V 00:01 při první návštěvě přibude dalších 100 ke včerejšímu zůstatku. Opakování téhož přídělu nesmí založit další záznam. |
 | Rozpočtový zásah | Při běžných příjmech 200 miliard je dopad 50 bazických bodů přesně jedna miliarda. Vyzkoušej oba směry v oddělených bězích, výpočet salda a následnou reakci vlády. |
 | Dočasný účinek | Základ 70, bonus 2 a pozdější změna základu na 75 dávají během účinku 77 a po skončení 75. Ověř uložení a načtení uprostřed účinku i horní mez 100. |
 | Vyvolaná pohroma | Jedno potvrzení vytvoří jednu způsobilou událost, nikoli další los. Bez vhodného regionu, při kolizi s přirozenou pohromou nebo po zániku cíle se nic neutratí. |

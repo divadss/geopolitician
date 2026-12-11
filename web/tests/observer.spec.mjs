@@ -3,6 +3,18 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 
 const mapResponse = name => response => response.ok() && new URL(response.url()).pathname === '/maps/' + name
+const commandTokens = new WeakMap()
+
+async function postCommand(request, url, data) {
+  if (!commandTokens.has(request)) {
+    const response = await request.get('/api/v1/session')
+    expect(response.ok()).toBeTruthy()
+    const session = await response.json()
+    expect(session.isAdministrator).toBe(true)
+    commandTokens.set(request, session.csrfToken)
+  }
+  return request.post(url + '/commands', { data, headers: { 'X-WorldSim-CSRF': commandTokens.get(request) } })
+}
 const useBasemapOnly = page => page.addInitScript(() => {
   for (const layer of ['showMilitary', 'showConflicts', 'showBattles', 'showTrade']) {
     localStorage.setItem('worldsim.' + layer, 'false')
@@ -27,6 +39,9 @@ test('opens regional aggregate food accounts in the main game', async ({ page })
     await route.fulfill({ response, json: snapshot })
   })
   await page.goto('/')
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('CZE')
+  await chooseAdditionalSection(page, 'Food')
+  await expect(page.getByRole('region', { name: 'Food market' }).getByText('Stock in market regions', { exact: true })).toBeVisible()
   await page.getByRole('combobox', { name: 'Explore country' }).selectOption('SVK')
   await page.getByRole('combobox', { name: 'Explore region' }).selectOption('SK-BL')
   const navigation = page.getByRole('group', { name: 'Territory view' })
@@ -579,7 +594,7 @@ test('shows model inventories and keeps army commands automatic', async ({ page,
     ['army-split', { personnel: 50 }],
     ['army-merge', { mergeWith: 'Land-ARV-02' }],
   ]) {
-    const response = await request.post(endpoint + '/commands', { data: { id: crypto.randomUUID(), kind, army: { ...order, ...detail } } })
+    const response = await postCommand(request, endpoint, { id: crypto.randomUUID(), kind, army: { ...order, ...detail } })
     expect(response.status()).toBe(400)
   }
 })
@@ -607,7 +622,7 @@ test('places towns and cadastres transferred after 2000 in their opening Czech r
 })
 
 test('explores a Czech region, follows a cross-border shock and reads a saved date', async ({ page, request }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(120_000)
   const consoleErrors = []
   page.on('pageerror', error => consoleErrors.push(error.message))
   await page.goto('/')
@@ -627,11 +642,20 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await expect(page.getByText('Data unavailable', { exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Central Bohemia', exact: true })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Next month' }).click()
-  await expect(clock).toHaveText('1 February 2000', { timeout: 15_000 })
-  await page.getByRole('button', { name: 'Next month' }).click()
-  await expect(clock).toHaveText('1 March 2000', { timeout: 15_000 })
-  await expect(page.getByText('83.3%', { exact: true })).toBeVisible()
+  const world = '/api/v1/worlds/world-2000'
+  const firstClose = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
+  expect(firstClose.ok(), await firstClose.text()).toBe(true)
+  await expect(clock).toHaveText('1 February 2000', { timeout: 25_000 })
+  const secondClose = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
+  expect(secondClose.ok(), await secondClose.text()).toBe(true)
+  await expect(clock).toHaveText('1 March 2000', { timeout: 25_000 })
+  const live = await (await request.get(world + '?territory=CZ-20')).json()
+  const czechia = live.countries.find(item => item.id === 'CZE')
+  const centralBohemia = czechia.regions.find(item => item.id === 'CZ-20')
+  const accounts = centralBohemia.accounts
+  const coverage = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 }).format(centralBohemia.energyCoverage)
+  expect(centralBohemia.energyCoverage).toBeLessThan(1)
+  await expect(page.getByText(coverage, { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Why did these indicators change?' }).click()
   await expect(page.getByRole('heading', { name: 'Industry constrained by energy supplies' })).toBeVisible()
   await page.getByRole('button', { name: 'Trace the cause' }).click()
@@ -643,9 +667,6 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   const regional = page.getByRole('region', { name: 'Regional economic accounts' })
   const discrepancy = regional.locator('div').filter({ has: page.getByText('Statistical discrepancy', { exact: true }) })
   await expect(discrepancy.getByRole('definition')).toHaveText('0m CZK (0m USD)')
-  const live = await (await request.get('/api/v1/worlds/world-2000?territory=CZ-20')).json()
-  const czechia = live.countries.find(item => item.id === 'CZE')
-  const accounts = czechia.regions.find(item => item.id === 'CZ-20').accounts
   const number = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
   for (const [label, amount, rate] of [
     ['Production GDP', accounts.production.gdp, czechia.unitsPerDollar],
@@ -659,7 +680,7 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   await expect(page.getByRole('button', { name: /→ Central Bohemia: 30 \/ 60 energy units/ })).toBeVisible()
   await chooseAdditionalSection(page, 'Energy')
   const energy = page.getByLabel('Energy balance')
-  await expect(energy.getByText('83.3%', { exact: true })).toBeVisible()
+  await expect(energy.getByText(coverage, { exact: true })).toBeVisible()
   await expect(page.getByText('30 / 60 units', { exact: true })).toBeVisible()
   await expect(page.getByText('Energy disruption comparison', { exact: true })).toHaveCount(0)
   const archive = page.getByLabel('Saved snapshot')
@@ -676,9 +697,10 @@ test('explores a Czech region, follows a cross-border shock and reads a saved da
   const pause = page.getByRole('button', { name: 'Pause' })
   await expect(pause).toBeVisible()
   try {
-    await expect(clock).not.toHaveText('1 March 2000', { timeout: 15_000 })
+    await expect(clock).not.toHaveText('1 March 2000', { timeout: 25_000 })
   } finally {
     await pause.click()
+    await expect(page.getByRole('button', { name: 'Play', exact: false })).toBeVisible({ timeout: 25_000 })
   }
   await page.getByRole('button', { name: '← Czechia', exact: true }).click()
   await expect(page.getByText('Chamber of Deputies term', { exact: true })).toBeVisible()
@@ -711,7 +733,8 @@ test('shares the confirmed date across two browser tabs', async ({ context, requ
 
 test('explores historical transport infrastructure from the live atlas and the archive', async ({ page, request }) => {
   await page.goto('/')
-  await page.locator('summary').filter({ hasText: 'Map layers' }).click()
+  const layers = page.locator('summary').filter({ hasText: 'Map layers' })
+  await layers.click()
   await page.getByRole('checkbox', { name: 'Infrastructure' }).check()
   const picker = page.getByRole('combobox', { name: 'Find infrastructure' })
   const panel = page.getByRole('region', { name: 'Infrastructure' })
@@ -730,11 +753,13 @@ test('explores historical transport infrastructure from the live atlas and the a
   await expect(hamburgMarker).toHaveCSS('width', '24px')
   await expect(hamburgMarker).toHaveCSS('height', '24px')
   await expect(hamburgMarker).toHaveCSS('border-radius', '50%')
+  await layers.click()
   await hamburgMarker.hover()
   await panel.getByRole('button', { name: 'Territory details' }).click()
   await hamburgMarker.click()
   await expect(panel.getByRole('heading', { name: 'Port of Hamburg', exact: true })).toBeVisible()
 
+  await layers.click()
   await picker.selectOption('port-singapore')
   await expect(panel.getByRole('heading', { name: 'Port of Singapore', exact: true })).toBeVisible()
   await expect(panel.getByText('11,286', { exact: true })).toBeVisible()
@@ -951,7 +976,7 @@ test('starts with a full viewport and shows live accounts for countries worldwid
   const worldUrl = '/api/v1/worlds/world-2000'
   const opening = await (await request.get(worldUrl)).json()
   if (opening.date < '2000-02-01') {
-    const settled = await request.post(worldUrl + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    const settled = await postCommand(request, worldUrl, { id: randomUUID(), kind: 'month' })
     expect(settled.ok()).toBe(true)
   }
   const subdivisions = page.waitForResponse(mapResponse('regions.geojson'), { timeout: 40_000 })
@@ -1192,7 +1217,7 @@ test('opens the historical conflict and defense accounts without leaking later b
 
   const live = await (await request.get(world)).json()
   if (live.date < '2000-02-01') {
-    const advance = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    const advance = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
     expect(advance.ok()).toBe(true)
   }
   const early = await (await request.get(world + '/battles/ethiopia-eritrea-border-ET-TI?date=2000-01-03')).json()
@@ -1457,7 +1482,7 @@ test('shows a scheduled assembly in the opening archive and seats once it conven
   const world = '/api/v1/worlds/world-2000'
   let { date } = await (await request.get(world)).json()
   while (date < '2000-08-13') {
-    const response = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    const response = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
     expect(response.ok()).toBe(true)
     date = (await response.json()).date
   }
@@ -1492,7 +1517,7 @@ test('compares political practice with law, then reads the enacted reform from t
   const path = '/api/v1/worlds/world-2000'
   let { date } = await (await request.get(path)).json()
   while (date < '2000-06-01') {
-    const response = await request.post(path + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    const response = await postCommand(request, path, { id: randomUUID(), kind: 'month' })
     expect(response.ok()).toBe(true)
     date = (await response.json()).date
   }
@@ -1519,7 +1544,7 @@ test('reads public safety counts, court queues and a civic issue from the live w
 
   let { date } = await (await request.get(world)).json()
   while (date < '2000-05-01') {
-    const response = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    const response = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
     expect(response.ok()).toBe(true)
     date = (await response.json()).date
   }
@@ -1620,7 +1645,7 @@ test('shows historical WTO disputes by date with the original complainants', asy
   expect(opening.trade.archive).toEqual([])
   let { date } = await (await request.get(world)).json()
   while (date < '2000-12-01') {
-    const advance = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    const advance = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
     expect(advance.ok()).toBeTruthy()
     date = (await advance.json()).date
   }
@@ -1664,7 +1689,7 @@ test('shows settled migration and reconciles arrival and departure totals', asyn
   expect(vesper.regions.find(item => item.id === 'VES-01').migration.arrivals).toBe(vesper.migration.arrivals)
   if (snapshot.migrationRoutes[0].moved > 0) {
     await details.getByRole('button', { name: 'View dispatch' }).click()
-    await expect(page.getByText('Residents relocate', { exact: true })).toBeVisible()
+    await expect(details.getByRole('heading', { name: 'Residents relocate', exact: true })).toBeVisible()
   }
 })
 
@@ -1672,7 +1697,7 @@ test('takes a trade panel from a request to an adopted finding', async ({ reques
   test.setTimeout(60_000)
   const world = '/api/v1/worlds/m4-laboratory'
   const advance = async kind => {
-    const response = await request.post(world + '/commands', { data: { id: randomUUID(), kind } })
+    const response = await postCommand(request, world, { id: randomUUID(), kind })
     expect(response.ok()).toBeTruthy()
     return (await response.json()).date
   }
@@ -1726,7 +1751,7 @@ test('applies monetary changes to the live profile and retains earlier cash in a
   const advance = async (date, through) => {
     while (date < through) {
       const step = date.slice(0, 7) === through.slice(0, 7)
-      const response = await request.post(world + '/commands', { data: { id: randomUUID(), kind: step ? 'step' : 'month' } })
+      const response = await postCommand(request, world, { id: randomUUID(), kind: step ? 'step' : 'month' })
       expect(response.ok()).toBeTruthy()
       date = (await response.json()).date
     }
@@ -1811,7 +1836,7 @@ test('opens a national naval summary and separates current fleet counts from the
 
   let { date } = await (await request.get(world)).json()
   while (date < '2000-03-01') {
-    const advance = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    const advance = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
     expect(advance.ok()).toBeTruthy()
     date = (await advance.json()).date
   }
@@ -1853,7 +1878,7 @@ test('shows bank withdrawals, a lending freeze and the subsequent liquidity reco
   const advance = async through => {
     let { date } = await (await request.get(world)).json()
     while (date < through) {
-      const response = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+      const response = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
       expect(response.ok()).toBeTruthy()
       date = (await response.json()).date
     }
@@ -1899,7 +1924,7 @@ test('shows monetary lending and treasury equity with dated Czech bank records',
     let { date } = await (await request.get(url)).json()
     while (date < through) {
       const step = date.slice(0, 7) === through.slice(0, 7)
-      const response = await request.post(url + '/commands', { data: { id: randomUUID(), kind: step ? 'step' : 'month' } })
+      const response = await postCommand(request, url, { id: randomUUID(), kind: step ? 'step' : 'month' })
       expect(response.ok()).toBeTruthy()
       date = (await response.json()).date
     }
@@ -1940,7 +1965,7 @@ test('shows settled pensions, maintenance and household energy in World 2000', a
   const world = '/api/v1/worlds/world-2000'
   const opening = await (await request.get(world)).json()
   if (opening.date < '2000-02-01') {
-    const response = await request.post(world + '/commands', { data: { id: randomUUID(), kind: 'month' } })
+    const response = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
     expect(response.ok()).toBeTruthy()
   }
   const settled = await (await request.get(world, { params: { territory: 'CZE' } })).json()

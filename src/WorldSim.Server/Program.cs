@@ -1,3 +1,5 @@
+using System.Net;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.StaticFiles;
@@ -10,9 +12,12 @@ using WorldSim.Server;
 const string historicalScenarioId = "world-2000";
 var builder = WebApplication.CreateBuilder(args);
 builder.Configuration["AllowedHosts"] ??= "localhost;127.0.0.1;[::1]";
+builder.Configuration["Logging:EventLog:LogLevel:Default"] ??= "None";
 var root = Path.GetFullPath(builder.Configuration["ProjectRoot"] ?? Directory.GetCurrentDirectory());
 var data = Path.Combine(root, "data");
 var web = Path.Combine(root, "web", "dist");
+var database = Path.GetFullPath(builder.Configuration["Database"] ?? Path.Combine(root, ".local", "worlds.db"));
+var proxy = builder.Configuration["ReverseProxy:KnownProxy"];
 if (!Directory.Exists(web))
 {
     throw new DirectoryNotFoundException("Build the web client or start through scripts/dev.ps1.");
@@ -23,9 +28,23 @@ builder.Services.AddResponseCompression(options =>
     options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Append("application/geo+json"));
 builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<IRunStore>(_ => new SqliteRunStore(
-    builder.Configuration["Database"] ?? Path.Combine(root, ".local", "worlds.db"),
+builder.Services.AddSingleton(_ => new SqliteRunStore(database,
     builder.Configuration.GetValue<int?>("Archive:RetainedCheckpoints")));
+builder.Services.AddSingleton<IRunStore>(services => services.GetRequiredService<SqliteRunStore>());
+builder.Services.AddSingleton<SqliteAccountStore>();
+var accounts = Accounts.Configure(builder, database);
+if (proxy is not null)
+{
+    if (!IPAddress.TryParse(proxy, out var address))
+        throw new InvalidOperationException("ReverseProxy:KnownProxy must contain a proxy IP address.");
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+        options.KnownProxies.Add(address);
+    });
+}
 builder.Services.AddSingleton(services =>
 {
     var store = services.GetRequiredService<IRunStore>();
@@ -39,6 +58,7 @@ builder.Services.AddHostedService<SimulationWorker>();
 
 var infrastructure = HistoricalInfrastructure.Load(Path.Combine(data, "catalogs", "transport-2000.json"));
 var app = builder.Build();
+if (proxy is not null) app.UseForwardedHeaders();
 app.UseExceptionHandler();
 app.UseResponseCompression();
 using var webFiles = new PhysicalFileProvider(web);
@@ -58,7 +78,13 @@ app.UseStaticFiles(new StaticFileOptions
     }
 });
 
+app.UseRouting();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+
 var api = app.MapGroup("/api/v1");
+accounts.Map(api);
 api.MapGet("/worlds", (Worlds worlds) => worlds.All.Select(runner => new
 {
     runner.Scenario.Id,
@@ -163,6 +189,6 @@ world.MapPost("/commands", async (string id, WorldCommand command, Worlds worlds
     {
         return Results.Problem(exception.Message, statusCode: StatusCodes.Status409Conflict);
     }
-});
+}).RequireAuthorization(Accounts.AdminPolicy).AddEndpointFilter(Accounts.ValidateCsrf);
 app.MapHub<WorldHub>("/live");
 app.Run();

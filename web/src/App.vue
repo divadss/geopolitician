@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { HubConnectionBuilder } from '@microsoft/signalr'
 import MapCanvas from './MapCanvas.vue'
+import AccountPanel from './AccountPanel.vue'
 import DispatchPanel from './DispatchPanel.vue'
 import EconomicPanel from './EconomicPanel.vue'
 import FoodPanel from './FoodPanel.vue'
@@ -65,6 +66,7 @@ const historicalProfileError = ref('')
 const map = ref<InstanceType<typeof MapCanvas>>()
 const error = ref('')
 const busy = ref(false)
+const canControl = ref(false)
 const loadedAt = ref(0)
 const now = ref(0)
 const cause = shallowRef<WorldEvent>()
@@ -141,12 +143,14 @@ const infrastructureGroups = computed(() => infrastructureKinds.map(kind => ({
 })))
 const selectedInfrastructure = computed(() =>
   infrastructureSites.value.find(site => site.id === selectedInfrastructureId.value))
+const foodMarketRegions = computed(() => (region.value ? [region.value] : country.value?.regions ?? [])
+  .filter(item => item.inFoodMarket))
 const territoryTabs = computed<TerritoryTab[]>(() => [
   'overview', 'economy', 'energy', 'tax',
   ...(scenario.value?.hasHistoricalProfile ? ['profile'] as const : []),
   ...(country.value?.institutions ? ['politics'] as const : []),
   ...(scenario.value?.hasSecurity ? ['diplomacy', 'military'] as const : []),
-  ...(scenario.value?.hasFoodMarket || region.value?.accounts?.food ? ['food'] as const : []),
+  ...(foodMarketRegions.value.length || region.value?.accounts?.food ? ['food'] as const : []),
   ...(scenario.value?.hasTourism ? ['tourism'] as const : []),
   ...(scenario.value?.hasPublicServices ? ['services'] as const : []),
   ...(scenario.value?.hasCivilTransport ? ['terminals'] as const : []),
@@ -420,7 +424,7 @@ async function loadAtlas(map: Scenario['map']) {
 
 async function command(kind: Command, speed?: number) {
   const id = scenario.value?.id
-  if (!id || !isLive.value || busy.value) return
+  if (!canControl.value || !id || !isLive.value || busy.value) return
   busy.value = true
   const payload = JSON.stringify({ id: crypto.randomUUID(), kind, speed })
   try {
@@ -462,7 +466,7 @@ function keyboard(event: KeyboardEvent) {
     closeArmy()
     return
   }
-  if (modalInspector.value || event.code !== 'Space' || event.repeat || !isLive.value || !world.value) return
+  if (!canControl.value || modalInspector.value || event.code !== 'Space' || event.repeat || !isLive.value || !world.value) return
   if (event.target instanceof HTMLElement &&
     (event.target.closest('input, textarea, select, button, a') || event.target.isContentEditable)) return
   event.preventDefault()
@@ -580,7 +584,7 @@ onUnmounted(() => {
           <span class="eyebrow">{{ date ? 'Archived snapshot' : world?.paused ? 'World paused' : 'Simulation date' }}</span>
           <strong data-testid="simulation-date">{{ world ? displayDate(world.date) : 'Loading world…' }}</strong>
         </div>
-        <div class="clock-actions">
+        <div v-if="canControl" class="clock-actions">
           <button class="primary" :disabled="!isLive || busy" @click="command(world?.paused ? 'play' : 'pause')">
             <span aria-hidden="true">{{ world?.paused ? '▶' : 'Ⅱ' }}</span> {{ world?.paused ? 'Play' : 'Pause' }}
           </button>
@@ -601,6 +605,7 @@ onUnmounted(() => {
           <span v-else>Revision {{ world.revision }}</span>
           <progress aria-label="Progress to next simulated day" :value="progress" max="1" />
         </div>
+        <AccountPanel @administrator="canControl = $event" />
       </section>
 
       <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -733,7 +738,7 @@ onUnmounted(() => {
               </div>
             </header>
             <div ref="inspectorBody" class="inspector-body">
-              <div v-if="isLive && scenario.map === 'fiction'" class="army-clock">
+              <div v-if="canControl && isLive && scenario.map === 'fiction'" class="army-clock">
                 <button v-if="!world.paused" type="button" :disabled="busy" @click="command('pause')">Pause world</button>
                 <button v-else type="button" :disabled="busy" @click="command('step')">Advance one day</button>
               </div>
@@ -861,7 +866,7 @@ onUnmounted(() => {
                 <SecurityPanel
                   v-else-if="scenario?.hasSecurity && world && (tab === 'diplomacy' || tab === 'military' || tab === 'battle')"
                   :mode="tab" :world-id="scenario.id" :territory-id="selected" :archive-date="date" :current-date="world.date"
-                  :revision="world.revision" :paused="world.paused" :battle-id="selectedBattle"
+                  :revision="world.revision" :paused="world.paused" :can-control="canControl" :battle-id="selectedBattle"
                   @updated="refresh(true)" @diplomat="openDiplomacy" @battle="openBattle" @back="tab = 'diplomacy'" @economy="tab = 'economy'"
                   @country="openBattleParticipant"
                 />
@@ -900,8 +905,11 @@ onUnmounted(() => {
                   </dl>
                 </template>
                 <FoodPanel
-                  v-else-if="tab === 'food'" :region="region" :market="world?.foodMarket ?? null" :has-market="!!scenario?.hasFoodMarket"
-                  :currency="country.currency" :units-per-dollar="country.unitsPerDollar" :stock="territory.foodStock" @cause="openCause"
+                  v-else-if="tab === 'food'" :region="region" :market="world?.foodMarket ?? null"
+                  :market-region-ids="foodMarketRegions.map(item => item.id)"
+                  :partial-market="!region && foodMarketRegions.length < country.regions.length"
+                  :currency="country.currency" :units-per-dollar="country.unitsPerDollar"
+                  :stock="region?.foodStock ?? foodMarketRegions.reduce((sum, item) => sum + item.foodStock, 0)" @cause="openCause"
                 />
                 <TourismPanel
                   v-else-if="tab === 'tourism'" :region="region" :country="country"

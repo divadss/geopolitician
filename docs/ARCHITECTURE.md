@@ -25,7 +25,9 @@ Schema 4 keeps the previous committed run and its checksum separately from the c
 
 An incompatible save is replaced by a paused run at the scenario start. Increase the scenario’s saveGeneration for breaking changes that leave the territory layout intact. The store checks the save generation before reading the simulation body, and the engine checks the ordered country, region and currency IDs plus the energy route count. The replacement and removal of the obsolete branch history happen in the same transaction. Production restarts begin on 1 January 2000.
 
-The event table stores scoped, dated records and cross-references independently of the last saved snapshot. Checkpoint reads validate a SHA-256 digest. Set `Archive__RetainedCheckpoints` to a positive integer to keep only the newest annual checkpoints for each branch. The default retains every annual checkpoint. The local deployment exposes observer controls on loopback and has no hosted identity module.
+The event table stores scoped, dated records and cross-references independently of the last saved snapshot. Checkpoint reads validate a SHA-256 digest. Set `Archive__RetainedCheckpoints` to a positive integer to keep only the newest annual checkpoints for each branch. The default retains every annual checkpoint. Public observations are available over HTTP and SignalR. World commands require an administrator session and antiforgery validation. [Account setup](ACCOUNTS.md)
+
+External sign-in binds a provider's stable subject to an internal account ID and issues an ASP.NET Core authentication cookie. The configured administrator is checked at the API boundary. Accounts and daily grant records share the simulation database and live outside game snapshots. A unique account and local date key makes credit grants safe under concurrent requests. The grant and an account's first sign-in commit in a single transaction.
 
 ## Economic model
 
@@ -51,6 +53,8 @@ The new monthly accounts are optional fields in stored snapshots. Earlier snapsh
 
 ### Aggregate food market
 
+World 2000 uses this market for Prague and Central Bohemia. A directed route can deliver up to 29.412 food units per month from Central Bohemia to Prague. Opening stocks and route capacity are qualified estimates. The national food panel totals the stocks of the participating regions. [Aggregate food calibration](../data/research/inbox/m5-food-balances/czsk-one-unit-food-balance-and-prague-market-pilot-2000/packet.json)
+
 Food is one aggregate good. The same abstract food unit is used for production, consumption, stocks, trade, terminal handling and aid. The fictional laboratory defines opening stocks, monthly domestic demand and one annual production settlement per participating region. Stocks and new production meet domestic requirements first. The market offers the surplus to regions with a deficit through direct routes. Simultaneous rounds split capacity among competing routes. Each settlement is limited by the origin's surplus, the destination's unmet demand and the route's remaining capacity.
 
 Unfilled physical demand raises the shared market price by up to 60% over the reference price. Both ends of a shipment use the same USD price and convert at their opening exchange rates. Harvest, household purchases and stock changes use that same local commodity price in the participating regions. Household purchases are limited by the remaining budget after energy. Stocks carry over in physical units. Freight, tariffs, spoilage and onward shipment are outside this first market.
@@ -58,6 +62,8 @@ Unfilled physical demand raises the shared market price by up to 60% over the re
 The world saves settled route identifiers, capacities, deliveries and prices in the current state and in annual checkpoints. On resumption of a pre-market save, configured regions enter the market with their existing food stocks. The harvest comparison replays a fresh scenario with identical initial conditions and switches off only the harvest shortfall in the baseline. During the shortfall month, downstream event links are emitted for regions with unfilled demand whose imports were reduced by the lost harvest.
 
 ### Tourism and passenger connections
+
+World 2000 connects Central Bohemia to Prague through a domestic road tourism pilot. Prague uses a documented opening stock of 68,379 beds. Route demand, operating capacity, fares and visitor spending use qualified estimates. [Prague tourism calibration](../data/research/inbox/m5-real-economy/central-bohemia-prague-domestic-tourism-pilot-2000/packet.json)
 
 The laboratory has separate regional destinations and air, road and sea links. Annual demand is distributed over each destination's twelve season weights. Relative local costs, exchange rates and the origin's prior disposable income affect bookings. Current wage income and savings fund visits after protecting energy and staple consumption. The booking algorithm allocates passenger seats, shared bed-nights, visitor service capacity and origin budgets in that order. Unfilled trips are cancelled for the month. Day visits use seats and services and leave accommodation capacity available.
 
@@ -80,6 +86,8 @@ World 2000 has pilots for school places in Prague, hospital treatments in Bratis
 Bratislava also has a primary school intake profile. The research estimates 5,560 first-year entrants from the 2003 school census and the change in the school-age population. Applying that cohort's share of enrolment to 59,443 places and 3,798 teachers gives 5,852 annual physical places and approximately 374 teaching full-time equivalents for the intake. The model uses the estimated entrants for demand and funded places. The funded budget share uses the national primary and lower secondary public spending estimate of 1.64% of GDP relative to the game's public service allocation of 20%. [Slovak school research packet](https://github.com/divadss/geopolitician/blob/8ec158034567556c63df46a46059aac318661cba/data/research/inbox/m1-work-services/svk-regional-school-census-backcast-and-education-spending-2000-2003/packet.json)
 
 ### Education and healthcare
+
+World 2000 includes a Czech inpatient referral pilot. Central Bohemian residents can use available capacity in Prague after Prague serves its own residents. The route estimate allows 3,850 hospitalizations per month with a reference journey of 45 minutes. The estimate reconciles published regional totals. [Czech referral calibration](../data/research/inbox/m1-work-services/cze-prague-central-bohemia-inpatient-referral-pilot-2000-2001/packet.json)
 
 The laboratory has an annual September intake and a monthly healthcare settlement. Each service takes the minimum of funded units, physical units and staffing capacity. Staffing capacity converts full-time equivalents to seats or treatments. The annual school report remains available until the next intake.
 

@@ -6,7 +6,8 @@ import { formatMoney } from './money'
 const props = defineProps<{
   region: Region | undefined
   market: FoodMarket | null
-  hasMarket: boolean
+  marketRegionIds: string[]
+  partialMarket: boolean
   currency: string
   unitsPerDollar: number
   stock: number
@@ -14,8 +15,9 @@ const props = defineProps<{
 const emit = defineEmits<{ cause: [id: string] }>()
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 const food = computed(() => props.region?.accounts?.food)
+const hasMarket = computed(() => props.marketRegionIds.length > 0)
 const routes = computed(() => props.market?.routes.filter(route =>
-  route.from.id === props.region?.id || route.to.id === props.region?.id) ?? [])
+  props.marketRegionIds.includes(route.from.id) || props.marketRegionIds.includes(route.to.id)) ?? [])
 function percent(value: number) {
   return numbers.format(value * 100) + '%'
 }
@@ -41,7 +43,7 @@ function units(value: number) { return numbers.format(value) + ' food units' }
       <button v-if="food.causeId" class="cause-link" @click="emit('cause', food.causeId)">Why did food supply change? →</button>
     </template>
     <template v-else>
-      <dl><div><dt>Food stock</dt><dd>{{ units(stock) }}</dd></div></dl>
+      <dl><div><dt>{{ partialMarket ? 'Stock in market regions' : 'Food stock' }}</dt><dd>{{ units(stock) }}</dd></div></dl>
       <p v-if="region" class="comparison-note">Detailed food accounts become available after the first month.</p>
     </template>
     <template v-if="routes.length">

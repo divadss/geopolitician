@@ -328,6 +328,7 @@ export interface Region extends Territory {
   preferences: PoliticalPreferences | null
   ballot: { eligible: number; turnout: number; allocation: string; groups: { affiliation: string; votes: number; seats: number | null }[] } | null
   stapleCoverage: number | null
+  inFoodMarket?: boolean
 }
 
 export interface PoliticalPreferences {
@@ -875,11 +876,63 @@ export interface BattleDay {
 
 export type Command = 'play' | 'pause' | 'step' | 'month' | 'speed'
 
-export async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch('/api/v1/worlds' + path, init)
+export interface PlayerAccount {
+  id: string
+  provider: string
+  name: string
+  createdAt: string
+  lastSignInAt: string
+  credits: number
+}
+
+export interface AccountSession {
+  account: (PlayerAccount & { providerSubject: string }) | null
+  providers: { id: string; name: string }[]
+  isAdministrator: boolean
+  csrfToken: string | null
+  dailyCredits: number
+  creditTimeZone: string
+  observedAt: string
+  nextCreditAt: string
+}
+
+export interface AccountsPage {
+  accounts: PlayerAccount[]
+  nextOffset: number | null
+}
+
+let csrfToken: string | null = null
+
+async function fetchApi(path: string, init?: RequestInit) {
+  if (csrfToken && init?.method === 'POST') {
+    const headers = new Headers(init.headers)
+    headers.set('X-WorldSim-CSRF', csrfToken)
+    init = { ...init, headers }
+  }
+  const response = await fetch('/api/v1' + path, init)
   if (!response.ok) {
     const problem = await response.json().catch(() => null) as { detail?: string } | null
     throw new Error(problem?.detail ?? 'The server returned HTTP ' + response.status + '.')
   }
+  return response
+}
+
+export async function accountSession(): Promise<AccountSession> {
+  const session = await (await fetchApi('/session')).json() as AccountSession
+  csrfToken = session.csrfToken
+  return session
+}
+
+export async function listAccounts(offset: number): Promise<AccountsPage> {
+  return (await fetchApi('/admin/accounts?offset=' + offset)).json() as Promise<AccountsPage>
+}
+
+export async function signOut(): Promise<void> {
+  await fetchApi('/session/sign-out', { method: 'POST' })
+  csrfToken = null
+}
+
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetchApi('/worlds' + path, init)
   return response.json() as Promise<T>
 }

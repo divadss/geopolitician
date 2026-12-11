@@ -74,6 +74,36 @@ body { overflow: hidden; }
 .clock-date strong { display: block; font-size: 17px; font-family: Georgia, serif; font-weight: normal; margin-top: 2px; }
 .eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: .13em; color: var(--muted); font-weight: 650; }
 .clock-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; }
+.account-trigger { color: var(--mint); font-weight: 650; font-size: 13px; white-space: nowrap; }
+.account-dialog {
+  width: min(660px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: clamp(14px, 4vw, 24px);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--panel);
+  color: var(--text);
+}
+.account-dialog::backdrop { background: #080e16c9; }
+.account-dialog > header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.account-dialog h2 { font: normal 26px/1.1 Georgia, serif; }
+.account-dialog [role="alert"] { color: #ffd2bb; margin-block: 8px; }
+.account-balance { color: var(--mint); font-variant-numeric: tabular-nums; }
+.account-balance strong { font: normal 34px/1.2 Georgia, serif; }
+.account-caption, .account-profile dt { color: var(--muted); font-size: 13px; }
+.account-caption { margin-top: 5px; }
+.account-profile { display: grid; gap: 10px 24px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin-block: 18px; }
+.account-profile dd { margin: 3px 0 0; overflow-wrap: anywhere; }
+.account-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.account-directory { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 18px; }
+.account-table { overflow: auto; margin-block: 12px; }
+.account-table table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; }
+.account-table th, .account-table td { border-bottom: 1px solid var(--line); padding: 8px; }
+.account-table small { display: block; font-weight: normal; color: var(--muted); overflow-wrap: anywhere; }
+.sign-in-options { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.sign-in-options a { display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 5px; color: var(--mint); }
+.sign-in-options a:hover { background: var(--raised); }
 button.primary { background: var(--mint); border-color: var(--mint); color: #11251e; min-width: 88px; font-weight: 650; }
 button.primary:not(:disabled):hover { background: #c6eadc; }
 .primary span { margin-right: 4px; }
@@ -488,7 +518,7 @@ td:first-child, th:first-child { text-align: left; }
   .inspector-modal .territory-picker { grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 12px; }
 }
 
-@media (max-width: 990px) {
+@media (max-width: 1130px) {
   .clock-secondary { display: none; }
 }
 @media (max-width: 790px) {
@@ -506,6 +536,7 @@ td:first-child, th:first-child { text-align: left; }
   .clock-date strong { display: inline; margin-left: 6px; font-size: 15px; }
   .clock-actions { gap: 4px; }
   .clock-actions button, .clock-actions select { min-height: 25px; padding: 2px 6px; font-size: 11px; }
+  .account-trigger { min-height: 25px; padding: 2px 6px; font-size: 11px; }
   .clock-actions .primary { min-width: 64px; }
   .timeline { gap: 4px; padding: 4px 6px; }
   .timeline button, .timeline select { min-height: 25px; padding: 3px 6px; }

@@ -64,7 +64,8 @@ internal sealed record RegionView(string Id, string Name, long Population, doubl
     double TourismOutput, string? CauseId, MonthlyAccounts? Accounts, TourismIndicators? Tourism,
     RegionalPublicServices? PublicServices, ServiceIndicators? Services, PoliticalPreferences? Preferences,
     RegionalBallotView? Ballot, double? StapleCoverage, long PresentPopulation, TechnologyView? TechnologyProgress,
-    MigrationView? Migration);
+    MigrationView? Migration,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool InFoodMarket = false);
 
 internal sealed record CountryView(string Id, string Name, string Currency, double UnitsPerDollar,
     double ReferenceUnitsPerDollar, double PolicyRate, string Flag, string Regime,
@@ -288,6 +289,7 @@ internal static class WorldViews
     {
         var world = run.World;
         var scenario = runner.Scenario;
+        var foodRegions = scenario.FoodMarket?.Regions.Select(profile => profile.RegionId).ToHashSet(StringComparer.Ordinal);
         var terminals = scenario.CivilTransport?.Terminals.ToDictionary(terminal => terminal.Id, StringComparer.Ordinal);
         var projectDefinitions = (scenario.PublicInvestment?.Projects ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var projects = (world.PublicProjects ?? []).Where(item => projectDefinitions.ContainsKey(item.ProjectId)).Select(account =>
@@ -330,6 +332,7 @@ internal static class WorldViews
             var chamberReopening = definition.Assembly?.ChamberTransitions?.FirstOrDefault(change => change.SuspendedOn <= world.Date && world.Date < change.ConvenesOn);
             var industrialDemand = definition.Regions.Sum(region => region.IndustrialEnergy);
             double suppliedIndustry = 0, employment = 0, laborForce = 0;
+            var valueAdded = 0d;
             double? householdDemand = null;
             var householdUse = 0d;
             var opening = definition.Opening ?? OpeningStatistics.Default;
@@ -342,6 +345,7 @@ internal static class WorldViews
                 laborForce += regionalLaborForce;
                 employment += regionalLaborForce * value.Employment;
                 suppliedIndustry += value.EnergyCoverage * region.IndustrialEnergy;
+                valueAdded += value.NominalOutput - (value.Accounts?.Production.ProductTaxes ?? 0);
                 if (selected && value.Accounts is { EnergyHouseholdDemand: { } energyDemand } energyAccounts)
                 {
                     householdDemand = (householdDemand ?? 0) + energyDemand;
@@ -357,7 +361,9 @@ internal static class WorldViews
                     value.RealOutput * 12_000_000 / referenceExchangeRate / present,
                     value.EnergyCoverage, value.EnergyStock, value.EnergyImports, value.EnergyExports,
                     value.RealOutput, value.NominalOutput, value.FoodStock, value.Technology,
-                    value.EducationCoverage, value.HealthCoverage, value.TourismOutput, value.CauseId, region.Id == territoryId || world.Tourism is not null ? value.Accounts : null, tourism,
+                    value.EducationCoverage, value.HealthCoverage, value.TourismOutput, value.CauseId,
+                    region.Id == territoryId || tourism is not null || (scenario.Map == "fiction" && world.Tourism is not null)
+                        ? value.Accounts : null, tourism,
                     value.PublicServices, value.PublicServices is { } services
                         ? new ServiceIndicators(services.Education?.Coverage, services.Healthcare?.Coverage) : null,
                     region.Id == territoryId ? InstitutionProfiles.Region(institutions.Preferences, definition, region) : null,
@@ -367,7 +373,8 @@ internal static class WorldViews
                         knowledge.Knowledge, frontier, knowledge.LastResearchShare, value.TechnologyAdoption?.AdoptionRate,
                         value.TechnologyAdoption?.Limitation) : null,
                     migrationByRegion?.GetValueOrDefault(region.Id) is { } settled
-                        ? MigrationTotals(migration!.Month, settled.Arrivals, settled.Departures, present) : null));
+                        ? MigrationTotals(migration!.Month, settled.Arrivals, settled.Departures, present) : null,
+                    InFoodMarket: foodRegions?.Contains(region.Id) == true));
             }
 
             var people = regions.Sum(region => region.Population);
@@ -378,8 +385,7 @@ internal static class WorldViews
             var report = regions.Where(region => region.Tourism is not null).Select(region => region.Tourism!).ToArray();
             var nationalTourism = report.Length == 0 ? null : new TourismIndicators(report.Sum(item => item.BedNights),
                 report.Sum(item => item.AvailableBedNights), report.Sum(item => item.ForeignReceiptsUsd),
-                report.Sum(item => item.VisitorValueAdded), regions.Sum(region => region.NominalOutput -
-                    (region.Accounts?.Production.ProductTaxes ?? 0)));
+                report.Sum(item => item.VisitorValueAdded), valueAdded);
             var schoolDemand = regions.Sum(region => (long)(region.PublicServices?.Education?.Capacity.Demand ?? 0));
             var careDemand = regions.Sum(region => (long)(region.PublicServices?.Healthcare?.Capacity.Demand ?? 0));
             if (scenario.Map == "earth")

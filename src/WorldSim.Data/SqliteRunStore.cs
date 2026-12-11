@@ -363,12 +363,17 @@ public sealed class SqliteRunStore : IRunStore, IDisposable
         transaction.Commit();
     }
 
-    private SqliteConnection Open()
+    internal SqliteConnection Open(bool enforceForeignKeys = false)
     {
         var connection = new SqliteConnection(_connectionString);
         try
         {
             connection.Open();
+            if (enforceForeignKeys)
+            {
+                using var foreignKeys = Create(connection, "PRAGMA foreign_keys=ON;");
+                foreignKeys.ExecuteNonQuery();
+            }
             return connection;
         }
         catch
