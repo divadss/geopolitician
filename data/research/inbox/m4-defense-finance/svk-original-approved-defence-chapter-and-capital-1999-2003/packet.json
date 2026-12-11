@@ -1,0 +1,1139 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-defense-finance",
+  "batch_id": "svk-original-approved-defence-chapter-and-capital-1999-2003",
+  "state": "ready",
+  "summary": "Původní schválená slovenská rozpočtová kapitola Ministerstva obrany za 2000–2003 podle Slov-Lexu, s oddělením kapitálových a běžných výdajů a odhadem výchozího roku 1999.",
+  "sources": [
+    {
+      "id": "svk-budget-act-2000",
+      "publisher": "Zbierka zákonov Slovenskej republiky, Slov-Lex",
+      "title": "Zákon č. 372/1999 Z. z. o štátnom rozpočte na rok 2000",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/1999/372/20000101.html",
+      "accessed_on": "2026-12-11",
+      "published_on": "1999-12-29",
+      "edition": "Časová verze účinná od 1. ledna 2000."
+    },
+    {
+      "id": "svk-budget-act-2001",
+      "publisher": "Zbierka zákonov Slovenskej republiky, Slov-Lex",
+      "title": "Zákon č. 472/2000 Z. z. o štátnom rozpočte na rok 2001",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2000/472/20010101.html",
+      "accessed_on": "2026-12-11",
+      "published_on": "2000-12-29",
+      "edition": "Časová verze účinná od 1. ledna 2001."
+    },
+    {
+      "id": "svk-budget-act-2002",
+      "publisher": "Zbierka zákonov Slovenskej republiky, Slov-Lex",
+      "title": "Zákon č. 586/2001 Z. z. o štátnom rozpočte na rok 2002",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2001/586/20020101.html",
+      "accessed_on": "2026-12-11",
+      "published_on": "2001-12-29",
+      "edition": "Časová verze účinná od 1. ledna 2002."
+    },
+    {
+      "id": "svk-budget-2002-expenditure-annex",
+      "publisher": "Zbierka zákonov Slovenskej republiky, Slov-Lex",
+      "title": "Příloha č. 3 k zákonu č. 586/2001 Z. z., výdavky štátneho rozpočtu",
+      "url": "https://static.slov-lex.sk/pdf/prilohy/SK/ZZ/2001/586/20020101_2709479-2.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "Původní příloha k časové verzi k 1. lednu 2002."
+    },
+    {
+      "id": "svk-budget-act-2003",
+      "publisher": "Zbierka zákonov Slovenskej republiky, Slov-Lex",
+      "title": "Zákon č. 750/2002 Z. z. o štátnom rozpočte na rok 2003",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2002/750/20030101.html",
+      "accessed_on": "2026-12-11",
+      "published_on": "2002-12-31",
+      "edition": "Časová verze účinná od 1. ledna 2003."
+    },
+    {
+      "id": "sipri-milex-2025",
+      "publisher": "Stockholm International Peace Research Institute",
+      "title": "SIPRI Military Expenditure Database 1949–2025",
+      "url": "https://www.sipri.org/sites/default/files/SIPRI-Milex-data-1949-2025_v1.2.xlsx",
+      "accessed_on": "2026-12-11",
+      "edition": "2026 release, v1.2."
+    },
+    {
+      "id": "ecb-slovakia-changeover",
+      "publisher": "European Central Bank",
+      "title": "Slovakia (since 1 January 2009)",
+      "url": "https://www.ecb.europa.eu/euro/changeover/slovakia/html/index.en.html",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "svk-approved-defense-chapter-2000-approved",
+      "record_set": "svk-approved-defense-chapter-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15048144,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2000",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Závazný výdajový rámec celé kapitoly Ministerstvo obrany SR."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2000-approved-current",
+      "record_set": "svk-approved-defense-chapter-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14748144,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2000",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Schválené běžné výdaje, rozpočtová kategorie 600."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2000-approved-capital",
+      "record_set": "svk-approved-defense-chapter-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-capital",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 300000,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2000",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Schválené kapitálové výdaje kapitoly, rozpočtová kategorie 700."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2000-approved-payroll",
+      "record_set": "svk-approved-defense-chapter-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-payroll",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4453885,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2000",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Schválené mzdy, platy, služební příjmy a ostatní osobní vyrovnání, kategorie 610. Součást běžných výdajů."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2000-approved-current-transfers",
+      "record_set": "svk-approved-defense-chapter-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-current-transfers",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1000000,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2000",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Schválené běžné transfery, kategorie 640. Součást běžných výdajů."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2000-approved-current-other",
+      "record_set": "svk-approved-defense-chapter-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-current-other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9294259,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2000",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Běžné výdaje po odečtení kategorie 610 a kategorie 640."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2000-approved-revenue",
+      "record_set": "svk-approved-defense-chapter-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-revenue",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 900000,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2000",
+          "locator": "Příloha č. 2, Príjmy kapitol, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Závazný příjmový ukazatel kapitoly v původním zákoně."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2000-approved-capital-share",
+      "record_set": "svk-approved-defense-chapter-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-capital.share-of-chapter",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.9936,
+      "unit": "percent_of_approved_chapter_expenditure",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2000",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Kategorie 700 dělená schválenou výdajovou hodnotou za celou kapitolu."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2000-approved-capital-transfers",
+      "record_set": "svk-approved-defense-chapter-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-capital.transfers",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 83021,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2000",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Kapitálové transfery kategorie 720 jsou součástí výdajů kategorie 700."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2001-approved",
+      "record_set": "svk-approved-defense-chapter-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16722693,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2001",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Závazný výdajový rámec celé kapitoly Ministerstvo obrany SR."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2001-approved-current",
+      "record_set": "svk-approved-defense-chapter-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16430493,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2001",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Schválené běžné výdaje, rozpočtová kategorie 600."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2001-approved-capital",
+      "record_set": "svk-approved-defense-chapter-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-capital",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 292200,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2001",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Schválené kapitálové výdaje kapitoly, rozpočtová kategorie 700."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2001-approved-payroll",
+      "record_set": "svk-approved-defense-chapter-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-payroll",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4990836,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2001",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Schválené mzdy, platy, služební příjmy a ostatní osobní vyrovnání, kategorie 610. Součást běžných výdajů."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2001-approved-current-transfers",
+      "record_set": "svk-approved-defense-chapter-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-current-transfers",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1000000,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2001",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Schválené běžné transfery, kategorie 640. Součást běžných výdajů."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2001-approved-current-other",
+      "record_set": "svk-approved-defense-chapter-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-current-other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 10439657,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2001",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Běžné výdaje po odečtení kategorie 610 a kategorie 640."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2001-approved-revenue",
+      "record_set": "svk-approved-defense-chapter-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-revenue",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 150000,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2001",
+          "locator": "Příloha č. 2, Príjmy kapitol, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Závazný příjmový ukazatel kapitoly v původním zákoně."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2001-approved-capital-share",
+      "record_set": "svk-approved-defense-chapter-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-capital.share-of-chapter",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.7473,
+      "unit": "percent_of_approved_chapter_expenditure",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2001",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Kategorie 700 dělená schválenou výdajovou hodnotou za celou kapitolu."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2001-approved-capital-transfers",
+      "record_set": "svk-approved-defense-chapter-2001",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-capital.transfers",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 83000,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2001",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Kapitálové transfery kategorie 720 jsou součástí výdajů kategorie 700."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2002-approved",
+      "record_set": "svk-approved-defense-chapter-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19892649,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-2002-expenditure-annex",
+          "locator": "Str. 1, příloha č. 3, kapitola Ministerstvo obrany SR, sloupce 1 až 8."
+        }
+      ],
+      "notes": "Závazný výdajový rámec celé kapitoly Ministerstvo obrany SR."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2002-approved-current",
+      "record_set": "svk-approved-defense-chapter-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 19592649,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-2002-expenditure-annex",
+          "locator": "Str. 1, příloha č. 3, kapitola Ministerstvo obrany SR, sloupce 1 až 8."
+        }
+      ],
+      "notes": "Schválené běžné výdaje, rozpočtová kategorie 600."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2002-approved-capital",
+      "record_set": "svk-approved-defense-chapter-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-capital",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 300000,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-2002-expenditure-annex",
+          "locator": "Str. 1, příloha č. 3, kapitola Ministerstvo obrany SR, sloupce 1 až 8."
+        }
+      ],
+      "notes": "Schválené kapitálové výdaje kapitoly, rozpočtová kategorie 700."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2002-approved-payroll",
+      "record_set": "svk-approved-defense-chapter-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-payroll",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5514931,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-2002-expenditure-annex",
+          "locator": "Str. 1, příloha č. 3, kapitola Ministerstvo obrany SR, sloupce 1 až 8."
+        }
+      ],
+      "notes": "Schválené mzdy, platy, služební příjmy a ostatní osobní vyrovnání, kategorie 610. Součást běžných výdajů."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2002-approved-current-transfers",
+      "record_set": "svk-approved-defense-chapter-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-current-transfers",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 714143,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-2002-expenditure-annex",
+          "locator": "Str. 1, příloha č. 3, kapitola Ministerstvo obrany SR, sloupce 1 až 8."
+        }
+      ],
+      "notes": "Schválené běžné transfery, kategorie 640. Součást běžných výdajů."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2002-approved-current-other",
+      "record_set": "svk-approved-defense-chapter-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-current-other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13363575,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-2002-expenditure-annex",
+          "locator": "Str. 1, příloha č. 3, kapitola Ministerstvo obrany SR, sloupce 1 až 8."
+        }
+      ],
+      "notes": "Běžné výdaje po odečtení kategorie 610 a kategorie 640."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2002-approved-revenue",
+      "record_set": "svk-approved-defense-chapter-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-revenue",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 200000,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2002",
+          "locator": "Příloha č. 2, Príjmy kapitol, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Závazný příjmový ukazatel kapitoly v původním zákoně."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2002-approved-capital-share",
+      "record_set": "svk-approved-defense-chapter-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-capital.share-of-chapter",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.5081,
+      "unit": "percent_of_approved_chapter_expenditure",
+      "citations": [
+        {
+          "source_id": "svk-budget-2002-expenditure-annex",
+          "locator": "Str. 1, příloha č. 3, kapitola Ministerstvo obrany SR, sloupce 1 až 8."
+        }
+      ],
+      "notes": "Kategorie 700 dělená schválenou výdajovou hodnotou za celou kapitolu."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2002-approved-capital-transfers",
+      "record_set": "svk-approved-defense-chapter-2002",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-capital.transfers",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2002-01-01",
+        "end": "2002-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 83000,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-2002-expenditure-annex",
+          "locator": "Str. 1, příloha č. 3, kapitola Ministerstvo obrany SR, sloupce 1 až 8."
+        }
+      ],
+      "notes": "Kapitálové transfery kategorie 720 jsou součástí výdajů kategorie 700."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2003-approved",
+      "record_set": "svk-approved-defense-chapter-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 21674520,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2003",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Závazný výdajový rámec celé kapitoly Ministerstvo obrany SR."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2003-approved-current",
+      "record_set": "svk-approved-defense-chapter-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-current",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 21374520,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2003",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Schválené běžné výdaje, rozpočtová kategorie 600."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2003-approved-capital",
+      "record_set": "svk-approved-defense-chapter-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-capital",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 300000,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2003",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Schválené kapitálové výdaje kapitoly, rozpočtová kategorie 700."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2003-approved-payroll",
+      "record_set": "svk-approved-defense-chapter-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-payroll",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6500359,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2003",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Schválené mzdy, platy, služební příjmy a ostatní osobní vyrovnání, kategorie 610. Součást běžných výdajů."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2003-approved-current-transfers",
+      "record_set": "svk-approved-defense-chapter-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-current-transfers",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1738343,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2003",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Schválené běžné transfery, kategorie 640. Součást běžných výdajů."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2003-approved-current-other",
+      "record_set": "svk-approved-defense-chapter-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-current-other",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 13135818,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2003",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Běžné výdaje po odečtení kategorie 610 a kategorie 640."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2003-approved-revenue",
+      "record_set": "svk-approved-defense-chapter-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-revenue",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 150000,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2003",
+          "locator": "Příloha č. 2, Príjmy kapitol, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Závazný příjmový ukazatel kapitoly v původním zákoně."
+    },
+    {
+      "id": "svk-approved-defense-chapter-2003-approved-capital-share",
+      "record_set": "svk-approved-defense-chapter-2003",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-capital.share-of-chapter",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1.3841,
+      "unit": "percent_of_approved_chapter_expenditure",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2003",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        }
+      ],
+      "notes": "Kategorie 700 dělená schválenou výdajovou hodnotou za celou kapitolu."
+    },
+    {
+      "id": "svk-approved-defense-chapter-1999-approved-opening-estimate",
+      "record_set": "svk-approved-defense-chapter-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved.opening-estimate",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 12400000.0,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2000",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        },
+        {
+          "source_id": "svk-budget-act-2001",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        },
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BB150, Slovakia, nominální řada v EUR."
+        },
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Úvodní odstavec, pevný konverzní kurz 30,1260 SKK za EUR."
+        },
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BC150, Slovakia, nominální řada v EUR."
+        },
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BD150, Slovakia, nominální řada v EUR."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeny vyhlášené rozpočty od roku 2000 a historická výdajová řada SIPRI. Kapitolová příloha roku 1999 nebyla v prohlédnutých pramenech dohledána.",
+        "method": "Schválenou kapitolu v letech 2000 a 2001 vyjadřuji jako podíl ročního ukazatele SIPRI. Střed podílů aplikuji na výdaje SIPRI za rok 1999. Počet zaokrouhluji na 100 milionů Sk.",
+        "assumptions": [
+          "Vztah mezi rozsahem celostátního ukazatele a rozpočtovou kapitolou se mezi sousedními roky mění v doloženém rozpětí.",
+          "Nominální částky SIPRI ve zpětně přepočtených EUR převádím pevným kurzem 30,1260 SKK/EUR."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 11880000.0,
+          "upper": 12920000.0
+        }
+      },
+      "notes": "Kvalifikovaná aproximace schváleného celku kapitoly ve fiskálním roce 1999."
+    },
+    {
+      "id": "svk-approved-defense-chapter-1999-approved-capital-opening-estimate",
+      "record_set": "svk-approved-defense-chapter-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SVK",
+        "source_label": "Ministerstvo obrany SR",
+        "mapping": "exact"
+      },
+      "metric": "defense.budget.approved-capital.opening-estimate",
+      "period": {
+        "kind": "fiscal-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 230000.0,
+      "unit": "thousand_SKK_current",
+      "citations": [
+        {
+          "source_id": "svk-budget-act-2000",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        },
+        {
+          "source_id": "svk-budget-act-2001",
+          "locator": "Příloha č. 3, Výdavky štátneho rozpočtu, řádek Ministerstvo obrany SR, tisíce Sk."
+        },
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BB150, Slovakia, nominální řada v EUR."
+        },
+        {
+          "source_id": "ecb-slovakia-changeover",
+          "locator": "Úvodní odstavec, pevný konverzní kurz 30,1260 SKK za EUR."
+        },
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BC150, Slovakia, nominální řada v EUR."
+        },
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Local currency calendar years!BD150, Slovakia, nominální řada v EUR."
+        }
+      ],
+      "estimation": {
+        "search": "Dobové kapitoly 2000 a 2001 obsahují schválené kapitálové výdaje, zatímco příloha 1999 chybí.",
+        "method": "Odhadovaný schválený celek krát střed podílů kapitálových výdajů v letech 2000 a 2001, zaokrouhleno na deset milionů Sk. Krajní podíly kombinuji s mezemi odhadu celku.",
+        "assumptions": [
+          "Výchozí kapitálová skladba sousedních let poskytuje hrubé měřítko.",
+          "Kapitálová kategorie pokrývá různé druhy aktiv celé kapitoly."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 210000.0,
+          "upper": 260000.0
+        }
+      },
+      "notes": "Kvalifikovaný odhad široké rozpočtové kategorie 700 pro schválený rozpočet v roce 1999."
+    }
+  ],
+  "open_questions": [
+    "Dohledat originální rozpočtovou přílohu pro rok 1999 a porovnat plán s konečným čerpáním za 2000–2003.",
+    "U kapitálových výdajů rozlišit druhy aktiv a ověřit účetní rozsah veřejných grantů, transferů a ostatních kapitol."
+  ]
+}
