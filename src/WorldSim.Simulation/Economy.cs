@@ -12,8 +12,8 @@ public static class Economy
     internal static double PublicServiceBudget(double referenceOutput, double priceIndex) =>
         referenceOutput * 0.20 * Math.Pow(priceIndex, 0.60);
 
-    internal static double ReferenceHouseholdIncome(double output, double referenceIncomeTaxRate) =>
-        output * (0.77 * 0.71 * (1 - referenceIncomeTaxRate * TaxCollection) + 0.23);
+    internal static double ReferenceHouseholdIncome(double output, double referenceIncomeTaxRate, double payrollContributionRate) =>
+        output * (0.77 * 0.71 * Math.Max(0, 1 - referenceIncomeTaxRate * TaxCollection - payrollContributionRate) + 0.23);
 
     public static BudgetAccounts SettleBudget(double revenue, double publicConsumption, double transfers, double interest,
         double openingDebt, double openingCash, double publicInvestment = 0)
@@ -24,6 +24,27 @@ public static class Economy
         var repayment = Math.Min(openingDebt, Math.Max(0, balance));
         return new(revenue, publicConsumption, transfers, interest, borrowing, repayment,
             cashBeforeFinancing + borrowing - repayment, PublicInvestment: publicInvestment);
+    }
+
+    internal static BudgetAccounts SettleBudget(double revenue, double publicConsumption, double transfers, double interest,
+        double openingDebt, double openingCash, double publicInvestment, SovereignCredit credit, double earmarkedBorrowing)
+    {
+        var balance = revenue - publicConsumption - transfers - publicInvestment - interest;
+        var cashBeforeFinancing = openingCash + balance;
+        var borrowing = Math.Min(Math.Max(0, -cashBeforeFinancing), Math.Max(0, credit.Limit - earmarkedBorrowing));
+        var cashAfterBorrowing = cashBeforeFinancing + borrowing;
+        var repaidArrears = Math.Min(credit.OpeningArrears, Math.Max(0, cashAfterBorrowing));
+        var remainingCash = cashAfterBorrowing - repaidArrears;
+        var principal = Math.Min(openingDebt, Math.Min(Math.Max(0, balance - repaidArrears), Math.Max(0, remainingCash)));
+        var arrears = credit.OpeningArrears - repaidArrears + Math.Max(0, -remainingCash);
+        var newDebt = borrowing + earmarkedBorrowing;
+        var lastingPrincipal = openingDebt - principal;
+        var totalDebt = lastingPrincipal + newDebt;
+        double? coupon = totalDebt > 0
+            ? (lastingPrincipal * credit.OutstandingCoupon + newDebt * credit.NewRate) / totalDebt : null;
+        return new(revenue, publicConsumption, transfers, interest, newDebt, principal,
+            Math.Max(0, remainingCash - principal), PublicInvestment: publicInvestment,
+            DebtCoupon: coupon, NewBorrowingRate: credit.NewRate, BorrowingLimit: credit.Limit, PaymentArrears: arrears);
     }
 
     public const double TaxCollection = 0.9;

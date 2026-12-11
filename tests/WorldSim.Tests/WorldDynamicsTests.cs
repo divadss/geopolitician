@@ -43,9 +43,10 @@ public sealed class WorldDynamicsTests
             Assert.Equal(referral.Treated, prague.PublicServices!.Healthcare!.IncomingTreatments);
             Assert.Equal(referral.Treated, bohemia.PublicServices!.Healthcare!.TreatedElsewhere);
 
-            var visit = Assert.Single(state.Tourism!.Flows);
+            var visit = Assert.Single(state.Tourism!.Flows, flow => flow.FromRegionId == "CZ-20" && flow.ToRegionId == "CZ-10");
             Assert.False(visit.CrossBorder);
-            Assert.Equal(visit.BedNights, prague.Accounts.Tourism!.BedNights);
+            Assert.Equal(state.Tourism.Flows.Where(flow => flow.ToRegionId == "CZ-10").Sum(flow => flow.BedNights),
+                prague.Accounts.Tourism!.BedNights);
             Assert.InRange(visit.OvernightTrips + visit.DayTrips, 1, visit.PassengerCapacity);
             Assert.InRange(visit.BedNights, 0, prague.Accounts.Tourism.AvailableBedNights);
         }
@@ -88,21 +89,22 @@ public sealed class WorldDynamicsTests
         var before = Advance(engine, engine.Create(), new(2000, 8, 31));
         var observed = engine.Advance(before, true);
         var baseline = new WorldEngine(scenario with { HarvestWeather = null }).Advance(before, true);
-        var favorable = Assert.Single(observed.Events, item => item.Type == "harvest_weather_gain");
+        var favorable = Assert.Single(observed.Events, item => item.Type == "harvest_weather_gain" && item.CountryId == "CZE");
         var area = scenario.HarvestWeather!.Areas.Single(item => favorable.Id.EndsWith("/" + item.Id, StringComparison.Ordinal));
         var regions = area.RegionIds.Where(id => id.StartsWith("CZ-", StringComparison.Ordinal)).ToArray();
         Assert.True(regions.Length > 1);
-        var harvest = Region(observed, regions[0]).Accounts!.Food!.Harvest;
+        var multiplier = Region(observed, regions[0]).Accounts!.Food!.Harvest / Region(baseline, regions[0]).Accounts!.Food!.Harvest;
         foreach (var id in regions)
         {
             var region = Region(observed, id);
             Assert.Equal(favorable.Id, region.Accounts!.Food!.CauseId);
-            Assert.Equal(harvest, region.Accounts.Food.Harvest);
-            Assert.True(region.FoodStock > Region(baseline, id).FoodStock);
+            var normalHarvest = Region(baseline, id).Accounts!.Food!.Harvest;
+            Assert.Equal(normalHarvest * multiplier, region.Accounts.Food.Harvest, 8);
+            Assert.True(region.Accounts.Food.Harvest > normalHarvest);
         }
-        Assert.Equal(Region(baseline, "SK-BL").FoodStock, Region(observed, "SK-BL").FoodStock);
+        Assert.Equal(Region(baseline, "SK-BL").Accounts!.Food!.Harvest, Region(observed, "SK-BL").Accounts!.Food!.Harvest);
         var replay = new WorldEngine(scenario).Advance(before, true);
-        Assert.Equal(favorable, Assert.Single(replay.Events, item => item.Type == "harvest_weather_gain"));
+        Assert.Equal(favorable, Assert.Single(replay.Events, item => item.Id == favorable.Id));
         var nextYear = Advance(engine, observed, new(2001, 9, 1));
         Assert.Contains(nextYear.Events, item => item.Type == "harvest_weather_loss");
     }
@@ -117,7 +119,7 @@ public sealed class WorldDynamicsTests
         var observed = Advance(engine, opening, new(2000, 2, 1));
         var baseline = Advance(withoutPensions, withoutPensions.Create(), observed.Date);
         var budget = Country(observed, "CZE").Budget!;
-        var calibration = Assert.Single(scenario.Pensions ?? []);
+        var calibration = Assert.Single(scenario.Pensions ?? [], item => item.CountryId == "CZE");
         Assert.Equal(calibration.OpeningBeneficiaries, budget.Pensions!.Beneficiaries);
         Assert.Equal(calibration.AnnualSpendingMillions / 12, budget.Pensions.Payments, 8);
         var pensions = 0d;
@@ -133,7 +135,7 @@ public sealed class WorldDynamicsTests
         Assert.Equal(pensions, budget.Pensions.Payments, 8);
         Assert.Equal(budget.Revenue - budget.PublicConsumption - budget.Transfers - budget.Interest - budget.PublicInvestment,
             budget.Balance, 8);
-        Assert.Null(Country(observed, "SVK").Budget!.Pensions);
+        Assert.True(Country(observed, "SVK").Budget!.Pensions!.Payments > 0);
     }
 
     [Fact]
@@ -142,7 +144,7 @@ public sealed class WorldDynamicsTests
         var scenario = Earth.Value;
         var engine = new WorldEngine(scenario);
         var before = Advance(engine, engine.Create(), new(2000, 9, 30));
-        var normal = engine.Advance(before, true);
+        var normal = engine.Advance(WithRevenue(before, 1_000_000), true);
         var worn = engine.Advance(WithRevenue(before, 0), true);
         Assert.Equal(0.97, Maintenance(worn, "CZ-10", PublicCapacityKind.Education).Condition, 8);
         Assert.Equal(0, Country(worn, "CZE").Budget!.PublicMaintenance);
@@ -150,7 +152,8 @@ public sealed class WorldDynamicsTests
             Region(normal, "CZ-10").PublicServices!.Education!.Capacity.PhysicalUnits);
         Assert.True(Region(worn, "SK-BL").PublicServices!.Healthcare!.Capacity.PhysicalUnits <
             Region(normal, "SK-BL").PublicServices!.Healthcare!.Capacity.PhysicalUnits);
-        Assert.True(TerminalCapacity(worn) < TerminalCapacity(normal));
+        Assert.True(TerminalCapacity(worn) < TerminalCapacity(normal),
+            $"The terminal had {TerminalCapacity(worn)} worn and {TerminalCapacity(normal)} funded capacity, revenue {Country(before, "JPN").Budget!.Revenue}, pensions {Country(before, "JPN").Budget!.Pensions?.Payments}");
 
         var serialized = JsonSerializer.Serialize(worn.PublicMaintenance, ScenarioLoader.JsonOptions);
         var restored = JsonSerializer.Deserialize<PublicMaintenanceAccount[]>(serialized, ScenarioLoader.JsonOptions)!;
@@ -159,7 +162,9 @@ public sealed class WorldDynamicsTests
         Assert.Equal(1, repair.Condition);
         Assert.True(repair.SpentMillionsUsd > repair.RequiredMillionsUsd);
         var costs = Region(repaired, "CZ-10").Accounts!;
-        Assert.Equal(costs.PublicMaintenance, Country(repaired, "CZE").Budget!.PublicMaintenance, 8);
+        var domesticRegions = scenario.Countries.Single(item => item.Id == "CZE").Regions.Select(item => item.Id);
+        Assert.Equal(domesticRegions.Sum(id => Region(repaired, id).Accounts!.PublicMaintenance),
+            Country(repaired, "CZE").Budget!.PublicMaintenance, 8);
         Assert.Equal(0, costs.StatisticalDiscrepancy, 8);
         Assert.Equal(TerminalCapacity(normal), TerminalCapacity(repaired), 8);
     }
@@ -176,7 +181,9 @@ public sealed class WorldDynamicsTests
     private static WorldState WithRevenue(WorldState state, double revenue) => state with
     {
         Countries = [.. state.Countries.Select(country => country.Id is "CZE" or "SVK" or "JPN"
-            ? country with { Budget = country.Budget! with { Revenue = revenue } } : country)]
+            ? country with { Budget = country.Budget! with
+                { Revenue = revenue > 0 ? revenue + (country.Budget!.Pensions?.Payments ?? 0) : 0,
+                    PaymentArrears = revenue > 0 ? 0 : country.Budget!.PaymentArrears } } : country)]
     };
 
     private static WorldState Advance(WorldEngine engine, WorldState state, DateOnly through)

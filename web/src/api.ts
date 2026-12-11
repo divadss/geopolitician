@@ -232,6 +232,7 @@ export interface MonthlyAccounts {
     industry: SectorAccounts
     services: SectorAccounts
     agriculture: number
+    foodDistribution?: number
     energy: number
     publicServices: number
     defense: number
@@ -258,6 +259,7 @@ export interface MonthlyAccounts {
   energyHouseholdDemand?: number
   energyHouseholdUse: number
   pensionPayments?: number
+  payrollContributions?: number
   publicMaintenance?: number
   food: FoodAccounts | null
   tourism: TourismAccounts | null
@@ -308,6 +310,11 @@ export interface BudgetAccounts {
   publicBankEquityCost: number
   pensions?: { payments: number; beneficiaries: number }
   publicMaintenance?: number
+  payrollContributions?: number
+  debtCoupon?: number
+  newBorrowingRate?: number
+  borrowingLimit?: number
+  paymentArrears?: number
 }
 
 export interface Region extends Territory {
@@ -722,7 +729,13 @@ export interface ArmyProcurement {
     settledOn: string | null; reason: string | null } }[]
 }
 export interface RegionalAirDefense {
-  systems: number; level: number
+  systems: number; level: number; missileDefenseSystems: number; missileDefenseLevel: number
+}
+
+export interface InterceptionOutcome {
+  committed: number; intercepted: number; reached: number; defenseLevel: number
+  engagements: { regionId: string; region: string; source: 'AirDefense' | 'Fighters' | 'MissileDefense';
+    defenseTechPower: number; targetTechPower: number; chance: number; attempts: number; shotDown: number }[] | null
 }
 export interface RegionalArmy {
   countryId: string; country: string; flag: string; regionId: string; region: string; date: string
@@ -751,6 +764,7 @@ export type TradeAction = 'trade-request' | 'trade-reply' | 'trade-talk' | 'trad
   | 'trade-appeal' | 'trade-implement' | 'trade-review'
 
 export interface TradeDocket {
+  consultationPartners?: { id: string; name: string }[]
   archive: { id: string; title: string; complainant: string; respondent: string; requestedOn: string;
     milestones: { on: string; title: string; source: string; detail: string | null }[] }[]
   forums: { id: string; name: string; member: boolean; memberSince: string | null; source: string | null }[]
@@ -810,7 +824,7 @@ export interface SecurityProfile {
   spendingShare: number | null
   deploymentRegions: { region: string; personnel: number; coverage: number; withdrawUntil: string | null }[]
   transportRestrictions: { id: string; terminal: string; issuer: string | null; lostShare: number;
-    until: string; active: boolean; changedOn: string }[]
+    until: string | null; active: boolean; changedOn: string }[]
   civilianControl: number | null
   crisisInvestmentRisk: number
   presence: { owner: string; regionId: string; branch: string; personnel: number; approximateSite: boolean;
@@ -840,7 +854,7 @@ export interface SecurityProfile {
   nuclearReserves: { regionId: string; region: string; available: number }[]
   airDefenses: (RegionalAirDefense & { region: string })[]
   strategicHistory: { id: string; kind: 'Bombardment' | 'NuclearUse'; on: string; regionId: string; region: string; country: string;
-    airRaid: { committed: number; intercepted: number; reached: number; defenseLevel: number } | null }[]
+    airRaid: InterceptionOutcome | null; missileFlight: InterceptionOutcome | null }[]
   civilianImpacts: { regionId: string; weightedDays: number; battleIds: string[]; lastExposure: number;
     lastSettledMonth: string | null; lastCauseId: string | null }[]
   displacement: { originRegionId: string; hostRegionId: string; away: number;

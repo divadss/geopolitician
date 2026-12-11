@@ -28,7 +28,8 @@ public sealed class WorldRunner
             var restored = RestoreElections(existing);
             _current = restored with
             {
-                World = _engine.RestoreOpeningBanking(_engine.RestoreSecurity(restored.World, openingDisputes: true))
+                World = _engine.RestoreStapleStocks(_engine.RestoreEnergyRoutes(
+                    _engine.RestoreOpeningBanking(_engine.RestoreSecurity(restored.World, openingDisputes: true))))
             };
             if (!ReferenceEquals(_current.World, restored.World))
                 _store.Commit(_current, IsAnnualCheckpoint(_current.World.Date) ? [_current] : [], []);
@@ -103,7 +104,7 @@ public sealed class WorldRunner
     private RunState RestoreArchive(RunState stored)
     {
         var archive = RestoreElections(stored);
-        return archive with { World = _engine.RestoreOpeningBanking(_engine.RestoreSecurity(archive.World)) };
+        return archive with { World = _engine.RestoreEnergyRoutes(_engine.RestoreOpeningBanking(_engine.RestoreSecurity(archive.World))) };
     }
 
     private RunState RestoreElections(RunState run) => run with

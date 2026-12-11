@@ -19,6 +19,7 @@ const emit = defineEmits<{ battle: [id: string, regionId?: string]; back: []; ec
 const profile = shallowRef<SecurityProfile>()
 const navy = computed(() => profile.value?.defense?.composition?.services.find(service => service.plan.branch === 'Navy'))
 const fleet = computed(() => profile.value?.navalInventory.at(-1))
+const interceptorLabels = { AirDefense: 'Air defense', Fighters: 'Fighters', MissileDefense: 'Missile defense' } as const
 const battle = shallowRef<BattleDetail>()
 const history = shallowRef<BattleDay[]>([])
 const replayDate = ref('')
@@ -146,11 +147,11 @@ async function olderDays() {
 }
 
 function amount(value: number | null, quote: SecurityProfile) {
-  return value == null ? 'Unknown' : formatMoney(value, quote.currencyId, quote.unitsPerDollar)
+  return formatMoney(value ?? 0, quote.currencyId, quote.unitsPerDollar)
 }
 
 function count(value: number | null, evidence?: string | null) {
-  return value == null ? evidence === 'NotSeparate' ? 'Not separately recorded' : 'Unknown' : numbers.format(value)
+  return value == null && evidence === 'NotSeparate' ? 'Included in service total' : numbers.format(value ?? 0)
 }
 
 async function showDay(date: string) {
@@ -326,7 +327,10 @@ async function showDay(date: string) {
         <dl>
           <div v-for="item in profile.airDefenses" :key="item.region">
             <dt>{{ item.region }}</dt>
-            <dd>{{ numbers.format(item.systems) }} systems · {{ item.level }} / 100</dd>
+            <dd v-if="item.systems > 0">{{ numbers.format(item.systems) }} air defense systems · {{ item.level }} / 100</dd>
+            <dd v-if="item.missileDefenseSystems > 0">
+              {{ numbers.format(item.missileDefenseSystems) }} missile defense systems · {{ item.missileDefenseLevel }} / 100
+            </dd>
           </div>
         </dl>
       </section>
@@ -339,8 +343,8 @@ async function showDay(date: string) {
         </dl>
       </template>
       <dl v-if="profile.defense">
-        <div><dt>Active personnel</dt><dd>{{ profile.defense.activePersonnel == null ? 'Unknown' : numbers.format(profile.defense.activePersonnel) }}</dd></div>
-        <div><dt>Reserves</dt><dd>{{ profile.defense.reserves == null ? 'Unknown' : numbers.format(profile.defense.reserves) }}</dd></div>
+        <div><dt>Active personnel</dt><dd>{{ count(profile.defense.activePersonnel) }}</dd></div>
+        <div><dt>Reserves</dt><dd>{{ count(profile.defense.reserves) }}</dd></div>
         <div><dt>Readiness</dt><dd>{{ numbers.format(profile.defense.readiness) }} / 100</dd></div>
         <div v-if="profile.defense.serviceSystem"><dt>Service system</dt><dd>{{ profile.defense.serviceSystem }}</dd></div>
         <div v-if="profile.defense.commitmentMonths"><dt>Minimum commitment</dt><dd>{{ profile.defense.commitmentMonths }} months</dd></div>
@@ -409,10 +413,6 @@ async function showDay(date: string) {
           <div v-if="navy?.plan.includedSubmarineShare != null && navy.spent != null">
             <dt>Of which submarine spending</dt><dd>{{ amount(navy.spent * navy.plan.includedSubmarineShare, profile) }}</dd>
           </div>
-          <div v-if="fleet?.observedOn">
-            <dt>Fleet reference</dt>
-            <dd><a :href="fleet.source" target="_blank" rel="noopener noreferrer">{{ fleet.observedOn }}</a></dd>
-          </div>
         </dl>
         <table v-if="profile.navalInventory.length > 1" aria-label="Fleet history">
           <thead><tr><th scope="col">Date</th><th scope="col">Surface fleet</th><th scope="col">Aircraft carriers</th><th scope="col">Submarines</th></tr></thead>
@@ -432,7 +432,9 @@ async function showDay(date: string) {
             <div><dt>Reserves</dt><dd>{{ count(service.plan.reserves) }}</dd></div>
             <div v-if="service.plan.branch === 'Land'"><dt>Of which infantry</dt><dd>{{ count(service.plan.infantry) }}</dd></div>
             <div v-if="service.plan.branch === 'Air'"><dt>Aircraft</dt><dd>{{ count(service.plan.aircraft) }}</dd></div>
-            <div v-if="service.plan.branch === 'Strategic'"><dt>Public status</dt><dd>{{ service.plan.strategicStatus ?? 'Unknown' }}</dd></div>
+            <div v-if="service.plan.branch === 'Strategic' && service.plan.strategicStatus">
+              <dt>Public status</dt><dd>{{ service.plan.strategicStatus }}</dd>
+            </div>
             <div><dt>Approved</dt><dd>{{ amount(service.approved, profile) }} · {{ percent.format(service.plan.budgetShare) }}</dd></div>
             <template v-if="profile.defense.settledMonth">
               <div><dt>Spent</dt><dd>{{ amount(service.spent, profile) }}</dd></div>
@@ -497,7 +499,8 @@ async function showDay(date: string) {
               <template v-if="restriction.issuer">{{ restriction.issuer }} · </template>
               {{ restriction.active ? 'In effect since' : 'Inactive since' }} {{ restriction.changedOn }}
               <template v-if="restriction.active">
-                · {{ percent.format(restriction.lostShare) }} of capacity unavailable · Scheduled end {{ restriction.until }}
+                · {{ percent.format(restriction.lostShare) }} of capacity unavailable
+                <template v-if="restriction.until"> · Scheduled end {{ restriction.until }}</template>
               </template>
             </dd>
           </div>
@@ -604,12 +607,23 @@ async function showDay(date: string) {
         <h3>Strategic incidents</h3>
         <ul>
           <li v-for="item in profile.strategicHistory" :key="item.id">
-            {{ item.on }} · {{ item.kind === 'NuclearUse' ? 'Nuclear use' : item.airRaid ? 'Air raid' : 'Bombardment' }} ·
+            {{ item.on }} · {{ item.missileFlight?.intercepted ? 'Intercontinental missile intercepted' :
+              item.kind === 'NuclearUse' ? 'Nuclear use' : item.airRaid ? 'Air raid' : 'Bombardment' }} ·
             {{ item.country }} · {{ item.region }}
             <template v-if="item.airRaid">
-              · {{ item.airRaid.intercepted }} of {{ item.airRaid.committed }} aircraft turned back
+              · {{ item.airRaid.intercepted }} of {{ item.airRaid.committed }} aircraft {{ item.airRaid.engagements ? 'shot down' : 'intercepted' }}
               · {{ item.airRaid.reached }} reached the region
             </template>
+            <template v-if="item.missileFlight?.reached"> · Intercontinental missile reached its target</template>
+            <details v-if="(item.airRaid?.engagements ?? item.missileFlight?.engagements)?.length">
+              <summary>Interception results</summary>
+              <ul>
+                <li v-for="(row, index) in item.airRaid?.engagements ?? item.missileFlight?.engagements" :key="index">
+                  {{ row.region }} · {{ interceptorLabels[row.source] }} · Tech power {{ row.defenseTechPower }} / {{ row.targetTechPower }}
+                  · {{ percent.format(row.chance) }} chance per attempt · {{ row.shotDown }} of {{ row.attempts }} shot down
+                </li>
+              </ul>
+            </details>
           </li>
         </ul>
       </template>

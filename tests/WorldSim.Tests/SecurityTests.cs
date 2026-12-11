@@ -438,7 +438,7 @@ public sealed class SecurityTests
         Assert.Equal("XKX", rates["KOS"].Evidence!.AreaId);
         Assert.Equal("BES", rates["NL-BQ2"].Evidence!.AreaId);
         Assert.Equal("SSD", rates["SS-EC"].Evidence!.AreaId);
-        Assert.False(rates["GRL"].Evidence!.Regional);
+        Assert.Equal("Scenario estimate", rates["GRL"].Evidence!.Publisher);
         Assert.All(scenario.Countries.Where(country => country.Id is "CZE" or "DEU" or "JPN")
             .SelectMany(country => country.Regions), region => Assert.True(rates[region.Id].Evidence!.Regional));
         var region = scenario.Countries.Single(item => item.Id == "CZE").Regions.Single(item => item.Id == "CZ-10");
@@ -1513,8 +1513,10 @@ public sealed class SecurityTests
         var quieter = new WorldEngine(fixture with { Security = fixture.Security! with { StrategicIncidents = [], AutomaticAirRaids = false } });
         var settled = Advance(engine, new DateOnly(2000, 2, 1));
         var without = Advance(quieter, settled.Date);
-        Assert.Equal(history[1], Assert.Single(settled.Security!.StrategicHistory!.Value,
-            item => item.Incident.Kind == StrategicIncidentKind.NuclearUse));
+        var savedStrike = Assert.Single(settled.Security!.StrategicHistory!.Value, item => item.Incident.Kind == StrategicIncidentKind.NuclearUse);
+        Assert.Equal(history[1].EventId, savedStrike.EventId);
+        Assert.Equal(history[1].MissileFlight!.Reached, savedStrike.MissileFlight!.Reached);
+        Assert.Equal(history[1].MissileFlight!.Engagements!.Value.AsEnumerable(), savedStrike.MissileFlight!.Engagements!.Value.AsEnumerable());
         var impact = Assert.Single(settled.Security.CivilianImpacts ?? []);
         var baseline = Assert.Single(without.Security!.CivilianImpacts ?? []);
         Assert.True(impact.LastExposure > baseline.LastExposure);
@@ -1528,19 +1530,29 @@ public sealed class SecurityTests
         var rules = fixture.Security! with { StrategicIncidents = [] };
         var date = fixture.Start.AddDays(2);
         var engine = new WorldEngine(fixture with { Security = rules });
-        var partial = Advance(engine, date);
-        var raid = Assert.Single(partial.Security!.StrategicHistory ?? []);
-        Assert.NotNull(raid.AirRaid);
-        Assert.InRange(raid.AirRaid.Intercepted, 1, raid.AirRaid.Committed - 1);
+        var stopped = Advance(engine, date);
+        var raid = Assert.IsType<AirRaidOutcome>(Assert.Single(stopped.Security!.StrategicHistory ?? []).AirRaid);
+        var engagement = Assert.Single(raid.Engagements!.Value);
+        Assert.Equal(InterceptionSource.AirDefense, engagement.Source);
+        Assert.Equal(Math.Clamp((40 + (engagement.DefenseTechPower - engagement.TargetTechPower) * 0.8) / 100, 0.05, 0.95),
+            engagement.Chance, 12);
+        Assert.Equal(0, raid.Reached);
+        Assert.Equal(raid.Committed, raid.Intercepted);
+        var unprotected = Advance(new WorldEngine(fixture with { Security = rules with { AirDefenses = [] } }), date);
+        var clear = Assert.IsType<AirRaidOutcome>(Assert.Single(unprotected.Security!.StrategicHistory ?? []).AirRaid);
+        Assert.Empty(clear.Engagements!.Value);
+        Assert.Equal(clear.Committed, clear.Reached);
 
-        var shielded = new WorldEngine(fixture with
-        {
-            Security = rules with
-            { AirDefenses = [new("LYD", "LYD-01", 4, 100)] }
-        });
-        var stopped = Advance(shielded, date);
-        var intercepted = Assert.Single(stopped.Security!.StrategicHistory ?? []);
-        Assert.Equal(0, intercepted.AirRaid!.Reached);
+        var reloaded = JsonSerializer.Deserialize<WorldState>(
+            JsonSerializer.Serialize(stopped, ScenarioLoader.JsonOptions), ScenarioLoader.JsonOptions)!;
+        var attacker = reloaded.Security!.Defense.Single(force => force.CountryId == "ARV");
+        Assert.Equal(raid.Intercepted, attacker.AircraftLosses!.Value.Sum(item => item.Count));
+        var openingInventory = EquipmentRoster.DetailedAt(rules, "ARV", date);
+        var actualInventory = EquipmentRoster.DetailedAt(rules, "ARV", date, attacker);
+        Assert.Equal(openingInventory.Single(item => item.Category == EquipmentCategory.Aircraft).Count - raid.Intercepted,
+            actualInventory.Single(item => item.Category == EquipmentCategory.Aircraft).Count);
+        Assert.Equal(raid.Intercepted, Assert.Single(reloaded.Security.StrategicHistory!.Value).AirRaid!.Intercepted);
+
         var baseline = Advance(new WorldEngine(fixture with { Security = rules with { AutomaticAirRaids = false } }), date);
         Assert.Equal(Assert.Single(baseline.Security!.CivilianImpacts ?? []).WeightedDays,
             Assert.Single(stopped.Security.CivilianImpacts ?? []).WeightedDays);
@@ -1554,6 +1566,84 @@ public sealed class SecurityTests
             new("LYD", dispute.Id, day.Revision, OfferId: offer)));
         while (day.Date <= date) day = engine.Advance(day, false);
         Assert.Empty(day.Security!.StrategicHistory ?? []);
+    }
+
+    [Fact]
+    public void OnlyFightersStationedInTheRegionCanInterceptABomberWithoutGroundDefense()
+    {
+        var fixture = StrategicFixture();
+        var rules = fixture.Security! with { StrategicIncidents = [], AirDefenses = [] };
+        var engine = new WorldEngine(fixture with { Security = rules });
+        var state = Advance(engine, fixture.Start.AddDays(1));
+        var battle = Assert.Single(Dispute(state).Battles);
+        var security = state.Security!;
+        var defender = security.Defense.Single(item => item.CountryId == "LYD");
+        var composition = defender.Composition!;
+        var formations = ArmyFormations.For(composition).Select(item => item.Branch == MilitaryBranch.Air
+            ? item with
+            {
+                RegionId = battle.RegionId,
+                HomeRegionId = battle.RegionId,
+                Movement = null,
+                Mission = new(battle.Id, battle.RegionId, Defending: true)
+            } : item);
+        var stationed = state with
+        {
+            Security = security with
+            {
+                Defense = security.Defense.Replace(defender, defender with
+                {
+                    Composition = ArmyFormations.Apply(composition, formations, state.Date)
+                })
+            }
+        };
+        var defended = engine.Advance(stationed, false);
+        var raid = Assert.IsType<AirRaidOutcome>(Assert.Single(defended.Security!.StrategicHistory ?? []).AirRaid);
+        Assert.NotEmpty(raid.Engagements!.Value);
+        Assert.All(raid.Engagements.Value, step =>
+        {
+            Assert.Equal(InterceptionSource.Fighters, step.Source);
+            Assert.Equal(battle.RegionId, step.RegionId);
+        });
+        var withoutFighters = engine.Advance(state, false);
+        Assert.Empty(Assert.Single(withoutFighters.Security!.StrategicHistory ?? []).AirRaid!.Engagements!.Value);
+    }
+
+    [Fact]
+    public void AnIntercontinentalMissileCanBeStoppedWhileCrossingADefendedRegion()
+    {
+        var fixture = StrategicFixture();
+        var rules = fixture.Security!;
+        var incident = Assert.Single(rules.StrategicIncidents!.Value);
+        var flight = incident.Flight! with { TechPower = 20 };
+        var scenario = fixture with
+        {
+            Security = rules with
+            {
+                StrategicIncidents = [incident with { Flight = flight }],
+                AutomaticAirRaids = false,
+                AirDefenses = [new("LYD", "LYD-01", 4, 100), new("LYD", "LYD-02", 0, 0, 1, 100)]
+            }
+        };
+        var blocked = Advance(new WorldEngine(scenario), incident.On);
+        var record = Assert.Single(blocked.Security!.StrategicHistory!.Value);
+        Assert.Equal(0, record.MissileFlight!.Reached);
+        var interception = Assert.Single(record.MissileFlight.Engagements!.Value);
+        Assert.Equal(InterceptionSource.MissileDefense, interception.Source);
+        Assert.Equal("LYD-02", interception.RegionId);
+        Assert.Equal(0.95, interception.Chance, 12);
+        Assert.Contains(blocked.Events, item => item.Type == "intercontinental_missile_intercepted" && item.RegionId == "LYD-02");
+        Assert.DoesNotContain(blocked.Events, item => item.Type == "fictional_nuclear_use");
+
+        var aircraftOnly = Advance(new WorldEngine(scenario with
+        {
+            Security = scenario.Security! with { AirDefenses = [new("LYD", "LYD-01", 4, 100)] }
+        }), incident.On);
+        var arrived = Assert.Single(aircraftOnly.Security!.StrategicHistory!.Value);
+        Assert.Equal(1, arrived.MissileFlight!.Reached);
+        Assert.Empty(arrived.MissileFlight.Engagements!.Value);
+        Assert.True(Assert.Single(aircraftOnly.Security.CivilianImpacts!.Value).WeightedDays >
+            Assert.Single(blocked.Security.CivilianImpacts!.Value).WeightedDays);
     }
 
     [Fact]
@@ -2178,6 +2268,61 @@ public sealed class SecurityTests
         Assert.Equal(150_000, july.ActivePersonnel);
         Assert.Equal(30_000, july.Reserves);
         Assert.Empty(july.ReserveCohorts!.Value);
+    }
+
+    [Fact]
+    public void DomesticEnergyReserveRetainsExportsAndRecordsImportersGrievances()
+    {
+        var fixture = Fixture();
+        var original = fixture.Countries[0];
+        var producer = original.Regions[0] with { EnergyProduction = 76, EssentialEnergy = 55 };
+        var scenario = fixture with
+        {
+            GlobalCalibration = true,
+            Countries = fixture.Countries.SetItem(0, original with { Regions = original.Regions.SetItem(0, producer) })
+        };
+        var world = Advance(new WorldEngine(scenario), scenario.Start.AddMonths(1));
+        var region = world.Regions.Single(item => item.Id == producer.Id);
+        Assert.Equal(producer.EssentialEnergy, region.Accounts!.EnergyHouseholdUse, 9);
+        var restriction = Assert.Single(world.Events, item => item.Type == "energy_export_restricted" && item.Id.EndsWith("/ARV/LYD", StringComparison.Ordinal));
+        var cut = Assert.Single(world.Security!.EnergyExportCuts!.Value, item => item.Exporter == "ARV" && item.Importer == "LYD");
+        Assert.Equal(60, world.EnergyFlows[0] + cut.UnitsRetained, 9);
+        Assert.True(cut.Pressure > 0);
+        Assert.Contains(world.Events, item => item.Type == "regional_energy_shortage" && item.CauseId == restriction.Id);
+    }
+
+    [Fact]
+    public void ModeledEscalationRequiresAConcreteIssueAndOnlyTheInitiatorsMandate()
+    {
+        var fixture = Fixture();
+        var input = fixture.Security!.Disputes[0] with { Modeled = true, AttitudeB = -8 };
+        var sanction = new EnergySanction("bilateral-restriction", "LYD", "ARV", fixture.Start, fixture.Start.AddDays(1),
+            fixture.Start.AddMonths(2), fixture.Start.AddMonths(3), 0.85, "Trade restrictions remain in effect");
+        var scenario = fixture with
+        {
+            GlobalCalibration = true,
+            Security = fixture.Security with { Disputes = [input], Sanctions = [sanction] }
+        };
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        opening = opening with
+        {
+            Date = scenario.Start.AddDays(6),
+            Countries = [.. opening.Countries.Select(item => item with { GovernmentSupport = item.Id == "ARV" ? 61 : 30 })],
+            Security = opening.Security! with { Sanctions = [] }
+        };
+        Assert.Null(Dispute(engine.Advance(opening, false)).WarSince);
+
+        var withRestriction = opening with
+        {
+            Security = opening.Security! with
+            {
+                Sanctions = [new(sanction.Id, sanction.ApprovedOn, ImplementedOn: sanction.BackedFrom)]
+            }
+        };
+        var escalated = engine.Advance(withRestriction, false);
+        Assert.Equal(scenario.Start.AddDays(7), Dispute(escalated).WarSince);
+        Assert.Equal("ARV", Assert.Single(escalated.Events, item => item.Type == "war_opened").CountryId);
     }
 
     [Fact]

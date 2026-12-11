@@ -3,7 +3,8 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal sealed class InstitutionCalendar(InstitutionalProfile baseline, InstitutionalReform[] reforms, InstitutionEvidence? evidence)
+internal sealed class InstitutionCalendar(InstitutionalProfile baseline, InstitutionalReform[] reforms, InstitutionEvidence? evidence,
+    bool modeledReforms = false)
 {
     private readonly Dictionary<DateOnly, InstitutionalReform> _votes = reforms.ToDictionary(reform => reform.VoteOn);
 
@@ -47,7 +48,7 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
             state = UpdateArrangement(state);
         }
 
-        var proposal = _votes.GetValueOrDefault(date);
+        var proposal = _votes.GetValueOrDefault(date) ?? ModelProposal(country, state, date);
         if (proposal is not null)
         {
             var failure = ApprovalFailure(country, state, proposal);
@@ -81,6 +82,17 @@ internal sealed class InstitutionCalendar(InstitutionalProfile baseline, Institu
         }
 
         return ReferenceEquals(state, country.Institutions) ? country : country with { Institutions = state };
+    }
+
+    private InstitutionalReform? ModelProposal(CountryState country, InstitutionState state, DateOnly date)
+    {
+        if (!modeledReforms || reforms.Length > 0 || !state.HasState || state.Transition is not null ||
+            date is not { Month: 1, Day: 1, Year: > 2000 and < 9999 } || country.GovernmentSupport < 60 ||
+            state.Practice.Axes.Decentralization >= 65) return null;
+        var target = Math.Min(70, state.Laws.Axes.Decentralization + 7);
+        if (target <= state.Laws.Axes.Decentralization) return null;
+        return new($"modeled-regional-reform-{date.Year}", country.Id, date, date.AddMonths(1), 8, 60, 0.45, 0,
+            Decentralization: target, Title: "Modeled reform of regional administration takes effect");
     }
 
     private static InstitutionRules WithDecentralization(InstitutionRules rules, double score) =>

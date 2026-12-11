@@ -4,7 +4,7 @@ namespace WorldSim.Core;
 
 // An issuer identifies a declared port blockade. An ordinary disruption follows fighting in the terminal's region.
 public sealed record ConflictTransportRestriction(string Id, string DisputeId, string TerminalId, DateOnly From,
-    DateOnly Until, double LostShare, string? IssuerCountryId = null);
+    DateOnly Until, double LostShare, string? IssuerCountryId = null, bool ScenarioTemplate = false);
 
 public sealed record ConflictTransportAction(string Id, bool Active, DateOnly ChangedOn, string? CauseId);
 

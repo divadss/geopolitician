@@ -14,7 +14,7 @@ public sealed class HistoricalInfrastructureTests
 
         Assert.Equal(earth.Start.Year, catalog.ReferenceYear);
         Assert.Equal(["airport", "canal", "port", "rail"], catalog.Sites.Select(site => site.Kind).Distinct().Order());
-        Assert.All(earth.CivilTransport!.Terminals, terminal => Assert.Contains(catalog.Sites, site => site.Kind == terminal.Mode &&
+        Assert.All(earth.CivilTransport!.Terminals.Where(terminal => !terminal.Estimated), terminal => Assert.Contains(catalog.Sites, site => site.Kind == terminal.Mode &&
             Math.Abs(site.Longitude - terminal.Longitude) < 0.001 && Math.Abs(site.Latitude - terminal.Latitude) < 0.001));
         Assert.Null(demo.CivilTransport);
 

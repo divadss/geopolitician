@@ -47,6 +47,15 @@ internal sealed class PublicInvestmentModel
     public Month Plan(WorldState world, DateOnly month, int[][]? accountingRegions)
     {
         var previous = (world.PublicProjects ?? []).ToDictionary(item => item.ProjectId, StringComparer.Ordinal);
+        var terminalDemand = new Dictionary<(string Terminal, string Traffic), double>();
+        foreach (var movement in world.CivilTransport?.Movements ?? [])
+        {
+            var requested = movement.Requested - movement.RecoveredEnergy;
+            var origin = (movement.FromTerminalId, movement.Traffic);
+            var destination = (movement.ToTerminalId, movement.Traffic);
+            terminalDemand[origin] = terminalDemand.GetValueOrDefault(origin) + requested;
+            terminalDemand[destination] = terminalDemand.GetValueOrDefault(destination) + requested;
+        }
         var orders = new Dictionary<int, (Project Project, double Limit, int CurrencyIndex)>();
         var completed = new Dictionary<(string Target, PublicCapacityKind Kind), double>();
         var operating = new Dictionary<(string Target, PublicCapacityKind Kind), (double Capacity, double Funding)>();
@@ -96,6 +105,8 @@ internal sealed class PublicInvestmentModel
             var governmentShare = _definition.RevenueShare * (1 - 0.5 * marketPreference);
             var remainingUsd = canSpend && budget is not null
                 ? Math.Max(0, budget.Revenue - (budget.Pensions?.Payments ?? 0)) * governmentShare / rate : 0;
+            if (budget is { BorrowingLimit: not null, PaymentArrears: > 0 })
+                remainingUsd = Math.Min(remainingUsd, Math.Max(0, budget.Balance + budget.Cash) / rate);
             foreach (var (asset, region) in assetsByCountry[country]
                 .OrderByDescending(item => IsService(item.Definition.Kind) ? servicePriority : transportPriority))
             {
@@ -119,14 +130,13 @@ internal sealed class PublicInvestmentModel
             var domesticRegions = (accountingRegions ?? _openingRegions)[country];
             var annualOutput = 12 * domesticRegions.Sum(index =>
                 world.Regions[index].NominalOutput * rate / world.Currencies[_regionCurrencies[index]].UnitsPerDollar);
-            if (government.Debt > annualOutput * _definition.DebtToAnnualOutputLimit) continue;
-
             var candidates = _byCountry[country].Where(item => owners[item.RegionIndex] == country &&
                 previous.GetValueOrDefault(item.Definition.Id)?.CompletedOn is null).ToArray();
             var project = candidates.FirstOrDefault(item => previous.ContainsKey(item.Definition.Id));
-            if (project is null && government.Assembly?.Caretaker != true)
+            if (project is null && government.Assembly?.Caretaker != true &&
+                government.Debt <= annualOutput * _definition.DebtToAnnualOutputLimit)
             {
-                project = candidates.Select(item => (Project: item, Shortage: Shortage(world, item, completed)))
+                project = candidates.Select(item => (Project: item, Shortage: Shortage(world, item, completed, terminalDemand)))
                     .Where(item => item.Shortage >= 0.02)
                     .OrderByDescending(item => item.Shortage * (IsService(item.Project.Definition.Kind) ? servicePriority : transportPriority))
                     .Select(item => item.Project).FirstOrDefault();
@@ -162,7 +172,8 @@ internal sealed class PublicInvestmentModel
             world.Currencies[_regionCurrencies[index]].UnitsPerDollar;
     }
 
-    private double Shortage(WorldState world, Project project, Dictionary<(string, PublicCapacityKind), double> completed)
+    private double Shortage(WorldState world, Project project, Dictionary<(string, PublicCapacityKind), double> completed,
+        Dictionary<(string Terminal, string Traffic), double> terminalDemand)
     {
         var definition = project.Definition;
         var services = world.Regions[project.RegionIndex].PublicServices;
@@ -178,8 +189,7 @@ internal sealed class PublicInvestmentModel
         }
         var terminal = _terminals[definition.TargetId];
         var traffic = definition.Kind.ToString().ToLowerInvariant();
-        var demand = (world.CivilTransport?.Movements ?? []).Where(item => item.Traffic == traffic &&
-            (item.FromTerminalId == terminal.Id || item.ToTerminalId == terminal.Id)).Sum(item => item.Requested - item.RecoveredEnergy);
+        var demand = terminalDemand.GetValueOrDefault((terminal.Id, traffic));
         var capacity = terminal.CapacityFor(definition.Kind) + completed.GetValueOrDefault((terminal.Id, definition.Kind));
         return demand > capacity ? (demand - capacity) / demand : 0;
     }

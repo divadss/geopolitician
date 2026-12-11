@@ -16,7 +16,7 @@ public sealed record CountryDefinition(
     ExecutiveElectionLaw? ExecutiveElectionLaw = null, ParliamentaryProfile? ParliamentaryProfile = null,
     CompetitiveElections? CompetitiveElections = null, LeadershipProfile? Leadership = null, AssemblyDefinition? Assembly = null,
     PoliticalAffiliations? Affiliations = null, SafetyCalibration? Safety = null, InstitutionalProfile? Institutions = null,
-    InstitutionEvidence? InstitutionEvidence = null);
+    InstitutionEvidence? InstitutionEvidence = null, bool ModeledPolitics = false, FiscalBaseline? Fiscal = null);
 
 public sealed record OpeningStatistics(double Employment, double LaborForceShare, double PurchasingPower,
     double Satisfaction, double EducationCoverage, double HealthCoverage, double GovernmentSupport)
@@ -28,6 +28,7 @@ public sealed record CurrencyDefinition(string Id, string Name, double Reference
 public sealed record CurrencyPeg(string Anchor, double Ratio);
 public sealed record EnergyLink(string FromRegionId, string ToRegionId, double MonthlyUnits);
 public sealed record EnergyShock(string SourceCountryId, DateOnly Start, DateOnly End, double LostShare);
+public sealed record EnergyExportCut(string Exporter, string Importer, double UnitsRetained, double Pressure, DateOnly Month);
 public sealed record Scenario(
     int Version, string Id, string Name, string Map, DateOnly Start,
     ImmutableArray<CountryDefinition> Countries, ImmutableArray<CurrencyDefinition> Currencies,
@@ -40,10 +41,13 @@ public sealed record Scenario(
     MigrationDefinition? Migration = null, ImmutableArray<BankingDefinition>? Banking = null,
     ImmutableArray<SeasonalHarvestShortfall>? SeasonalHarvestShortfalls = null, PublicInvestmentDefinition? PublicInvestment = null,
     bool SeasonalHouseholdEnergy = false, HarvestWeatherDefinition? HarvestWeather = null,
-    ImmutableArray<PensionDefinition>? Pensions = null)
+    ImmutableArray<PensionDefinition>? Pensions = null, bool GlobalCalibration = false)
 {
     [JsonIgnore]
     public IReadOnlyDictionary<string, double>? OriginalRegionalOutput { get; init; }
+
+    [JsonIgnore]
+    public int? OriginalEnergyRouteCount { get; init; }
 }
 
 public sealed record RegionState(

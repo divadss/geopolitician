@@ -22,7 +22,7 @@ internal sealed class TourismMarket
             var currency = currencies[country.CurrencyId];
             return country.Regions.Select(region => new TourismCalibration(country.Id, currency,
                 scenario.Currencies[currency].UnitsPerDollar, region.MonthlyOutputMillions,
-                country.IncomeTaxRate, country.SalesTaxRate * Economy.TaxCollection));
+                country.IncomeTaxRate, country.SalesTaxRate * Economy.TaxCollection, country.Fiscal?.PayrollContributionRate ?? 0));
         })];
         var destinations = definition.Destinations.ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         _destinations = [.. definition.Destinations.Select(item => (regionIndex[item.RegionId], item))];
@@ -212,12 +212,12 @@ internal sealed class TourismMarket
     private static double PreviousIncome(RegionState region, TourismCalibration calibration) =>
         region.Accounts?.HouseholdIncome ?? ReferenceIncome(calibration);
     private static double ReferenceIncome(TourismCalibration region) =>
-        Economy.ReferenceHouseholdIncome(region.MonthlyOutput, region.IncomeTax);
+        Economy.ReferenceHouseholdIncome(region.MonthlyOutput, region.IncomeTax, region.PayrollContributionRate);
 
     private sealed record Route(PassengerLink Link, int From, int To, int Operator, TourismDestination Destination,
         bool CrossBorder, bool FareCrossBorder);
     private readonly record struct TourismCalibration(string CountryId, int CurrencyIndex, double ReferenceExchangeRate,
-        double MonthlyOutput, double IncomeTax, double SalesTax);
+        double MonthlyOutput, double IncomeTax, double SalesTax, double PayrollContributionRate);
     private readonly record struct Booking(double Overnight, double SameDay, double Requested, int Limit,
         double NightPriceUsd, double DayPriceUsd);
 

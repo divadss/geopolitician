@@ -27,23 +27,19 @@ const number = new Intl.NumberFormat('en')
             </span>
           </th>
           <td>
-            {{ item.count == null ? '—' : number.format(item.count) }}
-            <small v-if="item.evidence === 'Estimated' && item.count != null">Estimated</small>
-            <a v-if="item.source?.startsWith('https://')" :href="item.source" rel="noreferrer" target="_blank">
-              {{ item.observedOn ? 'Source · ' + item.observedOn : 'Source' }}
-            </a>
+            {{ item.count == null ? 'Rated category' : number.format(item.count) }}
           </td>
           <td>
             <span v-if="item.level != null" class="equipment-score">{{ item.level }}<span> / 100</span></span>
-            <span v-else>—</span>
-            <a v-if="item.levelSource?.startsWith('https://')" :href="item.levelSource" rel="noreferrer" target="_blank">Source</a>
+            <span v-else-if="item.groups?.length">By type</span>
+            <span v-else-if="item.count === 0">Not applicable</span>
           </td>
         </tr>
         <tr v-if="item.groups?.length">
           <td colspan="3" class="equipment-details">
             <details>
-              <summary :aria-label="equipmentNames[item.category] + (item.purchased ? ' purchase breakdown' : ' estimated breakdown')">
-                {{ item.purchased ? 'Purchased groups' : 'Estimated breakdown' }}
+              <summary :aria-label="equipmentNames[item.category] + (item.purchased ? ' purchase breakdown' : ' breakdown')">
+                {{ item.purchased ? 'Purchased groups' : 'Breakdown by type' }}
               </summary>
               <p>Compare tech power within the same type.</p>
               <table :aria-label="equipmentNames[item.category] + ' tech groups'">
@@ -65,7 +61,7 @@ const number = new Intl.NumberFormat('en')
           </td>
         </tr>
       </template>
-      <tr v-if="airDefense">
+      <tr v-if="airDefense && airDefense.systems > 0">
         <th scope="row">
           <span class="equipment-type">
             <EquipmentIcon category="AirDefense" :model="null" />
@@ -74,6 +70,16 @@ const number = new Intl.NumberFormat('en')
         </th>
         <td>{{ number.format(airDefense.systems) }}</td>
         <td class="equipment-score">{{ airDefense.level }}<span> / 100</span></td>
+      </tr>
+      <tr v-if="airDefense && airDefense.missileDefenseSystems > 0">
+        <th scope="row">
+          <span class="equipment-type">
+            <EquipmentIcon category="AirDefense" :model="null" />
+            Missile defense systems
+          </span>
+        </th>
+        <td>{{ number.format(airDefense.missileDefenseSystems) }}</td>
+        <td class="equipment-score">{{ airDefense.missileDefenseLevel }}<span> / 100</span></td>
       </tr>
     </tbody>
   </table>

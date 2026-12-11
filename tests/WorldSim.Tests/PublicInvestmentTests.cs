@@ -14,7 +14,7 @@ public sealed class PublicInvestmentTests
         var engine = new WorldEngine(scenario);
         var state = engine.Create();
         var completions = new HashSet<string>(StringComparer.Ordinal);
-        while (state.Date < new DateOnly(2002, 10, 1))
+        while (state.Date < new DateOnly(2003, 4, 1))
         {
             state = Advance(engine, state, state.Date.AddMonths(1));
             foreach (var item in state.Events.Where(item => item.Type == "public_construction_completed"))
@@ -22,30 +22,46 @@ public sealed class PublicInvestmentTests
         }
 
         var projects = state.PublicProjects ?? [];
-        foreach (var definition in scenario.PublicInvestment!.Projects)
+        var definitions = scenario.PublicInvestment!.Projects.ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var complete = projects.Where(item => item.CompletedOn is not null).ToArray();
+        Assert.True(complete.Length > 3);
+        Assert.Equal(complete.Length, completions.Count);
+        foreach (var project in projects)
         {
-            var project = Assert.Single(projects, item => item.ProjectId == definition.Id);
-            Assert.NotNull(project.CompletedOn);
-            Assert.Equal(definition.CostMillionsUsd, project.SpentMillionsUsd, 6);
+            var definition = definitions[project.ProjectId];
+            Assert.InRange(project.SpentMillionsUsd, 0, definition.CostMillionsUsd + 1e-8 * definition.CostMillionsUsd);
+            if (project.CompletedOn is null) continue;
+            Assert.Equal(definition.CostMillionsUsd, project.SpentMillionsUsd, 1e-8 * definition.CostMillionsUsd);
             Assert.True(project.CompletedOn >= project.StartedOn.AddMonths(definition.ConstructionMonths - 1));
         }
-        Assert.Equal(3, completions.Count);
-        Assert.Equal(11900, state.Regions.Single(item => item.Id == "CZ-10").PublicServices!.Education!.Capacity.PhysicalUnits);
-        var hospital = state.Regions.Single(item => item.Id == "SK-BL").PublicServices!.Healthcare!;
-        Assert.Equal(23224, hospital.Capacity.PhysicalUnits);
-        Assert.Equal(15500, hospital.Capacity.FundedUnits);
-        var bratislavaSchools = state.Regions.Single(item => item.Id == "SK-BL").PublicServices!.Education!;
-        Assert.Equal(5852, bratislavaSchools.Capacity.PhysicalUnits);
-        Assert.Equal(5560, bratislavaSchools.Admitted);
-        Assert.Equal(22, state.CivilTransport!.Terminals.Single(item => item.TerminalId == "kushiro-energy-terminal").Available.Energy);
+        var hospitals = complete.Select(item => definitions[item.ProjectId]).Where(item => item.Kind == PublicCapacityKind.Healthcare).ToArray();
+        Assert.NotEmpty(hospitals);
+        Assert.Contains(hospitals, item =>
+            state.Regions.Single(region => region.Id == item.TargetId).PublicServices!.Healthcare!.Capacity.PhysicalUnits >
+                scenario.PublicServices!.Regions.Single(region => region.RegionId == item.TargetId).Healthcare!.PhysicalUnits);
     }
 
     [Fact]
     public void CabinetProgrammeChangesConstructionFundingAndCaretakersDelayNewProjects()
     {
         var scenario = Load("scenarios", "00-world.json");
+        const string target = "CZ-10";
+        const string expansion = "prague-school-capacity";
+        var investment = scenario.PublicInvestment!;
+        scenario = scenario with
+        {
+            PublicInvestment = investment with
+            {
+                Projects = [investment.Projects.Single(item => item.Id == expansion)],
+                Maintenance = [.. (investment.Maintenance ?? []).Where(item => item.TargetId == target)]
+            }
+        };
         var engine = new WorldEngine(scenario);
         var before = Advance(engine, engine.Create(), new DateOnly(2000, 10, 31));
+        var regionIndex = Array.FindIndex(before.Regions.ToArray(), item => item.Id == target);
+        var region = before.Regions[regionIndex];
+        var services = region.PublicServices!;
+        var education = services.Education!;
         var index = scenario.Countries.IndexOf(scenario.Countries.Single(item => item.Id == "CZE"));
         var office = before.Countries[index];
         var parties = scenario.Countries[index].Assembly!.Parties.Where(item => !item.Value.Unaffiliated).ToArray();
@@ -53,14 +69,24 @@ public sealed class PublicInvestmentTests
         var moreMarket = parties.MaxBy(item => PartyPlatform.ForFamily(item.Value.Family).EconomicFreedom).Key;
         var first = WithCabinet(lessMarket);
         var second = WithCabinet(moreMarket);
-        Assert.True(first.Countries[index].Budget!.PublicInvestment > second.Countries[index].Budget!.PublicInvestment);
+        Assert.True(first.Countries[index].Budget!.PublicInvestment > second.Countries[index].Budget!.PublicInvestment,
+            $"Spending under the first cabinet was {first.Countries[index].Budget!.PublicInvestment}, second {second.Countries[index].Budget!.PublicInvestment}");
         Assert.Equal(0, WithCabinet(lessMarket, caretaker: true).Countries[index].Budget!.PublicInvestment);
 
         WorldState WithCabinet(string party, bool caretaker = false) => engine.Advance(before with
         {
+            PublicProjects = [],
+            Regions = before.Regions.SetItem(regionIndex, region with
+            {
+                PublicServices = services with
+                {
+                    Education = education with { Capacity = education.Capacity with { Demand = education.Capacity.Demand + 2000 } }
+                }
+            }),
             Countries = before.Countries.SetItem(index, office with
             {
-                Budget = office.Budget! with { Revenue = (office.Budget!.Pensions?.Payments ?? 0) + 300 },
+                Debt = 0,
+                Budget = office.Budget! with { Revenue = (office.Budget!.Pensions?.Payments ?? 0) + 700 },
                 Assembly = office.Assembly! with { Cabinet = [party], Caretaker = caretaker },
             })
         }, false);

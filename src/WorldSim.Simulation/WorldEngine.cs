@@ -3,7 +3,7 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-public sealed class WorldEngine
+public sealed partial class WorldEngine
 {
     private readonly Scenario _scenario;
     private readonly (int From, int To, double Units, bool ShockSource)[] _energyRoutes;
@@ -11,6 +11,8 @@ public sealed class WorldEngine
     private readonly RegionalEconomy[] _economies;
     private readonly int[] _countryCurrencies;
     private readonly int[] _regionCurrencies;
+    private readonly int[] _regionCountries;
+    private readonly int[][] _outboundEnergyRoutes;
     private readonly int[] _currencyAnchors;
     private readonly (int Currency, int Anchor, DateOnly On, double Ratio)[] _datedCurrencyConversions;
     private readonly (int[] RegionIndexes, double Satisfaction)[] _countryRegions;
@@ -32,6 +34,7 @@ public sealed class WorldEngine
     private readonly PublicSafetyModel?[] _safety;
     private readonly InstitutionCalendar[] _institutions;
     private readonly double[] _openingTaxFinancing;
+    private readonly double[] _openingOutput;
     private readonly Dictionary<string, double> _openingFoodStock;
 
     public WorldEngine(Scenario scenario)
@@ -44,6 +47,7 @@ public sealed class WorldEngine
             .ToDictionary(item => item.Id, item => item.index, StringComparer.Ordinal);
         _countryCurrencies = [.. scenario.Countries.Select(country => currencies[country.CurrencyId])];
         _regionCurrencies = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => _countryCurrencies[index]))];
+        _regionCountries = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => index))];
         _currencyAnchors = [.. scenario.Currencies.Select(currency => currency.Peg is { } peg ? currencies[peg.Anchor] : -1)];
         _datedCurrencyConversions = scenario.History?.MonetaryCalendar is { } calendar
             ? [.. scenario.Countries.SelectMany(country => calendar.Countries.GetValueOrDefault(country.Id) ?? [],
@@ -52,7 +56,8 @@ public sealed class WorldEngine
             : [];
         _economies = [.. scenario.Countries.SelectMany(country => country.Regions.Select(region =>
             new RegionalEconomy(region, scenario.Currencies[currencies[country.CurrencyId]].UnitsPerDollar,
-                region.Opening ?? country.Opening, scenario.SeasonalHouseholdEnergy)))];
+                region.Opening ?? country.Opening, scenario.SeasonalHouseholdEnergy,
+                country.Fiscal?.PayrollContributionRate ?? 0)))];
         _countryRegions = new (int[], double)[scenario.Countries.Length];
         var offset = 0;
         for (var index = 0; index < _countryRegions.Length; index++)
@@ -72,6 +77,8 @@ public sealed class WorldEngine
             regionIndex[link.FromRegionId], regionIndex[link.ToRegionId], link.MonthlyUnits * RouteAccess(scenario.History, link),
             sourceRegions.Contains(link.FromRegionId)))];
         _importersExposedToShock = _energyRoutes.Where(route => route.ShockSource).Select(route => route.To).ToHashSet();
+        _outboundEnergyRoutes = [.. Enumerable.Range(0, _energyRoutes.Length).GroupBy(index => _energyRoutes[index].From)
+            .Select(group => group.ToArray())];
         _foodMarket = scenario.FoodMarket is { } market ? new FoodMarket(market, regionIndex) : null;
         _seasonalHarvestShortfalls = (scenario.SeasonalHarvestShortfalls ?? [])
             .Where(item => _countryIndex.ContainsKey(item.CountryId)).ToLookup(item => item.Month);
@@ -105,8 +112,9 @@ public sealed class WorldEngine
         var reforms = (scenario.InstitutionalReforms ?? []).ToLookup(reform => reform.CountryId, StringComparer.Ordinal);
         var profiles = scenario.Countries.Select(InstitutionProfiles.Opening).ToArray();
         _institutions = [.. scenario.Countries.Select((country, index) =>
-            new InstitutionCalendar(profiles[index], reforms[country.Id].ToArray(), country.InstitutionEvidence))];
+            new InstitutionCalendar(profiles[index], reforms[country.Id].ToArray(), country.InstitutionEvidence, country.ModeledPolitics))];
         _openingTaxFinancing = [.. profiles.Select(profile => profile.Practice.Financing.Tax)];
+        _openingOutput = [.. scenario.Countries.Select(country => country.Regions.Sum(region => region.MonthlyOutputMillions))];
     }
 
     public WorldState Create()
@@ -130,7 +138,11 @@ public sealed class WorldEngine
         state.Regions.Select(region => region.Id).SequenceEqual(_regions.Select(region => region.Id)) &&
         state.Countries.Select(country => country.Id).SequenceEqual(_scenario.Countries.Select(country => country.Id)) &&
         state.Currencies.Select(currency => currency.Id).SequenceEqual(_scenario.Currencies.Select(currency => currency.Id)) &&
-        state.EnergyFlows.Length == _energyRoutes.Length;
+        (state.EnergyFlows.Length == _energyRoutes.Length || _scenario.OriginalEnergyRouteCount is { } original &&
+            state.EnergyFlows.Length >= original && state.EnergyFlows.Length < _energyRoutes.Length);
+
+    public WorldState RestoreEnergyRoutes(WorldState state) => state.EnergyFlows.Length == _energyRoutes.Length
+        ? state : state with { EnergyFlows = state.EnergyFlows.AddRange(new double[_energyRoutes.Length - state.EnergyFlows.Length]) };
 
     public WorldState RestoreElections(WorldState state, Func<string, WorldEvent?>? readEvent = null)
     {
@@ -163,6 +175,34 @@ public sealed class WorldEngine
             countries[index] = state.Countries[index] with { Banking = bank.Open() };
         }
         return countries is null ? state : state with { Countries = countries.ToImmutable() };
+    }
+
+    public WorldState RestoreStapleStocks(WorldState state)
+    {
+        if (!_scenario.GlobalCalibration || _scenario.FoodMarket is not { } market) return state;
+        var profiles = market.Regions.ToDictionary(item => item.RegionId, StringComparer.Ordinal);
+        ImmutableArray<RegionState>.Builder? regions = null;
+        for (var index = 0; index < state.Regions.Length; index++)
+        {
+            var region = state.Regions[index];
+            if (!profiles.TryGetValue(region.Id, out var profile)) continue;
+            var accounts = region.Accounts;
+            var food = accounts?.Food;
+            if (accounts is not null && food?.Demand == profile.MonthlyDemand) continue;
+
+            var stock = profile.OpeningStock;
+            if (accounts is not null)
+            {
+                var elapsed = (accounts.Month.Month - profile.HarvestMonth + 12) % 12;
+                stock = food is { Demand: > 0 } previous
+                    ? previous.ClosingStock / previous.Demand * profile.MonthlyDemand
+                    : Math.Max(0, profile.AnnualHarvest - (elapsed + 1) * profile.MonthlyDemand);
+            }
+            if (region.FoodStock == stock) continue;
+            regions ??= state.Regions.ToBuilder();
+            regions[index] = region with { FoodStock = stock };
+        }
+        return regions is null ? state : state with { Regions = regions.ToImmutable() };
     }
 
     public WorldState RestoreSecurity(WorldState state, bool openingDisputes = false)
@@ -266,6 +306,12 @@ public sealed class WorldEngine
         string?[]? restrictedRoutes = null;
         var settledSecurityAccounts = aid.State is { } securityAccounts
             ? _security!.RestrictEnergy(securityAccounts, month, energyFlows, out restrictedRoutes) : null;
+        if (_scenario.GlobalCalibration)
+        {
+            var cuts = ProtectDomesticEnergy(state, month, date, movedRegions, energyFlows, ref restrictedRoutes, events);
+            if (settledSecurityAccounts is not null)
+                settledSecurityAccounts = settledSecurityAccounts with { EnergyExportCuts = cuts };
+        }
         double[]? stapleCapacities = null;
         if (settledSecurityAccounts is not null)
             settledSecurityAccounts = _security!.RestrictStaples(settledSecurityAccounts, month, out stapleCapacities);
@@ -299,8 +345,9 @@ public sealed class WorldEngine
         var countries = ImmutableArray.CreateBuilder<CountryState>(_countryRegions.Length);
         var crisisRisk = CrisisDiplomacy.InvestmentRisk(state.Security);
         var inflation = new Dictionary<string, (double WeightedChange, double Weight)>(StringComparer.Ordinal);
+        var fiscal = PlanFiscalPolicies(state, month, movedRegions, out var civilFunding);
         var serviceSettlement = _publicServices?.Close(state, month, schoolStaffShortageEnabled, healthcareRestrictionEnabled,
-            conflict.Pressure, presence, investment);
+            conflict.Pressure, presence, investment, civilFunding);
         if (serviceSettlement is { } publishedServices)
         {
             events.AddRange(publishedServices.Events);
@@ -352,7 +399,8 @@ public sealed class WorldEngine
                         localRate,
                         previousCountry.Institutions?.HasState == false ? 0 : previousCountry.IncomeTaxRate, ratio,
                         food?.Supplies[index], defense.Regions?.GetValueOrDefault(previous.Id) ?? default, aid.Regions?[index] ?? default,
-                        conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, populationChange, pensions);
+                        conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, populationChange, pensions,
+                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
                 }
             }
@@ -379,18 +427,16 @@ public sealed class WorldEngine
             var pensionPerResident = hasState && usesMoney ? pension.MonthlyPerResident : 0;
             var incomeTaxRate = hasState ? previous.IncomeTaxRate : 0;
             var salesTaxRate = hasState ? definition.SalesTaxRate : 0;
-            var publicFinancing = hasState && _openingTaxFinancing[index] > 0
-                ? (previous.Institutions?.Practice.Financing.Tax ?? _openingTaxFinancing[index]) / _openingTaxFinancing[index]
-                : 0;
+            var policy = fiscal[index];
             var currency = state.Currencies[_countryCurrencies[index]];
             var ratio = AdjustTaxBase(definition, previous);
             var (openingRegions, openingSatisfaction) = _countryRegions[index];
             var regionalIndexes = movedRegions?[index] ?? openingRegions;
-            var (bank, regionalSurpluses, nationalSurplus) = PrepareBanking(index, regionalIndexes, state, month, currency);
+            var (bank, regionalSurpluses, nationalSurplus) = PrepareBanking(index, regionalIndexes, state, month, currency, policy.Credit?.Limit);
             if (bank is not null) bankClosures.Add((index, regionalIndexes, bank));
             double nominal = 0, incomeTax = 0, salesTax = 0, publicServices = 0, publicConsumption = 0, transfers = 0, publicInvestment = 0;
             double weightedSatisfaction = 0, purchasingPower = 0, disruptionTransfers = 0, alternativeServices = 0;
-            double pensionPayments = 0, publicMaintenance = 0;
+            double pensionPayments = 0, publicMaintenance = 0, payrollContributions = 0;
             WorldEvent? civicCause = null;
             long people = 0;
             foreach (var regionIndex in regionalIndexes)
@@ -412,11 +458,11 @@ public sealed class WorldEngine
                 var next = _economies[regionIndex].Close(old, month, imports[regionIndex], exports[regionIndex],
                     localCurrency.UnitsPerDollar, localCurrency.PolicyRate, referenceRate, incomeTaxRate,
                     definition.IncomeTaxRate, ratio, salesTaxRate, staple, allottedEnergy?[regionIndex],
-                    tourism?.Regions[regionIndex], publicFinancing, hasState, usesMoney,
+                    tourism?.Regions[regionIndex], policy.CivilFunding, hasState, usesMoney,
                     defense.Regions?.GetValueOrDefault(region.Id) ?? default, aid.Regions?[regionIndex] ?? default, investmentRisk,
                     pressure.ProductionLoss, populationChange, pressure.CapitalDamageShare, credit, seasonalHarvest?.LostShare ?? 0,
                     investment?.SpendingLimit(regionIndex) ?? 0, investment?.OperatingCost(regionIndex) ?? 0,
-                    pensions, investment?.MaintenanceCost(regionIndex) ?? 0);
+                    pensions, investment?.MaintenanceCost(regionIndex) ?? 0, policy.PayrollRate, policy.FlexibleTransfers);
                 if (pressure.CauseId is not null) next = next with { CauseId = pressure.CauseId };
                 var accounts = next.Accounts!;
                 if (seasonalHarvest?.CauseId is { } seasonalCause && accounts.Food is { } seasonalFood)
@@ -505,6 +551,7 @@ public sealed class WorldEngine
                 people += present;
                 nominal += next.NominalOutput * fiscalRate;
                 incomeTax += accounts.IncomeTax * fiscalRate;
+                payrollContributions += accounts.PayrollContributions * fiscalRate;
                 salesTax += accounts.Production.ProductTaxes * fiscalRate;
                 publicServices += accounts.Production.PublicServices * fiscalRate;
                 publicConsumption += accounts.Expenditure.GovernmentConsumption * fiscalRate;
@@ -531,24 +578,31 @@ public sealed class WorldEngine
                 ? Math.Clamp(opening.GovernmentSupport + satisfaction - openingSatisfaction, 0, 100)
                 : satisfaction - 8;
             var approval = Economy.Adjust(previous.GovernmentSupport, approvalTarget, 0.35);
-            var interest = previous.Debt * (Math.Pow(1 + currency.PolicyRate, 1.0 / 12) - 1);
+            var existingRate = policy.Credit?.OutstandingCoupon ?? currency.PolicyRate;
+            var interest = previous.Debt * (Math.Pow(1 + existingRate, 1.0 / 12) - 1);
             var bankIntervention = bank?.Intervention;
             var equityPurchase = bankIntervention?.PublicEquityPurchase ?? 0;
-            var budget = Economy.SettleBudget(incomeTax + salesTax, publicConsumption, transfers, interest,
-                previous.Debt, (previous.Budget?.Cash ?? 0) - (bankIntervention?.TreasuryCashUsed ?? 0), publicInvestment);
+            var cleanRevenue = incomeTax + salesTax + payrollContributions;
+            var availableCash = (previous.Budget?.Cash ?? 0) - (bankIntervention?.TreasuryCashUsed ?? 0);
+            var earmarkedCredit = bankIntervention?.TreasuryDebtIssued ?? 0;
+            var budget = policy.Credit is { } creditTerms
+                ? Economy.SettleBudget(cleanRevenue, publicConsumption, transfers, interest, previous.Debt,
+                    availableCash, publicInvestment, creditTerms, earmarkedCredit)
+                : Economy.SettleBudget(cleanRevenue, publicConsumption, transfers, interest, previous.Debt, availableCash, publicInvestment);
             budget = budget with
             {
-                NewBorrowing = budget.NewBorrowing + (bankIntervention?.TreasuryDebtIssued ?? 0),
+                NewBorrowing = budget.NewBorrowing + (policy.Credit is null ? earmarkedCredit : 0),
                 BankEquityPurchase = equityPurchase,
                 PublicBankEquityCost = (previous.Budget?.PublicBankEquityCost ?? 0) + equityPurchase,
                 Pensions = pensionPerResident > 0
                     ? new(pensionPayments, (long)Math.Round(Math.Max(0, people) * pension.BeneficiariesPerResident)) : null,
-                PublicMaintenance = publicMaintenance
+                PublicMaintenance = publicMaintenance,
+                PayrollContributions = payrollContributions
             };
             var updated = previous with { GovernmentSupport = approval, CrisisInvestmentRisk = investmentRisk };
             // Legislative ballots use the approval available before the accounting period closes.
             if (hasState) updated = ElectionCalendar.Advance(updated, definition, date, events, previous.GovernmentSupport);
-            var closed = hasState ? CloseCountry(updated, date, nominal, ratio, incomeTax, salesTax, budget)
+            var closed = hasState ? CloseCountry(updated, date, nominal, ratio, incomeTax, salesTax, budget, definition.Fiscal is null)
                 : updated with { IncomeTaxCollected = 0, SalesTaxCollected = 0, BudgetBalance = 0 };
             if (_safety[index] is { } civic && previous.Safety is { } safetyState)
             {
@@ -574,6 +628,9 @@ public sealed class WorldEngine
                     FormattableString.Invariant($"The government changed the income tax rate from {previous.IncomeTaxRate:P0} to {closed.IncomeTaxRate:P0}. The new rate applies to the next monthly settlement."),
                     null));
             }
+            if (budget.BorrowingLimit == 0 && previous.Budget?.BorrowingLimit != 0 && budget.PaymentArrears > 0)
+                events.Add(new(EventId(date, "sovereign_credit_closed", definition.Id), "sovereign_credit_closed", date, definition.Id,
+                    null, "State loses access to new borrowing", "Lenders declined further credit. Unpaid bills remain due.", null));
             countries.Add(_institutions[index].Advance(closed, date, events));
         }
 
@@ -608,8 +665,28 @@ public sealed class WorldEngine
             technology, migration, publicProjects, investment?.Maintenance);
     }
 
+    private FiscalPolicy[] PlanFiscalPolicies(WorldState state, DateOnly month, int[][]? accountingRegions, out double[] regionalFunding)
+    {
+        var plans = new FiscalPolicy[_countryRegions.Length];
+        regionalFunding = new double[_regions.Length];
+        for (var index = 0; index < plans.Length; index++)
+        {
+            var regions = accountingRegions?[index] ?? _countryRegions[index].RegionIndexes;
+            var currency = state.Currencies[_countryCurrencies[index]].UnitsPerDollar;
+            var output = regions.Sum(region => state.Regions[region].NominalOutput *
+                currency / state.Currencies[_regionCurrencies[region]].UnitsPerDollar);
+            var country = _scenario.Countries[index];
+            var plan = FiscalPolicy.For(country, state.Countries[index], month, _openingOutput[index], output,
+                _openingTaxFinancing[index], state.Currencies[_countryCurrencies[index]].PolicyRate,
+                _scenario.Currencies[_countryCurrencies[index]].ReferenceRate);
+            plans[index] = plan;
+            foreach (var region in regions) regionalFunding[region] = country.Fiscal is null ? 1 : plan.CivilFunding;
+        }
+        return plans;
+    }
+
     private (BankingModel.BankingMonth? Month, Dictionary<int, double>? Surpluses, double TotalSurplus) PrepareBanking(
-        int countryIndex, int[] indexes, WorldState state, DateOnly month, CurrencyState currency)
+        int countryIndex, int[] indexes, WorldState state, DateOnly month, CurrencyState currency, double? sovereignBorrowingLimit)
     {
         if (_banking[countryIndex] is not { } model || state.Countries[countryIndex].Institutions?.UsesMoney == false)
             return default;
@@ -633,8 +710,10 @@ public sealed class WorldEngine
         var government = state.Countries[countryIndex];
         var previous = government.Banking ?? model.Open();
         var loss = referenceOutput > 0 ? Math.Clamp(lostOutput / referenceOutput, 0, 1) : 0;
-        var treasuryCash = government.Institutions?.HasState == false ? (double?)null : government.Budget?.Cash ?? 0;
-        return (model.Prepare(previous, month, currency.PolicyRate, totalSurplus, loss, treasuryCash), surpluses, totalSurplus);
+        var treasuryCash = government.Institutions?.HasState == false ||
+            _scenario.GlobalCalibration && (government.Assembly?.Caretaker == true || government.GovernmentSupport < 35)
+                ? (double?)null : government.Budget?.Cash ?? 0;
+        return (model.Prepare(previous, month, currency.PolicyRate, totalSurplus, loss, treasuryCash, sovereignBorrowingLimit), surpluses, totalSurplus);
     }
 
     private ImmutableArray<CurrencyState> CloseMonetaryFacilities(ImmutableArray<CurrencyState> currencies,
@@ -792,10 +871,10 @@ public sealed class WorldEngine
     }
 
     private static CountryState CloseCountry(CountryState previous, DateOnly date, double output,
-        double ratio, double incomeTax, double salesTax, BudgetAccounts budget)
+        double ratio, double incomeTax, double salesTax, BudgetAccounts budget, bool useLegacyTaxReview)
     {
         var activeRate = previous.IncomeTaxRate;
-        if (date.Month == 1 && previous.Debt > output * 8 && previous.GovernmentSupport >= 45)
+        if (useLegacyTaxReview && date.Month == 1 && previous.Debt > output * 8 && previous.GovernmentSupport >= 45)
         {
             activeRate = Math.Min(0.45, activeRate + 0.01);
         }

@@ -3,7 +3,7 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 internal sealed class RegionalEconomy(RegionDefinition region, double referenceExchangeRate, OpeningStatistics? opening,
-    bool seasonalHouseholdEnergy)
+    bool seasonalHouseholdEnergy, double referencePayrollContributionRate)
 {
     public const double EnergyPriceUsd = 0.025;
     private const double HoursPerJob = 160;
@@ -48,7 +48,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
 
     public (double Services, double Funding) AssessTravel(RegionState old, EnergyBalance energy,
         double exchangeRate, double incomeTaxRate, double taxBaseRatio, FoodSupply? staple, DefenseAllocation defense = default,
-        FoodAidAllocation foodAid = default, double productionLoss = 0, long populationChange = 0, double pensionPayments = 0)
+        FoodAidAllocation foodAid = default, double productionLoss = 0, long populationChange = 0, double pensionPayments = 0,
+        double payrollContributionRate = 0, double flexibleTransfers = 1)
     {
         var shortage = 1 - energy.IndustrialCoverage(region.IndustrialEnergy);
         var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel - defense.RecoveringWorkers);
@@ -58,7 +59,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var incomeTax = IncomeTax(payroll, incomeTaxRate, taxBaseRatio);
         var savings = old.Accounts?.HouseholdSavings ?? region.MonthlyOutputMillions * 0.5;
         // The lower bound excludes uncertain dividends and protects the full staple requirement.
-        var available = savings + payroll - incomeTax + Math.Max(region.MonthlyOutputMillions * 0.03, pensionPayments) + defense.VeteranBenefits
+        var available = savings + payroll - incomeTax - payroll * payrollContributionRate +
+            Math.Max(region.MonthlyOutputMillions * 0.03 * flexibleTransfers, pensionPayments) + defense.VeteranBenefits
             - energy.HouseholdUse * EnergyPriceUsd * exchangeRate
             - Math.Max(0, (staple?.Demand ?? 1) - foodAid.Received) * FoodPrice(old, exchangeRate, staple);
         return (ServiceCapacity(old, services, shortage) * (1 - productionLoss), Math.Max(0, available));
@@ -71,7 +73,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         bool usesMoney = true, DefenseAllocation defense = default, FoodAidAllocation foodAid = default, double investmentRisk = 0,
         double productionLoss = 0, long populationChange = 0, double capitalDamageShare = 0, InvestmentCredit? credit = null,
         double seasonalHarvestLoss = 0, double publicConstructionBudget = 0, double publicOperatingCost = 0,
-        double pensionPayments = 0, double publicMaintenance = 0)
+        double pensionPayments = 0, double publicMaintenance = 0, double payrollContributionRate = 0, double flexibleTransfers = 1)
     {
         var energyPrice = EnergyPriceUsd * exchangeRate;
         var foodBasePrice = staple is { } traded ? traded.ReferencePriceUsd * referenceExchangeRate
@@ -98,24 +100,25 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var serviceWages = services.WageBase * wageScale;
         var payroll = industryWages + serviceWages + defense.Payroll;
         var incomeTax = IncomeTax(payroll, incomeTaxRate, taxBaseRatio);
+        var payrollContributions = payroll * payrollContributionRate;
 
         // Public services are purchased at cost from the monthly appropriation. Transfers remain separate.
         var government = Economy.PublicServiceBudget(resources, old.PriceIndex) * publicFinancing + publicOperatingCost + publicMaintenance;
-        var transfers = Math.Max(resources * 0.03, pensionPayments)
+        var transfers = Math.Max(resources * 0.03 * flexibleTransfers, pensionPayments)
             + resources * (shortage * 0.025 + Math.Max(0, _opening.Satisfaction - 1 - old.Satisfaction) * 0.001);
         transfers = hasState ? transfers + defense.VeteranBenefits : 0;
         var dividends = past is null ? resources * 0.20 :
             Math.Max(0, past.Production.Industry.ValueAdded + past.Production.Services.ValueAdded
-                - past.Production.Industry.Wages - past.Production.Services.Wages) * 0.63;
+                + past.Production.FoodDistribution - past.Production.Industry.Wages - past.Production.Services.Wages) * 0.63;
         var travelSpending = (visitors?.Accounts.TravelSpending ?? 0) + (visitors?.Accounts.PassengerFaresPaid ?? 0);
         var openingSavings = past?.HouseholdSavings ?? resources * 0.5;
         var householdEnergyBill = energy.HouseholdUse * energyPrice;
-        var disposableIncome = payroll + dividends + transfers - incomeTax;
+        var disposableIncome = payroll + dividends + transfers - incomeTax - payrollContributions;
         var energyAssistance = hasState ? Math.Max(0, householdEnergyBill - openingSavings - disposableIncome) : 0;
         transfers += energyAssistance;
         disposableIncome += energyAssistance;
         var householdResources = openingSavings + disposableIncome;
-        var referenceIncome = Economy.ReferenceHouseholdIncome(resources, referenceIncomeTaxRate);
+        var referenceIncome = Economy.ReferenceHouseholdIncome(resources, referenceIncomeTaxRate, referencePayrollContributionRate);
         var demand = Math.Clamp((past?.HouseholdIncome ?? referenceIncome) / referenceIncome, 0.1, 2);
         var effectiveSalesTax = salesTaxRate * Economy.TaxCollection;
 
@@ -126,6 +129,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var foodExports = staple?.Exports ?? 0;
         var foodAvailable = old.FoodStock + harvest + foodImports - foodExports + foodAid.Received - foodAid.Sent;
         var foodPrice = FoodPrice(old, exchangeRate, staple);
+        var foodTradePrice = staple is { } market ? market.TradePriceUsd * exchangeRate : foodPrice;
         var donatedConsumption = Math.Clamp(foodAid.Received, 0, Math.Max(0, Math.Min(foodAvailable, foodDemand)));
         var foodPurchased = Math.Max(0, Math.Min(foodAvailable, foodDemand) - donatedConsumption);
         if (usesMoney)
@@ -187,8 +191,9 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var privateServices = new SectorAccounts(services.Jobs, services.AvailableHours,
             services.WorkedHours(providedServices, serviceCapacity), providedServices * prices.Services, 0, serviceWages,
             providedServices);
-        var production = new ProductionAccounts(manufacturing, privateServices, harvest * foodPrice,
-            region.EnergyProduction * energyPrice, government, productTaxes, defense.Spending);
+        var production = new ProductionAccounts(manufacturing, privateServices, harvest * foodTradePrice,
+            region.EnergyProduction * energyPrice, government, productTaxes, defense.Spending,
+            foodPurchased * (foodPrice - foodTradePrice));
 
         var foodConsumed = foodPurchased + donatedConsumption;
         var foodStock = foodAvailable - foodConsumed;
@@ -199,13 +204,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var donatedConsumptionValue = foodAid.Received > 0 ? aidReceipts * donatedConsumption / foodAid.Received : 0;
         // Record the affected inventory flows and both ends of each gift at a single transaction value.
         var aidInventoryAdjustment = aidReceipts - donatedConsumptionValue - aidDispatches
-            - (foodAid.Received - donatedConsumption - foodAid.Sent) * foodPrice;
+            - (foodAid.Received - donatedConsumption - foodAid.Sent) * foodTradePrice;
         var inventoryValueChange = (industryInventory - openingInventory) * prices.Industry
-            + (foodStock - old.FoodStock) * foodPrice + (closingEnergy - old.EnergyStock) * energyPrice + aidInventoryAdjustment;
+            + (foodStock - old.FoodStock) * foodTradePrice + (closingEnergy - old.EnergyStock) * energyPrice + aidInventoryAdjustment;
         var expenditure = new ExpenditureAccounts(householdConsumption + donatedConsumptionValue,
             government + defense.Spending, investment + publicInvestment,
-            inventoryValueChange, exports * energyPrice + foodExports * foodPrice + visitorReceipts + aidDispatches + operatorReceipts,
-            imports * energyPrice + foodImports * foodPrice + travelSpending + aidReceipts, publicInvestment);
+            inventoryValueChange, exports * energyPrice + foodExports * foodTradePrice + visitorReceipts + aidDispatches + operatorReceipts,
+            imports * energyPrice + foodImports * foodTradePrice + travelSpending + aidReceipts, publicInvestment);
         var baseEnergyPrice = EnergyPriceUsd * referenceExchangeRate;
         var realGdp = manufactured + providedServices + harvest * foodBasePrice
             + (region.EnergyProduction - industrialEnergy) * baseEnergyPrice + resources * 0.20 * publicFinancing
@@ -239,7 +244,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
                 : null,
             visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery, borrowing,
             defense.RecoveringWorkers, defense.VeteranBenefits, _householdEnergy?[month.Month - 1],
-            pensionPayments, publicMaintenance);
+            pensionPayments, publicMaintenance, payrollContributions);
 
         var employment = availableWorkers > 0 ? (industry.Jobs + services.Jobs + defense.Personnel) / availableWorkers : 0;
         return new(old.Id, closingEnergy, coverage, imports, exports, employment,
@@ -292,6 +297,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
 
     private readonly record struct Labor(double Jobs, double AvailableHours, double AvailableShare, double WageBase)
     {
-        public double WorkedHours(double output, double capacity) => capacity > 0 ? AvailableHours * (output / capacity) : 0;
+        public double WorkedHours(double output, double capacity) => capacity > 0
+            ? AvailableHours * Math.Clamp(output / capacity, 0, 1) : 0;
     }
 }

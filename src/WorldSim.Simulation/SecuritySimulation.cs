@@ -15,7 +15,8 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
     private readonly ILookup<string, MediationChannel> _mediation = (definition.MediationChannels ?? [])
         .ToLookup(item => item.DisputeId, StringComparer.Ordinal);
     private readonly InternationalVoting _voting = new(definition);
-    private readonly TradeCaseCalendar? _trade = definition.TradeCases is { IsEmpty: false } ? new(definition) : null;
+    private readonly TradeCaseCalendar? _trade = definition.TradeCases is { IsEmpty: false } || scenario.GlobalCalibration
+        ? new(definition, scenario.GlobalCalibration) : null;
     private readonly TradeImpactAccounting? _tradeImpacts = definition.TradeCases?.Any(item => item.Panel?.RestrictionId is not null) == true
         ? new(scenario, definition) : null;
     private readonly OrganizationMembershipCalendar? _membership = definition.MembershipChanges is { IsEmpty: false }
@@ -30,7 +31,7 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
     private readonly ConflictTransportCalendar? _transport = definition.TransportRestrictions is { IsEmpty: false } restrictions
         ? new(scenario, restrictions) : null;
     private readonly StrategicIncidentCalendar? _strategic = definition.StrategicIncidents is { IsEmpty: false }
-        ? new(definition) : null;
+        ? new(scenario, definition) : null;
     private readonly ConflictRecoveryCalendar? _recovery = definition.ServiceLosses is { IsEmpty: false } ||
         definition.VitalRates is { IsEmpty: false } ? new(scenario, definition) : null;
     private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
@@ -110,8 +111,11 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
             item.Composition?.Presence.Any(row => row.Personnel > 0) == true &&
             stored.GetValueOrDefault(item.CountryId)?.Composition?.Formations is null &&
             stored.GetValueOrDefault(item.CountryId)?.Composition?.Presence.Any(row => row.Personnel > 0) != true;
+        bool NeedsEstimates(DefenseState state) => scenario.GlobalCalibration &&
+            (state.ApprovedMonthlyBudget is null || state.ActivePersonnel is null || state.Reserves is null ||
+                state.Composition is null || state.Composition.Services.Any(item => item.Plan.Reserves is null));
         if (definition.Defense.All(item => stored.TryGetValue(item.CountryId, out var previous) && !NeedsDeployment(item) &&
-            (item.Governance is null || previous.Governance is not null))) return saved;
+            !NeedsEstimates(previous) && (item.Governance is null || previous.Governance is not null))) return saved;
 
         var opening = Open(countries).Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         var governments = countries.ToDictionary(item => item.Id, StringComparer.Ordinal);
@@ -119,6 +123,40 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         {
             var fresh = opening[item.CountryId];
             if (!stored.TryGetValue(item.CountryId, out var previous)) return fresh;
+            if (NeedsEstimates(previous))
+            {
+                var budget = previous.ApprovedMonthlyBudget ?? fresh.ApprovedMonthlyBudget;
+                var composition = previous.Composition;
+                if (composition is not null && fresh.Composition is { } estimates)
+                {
+                    var plans = estimates.Services.ToDictionary(row => row.Plan.Branch);
+                    composition = composition with
+                    {
+                        Services = [.. composition.Services.Select(row =>
+                        {
+                            var plan = plans.GetValueOrDefault(row.Plan.Branch)?.Plan;
+                            var share = previous.ApprovedMonthlyBudget is null ? plan?.BudgetShare ?? row.Plan.BudgetShare : row.Plan.BudgetShare;
+                            return row with
+                            {
+                                Approved = budget * share,
+                                Plan = row.Plan with
+                                {
+                                    BudgetShare = share,
+                                    Reserves = row.Plan.Reserves ?? plan?.Reserves ?? 0
+                                }
+                            };
+                        })]
+                    };
+                }
+                previous = previous with
+                {
+                    ApprovedMonthlyBudget = budget,
+                    ActivePersonnel = previous.ActivePersonnel ?? fresh.ActivePersonnel,
+                    Reserves = previous.Reserves ?? fresh.Reserves,
+                    Composition = composition ?? fresh.Composition,
+                    StandingPayroll = previous.StandingPayroll ?? fresh.StandingPayroll
+                };
+            }
             if (previous.Governance is null && item.Governance is not null)
                 previous = MilitaryGovernance.Advance(previous, item, governments[item.CountryId], date,
                     processAppointments: date == scenario.Start);
@@ -304,12 +342,13 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         (disputes, var ceasefireOffers) = CeasefireNegotiations.Advance(disputes, state.CeasefireOffers, governments, date, events);
         state = state with { CeasefireOffers = ceasefireOffers };
         var review = (date.DayNumber - scenario.Start.DayNumber) % 7 == 0;
+        var bilateralIssues = scenario.GlobalCalibration && (date.Day == 1 || review) ? new BilateralIssues(definition, state, date) : null;
         var plans = disputes.Select(dispute =>
         {
             var input = _disputes[dispute.Id];
             var trustA = review ? _aid?.RecipientTrust(state, date, dispute.SideA, dispute.SideB) ?? 0 : 0;
             var trustB = review ? _aid?.RecipientTrust(state, date, dispute.SideB, dispute.SideA) ?? 0 : 0;
-            return PlanDispute(input, dispute, governments, defense, trustA, trustB, review, date, events);
+            return PlanDispute(input, dispute, governments, defense, trustA, trustB, review, date, events, bilateralIssues);
         }).ToArray();
         if (_deployments is not null)
         {
@@ -371,9 +410,13 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
 
     private DisputePlan PlanDispute(DisputeDefinition input, DisputeState dispute, Dictionary<string, CountryState> countries,
         Dictionary<string, DefenseState> defense, double trustA, double trustB, bool review, DateOnly date,
-        ImmutableArray<WorldEvent>.Builder events)
+        ImmutableArray<WorldEvent>.Builder events, BilateralIssues? bilateralIssues)
     {
         if (dispute.PeaceOn is not null) return new(dispute, []);
+        var issueA = input.Modeled ? bilateralIssues?.Pressure(dispute.SideA, dispute.SideB) ?? 0 : 0;
+        var issueB = input.Modeled ? bilateralIssues?.Pressure(dispute.SideB, dispute.SideA) ?? 0 : 0;
+        if (input.Modeled && date.Day == 1 && dispute.WarSince is null)
+            dispute = ReviewRegionalRelations(dispute, input, issueA, issueB, trustA, trustB, date, events);
         if (dispute.Escalation is null || date.Day == 1 || dispute.MediationOfferedOn == date || _diplomacy.IsGuaranteeBoundary(date))
             dispute = _diplomacy.Review(dispute, date);
         var assessment = dispute.Escalation is { IsEmpty: false } reviews ? reviews[^1] : null;
@@ -414,10 +457,22 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
                     AttitudeB = Math.Min(100, dispute.AttitudeB + 2)
                 }, date), []);
             }
-            if (dispute.AttitudeA + trustA > -60 - costA / 2 || dispute.AttitudeB + trustB > -60 - costB / 2 ||
+            string? initiator = null;
+            if (input.Modeled)
+            {
+                var mandateA = Escalates(issueA, dispute.AttitudeA + trustA, costA, sideA, forceA);
+                var mandateB = Escalates(issueB, dispute.AttitudeB + trustB, costB, sideB, forceB);
+                if (!mandateA && !mandateB) return new(dispute, []);
+                initiator = mandateA && (!mandateB || dispute.AttitudeA + trustA <= dispute.AttitudeB + trustB) ? dispute.SideA : dispute.SideB;
+            }
+            else if (dispute.AttitudeA + trustA > -60 - costA / 2 || dispute.AttitudeB + trustB > -60 - costB / 2 ||
                 sideA.GovernmentSupport < 50 || sideB.GovernmentSupport < 50 || !canAuthorize) return new(dispute, []);
-            dispute = dispute with { WarSince = date, Battles = OpenFronts(input, date), Decision = "Both governments authorized armed participation" };
-            Publish(events, dispute, date, "war_opened", "War begins", dispute.Decision);
+            var decision = initiator is null ? "Both governments authorized armed participation"
+                : $"{_countries[initiator].Name} authorized escalation of a sustained bilateral dispute";
+            dispute = dispute with { WarSince = date, Battles = OpenFronts(input, date), Decision = decision };
+            if (initiator is null) Publish(events, dispute, date, "war_opened", "War begins", decision);
+            else events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-war_opened-{dispute.Id}"),
+                "war_opened", date, initiator, null, "War begins", decision, null));
         }
 
         var wantsPeace = review && stateAuthority && dispute.AllQuietSince is { } quiet && date.DayNumber - quiet.DayNumber >= 30 &&
@@ -472,6 +527,24 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
             }
         }
         return new(dispute, battles.MoveToImmutable(), wantsPeace, agreed);
+    }
+
+    private static bool Escalates(double issue, double attitude, double cost, CountryState side, DefenseState? force) =>
+        issue >= 48 && attitude <= -60 - cost * 0.5 && side.GovernmentSupport >= 50 &&
+        force is { ActivePersonnel: > 0, Readiness: >= 45 } && force.Governance?.CanAuthorize != false;
+
+    private static DisputeState ReviewRegionalRelations(DisputeState dispute, DisputeDefinition definition, double issueA, double issueB,
+        double trustA, double trustB, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
+    {
+        var result = dispute with
+        {
+            AttitudeA = Economy.Adjust(dispute.AttitudeA, Math.Clamp(definition.AttitudeA - issueA + trustA, -100, 100), 0.22),
+            AttitudeB = Economy.Adjust(dispute.AttitudeB, Math.Clamp(definition.AttitudeB - issueB + trustB, -100, 100), 0.22)
+        };
+        if (Math.Min(dispute.AttitudeA, dispute.AttitudeB) > -40 && Math.Min(result.AttitudeA, result.AttitudeB) <= -40)
+            Publish(events, result, date, "regional_relations_deteriorate", "Regional relations deteriorate",
+                "Unresolved restrictions or disputes strained relations between the governments.", null);
+        return result;
     }
 
     private DisputeState ResolveDispute(DisputePlan plan, ILookup<string, BattleParticipation> allocated,

@@ -90,7 +90,7 @@ function label(traffic: TerminalTraffic) {
                   <br>Usual throughput {{ numbers.format(row.withoutRestriction) }}
                   <br>Equivalent handling delay {{ numbers.format(row.equivalentDelayDays) }} days
                   <template v-if="row.foregoneReceiptsMillionsUsd > 0">
-                    <br>Estimated gross receipts forgone {{ usd.format(row.foregoneReceiptsMillionsUsd * 1_000_000) }}
+                    <br>Gross receipts forgone {{ usd.format(row.foregoneReceiptsMillionsUsd * 1_000_000) }}
                   </template>
                 </template>
                 <template v-if="row.deferredEnergy > 0"><br>Energy awaiting shipment {{ numbers.format(row.deferredEnergy) }}</template>

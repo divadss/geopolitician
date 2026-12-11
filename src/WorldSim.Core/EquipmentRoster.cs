@@ -100,11 +100,13 @@ public static class EquipmentRoster
                 .ThenBy(group => group.Key.TechPower).Select(group => new EquipmentTechGroup(group.Key.Type,
                     group.Sum(item => item.Quantity), group.Key.TechPower, group.Sum(item => Math.Min(item.Quantity,
                         crews[item.Id].Sum(crew => crew.Personnel) / item.CrewPerUnit)))).ToArray();
-            yield return new(category.Key, groups.Sum(group => group.Count), null, Groups: groups, Purchased: true);
+            var entry = new EquipmentInventoryEntry(category.Key, groups.Sum(group => group.Count), null, Groups: groups, Purchased: true);
+            yield return DeductLosses(entry, force, date, regionId);
         }
     }
 
-    public static IReadOnlyList<EquipmentInventoryEntry> DetailedAt(SecurityDefinition rules, string countryId, DateOnly date)
+    public static IReadOnlyList<EquipmentInventoryEntry> DetailedAt(SecurityDefinition rules, string countryId, DateOnly date,
+        DefenseState? forceState = null)
     {
         var force = rules.Defense.FirstOrDefault(item => item.CountryId == countryId);
         var estimate = rules.EquipmentEstimates?.GetValueOrDefault(countryId);
@@ -135,13 +137,35 @@ public static class EquipmentRoster
                 if (existing.Length > 0) return existing;
                 var rated = documented[pair.Key].FirstOrDefault();
                 return [new EquipmentInventoryEntry(pair.Key, pair.Value, rated?.Level,
-                    Evidence: EvidenceStatus.Estimated, LevelSource: rated?.LevelSource)];
+                    ObservedOn: baseline.EffectiveOn, Evidence: EvidenceStatus.Estimated, LevelSource: rated?.LevelSource)];
             }).ToArray();
         }
 
         return entries.Select(item => item is { Model: null, Count: > 0 } &&
                 (estimate is not null || force?.Equipment is not null)
-            ? item with { Groups = EquipmentBreakdown.Estimate(item, estimate) } : item).ToArray();
+            ? item with { Groups = EquipmentBreakdown.Estimate(item, estimate) } : item)
+            .Select(item => DeductLosses(item, forceState, date)).ToArray();
+    }
+
+    private static EquipmentInventoryEntry DeductLosses(EquipmentInventoryEntry entry, DefenseState? force, DateOnly date, string? regionId = null)
+    {
+        if (entry.Category != EquipmentCategory.Aircraft || force?.AircraftLosses is not { IsEmpty: false } losses) return entry;
+        var lost = losses.Where(item => item.On <= date && (entry.ObservedOn is null || item.On >= entry.ObservedOn) &&
+                entry.Purchased == item.Purchased && string.Equals(entry.Model, item.Model, StringComparison.OrdinalIgnoreCase) &&
+                (regionId is null || regionId == item.RegionId))
+            .ToLookup(item => (item.Type, item.TechPower));
+        if (lost.Count == 0) return entry;
+        if (entry.Groups is { } groups)
+        {
+            var remaining = groups.Select(group =>
+            {
+                var count = Math.Max(0, group.Count - lost[(group.Type, group.TechPower)].Sum(item => item.Count));
+                return group with { Count = count, ReadyCount = group.ReadyCount is { } ready ? Math.Min(count, ready) : null };
+            }).Where(group => group.Count != 0).ToArray();
+            return entry with { Count = remaining.Sum(group => group.Count), Groups = remaining };
+        }
+        return entry is { Type: { } type, Level: { } level, Count: { } total }
+            ? entry with { Count = Math.Max(0, total - lost[(type, level)].Sum(item => item.Count)) } : entry;
     }
 
     public static IReadOnlyList<EquipmentInventoryEntry> At(SecurityDefinition rules, DefenseDefinition? force, DateOnly date)

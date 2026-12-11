@@ -71,7 +71,7 @@ internal static class SecurityViews
         var scenario = runner.Scenario;
         var regions = scenario.Countries.SelectMany(item => item.Regions).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var inventory = scenario.Security is { } rules
-            ? EquipmentRoster.DetailedAt(rules, countryId, run.World.Date) : [];
+            ? EquipmentRoster.DetailedAt(rules, countryId, run.World.Date, force) : [];
         var equipment = EquipmentRoster.ForRegion(inventory, composition, regionId)
             .Concat(EquipmentRoster.PurchasesAt(force, run.World.Date, regionId))
             .Select(item => new { item.Category, item.Count, item.Level, item.Model, item.Groups, item.Type, item.Purchased });
@@ -200,6 +200,17 @@ internal static class SecurityViews
             }
         }
         var defense = security.Defense.FirstOrDefault(row => row.CountryId == country.Id);
+        var rules = runner.Scenario.Security;
+        var openingEquipment = rules is not null ? EquipmentRoster.DetailedAt(rules, country.Id, run.World.Date, defense) : [];
+        var inventory = (rules?.NavalInventories ?? []).Where(item => item.CountryId == country.Id && item.EffectiveOn <= run.World.Date)
+            .OrderBy(item => item.EffectiveOn).ToArray();
+        if (runner.Scenario.GlobalCalibration && inventory.Length == 0 && defense is not null)
+        {
+            int Units(EquipmentCategory category) => openingEquipment.Where(item => item.Category == category).Sum(item => item.Count ?? 0);
+            var carriers = Units(EquipmentCategory.AircraftCarriers);
+            inventory = [new(country.Id, runner.Scenario.Start, Units(EquipmentCategory.SurfaceShips) + carriers,
+                Units(EquipmentCategory.Submarines), EvidenceStatus.Estimated, "Scenario estimate", AircraftCarriers: carriers)];
+        }
         var transportActions = (security.Transport?.Actions ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var terminals = (runner.Scenario.CivilTransport?.Terminals ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var canNegotiate = date is null;
@@ -228,15 +239,12 @@ internal static class SecurityViews
                     Terminal = terminals[rule.TerminalId].Name,
                     Issuer = rule.IssuerCountryId is { } issuer ? names[issuer] : null,
                     rule.LostShare,
-                    rule.Until,
+                    Until = rule.ScenarioTemplate ? (DateOnly?)null : rule.Until,
                     transportActions[rule.Id].Active,
                     transportActions[rule.Id].ChangedOn
                 }),
-            Equipment = runner.Scenario.Security is { } rules
-                ? EquipmentRoster.DetailedAt(rules, country.Id, run.World.Date).Concat(EquipmentRoster.PurchasesAt(defense, run.World.Date)) : [],
-            NavalInventory = (runner.Scenario.Security?.NavalInventories ?? [])
-                .Where(item => item.CountryId == country.Id && item.EffectiveOn <= run.World.Date)
-                .OrderBy(item => item.EffectiveOn).ToArray(),
+            Equipment = openingEquipment.Concat(EquipmentRoster.PurchasesAt(defense, run.World.Date)),
+            NavalInventory = inventory,
             SpendingShare = output > 0 ? defense?.LastMonthlySpending / output : null,
             CivilianControl = countryState.Institutions?.Practice.Axes.CivilianControl,
             countryState.CrisisInvestmentRisk,
@@ -328,7 +336,14 @@ internal static class SecurityViews
                 }),
             AirDefenses = (runner.Scenario.Security?.AirDefenses ?? [])
                 .Where(item => item.RegionId == territory || territory == country.Id && item.CountryId == country.Id)
-                .Select(item => new { Region = regionNames[item.RegionId], item.Systems, item.Level }),
+                .Select(item => new
+                {
+                    Region = regionNames[item.RegionId],
+                    item.Systems,
+                    item.Level,
+                    item.MissileDefenseSystems,
+                    item.MissileDefenseLevel
+                }),
             NuclearReserves = (runner.Scenario.Security?.NuclearReserves ?? [])
                 .Where(item => item.RegionId == territory || territory == country.Id && item.CountryId == country.Id)
                 .Select(item => new
@@ -338,7 +353,9 @@ internal static class SecurityViews
                     Available = AvailableReserve(item, security)
                 }),
             StrategicHistory = (security.StrategicHistory ?? []).Where(item => item.Incident.RegionId == territory ||
-                territory == country.Id && (item.Incident.CountryId == country.Id || regionIds.Contains(item.Incident.RegionId)))
+                territory == country.Id && (item.Incident.CountryId == country.Id || regionIds.Contains(item.Incident.RegionId)) ||
+                item.MissileFlight?.Engagements?.Any(row => row.RegionId == territory ||
+                    territory == country.Id && regionIds.Contains(row.RegionId)) == true)
                 .Select(item => new
                 {
                     item.Incident.Id,
@@ -347,7 +364,8 @@ internal static class SecurityViews
                     item.Incident.RegionId,
                     Region = regionNames[item.Incident.RegionId],
                     Country = names[item.Incident.CountryId],
-                    item.AirRaid
+                    AirRaid = InterceptionView(item.AirRaid, regionNames),
+                    MissileFlight = InterceptionView(item.MissileFlight, regionNames)
                 }),
             CivilianImpacts = (security.CivilianImpacts ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
                 regionIds.Contains(item.RegionId)),
@@ -403,6 +421,25 @@ internal static class SecurityViews
         });
     }
 
+    private static object? InterceptionView(AirRaidOutcome? outcome, Dictionary<string, string> regions) => outcome is null ? null : new
+    {
+        outcome.Committed,
+        outcome.Intercepted,
+        outcome.Reached,
+        outcome.DefenseLevel,
+        Engagements = outcome.Engagements?.Select(row => new
+        {
+            row.RegionId,
+            Region = regions[row.RegionId],
+            row.Source,
+            row.DefenseTechPower,
+            row.TargetTechPower,
+            row.Chance,
+            row.Attempts,
+            row.ShotDown
+        })
+    };
+
     private static IEnumerable<object> Ceasefires(WorldState world, SecurityState security, string country,
         Dictionary<string, string> names, Dictionary<string, string> regionNames, bool editable)
     {
@@ -444,7 +481,7 @@ internal static class SecurityViews
         Dictionary<string, string> countries, bool live)
     {
         if (scenario.Security is not { } definition) return null;
-        var cases = definition.TradeCases ?? [];
+        var cases = (definition.TradeCases ?? []).AddRange(security.ModeledTradeCases ?? []);
         var archive = definition.TradeArchive ?? [];
         if (cases.IsEmpty && archive.IsEmpty) return null;
         var ids = cases.Select(item => item.BodyId).ToHashSet(StringComparer.Ordinal);
@@ -454,6 +491,15 @@ internal static class SecurityViews
             "trade-appeal", "trade-implement", "trade-review"];
         return new
         {
+            ConsultationPartners = live && scenario.GlobalCalibration && bodies.GetValueOrDefault(ModeledTradeCase.Forum) is { } wto &&
+                world.Countries.Any(item => item.Id == country && item.Institutions?.HasState != false) &&
+                wto.EligibleSeats(world.Date, security.Memberships ?? []).Any(seat => seat.CountryId == country)
+                    ? wto.EligibleSeats(world.Date, security.Memberships ?? [])
+                        .Where(seat => seat.CountryId != country && countries.ContainsKey(seat.CountryId) &&
+                            !cases.Any(item => item.Id == ModeledTradeCase.Id(country, seat.CountryId)))
+                        .Select(seat => new { Id = seat.CountryId, Name = countries[seat.CountryId] })
+                        .OrderBy(item => item.Name, StringComparer.Ordinal).ToArray()
+                    : [],
             Forums = bodies.Values.Where(body => body.UseHistoricalMembership || cases.Any(item => item.BodyId == body.Id &&
                 item.AvailableOn <= world.Date && (item.Complainant == country || item.Respondent == country))).Select(body =>
             {

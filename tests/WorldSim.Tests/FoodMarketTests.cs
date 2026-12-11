@@ -28,8 +28,11 @@ public sealed class FoodMarketTests : IDisposable
         foreach (var region in scenario.Countries.Single(item => item.Id == "SVK").Regions)
         {
             var food = Food(observed, region.Id);
-            Assert.Equal(12.2 * (1 - 0.298), food.Harvest, 9);
-            Assert.Equal(12.2 * 0.298, Region(baseline, region.Id).FoodStock - food.ClosingStock, 9);
+            var expected = scenario.FoodMarket!.Regions.Single(profile => profile.RegionId == region.Id).AnnualHarvest;
+            Assert.Equal(expected, Food(baseline, region.Id).Harvest, 9);
+            Assert.Equal(expected * (1 - 0.298), food.Harvest, 9);
+            Assert.Equal(Region(beforeClose, region.Id).FoodStock + food.Harvest + food.Imports - food.Consumed - food.Exports,
+                food.ClosingStock, 9);
             Assert.Equal(drought.Id, food.CauseId);
         }
         Assert.Equal(Region(baseline, "CZ-10").FoodStock, Region(observed, "CZ-10").FoodStock);
@@ -62,6 +65,22 @@ public sealed class FoodMarketTests : IDisposable
         Assert.True(observed.FoodMarket!.UnitPriceUsd > baseline.FoodMarket!.UnitPriceUsd);
         Assert.True(Region(observed, "LYD-02").PurchasingPower < Region(baseline, "LYD-02").PurchasingPower);
         Assert.True(producer.UnitPrice > lydia.UnitPrice);
+    }
+
+    [Fact]
+    public void LocalScarcityRaisesRetailPricesWhileTradeUsesOneTransactionValue()
+    {
+        var fixture = Scenario();
+        var scenario = fixture with { FoodMarket = fixture.FoodMarket! with { LocalPrices = true } };
+        var state = Advance(new WorldEngine(scenario), SettlementDate);
+        var exporter = Food(state, "ARV-02");
+        var importer = Food(state, "VES-02");
+        var exporterRate = state.Currencies.Single(item => item.Id == scenario.Countries.Single(country => country.Id == "ARV").CurrencyId);
+        var importerRate = state.Currencies.Single(item => item.Id == scenario.Countries.Single(country => country.Id == "VES").CurrencyId);
+        Assert.True(importer.UnitPrice / importerRate.UnitsPerDollar > exporter.UnitPrice / exporterRate.UnitsPerDollar);
+        Assert.True(Region(state, "VES-02").Accounts!.Production.FoodDistribution > 0);
+        foreach (var region in state.Regions)
+            CloseEnough(0, region.Accounts!.StatisticalDiscrepancy);
     }
 
     [Fact]

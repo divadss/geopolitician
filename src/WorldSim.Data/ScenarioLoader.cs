@@ -15,6 +15,7 @@ public static class ScenarioLoader
         scenario = PoliticalCatalogLoader.Apply(scenario, path);
         scenario = HistoricalWorldLoader.Apply(scenario, path);
         scenario = SecurityData.Apply(scenario, path);
+        if (scenario.GlobalCalibration) scenario = WorldCalibration.Apply(scenario);
         Validate(scenario);
         InstitutionalData.Validate(scenario);
         SecurityData.Validate(scenario);
@@ -51,6 +52,9 @@ public static class ScenarioLoader
 
         foreach (var country in scenario.Countries)
         {
+            if (country.Fiscal is { } fiscal && (!Nonnegative(fiscal.PayrollContributionRate) || fiscal.PayrollContributionRate > 0.6 ||
+                !Nonnegative(fiscal.CivilPurchasesShare) || fiscal.CivilPurchasesShare > 1))
+                throw new InvalidDataException($"Invalid fiscal calibration for {country.Id}.");
             if (country.Safety is { } safety &&
                 (!Nonnegative(safety.Property) || !Nonnegative(safety.Violence) || !Nonnegative(safety.Fraud) ||
                  !Nonnegative(safety.Corruption) || !Nonnegative(safety.Reporting) || safety.Reporting > 1 ||
@@ -153,14 +157,12 @@ public static class ScenarioLoader
             ValidateFoodMarket(foodMarket, scenario.Start, regions);
         }
         var seasonalShortfalls = scenario.SeasonalHarvestShortfalls ?? [];
-        var marketRegions = (scenario.FoodMarket?.Regions ?? []).Select(profile => profile.RegionId).ToHashSet(StringComparer.Ordinal);
-        if (seasonalShortfalls.Any(item => string.IsNullOrEmpty(item.CountryId) || !countries.TryGetValue(item.CountryId, out var country) ||
+        if (seasonalShortfalls.Any(item => string.IsNullOrEmpty(item.CountryId) || !countries.ContainsKey(item.CountryId) ||
             item.Month.Day != 1 || item.Month.Month != SeasonalHarvestShortfall.HarvestMonth || item.Month < scenario.Start || item.Month.Year >= 9999 ||
-            !double.IsFinite(item.LostShare) || item.LostShare is <= 0 or > 1 || string.IsNullOrWhiteSpace(item.Source) ||
-            country.Regions.Any(region => marketRegions.Contains(region.Id))) ||
+            !double.IsFinite(item.LostShare) || item.LostShare is <= 0 or > 1 || string.IsNullOrWhiteSpace(item.Source)) ||
             seasonalShortfalls.Select(item => (item.CountryId, item.Month)).Distinct().Count() != seasonalShortfalls.Length)
         {
-            throw new InvalidDataException("A seasonal shortfall must reference a unique country and harvest month outside the staple market.");
+            throw new InvalidDataException("A seasonal shortfall must reference a unique country and harvest month.");
         }
         if (scenario.HarvestWeather is { } weather)
         {
@@ -367,10 +369,11 @@ public static class ScenarioLoader
             law.FirstInauguration.Year > law.FirstElection.Year + 1 ||
             (law.FirstInauguration.Month == 2 && law.FirstInauguration.Day == 29) ||
             (!law.ProjectByAnniversary && !ValidPollingRule(law.PollingWeekday, law.PollingWeek, law.PollingStartDay)) ||
-            law.RunoffDelayDays is < 1 or > 90 || !IsHistoricalSource(law.LawSource) || !IsHistoricalSource(law.PollingSource) ||
-            !IsHistoricalSource(law.ElectionSource) || !IsHistoricalSource(law.OfficeholderSource))
+            law.RunoffDelayDays is < 1 or > 90 || (!law.Estimated &&
+                (!IsHistoricalSource(law.LawSource) || !IsHistoricalSource(law.PollingSource) || !IsHistoricalSource(law.ElectionSource))) ||
+            !IsHistoricalSource(law.OfficeholderSource))
         {
-            throw new InvalidDataException("A historical executive schedule requires sourced polling dates, terms and an opening officeholder.");
+            throw new InvalidDataException($"The executive schedule for {law.OpeningOfficeholder?.Name ?? law.Office} has invalid terms, dates or sources.");
         }
 
         // Check the whole recurring window so a calendar shift cannot move inauguration ahead of polling.

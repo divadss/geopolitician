@@ -1,0 +1,395 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Data;
+
+internal sealed partial class WorldCalibration
+{
+    private const string PopulationSource = "https://population.un.org/wpp/";
+    private const string BankSource = "https://data.worldbank.org/indicator/FS.AST.PRVT.GD.ZS";
+    private const string PensionSource = "https://www.ilo.org/publications/flagship-reports/world-social-protection-report-2024-26";
+
+    private readonly Scenario _world;
+    private readonly Nation[] _nations;
+    private readonly RegionDefinition[] _regions;
+    private readonly Dictionary<string, Nation> _owners;
+    private readonly Dictionary<string, RegionDefinition> _regionById;
+
+    private sealed record Nation(CountryDefinition Country, CurrencyDefinition Currency, RegionDefinition Hub, RegionDefinition? Port)
+    {
+        public string Id => Country.Id;
+        public long Population { get; } = Country.Regions.Sum(region => region.Population);
+        public double MonthlyOutput { get; } = Country.Regions.Sum(region => region.MonthlyOutputMillions);
+        public double Prosperity => Math.Clamp(Math.Log10(1 + MonthlyOutput * 12_000_000 /
+            Currency.UnitsPerDollar / Math.Max(1, Population) / 500) / 2, 0, 1);
+    }
+
+    private WorldCalibration(Scenario world)
+    {
+        _world = world;
+        var currencies = world.Currencies.ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var ports = (world.Security?.FormationNetwork?.Ports ?? []).ToHashSet(StringComparer.Ordinal);
+        _nations = world.Countries.Select(country => new Nation(country, currencies[country.CurrencyId],
+            country.Regions.MaxBy(region => region.Population)!,
+            country.Regions.Where(region => ports.Contains(region.Id)).MaxBy(region => region.Population))).ToArray();
+        _regions = world.Countries.SelectMany(country => country.Regions).ToArray();
+        _regionById = _regions.ToDictionary(region => region.Id, StringComparer.Ordinal);
+        _owners = _nations.SelectMany(nation => nation.Country.Regions.Select(region => (region.Id, nation)))
+            .ToDictionary(item => item.Id, item => item.nation, StringComparer.Ordinal);
+    }
+
+    public static Scenario Apply(Scenario world) => new WorldCalibration(world).Apply();
+
+    private Scenario Apply()
+    {
+        var routes = Routes();
+        var passengerHubs = _nations.SelectMany(nation => nation.Country.Regions.OrderByDescending(region => region.Population)
+            .ThenBy(region => region.Id, StringComparer.Ordinal).Take(3)).Select(region => region.Id).ToHashSet(StringComparer.Ordinal);
+        var passengerRoutes = routes.Where(route => passengerHubs.Contains(route.From) && passengerHubs.Contains(route.To)).ToArray();
+        var tourism = Tourism(passengerRoutes);
+        var energyRoutes = EnergyRoutes();
+        var transport = Transport(tourism, energyRoutes, out var portRoutes);
+        var services = Services();
+        return _world with
+        {
+            Countries = [.. _nations.Select(nation => Politics(nation.Country) with { Fiscal = nation.Country.Fiscal ?? Fiscal(nation) })],
+            Pensions = Complete(_world.Pensions ?? [], item => item.CountryId, _nations.Select(Pension)),
+            Banking = Banking(),
+            FoodMarket = Food(routes.Concat(portRoutes)),
+            HarvestWeather = Weather(),
+            Tourism = tourism,
+            EnergyLinks = energyRoutes,
+            OriginalEnergyRouteCount = _world.EnergyLinks.Length,
+            Migration = Migration(passengerRoutes),
+            PublicServices = services,
+            CivilTransport = transport,
+            PublicInvestment = Investment(services, transport),
+            Security = _world.Security is { } security ? Security(security, transport) : null
+        };
+    }
+
+    private PensionDefinition Pension(Nation nation)
+    {
+        var beneficiaries = (long)Math.Round(nation.Population * (0.025 + 0.125 * nation.Prosperity));
+        return new(nation.Id, nation.MonthlyOutput * 12 * (0.009 + 0.045 * nation.Prosperity), beneficiaries, PensionSource);
+    }
+
+    private static FiscalBaseline Fiscal(Nation nation)
+    {
+        var country = nation.Country;
+        var spending = 0.075 + 0.075 * nation.Prosperity;
+        var revenue = 0.13 + 0.115 * nation.Prosperity;
+        var existingReceipts = 0.45 * country.IncomeTaxRate + 0.60 * country.SalesTaxRate;
+        return new(Math.Clamp((revenue - existingReceipts) / 0.5, 0, 0.34), spending);
+    }
+
+    private ImmutableArray<BankingDefinition> Banking()
+    {
+        var known = (_world.Banking ?? []).ToDictionary(item => item.CountryId, StringComparer.Ordinal);
+        return [.. _nations.Select(nation =>
+        {
+            var estimate = Bank(nation);
+            return known.TryGetValue(nation.Id, out var observed)
+                ? observed with { LiquidityFacility = observed.LiquidityFacility ?? estimate.LiquidityFacility,
+                    AutomaticCapitalSupport = true }
+                : estimate;
+        })];
+    }
+
+    private BankingDefinition Bank(Nation nation)
+    {
+        var share = nation.Prosperity;
+        var assets = Math.Max(1e-4, nation.MonthlyOutput * 12 * (0.22 + 0.68 * share));
+        var loans = 0.64 * assets;
+        var liquidity = 0.2 * assets;
+        var deposits = 0.69 * assets;
+        var equity = 0.13 * assets;
+        var policyRate = Math.Clamp(nation.Currency.ReferenceRate, 0, 0.35);
+        return new(nation.Id, _world.Start, new(loans, loans * (0.1 - 0.068 * share), liquidity,
+            assets - loans - liquidity, deposits, assets - deposits - equity, equity), policyRate + 0.025,
+            policyRate + 0.035, policyRate * 0.65, 0.18 + 0.27 * share,
+            MinimumCapitalRatio: 0.08, MinimumLiquidityRatio: 0.08, MonthlyPrincipalShare: 0.024,
+            MonthlyDefaultShare: 0.003 + 0.003 * (1 - share), MonthlyWriteOffShare: 0.008, Source: BankSource,
+            LiquidityFacility: new(_world.Start, new DateOnly(9998, 12, 1), assets * 0.12, 0.45, 0.018, 0.15),
+            Evidence: [new(_world.Start, "Scenario estimate", "The opening balance uses opening output and a broad income-dependent credit range.", BankSource)],
+            AutomaticCapitalSupport: true);
+    }
+
+    private (string From, string To)[] Routes()
+    {
+        var regional = _nations.SelectMany(nation => nation.Country.Regions.Where(region => region.Id != nation.Hub.Id)
+            .Select(region => (From: region.Id, To: nation.Hub.Id)));
+        var crossBorder = _nations.SelectMany(nation => Nearest(nation, _nations, other => other.Hub, 2)
+            .Select(other => (From: nation.Hub.Id, To: other.Hub.Id)));
+        return [.. TwoWay(regional.Concat(crossBorder))];
+    }
+
+    private FoodMarketDefinition Food(IEnumerable<(string From, string To)> routes)
+    {
+        var original = _world.FoodMarket ?? new(0.155, [], [], null);
+        var reserved = original.Regions.Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
+        var profiles = Complete(original.Regions, item => item.RegionId, _regions.Select(region =>
+        {
+            var demand = Math.Max(0.002, region.Population / 40_000d);
+            var harvestMonth = HarvestMonth(region.Latitude);
+            var openingStock = demand * (harvestMonth + 2.5);
+            return new StapleRegion(region.Id, demand, demand * 12.35, harvestMonth, openingStock);
+        }));
+        var demandByRegion = profiles.ToDictionary(item => item.RegionId, item => item.MonthlyDemand, StringComparer.Ordinal);
+        var secondaryHubs = _nations.Where(nation => reserved.Contains(nation.Hub.Id)).Select(nation =>
+            (nation.Hub.Id, Other: nation.Country.Regions.Where(region => !reserved.Contains(region.Id))
+                .MaxBy(region => region.Population)?.Id)).Where(item => item.Other is not null)
+            .ToDictionary(item => item.Id, item => item.Other!, StringComparer.Ordinal);
+        var links = routes.Select(route => (From: secondaryHubs.GetValueOrDefault(route.From, route.From),
+                To: secondaryHubs.GetValueOrDefault(route.To, route.To)))
+            .Where(route => route.From != route.To && !reserved.Contains(route.From) && !reserved.Contains(route.To))
+            .Select(route => new FoodLink(route.From, route.To, 0.34 * Math.Min(demandByRegion[route.From], demandByRegion[route.To])));
+        return original with
+        {
+            Regions = profiles,
+            Links = Complete(original.Links, item => (item.FromRegionId, item.ToRegionId), links),
+            LocalPrices = true
+        };
+    }
+
+    private HarvestWeatherDefinition Weather()
+    {
+        var original = _world.HarvestWeather ?? new(2000, []);
+        var assigned = original.Areas.SelectMany(item => item.RegionIds).ToHashSet(StringComparer.Ordinal);
+        var areas = _nations.Select(nation => new HarvestWeatherArea("estimated-" + nation.Id, nation.Country.Name,
+                [.. nation.Country.Regions.Where(region => !assigned.Contains(region.Id)).Select(region => region.Id)]))
+            .Where(item => !item.RegionIds.IsEmpty);
+        return original with { Areas = [.. original.Areas, .. areas] };
+    }
+
+    private TourismDefinition Tourism(IEnumerable<(string From, string To)> routes)
+    {
+        var original = _world.Tourism ?? new([], [], null);
+        var capacity = Complete(original.Destinations, item => item.RegionId, _regions.Select(region =>
+        {
+            var share = _owners[region.Id].Prosperity;
+            var season = region.Latitude < -15
+                ? new[] { 1.15, 1.1, 1, 0.95, 0.9, 0.9, 0.9, 0.9, 0.95, 1, 1.05, 1.25 }
+                : new[] { 0.85, 0.85, 0.95, 1, 1.05, 1.1, 1.2, 1.2, 1.05, 1, 0.9, 0.85 };
+            return new TourismDestination(region.Id, Count(region.Population * (0.001 + 0.004 * share)), 3 + 15 * share,
+                1.5 + 6 * share, 0.012, [.. season.Select(weight => weight / season.Sum())]);
+        }));
+        var estimated = routes.Concat(AirRoutes())
+            .Distinct().Select(route =>
+            {
+                var from = _regionById[route.From];
+                var to = _regionById[route.To];
+                var distance = Distance(from, to);
+                var air = _owners[route.From].Id != _owners[route.To].Id;
+                var size = Math.Min(from.Population, to.Population);
+                return new PassengerLink(route.From, route.To, air ? "air" : "road", Count(size * (air ? 0.012 : 0.035)),
+                    size * (air ? 0.022 : 0.065), size * (air ? 0.009 : 0.14), air ? 4 : 2,
+                    air ? 8 + 0.045 * distance : 0.6 + 0.018 * distance);
+            });
+        return original with { Destinations = capacity, Links = Complete(original.Links, item => (item.FromRegionId, item.ToRegionId), estimated) };
+    }
+
+    private IEnumerable<(string From, string To)> AirRoutes() => TwoWay(_nations.SelectMany(nation =>
+        Nearest(nation, _nations, other => other.Hub, 2).Select(other => (nation.Hub.Id, other.Hub.Id))));
+
+    private ImmutableArray<EnergyLink> EnergyRoutes()
+    {
+        var exported = _world.EnergyLinks.ToLookup(link => link.FromRegionId, StringComparer.Ordinal);
+        var destinations = _nations.Where(nation => nation.Port is { } port &&
+            port.EnergyProduction < port.EssentialEnergy + port.IndustrialEnergy).ToArray();
+        var modeled = new List<EnergyLink>();
+        foreach (var nation in _nations)
+        {
+            if (nation.Port is not { } origin) continue;
+            var surplus = origin.EnergyProduction - origin.EssentialEnergy - origin.IndustrialEnergy -
+                exported[origin.Id].Sum(link => link.MonthlyUnits);
+            if (surplus <= 0.02) continue;
+            var recipient = Nearest(nation, destinations, other => other.Port!, 1, origin).FirstOrDefault()?.Port;
+            if (recipient is null) continue;
+            var deficit = recipient.EssentialEnergy + recipient.IndustrialEnergy - recipient.EnergyProduction;
+            modeled.Add(new(origin.Id, recipient.Id, Math.Min(surplus * 0.08, deficit * 0.12)));
+        }
+        return Complete(_world.EnergyLinks, item => (item.FromRegionId, item.ToRegionId), modeled);
+    }
+
+    private CivilTransportDefinition Transport(TourismDefinition tourism, ImmutableArray<EnergyLink> energyLinks,
+        out (string From, string To)[] portRoutes)
+    {
+        var original = _world.CivilTransport ?? new([], [], null);
+        var airport = original.Terminals.Where(item => item.Mode == "airport")
+            .GroupBy(item => item.RegionId).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+        var port = original.Terminals.Where(item => item.Mode == "port")
+            .GroupBy(item => item.RegionId).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+        var coastalRegions = (_world.Security?.FormationNetwork?.Ports ?? []).ToHashSet(StringComparer.Ordinal);
+        foreach (var nation in _nations)
+        {
+            var hub = nation.Hub;
+            airport.TryAdd(hub.Id, new("estimated-air-" + hub.Id, hub.Name + " air terminal", "airport", hub.Id,
+                hub.Longitude, hub.Latitude, new(Count(hub.Population * 0.032), 0, 0), Estimated: true));
+            if (nation.Port is not { } coast) continue;
+            if (port.TryGetValue(coast.Id, out var existing))
+                port[coast.Id] = existing with
+                {
+                    MonthlyCapacity = existing.MonthlyCapacity with
+                    { Food = Math.Max(existing.MonthlyCapacity.Food, coast.Population / 40_000d) }
+                };
+            else port.Add(coast.Id, new("estimated-port-" + coast.Id, coast.Name + " freight terminal", "port", coast.Id,
+                coast.Longitude, coast.Latitude, new(0, 0, Math.Max(0.02, coast.Population / 40_000d)), Estimated: true));
+        }
+        var coasts = _nations.Where(nation => nation.Port is not null).ToArray();
+        var foodPilots = (_world.FoodMarket?.Regions ?? []).Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
+        portRoutes = [.. TwoWay(coasts.SelectMany(nation =>
+            Nearest(nation, coasts, other => other.Port!, 1, nation.Port).Select(other => (nation.Port!.Id, other.Port!.Id))))
+            .Where(route => !foodPilots.Contains(route.From) && !foodPilots.Contains(route.To))];
+        var boundEnergyRoutes = original.Connections.Where(item => item.Traffic == "energy")
+            .Select(item => (From: original.Terminals.First(terminal => terminal.Id == item.FromTerminalId).RegionId,
+                To: original.Terminals.First(terminal => terminal.Id == item.ToTerminalId).RegionId)).ToHashSet();
+        var energyRoutes = energyLinks.Where(link => coastalRegions.Contains(link.FromRegionId) &&
+            coastalRegions.Contains(link.ToRegionId) && !boundEnergyRoutes.Contains((link.FromRegionId, link.ToRegionId))).ToArray();
+        foreach (var group in energyRoutes.SelectMany(link => new[] { (Region: link.FromRegionId, link.MonthlyUnits),
+            (Region: link.ToRegionId, link.MonthlyUnits) }).GroupBy(item => item.Region))
+        {
+            var region = _regionById[group.Key];
+            var capacity = group.Sum(item => item.MonthlyUnits);
+            if (port.TryGetValue(region.Id, out var existing))
+                port[region.Id] = existing with
+                {
+                    MonthlyCapacity = existing.MonthlyCapacity with
+                    { Energy = Math.Max(existing.MonthlyCapacity.Energy, capacity) }
+                };
+            else port.Add(region.Id, new("estimated-port-" + region.Id, region.Name + " freight terminal", "port", region.Id,
+                region.Longitude, region.Latitude, new(0, capacity, 0), Estimated: true));
+        }
+        var connections = tourism.Links.Where(link => link.Mode == "air" &&
+                airport.ContainsKey(link.FromRegionId) && airport.ContainsKey(link.ToRegionId))
+            .Select(link => new TerminalConnection("passengers", airport[link.FromRegionId].Id, airport[link.ToRegionId].Id))
+            .Concat(portRoutes.Select(link => new TerminalConnection("food", port[link.From].Id, port[link.To].Id)))
+            .Concat(energyRoutes.Select(link => new TerminalConnection("energy", port[link.FromRegionId].Id, port[link.ToRegionId].Id)));
+        var terminals = airport.Values.Concat(port.Values).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        return original with
+        {
+            Terminals = Complete([.. original.Terminals.Select(item => terminals.GetValueOrDefault(item.Id, item))], item => item.Id, terminals.Values),
+            Connections = Complete(original.Connections, item => (item.Traffic, item.FromTerminalId, item.ToTerminalId), connections)
+        };
+    }
+
+    private MigrationDefinition Migration(IEnumerable<(string From, string To)> routes)
+    {
+        var original = _world.Migration ?? new([], []);
+        var regions = Complete(original.Regions, item => item.RegionId, _regions.Select(region =>
+            new MigrationRegion(region.Id, region.Population + Math.Max(1, region.Population / 40), 0.00055)));
+        var links = routes.Select(route =>
+        {
+            var scale = Math.Min(_regionById[route.From].Population, _regionById[route.To].Population);
+            var capacity = Count(scale * 0.00032);
+            return new MigrationRoute("estimated-" + route.From + "-to-" + route.To, route.From, route.To, capacity, capacity / 8);
+        });
+        return original with { Regions = regions, Routes = Complete(original.Routes, item => (item.FromRegionId, item.ToRegionId), links) };
+    }
+
+    private PublicServicesDefinition Services()
+    {
+        var original = _world.PublicServices ?? new(9, [], [], null, null);
+        var prior = original.Regions.ToDictionary(item => item.RegionId, StringComparer.Ordinal);
+        var regions = _regions.Select(region =>
+        {
+            var known = prior.GetValueOrDefault(region.Id);
+            var opening = region.Opening ?? _owners[region.Id].Country.Opening ?? OpeningStatistics.Default;
+            return new RegionalServiceDefinition(region.Id, known?.Education ?? Capacity(region.Population * 0.014,
+                opening.EducationCoverage, 18, 0.13), known?.Healthcare ?? Capacity(region.Population * 0.013, opening.HealthCoverage, 10, 0.1));
+        }).ToImmutableArray();
+        var pilots = original.HealthcareLinks.SelectMany(item => new[] { item.ResidenceRegionId, item.ProviderRegionId })
+            .ToHashSet(StringComparer.Ordinal);
+        var referrals = _nations.SelectMany(nation =>
+        {
+            var provider = nation.Country.Regions.Where(region => !pilots.Contains(region.Id)).MaxBy(region => region.Population);
+            return provider is null ? [] : nation.Country.Regions.Where(region => region != provider && !pilots.Contains(region.Id))
+                .Select(region => new HealthcareLink(region.Id, provider.Id, Count(region.Population * 0.0018),
+                    Math.Clamp(Count(Distance(region, provider) * 0.9), 15, 1_440)));
+        });
+        return original with
+        {
+            Regions = regions,
+            HealthcareLinks = Complete(original.HealthcareLinks, item => (item.ResidenceRegionId, item.ProviderRegionId), referrals)
+        };
+
+        static ServiceCapacityDefinition Capacity(double need, double coverage, int unitsPerStaff, double budget)
+        {
+            var demand = Count(need);
+            var funded = Count(demand * Math.Clamp(coverage, 0.15, 1));
+            return new(demand, funded, Count(demand * 1.18), (double)funded / unitsPerStaff, unitsPerStaff, budget);
+        }
+    }
+
+    private PublicInvestmentDefinition Investment(PublicServicesDefinition services, CivilTransportDefinition transport)
+    {
+        var original = _world.PublicInvestment ?? new(0.05, 1.5, []);
+        var service = services.Regions.ToDictionary(item => item.RegionId, StringComparer.Ordinal);
+        var connected = transport.Connections.Where(item => item.Traffic == "passengers")
+            .SelectMany(item => new[] { item.FromTerminalId, item.ToTerminalId }).ToHashSet(StringComparer.Ordinal);
+        var airports = transport.Terminals.Where(item => connected.Contains(item.Id)).ToLookup(item => _owners[item.RegionId].Id);
+        var freight = transport.Terminals.Where(item => item.Mode == "port").ToLookup(item => _owners[item.RegionId].Id);
+        var projects = _nations.SelectMany(nation =>
+        {
+            var hub = nation.Hub;
+            var configured = service[hub.Id];
+            var inputCost = Math.Max(0.035, nation.MonthlyOutput / nation.Currency.UnitsPerDollar * 0.0012);
+            var targets = new List<PublicProjectDefinition>
+            {
+                new("estimated-school-" + hub.Id, hub.Name + " school capacity", hub.Id, PublicCapacityKind.Education,
+                    Count(configured.Education!.PhysicalUnits * 0.12), inputCost, 8, inputCost / 30),
+                new("estimated-hospital-" + hub.Id, hub.Name + " hospital capacity", hub.Id, PublicCapacityKind.Healthcare,
+                    Count(configured.Healthcare!.PhysicalUnits * 0.12), inputCost * 1.8, 12, inputCost / 18)
+            };
+            if (airports[nation.Id].MaxBy(item => item.MonthlyCapacity.Passengers) is { } airport)
+                targets.Add(new("estimated-capacity-" + airport.Id, airport.Name + " expansion", airport.Id, PublicCapacityKind.Passengers,
+                    Count(airport.MonthlyCapacity.Passengers * 0.12), inputCost * 2, 14, inputCost / 30));
+            if (freight[nation.Id].Where(item => item.MonthlyCapacity.Food > 0).MaxBy(item => item.MonthlyCapacity.Food) is { } port)
+                targets.Add(new("estimated-capacity-" + port.Id, port.Name + " freight expansion", port.Id, PublicCapacityKind.Food,
+                    Math.Max(0.01, port.MonthlyCapacity.Food * 0.12), inputCost * 2, 14, inputCost / 30));
+            return targets;
+        });
+        var maintenance = _nations.SelectMany(nation =>
+        {
+            var hub = nation.Hub.Id;
+            var cost = Math.Max(0.004, nation.MonthlyOutput / nation.Currency.UnitsPerDollar * 0.00006);
+            return new[] { new PublicMaintenanceDefinition(hub, PublicCapacityKind.Education, cost),
+                new PublicMaintenanceDefinition(hub, PublicCapacityKind.Healthcare, cost * 1.3) };
+        }).Concat(transport.Terminals.SelectMany(terminal => new[] { PublicCapacityKind.Passengers, PublicCapacityKind.Food, PublicCapacityKind.Energy }
+            .Where(kind => terminal.CapacityFor(kind) > 0)
+            .Select(kind => new PublicMaintenanceDefinition(terminal.Id, kind, Math.Max(0.004,
+                _owners[terminal.RegionId].MonthlyOutput / _owners[terminal.RegionId].Currency.UnitsPerDollar * 0.00002)))));
+        return original with
+        {
+            Projects = Complete(original.Projects, item => (item.TargetId, item.Kind), projects),
+            Maintenance = Complete(original.Maintenance ?? [], item => (item.TargetId, item.Kind), maintenance)
+        };
+    }
+
+    private static ImmutableArray<T> Complete<T, TKey>(ImmutableArray<T> existing, Func<T, TKey> key, IEnumerable<T> estimates)
+        where TKey : notnull
+    {
+        var keys = existing.Select(key).ToHashSet();
+        return [.. existing, .. estimates.Where(item => keys.Add(key(item)))];
+    }
+
+    private static IEnumerable<(string From, string To)> TwoWay(IEnumerable<(string From, string To)> routes) =>
+        routes.SelectMany(route => new[] { route, (route.To, route.From) }).Distinct();
+
+    private static IEnumerable<Nation> Nearest(Nation nation, IEnumerable<Nation> candidates, Func<Nation, RegionDefinition> select,
+        int count, RegionDefinition? origin = null) =>
+        candidates.Where(other => nation != other).OrderBy(other => Distance(origin ?? nation.Hub, select(other)))
+            .ThenBy(other => other.Id, StringComparer.Ordinal).Take(count);
+
+    private static double Distance(RegionDefinition first, RegionDefinition second)
+    {
+        var latitude = (first.Latitude - second.Latitude) * Math.PI / 180;
+        var longitude = (first.Longitude - second.Longitude) * Math.PI / 180;
+        var half = Math.Pow(Math.Sin(latitude / 2), 2) + Math.Cos(first.Latitude * Math.PI / 180) *
+            Math.Cos(second.Latitude * Math.PI / 180) * Math.Pow(Math.Sin(longitude / 2), 2);
+        return 12_742 * Math.Asin(Math.Sqrt(Math.Clamp(half, 0, 1)));
+    }
+
+    private static int Count(double value) => (int)Math.Clamp(Math.Round(value), 1, int.MaxValue);
+    private static int HarvestMonth(double latitude) => latitude < -12 ? 2 : latitude > 18 ? 8 : 10;
+}

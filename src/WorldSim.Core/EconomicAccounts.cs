@@ -11,9 +11,10 @@ public sealed record SectorAccounts(
 
 public sealed record ProductionAccounts(
     SectorAccounts Industry, SectorAccounts Services,
-    double Agriculture, double Energy, double PublicServices, double ProductTaxes, double Defense = 0)
+    double Agriculture, double Energy, double PublicServices, double ProductTaxes, double Defense = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double FoodDistribution = 0)
 {
-    public double Gdp => Industry.ValueAdded + Services.ValueAdded + Agriculture + Energy + PublicServices + ProductTaxes + Defense;
+    public double Gdp => Industry.ValueAdded + Services.ValueAdded + Agriculture + Energy + PublicServices + ProductTaxes + Defense + FoodDistribution;
 }
 
 public sealed record ExpenditureAccounts(
@@ -36,7 +37,8 @@ public sealed record MonthlyAccounts(
     double RecoveringServicePersonnel = 0, double VeteranBenefits = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? EnergyHouseholdDemand = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PensionPayments = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PublicMaintenance = 0)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PublicMaintenance = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PayrollContributions = 0)
 {
     public double StatisticalDiscrepancy => Production.Gdp - Expenditure.Gdp;
     public double GdpDeflator => RealGdp > 0 ? 100 * Production.Gdp / RealGdp : 0;
@@ -50,7 +52,12 @@ public sealed record BudgetAccounts(
     double NewBorrowing, double PrincipalRepaid, double Cash, double BankEquityPurchase = 0,
     double PublicBankEquityCost = 0, double PublicInvestment = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] PensionAccounts? Pensions = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PublicMaintenance = 0)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PublicMaintenance = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PayrollContributions = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? DebtCoupon = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? NewBorrowingRate = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? BorrowingLimit = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PaymentArrears = 0)
 {
     public double PrimaryBalance => Revenue - PublicConsumption - Transfers - PublicInvestment;
     public double Balance => PrimaryBalance - Interest;
@@ -58,3 +65,4 @@ public sealed record BudgetAccounts(
 
 public sealed record PensionDefinition(string CountryId, double AnnualSpendingMillions, long OpeningBeneficiaries, string Source);
 public sealed record PensionAccounts(double Payments, long Beneficiaries);
+public sealed record FiscalBaseline(double PayrollContributionRate, double CivilPurchasesShare);

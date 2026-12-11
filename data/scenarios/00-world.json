@@ -9,6 +9,7 @@
   "historicalCatalog": "world-2000-profile.json",
   "electionCatalog": "competitive-calendars.json",
   "seasonalHouseholdEnergy": true,
+  "globalCalibration": true,
   "migration": {
     "regions": [
       { "regionId": "CZ-42", "housingCapacity": 814185, "monthlyDepartureShare": 0.000033 },

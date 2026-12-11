@@ -3,10 +3,11 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal sealed class TradeCaseCalendar(SecurityDefinition definition)
+internal sealed class TradeCaseCalendar(SecurityDefinition definition, bool allowModeledCases = false)
 {
     private readonly Dictionary<string, VotingBody> _bodies = (definition.VotingBodies ?? [])
-        .Where(body => definition.TradeCases?.Any(item => item.BodyId == body.Id) == true)
+        .Where(body => definition.TradeCases?.Any(item => item.BodyId == body.Id) == true ||
+            allowModeledCases && body.Id == ModeledTradeCase.Forum)
         .ToDictionary(item => item.Id, StringComparer.Ordinal);
 
     private readonly Dictionary<string, EnergySanction> _restrictions = (definition.Sanctions ?? [])
@@ -22,7 +23,7 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition)
             events.Add(new(RequestId(item.Id), "trade-request", item.AvailableOn, item.Complainant, null,
                 "Historical request for trade consultations", item.Title, null));
         }
-        foreach (var item in (definition.TradeCases ?? []).Where(item => item.Panel is not null))
+        foreach (var item in (definition.TradeCases ?? []).Concat(state.ModeledTradeCases ?? []).Where(item => item.Panel is not null))
         {
             var progress = records.FirstOrDefault(record => record.CaseId == item.Id);
             if (progress?.PanelRequestedOn is null || progress.Panel?.ClosedOn is not null) continue;
@@ -147,7 +148,13 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition)
             throw new InvalidOperationException("Trade consultations are unavailable.");
         if (world.Revision != order.ExpectedRevision)
             throw new InvalidOperationException("The world has changed. Review the current trade case.");
-        var input = (definition.TradeCases ?? []).FirstOrDefault(item => item.Id == order.CaseId);
+        var modeled = security.ModeledTradeCases ?? [];
+        var input = (definition.TradeCases ?? []).Concat(modeled).FirstOrDefault(item => item.Id == order.CaseId);
+        var openingModeledCase = input is null && allowModeledCases && command.Kind == "trade-request" &&
+            order.RespondentId is { } respondent && respondent != order.CountryId &&
+            world.Countries.Any(item => item.Id == respondent) && _bodies.ContainsKey(ModeledTradeCase.Forum) &&
+            ModeledTradeCase.Id(order.CountryId, respondent) == order.CaseId;
+        if (openingModeledCase) input = ModeledTradeCase.Open(order.CountryId, order.RespondentId!, world.Date);
         if (input is null || input.AvailableOn > world.Date ||
             (order.CountryId != input.Complainant && order.CountryId != input.Respondent))
             throw new InvalidOperationException("Choose a trade case involving this government.");
@@ -201,7 +208,11 @@ internal sealed class TradeCaseCalendar(SecurityDefinition definition)
         return world with
         {
             Revision = checked(world.Revision + 1),
-            Security = security with { TradeCases = stored is null ? records.Add(result) : records.Replace(stored, result) },
+            Security = security with
+            {
+                TradeCases = stored is null ? records.Add(result) : records.Replace(stored, result),
+                ModeledTradeCases = openingModeledCase ? modeled.Add(input) : security.ModeledTradeCases
+            },
             Events = [entry]
         };
     }

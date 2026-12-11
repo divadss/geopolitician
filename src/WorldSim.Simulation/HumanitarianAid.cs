@@ -18,7 +18,13 @@ internal sealed class HumanitarianAid(Scenario scenario, SecurityDefinition defi
     public SecurityState Pledge(SecurityState security, DateOnly date, ImmutableArray<WorldEvent>.Builder? events = null)
     {
         var offers = security.FoodAid ?? [];
-        foreach (var offer in _offers.Values.Where(item => item.PledgedOn == date).OrderBy(item => item.Id, StringComparer.Ordinal))
+        var active = security.Disputes.Where(item => item.WarSince <= date && item.PeaceOn is null &&
+            item.Battles.Any(battle => battle.ClosedOn is null && battle.CeasefireUntil is null && !battle.Suspended))
+            .Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+        var recorded = offers.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
+        foreach (var offer in _offers.Values.Where(item => item.ActiveDisputeId is { } dispute
+            ? active.Contains(dispute) && item.PledgedOn <= date && date <= item.FinalDeliveryMonth && !recorded.Contains(item.Id)
+            : item.PledgedOn == date).OrderBy(item => item.Id, StringComparer.Ordinal))
         {
             if (offer.ProposalId is { } requirement &&
                 security.InternationalDecisions?.Any(item => item.ProposalId == requirement && item.Adopted) != true) continue;
@@ -64,15 +70,16 @@ internal sealed class HumanitarianAid(Scenario scenario, SecurityDefinition defi
                 Received = allocations[to].Received + amount,
                 ReceivedValueUsd = allocations[to].ReceivedValueUsd + value
             };
-            Publish(offer, reportDate, "aid_delivered", "Food aid delivered", FormattableString.Invariant($"{amount:N2} food units received; {offer.Purpose}"), events);
+            Publish(offer, reportDate, "aid_delivered", "Food aid delivered", FormattableString.Invariant($"{amount:N2} food units received; {offer.Purpose}"),
+                events, program.PledgedOn);
             return program with { Deliveries = program.Deliveries.Add(new(month, reportDate, amount)) };
         }).ToImmutableArray();
         return (security with { FoodAid = updated }, allocations);
     }
 
     private void Publish(FoodAidOffer offer, DateOnly date, string type, string title, string reason,
-        ImmutableArray<WorldEvent>.Builder events) => events.Add(new(
+        ImmutableArray<WorldEvent>.Builder events, DateOnly? pledgedOn = null) => events.Add(new(
         FormattableString.Invariant($"{date:yyyy-MM-dd}-{type}-{offer.Id}"), type, date, _countries[offer.ToRegion], offer.ToRegion, title, reason,
-        type == "aid_delivered" && offer.PledgedOn != scenario.Start
-            ? FormattableString.Invariant($"{offer.PledgedOn:yyyy-MM-dd}-aid_pledged-{offer.Id}") : null));
+        pledgedOn is { } pledged && pledged != scenario.Start
+            ? FormattableString.Invariant($"{pledged:yyyy-MM-dd}-aid_pledged-{offer.Id}") : null));
 }

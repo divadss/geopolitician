@@ -134,7 +134,7 @@ public sealed record ServiceAccounts(ServiceDefinition Plan, double? Approved, d
 public sealed record DisputeDefinition(string Id, string Name, string SideA, string SideB, string ObjectiveA, string ObjectiveB,
     double AttitudeA, double AttitudeB, DateOnly? WarSince, ImmutableArray<FrontDefinition> Fronts, string? OpeningSource = null,
     bool OngoingAtOpening = false, ImmutableArray<ConflictRenewal>? Renewals = null,
-    DomesticConflictParty? DomesticOpposition = null);
+    DomesticConflictParty? DomesticOpposition = null, bool Modeled = false);
 
 public sealed record DomesticConflictParty(string Id, string Name, double PublicSupport, double Readiness, string Source);
 
@@ -216,18 +216,31 @@ public sealed record ConflictImpactState(string RegionId, double WeightedDays, I
 public enum StrategicIncidentKind { Bombardment, NuclearUse }
 
 public sealed record StrategicIncident(string Id, DateOnly On, string DisputeId, string CountryId, string RegionId,
-    StrategicIncidentKind Kind, string? ReserveRegionId = null);
+    StrategicIncidentKind Kind, string? ReserveRegionId = null, IntercontinentalFlight? Flight = null);
+
+public sealed record IntercontinentalFlight(int TechPower, ImmutableArray<string>? OverflightRegions = null);
 
 public sealed record NuclearReserve(string CountryId, string RegionId, int GameUnits);
 
-public sealed record RegionalAirDefense(string CountryId, string RegionId, int Systems, int Level);
+public sealed record RegionalAirDefense(string CountryId, string RegionId, int Systems, int Level,
+    int MissileDefenseSystems = 0, int MissileDefenseLevel = 0);
 
-public sealed record AirRaidOutcome(int Committed, int Intercepted, int DefenseLevel)
+public sealed record AirRaidOutcome(int Committed, int Intercepted, int DefenseLevel,
+    ImmutableArray<InterceptionEngagement>? Engagements = null)
 {
     public int Reached => Committed - Intercepted;
 }
 
-public sealed record StrategicIncidentRecord(StrategicIncident Incident, string EventId, AirRaidOutcome? AirRaid = null);
+public sealed record StrategicIncidentRecord(StrategicIncident Incident, string EventId, AirRaidOutcome? AirRaid = null,
+    AirRaidOutcome? MissileFlight = null);
+
+[JsonConverter(typeof(JsonStringEnumConverter<InterceptionSource>))]
+public enum InterceptionSource { AirDefense, Fighters, MissileDefense }
+
+public sealed record InterceptionEngagement(string RegionId, InterceptionSource Source, int DefenseTechPower, int TargetTechPower,
+    double Chance, int Attempts, int ShotDown);
+
+public sealed record AircraftLoss(DateOnly On, string RegionId, EquipmentType Type, int TechPower, string? Model, bool Purchased, int Count);
 
 public sealed record SecurityState(ImmutableArray<DefenseState> Defense, ImmutableArray<DisputeState> Disputes,
     [property: JsonIgnore] ImmutableArray<BattleDay> BattleUpdates = default,
@@ -242,7 +255,9 @@ public sealed record SecurityState(ImmutableArray<DefenseState> Defense, Immutab
     ImmutableArray<TerritorialOffer>? TerritorialOffers = null, ImmutableArray<TradeCaseState>? TradeCases = null,
     ImmutableArray<TradeImpact>? TradeImpacts = null, ImmutableArray<CeasefireOffer>? CeasefireOffers = null,
     ImmutableArray<ServiceRecoveryCohort>? ServiceRecovery = null, ImmutableArray<VeteranBenefitCohort>? VeteranBenefits = null,
-    ImmutableDictionary<string, long>? ServiceDeathsByResidence = null, ConflictTransportState? Transport = null);
+    ImmutableDictionary<string, long>? ServiceDeathsByResidence = null, ConflictTransportState? Transport = null,
+    ImmutableArray<TradeCaseDefinition>? ModeledTradeCases = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<EnergyExportCut>? EnergyExportCuts = null);
 
 public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
     double Readiness, int ActiveDaysThisMonth = 0, double? LastMonthlySpending = null, DateOnly? SettledMonth = null,
@@ -252,7 +267,8 @@ public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? R
     DefenseAuthorization? BudgetAuthority = null, ImmutableArray<DefenseLedgerMonth>? BudgetHistory = null,
     double? SpendingYearAgo = null, double? StandingPayroll = null, double LastVeteranBenefits = 0,
     DefenseCapacity? Capacity = null, MilitaryGovernanceState? Governance = null, DeploymentSupply? DeploymentSupply = null,
-    ImmutableArray<EquipmentPurchase>? EquipmentPurchases = null, double EquipmentSpending = 0);
+    ImmutableArray<EquipmentPurchase>? EquipmentPurchases = null, double EquipmentSpending = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<AircraftLoss>? AircraftLosses = null);
 
 public sealed record ReserveCohort(DateOnly CalledOn, int Personnel);
 

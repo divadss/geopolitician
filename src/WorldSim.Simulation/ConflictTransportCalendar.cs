@@ -14,6 +14,8 @@ internal sealed class ConflictTransportCalendar(Scenario scenario, ImmutableArra
     {
         var old = (state.Transport?.Actions ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var exposure = (state.Transport?.Exposure ?? []).ToDictionary(item => item.TerminalId, StringComparer.Ordinal);
+        var wars = state.Disputes.Where(item => item.WarSince <= date && item.PeaceOn is null)
+            .ToDictionary(item => item.Id, StringComparer.Ordinal);
         var actions = ImmutableArray.CreateBuilder<ConflictTransportAction>();
         var daily = new Dictionary<string, (double LostShare, string? CauseId)>(StringComparer.Ordinal);
         foreach (var rule in rules)
@@ -21,7 +23,9 @@ internal sealed class ConflictTransportCalendar(Scenario scenario, ImmutableArra
             if (rule.From > date) continue;
             var terminal = _terminals[rule.TerminalId];
             var previous = old.GetValueOrDefault(rule.Id);
-            var active = date < rule.Until && IsActive(state, rule, terminal.RegionId, countries, date, previous?.Active == true);
+            var active = date < rule.Until && wars.TryGetValue(rule.DisputeId, out var dispute) &&
+                IsActive(state, dispute, rule, terminal.RegionId, countries, date, previous?.Active == true);
+            if (rule.ScenarioTemplate && !active && previous is null) continue;
             var action = previous ?? new(rule.Id, false, rule.From, null);
             if (active != action.Active || active && action.CauseId is null && events is not null)
             {
@@ -63,14 +67,14 @@ internal sealed class ConflictTransportCalendar(Scenario scenario, ImmutableArra
             .ToDictionary(group => group.Key, group => group.Max(item => item.LostShare), StringComparer.Ordinal);
     }
 
-    private bool IsActive(SecurityState state, ConflictTransportRestriction rule, string region,
+    private bool IsActive(SecurityState state, DisputeState dispute, ConflictTransportRestriction rule, string region,
         IReadOnlyDictionary<string, CountryState> countries, DateOnly date, bool alreadyActive)
     {
-        var dispute = state.Disputes.FirstOrDefault(item => item.Id == rule.DisputeId);
-        if (dispute is not { WarSince: { } since, PeaceOn: null } || since > date) return false;
         var affected = dispute.Battles.Any(battle => battle.OpenedOn <= date && battle.ClosedOn is null &&
             battle.CeasefireUntil is null && (rule.IssuerCountryId is not null || !battle.Suspended && battle.RegionId == region));
         if (!affected || rule.IssuerCountryId is not { } issuer) return affected;
+        if (rule.ScenarioTemplate && !alreadyActive && !dispute.Battles.Any(battle => !battle.Suspended && battle.ActiveDays >= 7))
+            return false;
         var sovereign = state.Administration?.FirstOrDefault(item => item.RegionId == region)?.Sovereign ?? _owners[region];
         if (sovereign != (issuer == dispute.SideA ? dispute.SideB : dispute.SideA)) return false;
         var force = state.Defense.FirstOrDefault(item => item.CountryId == issuer);

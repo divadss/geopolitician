@@ -42,7 +42,7 @@ internal static class EquipmentContest
         return rows.Count == 0 ? null : rows;
 
         ILookup<EquipmentCategory, Contribution> Inventory(IReadOnlyList<BattleParticipation> participants) =>
-            participants.SelectMany(member => EquipmentRoster.DetailedAt(rules, member.CountryId, date)
+            participants.SelectMany(member => EquipmentRoster.DetailedAt(rules, member.CountryId, date, forces.GetValueOrDefault(member.CountryId))
                     .Concat(EquipmentRoster.PurchasesAt(forces.GetValueOrDefault(member.CountryId), date))
                     .Where(item => item.Count is not null &&
                         (includesNavalEquipment || !EquipmentRoster.UsesFleetRegister(item.Category))),

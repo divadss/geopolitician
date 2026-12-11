@@ -45,7 +45,7 @@ internal sealed class PublicServiceModel
 
     public PublicServiceSettlement Close(WorldState world, DateOnly month, bool staffingShockEnabled, bool connectionShockEnabled,
         IReadOnlyDictionary<string, ConflictPressure>? conflict = null, IReadOnlyDictionary<string, long>? presence = null,
-        PublicInvestmentModel.Month? investment = null)
+        PublicInvestmentModel.Month? investment = null, double[]? fiscalFunding = null)
     {
         var date = month.AddMonths(1);
         var staffing = staffingShockEnabled && _definition.SchoolStaffShortage?.Month == month ? _definition.SchoolStaffShortage : null;
@@ -62,7 +62,8 @@ internal sealed class PublicServiceModel
         {
             var previous = world.Regions[index];
             var present = 1 + (double)(presence?.GetValueOrDefault(settings.RegionId) ?? 0) / _regions[index].Population;
-            var appropriation = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, previous.PriceIndex);
+            var appropriation = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, previous.PriceIndex) *
+                (fiscalFunding?[index] ?? 1);
             schools[index] = previous.PublicServices?.Education;
             if (settings.Education is { } education && month.Month == _definition.AdmissionMonth)
             {

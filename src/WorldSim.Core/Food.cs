@@ -12,7 +12,7 @@ public sealed record SeasonalHarvestShortfall(string CountryId, DateOnly Month, 
 }
 
 public sealed record FoodMarketDefinition(double ReferencePriceUsd, ImmutableArray<StapleRegion> Regions,
-    ImmutableArray<FoodLink> Links, HarvestShortfall? Shortfall);
+    ImmutableArray<FoodLink> Links, HarvestShortfall? Shortfall, bool LocalPrices = false);
 
 public sealed record HarvestWeatherDefinition(int Seed, ImmutableArray<HarvestWeatherArea> Areas);
 public sealed record HarvestWeatherArea(string Id, string Name, ImmutableArray<string> RegionIds);

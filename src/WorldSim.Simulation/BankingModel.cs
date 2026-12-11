@@ -11,7 +11,7 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
         definition.OpeningPortfolioRate, definition.ReferenceDepositRate);
 
     public BankingMonth Prepare(BankingState state, DateOnly month, double policyRate, double privateSurplus,
-        double proportionOfOutputLost, double? openingTreasuryCash)
+        double proportionOfOutputLost, double? openingTreasuryCash, double? sovereignBorrowingLimit = null)
     {
         var old = state.Balance;
         var shock = (definition.Shocks ?? []).FirstOrDefault(item => item.Month == month);
@@ -47,7 +47,7 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
             Equity = old.Equity + interestPaid - depositInterest - writtenOff - saleLoss
         };
         var intervention = BankInterventions.Apply(definition, settled, month, openingTreasuryCash,
-            policyRate, requested - paidWithdrawals, state.Facility);
+            policyRate, requested - paidWithdrawals, state.Facility, sovereignBorrowingLimit);
         settled = intervention.Balance;
         paidWithdrawals += intervention.WithdrawalsPaid;
         var capitalRoom = settled.Equity / definition.MinimumCapitalRatio - settled.Assets;

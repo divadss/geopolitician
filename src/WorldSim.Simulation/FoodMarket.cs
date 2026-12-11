@@ -3,7 +3,7 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 internal readonly record struct FoodSupply(double Demand, double Harvest, double Imports, double Exports,
-    double UnitPriceUsd, double ReferencePriceUsd, bool ExposedToShortfall);
+    double UnitPriceUsd, double TradePriceUsd, double ReferencePriceUsd, bool ExposedToShortfall);
 
 internal sealed record FoodSettlement(FoodSupply?[] Supplies, FoodMarketState Market);
 
@@ -79,8 +79,19 @@ internal sealed class FoodMarket
         var supplies = new FoodSupply?[count];
         foreach (var (index, profile) in _profiles)
         {
+            var localPrice = price;
+            if (_definition.LocalPrices)
+            {
+                var assistance = aid?[index] ?? default;
+                var remaining = world.Regions[index].FoodStock + harvests[index] + imports[index] - exports[index] +
+                    assistance.Received - assistance.Sent - profile.MonthlyDemand;
+                var lowStock = Math.Clamp(1 - remaining / profile.MonthlyDemand, 0, 1);
+                var unmetShare = Math.Clamp(needs[index] / profile.MonthlyDemand, 0, 1);
+                var importShare = Math.Clamp(imports[index] / profile.MonthlyDemand, 0, 1);
+                localPrice *= 1 + 0.10 * lowStock + 0.65 * unmetShare + 0.06 * importShare;
+            }
             supplies[index] = new(profile.MonthlyDemand, harvests[index], imports[index], exports[index],
-                price, _definition.ReferencePriceUsd,
+                localPrice, price, _definition.ReferencePriceUsd,
                 normalImports is not null && normalImports[index] - imports[index] > CapacityAllocator.QuantityTolerance);
         }
         var shipments = _definition.Links.Select((link, index) =>

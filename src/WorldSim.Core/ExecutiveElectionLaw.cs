@@ -5,7 +5,7 @@ public sealed record ExecutiveElectionLaw(string Office, int TermYears, int Maxi
     DayOfWeek PollingWeekday, int PollingWeek, ExecutiveOfficeholder OpeningOfficeholder,
     string LawSource, string PollingSource, string ElectionSource, string OfficeholderSource, int PollingStartDay = 1,
     bool ProjectByAnniversary = false, bool LifetimeLimit = false, IReadOnlyList<ExecutiveElectionAmendment>? Amendments = null,
-    int? RunoffDelayDays = null)
+    int? RunoffDelayDays = null, bool Estimated = false)
 {
     public ExecutiveElectionRules RulesFor(DateOnly knownOn, DateOnly election)
     {

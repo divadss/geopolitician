@@ -11,7 +11,8 @@ internal static class BankInterventions
     }
 
     internal static BankInterventionResult Apply(BankingDefinition definition, BankingBalance balance, DateOnly month,
-        double? openingTreasuryCash, double policyRate, double unpaidWithdrawals, BankFacilityState? previous)
+        double? openingTreasuryCash, double policyRate, double unpaidWithdrawals, BankFacilityState? previous,
+        double? sovereignBorrowingLimit = null)
     {
         var facility = definition.LiquidityFacility;
         var accrued = facility is null ? 0 : balance.CentralBankBorrowing *
@@ -24,13 +25,19 @@ internal static class BankInterventions
 
         var authorization = openingTreasuryCash.HasValue
             ? (definition.Recapitalizations ?? []).FirstOrDefault(item => item.Month == month) : null;
+        if (authorization is null && definition.AutomaticCapitalSupport && openingTreasuryCash > 0 &&
+            balance.CapitalRatio < definition.MinimumCapitalRatio)
+        {
+            authorization = new(month, Math.Min(0.5, definition.MinimumCapitalRatio * 1.15),
+                openingTreasuryCash.Value * 0.15, 0);
+        }
         double cash = 0, debt = 0;
         if (authorization is not null)
         {
             var target = authorization.TargetCapitalRatio;
             var needed = Math.Max(0, (balance.Assets * target - balance.Equity) / (1 - target));
             cash = Math.Min(needed, Math.Min(Math.Max(0, openingTreasuryCash.GetValueOrDefault()), authorization.CashLimit));
-            debt = Math.Min(needed - cash, authorization.DebtLimit);
+            debt = Math.Min(needed - cash, Math.Min(authorization.DebtLimit, sovereignBorrowingLimit ?? authorization.DebtLimit));
             balance = balance with { LiquidAssets = balance.LiquidAssets + cash + debt, Equity = balance.Equity + cash + debt };
         }
 

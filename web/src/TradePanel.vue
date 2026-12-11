@@ -9,6 +9,7 @@ const props = defineProps<{
 const emit = defineEmits<{ updated: []; country: [id: string, name: string] }>()
 const pending = ref(false)
 const error = ref('')
+const respondent = ref('')
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 2 })
 const dollars = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 4 })
 const labels: Record<TradeAction, string> = {
@@ -22,7 +23,7 @@ const labels: Record<TradeAction, string> = {
   'trade-review': 'Request a compliance review',
 }
 
-async function submit(kind: TradeAction, caseId: string) {
+async function submit(kind: TradeAction, caseId: string, respondentId?: string) {
   if (pending.value || !props.editable) return
   pending.value = true
   error.value = ''
@@ -31,9 +32,10 @@ async function submit(kind: TradeAction, caseId: string) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: crypto.randomUUID(), kind, trade: {
-        countryId: props.countryId, caseId, expectedRevision: props.revision,
+        countryId: props.countryId, caseId, expectedRevision: props.revision, respondentId,
       } }),
     })
+    if (respondentId) respondent.value = ''
     emit('updated')
   } catch (reason) {
     error.value = reason instanceof Error ? reason.message : String(reason)
@@ -54,6 +56,19 @@ async function submit(kind: TradeAction, caseId: string) {
         <dd v-if="forum.source"><a :href="forum.source" target="_blank" rel="noopener noreferrer">Membership source</a></dd>
       </div>
     </dl>
+    <form
+      v-if="editable && docket.consultationPartners?.length"
+      @submit.prevent="submit('trade-request', 'modeled-wto-' + countryId + '-' + respondent, respondent)"
+    >
+      <label>
+        Consultation partner
+        <select v-model="respondent" required>
+          <option value="" disabled>Choose a WTO member</option>
+          <option v-for="partner in docket.consultationPartners" :key="partner.id" :value="partner.id">{{ partner.name }}</option>
+        </select>
+      </label>
+      <button type="submit" :disabled="pending || !respondent">Open consultations</button>
+    </form>
     <section v-for="item in docket.cases" :key="item.id" class="security-relation" :aria-label="item.title">
       <h4>{{ item.title }}</h4>
       <p>{{ item.complainantName }} (complainant) · {{ item.respondentName }} (respondent)</p>

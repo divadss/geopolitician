@@ -93,7 +93,10 @@ internal static class AssemblyCalendar
             var majority = seats.Values.Sum() / 2 + 1;
             var historical = profile.Results.GetValueOrDefault(poll.Year);
             var confidence = HistoricalConfidence(assembly, historical, available[0], majority);
-            var cabinet = confidence is not null ? historical!.Cabinet!.ToArray() :
+            var modeled = historical?.Cabinet is null && confidence is null && definition.ModeledPolitics
+                ? ModeledConfidence(profile, assembly, available, majority) : null;
+            confidence ??= modeled;
+            var cabinet = modeled is not null ? [available[0]] : confidence is not null ? historical!.Cabinet!.ToArray() :
                 FormCabinet(profile, assembly, available, majority, historical?.Confidence is null ? historical?.Cabinet : null);
             var delay = cabinet.Length == 1 && seats[cabinet[0]] >= majority ? 1 : 14;
             var takesOffice = historical is { Appointed: { } appointed, Cabinet: { } previousCabinet } &&
@@ -215,6 +218,19 @@ internal static class AssemblyCalendar
         var cabinetSeats = cabinet.Sum(id => assembly.Seats[id]);
         return cabinetSeats < majority && cabinetSeats + agreement.Parties.Sum(id => assembly.Seats[id]) >= majority
             ? agreement : null;
+    }
+
+    private static ConfidenceAgreement? ModeledConfidence(AssemblyDefinition profile, AssemblyState assembly,
+        string[] parties, int majority)
+    {
+        var lead = parties[0];
+        var seats = assembly.Seats[lead];
+        if (seats >= majority || seats < majority * 0.8) return null;
+        var platform = PartyPlatform.ForParty(profile.Parties[lead], assembly.Election);
+        var partner = parties.Skip(1).Where(party => seats + assembly.Seats[party] >= majority)
+            .Select(party => (Id: party, Distance: platform.DistanceFrom(PartyPlatform.ForParty(profile.Parties[party], assembly.Election))))
+            .Where(item => item.Distance is >= 12 and <= 36).OrderBy(item => item.Distance).FirstOrDefault();
+        return partner.Id is null ? null : new([partner.Id], "Scenario estimate of parliamentary support");
     }
 
     private static string[] FormCabinet(AssemblyDefinition profile, AssemblyState assembly, string[] ranked, int majority,

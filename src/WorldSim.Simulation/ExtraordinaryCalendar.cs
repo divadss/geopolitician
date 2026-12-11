@@ -5,6 +5,42 @@ namespace WorldSim.Simulation;
 
 internal static class ExtraordinaryCalendar
 {
+    public static bool NeedsModelReview(CountryState state, CountryDefinition definition, DateOnly date) =>
+        definition.ModeledPolitics && date.Day == 1 && definition.ElectionLaw is { FormsGovernment: true } &&
+        state.GovernmentSupport < 25 && state.ElectionCycle is { EarlyElectionCalledOn: null, RerunOrderedOn: null } &&
+        state.Assembly is { Cabinet.Count: > 0, Caretaker: false, Pending: null, Provisional: false } &&
+        state.NextElection.DayNumber - date.DayNumber > 95 && !IsDue(definition.Assembly, date);
+
+    public static CountryState ModelReview(CountryState state, CountryDefinition definition, DateOnly date,
+        ImmutableArray<WorldEvent>.Builder? events)
+    {
+        var assembly = state.Assembly!;
+        var majority = assembly.Seats.Values.Sum() / 2 + 1;
+        var backers = assembly.Cabinet!.Concat(assembly.Confidence?.Parties ?? []).Distinct(StringComparer.Ordinal);
+        var support = backers.Sum(id => assembly.Seats.GetValueOrDefault(id));
+        if (support >= majority) return state;
+
+        var hasMajorityAgainst = assembly.Seats.Values.Sum() - support >= majority;
+        if (!hasMajorityAgainst) return state;
+        var cause = Add(events, date, "government_lost_confidence", definition.Id, "Government loses confidence",
+            "The simulated parliamentary majority withdrew confidence during a review.", null);
+        var poll = date.AddDays(60);
+        Add(events, date, "early_election_called", definition.Id, "Early legislative election called",
+            FormattableString.Invariant($"The chamber set a poll for {poll:yyyy-MM-dd}."), cause);
+        return state with
+        {
+            NextElection = poll,
+            ElectionCycle = state.ElectionCycle! with { EarlyElectionCalledOn = date },
+            Assembly = assembly with
+            {
+                Confidence = null,
+                ConfidenceLostOn = date,
+                Pending = new(date.AddDays(7), [], new(null, "independent-caretaker", "Independent (technocratic)"),
+                    CauseId: cause, Caretaker: true)
+            }
+        };
+    }
+
     public static bool IsDue(AssemblyDefinition? assembly, DateOnly date)
     {
         if (assembly?.NoConfidenceMotions is { } motions)

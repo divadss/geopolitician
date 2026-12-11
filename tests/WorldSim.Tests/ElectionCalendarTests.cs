@@ -415,7 +415,8 @@ public sealed class ElectionCalendarTests
         Assert.All(scenario.Countries.Where(country => country.Regime is "Liberal democracy" or "Electoral democracy" or "Electoral autocracy"),
             country => Assert.NotNull(country.ElectionLaw));
         Assert.Equal(161, scenario.Countries.Count(country => country.ElectionLaw is not null));
-        Assert.Equal(24, scenario.Countries.Count(country => country.ExecutiveElectionLaw is not null));
+        Assert.Equal(24, scenario.Countries.Count(country => country.ExecutiveElectionLaw is { Estimated: false }));
+        Assert.Contains(scenario.Countries, country => country.ExecutiveElectionLaw is { Estimated: true });
         var canada = scenario.Countries.Single(country => country.Id == "CAN").ElectionLaw!;
         var india = scenario.Countries.Single(country => country.Id == "IND").ElectionLaw!;
         Assert.Same(canada.SharedSchedule, india.SharedSchedule);

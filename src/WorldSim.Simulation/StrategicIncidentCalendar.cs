@@ -3,17 +3,21 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal sealed class StrategicIncidentCalendar(SecurityDefinition definition)
+internal sealed class StrategicIncidentCalendar(Scenario scenario, SecurityDefinition definition)
 {
     private readonly ILookup<DateOnly, StrategicIncident> _schedule = (definition.StrategicIncidents ?? []).ToLookup(item => item.On);
     private readonly Dictionary<(string Country, string Region), int> _reserves = (definition.NuclearReserves ?? [])
         .ToDictionary(item => (item.CountryId, item.RegionId), item => item.GameUnits);
+    private readonly Dictionary<(string Country, string Region), RegionalAirDefense> _defenses = (definition.AirDefenses ?? [])
+        .ToDictionary(item => (item.CountryId, item.RegionId));
+    private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
 
     public SecurityState Advance(SecurityState state, DateOnly date, CrisisDiplomacy diplomacy, ImmutableArray<WorldEvent>.Builder events)
     {
         if (!_schedule.Contains(date)) return state;
         var records = (state.StrategicHistory ?? []).ToBuilder();
         var disputes = state.Disputes.ToBuilder();
+        var controllers = ArmyFormations.Controllers(state);
         foreach (var item in _schedule[date])
         {
             if (records.Any(row => row.Incident.Id == item.Id)) continue;
@@ -29,20 +33,37 @@ internal sealed class StrategicIncidentCalendar(SecurityDefinition definition)
             }
             else if (nuclear) continue;
 
-            var kind = nuclear ? "fictional_nuclear_use" : "fictional_bombardment";
-            var title = nuclear ? "Nuclear use" : "Bombardment";
+            var counterpart = dispute.SideA == item.CountryId ? dispute.SideB : dispute.SideA;
+            var flight = item.Flight is { } planned
+                ? InterceptionModel.Resolve(item.Id, [planned.TechPower], MissileLayers(item, planned, counterpart, controllers)).Outcome
+                : null;
+            var intercepted = flight is { Reached: 0 };
+            var kind = intercepted ? "intercontinental_missile_intercepted" : nuclear ? "fictional_nuclear_use" :
+                scenario.Map == "fiction" ? "fictional_bombardment" : "intercontinental_missile_impact";
+            var title = intercepted ? "Intercontinental missile intercepted" : nuclear ? "Nuclear use" :
+                flight is not null ? "Intercontinental missile reaches its target" : "Bombardment";
             var eventId = FormattableString.Invariant($"{date:yyyy-MM-dd}-{kind}-{item.Id}");
-            events.Add(new(eventId, kind, date, item.CountryId, item.RegionId, title,
-                "Civilian capacity falls and demand for care rises.", null));
-            records.Add(new(item, eventId));
-            if (nuclear)
+            var resultRegion = intercepted
+                ? flight!.Engagements!.Value.First(row => row.ShotDown > 0).RegionId : item.RegionId;
+            events.Add(new(eventId, kind, date, item.CountryId, resultRegion, title,
+                intercepted ? "The missile was shot down before reaching its target." : "Civilian capacity falls and demand for care rises.", null));
+            records.Add(new(item, eventId, MissileFlight: flight));
+            if (nuclear && !intercepted)
             {
                 disputes[disputes.IndexOf(dispute)] = diplomacy.ReactToNuclearIncident(dispute, item.CountryId, date);
-                var counterpart = dispute.SideA == item.CountryId ? dispute.SideB : dispute.SideA;
                 events.Add(new(eventId + "-diplomatic-response", "nuclear_diplomatic_response", date, counterpart, item.RegionId,
                     "Government condemns nuclear use", "Relations between the parties deteriorate and the crisis assessment is updated.", eventId));
             }
         }
         return state with { StrategicHistory = records.ToImmutable(), Disputes = disputes.ToImmutable() };
+    }
+
+    private IEnumerable<InterceptionLayer> MissileLayers(StrategicIncident incident, IntercontinentalFlight flight,
+        string defender, IReadOnlyDictionary<string, string> controllers)
+    {
+        foreach (var region in (flight.OverflightRegions ?? []).Append(incident.RegionId))
+            if (controllers.GetValueOrDefault(region, _owners[region]) == defender &&
+                _defenses.GetValueOrDefault((defender, region)) is { MissileDefenseSystems: > 0 } defense)
+                yield return new(region, InterceptionSource.MissileDefense, defense.MissileDefenseLevel, defense.MissileDefenseSystems);
     }
 }

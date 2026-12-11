@@ -105,7 +105,7 @@ internal sealed class ConflictImpacts(Scenario scenario, ImmutableArray<Conflict
     }
 
     private static double IncidentWeight(StrategicIncidentRecord record) =>
-        record.Incident.Kind == StrategicIncidentKind.NuclearUse ? 8 :
+        record.MissileFlight is { Reached: 0 } ? 0 : record.Incident.Kind == StrategicIncidentKind.NuclearUse ? 8 :
         record.AirRaid is { } raid ? 2d * raid.Reached / raid.Committed : 2;
 
     public (SecurityState State, Dictionary<string, ConflictPressure>? Pressure) Close(SecurityState state, DateOnly month, DateOnly date,

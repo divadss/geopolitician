@@ -54,8 +54,10 @@ public sealed class EconomicAccountsTests
             (Region: region, (region.Opening ?? country.Opening ?? OpeningStatistics.Default).LaborForceShare))).ToArray();
         for (var month = 0; month < 24; month++)
         {
-            var next = AdvanceMonth(engine, state, true);
-            var presence = DisplacementLedger.PresenceChanges(state.Security, state.Migration);
+            var beforeSettlement = state;
+            while (beforeSettlement.Date.AddDays(1).Day != 1) beforeSettlement = engine.Advance(beforeSettlement, true);
+            var next = engine.Advance(beforeSettlement, true);
+            var presence = DisplacementLedger.PresenceChanges(beforeSettlement.Security, beforeSettlement.Migration);
 
             for (var index = 0; index < definitions.Length; index++)
             {
@@ -78,15 +80,18 @@ public sealed class EconomicAccountsTests
                     CloseEnough(past.HouseholdSavings + accounts.HouseholdIncome - accounts.Expenditure.HouseholdConsumption,
                         accounts.HouseholdSavings, accounts.Expenditure.HouseholdConsumption);
                     CloseEnough(past.ProductiveCapital + accounts.Expenditure.PrivateInvestment / past.NextPrices.Industry
-                        - accounts.Depreciation, accounts.ProductiveCapital);
+                        - accounts.Depreciation - accounts.ConflictCapitalLoss, accounts.ProductiveCapital);
                 }
 
                 var industry = accounts.Production.Industry;
                 var services = accounts.Production.Services;
                 Assert.InRange(industry.WorkedHours, 0, industry.AvailableHours);
                 Assert.InRange(services.WorkedHours, 0, services.AvailableHours);
-                var workforce = (definition.Population + presence.GetValueOrDefault(definition.Id)) * laborForceShare;
-                CloseEnough((industry.Jobs + services.Jobs + accounts.DefensePersonnel) / workforce, region.Employment);
+                var workforce = (definition.Population + presence.GetValueOrDefault(definition.Id)) * laborForceShare -
+                    accounts.RecoveringServicePersonnel;
+                var modeledEmployment = workforce > 0 ? (industry.Jobs + services.Jobs + accounts.DefensePersonnel) / workforce : 0;
+                Assert.True(Math.Abs(modeledEmployment - region.Employment) <= 1e-10,
+                    $"{region.Id} {accounts.Month:yyyy-MM}: expected {modeledEmployment}, actual {region.Employment}, recovery {accounts.RecoveringServicePersonnel}");
             }
 
             var offset = 0;
@@ -103,11 +108,14 @@ public sealed class EconomicAccountsTests
                 importsInDollars += regions.Sum(item => item.Expenditure.Imports) / exchangeRate;
                 CloseEnough(regions.Sum(item => item.Production.ProductTaxes), country.SalesTaxCollected);
                 CloseEnough(regions.Sum(item => item.IncomeTax), country.IncomeTaxCollected);
+                CloseEnough(regions.Sum(item => item.PayrollContributions), budget.PayrollContributions);
+                CloseEnough(country.IncomeTaxCollected + country.SalesTaxCollected + budget.PayrollContributions, budget.Revenue);
                 CloseEnough(regions.Sum(item => item.Transfers), budget.Transfers);
                 CloseEnough(regions.Sum(item => item.Expenditure.GovernmentConsumption), budget.PublicConsumption);
                 CloseEnough(regions.Sum(item => item.Expenditure.PublicInvestment), budget.PublicInvestment);
                 CloseEnough(opening.Debt + budget.NewBorrowing - budget.PrincipalRepaid, country.Debt);
-                CloseEnough((opening.Budget?.Cash ?? 0) + budget.Balance + budget.NewBorrowing - budget.PrincipalRepaid,
+                CloseEnough((opening.Budget?.Cash ?? 0) + budget.Balance + budget.NewBorrowing - budget.PrincipalRepaid -
+                    budget.BankEquityPurchase + budget.PaymentArrears - (opening.Budget?.PaymentArrears ?? 0),
                     budget.Cash, Math.Abs(budget.Balance));
                 offset += definition.Regions.Length;
             }

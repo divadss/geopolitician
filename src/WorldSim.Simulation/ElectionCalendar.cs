@@ -108,6 +108,7 @@ internal static class ElectionCalendar
         if (country.NextElection == date && date < DateOnly.MaxValue ||
             ExecutiveCalendar.IsDue(country.ExecutiveCycle, definition.ExecutiveElectionLaw, date) ||
             ParliamentaryCalendar.IsDue(country, definition, date) ||
+            ExtraordinaryCalendar.NeedsModelReview(country, definition, date) ||
             AssemblyCalendar.IsDue(country, definition, date) || ExtraordinaryCalendar.IsDue(definition.Assembly, date))
             return true;
         if (definition.ElectionLaw?.Amendments is { } amendments)
@@ -125,6 +126,8 @@ internal static class ElectionCalendar
         var convened = AssemblyCalendar.Convene(state, definition, date, events);
         var reviewed = ExtraordinaryCalendar.IsDue(definition.Assembly, date)
             ? ExtraordinaryCalendar.Advance(convened, definition, date, events) : convened;
+        if (ExtraordinaryCalendar.NeedsModelReview(reviewed, definition, date))
+            reviewed = ExtraordinaryCalendar.ModelReview(reviewed, definition, date, events);
         var cabinet = AssemblyCalendar.Appoint(reviewed, definition, date, events);
         AssemblyCalendar.AnnounceConfidence(cabinet, definition, date, events);
         var legislature = definition.Assembly?.ChamberTransitions?.Any(change => change.SuspendedOn <= date && date < change.ConvenesOn) == true

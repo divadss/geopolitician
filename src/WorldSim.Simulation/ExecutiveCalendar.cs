@@ -97,8 +97,8 @@ internal static class ExecutiveCalendar
             winner = Score(runoff.First, runoff.FirstShare) >= Score(runoff.Second, runoff.SecondShare) ? runoff.First : runoff.Second;
             reformId ??= ElectionCalendar.EventId(runoff.FirstRound, "executive_first_round", definition.Id);
         }
-        else if (law.RunoffDelayDays is { } delay && roster is not null &&
-            roster.Candidates(date.Year).Where(candidate => rules.CanStand(cycle, candidate.Name))
+        else if (law.RunoffDelayDays is { } delay &&
+            Candidates(definition, state, date, roster, law.Estimated).Where(candidate => rules.CanStand(cycle, candidate.Name))
                 .GroupBy(candidate => candidate.PartyId, StringComparer.Ordinal).Select(group => group.First())
                 .Select(candidate => (Candidate: candidate, Votes: candidate.Weight *
                     (candidate.PartyId == cycle.Officeholder.PartyId ? (50 + state.GovernmentSupport) / 100 : 1)))
@@ -152,6 +152,17 @@ internal static class ExecutiveCalendar
                 Runoff = null,
             },
         };
+    }
+
+    private static IEnumerable<ElectionCandidate> Candidates(CountryDefinition definition, CountryState state, DateOnly date,
+        ElectionRoster? roster, bool estimated)
+    {
+        var recorded = roster?.Candidates(date.Year) ?? [];
+        if (recorded.Length > 0 || !estimated || definition.Assembly is not { } assembly)
+            return recorded;
+        return (state.Assembly?.Seats ?? assembly.Opening.Seats).Where(seat => seat.Value > 0 &&
+                assembly.Parties.TryGetValue(seat.Key, out var party) && !party.Unaffiliated)
+            .Select(seat => new ElectionCandidate(null, seat.Key, assembly.Parties[seat.Key].Name, seat.Value));
     }
 
     private static ExecutiveCycle Inaugurate(ExecutiveCycle cycle, ExecutiveElectionLaw law, CountryDefinition definition, DateOnly date,

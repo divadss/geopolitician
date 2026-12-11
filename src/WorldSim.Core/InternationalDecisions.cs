@@ -57,7 +57,7 @@ public sealed record InternationalDecision(string ProposalId, DateOnly VotedOn, 
 
 public sealed record FoodAidOffer(string Id, string FromRegion, string ToRegion, DateOnly PledgedOn,
     DateOnly FirstDeliveryMonth, DateOnly FinalDeliveryMonth, double PledgedUnits, double MonthlyCapacity,
-    bool RecipientConsent, string Purpose, string? ProposalId = null, double? UnitValueUsd = null);
+    bool RecipientConsent, string Purpose, string? ProposalId = null, double? UnitValueUsd = null, string? ActiveDisputeId = null);
 
 public sealed record FoodAidDelivery(DateOnly Month, DateOnly ReportedOn, double Units);
 

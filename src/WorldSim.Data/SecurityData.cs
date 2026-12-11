@@ -335,7 +335,7 @@ internal static class SecurityData
         var losses = new HashSet<(string, string, MilitaryBranch)>();
         foreach (var loss in security.ServiceLosses ?? [])
         {
-            if (scenario.Map != "fiction" || !governments.Contains(loss.CountryId) || !contested.Contains(loss.RegionId) ||
+            if (scenario.Map != "fiction" && !scenario.GlobalCalibration || !governments.Contains(loss.CountryId) || !contested.Contains(loss.RegionId) ||
                 loss.PersonnelPerActiveDay <= 0 || !losses.Add((loss.CountryId, loss.RegionId, loss.Branch)) ||
                 security.Defense.FirstOrDefault(item => item.CountryId == loss.CountryId)?.Composition is not { } composition ||
                 !composition.Services.Any(item => item.Branch == loss.Branch && item.Personnel > 0))
@@ -375,15 +375,19 @@ internal static class SecurityData
     {
         if (security.StrategicIncidents is not { IsEmpty: false } && security.NuclearReserves is not { IsEmpty: false } &&
             security.AirDefenses is not { IsEmpty: false } && !security.AutomaticAirRaids) return;
-        if (scenario.Map != "fiction") throw new InvalidDataException("Strategic incidents and air operations require a fictional scenario.");
+        if (scenario.Map != "fiction" &&
+            ((security.StrategicIncidents ?? []).Any(item => item.Kind == StrategicIncidentKind.NuclearUse || item.Flight is null) ||
+                security.NuclearReserves is { IsEmpty: false }))
+            throw new InvalidDataException("Nuclear reserves and strategic incidents without a conventional flight require a fictional scenario.");
         if (security.AutomaticAirRaids && (security.FormationNetwork is null || affected.Count == 0))
             throw new InvalidDataException("Automatic air raids require formation routes and regional civilian impact rules.");
         var airDefense = new HashSet<(string Country, string Region)>();
         foreach (var item in security.AirDefenses ?? [])
             if (string.IsNullOrWhiteSpace(item.RegionId) || string.IsNullOrWhiteSpace(item.CountryId) ||
                 owners.GetValueOrDefault(item.RegionId) != item.CountryId || item.Systems < 0 || item.Level is < 0 or > 100 ||
+                item.MissileDefenseSystems < 0 || item.MissileDefenseLevel is < 0 or > 100 ||
                 !airDefense.Add((item.CountryId, item.RegionId)))
-                throw new InvalidDataException("Invalid fictional regional air defense.");
+                throw new InvalidDataException("Invalid regional air or missile defense.");
         var reserves = new HashSet<(string Country, string Region)>();
         foreach (var item in security.NuclearReserves ?? [])
             if (string.IsNullOrWhiteSpace(item.RegionId) || string.IsNullOrWhiteSpace(item.CountryId) ||
@@ -403,6 +407,14 @@ internal static class SecurityData
                 (nuclear ? item.ReserveRegionId is null || !reserves.Contains((item.CountryId, item.ReserveRegionId))
                     : item.ReserveRegionId is not null))
                 throw new InvalidDataException("Invalid fictional strategic incident.");
+            if (item.Flight is { } flight)
+            {
+                var route = flight.OverflightRegions ?? [];
+                if (flight.TechPower is < 0 or > 100 || route.IsDefault || route.Length > 32 ||
+                    route.Any(region => string.IsNullOrWhiteSpace(region) || region == item.RegionId || !owners.ContainsKey(region)) ||
+                    route.Distinct(StringComparer.Ordinal).Count() != route.Length)
+                    throw new InvalidDataException($"Invalid flight regions or tech power for strategic incident {item.Id}.");
+            }
         }
     }
 
@@ -558,6 +570,7 @@ internal static class SecurityData
     private static void ValidateAid(SecurityDefinition security, DateOnly start, Dictionary<string, string> regions)
     {
         var proposals = (security.Proposals ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
+        var disputes = security.Disputes.Select(item => item.Id).ToHashSet(StringComparer.Ordinal);
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in security.FoodAid ?? [])
         {
@@ -569,6 +582,7 @@ internal static class SecurityData
                 !double.IsFinite(item.PledgedUnits) || item.PledgedUnits <= 0 ||
                 !double.IsFinite(item.MonthlyCapacity) || item.MonthlyCapacity < 0 ||
                 item.UnitValueUsd is { } unitValue && (!double.IsFinite(unitValue) || unitValue <= 0) ||
+                item.ActiveDisputeId is { } dispute && !disputes.Contains(dispute) ||
                 item.ProposalId is { } requirement &&
                 (!proposals.TryGetValue(requirement, out var proposal) || proposal.VoteOn > item.PledgedOn))
                 throw new InvalidDataException($"Invalid humanitarian food aid offer {item.Id}.");

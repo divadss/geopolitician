@@ -42,7 +42,19 @@ public sealed record HistoricalTradeCase(string Id, string Title, string Complai
         Milestones.Where(item => item.On <= date).OrderBy(item => item.On);
 }
 
-public sealed record TradeOrder(string CountryId, string CaseId, long ExpectedRevision);
+public sealed record TradeOrder(string CountryId, string CaseId, long ExpectedRevision, string? RespondentId = null);
+
+public static class ModeledTradeCase
+{
+    public const string Forum = "WTO";
+
+    public static string Id(string complainant, string respondent) => $"modeled-wto-{complainant}-{respondent}";
+
+    public static TradeCaseDefinition Open(string complainant, string respondent, DateOnly date) =>
+        new(Id(complainant, respondent), "Modeled trade consultations", Forum, complainant, respondent, date,
+            Panel: new(30, 180, 60, "The panel could not establish grounds for a remedy in this modeled dispute.",
+                Appeal: new(90, 30, "The review confirms the finding.")));
+}
 
 public sealed record TradeCaseState(string CaseId, DateOnly RequestedOn, DateOnly? RepliedOn = null,
     DateOnly? TalksOn = null, DateOnly? ComplainantAgreedOn = null, DateOnly? RespondentAgreedOn = null,

@@ -937,6 +937,9 @@ onUnmounted(() => {
                     <div><dt>Current income tax</dt><dd>{{ percent(country.incomeTaxRate) }}</dd></div>
                     <div><dt>Income tax collected</dt><dd>{{ formatMoney(country.incomeTaxCollected, country.currency, country.unitsPerDollar) }}</dd></div>
                     <div><dt>Sales tax collected</dt><dd>{{ formatMoney(country.salesTaxCollected, country.currency, country.unitsPerDollar) }}</dd></div>
+                    <div v-if="country.budget?.payrollContributions != null">
+                      <dt>Payroll contributions</dt><dd>{{ formatMoney(country.budget.payrollContributions, country.currency, country.unitsPerDollar) }}</dd>
+                    </div>
                     <div><dt>Budget balance</dt><dd>{{ formatMoney(country.budgetBalance, country.currency, country.unitsPerDollar) }}</dd></div>
                     <template v-if="country.accounting && !region">
                       <div><dt>Population under this fiscal authority</dt><dd>{{ numbers.format(country.accounting.population) }}</dd></div>

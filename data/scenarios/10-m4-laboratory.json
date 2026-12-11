@@ -295,7 +295,10 @@
         "monthlyCapacity": 15, "recipientConsent": true, "purpose": "Humanitarian deliveries" }
     ],
     "automaticAirRaids": true,
-    "airDefenses": [{ "countryId": "LYD", "regionId": "LYD-01", "systems": 4, "level": 45 }],
+    "airDefenses": [
+      { "countryId": "LYD", "regionId": "LYD-01", "systems": 4, "level": 45 },
+      { "countryId": "LYD", "regionId": "LYD-02", "systems": 0, "level": 0, "missileDefenseSystems": 2, "missileDefenseLevel": 55 }
+    ],
     "nuclearReserves": [
       {
         "countryId": "ARV",
@@ -311,7 +314,8 @@
         "countryId": "ARV",
         "regionId": "LYD-01",
         "kind": "NuclearUse",
-        "reserveRegionId": "ARV-02"
+        "reserveRegionId": "ARV-02",
+        "flight": { "techPower": 65, "overflightRegions": ["LYD-02"] }
       }
     ],
     "civilianImpacts": [

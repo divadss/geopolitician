@@ -80,6 +80,7 @@ const fiscal = computed(() => {
     </table>
     <dl>
       <div><dt>Production GDP</dt><dd>{{ money(accounts.production.gdp) }}</dd></div>
+      <div v-if="accounts.production.foodDistribution"><dt>Food distribution value added</dt><dd>{{ money(accounts.production.foodDistribution) }}</dd></div>
       <div v-if="accounts.defensePersonnel > 0"><dt>Defense personnel</dt><dd>{{ numbers.format(Math.round(accounts.defensePersonnel)) }}</dd></div>
       <div v-if="accounts.production.defense > 0"><dt>Defense services</dt><dd>{{ money(accounts.production.defense) }}</dd></div>
       <div><dt>Expenditure GDP</dt><dd>{{ money(accounts.expenditure.gdp) }}</dd></div>
@@ -95,6 +96,7 @@ const fiscal = computed(() => {
           <dt>Investment funded by bank loans</dt><dd>{{ money(accounts.investmentBorrowing) }}</dd>
         </div>
         <div><dt>Household savings</dt><dd>{{ money(accounts.householdSavings) }}</dd></div>
+        <div v-if="accounts.payrollContributions != null"><dt>Payroll contributions</dt><dd>{{ money(accounts.payrollContributions) }}</dd></div>
         <div v-if="accounts.pensionPayments != null"><dt>Pensions received by households</dt><dd>{{ money(accounts.pensionPayments) }}</dd></div>
         <div v-if="accounts.publicMaintenance != null"><dt>Public maintenance spending</dt><dd>{{ money(accounts.publicMaintenance) }}</dd></div>
         <div><dt>Productive capital</dt><dd>{{ money(accounts.productiveCapital, referenceUnitsPerDollar) }}</dd></div>
@@ -114,9 +116,14 @@ const fiscal = computed(() => {
     <h3>Monthly budget accounts</h3>
     <dl>
       <div v-for="[label, value] in fiscal" :key="label"><dt>{{ label }}</dt><dd>{{ money(value) }}</dd></div>
+      <div v-if="budget.payrollContributions != null"><dt>Payroll contributions within revenue</dt><dd>{{ money(budget.payrollContributions) }}</dd></div>
+      <div v-if="budget.debtCoupon != null"><dt>Average interest rate on outstanding debt</dt><dd>{{ percent.format(budget.debtCoupon) }}</dd></div>
+      <div v-if="budget.borrowingLimit != null"><dt>Access to new borrowing</dt><dd>{{ budget.borrowingLimit > 0 ? money(budget.borrowingLimit) : 'Market closed' }}</dd></div>
+      <div v-if="budget.newBorrowingRate != null && budget.borrowingLimit"><dt>Rate on new borrowing</dt><dd>{{ percent.format(budget.newBorrowingRate) }}</dd></div>
+      <div v-if="budget.paymentArrears"><dt>Overdue payments</dt><dd>{{ money(budget.paymentArrears) }}</dd></div>
       <template v-if="budget.pensions">
         <div><dt>Old-age pensions within transfers</dt><dd>{{ money(budget.pensions.payments) }}</dd></div>
-        <div><dt>Estimated pension recipients</dt><dd>{{ numbers.format(budget.pensions.beneficiaries) }}</dd></div>
+        <div><dt>Pension recipients</dt><dd>{{ numbers.format(budget.pensions.beneficiaries) }}</dd></div>
       </template>
       <div v-if="budget.publicMaintenance != null"><dt>Maintenance within public-service purchases</dt><dd>{{ money(budget.publicMaintenance) }}</dd></div>
       <div v-if="budget.publicInvestment > 0"><dt>Public construction spending</dt><dd>{{ money(budget.publicInvestment) }}</dd></div>
@@ -223,15 +230,15 @@ const fiscal = computed(() => {
         <dd>{{ formatMoney(authorityFacility.accounts.interestIncome, authorityFacility.currency, authorityFacility.unitsPerDollar) }}</dd></div>
     </dl>
   </section>
-  <section v-if="bankingEvidence?.length && !regional" aria-label="Historical banking records">
-    <h3>Historical banking records</h3>
+  <details v-if="bankingEvidence?.length && !regional">
+    <summary>Banking data notes</summary>
     <dl>
       <div v-for="entry in bankingEvidence" :key="entry.on + entry.title">
         <dt>{{ entry.on }} · {{ entry.title }}</dt>
         <dd>{{ entry.detail }} <a :href="entry.source" target="_blank" rel="noopener noreferrer">Source</a></dd>
       </div>
     </dl>
-  </section>
+  </details>
   <section v-if="technology" aria-label="Technology">
     <h3>Technology</h3>
     <p class="comparison-note">Opening benchmark 100</p>

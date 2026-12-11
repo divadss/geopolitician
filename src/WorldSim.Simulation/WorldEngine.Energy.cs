@@ -1,0 +1,80 @@
+using System.Collections.Immutable;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+public sealed partial class WorldEngine
+{
+    private ImmutableArray<EnergyExportCut>? ProtectDomesticEnergy(WorldState state, DateOnly month, DateOnly date,
+        int[][]? accountingRegions, double[] flows, ref string?[]? routeCauses, ImmutableArray<WorldEvent>.Builder events)
+    {
+        var owners = _regionCountries;
+        if (accountingRegions is not null)
+        {
+            owners = new int[_regions.Length];
+            for (var country = 0; country < accountingRegions.Length; country++)
+                foreach (var region in accountingRegions[country]) owners[region] = country;
+        }
+        var contracts = new Dictionary<(int Exporter, int Importer), (double Planned, double Retained)>();
+        foreach (var routes in _outboundEnergyRoutes)
+        {
+            var origin = _energyRoutes[routes[0]].From;
+            var exporter = owners[origin];
+            var government = state.Countries[exporter];
+            double domestic = 0, abroad = 0;
+            foreach (var index in routes)
+            {
+                if (owners[_energyRoutes[index].To] == exporter) domestic += flows[index];
+                else abroad += flows[index];
+            }
+            if (abroad <= 0) continue;
+
+            var allowance = abroad;
+            if (government.Institutions is not ({ HasState: false } or { UsesMoney: false }))
+            {
+                var market = government.Institutions?.Practice.Axes.MarketCoordination ?? 60;
+                var reserve = _economies[origin].HouseholdEnergyDemand(month.Month) +
+                    _regions[origin].IndustrialEnergy * (0.65 - market * 0.0025);
+                allowance = Math.Clamp(state.Regions[origin].EnergyStock + _regions[origin].EnergyProduction - domestic - reserve,
+                    0, abroad);
+            }
+            var portion = allowance / abroad;
+            foreach (var index in routes)
+            {
+                var importer = owners[_energyRoutes[index].To];
+                if (importer == exporter || flows[index] <= 0) continue;
+                var contract = contracts.GetValueOrDefault((exporter, importer));
+                var retained = flows[index] * (1 - portion);
+                contracts[(exporter, importer)] = (contract.Planned + flows[index], contract.Retained + retained);
+                if (retained <= 1e-10) continue;
+                flows[index] -= retained;
+                routeCauses ??= new string?[flows.Length];
+                routeCauses[index] ??= CutEventId(date, state.Countries[exporter].Id, state.Countries[importer].Id);
+            }
+        }
+
+        var previous = (state.Security?.EnergyExportCuts ?? []).ToDictionary(item => (item.Exporter, item.Importer));
+        if (previous.Count == 0 && !contracts.Values.Any(item => item.Retained > 1e-10)) return null;
+        foreach (var ((exporter, importer), (planned, retained)) in contracts)
+        {
+            if (retained <= 1e-10) continue;
+            var supplier = _scenario.Countries[exporter];
+            var buyer = _scenario.Countries[importer];
+            var buyerDemand = buyer.Regions.Sum(region => region.EssentialEnergy + region.IndustrialEnergy);
+            var coverage = retained / Math.Max(1e-10, buyerDemand);
+            var key = (supplier.Id, buyer.Id);
+            var oldPressure = previous.GetValueOrDefault(key)?.Pressure ?? 0;
+            var pressure = Math.Min(50, oldPressure * 0.65 + 14 * retained / planned + 36 * Math.Min(0.5, coverage));
+            previous[key] = new(supplier.Id, buyer.Id, retained, pressure, month);
+            var type = "energy_export_restricted";
+            events.Add(new(CutEventId(date, supplier.Id, buyer.Id), type, date, supplier.Id, null,
+                "Government reserves energy for domestic use", FormattableString.Invariant(
+                    $"Commercial deliveries to {buyer.Name} fell by {retained / planned:P0} after the government protected domestic energy use."), null));
+        }
+        return [.. previous.Values.Select(item => item.Month == month ? item :
+            item with { UnitsRetained = 0, Pressure = item.Pressure * 0.65, Month = month }).Where(item => item.Pressure >= 0.1)];
+    }
+
+    private static string CutEventId(DateOnly date, string exporter, string importer) =>
+        EventId(date, "energy_export_restricted", exporter + "/" + importer);
+}

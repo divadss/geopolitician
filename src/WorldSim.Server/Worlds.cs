@@ -264,7 +264,7 @@ internal static class WorldViews
         var holder = cycle.Officeholder;
         var openingAffiliation = holder.Name == law.OpeningOfficeholder.Name ? definition.Affiliations?.Executive : null;
         return new(law.Office, PoliticalViews.Affiliation(definition, holder.Party, holder.PartyId, openingAffiliation), holder.TermStarted, termYears,
-            cycle.NextElection == DateOnly.MaxValue ? null : cycle.NextElection, cycle.NextElection == law.FirstElection,
+            cycle.NextElection == DateOnly.MaxValue ? null : cycle.NextElection, !law.Estimated && cycle.NextElection == law.FirstElection,
             pending?.Inauguration,
             pending?.Winner is { } winner ? PoliticalViews.Candidate(definition, winner) : null,
             selected && cycle.Runoff is { } runoff

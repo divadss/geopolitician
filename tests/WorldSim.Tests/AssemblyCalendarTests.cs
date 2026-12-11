@@ -61,8 +61,7 @@ public sealed class AssemblyCalendarTests
         var assembly = GetCountry(advanced, id).Assembly!;
         Assert.Equal(seats, assembly.Seats.Values.Sum());
         Assert.Equal(country.NationalOffice, GetCountry(advanced, id).NationalOffice);
-        var dispatch = Assert.Single(advanced.Events, item => item.CountryId == id);
-        Assert.Equal("legislature_convened", dispatch.Type);
+        var dispatch = Assert.Single(advanced.Events, item => item.CountryId == id && item.Type == "legislature_convened");
         Assert.Equal(date, dispatch.Date);
         Assert.DoesNotContain(engine.Advance(advanced, true).Events, item => item.Id == dispatch.Id);
 

@@ -5,7 +5,7 @@ namespace WorldSim.Core;
 public sealed record TerminalVolumes(double Passengers, double Energy, double Food);
 
 public sealed record CivilTerminal(string Id, string Name, string Mode, string RegionId, double Longitude, double Latitude,
-    TerminalVolumes MonthlyCapacity)
+    TerminalVolumes MonthlyCapacity, bool Estimated = false)
 {
     public double CapacityFor(PublicCapacityKind kind) => kind switch
     {

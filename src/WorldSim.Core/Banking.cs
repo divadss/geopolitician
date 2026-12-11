@@ -8,7 +8,7 @@ public sealed record BankingDefinition(string CountryId, DateOnly ObservedOn, Ba
     double MonthlyDefaultShare, double MonthlyWriteOffShare, string? Source = null,
     ImmutableArray<BankingShock>? Shocks = null, ImmutableArray<BankAssetSale>? AssetSales = null,
     BankLiquidityFacility? LiquidityFacility = null, ImmutableArray<BankRecapitalization>? Recapitalizations = null,
-    ImmutableArray<BankingEvidence>? Evidence = null);
+    ImmutableArray<BankingEvidence>? Evidence = null, bool AutomaticCapitalSupport = false);
 
 public sealed record BankingEvidence(DateOnly On, string Title, string Detail, string Source);
 

@@ -54,7 +54,7 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
             <dd>{{ country.election.termIsMaximum ? 'Up to ' : '' }}{{ country.election.termYears }} years</dd>
           </div>
           <div v-if="country.election.nextElection">
-            <dt>{{ country.election.rerun ? 'Legislative election rerun' : (country.election.earlyElection ? 'Early' : country.election.recordedPollingDate ? 'Next' : 'Projected') + ' legislative election' }}</dt>
+            <dt>{{ country.election.rerun ? 'Legislative election rerun' : country.election.earlyElection ? 'Early legislative election' : 'Next legislative election' }}</dt>
             <dd>{{ displayDate(country.election.nextElection) }}</dd>
           </div>
           <div v-if="country.election.winner">
@@ -83,7 +83,7 @@ function displayDate(value: string) { return dates.format(new Date(value + 'T00:
           </div>
           <div><dt>Term started</dt><dd>{{ displayDate(country.executive.termStarted) }}</dd></div>
           <div v-if="country.executive.nextElection">
-            <dt>{{ country.executive.runoff ? 'Presidential runoff' : (country.executive.recordedPollingDate ? 'Next' : 'Projected') + ' presidential election' }}</dt>
+            <dt>{{ country.executive.runoff ? 'Presidential runoff' : 'Next presidential election' }}</dt>
             <dd>{{ displayDate(country.executive.nextElection) }}</dd>
           </div>
           <div v-if="country.executive.inauguration">
