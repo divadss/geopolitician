@@ -25,14 +25,32 @@ internal static class SimulationAudit
         var failures = 0;
         var months = 0;
         var randomEvents = 0;
+        var activeFrontDays = 0;
+        var mobilizationPeak = 0;
+        var episodes = 0;
+        var renewals = 0;
+        var domestic = 0;
+        var crises = 0;
+        var expansions = 0;
         var cutoff = opening.AddDays(days);
         while (world.Date < cutoff)
         {
             var previous = world;
             world = engine.Advance(previous, shockEnabled: true);
+            if (world.Security is { BattleUpdates.IsDefaultOrEmpty: false } daily)
+                activeFrontDays += daily.BattleUpdates.Count(item => item.Calculation is not null);
             foreach (var item in world.Events)
             {
                 Check(ids.Add(item.Id) && item.Date == world.Date, item.Id, "event identity or date");
+                if (item.Type == "political_crisis") crises++;
+                if (item.Type == "war_renewed") renewals++;
+                if (item.Type == "crisis_spreads") expansions++;
+                if (item.Type == "war_opened")
+                {
+                    episodes++;
+                    if (world.Security!.Disputes.Any(d => d.DomesticOpposition is not null && d.WarSince == world.Date &&
+                        item.Id.EndsWith("-" + d.Id, StringComparison.Ordinal))) domestic++;
+                }
                 if (!item.Type.StartsWith("random_", StringComparison.Ordinal)) continue;
                 randomEvents++;
                 types.Add(item.Type);
@@ -47,6 +65,21 @@ internal static class SimulationAudit
                 + (world.Security?.ServiceDeathsByResidence?.Values.Sum() ?? 0);
             Check(presence.Keys.All(regionIds.Contains) &&
                 population == openingPopulation + births - ordinaryDeaths - conflictDeaths, "world", "population balance");
+            if (world.Security is { } security)
+            {
+                mobilizationPeak = Math.Max(mobilizationPeak, security.Defense.Sum(f => f.MobilizedPersonnel));
+                foreach (var force in security.Defense)
+                {
+                    Check(force.Readiness is >= 0 and <= 100 && force.ActivePersonnel is not < 0 && force.Reserves is not < 0 &&
+                        force.MobilizedPersonnel == (force.ReserveCohorts ?? []).Sum(c => c.Personnel), force.CountryId, "defense accounts");
+                    if (force.Service is not { } service || force.Composition is not { } composition) continue;
+                    Check(service.Weariness is >= 0 and <= 100 && service.RecoveryBurden is >= 0 and <= 100 &&
+                        service.Regulars >= 0 && composition.Services.Sum(row => row.Plan.Personnel) == force.ActivePersonnel &&
+                        composition.Services.Sum(row => row.Plan.Reserves) == force.Reserves &&
+                        composition.UnassignedPersonnel + composition.Presence.Sum(row => row.Personnel) == force.ActivePersonnel,
+                        force.CountryId, "service ledger");
+                }
+            }
             var migration = world.Migration;
             if (migration is not null)
             {
@@ -149,6 +182,8 @@ internal static class SimulationAudit
                     totalBirths = births,
                     totalOrdinaryDeaths = ordinaryDeaths,
                     totalConflictDeaths = conflictDeaths,
+                    activeFrontDays, episodes, domestic, renewals, crises, expansions, mobilizationPeak,
+                    ongoing = world.Security?.Disputes.Count(d => d.WarSince.HasValue && !d.PeaceOn.HasValue),
                     crossBorderMoves = migration?.Flows.Where(item => item.FromCountryId != item.ToCountryId).Sum(item => (long)item.Moved),
                     regionsWithUnmetFoodDemand = world.Regions.Count(item => item.Accounts?.Food?.UnmetDemand > 1e-6),
                     governmentsInArrears = world.Countries.Count(item => item.Budget?.PaymentArrears > 1e-6),
@@ -158,7 +193,7 @@ internal static class SimulationAudit
 
         output.WriteLine(JsonSerializer.Serialize(new
         {
-            scenario.Id, opening, openingPopulation, world.Date, days, months, countries = world.Countries.Length, regions = regions.Length,
+            scenario.Id, scenario.EventSeed, opening, openingPopulation, world.Date, days, months, countries = world.Countries.Length, regions = regions.Length,
             events = ids.Count, randomEvents, randomEventTypes = types.Count, samples, failures, issues, passed = failures == 0,
         }, ScenarioLoader.JsonOptions));
         return failures == 0;

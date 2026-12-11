@@ -812,7 +812,15 @@ export interface CeasefireCase {
     status: string; canRespond: boolean }[]
 }
 
+export interface ServiceMonth {
+  regulars: number; mobilized: number; recruits: number; graduates: number; departures: number; training: number
+  professionalism: number; experience: number; morale: number; weariness: number; recoveryBurden: number
+  reserveStatus: string; spendingShare: number; activeDays: number; deaths: number; displaced: number; extraCost: number
+}
+
 export interface SecurityProfile {
+  peers?: { countryId: string; name: string; activePersonnel: number | null; reserves: number | null;
+    readiness: number; spendingShare: number | null; weariness: number | null }[]
   equipment: ArmyEquipment[]
   navalInventory: { effectiveOn: string; observedOn: string | null; surfaceFleet: number | null;
     submarines: number | null; aircraftCarriers: number | null; evidence: string; source: string }[]
@@ -822,6 +830,8 @@ export interface SecurityProfile {
   currencyId: string
   unitsPerDollar: number
   defense: { activePersonnel: number | null; reserves: number | null; approvedMonthlyBudget: number | null;
+    service?: ServiceMonth
+    budgetHistory?: { month: string; spending: number | null; service?: ServiceMonth }[] | null
     lastMonthlySpending: number | null; lastPayroll: number | null; readiness: number; settledMonth: string | null;
     lastCallups: number; lastReleases: number; mobilizedPersonnel: number; serviceSystem: string | null; commitmentMonths: number | null;
     spendingYearAgo: number | null; pendingBudget: DefenseAuthorization | null; budgetAuthority: DefenseAuthorization | null;
@@ -891,10 +901,14 @@ export interface SecurityProfile {
     joinedOn: string; leftOn: string | null; reason: string }[]
   relationships?: { countryId: string; country: string; towardPartner: number; fromPartner: number }[]
   relations: { id: string; name: string; partner: string; towardPartner: number; fromPartner: number; modeled?: boolean;
+    objective: string; counterpartObjective: string
+    politics?: { cause: string; pressure: number; months: number; regionalStrain: number
+      timeline: { on: string; decision: string }[]
+      responses: { countryId: string; decision: string; basis: string; on: string }[] }
     decision: string; warSince: string | null; warStartKnown: boolean; peaceOn: string | null;
     lastConsultation: string | null; openingSource: string | null;
     escalation: { on: string; towardPartner: EscalationAssessment; fromPartner: EscalationAssessment }[]
-    battles: { id: string; regionId: string; region: string; status: string; openedOn: string; warId: string }[] }[]
+    battles: { id: string; regionId: string; region: string; status: string; activeDays: number; pauseReason?: string; openedOn: string; warId: string }[] }[]
 }
 export interface BattleDetail {
   date: string; war: string; region: string; sideA: string; sideB: string; administrator: string

@@ -30,6 +30,7 @@ public sealed partial class WorldEngine
         var moves = (result.Migration?.Regions ?? []).ToDictionary(v => v.RegionId);
         var partners = contacts.SelectMany(c => new[] { (c.First, c.Second), (c.Second, c.First) }).ToLookup(c => c.Item1, c => c.Item2);
         var security = result.Security;
+        var recovery = security?.Defense.ToDictionary(d => d.CountryId, d => d.Service?.RecoveryBurden ?? 0);
         var relations = security?.DiplomaticRelations ?? ImmutableDictionary<string, BilateralScore>.Empty;
         var disputed = (security?.Disputes ?? []).Select(d => BilateralDiplomacy.Key(d.SideA, d.SideB)).ToHashSet();
         var owners = _regionCountries;
@@ -134,7 +135,9 @@ public sealed partial class WorldEngine
                 .ThenBy(i => result.Countries[i].Id, StringComparer.Ordinal).FirstOrDefault(-1);
             var lead = leader < 0 ? 0 : Math.Max(0, (result.Countries[leader].Development?.Milestones.Length ?? 0) - count);
             var research = result.Technology?.Countries[index].LastResearchShare ?? 0;
-            var (progress, achieved) = DevelopmentModel.Innovate(old, research, education, energy, share, lead, date);
+            // Disrupted schooling leaves a decaying gap in skills even after services reopen.
+            var learning = education * (1 - 0.003 * (recovery?.GetValueOrDefault(country.Id) ?? 0));
+            var (progress, achieved) = DevelopmentModel.Innovate(old, research, learning, energy, share, lead, date);
             if (achieved.Length > count)
                 Publish("technology_milestone", achieved[^1].Name, "Funded research and investment enabled nationwide adoption.");
 

@@ -94,16 +94,19 @@ if (args is ["institution-coverage", var scenarioPath])
     }
 }
 
-if (args.Length != 3 || args[0] is not ("run" or "benchmark" or "audit")
+var seed = 0;
+var seededAudit = args.Length == 4 && args[0] == "audit" && int.TryParse(args[3], CultureInfo.InvariantCulture, out seed);
+if (args.Length != 3 && !seededAudit || args[0] is not ("run" or "benchmark" or "audit")
     || !int.TryParse(args[2], CultureInfo.InvariantCulture, out var days) || days < 1)
 {
-    Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark|audit] <scenario.json> <days>");
+    Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark|audit] <scenario.json> <days> [audit-seed]");
     Console.Error.WriteLine("       WorldSim.Cli institution-coverage <scenario.json>");
     Console.Error.WriteLine("       WorldSim.Cli m3-coverage <scenario.json> <web/public> [flag-sheet.html|--refresh-comparisons]");
     return 2;
 }
 
 var scenario = ScenarioLoader.Load(args[1]);
+if (seededAudit) scenario = scenario with { EventSeed = seed };
 if (days > DateOnly.MaxValue.DayNumber - scenario.Start.DayNumber)
 {
     Console.Error.WriteLine("The requested duration exceeds the supported calendar.");

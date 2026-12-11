@@ -119,11 +119,14 @@ internal static class MilitaryAccounting
             var mobilizing = hasAuthority && state.ActiveDaysThisMonth > 0;
             if (mobilizing && state.Governance?.CanAuthorize != false && payroll is > 0 && state.StandingPayroll is > 0)
             {
-                var paidCapacity = definition.ActivePersonnel.Value * (payroll.Value / state.StandingPayroll.Value);
+                var paidCapacity = definition.ActivePersonnel.Value * (payroll.Value / state.StandingPayroll.Value)
+                    / Math.Max(0.1, state.Service?.PriceIndex ?? 1);
                 var laborCapacity = workerCapacity * (1 - policy.MinimumCivilianWorkforceShare);
                 var room = Math.Clamp(Math.Floor(Math.Min(paidCapacity, laborCapacity) - serving), 0, int.MaxValue - serving);
                 var reservePool = composition?.Services.First(item => item.Plan.Branch == MilitaryBranch.Unallocated).Plan.Reserves ?? available;
-                callups = Math.Min(reservePool, Math.Min(policy.MonthlyCallups, (int)room));
+                var limit = state.Service is null || state.ActiveDaysThisMonth >= 15 ? policy.MonthlyCallups
+                    : Math.Max(1, policy.MonthlyCallups / 2);
+                callups = Math.Min(reservePool, Math.Min(limit, (int)room));
                 if (callups > 0) cohorts = cohorts.Add(new(month, callups));
             }
             else if (!mobilizing)

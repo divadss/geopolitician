@@ -1,0 +1,197 @@
+using System.Collections.Immutable;
+using System.Security.Cryptography;
+using System.Text;
+using WorldSim.Core;
+
+namespace WorldSim.Simulation;
+
+internal sealed class ConflictCalendar(Scenario scenario, SecurityDefinition rules)
+{
+    private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
+    private readonly Dictionary<string, CountryDefinition> _countries = scenario.Countries.ToDictionary(c => c.Id);
+    private readonly Dictionary<string, DisputeDefinition> _definitions = rules.Disputes.ToDictionary(d => d.Id);
+    private readonly ILookup<string, FoodAidOffer> _aid = (rules.FoodAid ?? []).Where(a => a.ActiveDisputeId != null)
+        .ToLookup(a => a.ActiveDisputeId!);
+
+    private double Draw(string key, DateOnly date, string purpose)
+    {
+        var keyBytes = Encoding.UTF8.GetBytes(FormattableString.Invariant($"{scenario.EventSeed}:{key}:{date.DayNumber}:{purpose}"));
+        var hash = SHA256.HashData(keyBytes);
+        return (hash[0] * 256 + hash[1]) / 65536d;
+    }
+
+    // Compare the affected region with the rest of the country. Small regions cannot
+    // dominate the benchmark, and a national downturn alone cannot create a regional gap.
+    internal static double Strain(CountryDefinition country, string regionId, IReadOnlyDictionary<string, RegionState> observations)
+    {
+        var local = observations[regionId];
+        double weight = 0, satisfaction = 0, jobs = 0;
+        foreach (var region in country.Regions)
+        {
+            if (region.Id == regionId) continue;
+            var state = observations[region.Id];
+            weight += region.Population;
+            satisfaction += state.Satisfaction * region.Population;
+            jobs += state.Employment * region.Population;
+        }
+        if (weight <= 0) return 0;
+        var gap = Math.Max(0, satisfaction / weight - local.Satisfaction) +
+            50 * Math.Max(0, jobs / weight - local.Employment);
+        return Math.Round(Math.Min(100, gap), 2);
+    }
+
+    public DisputeState Review(DisputeState dispute, SecurityState security, Dictionary<string, CountryState> countries,
+        Dictionary<string, DefenseState> forces, BilateralIssues issues, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
+        Dictionary<string, RegionState>? observations = null)
+    {
+        var a = countries[dispute.SideA];
+        var b = countries[dispute.SideB];
+        var domestic = dispute.DomesticOpposition is not null;
+        var active = dispute.WarSince.HasValue && dispute.PeaceOn is null;
+        var old = dispute.Politics;
+        var previous = old?.Pressure ?? 0;
+        var dormant = dispute.PeaceOn is { } peace && date.DayNumber - peace.DayNumber < 365;
+        var grievance = Math.Max(issues.Pressure(a.Id, b.Id), issues.Pressure(b.Id, a.Id));
+        var safety = a.Safety?.SenseOfSafety ?? 60;
+        var unrest = a.Development?.Pressure is { Months: >= 3, Stage: "Public protests" or "Confidence crisis" };
+        if (dispute.PeaceOn.HasValue && !domestic && grievance < 12 && previous == 0)
+        {
+            // A stable agreement gradually restores trust. A fresh restriction interrupts recovery.
+            dispute = dispute with { AttitudeA = Reconcile(dispute.AttitudeA), AttitudeB = Reconcile(dispute.AttitudeB) };
+            static double Reconcile(double opinion) => opinion < 0 ? Math.Min(0, opinion + 0.6) : opinion;
+        }
+        var hostility = Math.Max(0, -Math.Min(dispute.AttitudeA, dispute.AttitudeB));
+        var input = _definitions[dispute.Id];
+        var local = domestic && input.Modeled && observations is not null
+            ? Strain(_countries[a.Id], input.Fronts[0].RegionId, observations) : 0;
+        var divided = local >= 12 && a.GovernmentSupport < 55;
+        var fragile = domestic && (safety < 50 && a.GovernmentSupport < 48 || unrest && a.GovernmentSupport < 45);
+        var recurrent = dispute.PeaceOn.HasValue;
+        var tension = domestic ? fragile || divided : grievance >= 12 || hostility >= (recurrent ? 40 : 35);
+        var chance = recurrent ? 0.012 / (1 + (dispute.EarlierWars?.Length ?? 0)) : domestic ? 0.007 : 0.022;
+        var incident = !active && !dormant && tension &&
+            forces.GetValueOrDefault(a.Id)?.ActivePersonnel > 0 && forces.GetValueOrDefault(b.Id)?.ActivePersonnel > 0 &&
+            Draw(dispute.Id, date, "crisis") < chance;
+        if (!active && !incident && previous <= 0) return dispute;
+        var cause = old?.Cause ?? dispute.Name;
+        if (incident && previous <= 0)
+            cause = (divided, domestic, grievance, recurrent) switch
+            {
+                (true, _, _, _) => "Regional disparities prompt demands for autonomy",
+                (_, true, _, _) => "Domestic dispute amid weak public confidence",
+                (_, _, >= 12, _) => "Unresolved economic restrictions",
+                (_, _, _, true) => "Disputed terms of the previous settlement",
+                _ => "Diplomatic rupture over regional authority"
+            };
+        var concessions = (a.Institutions?.Practice.Axes.Decentralization ?? 50) / 100;
+        var talks = domestic ? 0.18 + 0.2 * concessions : 0.26;
+        var pressure = active ? previous : dormant ? 0 : incident ? Math.Min(100, previous + 45)
+            : Math.Clamp(previous + (tension ? 12 : -16) -
+                (Draw(dispute.Id, date, "talks") < talks ? 30 : 0), 0, 100);
+        var age = pressure > 0 ? (old?.Months ?? 0) + 1 : 0;
+        var politics = new ConflictPolitics(cause, pressure, age, dispute.ObjectiveA, dispute.ObjectiveB,
+            old?.Responses ?? [], old?.Timeline ?? [], local);
+        if (incident && previous == 0)
+        {
+            politics = Mark(politics, date, cause);
+            Report("political_crisis", "Governments review a new crisis", cause);
+            dispute = dispute with { Decision = cause, LastConsultation = date };
+        }
+        else if (!active && pressure == 0 && previous > 0)
+        {
+            const string resolved = "Consultations reduced political pressure";
+            politics = Mark(politics, date, resolved);
+            Report("crisis_eased", "Crisis eases", resolved);
+            dispute = dispute with { Decision = resolved };
+        }
+        if (active)
+        {
+            var responses = Responses(dispute, countries, security, date)
+                .Where(r => !politics.Responses.Any(p => p.CountryId == r.CountryId && p.Decision == r.Decision)).ToImmutableArray();
+            if (!responses.IsEmpty)
+            {
+                politics = politics with { Responses = [.. politics.Responses.Where(p => !responses.Any(r => r.CountryId == p.CountryId)), .. responses] };
+                foreach (var response in responses)
+                    events.Add(new($"{date:yyyy-MM-dd}-foreign_response-{dispute.Id}-{response.CountryId}", "foreign_response",
+                        date, response.CountryId, null, response.Decision, $"{dispute.Name} · {response.Basis}", null,
+                        PartnerCountryId: response.Partner));
+            }
+            var goalA = Goal(a, forces.GetValueOrDefault(a.Id), dispute.ObjectiveA);
+            var goalB = domestic ? (a.GovernmentSupport > 55 ? "Seek a settlement" : dispute.ObjectiveB)
+                : Goal(b, forces.GetValueOrDefault(b.Id), dispute.ObjectiveB);
+            if (goalA != old?.GoalA || goalB != old?.GoalB)
+                politics = Mark(politics, date, $"{goalA} / {goalB}");
+            politics = politics with { GoalA = goalA, GoalB = goalB };
+        }
+        return dispute with { Politics = politics };
+
+        void Report(string type, string title, string reason) => events.Add(new($"{date:yyyy-MM-dd}-{type}-{dispute.Id}",
+            type, date, dispute.SideA, null, title, reason, null, PartnerCountryId: domestic ? null : dispute.SideB));
+    }
+
+    private static string Goal(CountryState country, DefenseState? force, string objective)
+    {
+        var service = force?.Service;
+        var debt = country.Debt / Math.Max(1, (service?.Output ?? 0) * 12);
+        var responsiveness = (country.Institutions?.Practice.Axes.Competition ?? 50) / 100;
+        var cost = (service?.Weariness ?? 0) * (0.8 + 0.4 * responsiveness) + Math.Min(20, debt * 10) +
+            (country.Development?.Policy.Priority == "Debt stabilization" ? 10 : 0);
+        return cost >= 42 || country.GovernmentSupport < 38 ? "Seek a settlement" : objective;
+    }
+
+    public static string? Initiator(DisputeState dispute, Dictionary<string, CountryState> countries,
+        IReadOnlyDictionary<string, DefenseState> forces)
+    {
+        if (dispute.Politics is not { Months: >= 3, Pressure: >= 72 } policy) return null;
+        var a = countries[dispute.SideA];
+        var b = countries[dispute.SideB];
+        if (a.Institutions?.HasState == false || b.Institutions?.HasState == false ||
+            forces.GetValueOrDefault(a.Id)?.ActivePersonnel is not > 0 || forces.GetValueOrDefault(b.Id)?.ActivePersonnel is not > 0)
+            return null;
+        if (dispute.DomesticOpposition is not null)
+        {
+            var domesticCrisis = a.GovernmentSupport < 48 && (a.Safety?.SenseOfSafety < 50 ||
+                a.Development?.Pressure is { Months: >= 3, Stage: "Public protests" or "Confidence crisis" });
+            return domesticCrisis || policy.RegionalStrain >= 12 && a.GovernmentSupport < 55 ? a.Id : null;
+        }
+        var review = dispute.Escalation?.LastOrDefault();
+        var mandateA = Mandate(a, review?.ViewedByA);
+        var mandateB = Mandate(b, review?.ViewedByB);
+        if (!mandateA && !mandateB) return null;
+        return mandateA && (!mandateB || dispute.AttitudeA <= dispute.AttitudeB) ? a.Id : b.Id;
+
+        bool Mandate(CountryState government, EscalationAssessment? assessment) =>
+            forces[government.Id].Governance?.CanAuthorize != false && government.GovernmentSupport >= 45 &&
+            policy.Pressure >= 72 + (assessment?.PoliticalCost ?? 0) + (forces[government.Id].Service?.Weariness ?? 0) / 2;
+    }
+
+    private IEnumerable<ForeignResponse> Responses(DisputeState dispute, Dictionary<string, CountryState> countries,
+        SecurityState security, DateOnly date)
+    {
+        var responded = new HashSet<string>(StringComparer.Ordinal) { dispute.SideA, dispute.SideB };
+        foreach (var treaty in scenario.History?.Assurances ?? [])
+        {
+            if (treaty.Since > date || treaty.Kind is not ("Collective defense" or "Bilateral defense treaty") ||
+                dispute.DomesticOpposition is not null) continue;
+            foreach (var partner in treaty.Recipients.Where(p => p == dispute.SideA || p == dispute.SideB))
+                foreach (var id in treaty.Providers)
+                {
+                    if (!countries.TryGetValue(id, out var member) || !responded.Add(id)) continue;
+                    var abstain = member.Institutions?.HasState == false || member.GovernmentSupport < 45;
+                    var shared = treaty.Recipients.Contains(dispute.SideA) && treaty.Recipients.Contains(dispute.SideB);
+                    yield return new(id, partner, abstain ? "Declined consultations" : shared ? "Offered mediation" :
+                        "Backed diplomatic consultations", treaty.Name, date, abstain ? 0 : shared ? 5 : 2);
+                }
+        }
+        foreach (var aid in _aid[dispute.Id])
+        {
+            var id = _owners[aid.FromRegion];
+            if (!responded.Add(id)) continue;
+            var pledged = security.FoodAid?.Any(item => item.Id == aid.Id && item.PledgedOn >= dispute.WarSince) == true;
+            yield return new(id, _owners[aid.ToRegion], pledged ? "Pledged food aid" : "Neutral", aid.Purpose, date, pledged ? 3 : 0);
+        }
+    }
+
+    public static ConflictPolitics Mark(ConflictPolitics politics, DateOnly date, string decision) =>
+        politics with { Timeline = politics.Timeline.Add(new(date, decision)) };
+}

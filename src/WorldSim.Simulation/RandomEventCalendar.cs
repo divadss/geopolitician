@@ -43,7 +43,7 @@ internal sealed class RandomEventCalendar
             .Where(link => regionsById.ContainsKey(link.Item1) && regionsById.ContainsKey(link.Item2)).ToArray();
         var countryLinks = links.Select(link => (_countries[regionsById[link.Item1].Country].Id,
                 _countries[regionsById[link.Item2].Country].Id))
-            .Concat((scenario.Security?.Disputes ?? []).Select(dispute => (dispute.SideA, dispute.SideB)))
+            .Concat((scenario.Security?.Disputes ?? []).Where(d => d.SideA != d.SideB).Select(dispute => (dispute.SideA, dispute.SideB)))
             .Where(link => countriesById.ContainsKey(link.Item1) && countriesById.ContainsKey(link.Item2));
         _landBorders = (scenario.Security?.FormationNetwork?.Links ?? []).Where(link => !link.SeaCrossing &&
                 regionsById.ContainsKey(link.From) && regionsById.ContainsKey(link.To))

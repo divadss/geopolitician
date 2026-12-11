@@ -9,6 +9,7 @@ import BattleHistoryChart from './BattleHistoryChart.vue'
 import EquipmentTable from './EquipmentTable.vue'
 import TradePanel from './TradePanel.vue'
 import CeasefirePanel from './CeasefirePanel.vue'
+import DefenseOverview from './DefenseOverview.vue'
 
 const props = defineProps<{
   worldId: string; territoryId: string; archiveDate: string; currentDate: string; countryName: string
@@ -375,6 +376,7 @@ async function showDay(date: string) {
         </dl>
       </template>
       <template v-if="national">
+        <DefenseOverview v-if="profile.defense" :key="profile.countryId" :profile="profile" />
         <h3>Defense and personnel</h3>
         <dl v-if="profile.defense">
           <div><dt>Active personnel</dt><dd>{{ count(profile.defense.activePersonnel) }}</dd></div>
@@ -578,6 +580,27 @@ async function showDay(date: string) {
       <details v-for="relation in relations" :key="relation.id" class="security-relation" :open="!!relation.warSince || relation.battles.length > 0">
         <summary>{{ relation.partner }} · {{ relation.peaceOn ? 'Peace agreement' : relation.warSince ? 'War' : 'Relations' }}</summary>
         <p>{{ relation.name }}</p>
+        <p v-if="relation.politics && relation.politics.cause !== relation.name">{{ relation.politics.cause }}</p>
+        <dl>
+          <div><dt>Current objective</dt><dd>{{ relation.objective }}</dd></div>
+          <div><dt>Counterpart</dt><dd>{{ relation.counterpartObjective }}</dd></div>
+          <div v-if="relation.politics?.regionalStrain"><dt>Regional strain</dt><dd>{{ numbers.format(relation.politics.regionalStrain) }} / 100</dd></div>
+          <div v-if="relation.politics?.pressure && (!relation.warSince || relation.peaceOn)"><dt>Political pressure</dt><dd>{{ relation.politics.pressure }} / 100</dd></div>
+        </dl>
+        <details v-if="relation.politics?.timeline.length">
+          <summary>Conflict timeline · {{ relation.politics.timeline.length }}</summary>
+          <ol class="conflict-timeline">
+            <li v-for="(entry, index) in relation.politics.timeline" :key="index">
+              <time>{{ entry.on }}</time> {{ entry.decision }}
+            </li>
+          </ol>
+        </details>
+        <details v-if="relation.politics?.responses.length">
+          <summary>International responses · {{ relation.politics.responses.length }}</summary>
+          <p v-for="response in relation.politics.responses" :key="response.countryId">
+            {{ response.countryId }} · {{ response.decision }}<br><small>{{ response.basis }} · {{ response.on }}</small>
+          </p>
+        </details>
         <dl>
           <div><dt>Toward partner</dt><dd>{{ numbers.format(relation.towardPartner) }}</dd></div>
           <div><dt>From partner</dt><dd>{{ numbers.format(relation.fromPartner) }}</dd></div>
@@ -602,7 +625,10 @@ async function showDay(date: string) {
             </tbody>
           </table>
         </details>
-        <button v-for="item in relation.battles" :key="item.id" type="button" @click="emit('battle', item.id, item.regionId)">{{ item.region }} · {{ item.status }} · {{ item.openedOn }}</button>
+        <div v-for="item in relation.battles" :key="item.id">
+          <button type="button" @click="emit('battle', item.id, item.regionId)">{{ item.region }} · {{ item.status }} · {{ item.openedOn }}</button>
+          <p>{{ item.activeDays }} active days<span v-if="item.pauseReason"> · {{ item.pauseReason }}</span></p>
+        </div>
       </details>
       <CeasefirePanel
         v-if="profile.ceasefires.length" :key="'ceasefire-' + profile.countryId"

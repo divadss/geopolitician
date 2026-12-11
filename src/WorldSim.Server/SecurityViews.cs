@@ -220,6 +220,9 @@ internal static class SecurityViews
                 TowardPartner = first ? dispute.AttitudeA : dispute.AttitudeB,
                 FromPartner = first ? dispute.AttitudeB : dispute.AttitudeA,
                 dispute.Decision,
+                dispute.Politics,
+                Objective = first ? dispute.Politics?.GoalA ?? dispute.ObjectiveA : dispute.Politics?.GoalB ?? dispute.ObjectiveB,
+                CounterpartObjective = first ? dispute.Politics?.GoalB ?? dispute.ObjectiveB : dispute.Politics?.GoalA ?? dispute.ObjectiveA,
                 dispute.WarSince,
                 dispute.WarStartKnown,
                 WarId = dispute.ActiveWarId ?? dispute.Id,
@@ -239,6 +242,8 @@ internal static class SecurityViews
                     item.Battle.RegionId,
                     Region = regionNames[item.Battle.RegionId],
                     item.Battle.Status,
+                    item.Battle.ActiveDays,
+                    item.Battle.PauseReason,
                     item.Battle.CeasefireUntil,
                     item.Battle.OpenedOn,
                     item.WarId
@@ -283,6 +288,11 @@ internal static class SecurityViews
             country.CurrencyId,
             currency.UnitsPerDollar,
             Defense = defense,
+            Peers = security.Defense.Where(f => f.CountryId != country.Id).Select(f => new
+            {
+                f.CountryId, Name = names[f.CountryId], f.ActivePersonnel, f.Reserves, f.Readiness,
+                SpendingShare = f.Service?.SpendingShare, Weariness = f.Service?.Weariness
+            }).OrderBy(f => f.Name, StringComparer.Ordinal),
             DeploymentRegions = (defense?.DeploymentSupply?.Regions ?? []).Select(item => new
             {
                 Region = regionNames[item.RegionId],

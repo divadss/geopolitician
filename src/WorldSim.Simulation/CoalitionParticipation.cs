@@ -90,7 +90,8 @@ internal static class ParticipationCalendar
                 int? people = composition is not null && nationalCount is { } count ? (int)Math.Floor(share * count + 1e-8) : null;
                 return (Battle: item.BattleId,
                     Entry: new BattleParticipation(item.CountryId, item.Side, share,
-                        item.Readiness ?? force?.Readiness ?? 50, item.Morale, item.ActorName, people));
+                        item.Readiness ?? force?.Readiness ?? 50,
+                        force?.Service is { } service ? (item.Morale + service.Morale) / 2 : item.Morale, item.ActorName, people));
             }).Where(item => item.Entry.DeployedPersonnel is not 0);
         }).ToLookup(row => row.Battle, row => row.Entry, StringComparer.Ordinal);
     }

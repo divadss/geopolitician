@@ -104,6 +104,15 @@ internal sealed partial class WorldCalibration
             var pool = Math.Min(reserves, monthly * 3);
             LimitEstimatedReserves(services, authored, reserves - pool);
         }
+        else if (mobilization is null && reserves > 0 && active > 0 && budget > 0)
+        {
+            // Preserve reported branch totals. Only inferred reserves can move into the general pool.
+            var free = Math.Max(0, reserves - authored.Values.Sum(item => item.Reserves ?? 0));
+            var monthlyLimit = Math.Max(1, Math.Min(free / 12, active / 40));
+            LimitEstimatedReserves(services, authored, reserves - Math.Min(free, monthlyLimit * 6));
+            if (free > 0)
+                mobilization = new(monthlyLimit, monthlyLimit, 0.85, "Estimated reserve service", 3);
+        }
         else LimitEstimatedReserves(services, authored, reserves);
         var hasForce = active > 0 && budget > 0;
         return known with
@@ -178,15 +187,35 @@ internal sealed partial class WorldCalibration
             var neighbor = Nearest(nation, _nations, other => other.Hub, 1).FirstOrDefault();
             if (neighbor is not null) boundaries.Add((Ordered(nation.Id, neighbor.Id), nation.Hub.Id));
         }
+        // Include strained relations with distant partners, while keeping ordinary diplomacy global.
+        foreach (var nation in _nations)
+            foreach (var row in relationships[nation.Id].Where(row => Math.Min(row.TowardPartner, row.FromPartner) <= -35))
+                boundaries.Add((Ordered(nation.Id, row.PartnerId), nation.Hub.Id));
+
+        var hubs = _nations.ToDictionary(nation => nation.Id, nation => nation.Hub.Id);
+        var domestic = _nations.Where(nation => nation.Country.Regions.Length > 1 &&
+            !security.Disputes.Any(item => item.SideA == nation.Id && item.DomesticOpposition is not null))
+            .Select(nation =>
+            {
+                var region = nation.Country.Regions.Where(region => region.Id != nation.Hub.Id).MaxBy(region => region.Population)!;
+                return new DisputeDefinition("autonomy-" + nation.Id, "Regional autonomy", nation.Id, nation.Id,
+                    "Maintain constitutional authority", "Secure regional self-government", 0, 0, null,
+                    [new(region.Id, 0.12, 0.12, OpeningIntensity: BattleIntensity.Low),
+                        new(nation.Hub.Id, 0.08, 0.08, OpeningIntensity: BattleIntensity.Low)],
+                    DomesticOpposition: new("council-" + nation.Id, "Regional autonomy movement", 50, 45,
+                        "Hypothetical movement in the simulation"), Modeled: true);
+            });
         return [.. security.Disputes, .. boundaries.Where(item => known.Add(item.Key)).Select(item =>
         {
             var (first, second) = item.Key;
             var opening = relationships[first].First(row => row.PartnerId == second);
+            var other = _owners[item.Region].Id == first ? second : first;
             return new DisputeDefinition("relations-" + first + "-" + second, "Regional relations",
-                first, second, "Manage bilateral relations", "Maintain regional authority", opening.TowardPartner, opening.FromPartner, null,
+                first, second, "Negotiate a regional settlement", "Preserve regional authority", opening.TowardPartner, opening.FromPartner, null,
                 [new(item.Region, 0.18, 0.18, OpeningIntensity: BattleIntensity.Low,
-                    IncludesNavalEquipment: _owners[item.Region].Port?.Id == item.Region)], Modeled: true);
-        })];
+                    IncludesNavalEquipment: _owners[item.Region].Port?.Id == item.Region),
+                    new(hubs[other], 0.10, 0.10, OpeningIntensity: BattleIntensity.Low)], Modeled: true);
+        }), .. domestic];
 
         static (string, string) Ordered(string a, string b) => string.CompareOrdinal(a, b) < 0 ? (a, b) : (b, a);
     }

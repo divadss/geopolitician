@@ -318,6 +318,7 @@ public sealed partial class WorldEngine
             .ToDictionary(item => item.Id, item => item.Regions, StringComparer.Ordinal);
         var defense = _security is not null && state.Security is { } securityState
             ? _security.Close(securityState, month, state, defenseRegions, presence, events) : default;
+        var serviceReports = defense.State?.Defense.ToDictionary(force => force.CountryId, force => force.Service, StringComparer.Ordinal);
         var aid = defense.State is { } closedSecurity ? _security!.DeliverAid(state, closedSecurity, month, date, events) : default;
         var terminals = _civilTransport?.Open(month, terminalDisruptionEnabled, state.Security?.Transport?.Exposure, investment);
         var shockActive = shock is not null && state.Date >= shock.Start && state.Date < shock.End;
@@ -624,6 +625,8 @@ public sealed partial class WorldEngine
             var approvalTarget = definition.Opening is { } opening
                 ? Math.Clamp(opening.GovernmentSupport + satisfaction - openingSatisfaction, 0, 100)
                 : satisfaction - 8;
+            if (serviceReports?.GetValueOrDefault(previous.Id) is { } service)
+                approvalTarget = Math.Max(0, approvalTarget - service.Weariness * 0.22 - service.RecoveryBurden * 0.08);
             var approval = Economy.Adjust(previous.GovernmentSupport, approvalTarget, 0.35);
             var existingRate = policy.Credit?.OutstandingCoupon ?? currency.PolicyRate;
             var interest = previous.Debt * (Math.Pow(1 + existingRate, 1.0 / 12) - 1);
@@ -717,7 +720,7 @@ public sealed partial class WorldEngine
         if (funded?.Transport is { } transport)
             funded = funded with { Transport = transport with { Exposure = [] } };
         if (randomEvents is not null) funded = randomEvents.ApplyRelations(funded);
-        var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration) : null;
+        var settledSecurity = funded is not null ? _security!.Advance(funded, settledCountries, date, events, migration, regions) : null;
         var technology = _technology.Close(state, regions, month, energyFlows, movedRegions, food?.Market, tradeContacts);
         var publicProjects = investment?.Close(state, regions, date, events);
         var result = new WorldState(date, state.Revision + 1, [.. regions], settledCountries, currencies,
