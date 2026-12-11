@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "task_id": "m2-authority-transitions",
+  "batch_id": "east-timor-opening-untaet-council-and-civil-service-1999-2000",
+  "state": "ready",
+  "summary": "Doložená výchozí působnost UNTAET, struktura poradní rady a navazující data obnovy civilní služby a justice.",
+  "sources": [
+    {
+      "id": "un-2000-53",
+      "publisher": "Organizace spojených národů",
+      "title": "Report of the Secretary-General on UNTAET, S/2000/53, 26 January 2000",
+      "url": "https://digitallibrary.un.org/record/406631/files/S_2000_53-EN.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "un-resolution-1272",
+      "publisher": "Rada bezpečnosti OSN",
+      "title": "Resolution 1272 (1999)",
+      "url": "https://peacemaker.un.org/sites/default/files/document/files/2024/05/united20nations20security20council20resolution201272202819992920on20the20situation20in20east20timor.pdf",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "tls-untaet-opening-transitional-administration",
+      "record_set": "tls-untaet-opening",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor pod správou UNTAET",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.opening-administration-form",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-10-25",
+        "end": "1999-10-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "International administration",
+      "citations": [
+        {
+          "source_id": "un-resolution-1272",
+          "locator": "Odst. 1–3, vznik UNTAET, mandát správce, veřejná správa a veřejné služby."
+        }
+      ],
+      "notes": "Rada bezpečnosti svěřila UNTAET přechodnou civilní správu Východního Timoru. Tento status se používá při startu scénáře."
+    },
+    {
+      "id": "tls-untaet-opening-administrator-arrival",
+      "record_set": "tls-untaet-opening",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor pod správou UNTAET",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.administrator-arrival",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-16",
+        "end": "1999-11-16",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Sérgio Vieira de Mello",
+      "citations": [
+        {
+          "source_id": "un-2000-53",
+          "locator": "Odst. 4, Establishment of the National Consultative Council, s. 2."
+        }
+      ],
+      "notes": "Den, kdy zvláštní představitel OSN dorazil na území a zahájil jednání o zastoupení Východotimořanů ve správě."
+    },
+    {
+      "id": "tls-untaet-opening-council-total",
+      "record_set": "tls-untaet-opening",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor pod správou UNTAET",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.consultative-council.allocated-seats",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-02",
+        "end": "1999-12-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 15,
+      "unit": "seat",
+      "citations": [
+        {
+          "source_id": "un-2000-53",
+          "locator": "Odst. 4, Establishment of the National Consultative Council, s. 2."
+        }
+      ],
+      "notes": "Počet statutárních míst v poradní radě vytvořené v rámci přechodné správy. Zastoupení vychází z jmenovaných kategorií."
+    },
+    {
+      "id": "tls-untaet-opening-council-cnrt",
+      "record_set": "tls-untaet-opening",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor pod správou UNTAET",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.consultative-council.seat-allocation.cnrt",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-02",
+        "end": "1999-12-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 7,
+      "unit": "seat",
+      "citations": [
+        {
+          "source_id": "un-2000-53",
+          "locator": "Odst. 4, Establishment of the National Consultative Council, s. 2."
+        }
+      ],
+      "notes": "Místa pro zástupce Národní rady timorského odporu, včetně Xanana Gusmãa."
+    },
+    {
+      "id": "tls-untaet-opening-council-outside-cnrt",
+      "record_set": "tls-untaet-opening",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor pod správou UNTAET",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.consultative-council.seat-allocation.outside-cnrt",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-02",
+        "end": "1999-12-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "seat",
+      "citations": [
+        {
+          "source_id": "un-2000-53",
+          "locator": "Odst. 4, Establishment of the National Consultative Council, s. 2."
+        }
+      ],
+      "notes": "Vyhrazená místa pro timorské politické skupiny mimo CNRT. Lednová zpráva výslovně rozlišuje přidělení místa a jeho následné převzetí."
+    },
+    {
+      "id": "tls-untaet-opening-council-catholic-church",
+      "record_set": "tls-untaet-opening",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor pod správou UNTAET",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.consultative-council.seat-allocation.catholic-church",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-02",
+        "end": "1999-12-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "seat",
+      "citations": [
+        {
+          "source_id": "un-2000-53",
+          "locator": "Odst. 4, Establishment of the National Consultative Council, s. 2."
+        }
+      ],
+      "notes": "Vyhrazený zástupce katolické církve."
+    },
+    {
+      "id": "tls-untaet-opening-council-untaet",
+      "record_set": "tls-untaet-opening",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor pod správou UNTAET",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.consultative-council.seat-allocation.untaet",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-12-02",
+        "end": "1999-12-02",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "seat",
+      "citations": [
+        {
+          "source_id": "un-2000-53",
+          "locator": "Odst. 4, Establishment of the National Consultative Council, s. 2."
+        }
+      ],
+      "notes": "Místa UNTAET včetně přechodného správce, který radě předsedal."
+    },
+    {
+      "id": "tls-untaet-opening-judicial-training",
+      "record_set": "tls-untaet-opening",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor pod správou UNTAET",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.judicial-training-participants",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 20,
+      "unit": "participant",
+      "citations": [
+        {
+          "source_id": "un-2000-53",
+          "locator": "Odst. 44, Justice, s. 10–11."
+        }
+      ],
+      "notes": "Východotimorští účastníci prosincového právního přípravného programu, z nichž komise navrhla obhájce."
+    },
+    {
+      "id": "tls-untaet-opening-judicial-service-commission",
+      "record_set": "tls-untaet-opening",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor pod správou UNTAET",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.judicial-service-commission-start",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-05",
+        "end": "2000-01-05",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "un-2000-53",
+          "locator": "Odst. 44, Justice, s. 10–11."
+        }
+      ],
+      "notes": "Zřízení přechodné komise pro výběr a nábor pracovníků justice."
+    },
+    {
+      "id": "tls-untaet-opening-judges-and-prosecutors",
+      "record_set": "tls-untaet-opening",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor pod správou UNTAET",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.judges-and-prosecutors-sworn-in",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-07",
+        "end": "2000-01-07",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 10,
+      "unit": "person",
+      "citations": [
+        {
+          "source_id": "un-2000-53",
+          "locator": "Odst. 44, Justice, s. 10–11."
+        }
+      ],
+      "notes": "První skupina soudců a státních zástupců složila přísahu. Zpráva uvádí oba druhy funkce souhrnně."
+    },
+    {
+      "id": "tls-untaet-opening-public-service-commission",
+      "record_set": "tls-untaet-opening",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor pod správou UNTAET",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.public-service-commission-start",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-21",
+        "end": "2000-01-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "un-2000-53",
+          "locator": "Odst. 42, sektor civilní správy, s. 10."
+        }
+      ],
+      "notes": "Nezávislá služební komise měla zajišťovat nábor civilních zaměstnanců a připravovat mzdové a platební postupy."
+    }
+  ],
+  "open_questions": [
+    "Dohledat jednotlivá data nástupu přidělených zástupců mimo CNRT a data úplné obnovy soudů po okresech.",
+    "Rozlišit doložená data zřízení civilních orgánů od okamžiku jejich první schůze, skutečného výkonu a úplného převzetí pravomocí."
+  ]
+}

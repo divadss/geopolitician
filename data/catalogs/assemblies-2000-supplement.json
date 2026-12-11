@@ -7619,12 +7619,20 @@
   },
   "TLS": {
     "parties": {
-      "timorese-representatives": {
-        "name": "Timorese representatives",
+      "cnrt-representatives": {
+        "name": "National Council of Timorese Resistance representatives",
+        "unaffiliated": true
+      },
+      "other-timorese-representatives": {
+        "name": "Timorese political groups outside CNRT",
+        "unaffiliated": true
+      },
+      "catholic-church": {
+        "name": "Catholic Church representative",
         "unaffiliated": true
       },
       "transitional-administration": {
-        "name": "Transitional administration",
+        "name": "UNTAET representatives",
         "unaffiliated": true
       }
     },
@@ -7632,10 +7640,12 @@
       "date": "1999-12-02",
       "size": 15,
       "seats": {
-        "timorese-representatives": 11,
+        "cnrt-representatives": 7,
+        "other-timorese-representatives": 3,
+        "catholic-church": 1,
         "transitional-administration": 4
       },
-      "source": "https://peacekeeping.un.org/mission/past/unmiset/background.html"
+      "source": "https://digitallibrary.un.org/record/406631/files/S_2000_53-EN.pdf#page=2"
     },
     "results": {},
     "chamber": "National Consultative Council"
