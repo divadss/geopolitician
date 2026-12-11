@@ -1,0 +1,1658 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-real-economy",
+  "batch_id": "central-bohemia-prague-domestic-tourism-pilot-2000",
+  "state": "ready",
+  "summary": "Pražská ubytovací kapacita, domácí hosté, sezónnost a výdaje s pozorovanou dopravní obsluhou a kvalifikovanými rozsahy pro pilotní návštěvy ze Středočeského kraje.",
+  "sources": [
+    {
+      "id": "eurostat-tour-occ-nin2",
+      "publisher": "Eurostat",
+      "title": "Nights spent at tourist accommodation establishments by NUTS 3 region (tour_occ_nin2)",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tour_occ_nin2?lang=en&sinceTimePeriod=1999&untilTimePeriod=2001",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "eurostat-tour-occ-arn2",
+      "publisher": "Eurostat",
+      "title": "Arrivals at tourist accommodation establishments by NUTS 2 region (tour_occ_arn2)",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tour_occ_arn2?lang=en&sinceTimePeriod=1999&untilTimePeriod=2001",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "eurostat-tour-cap-nuts2",
+      "publisher": "Eurostat",
+      "title": "Establishments, bedrooms and bed-places in tourist accommodation, by NUTS 2 region (tour_cap_nuts2)",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tour_cap_nuts2?lang=en&sinceTimePeriod=1999&untilTimePeriod=2001",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "eurostat-annual-nights",
+      "publisher": "Eurostat",
+      "title": "Nights spent at tourist accommodation establishments, tour_occ_ninat",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tour_occ_ninat?lang=en&sinceTimePeriod=1999&untilTimePeriod=2001&unit=NR&nace_r2=I551-I553&c_resid=TOTAL&c_resid=FOR&geo=CZ&geo=SK&geo=DE&geo=PL&geo=AT",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "eurostat-annual-accom",
+      "publisher": "Eurostat",
+      "title": "Arrivals at tourist accommodation establishments, tour_occ_arnat",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tour_occ_arnat?lang=en&sinceTimePeriod=1999&untilTimePeriod=2001&unit=NR&nace_r2=I551-I553&c_resid=TOTAL&c_resid=FOR&geo=CZ&geo=SK&geo=DE&geo=PL&geo=AT",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "eurostat-monthly-arrivals-near",
+      "publisher": "Eurostat",
+      "title": "Arrivals at tourist accommodation establishments - monthly data, tour_occ_arm",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tour_occ_arm?lang=en&sinceTimePeriod=2002-01&untilTimePeriod=2006-12&unit=NR&nace_r2=I551-I553&c_resid=TOTAL&c_resid=FOR&geo=CZ&geo=SK&geo=DE&geo=PL&geo=AT",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "udi-2000",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy, archiv TSK",
+      "title": "Ročenka dopravy Praha 2000",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-2000-cz.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Dobová ročenka dopravy za rok 2000"
+    },
+    {
+      "id": "udi-1999",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy, archiv TSK",
+      "title": "Ročenka dopravy Praha 1999",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-1999-cz.pdf",
+      "accessed_on": "2026-12-10",
+      "edition": "Dobová ročenka dopravy za rok 1999"
+    },
+    {
+      "id": "scenario-opening",
+      "publisher": "World 2000",
+      "title": "Herní výchozí populace, kurz a produkce, commit a6c812b",
+      "url": "https://github.com/divadss/geopolitician/blob/a6c812b4398fd70d55047b1c3515507960641757/data/scenarios/00-world.json",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "wdi-cpi",
+      "publisher": "Světová banka",
+      "title": "Consumer price index (2010 = 100), Czechia",
+      "url": "https://api.worldbank.org/v2/country/CZE/indicator/FP.CPI.TOTL?date=2000:2003&format=json",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "csu-tsa-t21",
+      "publisher": "Český statistický úřad",
+      "title": "TSA T2.1 Spotřeba domácího cestovního ruchu v ČR",
+      "url": "https://csu.gov.cz/docs/107508/09f4f6b4-4c5b-d05d-b6c8-eb7b564a381f/tsa022726_t21.xls?version=1.0",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "csu-tsa-t22",
+      "publisher": "Český statistický úřad",
+      "title": "TSA T2.2 Spotřeba domácího cestovního ruchu podle produktů",
+      "url": "https://csu.gov.cz/docs/107508/6c999eaa-1337-ebaf-3f5f-79295e1181e0/tsa022726_t22.xls?version=1.0",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "csu-tsa-t101",
+      "publisher": "Český statistický úřad",
+      "title": "TSA T10.1 Počet cest a přenocování podle typu cestovního ruchu a kategorie návštěvníků",
+      "url": "https://csu.gov.cz/docs/107508/3113098d-a718-7d41-a0e5-e5a7254bb7a4/tsa063026_t101.xls?version=1.0",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "prague-tourism-beds",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.accommodation.bed-places.all-covered-types",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 68379,
+      "unit": "bed_places",
+      "citations": [
+        {
+          "source_id": "eurostat-tour-cap-nuts2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | accomunit=BEDPL | freq=A"
+        }
+      ],
+      "notes": "Kolektivní turistická ubytovací zařízení podle odvětví Eurostatu. Vykázaná lůžka v ubytovacích zařízeních."
+    },
+    {
+      "id": "prague-tourism-arrivals",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.accommodation.guest-arrivals.all-covered-types.all-residents",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2619395,
+      "unit": "guest_arrivals",
+      "citations": [
+        {
+          "source_id": "eurostat-tour-occ-arn2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=TOTAL | freq=A"
+        }
+      ],
+      "notes": "Kolektivní turistická ubytovací zařízení podle odvětví Eurostatu. U zahraničních hostů je členění založeno na místě bydliště."
+    },
+    {
+      "id": "prague-tourism-foreign-arrivals",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.accommodation.guest-arrivals.all-covered-types.foreign-residents",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2319272,
+      "unit": "guest_arrivals",
+      "citations": [
+        {
+          "source_id": "eurostat-tour-occ-arn2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=FOR | freq=A"
+        }
+      ],
+      "notes": "Kolektivní turistická ubytovací zařízení podle odvětví Eurostatu. U zahraničních hostů je členění založeno na místě bydliště."
+    },
+    {
+      "id": "prague-tourism-nights",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.accommodation.guest-nights.all-covered-types.all-residents",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7333182,
+      "unit": "guest_nights",
+      "citations": [
+        {
+          "source_id": "eurostat-tour-occ-nin2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=TOTAL | freq=A"
+        }
+      ],
+      "notes": "Kolektivní turistická ubytovací zařízení podle odvětví Eurostatu. U zahraničních hostů je členění založeno na místě bydliště."
+    },
+    {
+      "id": "prague-tourism-foreign-nights",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.accommodation.guest-nights.all-covered-types.foreign-residents",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6377035,
+      "unit": "guest_nights",
+      "citations": [
+        {
+          "source_id": "eurostat-tour-occ-nin2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=FOR | freq=A"
+        }
+      ],
+      "notes": "Kolektivní turistická ubytovací zařízení podle odvětví Eurostatu. U zahraničních hostů je členění založeno na místě bydliště."
+    },
+    {
+      "id": "prague-tourism-bus-crossings",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "route",
+        "id": "CZ-20-CZ-10-tourism",
+        "source_label": "Silniční návštěvy ze Středočeského kraje do Prahy",
+        "mapping": "partial"
+      },
+      "metric": "tourism.road.public-transport.passenger-crossings-both-directions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 40000,
+      "unit": "passenger_crossing_per_day",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. 3.1.3, Vnější hromadná doprava PID, s. 25, odstavec Příměstskou autobusovou dopravu PID tvoří celkem 89 linek."
+        }
+      ],
+      "notes": "Denní přejezdy hranice Prahy v obou směrech na příměstských linkách PID. Zahrnuje dojíždění a ostatní účely cest."
+    },
+    {
+      "id": "prague-tourism-rail-passengers",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "route",
+        "id": "CZ-20-CZ-10-tourism",
+        "source_label": "Silniční návštěvy ze Středočeského kraje do Prahy",
+        "mapping": "partial"
+      },
+      "metric": "tourism.rail.public-transport.passengers-both-directions",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 77400,
+      "unit": "passenger_per_workday",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. 3.1.3, Vnější hromadná doprava PID, s. 25, odstavec o 420 osobních a spěšných vlacích."
+        }
+      ],
+      "notes": "Průměrný pracovní den v obou směrech na příměstských vlacích na deseti tratích do Prahy."
+    },
+    {
+      "id": "prague-tourism-park-ride-return",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.road.prague.park-and-ride.return-fare",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 20,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "Kap. 7.4, Záchytná parkoviště P + R, odstavec o tarifu P + R zavedeném 1. 5. 1998."
+        }
+      ],
+      "notes": "Zvýhodněná přestupní zpáteční jízdenka pro uživatele P + R. Pokrývá dobovou pražskou městskou dopravu."
+    },
+    {
+      "id": "prague-tourism-park-ride-day",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.road.prague.park-and-ride.day-fare",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 50,
+      "unit": "CZK_current",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "Kap. 7.4, Záchytná parkoviště P + R, odstavec o tarifu P + R zavedeném 1. 5. 1998."
+        }
+      ],
+      "notes": "Zvýhodněná jednodenní síťová jízdenka pro uživatele P + R."
+    },
+    {
+      "id": "prague-tourism-tsa-day-trips",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "tourism.benchmark.domestic.day-trips",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 64564.769,
+      "unit": "thousand_trip",
+      "citations": [
+        {
+          "source_id": "csu-tsa-t101",
+          "locator": "List TSA T10.1, rok 2003, řádek 162, sloupce F a G, domácí cestovní ruch, tisíce cest."
+        }
+      ],
+      "notes": "Celostátní srovnávací hodnota pro domácí cesty. Pokrývá i pobyty mimo evidovaná hromadná ubytovací zařízení."
+    },
+    {
+      "id": "prague-tourism-tsa-overnight-trips",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "tourism.benchmark.domestic.overnight-trips",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 34716.793,
+      "unit": "thousand_trip",
+      "citations": [
+        {
+          "source_id": "csu-tsa-t101",
+          "locator": "List TSA T10.1, rok 2003, řádek 162, sloupce F a G, domácí cestovní ruch, tisíce cest."
+        }
+      ],
+      "notes": "Celostátní srovnávací hodnota pro domácí cesty. Pokrývá i pobyty mimo evidovaná hromadná ubytovací zařízení."
+    },
+    {
+      "id": "prague-tourism-tsa-nights",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "tourism.benchmark.domestic.nights",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 119268.813,
+      "unit": "thousand_guest_night",
+      "citations": [
+        {
+          "source_id": "csu-tsa-t101",
+          "locator": "List TSA T10.1, rok 2003, řádek 163, sloupec G, domácí cestovní ruch, tisíce nocí."
+        }
+      ],
+      "notes": "Celostátní srovnávací hodnota pro domácí cesty. Pokrývá i pobyty mimo evidovaná hromadná ubytovací zařízení."
+    },
+    {
+      "id": "prague-tourism-tsa-day-food",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "tourism.benchmark.domestic.day-food",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3674.06,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "csu-tsa-t21",
+          "locator": "List TSA T2.1, sloupec C (2003), řádky 9 a 12 pro jednodenní návštěvníky a 16 a 17 pro turisty, miliony Kč."
+        }
+      ],
+      "notes": "Celostátní výdajové srovnání v domácím cestovním ruchu podle typu návštěvy."
+    },
+    {
+      "id": "prague-tourism-tsa-day-other",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "tourism.benchmark.domestic.day-other",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4621.886,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "csu-tsa-t21",
+          "locator": "List TSA T2.1, sloupec C (2003), řádky 9 a 12 pro jednodenní návštěvníky a 16 a 17 pro turisty, miliony Kč."
+        }
+      ],
+      "notes": "Celostátní výdajové srovnání v domácím cestovním ruchu podle typu návštěvy."
+    },
+    {
+      "id": "prague-tourism-tsa-overnight-accommodation",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "tourism.benchmark.domestic.overnight-accommodation",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11023.235,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "csu-tsa-t21",
+          "locator": "List TSA T2.1, sloupec C (2003), řádky 9 a 12 pro jednodenní návštěvníky a 16 a 17 pro turisty, miliony Kč."
+        }
+      ],
+      "notes": "Celostátní výdajové srovnání v domácím cestovním ruchu podle typu návštěvy."
+    },
+    {
+      "id": "prague-tourism-tsa-overnight-food",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "tourism.benchmark.domestic.overnight-food",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11460.287,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "csu-tsa-t21",
+          "locator": "List TSA T2.1, sloupec C (2003), řádky 9 a 12 pro jednodenní návštěvníky a 16 a 17 pro turisty, miliony Kč."
+        }
+      ],
+      "notes": "Celostátní výdajové srovnání v domácím cestovním ruchu podle typu návštěvy."
+    },
+    {
+      "id": "prague-tourism-tsa-second-homes",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česko",
+        "mapping": "exact"
+      },
+      "metric": "tourism.benchmark.domestic.second-homes",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2003-01-01",
+        "end": "2003-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3748.0,
+      "unit": "million_CZK_current",
+      "citations": [
+        {
+          "source_id": "csu-tsa-t22",
+          "locator": "List TSA T2.2, sloupec C (2003), řádek 9, služby druhých domovů, miliony Kč."
+        }
+      ],
+      "notes": "Služby druhého bydlení za všechny typy domácí návštěvy. Pro konzervativní odhad se celý objem odečítá od ubytovacích výdajů turistů."
+    },
+    {
+      "id": "prague-tourism-domestic-arrivals",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.accommodation.domestic-arrivals",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 300123,
+      "unit": "guest_arrival",
+      "citations": [
+        {
+          "source_id": "eurostat-tour-occ-arn2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=TOTAL | freq=A"
+        },
+        {
+          "source_id": "eurostat-tour-occ-arn2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=FOR | freq=A"
+        }
+      ],
+      "notes": "Rozdíl mezi publikovaným celkem a zahraničními rezidenty ve stejné kategorii kolektivního ubytování."
+    },
+    {
+      "id": "prague-tourism-domestic-nights",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.accommodation.domestic-nights",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 956147,
+      "unit": "guest_night",
+      "citations": [
+        {
+          "source_id": "eurostat-tour-occ-nin2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=TOTAL | freq=A"
+        },
+        {
+          "source_id": "eurostat-tour-occ-nin2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=FOR | freq=A"
+        }
+      ],
+      "notes": "Rozdíl mezi publikovaným celkem a zahraničními rezidenty ve stejné kategorii kolektivního ubytování."
+    },
+    {
+      "id": "prague-tourism-pilot-stay-length",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "route",
+        "id": "CZ-20-CZ-10-tourism",
+        "source_label": "Silniční návštěvy ze Středočeského kraje do Prahy",
+        "mapping": "partial"
+      },
+      "metric": "tourism.pilot.nights-per-stay",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 3,
+      "unit": "night",
+      "citations": [
+        {
+          "source_id": "eurostat-tour-occ-arn2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=TOTAL | freq=A"
+        },
+        {
+          "source_id": "eurostat-tour-occ-arn2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=FOR | freq=A"
+        },
+        {
+          "source_id": "eurostat-tour-occ-nin2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=TOTAL | freq=A"
+        },
+        {
+          "source_id": "eurostat-tour-occ-nin2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=FOR | freq=A"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "Vyděl domácí přenocování počtem domácích příjezdů v Praze a zaokrouhli na celou noc.",
+        "assumptions": [
+          "Domácí hosté Prahy přibližují délku pobytu na pilotní trase."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 2,
+          "upper": 4
+        }
+      },
+      "notes": "Hra používá celočíselnou délku pobytu. Dobový poměr pro Prahu je 3,19 noci na domácího hosta."
+    },
+    {
+      "id": "prague-tourism-pilot-overnight-demand",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "route",
+        "id": "CZ-20-CZ-10-tourism",
+        "source_label": "Silniční návštěvy ze Středočeského kraje do Prahy",
+        "mapping": "partial"
+      },
+      "metric": "tourism.pilot.annual-overnight-demand",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 13000,
+      "unit": "overnight_trip_per_year",
+      "citations": [
+        {
+          "source_id": "eurostat-tour-occ-arn2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=TOTAL | freq=A"
+        },
+        {
+          "source_id": "eurostat-tour-occ-arn2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=FOR | freq=A"
+        },
+        {
+          "source_id": "scenario-opening",
+          "locator": "CZE, CZ-10 a CZ-20 v poli countries a referenční kurz CZK v poli currencies."
+        },
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. 3.1.3, Vnější hromadná doprava PID, s. 25, odstavec Příměstskou autobusovou dopravu PID tvoří celkem 89 linek."
+        },
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. 3.1.3, Vnější hromadná doprava PID, s. 25, odstavec o 420 osobních a spěšných vlacích."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "300123 domácích příjezdů krát populační podíl 1124034/9083069 krát autobusový podíl 40000/(40000+77400) mezi pozorovanými příměstskými módy, zaokrouhleno na tisíce.",
+        "assumptions": [
+          "Domácí hosté Prahy se mezi mimopražské kraje rozdělují podle obyvatel. Poměr autobusů a vlaků je hrubý koeficient pro malý pilot s vysokou nejistotou. Nezachycuje individuální automobilovou dopravu."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 6000,
+          "upper": 26000
+        }
+      },
+      "notes": "Kalibrační poptávka jediného modelovaného směru. Odhad nezahrnuje zahraniční hosty, ostatní české kraje ani železnici."
+    },
+    {
+      "id": "prague-tourism-pilot-day-demand",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "route",
+        "id": "CZ-20-CZ-10-tourism",
+        "source_label": "Silniční návštěvy ze Středočeského kraje do Prahy",
+        "mapping": "partial"
+      },
+      "metric": "tourism.pilot.annual-day-demand",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 24000,
+      "unit": "day_trip_per_year",
+      "citations": [
+        {
+          "source_id": "eurostat-tour-occ-arn2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=TOTAL | freq=A"
+        },
+        {
+          "source_id": "eurostat-tour-occ-arn2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=FOR | freq=A"
+        },
+        {
+          "source_id": "scenario-opening",
+          "locator": "CZE, CZ-10 a CZ-20 v poli countries a referenční kurz CZK v poli currencies."
+        },
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. 3.1.3, Vnější hromadná doprava PID, s. 25, odstavec Příměstskou autobusovou dopravu PID tvoří celkem 89 linek."
+        },
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. 3.1.3, Vnější hromadná doprava PID, s. 25, odstavec o 420 osobních a spěšných vlacích."
+        },
+        {
+          "source_id": "csu-tsa-t101",
+          "locator": "List TSA T10.1, rok 2003, řádek 162, sloupce F a G, domácí cestovní ruch, tisíce cest."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "Vynásob modelovanou poptávku po pobytech českým poměrem jednodenních cest a cest s přenocováním z roku 2003 a zaokrouhli na tisíce.",
+        "assumptions": [
+          "Národní poměr obou druhů cest se jako proxy přenáší na blízkou regionální trasu v roce 2000. Zdroj zahrnuje i návštěvy bez komerčního ubytování."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 9000,
+          "upper": 60000
+        }
+      },
+      "notes": "Počet jednoúčelových jednodenních rezervací v modelu. Počty zahrnují přibližnou sezónnost pobytových návštěv."
+    },
+    {
+      "id": "prague-tourism-pilot-road-capacity",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "route",
+        "id": "CZ-20-CZ-10-tourism",
+        "source_label": "Silniční návštěvy ze Středočeského kraje do Prahy",
+        "mapping": "partial"
+      },
+      "metric": "tourism.pilot.monthly-passenger-capacity",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 10000,
+      "unit": "trip_per_month",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. 3.1.3, Vnější hromadná doprava PID, s. 25, odstavec Příměstskou autobusovou dopravu PID tvoří celkem 89 linek."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "Vezmi 40 000 denních přeshraničních jízd, rozděl je rovnoměrně mezi směry, použij 21 pracovních dnů a přibližně 2,5 % pro turistický segment. Výsledek zaokrouhli na tisíce.",
+        "assumptions": [
+          "Nízký podíl turistů je pracovní předpoklad na vytížené příměstské síti. Denní průměr je aproximace pracovního dne a kapacita nevyjadřuje nabídku sedadel dopravců."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 4000,
+          "upper": 20000
+        }
+      },
+      "notes": "Simulační limit pro jednu orientaci návštěvnického toku. Celkový skutečný provoz PID je veden zvlášť."
+    },
+    {
+      "id": "prague-tourism-pilot-night-spend",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.overnight-spend",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 7,
+      "unit": "USD_current_per_night",
+      "citations": [
+        {
+          "source_id": "csu-tsa-t21",
+          "locator": "List TSA T2.1, sloupec C (2003), řádky 9 a 12 pro jednodenní návštěvníky a 16 a 17 pro turisty, miliony Kč."
+        },
+        {
+          "source_id": "csu-tsa-t22",
+          "locator": "List TSA T2.2, sloupec C (2003), řádek 9, služby druhých domovů, miliony Kč."
+        },
+        {
+          "source_id": "csu-tsa-t101",
+          "locator": "List TSA T10.1, rok 2003, řádek 163, sloupec G, domácí cestovní ruch, tisíce nocí."
+        },
+        {
+          "source_id": "wdi-cpi",
+          "locator": "FP.CPI.TOTL, CZE, roky 2000 a 2003, roční index cen."
+        },
+        {
+          "source_id": "scenario-opening",
+          "locator": "CZE, CZ-10 a CZ-20 v poli countries a referenční kurz CZK v poli currencies."
+        },
+        {
+          "source_id": "eurostat-annual-nights",
+          "locator": "tour_occ_ninat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-nights",
+          "locator": "tour_occ_ninat, I551-I553, NR, CZ, TOTAL, 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "Ubytovací výdaje domácích turistů ČSÚ za rok 2003 po odečtu druhého bydlení dělí registrovaná česká domácí přenocování z roku 2000. Přičti stravování na noc ze souhrnného počtu nocí ČSÚ. Přepočti CPI 2000/2003, herním CZK/USD a odečti referenční 22% daň.",
+        "assumptions": [
+          "Počty nocí roku 2000 aproximují kapacitu pro výdajový profil roku 2003. Celostátní výdajový profil je proxy pro domácí klientelu v Praze."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 4,
+          "upper": 14
+        }
+      },
+      "notes": "Přibližná cena místních služeb na noc před simulovanou daní. Jízdné má vlastní položku."
+    },
+    {
+      "id": "prague-tourism-pilot-day-spend",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.day-spend",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 2.5,
+      "unit": "USD_current_per_visit",
+      "citations": [
+        {
+          "source_id": "csu-tsa-t21",
+          "locator": "List TSA T2.1, sloupec C (2003), řádky 9 a 12 pro jednodenní návštěvníky a 16 a 17 pro turisty, miliony Kč."
+        },
+        {
+          "source_id": "csu-tsa-t101",
+          "locator": "List TSA T10.1, rok 2003, řádek 162, sloupce F a G, domácí cestovní ruch, tisíce cest."
+        },
+        {
+          "source_id": "wdi-cpi",
+          "locator": "FP.CPI.TOTL, CZE, roky 2000 a 2003, roční index cen."
+        },
+        {
+          "source_id": "scenario-opening",
+          "locator": "CZE, CZ-10 a CZ-20 v poli countries a referenční kurz CZK v poli currencies."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "Podíl součtu českých ročních výdajů za stravování a ostatní jednodenní služby a počtu jednodenních cest ČSÚ v roce 2003 se převede CPI 2000/2003, CZK/USD a vydělí 1,22. Zaokrouhlení na půl USD.",
+        "assumptions": [
+          "Celostátní průměr je proxy pro provoz pražského pilotu. Samostatně účtované jízdné a výdaje na zboží nejsou součástí tohoto výpočtu."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1,
+          "upper": 8
+        }
+      },
+      "notes": "Přibližná cena stravování a ostatních místních služeb na jednodenní návštěvu před simulovanou daní."
+    },
+    {
+      "id": "prague-tourism-pilot-fare",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "route",
+        "id": "CZ-20-CZ-10-tourism",
+        "source_label": "Silniční návštěvy ze Středočeského kraje do Prahy",
+        "mapping": "partial"
+      },
+      "metric": "tourism.pilot.fare",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0.78,
+      "unit": "USD_current_per_booked_trip",
+      "citations": [
+        {
+          "source_id": "udi-1999",
+          "locator": "Kap. 7.4, Záchytná parkoviště P + R, odstavec o tarifu P + R zavedeném 1. 5. 1998."
+        },
+        {
+          "source_id": "scenario-opening",
+          "locator": "CZE, CZ-10 a CZ-20 v poli countries a referenční kurz CZK v poli currencies."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "Rozmezí 20 až 50 Kč používá dobovou zpáteční a denní jízdenku PID pro P + R. Zvolených 30 Kč se přepočte výchozím CZK/USD.",
+        "assumptions": [
+          "Dobová městská jízdenka aproximuje řád ceny regionální autobusové návštěvy."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.52,
+          "upper": 1.3
+        }
+      },
+      "notes": "Model započítá jedno jízdné na návštěvu. Oba historické referenční tarify slouží jako hranice pro odhad regionálního jízdného."
+    },
+    {
+      "id": "prague-tourism-pilot-service-share",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.visitor-service-share",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0.01,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-tour-occ-nin2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=TOTAL | freq=A"
+        },
+        {
+          "source_id": "eurostat-tour-occ-nin2",
+          "locator": "time=2000 | geo=CZ01 | nace_r2=I551-I553 | unit=NR | c_resid=FOR | freq=A"
+        },
+        {
+          "source_id": "csu-tsa-t21",
+          "locator": "List TSA T2.1, sloupec C (2003), řádky 9 a 12 pro jednodenní návštěvníky a 16 a 17 pro turisty, miliony Kč."
+        },
+        {
+          "source_id": "csu-tsa-t22",
+          "locator": "List TSA T2.2, sloupec C (2003), řádek 9, služby druhých domovů, miliony Kč."
+        },
+        {
+          "source_id": "scenario-opening",
+          "locator": "CZE, CZ-10 a CZ-20 v poli countries a referenční kurz CZK v poli currencies."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "Počet všech registrovaných nocí krát kalibrovaná cena noci v CZK představuje přibližně půl procenta pražské roční neindustriální produkce v herní bázi. Dvojnásobek této hodnoty je zaokrouhlen na 1 %.",
+        "assumptions": [
+          "Rezerva pokrývá jednodenní návštěvy a rozdíly v cenách. Kategorie neindustriální produkce aproximuje široký jmenovatel kapacity služeb v modelu."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.004,
+          "upper": 0.025
+        }
+      },
+      "notes": "Přibližný strop vyhrazené kapacity v modelu místních služeb, vychází z níže uvedeného přepočtu."
+    },
+    {
+      "id": "prague-tourism-pilot-season-01",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.season-weight",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 0.0636180265,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, TOTAL, 2000."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR a TOTAL, 2002, 2003, 2004."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR, 2002, 2003, 2004."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "České domácí příjezdy pro měsíc 1 jsou rozdíl mezi všemi a zahraničními příjezdy, odhadnutými z let 2002 až 2004. Podíl 387496/6090978 převádí tuto řadu na sezónní váhu.",
+        "assumptions": [
+          "Národní sezónnost domácího ubytování aproximuje pražskou. Rozpětí vyjadřuje citlivost na rozdíly mezi Prahou a Českem."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.0413517172,
+          "upper": 0.0858843358
+        }
+      },
+      "notes": "Součet dvanácti vah je jedna a křivka je společná pro pobytový i jednodenní tok pilotu."
+    },
+    {
+      "id": "prague-tourism-pilot-season-02",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.season-weight",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 0.0697663003,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, TOTAL, 2000."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR a TOTAL, 2002, 2003, 2004."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR, 2002, 2003, 2004."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "České domácí příjezdy pro měsíc 2 jsou rozdíl mezi všemi a zahraničními příjezdy, odhadnutými z let 2002 až 2004. Podíl 424945/6090978 převádí tuto řadu na sezónní váhu.",
+        "assumptions": [
+          "Národní sezónnost domácího ubytování aproximuje pražskou. Rozpětí vyjadřuje citlivost na rozdíly mezi Prahou a Českem."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.0453480952,
+          "upper": 0.0941845054
+        }
+      },
+      "notes": "Součet dvanácti vah je jedna a křivka je společná pro pobytový i jednodenní tok pilotu."
+    },
+    {
+      "id": "prague-tourism-pilot-season-03",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.season-weight",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 0.0687465954,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, TOTAL, 2000."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR a TOTAL, 2002, 2003, 2004."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR, 2002, 2003, 2004."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "České domácí příjezdy pro měsíc 3 jsou rozdíl mezi všemi a zahraničními příjezdy, odhadnutými z let 2002 až 2004. Podíl 418734/6090978 převádí tuto řadu na sezónní váhu.",
+        "assumptions": [
+          "Národní sezónnost domácího ubytování aproximuje pražskou. Rozpětí vyjadřuje citlivost na rozdíly mezi Prahou a Českem."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.044685287,
+          "upper": 0.0928079038
+        }
+      },
+      "notes": "Součet dvanácti vah je jedna a křivka je společná pro pobytový i jednodenní tok pilotu."
+    },
+    {
+      "id": "prague-tourism-pilot-season-04",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.season-weight",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 0.0640742751,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, TOTAL, 2000."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR a TOTAL, 2002, 2003, 2004."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR, 2002, 2003, 2004."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "České domácí příjezdy pro měsíc 4 jsou rozdíl mezi všemi a zahraničními příjezdy, odhadnutými z let 2002 až 2004. Podíl 390275/6090978 převádí tuto řadu na sezónní váhu.",
+        "assumptions": [
+          "Národní sezónnost domácího ubytování aproximuje pražskou. Rozpětí vyjadřuje citlivost na rozdíly mezi Prahou a Českem."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.0416482788,
+          "upper": 0.0865002714
+        }
+      },
+      "notes": "Součet dvanácti vah je jedna a křivka je společná pro pobytový i jednodenní tok pilotu."
+    },
+    {
+      "id": "prague-tourism-pilot-season-05",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.season-weight",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 0.085114246,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, TOTAL, 2000."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR a TOTAL, 2002, 2003, 2004."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR, 2002, 2003, 2004."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "České domácí příjezdy pro měsíc 5 jsou rozdíl mezi všemi a zahraničními příjezdy, odhadnutými z let 2002 až 2004. Podíl 518429/6090978 převádí tuto řadu na sezónní váhu.",
+        "assumptions": [
+          "Národní sezónnost domácího ubytování aproximuje pražskou. Rozpětí vyjadřuje citlivost na rozdíly mezi Prahou a Českem."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.0553242599,
+          "upper": 0.1149042321
+        }
+      },
+      "notes": "Součet dvanácti vah je jedna a křivka je společná pro pobytový i jednodenní tok pilotu."
+    },
+    {
+      "id": "prague-tourism-pilot-season-06",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.season-weight",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 0.1007744569,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, TOTAL, 2000."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR a TOTAL, 2002, 2003, 2004."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR, 2002, 2003, 2004."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "České domácí příjezdy pro měsíc 6 jsou rozdíl mezi všemi a zahraničními příjezdy, odhadnutými z let 2002 až 2004. Podíl 613815/6090978 převádí tuto řadu na sezónní váhu.",
+        "assumptions": [
+          "Národní sezónnost domácího ubytování aproximuje pražskou. Rozpětí vyjadřuje citlivost na rozdíly mezi Prahou a Českem."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.065503397,
+          "upper": 0.1360455168
+        }
+      },
+      "notes": "Součet dvanácti vah je jedna a křivka je společná pro pobytový i jednodenní tok pilotu."
+    },
+    {
+      "id": "prague-tourism-pilot-season-07",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.season-weight",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 0.1417627842,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, TOTAL, 2000."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR a TOTAL, 2002, 2003, 2004."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR, 2002, 2003, 2004."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "České domácí příjezdy pro měsíc 7 jsou rozdíl mezi všemi a zahraničními příjezdy, odhadnutými z let 2002 až 2004. Podíl 863474/6090978 převádí tuto řadu na sezónní váhu.",
+        "assumptions": [
+          "Národní sezónnost domácího ubytování aproximuje pražskou. Rozpětí vyjadřuje citlivost na rozdíly mezi Prahou a Českem."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.0921458097,
+          "upper": 0.1913797587
+        }
+      },
+      "notes": "Součet dvanácti vah je jedna a křivka je společná pro pobytový i jednodenní tok pilotu."
+    },
+    {
+      "id": "prague-tourism-pilot-season-08",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.season-weight",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 0.1377442178,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, TOTAL, 2000."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR a TOTAL, 2002, 2003, 2004."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR, 2002, 2003, 2004."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "České domácí příjezdy pro měsíc 8 jsou rozdíl mezi všemi a zahraničními příjezdy, odhadnutými z let 2002 až 2004. Podíl 838997/6090978 převádí tuto řadu na sezónní váhu.",
+        "assumptions": [
+          "Národní sezónnost domácího ubytování aproximuje pražskou. Rozpětí vyjadřuje citlivost na rozdíly mezi Prahou a Českem."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.0895337416,
+          "upper": 0.185954694
+        }
+      },
+      "notes": "Součet dvanácti vah je jedna a křivka je společná pro pobytový i jednodenní tok pilotu."
+    },
+    {
+      "id": "prague-tourism-pilot-season-09",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.season-weight",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 0.0836156361,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, TOTAL, 2000."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR a TOTAL, 2002, 2003, 2004."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR, 2002, 2003, 2004."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "České domácí příjezdy pro měsíc 9 jsou rozdíl mezi všemi a zahraničními příjezdy, odhadnutými z let 2002 až 2004. Podíl 509301/6090978 převádí tuto řadu na sezónní váhu.",
+        "assumptions": [
+          "Národní sezónnost domácího ubytování aproximuje pražskou. Rozpětí vyjadřuje citlivost na rozdíly mezi Prahou a Českem."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.0543501635,
+          "upper": 0.1128811087
+        }
+      },
+      "notes": "Součet dvanácti vah je jedna a křivka je společná pro pobytový i jednodenní tok pilotu."
+    },
+    {
+      "id": "prague-tourism-pilot-season-10",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.season-weight",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 0.069907821,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, TOTAL, 2000."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR a TOTAL, 2002, 2003, 2004."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR, 2002, 2003, 2004."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "České domácí příjezdy pro měsíc 10 jsou rozdíl mezi všemi a zahraničními příjezdy, odhadnutými z let 2002 až 2004. Podíl 425807/6090978 převádí tuto řadu na sezónní váhu.",
+        "assumptions": [
+          "Národní sezónnost domácího ubytování aproximuje pražskou. Rozpětí vyjadřuje citlivost na rozdíly mezi Prahou a Českem."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.0454400836,
+          "upper": 0.0943755583
+        }
+      },
+      "notes": "Součet dvanácti vah je jedna a křivka je společná pro pobytový i jednodenní tok pilotu."
+    },
+    {
+      "id": "prague-tourism-pilot-season-11",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.season-weight",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 0.0617725101,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, TOTAL, 2000."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR a TOTAL, 2002, 2003, 2004."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR, 2002, 2003, 2004."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "České domácí příjezdy pro měsíc 11 jsou rozdíl mezi všemi a zahraničními příjezdy, odhadnutými z let 2002 až 2004. Podíl 376255/6090978 převádí tuto řadu na sezónní váhu.",
+        "assumptions": [
+          "Národní sezónnost domácího ubytování aproximuje pražskou. Rozpětí vyjadřuje citlivost na rozdíly mezi Prahou a Českem."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.0401521316,
+          "upper": 0.0833928886
+        }
+      },
+      "notes": "Součet dvanácti vah je jedna a křivka je společná pro pobytový i jednodenní tok pilotu."
+    },
+    {
+      "id": "prague-tourism-pilot-season-12",
+      "record_set": "prague-tourism",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-10",
+        "source_label": "Praha (CZ01)",
+        "mapping": "exact"
+      },
+      "metric": "tourism.pilot.season-weight",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "qualified-estimate",
+      "value": 0.0531031306,
+      "unit": "share",
+      "citations": [
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, FOR, 2000."
+        },
+        {
+          "source_id": "eurostat-annual-accom",
+          "locator": "tour_occ_arnat, I551-I553, NR, CZ, TOTAL, 2000."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR a TOTAL, 2002, 2003, 2004."
+        },
+        {
+          "source_id": "eurostat-monthly-arrivals-near",
+          "locator": "tour_occ_arm, I551-I553, NR, CZ, FOR, 2002, 2003, 2004."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny uvedené dobové tabulky Eurostatu, ČSÚ, pražské dopravní ročenky a nejbližší úplné ročníky. Přímé měření daného herního vstupu se v použitých tabulkách nepodařilo dohledat.",
+        "method": "České domácí příjezdy pro měsíc 12 jsou rozdíl mezi všemi a zahraničními příjezdy, odhadnutými z let 2002 až 2004. Podíl 323450/6090978 převádí tuto řadu na sezónní váhu.",
+        "assumptions": [
+          "Národní sezónnost domácího ubytování aproximuje pražskou. Rozpětí vyjadřuje citlivost na rozdíly mezi Prahou a Českem."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.0345170349,
+          "upper": 0.0716892263
+        }
+      },
+      "notes": "Součet dvanácti vah je jedna a křivka je společná pro pobytový i jednodenní tok pilotu."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové směrové šetření návštěv Praha a Středočeský kraj podle bydliště, účelu, přenocování a dopravního módu.",
+    "Doplnit přeshraniční trasu s doloženým řádem jízdného a podílem hostů cílového regionu. Údaje letiště popisují jeho celý provoz.",
+    "Ověřit pražskou sezónnost kolem roku 2000 a odhad návštěvnické kapacity v týdnu a o víkendu."
+  ]
+}

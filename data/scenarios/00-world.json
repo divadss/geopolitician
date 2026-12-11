@@ -31,6 +31,17 @@
       { "fromRegionId": "CZ-20", "toRegionId": "CZ-10", "monthlyCapacity": 29.412 }
     ]
   },
+  "tourism": {
+    "destinations": [
+      { "regionId": "CZ-10", "beds": 68379, "overnightSpendUsd": 7, "daySpendUsd": 2.5, "visitorServiceShare": 0.01,
+        "seasonWeights": [0.0636180265, 0.0697663003, 0.0687465954, 0.0640742751, 0.0851142460, 0.1007744569,
+          0.1417627842, 0.1377442178, 0.0836156361, 0.0699078210, 0.0617725101, 0.0531031306] }
+    ],
+    "links": [
+      { "fromRegionId": "CZ-20", "toRegionId": "CZ-10", "mode": "road", "monthlyCapacity": 10000,
+        "annualOvernightDemand": 13000, "annualDayDemand": 24000, "nightsPerStay": 3, "fareUsd": 0.78 }
+    ]
+  },
   "publicServices": {
     "admissionMonth": 9,
     "regions": [
