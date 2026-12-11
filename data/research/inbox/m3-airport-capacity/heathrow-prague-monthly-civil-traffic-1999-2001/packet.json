@@ -1,0 +1,4963 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-airport-capacity",
+  "batch_id": "heathrow-prague-monthly-civil-traffic-1999-2001",
+  "state": "ready",
+  "summary": "Měsíční údaje britského CAA o civilním provozu Heathrow a pravidelných i charterových cestujících na spoji Heathrow–Ruzyně. Výchozí terminálové a směrové kapacity jsou evidovány odděleně od uskutečněné přepravy.",
+  "sources": [
+    {
+      "id": "caa-1999",
+      "publisher": "UK Civil Aviation Authority",
+      "title": "UK Airport Statistics, Monthly Airport Data 1999",
+      "url": "https://www.caa.co.uk/Documents/Download/3088/6305d9d6-dbfa-4eb6-8d4b-0b7f1cb89374/70",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "caa-2000",
+      "publisher": "UK Civil Aviation Authority",
+      "title": "UK Airport Statistics, Monthly Airport Data 2000",
+      "url": "https://www.caa.co.uk/Documents/Download/3088/6305d9d6-dbfa-4eb6-8d4b-0b7f1cb89374/71",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "caa-2001",
+      "publisher": "UK Civil Aviation Authority",
+      "title": "UK Airport Statistics, Monthly Airport Data 2001",
+      "url": "https://www.caa.co.uk/Documents/Download/3088/6305d9d6-dbfa-4eb6-8d4b-0b7f1cb89374/72",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "caa-catalog",
+      "publisher": "UK Civil Aviation Authority",
+      "title": "UK airport data 1990–2014, archive",
+      "url": "https://www.caa.co.uk/data-and-analysis/uk-aviation-market/airports/uk-airport-data/uk-airport-data-1990-2014/",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "udi-2000",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy",
+      "title": "Ročenka dopravy Praha 2000",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-2000-cz.pdf",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "heathrow-prague-opening-civil-1999-01-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 27457,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199901/12_lntl_Air_Pax_Traffic_Route Analysis.xls, řádek 727, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-01-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 27457,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199901/12_lntl_Air_Pax_Traffic_Route Analysis.xls, řádek 727, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-01-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199901/12_lntl_Air_Pax_Traffic_Route Analysis.xls, řádek 727, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-01-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "1999-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4303803,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199901/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-02-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "1999-02-01",
+        "end": "1999-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 33036,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199902/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 725, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-02-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "1999-02-01",
+        "end": "1999-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 33031,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199902/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 725, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-02-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "1999-02-01",
+        "end": "1999-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199902/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 725, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-02-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-02-01",
+        "end": "1999-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4210229,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199902/09_Terminal_and_Transit_Pax.xls, řádek 13, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-03-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-01",
+        "end": "1999-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 40113,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199903/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 782, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-03-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-01",
+        "end": "1999-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 40113,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199903/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 782, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-03-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-01",
+        "end": "1999-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199903/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 782, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-03-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-03-01",
+        "end": "1999-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5269813,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199903/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-04-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "1999-04-01",
+        "end": "1999-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 37623,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199904/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 809, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-04-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "1999-04-01",
+        "end": "1999-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 37623,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199904/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 809, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-04-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "1999-04-01",
+        "end": "1999-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199904/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 809, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-04-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-04-01",
+        "end": "1999-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5062102,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199904/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-05-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "1999-05-01",
+        "end": "1999-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 39300,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199905/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 996, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-05-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "1999-05-01",
+        "end": "1999-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 39102,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199905/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 996, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-05-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "1999-05-01",
+        "end": "1999-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 198,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199905/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 996, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-05-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-05-01",
+        "end": "1999-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5067457,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199905/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-06-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "1999-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 42759,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199906/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1004, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-06-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "1999-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 42759,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199906/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1004, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-06-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "1999-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199906/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1004, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-06-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-06-01",
+        "end": "1999-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5577210,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199906/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-07-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-01",
+        "end": "1999-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 40744,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199907/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1003, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-07-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-01",
+        "end": "1999-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 40744,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199907/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1003, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-07-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-01",
+        "end": "1999-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199907/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1003, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-07-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-07-01",
+        "end": "1999-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5985907,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199907/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-08-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "1999-08-01",
+        "end": "1999-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 41607,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199908/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 998, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-08-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "1999-08-01",
+        "end": "1999-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 41605,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199908/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 998, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-08-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "1999-08-01",
+        "end": "1999-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199908/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 998, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-08-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-08-01",
+        "end": "1999-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5988444,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199908/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-09-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-01",
+        "end": "1999-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 43995,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199909/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 999, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-09-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-01",
+        "end": "1999-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 43995,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199909/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 999, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-09-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-01",
+        "end": "1999-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199909/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 999, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-09-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-09-01",
+        "end": "1999-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5663305,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199909/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-10-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "1999-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 41797,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199910/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 986, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-10-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "1999-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 41794,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199910/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 986, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-10-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "1999-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199910/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 986, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-10-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-10-01",
+        "end": "1999-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5602970,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199910/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-11-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "1999-11-01",
+        "end": "1999-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 35661,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199911/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 767, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-11-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "1999-11-01",
+        "end": "1999-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 35558,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199911/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 767, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-11-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "1999-11-01",
+        "end": "1999-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 103,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199911/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 767, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-11-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-11-01",
+        "end": "1999-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4825624,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199911/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-12-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 32832,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199912/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 749, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-12-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 32830,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199912/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 749, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-12-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199912/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 749, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-12-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4422189,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199912/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-route-annual-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.total-annual",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 456924,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199901/12_lntl_Air_Pax_Traffic_Route Analysis.xls, řádek 727, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199902/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 725, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199903/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 782, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199904/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 809, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199905/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 996, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199906/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1004, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199907/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1003, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199908/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 998, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199909/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 999, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199910/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 986, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199911/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 767, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199912/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 749, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-catalog",
+          "locator": "Seznam souborů 1999, 2000 a 2001 Monthly Airport Data."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "1999Annual/12_Intl_Air_Pax_Traffic_1999_Route_analysis.xls, řádek 1131, roční kontrolní součet HEATHROW / PRAGUE."
+        }
+      ],
+      "notes": "Součet dvanácti měsíců, v letech 1999 a 2000 přesně odpovídá původnímu ročnímu výkazu CAA."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-terminal-annual-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic-annual",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 61979053,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199901/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199902/09_Terminal_and_Transit_Pax.xls, řádek 13, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199903/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199904/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199905/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199906/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199907/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199908/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199909/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199910/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199911/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199912/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Součet stejnorodých měsíčních záznamů terminálového provozu podle CAA."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-terminal-monthly-peak",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic-monthly-peak",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5988444,
+      "unit": "passenger_movement_per_month",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199901/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199902/09_Terminal_and_Transit_Pax.xls, řádek 13, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199903/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199904/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199905/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199906/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199907/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199908/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199909/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199910/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199911/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199912/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Pozorované maximum z dvanácti měsíců. Měsíc 08."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-1999-route-monthly-peak",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.monthly-peak",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 43995,
+      "unit": "passenger_segments_both_directions_per_month",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199901/12_lntl_Air_Pax_Traffic_Route Analysis.xls, řádek 727, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199902/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 725, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199903/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 782, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199904/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 809, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199905/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 996, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199906/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1004, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199907/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1003, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199908/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 998, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199909/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 999, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199910/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 986, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199911/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 767, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-1999",
+          "locator": "199912/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 749, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Pozorované maximum z dvanácti měsíců. Měsíc 09."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-01-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 28901,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200001/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 756, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-01-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 28901,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200001/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 756, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-01-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200001/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 756, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-01-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-01-01",
+        "end": "2000-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4305928,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200001/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-02-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 34274,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200002/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 743, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-02-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 34269,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200002/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 743, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-02-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200002/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 743, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-02-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-02-01",
+        "end": "2000-02-29",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4477784,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200002/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-03-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 41006,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200003/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 789, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-03-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 41004,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200003/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 789, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-03-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200003/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 789, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-03-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5298487,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200003/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-04-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 41778,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200004/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 832, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-04-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 41578,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200004/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 832, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-04-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 200,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200004/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 832, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-04-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-04-01",
+        "end": "2000-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5451188,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200004/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-05-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 38572,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200005/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1044, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-05-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 38572,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200005/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1044, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-05-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200005/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1044, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-05-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-05-01",
+        "end": "2000-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5462174,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200005/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-06-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 37228,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200006/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1009, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-06-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 37227,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200006/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1009, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-06-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200006/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1009, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-06-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-06-01",
+        "end": "2000-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5678281,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200006/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-07-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 39161,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200007/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1017, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-07-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 39161,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200007/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1017, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-07-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200007/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1017, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-07-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-07-01",
+        "end": "2000-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 6288182,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200007/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-08-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 39448,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200008/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1007, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-08-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 39351,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200008/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1007, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-08-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 97,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200008/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1007, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-08-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-08-01",
+        "end": "2000-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 6151989,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200008/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-09-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 38033,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200009/12_Intl_Air_Pax_Traffic_Route Analysis.xls, řádek 1013, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-09-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 37843,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200009/12_Intl_Air_Pax_Traffic_Route Analysis.xls, řádek 1013, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-09-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 190,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200009/12_Intl_Air_Pax_Traffic_Route Analysis.xls, řádek 1013, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-09-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-09-01",
+        "end": "2000-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5872895,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200009/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-10-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 34069,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200010/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 990, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-10-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 34069,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200010/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 990, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-10-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200010/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 990, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-10-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-10-01",
+        "end": "2000-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5613296,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200010/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-11-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 33315,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200011/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 770, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-11-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 33315,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200011/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 770, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-11-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200011/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 770, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-11-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-11-01",
+        "end": "2000-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4920626,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200011/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-12-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 31325,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200012/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 757, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-12-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 31325,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200012/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 757, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-12-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200012/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 757, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-12-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2000-12-01",
+        "end": "2000-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4758150,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200012/09_Terminal_and_transit_pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-route-annual-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.total-annual",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 437110,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200001/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 756, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200002/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 743, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200003/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 789, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200004/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 832, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200005/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1044, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200006/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1009, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200007/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1017, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200008/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1007, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200009/12_Intl_Air_Pax_Traffic_Route Analysis.xls, řádek 1013, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200010/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 990, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200011/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 770, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200012/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 757, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-catalog",
+          "locator": "Seznam souborů 1999, 2000 a 2001 Monthly Airport Data."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "2000Annual/12_lntl_air_pax_2000_Route_analysis.xls, řádek 1143, roční kontrolní součet HEATHROW / PRAGUE."
+        }
+      ],
+      "notes": "Součet dvanácti měsíců, v letech 1999 a 2000 přesně odpovídá původnímu ročnímu výkazu CAA."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-terminal-annual-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic-annual",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 64278980,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200001/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200002/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200003/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200004/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200005/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200006/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200007/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200008/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200009/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200010/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200011/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200012/09_Terminal_and_transit_pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Součet stejnorodých měsíčních záznamů terminálového provozu podle CAA."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-terminal-monthly-peak",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic-monthly-peak",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6288182,
+      "unit": "passenger_movement_per_month",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200001/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200002/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200003/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200004/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200005/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200006/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200007/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200008/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200009/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200010/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200011/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200012/09_Terminal_and_transit_pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Pozorované maximum z dvanácti měsíců. Měsíc 07."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2000-route-monthly-peak",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.monthly-peak",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41778,
+      "unit": "passenger_segments_both_directions_per_month",
+      "citations": [
+        {
+          "source_id": "caa-2000",
+          "locator": "200001/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 756, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200002/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 743, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200003/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 789, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200004/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 832, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200005/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1044, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200006/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1009, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200007/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1017, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200008/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 1007, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200009/12_Intl_Air_Pax_Traffic_Route Analysis.xls, řádek 1013, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200010/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 990, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200011/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 770, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200012/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 757, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Pozorované maximum z dvanácti měsíců. Měsíc 04."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-01-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 26526,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200101/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 764, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-01-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 26526,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200101/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 764, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-01-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200101/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 764, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-01-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-01-01",
+        "end": "2001-01-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4559465,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200101/09_Terminal_and_Transit_pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-02-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 30396,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200102/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 749, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-02-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 30396,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200102/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 749, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-02-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200102/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 749, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-02-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-02-01",
+        "end": "2001-02-28",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4394645,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200102/N_Terminal_and_Transit_Pax(9).xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-03-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 36363,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200103/I_lntl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 790, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-03-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 36363,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200103/I_lntl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 790, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-03-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200103/I_lntl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 790, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-03-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-03-01",
+        "end": "2001-03-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5178484,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200103/N_Terminal_and_Transit_Pax(9).xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-04-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 32730,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200104/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 869, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-04-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 32730,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200104/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 869, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-04-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200104/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 869, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-04-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-04-01",
+        "end": "2001-04-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5257421,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200104/N_Terminal_and_Transit_Pax(9).xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-05-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 37496,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200105/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 1024, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-05-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 37493,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200105/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 1024, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-05-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200105/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 1024, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-05-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-05-01",
+        "end": "2001-05-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5064332,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200105/N_Terminal_and_Transit_Pax(9).xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-06-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 39035,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200106/J_Intl_Air_pax_Traffic_Route_Analysis_12_1.csv, řádek 914, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-06-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 39035,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200106/J_Intl_Air_pax_Traffic_Route_Analysis_12_1.csv, řádek 914, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-06-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200106/J_Intl_Air_pax_Traffic_Route_Analysis_12_1.csv, řádek 914, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-06-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-06-01",
+        "end": "2001-06-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5599296,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200106/N_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-07-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 40941,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200107/J_Intl_Air_pax_Traffic_Route_Analysis_12_1.csv, řádek 920, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-07-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 40941,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200107/J_Intl_Air_pax_Traffic_Route_Analysis_12_1.csv, řádek 920, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-07-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200107/J_Intl_Air_pax_Traffic_Route_Analysis_12_1.csv, řádek 920, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-07-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-07-01",
+        "end": "2001-07-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 6068728,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200107/N_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-08-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2001-08-01",
+        "end": "2001-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 41583,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200108/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 912, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-08-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2001-08-01",
+        "end": "2001-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 41583,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200108/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 912, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-08-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2001-08-01",
+        "end": "2001-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200108/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 912, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-08-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-08-01",
+        "end": "2001-08-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 6044141,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200108/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-09-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 37684,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200109/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 921, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-09-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 37684,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200109/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 921, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-09-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200109/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 921, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-09-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-09-01",
+        "end": "2001-09-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 5108882,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200109/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-10-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2001-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 35784,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200110/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 900, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-10-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2001-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 35784,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200110/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 900, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-10-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2001-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200110/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 900, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-10-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-10-01",
+        "end": "2001-10-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4486849,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200110/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-11-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 33219,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200111/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 681, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-11-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 33219,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200111/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 681, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-11-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200111/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 681, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-11-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-11-01",
+        "end": "2001-11-30",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4258104,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200111/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-12-route-all",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.all",
+      "period": {
+        "kind": "interval",
+        "start": "2001-12-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 34733,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200112/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 653, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-12-route-scheduled",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.scheduled",
+      "period": {
+        "kind": "interval",
+        "start": "2001-12-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 34733,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200112/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 653, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-12-route-charter",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.charter",
+      "period": {
+        "kind": "interval",
+        "start": "2001-12-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200112/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 653, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Odbavené osobocesty na segmentu v obou směrech. Počty zahrnují všechny účely a směry, včetně cestujících s přestupem."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-12-terminal-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic",
+      "period": {
+        "kind": "interval",
+        "start": "2001-12-01",
+        "end": "2001-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 4433579,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200112/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Přílety a odlety odbavené terminálem. Přímý tranzit je vykazován odděleně."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-route-annual-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.total-annual",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 426490,
+      "unit": "passenger_segments_both_directions",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200101/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 764, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200102/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 749, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200103/I_lntl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 790, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200104/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 869, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200105/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 1024, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200106/J_Intl_Air_pax_Traffic_Route_Analysis_12_1.csv, řádek 914, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200107/J_Intl_Air_pax_Traffic_Route_Analysis_12_1.csv, řádek 920, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200108/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 912, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200109/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 921, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200110/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 900, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200111/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 681, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200112/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 653, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-catalog",
+          "locator": "Seznam souborů 1999, 2000 a 2001 Monthly Airport Data."
+        }
+      ],
+      "notes": "Součet dvanácti měsíců, v letech 1999 a 2000 přesně odpovídá původnímu ročnímu výkazu CAA."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-terminal-annual-traffic",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic-annual",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 60453926,
+      "unit": "passenger_movement",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200101/09_Terminal_and_Transit_pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200102/N_Terminal_and_Transit_Pax(9).xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200103/N_Terminal_and_Transit_Pax(9).xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200104/N_Terminal_and_Transit_Pax(9).xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200105/N_Terminal_and_Transit_Pax(9).xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200106/N_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200107/N_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200108/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200109/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200110/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200111/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200112/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Součet stejnorodých měsíčních záznamů terminálového provozu podle CAA."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-terminal-monthly-peak",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-traffic-monthly-peak",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6068728,
+      "unit": "passenger_movement_per_month",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200101/09_Terminal_and_Transit_pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200102/N_Terminal_and_Transit_Pax(9).xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200103/N_Terminal_and_Transit_Pax(9).xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200104/N_Terminal_and_Transit_Pax(9).xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200105/N_Terminal_and_Transit_Pax(9).xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200106/N_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200107/N_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200108/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200109/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200110/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200111/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200112/M_Terminal_and_Transit_Pax_9.csv, řádek 3, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "notes": "Pozorované maximum z dvanácti měsíců. Měsíc 07."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-2001-route-monthly-peak",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.monthly-peak",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 41583,
+      "unit": "passenger_segments_both_directions_per_month",
+      "citations": [
+        {
+          "source_id": "caa-2001",
+          "locator": "200101/12_lntl_Air_Pax_Traffic_Route_Analysis.xls, řádek 764, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200102/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 749, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200103/I_lntl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 790, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200104/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 869, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200105/I_Intl_Air_Pax_Traffic_Route_Analysis(12).xls, řádek 1024, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200106/J_Intl_Air_pax_Traffic_Route_Analysis_12_1.csv, řádek 914, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200107/J_Intl_Air_pax_Traffic_Route_Analysis_12_1.csv, řádek 920, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200108/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 912, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200109/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 921, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200110/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 900, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200111/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 681, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2001",
+          "locator": "200112/I_Intl_Air_Pax_Traffic_Route_Analysis_12_1.csv, řádek 653, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "notes": "Pozorované maximum z dvanácti měsíců. Měsíc 08."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-prague-annual-nominal",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-capacity-annual-nominal",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6200000,
+      "unit": "passenger_movement_per_year",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. 9, Letecká doprava, s. 51, první odstavec o kapacitě letiště."
+        }
+      ],
+      "notes": "Jmenovitá roční kapacita podle pražské ročenky."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-prague-opening-monthly",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-capacity-monthly-equivalent",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 516667,
+      "unit": "passenger_movement_per_month",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. 9, Letecká doprava, s. 51, první odstavec o kapacitě letiště."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové tabulky CAA 9 a 12 a pražská dopravní ročenka. Dobový jmenovitý strop pro Heathrow ani nabídka míst po jednotlivých letech nejsou v těchto tabulkách.",
+        "method": "Vyděl publikovanou roční kapacitu dvanácti a zaokrouhli na celou osobu.",
+        "assumptions": [
+          "Rovnoměrný měsíční ekvivalent nepopisuje sezónní změny nabídky a skutečné využití."
+        ],
+        "confidence": "high",
+        "interval": {
+          "lower": 460000,
+          "upper": 580000
+        }
+      },
+      "notes": "Jmenovitých 6,2 milionu pohybů cestujících za rok děleno 12. Rovnoměrný měsíční ekvivalent pro hru."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-heathrow-opening-monthly",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-london-heathrow",
+        "source_label": "London Heathrow",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal-capacity-monthly-opening",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 6300000,
+      "unit": "passenger_movement_per_month",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199908/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200007/09_Terminal_and_Transit_Pax.xls, řádek 12, HEATHROW, Terminal Passengers."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové tabulky CAA 9 a 12 a pražská dopravní ročenka. Dobový jmenovitý strop pro Heathrow ani nabídka míst po jednotlivých letech nejsou v těchto tabulkách.",
+        "method": "Pozorované maximum Heathrow z roku 1999 vynásob 1,05 a zaokrouhli na 100 tisíc. Odhad pokrývá i později zaznamenanou špičku 6,288 milionu v červenci 2000.",
+        "assumptions": [
+          "Pozorované využití tvoří dolní mez. Rozpětí pokrývá malou provozní rezervu a zaokrouhlení."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 5988444,
+          "upper": 6900000
+        }
+      },
+      "notes": "Zaokrouhlená provozní kapacita terminálů ve hře. Terminály v tomto pilotu evidují jen kapacitu pro cestující. Pro energii a potraviny chybí dobový komoditní rozklad nákladu."
+    },
+    {
+      "id": "heathrow-prague-opening-civil-route-opening-monthly",
+      "record_set": "heathrow-prague-opening-civil",
+      "subject": {
+        "kind": "route",
+        "id": "GB-LONDON-CZ-10-air",
+        "source_label": "London Heathrow – Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport-route.passengers.one-way-capacity-monthly-opening",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 25000,
+      "unit": "passenger_segment_one_direction_per_month",
+      "citations": [
+        {
+          "source_id": "caa-1999",
+          "locator": "199909/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 999, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        },
+        {
+          "source_id": "caa-2000",
+          "locator": "200004/12_Intl_Air_Pax_Traffic_Route_Analysis.xls, řádek 832, HEATHROW / PRAGUE, souhrn, pravidelná a charterová doprava."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřeny dobové tabulky CAA 9 a 12 a pražská dopravní ročenka. Dobový jmenovitý strop pro Heathrow ani nabídka míst po jednotlivých letech nejsou v těchto tabulkách.",
+        "method": "Polovina dobové špičky 43 995 osobocest v obou směrech, zvýšená o 12 % a zaokrouhlená na tisíc.",
+        "assumptions": [
+          "Na pravidelném spoji předpokládej přibližně vyrovnanou kapacitu v obou směrech. Počty obsazených míst aproximují nabídku s provozní rezervou."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 20000,
+          "upper": 30000
+        }
+      },
+      "notes": "Odhad jednoho směru pro integraci cestovního ruchu, oddělený od celkové terminálové kapacity obou letišť."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové počty nabízených sedadel po směrech a podíl návštěvníků Prahy podle bydliště, účelu a způsobu příletu.",
+    "Dohledat srovnatelné dobové jízdné a výdaje návštěvníků, aby šlo samostatně kalibrovat mezinárodní turistiku a její příjmy.",
+    "Doložit produktové složení nákladu k převodu na herní zásoby energie a potravin."
+  ]
+}

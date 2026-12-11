@@ -69,7 +69,11 @@
       { "id": "korsakov-energy-terminal", "name": "Korsakov", "mode": "port", "regionId": "RU-SA",
         "longitude": 142.76667, "latitude": 46.61667, "monthlyCapacity": { "passengers": 0, "energy": 24, "food": 0 } },
       { "id": "kushiro-energy-terminal", "name": "Kushiro", "mode": "port", "regionId": "JP-01",
-        "longitude": 144.36667, "latitude": 42.98333, "monthlyCapacity": { "passengers": 0, "energy": 12, "food": 0 } }
+        "longitude": 144.36667, "latitude": 42.98333, "monthlyCapacity": { "passengers": 0, "energy": 12, "food": 0 } },
+      { "id": "airport-london-heathrow", "name": "London Heathrow", "mode": "airport", "regionId": "GB-LONDON",
+        "longitude": -0.454, "latitude": 51.47, "monthlyCapacity": { "passengers": 6300000, "energy": 0, "food": 0 } },
+      { "id": "airport-prague-ruzyne", "name": "Prague-Ruzyně", "mode": "airport", "regionId": "CZ-10",
+        "longitude": 14.257, "latitude": 50.101, "monthlyCapacity": { "passengers": 516667, "energy": 0, "food": 0 } }
     ],
     "connections": [{ "traffic": "energy", "fromTerminalId": "korsakov-energy-terminal", "toTerminalId": "kushiro-energy-terminal" }]
   },
