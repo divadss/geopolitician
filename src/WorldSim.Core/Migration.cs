@@ -5,7 +5,7 @@ namespace WorldSim.Core;
 public sealed record MigrationDefinition(ImmutableArray<MigrationRegion> Regions, ImmutableArray<MigrationRoute> Routes,
     ImmutableArray<MigrationEntryRule>? EntryRules = null);
 
-public sealed record MigrationRegion(string RegionId, long HousingCapacity, double MonthlyDepartureShare);
+public sealed record MigrationRegion(string RegionId, long HousingCapacity, double MonthlyDepartureShare, double AnnualHousingGrowth = 0);
 
 public sealed record MigrationRoute(string Id, string FromRegionId, string ToRegionId, int MonthlyCapacity,
     int BaseMonthlyDemand = 0);

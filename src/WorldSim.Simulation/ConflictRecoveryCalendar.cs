@@ -7,6 +7,9 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
 {
     private readonly Dictionary<string, long> _population = scenario.Countries.SelectMany(country => country.Regions)
         .ToDictionary(item => item.Id, item => item.Population, StringComparer.Ordinal);
+    private readonly Dictionary<string, IReadOnlyList<HistoricalYearCalibration>> _history = scenario.Countries
+        .Where(country => country.Historical is { Count: > 0 }).SelectMany(country => country.Regions.Select(region => (region.Id, History: country.Historical!)))
+        .ToDictionary(item => item.Id, item => item.History, StringComparer.Ordinal);
 
     public SecurityState CountServiceLosses(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events,
         MigrationState? migration)
@@ -20,12 +23,16 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
         var recorded = false;
         foreach (var rule in rules)
         {
-            if (!state.BattleUpdates.Any(day => day.RegionId == rule.RegionId && day.Calculation is not null &&
-                day.Participation?.Any(item => item.CountryId == rule.CountryId) == true)) continue;
+            var participation = state.BattleUpdates.Where(day => day.RegionId == rule.RegionId && day.Calculation is not null)
+                .SelectMany(day => day.Participation ?? []).Where(item => item.CountryId == rule.CountryId).ToArray();
+            if (participation.Length == 0) continue;
             var force = defense.FirstOrDefault(item => item.CountryId == rule.CountryId);
             if (force?.Composition is not { } composition || force.ActivePersonnel is not { } active) continue;
+            var eligibleLosses = participation.All(item => item.DeployedPersonnel.HasValue)
+                ? Math.Min(rule.PersonnelPerActiveDay, participation.Sum(item => item.DeployedPersonnel!.Value))
+                : rule.PersonnelPerActiveDay;
             var groups = ArmyFormations.For(composition).ToBuilder();
-            var lost = RemovePersonnel(groups, rule.Branch, rule.RegionId, rule.PersonnelPerActiveDay, includeMoving: false);
+            var lost = RemovePersonnel(groups, rule.Branch, rule.RegionId, eligibleLosses, includeMoving: false);
             if (lost == 0) continue;
             var stationed = ArmyFormations.Apply(composition, groups, date);
             defense[defense.IndexOf(force)] = force with
@@ -44,7 +51,8 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
                 presence ??= DisplacementLedger.PresenceChanges(state, migration);
                 var residence = recovery.ResidentRegionId;
                 var residents = Math.Max(0, _population[residence] + presence.GetValueOrDefault(residence) - 1);
-                var deaths = (int)Math.Min(residents, Math.Min(lost, recovery.DeathsPerActiveDay));
+                var expectedDeaths = recovery.EstimatedFatalShare is { } share ? lost * share + old.FatalRemainder : recovery.DeathsPerActiveDay;
+                var deaths = (int)Math.Min(residents, Math.Min(lost, Math.Floor(expectedDeaths)));
                 var injured = lost - deaths;
                 if (deaths > 0)
                 {
@@ -52,15 +60,22 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
                     serviceDeaths = serviceDeaths.SetItem(residence, serviceDeaths.GetValueOrDefault(residence) + deaths);
                     presence[residence] = presence.GetValueOrDefault(residence) - deaths;
                 }
+                var returnCredit = injured * recovery.ReturnToServiceShare + old.ReturnRemainder;
+                var returnRemainder = old.ReturnRemainder;
                 if (injured > 0)
                 {
-                    var eligible = (int)Math.Round(injured * recovery.ReturnToServiceShare, MidpointRounding.AwayFromZero);
+                    var eligible = recovery.EstimatedFatalShare.HasValue
+                        ? (int)Math.Floor(returnCredit)
+                        : (int)Math.Round(returnCredit, MidpointRounding.AwayFromZero);
+                    if (recovery.EstimatedFatalShare.HasValue) returnRemainder = returnCredit - eligible;
                     var due = date.AddDays(Math.Min(recovery.RecoveryDays, DateOnly.MaxValue.DayNumber - date.DayNumber));
                     cohorts = (cohorts ?? []).Add(new(id, rule.CountryId, residence, rule.Branch, due,
                         injured, eligible, recovery.MonthlyVeteranBenefitMillions, recovery.VeteranBenefitMonths));
                 }
                 account = account with
                 {
+                    FatalRemainder = expectedDeaths - Math.Floor(expectedDeaths),
+                    ReturnRemainder = returnRemainder,
                     Deaths = (old.Deaths ?? 0) + deaths,
                     Injuries = (old.Injuries ?? 0) + injured,
                     Recovering = (old.Recovering ?? 0) + injured,
@@ -191,14 +206,44 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
         {
             var old = previous.GetValueOrDefault(rate.RegionId);
             var population = Math.Max(1, _population[rate.RegionId] + changes.GetValueOrDefault(rate.RegionId));
-            var birthForecast = rate.AnnualBirthRate * population / 12 + (old?.BirthRemainder ?? 0);
-            var deathForecast = rate.AnnualOrdinaryDeathRate * population / 12 + (old?.DeathRemainder ?? 0);
+            var history = _history.GetValueOrDefault(rate.RegionId);
+            var anchor = history?.FirstOrDefault(year => year.Year == scenario.Start.Year);
+            var observed = history?.LastOrDefault(year => year.Year <= month.Year);
+            var birthRate = AdjustRate(rate.AnnualBirthRate, anchor?.BirthRate, observed?.BirthRate);
+            var deathRate = AdjustRate(rate.AnnualOrdinaryDeathRate, anchor?.DeathRate, observed?.DeathRate);
+            var birthForecast = birthRate * population / 12 + (old?.BirthRemainder ?? 0);
+            var deathForecast = deathRate * population / 12 + (old?.DeathRemainder ?? 0);
             var births = (long)Math.Floor(birthForecast);
             var deaths = Math.Min(population - 1, (long)Math.Floor(deathForecast));
             return new RegionalVitalBalance(rate.RegionId, (old?.TotalBirths ?? 0) + births,
                 (old?.TotalOrdinaryDeaths ?? 0) + deaths, births, deaths,
-                birthForecast - Math.Floor(birthForecast), deathForecast - Math.Floor(deathForecast), month);
+                birthForecast - Math.Floor(birthForecast), deathForecast - Math.Floor(deathForecast), month,
+                scenario.GlobalCalibration ? AdvanceBirthCohorts(old, month, births, deaths, population, scenario.Start.Year) : null);
         })]
         };
+    }
+
+    private static double AdjustRate(double opening, double? anchor, double? observed) =>
+        anchor is > 0 && observed.HasValue ? opening * observed.Value / anchor.Value : opening;
+
+    private static List<BirthCohort> AdvanceBirthCohorts(RegionalVitalBalance? old, DateOnly month, long births,
+        long deaths, long population, int openingYear)
+    {
+        var firstYear = Math.Max(openingYear, month.Year - 14);
+        var cohorts = old?.BirthCohorts;
+        if (cohorts is null && old is { TotalBirths: > 0 })
+        {
+            var span = old.Month.Year - openingYear + 1;
+            if (span > 0)
+                cohorts = [.. Enumerable.Range(firstYear, Math.Max(0, old.Month.Year - firstYear + 1))
+                    .Select(year => new BirthCohort(year, old.TotalBirths / span))];
+        }
+
+        var survivors = (cohorts ?? []).Where(item => item.Year >= firstYear && item.Year <= month.Year)
+            .Select(item => item with { Children = item.Children - (long)Math.Round((double)item.Children / population * deaths) }).ToList();
+        if (survivors.Count > 0 && survivors[^1].Year == month.Year)
+            survivors[^1] = survivors[^1] with { Children = survivors[^1].Children + births };
+        else survivors.Add(new(month.Year, births));
+        return survivors;
     }
 }

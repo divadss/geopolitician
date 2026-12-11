@@ -16,6 +16,16 @@ public static class ScenarioLoader
         scenario = HistoricalWorldLoader.Apply(scenario, path);
         scenario = SecurityData.Apply(scenario, path);
         if (scenario.GlobalCalibration) scenario = WorldCalibration.Apply(scenario, path);
+        if (scenario.EventCatalog is { } catalog)
+        {
+            if (Path.GetFileName(catalog) != catalog || !catalog.EndsWith(".json", StringComparison.Ordinal))
+                throw new InvalidDataException("A random event catalog must be a JSON file in the scenario's catalogs directory.");
+            var directory = Path.GetDirectoryName(Path.GetFullPath(path))!;
+            var events = EventCatalog.Load(Path.Combine(directory, "..", "catalogs", catalog));
+            if (events.Count == 0 || events.Values.Any(item => item.Runtime is null))
+                throw new InvalidDataException("All definitions in a live random event catalog must specify an effect.");
+            scenario = scenario with { RandomEvents = [.. events.Values.OrderBy(item => item.Id, StringComparer.Ordinal)] };
+        }
         Validate(scenario);
         InstitutionalData.Validate(scenario);
         SecurityData.Validate(scenario);
@@ -52,6 +62,12 @@ public static class ScenarioLoader
 
         foreach (var country in scenario.Countries)
         {
+            if (country.OpeningDemand is { } demand && (!InRange(demand.ConsumptionShare) ||
+                demand.ConsumptionShare <= 0 || !InRange(demand.InvestmentShare) || demand.InvestmentShare <= 0 ||
+                !double.IsFinite(demand.PotentialGrowth) || demand.PotentialGrowth is < 0 or > 0.15 || !InRange(demand.GrossSavingShare)))
+                throw new InvalidDataException($"Invalid opening demand for {country.Id}.");
+            if (country.ResearchOutputShare is { } research && !InRange(research))
+                throw new InvalidDataException($"Invalid research share for {country.Id}.");
             if (country.Fiscal is { } fiscal && (!Nonnegative(fiscal.PayrollContributionRate) || fiscal.PayrollContributionRate > 0.6 ||
                 !Nonnegative(fiscal.CivilPurchasesShare) || fiscal.CivilPurchasesShare > 1))
                 throw new InvalidDataException($"Invalid fiscal calibration for {country.Id}.");
@@ -131,6 +147,14 @@ public static class ScenarioLoader
 
         foreach (var region in regions.Values)
         {
+            if (!double.IsFinite(region.OpeningTechnology) || region.OpeningTechnology <= 0 ||
+                region.Labor is { } labor && (!InRange(labor.IndustrialJobShare) || !double.IsFinite(labor.MonthlyHoursPerJob) ||
+                    labor.MonthlyHoursPerJob <= 0 || !double.IsFinite(labor.WageMultiplier) || labor.WageMultiplier <= 0 ||
+                    labor.ReferenceMonthlyHoursPerJob is { } hours && (!double.IsFinite(hours) || hours <= 0)) ||
+                region.OpeningInflation is { } inflation && (!double.IsFinite(inflation) || inflation <= -1) ||
+                region.HouseholdEnergySeason is { } season && (season.Count != 12 ||
+                    season.Any(weight => !double.IsFinite(weight) || weight <= 0) || Math.Abs(season.Sum() - 12) > 1e-8))
+                throw new InvalidDataException($"Invalid regional opening references for {region.Id}.");
             if (region.Opening is { } opening)
             {
                 ValidateOpening(opening);
@@ -168,6 +192,10 @@ public static class ScenarioLoader
         {
             var areas = new HashSet<string>(StringComparer.Ordinal);
             var assigned = new HashSet<string>(StringComparer.Ordinal);
+            var observed = new HashSet<(string, DateOnly)>();
+            if ((weather.ObservedHarvests ?? []).Any(item => !countries.ContainsKey(item.CountryId) || item.Month.Day != 1 ||
+                item.Month < scenario.Start || !observed.Add((item.CountryId, item.Month))))
+                throw new InvalidDataException("Observed harvests must have a unique country and month.");
             if (weather.Areas.IsDefaultOrEmpty || weather.Areas.Any(area => string.IsNullOrWhiteSpace(area.Id) || !areas.Add(area.Id) ||
                 string.IsNullOrWhiteSpace(area.Name) || area.RegionIds.IsDefaultOrEmpty ||
                 area.RegionIds.Any(region => string.IsNullOrWhiteSpace(region) || !regions.ContainsKey(region) || !assigned.Add(region))))
@@ -484,6 +512,7 @@ public static class ScenarioLoader
         if (services.AdmissionMonth is < 1 or > 12 || services.Regions.IsDefaultOrEmpty || services.HealthcareLinks.IsDefault ||
             services.Regions.Any(region => string.IsNullOrEmpty(region.RegionId) || !owners.ContainsKey(region.RegionId)
                 || (region.Education is null && region.Healthcare is null)
+                || region.AdmissionMonth is < 1 or > 12
                 || !ValidCapacity(region.Education) || !ValidCapacity(region.Healthcare)
                 || (region.Education?.PublicBudgetShare ?? 0) + (region.Healthcare?.PublicBudgetShare ?? 0) > 1)
             || services.Regions.Select(region => region.RegionId).Distinct(StringComparer.Ordinal).Count() != services.Regions.Length)
@@ -504,8 +533,8 @@ public static class ScenarioLoader
         }
 
         if (services.SchoolStaffShortage is { } staff && (!ValidServiceMonth(staff.Month, start) ||
-            staff.Month.Month != services.AdmissionMonth || string.IsNullOrEmpty(staff.RegionId)
-            || !profiles.TryGetValue(staff.RegionId, out var profile) || profile.Education is null
+            string.IsNullOrEmpty(staff.RegionId) || !profiles.TryGetValue(staff.RegionId, out var profile) || profile.Education is null
+            || staff.Month.Month != (profile.AdmissionMonth ?? services.AdmissionMonth)
             || !double.IsFinite(staff.UnavailableFte) || staff.UnavailableFte <= 0 || staff.UnavailableFte > profile.Education.StaffFte))
         {
             throw new InvalidDataException("A school staff shortage must reference an intake month and available teaching staff.");

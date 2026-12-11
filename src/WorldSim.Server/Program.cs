@@ -49,7 +49,6 @@ builder.Services.AddSingleton(services =>
 {
     var store = services.GetRequiredService<IRunStore>();
     var clock = services.GetRequiredService<TimeProvider>();
-    EventCatalog.Load(Path.Combine(data, "catalogs", "events.cs.json"));
     return new Worlds(Directory.EnumerateFiles(Path.Combine(data, "scenarios"), "*.json")
         .Order(StringComparer.Ordinal)
         .Select(path => new WorldRunner(ScenarioLoader.Load(path), store, clock)));
@@ -113,6 +112,10 @@ world.MapGet("", (string id, DateOnly? date, string? territory, bool? regionalMe
         return Results.NotFound();
     }
 
+    if (territory is not null && runner.Scenario.History?.Territories.ContainsKey(territory) != true &&
+        !runner.Scenario.Countries.Any(country => country.Id == territory || country.Regions.Any(region => region.Id == territory)))
+        return Results.NotFound();
+
     var (live, achieved) = runner.Observe();
     var run = date.HasValue ? runner.Checkpoint(date.Value) : live;
     return run is null ? Results.NotFound() : Results.Ok(WorldViews.Create(runner, run, date.HasValue, achieved, territory, regionalMetrics ?? false));
@@ -158,8 +161,9 @@ world.MapGet("/profile", (string id, string territory, DateOnly? date, Worlds wo
     return run is not null && HistoricalViews.Find(runner.Scenario, run.World, territory) is { } profile
         ? Results.Ok(profile) : Results.NotFound();
 });
-world.MapGet("/event", (string id, string eventId, Worlds worlds) =>
-    worlds.Find(id) is { } runner && runner.Event(eventId) is { } item
+world.MapGet("/event", (string id, string eventId, DateOnly? date, Worlds worlds) =>
+    worlds.Find(id) is { } runner && runner.Event(eventId) is { } item &&
+    (date is null || item.Date <= date.Value && runner.Checkpoints().Contains(date.Value))
         ? Results.Ok(WorldViews.DescribeEvent(runner.Scenario, item)) : Results.NotFound());
 world.MapGet("/public-safety", (string id, string territory, DateOnly? date, Worlds worlds) =>
     worlds.Find(id) is { } runner && SafetyViews.Find(runner, territory, date) is { } detail

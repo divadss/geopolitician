@@ -19,7 +19,8 @@ public sealed record ProductionAccounts(
 
 public sealed record ExpenditureAccounts(
     double HouseholdConsumption, double GovernmentConsumption, double FixedInvestment,
-    double InventoryChange, double Exports, double Imports, double PublicInvestment = 0)
+    double InventoryChange, double Exports, double Imports, double PublicInvestment = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PrivateInvestmentServices = 0)
 {
     public double Gdp => HouseholdConsumption + GovernmentConsumption + FixedInvestment + InventoryChange + Exports - Imports;
     public double PrivateInvestment => FixedInvestment - PublicInvestment;
@@ -39,11 +40,20 @@ public sealed record MonthlyAccounts(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PensionPayments = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PublicMaintenance = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PayrollContributions = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PublicServiceWages = 0)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PublicServiceWages = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? BusinessCash = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double InstitutionalInvestmentFunding = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double IndustrialExports = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double IndustrialImports = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? LaborForce = null)
 {
     public double StatisticalDiscrepancy => Production.Gdp - Expenditure.Gdp;
     public double GdpDeflator => RealGdp > 0 ? 100 * Production.Gdp / RealGdp : 0;
+    public double BusinessOperatingSurplus => Math.Max(0, Production.Industry.ValueAdded + Production.Services.ValueAdded +
+        Production.Energy + Production.FoodDistribution - Production.Industry.Wages - Production.Services.Wages);
 }
+
+public sealed record IndustrialTradeLink(string FromRegionId, string ToRegionId, double MonthlyValueUsdMillions);
 
 public sealed record CapitalRecoveryAccounts(double Unrestored, double Restored, double SettledSpending,
     double ExternalGrantSpending = 0);
@@ -58,7 +68,8 @@ public sealed record BudgetAccounts(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? DebtCoupon = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? NewBorrowingRate = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? BorrowingLimit = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PaymentArrears = 0)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PaymentArrears = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? InterestPaid = null)
 {
     public double PrimaryBalance => Revenue - PublicConsumption - Transfers - PublicInvestment;
     public double Balance => PrimaryBalance - Interest;

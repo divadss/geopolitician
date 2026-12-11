@@ -170,7 +170,8 @@ function amount(value: number | null, quote: SecurityProfile) {
 }
 
 function count(value: number | null, evidence?: string | null) {
-  return value == null && evidence === 'NotSeparate' ? 'Included in service total' : numbers.format(value ?? 0)
+  if (value != null) return numbers.format(value)
+  return evidence === 'NotSeparate' ? 'Included in service total' : 'Unknown'
 }
 
 async function showDay(date: string) {
@@ -553,6 +554,12 @@ async function showDay(date: string) {
           </div>
         </dl>
       </template>
+      <section v-if="profile.contestedControl?.length" aria-label="Contested regional control">
+        <h3>Contested regional control</h3>
+        <div v-for="item in profile.contestedControl" :key="item.regionId">
+          {{ item.region }} · {{ item.claimants.join(', ') }} · since {{ item.since }}
+        </div>
+      </section>
       <template v-if="profile.civilianCasualties.length">
         <h3>Civilian casualties</h3>
         <dl>

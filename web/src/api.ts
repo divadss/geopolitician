@@ -566,6 +566,7 @@ export interface WorldEvent {
   title: string
   explanation: string
   causeId: string | null
+  partnerCountryId?: string | null
 }
 
 export interface RouteEndpoint {
@@ -684,6 +685,7 @@ export interface World {
   militaryMarkers: MilitaryMarker[]
   administration: RegionalAdministration[]
   occupations: RegionalOccupation[]
+  contestedControl: { regionId: string; since: string; claimants: string[] }[]
   nuclearReserves: NuclearReserveMarker[]
   date: string
   revision: number
@@ -751,7 +753,7 @@ export interface InterceptionOutcome {
 }
 export interface RegionalArmy {
   countryId: string; country: string; flag: string; regionId: string; region: string; date: string
-  revision: number; personnel: number; nationalPersonnel: number | null; commandable: boolean; seaAreaKm2: number | null
+  revision: number; personnel: number; nationalPersonnel: number | null; commandable: boolean; fleetTransfer: boolean; seaAreaKm2: number | null
   units: { branch: string; personnel: number }[]
   nationalEquipment: ArmyEquipment[]
   equipment: ArmyEquipment[]
@@ -858,6 +860,7 @@ export interface SecurityProfile {
   administration: { regionId: string; region: string; recognizedTerritory: string; administrator: string;
     accountingAuthority: string; effectiveOn: string; basis: string; sovereign: string }[]
   occupations: (RegionalOccupation & { region: string; negotiable: boolean; battleId: string })[]
+  contestedControl: { regionId: string; region: string; since: string; claimants: string[] }[]
   mediationChannels: { channel: { id: string; mediator: string; title: string; from: string; until: string | null;
     politicalSupport: number; source: string }; dispute: string; active: boolean }[]
   territorialOffers: { offer: { id: string; battleId: string; regionId: string; proposer: string; recipient: string;

@@ -48,6 +48,7 @@ const props = defineProps<{
   showSeaRegions: boolean
   administrationRegions: string[]
   occupations: RegionalOccupation[]
+  contestedRegions: string[]
   cessions: RegionalAdministration[]
   nuclearReserves: NuclearReserveMarker[]
   infrastructureSites: HistoricalTransportSite[]
@@ -86,7 +87,19 @@ const flagMarkers = new Map<string, Marker>()
 const infrastructureMarkers = new Map<string, Marker>()
 const infrastructureZoom = 5
 let tradeFrame = 0
-const politicalColor: ExpressionSpecification = ['to-color', ['get', 'color'], '#41565c']
+// Use the same subdued palette for the base fill, transfers and occupation stripes.
+const atlasColor: ExpressionSpecification = ['to-color', ['get', 'color'], '#41565c']
+const tint = '#92abb5'
+const colorWeight = 0.57
+const politicalColor: ExpressionSpecification = props.scenario.map === 'earth'
+  ? ['interpolate', ['linear'], colorWeight, 0, tint, 1, atlasColor] : atlasColor
+
+function territoryColor(color: string) {
+  if (props.scenario.map !== 'earth' || !/^#[0-9a-f]{6}$/i.test(color)) return color
+  const rgb = [1, 3, 5].map(i => Math.round(parseInt(color.slice(i, i + 2), 16) * colorWeight +
+    parseInt(tint.slice(i, i + 2), 16) * (1 - colorWeight)))
+  return 'rgb(' + rgb.join(',') + ')'
+}
 let regionsRequested = false
 let landscapeRequested = false
 let regionalLakesRequested = false
@@ -167,7 +180,10 @@ function colors(items: (Country | Region)[], national: boolean): ExpressionSpeci
   }
   const choices: string[] = []
   for (const [id, value] of values) {
-    if (value === null) continue
+    if (value === null || !Number.isFinite(value)) {
+      choices.push(id, missingColor)
+      continue
+    }
     const bin = selectedMetric.bounds.filter(bound => value >= bound - 1e-10).length
     choices.push(id, palette[bin]!)
   }
@@ -218,7 +234,7 @@ function styleTerritorialControl() {
 function styleMap() {
   if (!map || !ready) return
   const regionVisible = props.level === 'region' || (props.level === 'auto' && zoom.value >= 4.5)
-  if ((regionVisible || props.administrationRegions.length || props.occupations.length || props.cessions.length) && !regionsRequested) {
+  if ((regionVisible || props.administrationRegions.length || props.occupations.length || props.cessions.length || props.contestedRegions.length) && !regionsRequested) {
     regionsRequested = true
     map.getSource<GeoJSONSource>('regions')?.setData(mapPath('regions.geojson'))
     map.getSource<GeoJSONSource>('region-labels')?.setData(mapPath('region-labels.geojson'))
@@ -263,6 +279,7 @@ function styleMap() {
   const administrationFilter: FilterSpecification = ['in', ['get', 'id'], ['literal', props.administrationRegions]]
   map.setFilter('administration-fill', administrationFilter)
   map.setFilter('administration-outline', administrationFilter)
+  map.setFilter('contested-outline', ['in', ['get', 'id'], ['literal', props.contestedRegions]])
   styleTerritorialControl()
   for (const level of ['countries', 'regions', 'neutral']) {
     map.setFilter(level + '-selected', ['==', ['get', 'id'], props.selected])
@@ -575,8 +592,18 @@ function drawMilitary() {
   const armies = props.showMilitary ? props.militaryMarkers.filter(item => !item.national && !item.approximateSite && item.personnel > 0) : []
   armies.sort((a, b) => Number(b.territory.id === props.selected) - Number(a.territory.id === props.selected) ||
     Number(b.countryId === selectedCountry) - Number(a.countryId === selectedCountry) || b.personnel - a.personnel)
+  // At world scale a single total replaces overlapping regional badges.
+  // Keep the selected country's regional buttons available at any scale.
+  const overview = props.scenario.map === 'earth' && zoom.value < 3.5
+  const summaries = new Map<string, MilitaryMarker>()
   const byRegion = new Map<string, MilitaryMarker[]>()
   for (const entry of armies) {
+    if (overview && entry.countryId !== selectedCountry) {
+      const current = summaries.get(entry.countryId)
+      if (current) current.personnel += entry.personnel
+      else summaries.set(entry.countryId, { ...entry })
+      continue
+    }
     const group = byRegion.get(entry.territory.id) ?? []
     group.push(entry)
     byRegion.set(entry.territory.id, group)
@@ -614,7 +641,33 @@ function drawMilitary() {
     militaryMapMarkers.push(new Marker({ element: button, offset: [...offset], anchor: 'bottom' })
       .setLngLat([longitude, latitude]).addTo(view))
   }
-  const fleets = props.showMilitary ? props.militaryMarkers.filter(item => item.national && item.service === 'Navy') : []
+  if (summaries.size) {
+    const countries = new Map(props.atlasCountries.map(country => [country.id, country]))
+    for (const item of [...summaries.values()].sort((a, b) => b.personnel - a.personnel)) {
+      const anchor = countries.get(item.countryId) ?? item.territory
+      const { x, y } = project(anchor)
+      const cy = y - 25
+      if (x < 32 || x > width - 32 || cy < 12 || cy > height - 12) continue
+      if (occupied.some(point => Math.abs(point.x - x) < 112 && Math.abs(point.y - cy) < 64) ||
+          reserved.some(point => Math.abs(point.x - x) < 55 && Math.abs(point.y - cy) < 32)) continue
+      occupied.push({ x, y: cy })
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'military-marker national-summary'
+      button.title = item.country + ' · ' + militaryCount.format(item.personnel) + ' personnel'
+      button.setAttribute('aria-label', button.title)
+      if (item.flag) button.append(flagIcon(item.flag))
+      button.append(compactMilitaryCount.format(item.personnel).replace(/K$/, 'k'))
+      button.addEventListener('click', event => {
+        event.stopPropagation()
+        emit('military', item.countryId, item.country)
+      })
+      militaryMapMarkers.push(new Marker({ element: button, offset: [0, -25] })
+        .setLngLat([anchor.longitude, anchor.latitude]).addTo(view))
+    }
+  }
+  const fleets = props.showMilitary ? props.militaryMarkers.filter(item =>
+    item.national && item.service === 'Navy' && (!overview || item.countryId === selectedCountry)) : []
   const fleetOffsets = [[32, 18], [-32, 18], [0, 34]] as const
   for (const fleet of fleets) {
     const { x, y } = project(fleet.territory)
@@ -798,18 +851,20 @@ function animateTrade(time: number) {
   }
 }
 
-function focus(id: string) {
+function focus(id: string, panelWidth = 0) {
   if (!map) return
+  const offset: [number, number] = [-panelWidth / 2, 0]
+  const duration = motionPreference?.matches ? 0 : 450
   for (const country of props.atlasCountries) {
     if (country.id === id) {
       const area = country.areaKm2 ?? 100_000
       const zoom = Math.min(9, Math.max(2, 5.6 - Math.log2(Math.max(area, 1) / 80_000) / 2))
-      map.easeTo({ center: [country.longitude, Math.max(-82, Math.min(82, country.latitude))], zoom, duration: 450 })
+      map.easeTo({ center: [country.longitude, Math.max(-82, Math.min(82, country.latitude))], zoom, duration, offset })
       return
     }
     const region = country.regions.find(item => item.id === id)
     if (region) {
-      map.easeTo({ center: [region.longitude, region.latitude], zoom: Math.max(map.getZoom(), 6), duration: 450 })
+      map.easeTo({ center: [region.longitude, region.latitude], zoom: Math.max(map.getZoom(), 6), duration, offset })
       return
     }
   }
@@ -910,6 +965,8 @@ onMounted(() => {
             paint: { 'line-color': '#dbe5e1', 'line-width': 0.65, 'line-opacity': 0.55 } },
           { id: 'countries-border', type: 'line', source: 'countries',
             paint: { 'line-color': '#263841', 'line-width': ['interpolate', ['linear'], ['zoom'], 0, 0.45, 7, 1.5] } },
+          { id: 'contested-outline', type: 'line', source: 'regions', filter: ['==', ['get', 'id'], ''],
+            paint: { 'line-color': '#f5bd49', 'line-width': 3, 'line-dasharray': [2, 1] } },
           { id: 'administration-outline', type: 'line', source: 'regions', filter: ['==', ['get', 'id'], ''],
             paint: { 'line-color': '#f2d189', 'line-width': 2, 'line-dasharray': [2, 1] } },
           { id: 'trade-links', type: 'line', source: 'trade',
@@ -959,7 +1016,7 @@ onMounted(() => {
         if (data.type !== 'FeatureCollection') return
         for (const item of data.features) {
           const { id, color } = item.properties ?? {}
-          if (typeof id === 'string' && typeof color === 'string') countryPalette.set(id, color)
+          if (typeof id === 'string' && typeof color === 'string') countryPalette.set(id, territoryColor(color))
         }
         styleTerritorialControl()
         if (props.scenario.map === 'fiction') {
@@ -1003,7 +1060,16 @@ onMounted(() => {
       drawTrade()
       if (props.militaryMarkers.some(item => item.sharedTerminalId)) drawTerminals()
     })
-    map.on('idle', () => showLabels(true))
+    // Tile loading for unrelated layers can keep a live map from reaching idle.
+    // Restore labels only after their own sources have finished the zoom change.
+    map.on('render', () => {
+      const view = map
+      if (!view || !ready || labelsVisible || view.isMoving()) return
+      const layers = [...labelLayers, 'landscape-labels', 'places']
+      if (layers.every(id => view.getLayoutProperty(id, 'visibility') === 'none' || view.isSourceLoaded(id))) {
+        showLabels(true)
+      }
+    })
     map.on('click', event => {
       if (!ready) return
       const item = map?.queryRenderedFeatures(event.point, { layers: labelsVisible ? hitLayers : hitLayersWithoutLabels })[0]
@@ -1038,7 +1104,7 @@ watch([
   () => props.physicalLayer, () => props.lakes, () => props.landscapeNames, () => props.showPlaces, () => props.politicalBorders,
   () => props.politicalNames,
   () => props.administrationRegions.join(','),
-  () => JSON.stringify([props.occupations, props.cessions]),
+  () => JSON.stringify([props.occupations, props.cessions, props.contestedRegions]),
   () => props.metric === 'none' ? props.countries.length : props.countries.flatMap(country => [country, ...country.regions])
     .map(item => metrics[props.metric].value(item)).join(','),
 ], styleMap)
@@ -1056,7 +1122,7 @@ watch([() => props.showBattles, () => props.battleMarkers.flatMap(item => item.b
   drawBattles()
   drawMilitary()
 })
-watch([() => props.showMilitary, () => props.showMilitaryPorts, () => props.showMilitaryAirfields, () => props.showTerminals, () => props.selected,
+watch([() => props.atlasCountries, () => props.showMilitary, () => props.showMilitaryPorts, () => props.showMilitaryAirfields, () => props.showTerminals, () => props.selected,
   () => props.militaryMarkers.map(item =>
     [item.countryId, item.territory.id, item.service, item.personnel, item.approximateSite, item.sharedTerminalId, item.submarines].join('/')).join(',')], () => {
   drawMilitary()

@@ -40,6 +40,7 @@ public static class Economy
         var balance = revenue - publicConsumption - transfers - publicInvestment - interest;
         var cashBeforeFinancing = openingCash + balance;
         var borrowing = Math.Min(Math.Max(0, -cashBeforeFinancing), Math.Max(0, credit.Limit - earmarkedBorrowing));
+        var interestPaid = Math.Min(Math.Max(0, interest), Math.Max(0, openingCash + revenue + borrowing));
         var cashAfterBorrowing = cashBeforeFinancing + borrowing;
         var repaidArrears = Math.Min(credit.OpeningArrears, Math.Max(0, cashAfterBorrowing));
         var remainingCash = cashAfterBorrowing - repaidArrears;
@@ -52,7 +53,8 @@ public static class Economy
             ? (lastingPrincipal * credit.OutstandingCoupon + newDebt * credit.NewRate) / totalDebt : null;
         return new(revenue, publicConsumption, transfers, interest, newDebt, principal,
             Math.Max(0, remainingCash - principal), PublicInvestment: publicInvestment,
-            DebtCoupon: coupon, NewBorrowingRate: credit.NewRate, BorrowingLimit: credit.Limit, PaymentArrears: arrears);
+            DebtCoupon: coupon, NewBorrowingRate: credit.NewRate, BorrowingLimit: credit.Limit, PaymentArrears: arrears,
+            InterestPaid: interestPaid);
     }
 
     public const double TaxCollection = 0.9;

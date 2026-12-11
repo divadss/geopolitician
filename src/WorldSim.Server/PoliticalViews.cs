@@ -52,7 +52,7 @@ internal static class PoliticalViews
                 explanation = affiliation + explanation[prefix.Length..];
             }
         }
-        return new(item.Id, item.Type, item.Date, item.CountryId, item.RegionId, item.Title, explanation, item.CauseId);
+        return new(item.Id, item.Type, item.Date, item.CountryId, item.RegionId, item.Title, explanation, item.CauseId, item.PartnerCountryId);
     }
 
     private static bool IsIndependent(string party) => party.Equals("Independent", StringComparison.OrdinalIgnoreCase) ||

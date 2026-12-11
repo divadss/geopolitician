@@ -13,7 +13,8 @@ public sealed record SafetyMonth(DateOnly Month, DateOnly Published, ImmutableAr
     double PoliceFte, long PoliceCapacity, long PoliceClosed, long PoliceCleared, long PoliceOpen, long CourtReferred,
     long CourtClosed, long CourtOpen, double PoliceTrust, double CourtTrust, double SenseOfSafety,
     double Reporting, double Recording, long? CohortIntake, long? CohortCleared, double Funding,
-    long CourtOtherIntake = 0, long CourtCapacity = 0, long CourtConvictions = 0, long CourtAcceptedReferrals = 0);
+    long CourtOtherIntake = 0, long CourtCapacity = 0, long CourtConvictions = 0, long CourtAcceptedReferrals = 0,
+    long? Population = null);
 
 public sealed record SafetyState(double PoliceFte, double PoliceTrust, double CourtTrust, double SenseOfSafety,
     double Reporting, long OlderPoliceCases, long OpenCourtCases, long PendingReferrals,

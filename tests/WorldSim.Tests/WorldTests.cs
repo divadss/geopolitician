@@ -124,6 +124,21 @@ public sealed class WorldTests : IDisposable
         var settledDrachma = Assert.Single(adopted.Currencies, currency => currency.Id == "GRD");
         Assert.Equal(settledEuro.UnitsPerDollar * 340.75, settledDrachma.UnitsPerDollar, 10);
         Assert.Equal(settledEuro.PolicyRate, settledDrachma.PolicyRate);
+        var february = engine.Advance(adopted with { Date = new(2001, 1, 31) }, shockEnabled: false);
+        var units = scenario.Countries.SelectMany(country => country.Regions.Select(_ => country.CurrencyId)).ToArray();
+        double change = 0, total = 0;
+        for (var index = 0; index < units.Length; index++)
+        {
+            if (units[index] is not ("EUR" or "GRD")) continue;
+            var old = adopted.Regions[index];
+            var weight = old.Accounts!.Expenditure.HouseholdConsumption / (units[index] == "GRD" ? 340.75 : 1);
+            change += weight * (february.Regions[index].PriceIndex / old.PriceIndex - 1);
+            total += weight;
+        }
+        var effective = february.Currencies.Single(currency => currency.Id == "EUR");
+        Assert.Equal(settledEuro.UnitsPerDollar * Math.Clamp(1 + change / total - 0.02 / 12, 0.98, 1.02), effective.UnitsPerDollar, 10);
+        Assert.Equal(effective.PolicyRate, february.Currencies.Single(currency => currency.Id == "GRD").PolicyRate);
+
         string[] legacyUnits = ["SIM-AND", "SIM-MCO", "SIM-SMR", "SIM-VAT"];
         foreach (var id in legacyUnits)
         {
@@ -438,7 +453,8 @@ public sealed class WorldTests : IDisposable
         var czechia = FirstRegion("CZE", regions);
         var unitedStates = FirstRegion("USA", regions);
         var japan = FirstRegion("JPN", regions);
-        Assert.Equal(0.91236, czechia.Employment, 5);
+        Assert.Equal(0.91236, scenario.Countries.Single(country => country.Id == "CZE").Opening!.Employment, 5);
+        Assert.Equal(0.958, czechia.Employment, 5);
         Assert.Equal(0.96008, unitedStates.Employment, 5);
         Assert.Equal(0.95252, japan.Employment, 5);
         Assert.Equal(78.2, unitedStates.Satisfaction, 1);
@@ -450,7 +466,7 @@ public sealed class WorldTests : IDisposable
         do world = engine.Advance(world, true);
         while (world.Date.Day != 1);
         var settled = world.Regions.ToDictionary(region => region.Id, StringComparer.Ordinal);
-        Assert.True(FirstRegion("USA", settled).Employment > FirstRegion("CZE", settled).Employment);
+        Assert.True(FirstRegion("USA", settled).Employment > settled["CZ-42"].Employment);
         Assert.True(FirstRegion("USA", settled).PurchasingPower > FirstRegion("JPN", settled).PurchasingPower);
     }
 

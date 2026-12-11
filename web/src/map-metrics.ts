@@ -19,6 +19,11 @@ const axisMetrics = Object.fromEntries(politicalAxes.map(([key, label], index) =
     ? item.politicalAxes[index] ?? null : null,
 }])) as Record<`politics-${PoliticalAxis}`, AxisMetric>
 
+function perResident(item: Territory, total: number) {
+  const people = item.presentPopulation ?? item.population
+  return people > 0 ? total / people : null
+}
+
 export const metrics: Record<Metric, AxisMetric> = {
   none: { label: 'No indicator', legend: [], bounds: [], value: () => 0 },
   density: {
@@ -73,7 +78,7 @@ export const metrics: Record<Metric, AxisMetric> = {
   },
   tourismNights: {
     label: 'Tourism nights per 1,000 residents', legend: ['< 0.5', '0.5–1', '1–2', '2–4', '4+'],
-    bounds: [0.5, 1, 2, 4], value: item => item.tourism ? item.tourism.bedNights * 1000 / item.population : null,
+    bounds: [0.5, 1, 2, 4], value: item => item.tourism ? perResident(item, item.tourism.bedNights * 1000) : null,
   },
   tourismOccupancy: {
     label: 'Bed occupancy', legend: ['< 25%', '25–49%', '50–74%', '75–89%', '90%+'],
@@ -83,7 +88,7 @@ export const metrics: Record<Metric, AxisMetric> = {
   tourismReceipts: {
     label: 'International tourism receipts per resident', legend: ['< $0.02', '$0.02–0.05', '$0.05–0.10', '$0.10–0.25', '$0.25+'],
     bounds: [0.02, 0.05, 0.10, 0.25],
-    value: item => item.tourism ? item.tourism.foreignReceiptsUsd * 1_000_000 / item.population : null,
+    value: item => item.tourism ? perResident(item, item.tourism.foreignReceiptsUsd * 1_000_000) : null,
   },
   tourismShare: {
     label: 'Tourism share of value added', legend: ['< 0.002%', '0.002–0.005%', '0.005–0.01%', '0.01–0.02%', '0.02%+'],

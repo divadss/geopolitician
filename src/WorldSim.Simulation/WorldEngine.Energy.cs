@@ -5,6 +5,33 @@ namespace WorldSim.Simulation;
 
 public sealed partial class WorldEngine
 {
+    private ImmutableArray<RegionState> OpeningEnergyCoverage(WorldState world)
+    {
+        var month = world.Date;
+        var flows = _energyRoutes.Select(route => route.Units).ToArray();
+        string?[]? routeCauses = null;
+        if (world.Security is { } security) _security!.RestrictEnergy(security, month, flows, out routeCauses);
+        if (_scenario.GlobalCalibration)
+            ProtectDomesticEnergy(world, month, month, AccountingRegions(world.Security), flows, ref routeCauses,
+                ImmutableArray.CreateBuilder<WorldEvent>());
+        var terminals = _civilTransport?.Open(month, disruptionEnabled: false, world.Security?.Transport?.Exposure);
+        flows = terminals?.Settle(TerminalTraffic.Energy, flows) ?? flows;
+
+        var imports = new double[_regions.Length];
+        var exports = new double[_regions.Length];
+        for (var index = 0; index < _energyRoutes.Length; index++)
+        {
+            var route = _energyRoutes[index];
+            imports[route.To] += flows[index];
+            exports[route.From] += flows[index];
+        }
+        return [.. world.Regions.Select((region, index) => region with
+        {
+            EnergyCoverage = _economies[index].AllocateEnergy(region, month.Month, imports[index], exports[index])
+                .IndustrialCoverage(_regions[index].IndustrialEnergy),
+        })];
+    }
+
     private ImmutableArray<EnergyExportCut>? ProtectDomesticEnergy(WorldState state, DateOnly month, DateOnly date,
         int[][]? accountingRegions, double[] flows, ref string?[]? routeCauses, ImmutableArray<WorldEvent>.Builder events)
     {

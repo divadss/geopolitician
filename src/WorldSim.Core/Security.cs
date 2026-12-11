@@ -53,7 +53,7 @@ public sealed record DefenseDefinition(string CountryId, int? ActivePersonnel, i
     double OpeningReadiness, MilitaryComposition? Composition = null, MobilizationPolicy? Mobilization = null,
     ImmutableArray<DefenseBudgetRevision>? BudgetRevisions = null, ImmutableArray<BranchAssignment>? BranchAssignments = null,
     ImmutableArray<GameEquipment>? Equipment = null, DefenseReadinessPolicy? ReadinessPolicy = null,
-    MilitaryGovernancePolicy? Governance = null, DeploymentLogisticsPolicy? Logistics = null);
+    MilitaryGovernancePolicy? Governance = null, DeploymentLogisticsPolicy? Logistics = null, bool EstimateOpeningReadiness = false);
 
 [JsonConverter(typeof(JsonStringEnumConverter<EquipmentCategory>))]
 public enum EquipmentCategory { Tanks, ArmoredVehicles, Aircraft, SurfaceShips, AircraftCarriers, Submarines, Artillery }
@@ -139,7 +139,7 @@ public sealed record ServiceAccounts(ServiceDefinition Plan, double? Approved, d
 public sealed record DisputeDefinition(string Id, string Name, string SideA, string SideB, string ObjectiveA, string ObjectiveB,
     double AttitudeA, double AttitudeB, DateOnly? WarSince, ImmutableArray<FrontDefinition> Fronts, string? OpeningSource = null,
     bool OngoingAtOpening = false, ImmutableArray<ConflictRenewal>? Renewals = null,
-    DomesticConflictParty? DomesticOpposition = null, bool Modeled = false);
+    DomesticConflictParty? DomesticOpposition = null, bool Modeled = false, DateOnly? OpeningPeaceReviewOn = null);
 
 public sealed record DomesticConflictParty(string Id, string Name, double PublicSupport, double Readiness, string Source);
 
@@ -263,7 +263,9 @@ public sealed record SecurityState(ImmutableArray<DefenseState> Defense, Immutab
     ImmutableDictionary<string, long>? ServiceDeathsByResidence = null, ConflictTransportState? Transport = null,
     ImmutableArray<TradeCaseDefinition>? ModeledTradeCases = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<EnergyExportCut>? EnergyExportCuts = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool BilateralBaselinesApplied = false);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool BilateralBaselinesApplied = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableDictionary<string, BilateralScore>? DiplomaticRelations = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<RegionalControlDispute>? ContestedControl = null);
 
 public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
     double Readiness, int ActiveDaysThisMonth = 0, double? LastMonthlySpending = null, DateOnly? SettledMonth = null,
@@ -291,7 +293,9 @@ public sealed record BattleState(string Id, string RegionId, string Administrato
     DateOnly? CeasefireUntil = null, DateOnly? ClosedOn = null, string? Outcome = null, bool Suspended = false,
     BattleIntensity MandatedIntensity = BattleIntensity.Medium, double? MoraleA = null, double? MoraleB = null,
     ImmutableArray<CoalitionParticipation>? Coalition = null, string? PreviousBattleId = null,
-    OpeningCeasefire? OpeningAgreement = null)
+    OpeningCeasefire? OpeningAgreement = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PeakExhaustionA = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PeakExhaustionB = 0)
 {
     public bool IsStalemate => RecentScores.Length == 8 && RecentScores.Max() - RecentScores.Min() <= 4;
     public string Status => ClosedOn is not null ? "Closed" : CeasefireUntil is not null ? "Ceasefire" :

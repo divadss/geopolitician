@@ -8,6 +8,7 @@ internal sealed class TechnologyModel
     private readonly Scenario _scenario;
     private readonly TechnologyDefinition _policy;
     private readonly (int From, int To)[] _connections;
+    private readonly Dictionary<string, int> _regions;
     private readonly int[] _home;
     private readonly int[] _currencies;
 
@@ -18,8 +19,8 @@ internal sealed class TechnologyModel
         _home = [.. scenario.Countries.SelectMany((country, index) => country.Regions.Select(_ => index))];
         var quotes = scenario.Currencies.Select((item, index) => (item.Id, index)).ToDictionary();
         _currencies = [.. scenario.Countries.Select(item => quotes[item.CurrencyId])];
-        var owners = scenario.Countries.SelectMany((country, index) => country.Regions.Select(region => (region.Id, index))).ToDictionary();
-        _connections = [.. scenario.EnergyLinks.Select(item => (owners[item.FromRegionId], owners[item.ToRegionId]))];
+        _regions = scenario.Countries.SelectMany(country => country.Regions).Select((region, index) => (region.Id, index)).ToDictionary();
+        _connections = [.. scenario.EnergyLinks.Select(item => (_regions[item.FromRegionId], _regions[item.ToRegionId]))];
     }
 
     public TechnologyState Open(ImmutableArray<RegionState> regions)
@@ -31,8 +32,10 @@ internal sealed class TechnologyModel
         return new(new(first.Max(), first.Max()), states);
     }
 
-    public TechnologyState Close(WorldState world, RegionState[] settled, DateOnly month, double[] energyFlows, int[][]? administrations)
+    public TechnologyState Close(WorldState world, RegionState[] settled, DateOnly month, double[] energyFlows, int[][]? administrations,
+        FoodMarketState? food, HashSet<TradeContact> contacts)
     {
+        var realInvestment = new double[settled.Length];
         var prior = world.Technology ?? Open(world.Regions);
         var funding = new ResearchAccounts[prior.Countries.Length];
         var researchOwners = _home;
@@ -50,15 +53,32 @@ internal sealed class TechnologyModel
             var treasury = researchOwners[index];
             ref var record = ref funding[treasury];
             var quote = _scenario.Currencies[_currencies[_home[index]]].UnitsPerDollar;
-            var investment = accounts.Expenditure.PrivateInvestment /
-                (world.Regions[index].Accounts?.NextPrices.Industry ?? world.Regions[index].PriceIndex) / quote;
-            record.Funding += investment * _policy.ResearchInvestmentShare;
-            record.Output += accounts.RealGdp / quote;
+            var old = world.Regions[index];
+            var prices = old.Accounts?.NextPrices ?? new GoodsPrices(old.PriceIndex, old.PriceIndex, old.PriceIndex);
+            var services = accounts.Expenditure.PrivateInvestmentServices;
+            realInvestment[index] = (accounts.Expenditure.PrivateInvestment - services) / prices.Industry + services / prices.Services;
+            var investment = realInvestment[index] / quote;
+            var output = accounts.RealGdp / quote;
+            record.Funding += _scenario.Countries[treasury].ResearchOutputShare is { } target
+                ? Math.Min(investment, Math.Max(0, output) * target) : investment * _policy.ResearchInvestmentShare;
+            record.Output += output;
             record.Education += region.EducationCoverage * accounts.RealGdp / quote;
             record.IndustrialShare += accounts.Production.Industry.RealOutput / quote;
         }
         var annual = month.Month == 12;
-        var partners = annual ? Partners(energyFlows) : null;
+        for (var index = 0; index < energyFlows.Length; index++)
+            if (energyFlows[index] > 0) Record(_connections[index].From, _connections[index].To);
+        foreach (var flow in food?.Flows ?? [])
+            if (flow.Delivered > 0) Record(_regions[flow.FromRegionId], _regions[flow.ToRegionId]);
+        var partners = annual ? Partners(contacts) : null;
+
+        void Record(int origin, int destination)
+        {
+            var from = researchOwners[origin];
+            var to = researchOwners[destination];
+            if (from != to) contacts.Add(new(Math.Min(from, to), Math.Max(from, to)));
+        }
+
         var countries = prior.Countries.Select((old, index) =>
         {
             ref var accounts = ref funding[index];
@@ -90,7 +110,7 @@ internal sealed class TechnologyModel
             var knowledge = countries[researchOwners[index]].Knowledge;
             var accounts = region.Accounts!;
             var capital = accounts.ProductiveCapital;
-            var financing = capital > 0 ? Math.Clamp(accounts.Expenditure.PrivateInvestment / capital * 30, 0, 1) : 0;
+            var financing = capital > 0 ? Math.Clamp(realInvestment[index] / capital * 30, 0, 1) : 0;
             var skills = Math.Clamp(region.EducationCoverage, 0, 1);
             var access = Math.Clamp(region.EnergyCoverage, 0, 1);
             var bottleneck = Math.Min(financing, Math.Min(skills, access));
@@ -102,7 +122,8 @@ internal sealed class TechnologyModel
                 TechnologyAdoption = new(newUse, rate, bottleneck == financing ? "Investment" : bottleneck == skills ? "Education" : "Infrastructure")
             };
         }
-        return new(frontier, countries);
+        return new(frontier, countries, annual || contacts.Count == 0 ? null :
+            [.. contacts.OrderBy(item => item.First).ThenBy(item => item.Second)]);
     }
 
     private double AdvanceKnowledge(double knowledge, double funded, IEnumerable<double> partners, double openness)
@@ -113,13 +134,11 @@ internal sealed class TechnologyModel
 
     private static double Adopt(double current, double available, double rate) => current + Math.Max(0, available - current) * rate;
 
-    private HashSet<int>[] Partners(double[] flows)
+    private HashSet<int>[] Partners(HashSet<TradeContact> contacts)
     {
         var result = _scenario.Countries.Select(_ => new HashSet<int>()).ToArray();
-        for (var index = 0; index < _connections.Length; index++)
+        foreach (var (from, to) in contacts)
         {
-            var (from, to) = _connections[index];
-            if (flows[index] <= 0 || from == to) continue;
             result[from].Add(to);
             result[to].Add(from);
         }

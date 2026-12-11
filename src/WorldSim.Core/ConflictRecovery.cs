@@ -1,14 +1,17 @@
+using System.Text.Json.Serialization;
 namespace WorldSim.Core;
 
 public sealed record ServiceLossPolicy(string CountryId, string RegionId, MilitaryBranch Branch, int PersonnelPerActiveDay,
     ServiceRecoveryPolicy? Recovery = null);
 
 public sealed record ServiceRecoveryPolicy(string ResidentRegionId, int DeathsPerActiveDay, int RecoveryDays,
-    double ReturnToServiceShare, double MonthlyVeteranBenefitMillions, int VeteranBenefitMonths);
+    double ReturnToServiceShare, double MonthlyVeteranBenefitMillions, int VeteranBenefitMonths, double? EstimatedFatalShare = null);
 
 public sealed record ServiceLossAccount(string CountryId, MilitaryBranch Branch, int PersonnelUnavailable,
     DateOnly LastRecordedOn, int? Deaths = null, int? Injuries = null, int? Recovering = null,
-    int? ReturnedToService = null, int? ReturnedToCivilianLife = null);
+    int? ReturnedToService = null, int? ReturnedToCivilianLife = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double FatalRemainder = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double ReturnRemainder = 0);
 
 public sealed record ServiceRecoveryCohort(string CauseId, string CountryId, string ResidentRegionId, MilitaryBranch Branch,
     DateOnly DueOn, int Personnel, int EligibleForService, double MonthlyBenefitMillions, int BenefitMonths);
@@ -22,8 +25,14 @@ public sealed record RegionalVitalRate(string RegionId, double AnnualBirthRate, 
 public sealed record VitalRateEvidence(string AreaId, string Area, int Year, string Source, bool Regional = false,
     string? Publisher = null, string? Publication = null, string? Coverage = null);
 
+public sealed record BirthCohort(int Year, long Children);
+
 public sealed record RegionalVitalBalance(string RegionId, long TotalBirths, long TotalOrdinaryDeaths,
-    long LastMonthBirths, long LastMonthDeaths, double BirthRemainder, double DeathRemainder, DateOnly Month);
+    long LastMonthBirths, long LastMonthDeaths, double BirthRemainder, double DeathRemainder, DateOnly Month,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<BirthCohort>? BirthCohorts = null)
+{
+    public long ChildrenBelow(int age) => BirthCohorts?.Where(cohort => Month.Year - cohort.Year < age).Sum(cohort => cohort.Children) ?? 0;
+}
 
 public sealed record ReconstructionGrant(string Id, string RegionId, DateOnly AuthorizedOn, DateOnly FirstMonth,
     double PledgedMillionsUsd, double MonthlyLimitMillionsUsd, string Source);

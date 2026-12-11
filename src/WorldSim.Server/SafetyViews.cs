@@ -14,8 +14,11 @@ internal static class SafetyViews
     {
         if (state is null) return null;
         var months = state.Months.Length;
-        double? rate = months == 12 && population > 0
-            ? state.Months.Sum(month => month.Crime.Sum(category => category.Recorded)) * 100_000.0 / population
+        // The annual rate uses the population exposed in each settled month.
+        // Old snapshots may contain reports without a population.
+        var average = months == 12 ? state.Months.Average(month => (double)(month.Population ?? population)) : 0;
+        double? rate = average > 0
+            ? state.Months.Sum(month => month.Crime.Sum(category => category.Recorded)) * 100_000.0 / average
             : null;
         return new(rate, months, state.Issues.Count(issue => issue.Status != "Resolved"));
     }
@@ -36,7 +39,8 @@ internal static class SafetyViews
             if (country.Id != territory && !country.Regions.Any(region => region.Id == territory)) continue;
 
             var state = run.World.Countries[index].Safety;
-            var population = country.Regions.Sum(region => region.Population);
+            var changes = DisplacementLedger.PresenceChanges(run.World.Security, run.World.Migration);
+            var population = country.Regions.Sum(region => region.Population + changes.GetValueOrDefault(region.Id));
             return Detail(state, population, country.Name, run.World.Date, Summary(state, population));
         }
         return null;

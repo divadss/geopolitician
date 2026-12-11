@@ -24,6 +24,8 @@ The archive retains every annual checkpoint by default. Set `Archive__RetainedCh
 4. Open **Energy** for the selected territory’s coverage, stocks and current deliveries. Turn on **Energy links** to see contract routes.
 5. Use **Saved snapshot** to inspect the state recorded on 1 January of an archived year. Return to the live view to control time again. **Tax** shows current rates and collections.
 
+The simulation evaluates 500 seeded event types at the monthly close. Confirmed events and their effects appear in **Dispatches**. [Event rules](docs/M5.md#pseudonáhodné-události)
+
 The world starts from year-2000 national statistics and uses estimates for gaps in coverage. **Overview → Population change** groups births, ordinary deaths, migration and displacement. Monthly totals appear after the first settlement. **Economy** shows regional jobs, hours, two measures of GDP and currency information. At country level it also shows public-service purchases, transfers, interest, debt financing and treasury cash.
 
 In **World 2000**, turn on **Infrastructure** under **Map layers** to inspect historical ports, airports, rail infrastructure and canals. Choose a map marker or use **Find a site**. The Port of Hamburg and Port of Singapore also show their recorded container vessel calls for 2000.
@@ -34,11 +36,11 @@ In **Diplomacy → Trade dispute settlement**, WTO membership determines access 
 
 In the **Fictional conflict laboratory**, advance a month and open Vesper or West Bay to inspect permanent arrivals, departures and confirmed route totals. The **Net migration per 1,000 residents** map indicator shows the settled monthly balance.
 
-Click an army marker to inspect the formations and equipment in that region. Open the country's **Military** view for its total force and inventory. In **World 2000**, turn on **Sea regions** under **Map layers** to see the maritime grid. An administrator can open a stationary naval formation, choose **Move fleet**, select a sea region or an accessible port, and confirm the transfer. The fleet changes location as the simulation advances.
+At world scale, flags with personnel totals open national military profiles. Zoom in or select a country for regional markers. Click a regional marker to inspect the formations and equipment in that region. Open the country's **Military** view for its total force and inventory. In **World 2000**, turn on **Sea regions** under **Map layers** to see the maritime grid. An administrator can open a stationary naval formation, choose **Move fleet**, select a sea region or an accessible port, and confirm the transfer. The fleet changes location as the simulation advances.
 
 Select **Fictional conflict laboratory** in the scenario picker to follow an occupation and a peace settlement. At the opening, the Highlands marker shows two nuclear game units. Advance to 1 February 2000 to inspect the incident dispatches, remaining reserve and occupied Industrial Valley. Use **Diplomacy** during the occupation to propose returning or ceding Industrial Valley. Open the other government's diplomacy view to accept or decline. After peace, a cession appears on the map when it takes effect at the monthly boundary.
 
-The political atlas gives each sovereign country its own color. Overseas and autonomous territories appear under their sovereign country. Select Denmark and then Greenland to open Greenland’s regional profile. The map wraps continuously as you drag east or west. Country and region names appear directly on their territories and grow as space becomes available. Zoom in to see first-level regions or choose **Regions** from the map menu. Slovenia and Latvia each have six game regions. Small countries with dense local subdivisions use larger regional groups. Open **Dispatches** for event history. Country and regional panels always show the selected simulation date. The map uses modern reference boundaries.
+The political atlas gives each sovereign country its own color. Overseas and autonomous territories appear under their sovereign country. Select Denmark and then Greenland to open Greenland’s regional profile. The map wraps continuously as you drag east or west. Country and region names appear directly on their territories and grow as space becomes available. Zoom in to see first-level regions or choose **Regions** from the map menu. Slovenia and Latvia each have six game regions. Small countries with dense local subdivisions use larger regional groups. Choose **Show on map** in a territory profile to center that location. On compact screens the profile closes to reveal the map. Open **Dispatches** for event history, search by text or territory and use **Clear filters** to see all available reports. Press Escape to dismiss the active panel. Country and regional panels always show the selected simulation date. The map uses modern reference boundaries.
 
 Documented parliamentary rules drive the election calendar where configured. A scenario can schedule amendments by effective date. Data sources and calibration assumptions are recorded in the repository documentation.
 
@@ -56,7 +58,10 @@ For the browser check, run `npx playwright install chromium` from `web`, then us
 
 ```text
 dotnet run -c Release --project src/WorldSim.Cli -- run data/scenarios/00-world.json 160
+dotnet run -c Release --project src/WorldSim.Cli -- audit data/scenarios/00-world.json 3653
 dotnet run -c Release --project src/WorldSim.Cli -- benchmark data/scenarios/00-world.json 36524
 ```
+
+The [simulation audit](docs/AUDIT.md) checks each monthly close in an isolated run and reports discrepancies as JSON. It exits with code 1 if any check fails.
 
 See the [original specification and implementation notes](docs/SPECIFICATION.md#implementation-notes), [implementation status](docs/STATUS.md), [Architecture](docs/ARCHITECTURE.md), [Data sources and coverage](docs/DATA.md), and [Performance](docs/PERFORMANCE.md).

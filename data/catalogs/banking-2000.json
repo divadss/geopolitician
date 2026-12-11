@@ -91,18 +91,26 @@
     "referenceLoanRate": 0.1255,
     "openingPortfolioRate": 0.14,
     "referenceDepositRate": 0.0985,
+    "interestBearingDepositShare": 0.7931,
     "investmentCreditShare": 0.159,
     "minimumCapitalRatio": 0.0378,
     "minimumLiquidityRatio": 0.08,
     "monthlyPrincipalShare": 0.0436,
     "monthlyDefaultShare": 0.009,
     "monthlyWriteOffShare": 0.01,
+    "loanTransfers": [{ "month": "2000-06-01", "carryingAmount": 22700 }],
     "evidence": [
       {
         "on": "1999-12-31",
         "title": "Opening balance after restructuring",
         "detail": "The NBS reported that about SKK 82.3 billion of impaired loans had been transferred from three banks under restructuring. The observed end-1999 balance already reflects the earlier transfers.",
         "source": "https://nbs.sk/_img/Documents/_Publikacie/AnnualReport/ENG1999/AR1999_chap03.pdf#page=4"
+      },
+      {
+        "on": "2000-06-30",
+        "title": "Second step of the bank loan restructuring",
+        "detail": "The NBS reports SKK 105 billion transferred across two steps. The opening balance reflects the estimated SKK 82.3 billion first step. The game places the remaining SKK 22.7 billion at the end of the first half and books a consolidation-agency claim of equal carrying amount.",
+        "source": "https://nbs.sk/_img/Documents/_Publikacie/AnnualReport/ENG2000/AR2000_chap03.pdf#page=1"
       },
       {
         "on": "2000-12-31",

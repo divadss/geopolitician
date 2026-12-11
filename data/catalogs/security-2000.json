@@ -303,6 +303,7 @@
   "disputes": [
     {
       "id": "ethiopia-eritrea-border",
+      "openingPeaceReviewOn": "2000-12-12",
       "name": "Ethiopian–Eritrean border war",
       "sideA": "ETH",
       "sideB": "ERI",
@@ -332,6 +333,7 @@
     },
     {
       "id": "second-congo-war",
+      "openingPeaceReviewOn": "2002-07-30",
       "name": "Second Congo War · interstate dimension",
       "sideA": "COD",
       "sideB": "UGA",
@@ -362,6 +364,7 @@
     },
     {
       "id": "angolan-civil-war",
+      "openingPeaceReviewOn": "2002-04-04",
       "name": "Angolan Civil War",
       "sideA": "AGO",
       "sideB": "AGO",
@@ -385,6 +388,7 @@
     },
     {
       "id": "sierra-leone-civil-war",
+      "openingPeaceReviewOn": "2002-01-18",
       "name": "Sierra Leone Civil War",
       "sideA": "SLE",
       "sideB": "SLE",

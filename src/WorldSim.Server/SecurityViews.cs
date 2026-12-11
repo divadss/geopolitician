@@ -145,8 +145,10 @@ internal static class SecurityViews
             Personnel = units.Sum(item => item.Personnel),
             NationalPersonnel = force.ActivePersonnel,
             Units = units,
-            Commandable = date is null && scenario.Security?.FormationNetwork?.SeaRegions is { IsEmpty: false } &&
+            Commandable = date is null && scenario.Security?.FormationNetwork is not null &&
+                (run.Paused || scenario.Security.FormationNetwork.SeaRegions is { IsEmpty: false }) &&
                 force.Governance?.CanAuthorize != false && government.Institutions?.HasState != false,
+            FleetTransfer = scenario.Security?.FormationNetwork?.SeaRegions is { IsEmpty: false },
             Formations = roster,
             NationalEquipment = inventory.Concat(EquipmentRoster.PurchasesAt(force, run.World.Date)),
             Equipment = equipment,
@@ -189,20 +191,21 @@ internal static class SecurityViews
         var rules = runner.Scenario.Security;
         var disputeDefinitions = (rules?.Disputes ?? []).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var countryDisputes = security.Disputes.Where(dispute => dispute.SideA == country.Id || dispute.SideB == country.Id).ToArray();
-        var liveRelationships = countryDisputes.Where(dispute => dispute.SideA != dispute.SideB && dispute.DomesticOpposition is null)
-            .GroupBy(dispute => dispute.SideA == country.Id ? dispute.SideB : dispute.SideA, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.OrderByDescending(dispute => dispute.WarSince is not null && dispute.PeaceOn is null)
-                .ThenBy(dispute => disputeDefinitions.GetValueOrDefault(dispute.Id)?.Modeled == true).First(), StringComparer.Ordinal);
-        var relationships = (rules?.OpeningRelationships?.GetValueOrDefault(country.Id) ?? []).Select(opening =>
+        var modeled = disputeDefinitions.Values.Where(dispute => dispute.Modeled).Select(dispute => dispute.Id).ToHashSet(StringComparer.Ordinal);
+        var liveRelationships = BilateralDiplomacy.IndexDisputes(countryDisputes, modeled);
+        var openingRelationships = rules?.OpeningRelationships?.TryGetValue(country.Id, out var opening) == true
+            ? opening.ToDictionary(item => item.PartnerId, StringComparer.Ordinal) : null;
+        var relationships = names.Where(partner => partner.Key != country.Id).Select(partner =>
         {
-            var current = liveRelationships.GetValueOrDefault(opening.PartnerId);
-            var first = current?.SideA == country.Id;
+            var dispute = liveRelationships.GetValueOrDefault(BilateralDiplomacy.Key(country.Id, partner.Key));
+            var current = BilateralDiplomacy.Score(country.Id, partner.Key, openingRelationships?.GetValueOrDefault(partner.Key),
+                dispute, security.DiplomaticRelations);
             return new
             {
-                CountryId = opening.PartnerId,
-                Country = names[opening.PartnerId],
-                TowardPartner = (first ? current?.AttitudeA : current?.AttitudeB) ?? opening.TowardPartner,
-                FromPartner = (first ? current?.AttitudeB : current?.AttitudeA) ?? opening.FromPartner
+                CountryId = partner.Key,
+                Country = partner.Value,
+                TowardPartner = current.FromFirst,
+                FromPartner = current.FromSecond
             };
         });
         var relations = countryDisputes.Select(dispute =>
@@ -357,6 +360,14 @@ internal static class SecurityViews
                     item.EffectiveOn,
                     item.Basis,
                     Sovereign = names[item.Sovereign ?? item.RecognizedTerritory]
+                }),
+            ContestedControl = (security.ContestedControl ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
+                (country.Regions.Any(region => region.Id == item.RegionId) || item.Claimants.Contains(country.Id))).Select(item => new
+                {
+                    item.RegionId,
+                    Region = regionNames[item.RegionId],
+                    item.Since,
+                    Claimants = item.Claimants.Select(id => names[id])
                 }),
             Occupations = (security.Occupations ?? []).Where(item => item.RegionId == territory || territory == country.Id &&
                 (item.Sovereign == country.Id || item.Controller == country.Id)).Select(item => new

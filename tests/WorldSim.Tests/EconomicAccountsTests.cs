@@ -52,12 +52,17 @@ public sealed class EconomicAccountsTests
         var state = engine.Create();
         var definitions = scenario.Countries.SelectMany(country => country.Regions.Select(region =>
             (Region: region, (region.Opening ?? country.Opening ?? OpeningStatistics.Default).LaborForceShare))).ToArray();
+        var historicalSample = scenario.Countries.Where(country => country.Id is "CZE" or "DEU" or "JPN" or "POL" or "SVK" or "USA")
+            .ToDictionary(country => country.Id, _ => new double[2]);
         for (var month = 0; month < 24; month++)
         {
             var beforeSettlement = state;
             while (beforeSettlement.Date.AddDays(1).Day != 1) beforeSettlement = engine.Advance(beforeSettlement, true);
             var next = engine.Advance(beforeSettlement, true);
             var presence = DisplacementLedger.PresenceChanges(beforeSettlement.Security, beforeSettlement.Migration);
+
+            var children = scenario.GlobalCalibration ? beforeSettlement.Security?.VitalBalances?.ToDictionary(
+                balance => balance.RegionId, balance => balance.ChildrenBelow(15), StringComparer.Ordinal) : null;
 
             for (var index = 0; index < definitions.Length; index++)
             {
@@ -75,11 +80,15 @@ public sealed class EconomicAccountsTests
                 Assert.True(accounts.IndustryInventory >= 0);
                 Assert.True(accounts.ProductiveCapital >= 0);
                 Assert.True(accounts.Depreciation >= 0);
+                Assert.InRange(accounts.InstitutionalInvestmentFunding, 0, accounts.Expenditure.PrivateInvestment);
+                Assert.True(accounts.BusinessCash is null or >= 0);
                 if (before.Accounts is { } past)
                 {
                     CloseEnough(past.HouseholdSavings + accounts.HouseholdIncome - accounts.Expenditure.HouseholdConsumption,
                         accounts.HouseholdSavings, accounts.Expenditure.HouseholdConsumption);
-                    CloseEnough(past.ProductiveCapital + accounts.Expenditure.PrivateInvestment / past.NextPrices.Industry
+                    var serviceInvestment = accounts.Expenditure.PrivateInvestmentServices;
+                    var goodsInvestment = accounts.Expenditure.PrivateInvestment - serviceInvestment;
+                    CloseEnough(past.ProductiveCapital + goodsInvestment / past.NextPrices.Industry + serviceInvestment / past.NextPrices.Services
                         - accounts.Depreciation - accounts.ConflictCapitalLoss, accounts.ProductiveCapital);
                 }
 
@@ -87,7 +96,8 @@ public sealed class EconomicAccountsTests
                 var services = accounts.Production.Services;
                 Assert.InRange(industry.WorkedHours, 0, industry.AvailableHours);
                 Assert.InRange(services.WorkedHours, 0, services.AvailableHours);
-                var workforce = (definition.Population + presence.GetValueOrDefault(definition.Id)) * laborForceShare -
+                var workforce = (definition.Population + presence.GetValueOrDefault(definition.Id)
+                    - (children?.GetValueOrDefault(definition.Id) ?? 0)) * laborForceShare -
                     accounts.RecoveringServicePersonnel;
                 var modeledEmployment = workforce > 0 ? (industry.Jobs + services.Jobs + accounts.DefensePersonnel) / workforce : 0;
                 Assert.True(Math.Abs(modeledEmployment - region.Employment) <= 1e-10,
@@ -100,7 +110,9 @@ public sealed class EconomicAccountsTests
             {
                 var definition = scenario.Countries[index];
                 var regions = next.Regions.Skip(offset).Take(definition.Regions.Length).Select(region => region.Accounts!);
+                if (historicalSample.TryGetValue(definition.Id, out var output)) output[month / 12] += regions.Sum(item => item.RealGdp);
                 var country = next.Countries[index];
+                if (country.Banking is { } bank) CloseEnough(bank.Balance.Assets, bank.Balance.LiabilitiesAndEquity);
                 var opening = state.Countries[index];
                 var budget = Assert.IsType<BudgetAccounts>(country.Budget);
                 var exchangeRate = state.Currencies.Single(currency => currency.Id == definition.CurrencyId).UnitsPerDollar;
@@ -122,6 +134,13 @@ public sealed class EconomicAccountsTests
             CloseEnough(exportsInDollars, importsInDollars);
             state = next;
         }
+        foreach (var (country, output) in historicalSample)
+        {
+            var growth = output[1] / output[0] - 1;
+            Assert.True(growth is >= -0.07 and <= 0.12, $"{country} 2001 growth was {growth:P2}.");
+        }
+        if (historicalSample.Count > 0)
+            Assert.True(state.Countries.Count(country => country.Banking?.CapitalConstrained == true) < state.Countries.Length / 3);
     }
 
     [Fact]

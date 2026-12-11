@@ -43,11 +43,13 @@ public readonly record struct ExecutiveElectionRules(int TermYears, int MaximumT
     }
 }
 
-public sealed record ExecutiveOfficeholder(string? Name, DateOnly TermStarted, int ConsecutiveTerms, string? PartyId = null, string? Party = null);
+public sealed record ExecutiveOfficeholder(string? Name, DateOnly TermStarted, int ConsecutiveTerms, string? PartyId = null, string? Party = null,
+    bool Acting = false);
 
 public sealed record ExecutiveCycle(ExecutiveOfficeholder Officeholder, DateOnly LastElection,
     DateOnly NextElection, ExecutiveTransition? PendingTransition = null,
-    IReadOnlyDictionary<string, int>? EarlierTerms = null, int? CurrentTermYears = null, ExecutiveRunoff? Runoff = null);
+    IReadOnlyDictionary<string, int>? EarlierTerms = null, int? CurrentTermYears = null, ExecutiveRunoff? Runoff = null,
+    IReadOnlyList<string>? DeceasedOfficeholders = null);
 
 public sealed record ExecutiveRunoff(DateOnly Poll, DateOnly FirstRound, ElectionCandidate First, ElectionCandidate Second,
     double FirstShare, double SecondShare);

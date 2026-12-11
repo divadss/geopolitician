@@ -18,6 +18,16 @@ internal sealed partial class WorldCalibration
         return security with
         {
             Defense = forces,
+            PeriodEvidence = [.. (security.PeriodEvidence ?? []), .. _nations.Where(nation =>
+                _opening.Countries.GetValueOrDefault(nation.Id)?.Defense is not null).Select(nation =>
+            {
+                var policy = _opening.Countries[nation.Id].Defense!;
+                return new DefenseEvidence(nation.Id, _world.Start,
+                    policy.NoStandingForce ? "No standing armed forces" : "Historical service framework",
+                    policy.NoStandingForce ? "Police and public security are outside the standing military roster."
+                        : "The period service framework informs an estimated reserve policy. Call-up ceilings are scenario assumptions.",
+                    policy.Source);
+            })],
             Disputes = disputes,
             OpeningRelationships = openingRelationships,
             AutomaticAirRaids = security.FormationNetwork is not null && fronts.Length > 0,
@@ -34,13 +44,20 @@ internal sealed partial class WorldCalibration
         };
     }
 
-    private static DefenseDefinition Force(Nation nation, DefenseDefinition? known, EquipmentEstimate? stock,
+    private DefenseDefinition Force(Nation nation, DefenseDefinition? known, EquipmentEstimate? stock,
         HashSet<string> airfields, bool formationNetwork)
     {
-        known ??= new(nation.Id, null, null, null, 50);
+        var historical = _opening.Countries.GetValueOrDefault(nation.Id);
+        if (historical?.Defense is { NoStandingForce: true } exclusion)
+            return new(nation.Id, 0, 0, 0, 0, new([], [], exclusion.Source, EvidenceStatus.Reported));
+        known ??= new(nation.Id, null, null, null, 50, EstimateOpeningReadiness: true);
         var active = known.ActivePersonnel ?? Count(nation.Population * (0.0014 + 0.0015 * nation.Prosperity));
         var reserves = known.Reserves ?? (int)Math.Min(int.MaxValue - active, Math.Round(active * 0.65));
-        var budget = known.BudgetShare ?? (active == 0 ? 0 : 0.012 + 0.012 * nation.Prosperity);
+        var observedBudget = historical?.DefenseSpendingShare;
+        var budget = known.BudgetShare ?? observedBudget ?? (active == 0 ? 0 : 0.012 + 0.012 * nation.Prosperity);
+        var dollarsPerMember = active > 0 ? 12_000_000 * nation.MonthlyOutput * budget / nation.Currency.UnitsPerDollar / active : 0;
+        var readiness = !known.EstimateOpeningReadiness ? known.OpeningReadiness : active == 0 ? 0 :
+            Math.Round(40 + 20 * Math.Clamp(Math.Log10(1 + dollarsPerMember / 1000) / 2.5, 0, 1), 1);
         var composition = known.Composition;
         var home = nation.Hub.Id;
         var air = nation.Country.Regions.Where(region => airfields.Contains(region.Id)).MaxBy(region => region.Population)?.Id;
@@ -79,13 +96,23 @@ internal sealed partial class WorldCalibration
                 SubmarineEvidence = branch == MilitaryBranch.Navy ? plan.SubmarineEvidence ?? EvidenceStatus.Estimated : plan.SubmarineEvidence
             };
         }).ToArray();
-        LimitEstimatedReserves(services, authored, reserves);
+        var mobilization = known.Mobilization;
+        if (mobilization is null && historical?.Defense?.ReserveCallups is { } monthly && reserves > 0 && active > 0)
+        {
+            mobilization = new(monthly, monthly, 0.8, "Historical reserve framework (estimated game ceiling)", 3);
+            // Keep a separately identifiable reserve pool for the call-up and release ledger.
+            var pool = Math.Min(reserves, monthly * 3);
+            LimitEstimatedReserves(services, authored, reserves - pool);
+        }
+        else LimitEstimatedReserves(services, authored, reserves);
         var hasForce = active > 0 && budget > 0;
         return known with
         {
             ActivePersonnel = active,
             Reserves = reserves,
             BudgetShare = budget,
+            OpeningReadiness = readiness,
+            Mobilization = mobilization,
             Composition = composition with { Services = [.. services] },
             ReadinessPolicy = known.ReadinessPolicy ?? (hasForce ? new(4) : null),
             Governance = known.Governance ?? new(DefenseApprover.Executive, "Defense staff", AllowTemporaryAdministration: hasForce,
@@ -180,7 +207,7 @@ internal sealed partial class WorldCalibration
     {
         var nation = _nations.Single(item => item.Id == country);
         return new(country, regionId, MilitaryBranch.Land, 1, new(nation.Hub.Id, 0, 60, 0.72,
-            Math.Clamp(0.00012 * nation.Currency.UnitsPerDollar, 0.00001, 1), 18));
+            Math.Clamp(0.00012 * nation.Currency.UnitsPerDollar, 0.00001, 1), 18, EstimatedFatalShare: 0.2));
     }
 
     private static IEnumerable<string> Participants(DisputeDefinition dispute, FrontDefinition front) =>

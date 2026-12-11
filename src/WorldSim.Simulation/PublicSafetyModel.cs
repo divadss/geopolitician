@@ -3,7 +3,8 @@ using WorldSim.Core;
 
 namespace WorldSim.Simulation;
 
-internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList<CivicInput> inputs)
+internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList<CivicInput> inputs,
+    IReadOnlyDictionary<string, long> regionalPopulation)
 {
     private const int CoverageMonths = 12;
     private static readonly string[] Categories = ["Property", "Violence", "Fraud", "Corruption"];
@@ -19,13 +20,13 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
         _startingTrust, _startingTrust, _startingTrust, _calibration.Reporting, 0, 0, 0, [], [], []);
 
     public SafetyState Settle(SafetyState state, DateOnly month, double purchasingPower, double publicSpending,
-        WorldEvent? cause, ImmutableArray<WorldEvent>.Builder events, string authority = "National government")
+        WorldEvent? cause, ImmutableArray<WorldEvent>.Builder events, long population, string authority = "National government", double safetyChange = 0)
     {
         var closedOn = month.AddMonths(1);
         var initialPower = (country.Opening ?? OpeningStatistics.Default).PurchasingPower;
         var incomePressure = Math.Clamp(1 - purchasingPower / initialPower, -1, 1);
         var funding = Math.Max(0, publicSpending) * 0.025;
-        var staffingTarget = _population * _calibration.PoliceFtePer100k / 100_000;
+        var staffingTarget = population * _calibration.PoliceFtePer100k / 100_000;
         var fundingRatio = _referenceServices is > 0
             ? Math.Clamp(publicSpending / _referenceServices.Value, 0, 1.15)
             : funding > 0 ? 1 : 0;
@@ -47,7 +48,7 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
         {
             var random = new Random(unchecked(seed * 31 + index));
             var risk = Economy.Adjust(previous?.Crime[index].Risk ?? 1, Math.Clamp(1 + deviations[index], 0.5, 2), 0.25);
-            var occurs = Poisson(random, _population * monthShare * rates[index] * risk / 100_000);
+            var occurs = Poisson(random, population * monthShare * rates[index] * risk / 100_000);
             var reports = Binomial(random, occurs, reporting);
             var recorded = Binomial(random, reports, recording);
             crime.Add(new(Categories[index], occurs, reports, recorded, risk));
@@ -79,8 +80,8 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
         var closedByPolice = capacity - remaining;
         var policeOpen = olderOpen + cohorts.Sum(cohort => cohort.Open);
         var pendingReferrals = Whole(cleared * 0.55);
-        var otherCourtIntake = Whole(_population * monthShare * _calibration.CourtCasesPer100k * 0.1 / 100_000);
-        var courtCapacity = Whole(_population * monthShare * _calibration.CourtCasesPer100k * availability / 100_000);
+        var otherCourtIntake = Whole(population * monthShare * _calibration.CourtCasesPer100k * 0.1 / 100_000);
+        var courtCapacity = Whole(population * monthShare * _calibration.CourtCasesPer100k * availability / 100_000);
         var courtIntake = state.OpenCourtCases + state.PendingReferrals + otherCourtIntake;
         var courtClosed = Math.Min(courtIntake, courtCapacity);
         var courtOpen = courtIntake - courtClosed;
@@ -88,11 +89,12 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
         var courtTarget = Math.Clamp(_startingTrust + 10 * (1 - BacklogShare(courtOpen, courtCapacity)) - 5, 0, 100);
         var policeTrust = Economy.Adjust(state.PoliceTrust, policeTarget, 0.16);
         var courtTrust = Economy.Adjust(state.CourtTrust, courtTarget, 0.16);
-        var victimRisk = crime.Sum(category => category.Incidents) / (double)_population;
-        var safety = Economy.Adjust(state.SenseOfSafety, Math.Clamp((policeTrust + courtTrust) * 0.5 - victimRisk * 100, 0, 100), 0.25);
+        var victimRisk = crime.Sum(category => category.Incidents) / (double)Math.Max(1, population);
+        var safety = Math.Clamp(Economy.Adjust(state.SenseOfSafety,
+            Math.Clamp((policeTrust + courtTrust) * 0.5 - victimRisk * 100, 0, 100), 0.25) + safetyChange, 0, 100);
         var report = new SafetyMonth(month, closedOn, crime.MoveToImmutable(), fte, capacity, closedByPolice, cleared,
             policeOpen, pendingReferrals, courtClosed, courtOpen, policeTrust, courtTrust, safety, reporting, recording,
-            mature?.Intake, mature?.Cleared, funding, otherCourtIntake, courtCapacity, Whole(courtClosed * 0.52), state.PendingReferrals);
+            mature?.Intake, mature?.Cleared, funding, otherCourtIntake, courtCapacity, Whole(courtClosed * 0.52), state.PendingReferrals, population);
         var months = (state.Months.Length == CoverageMonths ? state.Months.RemoveAt(0) : state.Months).Add(report);
         var issues = state.Issues;
         if (cause?.RegionId is { } region)
@@ -145,10 +147,10 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
                 _ => ("Review", "The responsible authority revisits the funding for the outstanding review.", "Commitment", 30),
             };
             var (kind, detail, status, interval) = transition;
-            var regionPopulation = country.Regions.First(item => item.Id == issue.RegionId).Population;
-            var participation = kind == "Assembly" ? (int)Math.Clamp(regionPopulation * 0.00015, 5, 100_000) : (int?)null;
+            var regionPopulation = regionalPopulation[issue.RegionId];
+            var participation = kind == "Assembly" ? (int)Math.Min(regionPopulation, Math.Clamp(regionPopulation * 0.00015, 5, 100_000)) : (int?)null;
             var episode = new CivicEpisode(date, kind, detail, IssueEventId(issue, issue.Timeline[^1]),
-                LowAttendance: participation, HighAttendance: participation * 2);
+                LowAttendance: participation, HighAttendance: participation.HasValue ? (int)Math.Min(regionPopulation, participation.Value * 2) : null);
             var next = issue with
             {
                 Timeline = issue.Timeline.Add(episode),

@@ -869,6 +869,8 @@ U ročních a čtvrtletních šancí vyhodnoť pouze způsobilou dobu. Při děl
 
 ### 4.7 Katalog 60 událostí
 
+Tento oddíl zachovává původní referenční definice. Živý World 2000 používá rozšířený katalog 500 typů a podmínky popsané v [M5](M5.md#pseudonáhodné-události).
+
 Zdrojem pro import je `svet-2000-udalosti.json` ve verzi schématu 2. Pravděpodobnosti jsou ilustrativní. Klíče `country` a `region` označují stát a ADM1. Klíče `pair` a `regionPair` vybírají vazbu dvou států nebo dvou regionů. Klíč `world` spouští jeden společný jev. Vždy rozepiš dopady do příslušných států nebo regionů. Losuj jen pro existující způsobilé vazby. Ve státě bez regionů použij u místně relevantního jevu jeden státní výpočet, pokud ho scénář výslovně povoluje. Dvojici regionů bez obou konců přeskoč.
 
 Při přechodu ze schématu 1 použij nové rozsahy, období a podmínky podle stejného ID události. Zachovej uloženou historii. Technický klíč typu události nikdy nevyžaduje evidenci konkrétního podniku nebo zařízení. Pole `metricsToObserve` vybírá ukazatele pro kontrolu výsledku. Změnu provádí pravidlo v C# nad souhrnnými daty. Při úpravě katalogu obnov následující přehled automaticky.

@@ -12,4 +12,8 @@ public sealed record TechnologyAdoption(SectorTechnology InUse, double AdoptionR
 public sealed record NationalTechnology(string CountryId, SectorTechnology Knowledge, SectorTechnology FinancedResults,
     double FundedResearch, double ResearchOutput, double LastResearchShare = 0);
 
-public sealed record TechnologyState(SectorTechnology Frontier, ImmutableArray<NationalTechnology> Countries);
+// Indexes refer to the stable order of Countries, checked when a world is restored.
+public readonly record struct TradeContact(int First, int Second);
+
+public sealed record TechnologyState(SectorTechnology Frontier, ImmutableArray<NationalTechnology> Countries,
+    ImmutableArray<TradeContact>? TradeContacts = null);

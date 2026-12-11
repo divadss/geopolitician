@@ -402,6 +402,35 @@ public sealed class SecurityTests
     }
 
     [Fact]
+    public void PooledMigrationRespectsRemainingDepartureCapacityAndContinuesAfterObservedYears()
+    {
+        var scenario = StrategicFixture();
+        var policy = scenario.Migration!;
+        var start = scenario.Start.Year;
+        var engine = new WorldEngine(scenario with
+        {
+            Countries = [.. scenario.Countries.Select(country => country with
+            {
+                Historical = [.. Enumerable.Range(start - 3, 3).Select(year =>
+                    new HistoricalYearCalibration(year, NetMigration: country.Id == "ARV" ? -1200 : 1200))]
+            })],
+            Migration = policy with
+            {
+                Regions = [policy.Regions[0] with { MonthlyDepartureShare = 25.5 / scenario.Countries
+                    .Single(country => country.Id == "ARV").Regions.Single(region => region.Id == "ARV-01").Population },
+                    policy.Regions[1]],
+                Routes = [policy.Routes[0] with { MonthlyCapacity = 10, BaseMonthlyDemand = 10 }]
+            }
+        });
+        var state = Advance(engine, scenario.Start.AddMonths(1));
+        var flows = state.Migration!.Flows;
+        Assert.Equal(25, flows.Sum(flow => flow.Moved));
+        var pooled = Assert.Single(flows, flow => flow.Id.StartsWith("estimated-net-", StringComparison.Ordinal));
+        Assert.Equal(15, pooled.Moved);
+        Assert.Contains(state.Events, item => item.Id == pooled.CauseId && item.Type == "estimated_migration");
+    }
+
+    [Fact]
     public void MigrationBaseDemandAllowsTwoWayMovesWithinRouteAndAdmissionLimits()
     {
         var scenario = StrategicFixture();
@@ -593,7 +622,68 @@ public sealed class SecurityTests
     }
 
     [Fact]
-    public void AutomaticDetachmentsSurviveRestartAndManualOrdersAreRejected()
+    public void FormationOrdersConserveTheRosterAndRejectUnpermittedTransfers()
+    {
+        var scenario = StrategicFixture();
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var source = Groups(opening).Single(item => item.RegionId == "ARV-01" && item.Branch == MilitaryBranch.Land);
+        var split = new WorldCommand(Guid.NewGuid(), "army-split", null, new("ARV", source.Id, opening.Revision, Personnel: 250));
+        Assert.True(WorldRunner.IsValid(split));
+        var divided = engine.OrderArmy(opening, split);
+        var detached = Assert.Single(Groups(divided), item => item.Id != source.Id && item.RegionId == source.RegionId &&
+            item.Branch == source.Branch && item.Personnel == 250);
+        Assert.Equal(Groups(opening).Sum(item => item.Personnel), Groups(divided).Sum(item => item.Personnel));
+        Assert.Throws<InvalidOperationException>(() => engine.OrderArmy(divided, split));
+
+        var copy = JsonSerializer.Deserialize<WorldState>(
+            JsonSerializer.Serialize(divided, ScenarioLoader.JsonOptions), ScenarioLoader.JsonOptions)!;
+        var merged = engine.OrderArmy(copy, new(Guid.NewGuid(), "army-merge", null,
+            new("ARV", source.Id, copy.Revision, MergeWith: detached.Id)));
+        Assert.Equal<ArmyFormation>(Groups(opening), Groups(merged));
+        Assert.Throws<InvalidOperationException>(() => engine.OrderArmy(merged, new(Guid.NewGuid(), "army-move", null,
+            new("ARV", source.Id, merged.Revision, DestinationRegionId: "VES-02"))));
+
+        static ImmutableArray<ArmyFormation> Groups(WorldState state) =>
+            ArmyFormations.For(state.Security!.Defense.Single(item => item.CountryId == "ARV").Composition!);
+    }
+
+    [Fact]
+    public void SimultaneousTerritorialClaimsAreIndependentOfDisputeOrder()
+    {
+        var fixture = StrategicFixture();
+        var original = Assert.Single(fixture.Security!.Disputes);
+        var alternate = original with { Id = "alternate-claim", SideA = "VES" };
+        foreach (var list in new DisputeDefinition[][] { [original, alternate], [alternate, original] })
+        {
+            var scenario = fixture with { Security = fixture.Security with { Disputes = [.. list] } };
+            var engine = new WorldEngine(scenario);
+            var opening = engine.Create();
+            var security = opening.Security!;
+            var settled = engine.Advance(opening with
+            {
+                Security = security with
+                {
+                    Disputes = [.. security.Disputes.Select(dispute => dispute with
+                    {
+                        Battles = [.. dispute.Battles.Select(battle => battle with
+                        {
+                            Score = 100, ClosedOn = opening.Date, Outcome = "Side A prevails"
+                        })]
+                    })]
+                }
+            }, false);
+            var contested = Assert.Single(settled.Security!.ContestedControl!.Value);
+            Assert.Equal("LYD-01", contested.RegionId);
+            Assert.Collection(contested.Claimants, first => Assert.Equal("ARV", first), second => Assert.Equal("VES", second));
+            Assert.Empty(settled.Security.Occupations ?? []);
+            Assert.Empty(settled.Security.Administration ?? []);
+            Assert.Contains(settled.Events, item => item.Type == "region_control_contested");
+        }
+    }
+
+    [Fact]
+    public void AutomaticDetachmentsSurviveRestart()
     {
         var scenario = StrategicFixture();
         var directory = Directory.CreateTempSubdirectory("worldsim-formation-automation-");
@@ -605,21 +695,6 @@ public sealed class SecurityTests
             var initial = ArvenianForce(runner.Current.World);
             var orders = ArmyFormations.For(initial.Composition!);
             var source = orders.Single(item => item.RegionId == "ARV-01" && item.Branch == MilitaryBranch.Land);
-
-            var split = new WorldCommand(Guid.NewGuid(), "army-split", null,
-                new("ARV", source.Id, runner.Current.World.Revision, Personnel: 250));
-            var manualOrders = new[]
-            {
-                split,
-                new(Guid.NewGuid(), "army-move", null, new("ARV", source.Id, runner.Current.World.Revision, DestinationRegionId: "VES-01")),
-                new(Guid.NewGuid(), "army-merge", null, new("ARV", source.Id, runner.Current.World.Revision, MergeWith: "other"))
-            };
-            foreach (var order in manualOrders)
-            {
-                Assert.False(WorldRunner.IsValid(order));
-                Assert.Throws<ArgumentException>(() => runner.Execute(order));
-            }
-            Assert.Equal<ArmyFormation>(orders, ArmyFormations.For(ArvenianForce(runner.Current.World).Composition!));
 
             runner.Execute(new(Guid.NewGuid(), "step", null));
             var separated = ArmyFormations.For(ArvenianForce(runner.Current.World).Composition!);
@@ -1302,7 +1377,10 @@ public sealed class SecurityTests
         var fronts = effective.Security!.Disputes.Single(item => item.Id == dispute.Id).Battles;
         Assert.Equal(effective.Date.AddDays(14), fronts.Single(item => item.RegionId == "CD-NK").CeasefireUntil);
         Assert.Null(fronts.Single(item => item.RegionId == "CD-EQ").CeasefireUntil);
-        Assert.Contains(effective.Security.BattleUpdates, item => item.RegionId == "CD-EQ" && item.Calculation is not null);
+        var other = Assert.Single(effective.Security.BattleUpdates, item => item.RegionId == "CD-EQ");
+        Assert.Equal("Suspended", other.Status);
+        Assert.Null(other.Calculation);
+        Assert.Equal("One side lacks available participation", other.Decision);
         Assert.Contains(effective.Events, item => item.Type == "ceasefire_effective" && item.RegionId == "CD-NK");
     }
 
@@ -1886,9 +1964,9 @@ public sealed class SecurityTests
         var joined = engine.Advance(opening, false);
         var journal = joined.Security!.BattleUpdates;
         var northern = journal[0].Participation!.Value.Single(item => item.CountryId == "VES");
-        var valley = journal[1].Participation!.Value.Single(item => item.CountryId == "VES");
-        Assert.Equal(0.5 / 1.3, northern.AllocatedShare, 8);
-        Assert.Equal(1, northern.AllocatedShare + valley.AllocatedShare, 8);
+        Assert.DoesNotContain(journal[1].Participation!.Value, item => item.CountryId == "VES");
+        Assert.Equal(20_000, northern.DeployedPersonnel);
+        Assert.Equal(0.5, northern.AllocatedShare, 8);
         Assert.Equal(2, joined.Events.Count(item => item.Type == "coalition_joined"));
 
         var withdrawn = Advance(engine, fixture.Start.AddDays(3));
@@ -2092,7 +2170,8 @@ public sealed class SecurityTests
         var normal = Advance(reference, february.Date);
         Assert.True(TreatmentDemand(february, "LYD-02") > TreatmentDemand(normal, "LYD-02"));
         Assert.True(TreatmentDemand(february, "LYD-01") < TreatmentDemand(normal, "LYD-01"));
-        var march = Advance(engine, new(2000, 3, 1));
+        var ceasefire = AcceptCeasefire(engine, february, "LYD-01", 30);
+        var march = Advance(engine, new(2000, 3, 1), ceasefire);
         Assert.Empty(DisplacementLedger.PresenceChanges(march.Security));
         Assert.Equal(2_000, Assert.Single(march.Security!.Displacement!.Value).LastMonthReturned);
 
@@ -2264,7 +2343,18 @@ public sealed class SecurityTests
         var march = Advance(engine, new(2000, 3, 1));
         Assert.Equal(152_000, march.Regions.Where(region => region.Id.StartsWith("ARV-", StringComparison.Ordinal))
             .Sum(region => region.Accounts!.DefensePersonnel), 7);
-        var july = Advance(engine, new(2000, 7, 1)).Security!.Defense[0];
+        var ended = march with
+        {
+            Security = march.Security! with
+            {
+                Disputes = [Dispute(march) with
+                {
+                    PeaceOn = march.Date,
+                    Battles = [.. Dispute(march).Battles.Select(battle => battle with { ClosedOn = march.Date, Outcome = "Peace agreement" })]
+                }]
+            }
+        };
+        var july = Advance(engine, new(2000, 7, 1), ended).Security!.Defense[0];
         Assert.Equal(150_000, july.ActivePersonnel);
         Assert.Equal(30_000, july.Reserves);
         Assert.Empty(july.ReserveCohorts!.Value);
@@ -2373,12 +2463,14 @@ public sealed class SecurityTests
         var input = scenario.Security!.Disputes[0];
         var fronts = input.Fronts.SetItem(0, input.Fronts[0] with { ExhaustionA = 0, ExhaustionB = 0 });
         var engine = new WorldEngine(scenario with { Security = scenario.Security with { Disputes = [input with { Fronts = fronts }] } });
-        var paused = Advance(engine, new DateOnly(2000, 1, 30));
+        var before = Advance(engine, new DateOnly(2000, 1, 17));
+        Assert.Null(Dispute(before).Battles[0].CeasefireUntil);
+        var paused = AcceptCeasefire(engine, before, Dispute(before).Battles[0].RegionId, 14);
         var ceasefire = Dispute(paused).Battles[0];
         Assert.NotNull(ceasefire.CeasefireUntil);
-        var expiry = Advance(engine, ceasefire.CeasefireUntil.Value);
+        var expiry = Advance(engine, ceasefire.CeasefireUntil.Value, paused);
         Assert.Equal(ceasefire.ActiveDays, Dispute(expiry).Battles[0].ActiveDays);
-        var reviewed = Advance(engine, ceasefire.CeasefireUntil.Value.AddDays(7));
+        var reviewed = Advance(engine, ceasefire.CeasefireUntil.Value.AddDays(7), expiry);
         Assert.Null(Dispute(reviewed).Battles[0].CeasefireUntil);
         Assert.True(Dispute(reviewed).Battles[0].ActiveDays > ceasefire.ActiveDays);
     }
@@ -2459,9 +2551,20 @@ public sealed class SecurityTests
     private static Scenario StrategicFixture() =>
         ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
 
-    private static WorldState Advance(WorldEngine engine, DateOnly through)
+    private static WorldState AcceptCeasefire(WorldEngine engine, WorldState state, string region, int days)
     {
-        var state = engine.Create();
+        var dispute = Dispute(state);
+        var offer = Guid.NewGuid();
+        var proposal = engine.NegotiateCeasefire(state, new(offer, "ceasefire-propose", null, Ceasefire:
+            new(dispute.SideA, dispute.Id, state.Revision, Days: days, RegionId: region)));
+        var accepted = engine.NegotiateCeasefire(proposal, new(Guid.NewGuid(), "ceasefire-accept", null, Ceasefire:
+            new(dispute.SideB, dispute.Id, proposal.Revision, OfferId: offer)));
+        return engine.Advance(accepted, false);
+    }
+
+    private static WorldState Advance(WorldEngine engine, DateOnly through, WorldState? opening = null)
+    {
+        var state = opening ?? engine.Create();
         while (state.Date < through) state = engine.Advance(state, false);
         return state;
     }

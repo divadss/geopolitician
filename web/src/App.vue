@@ -89,7 +89,7 @@ watch([trade, passengers, terminals, showMilitary, showBattles, showInfrastructu
 })
 const infrastructureKinds = Object.keys(infrastructureLabels) as InfrastructureKind[]
 const detailsOpen = ref(false)
-const compactViewport = matchMedia('(max-width: 790px), (max-width: 980px) and (hover: none) and (pointer: coarse)')
+const compactViewport = matchMedia('(max-width: 790px), (max-width: 1100px) and (max-height: 480px), (max-width: 980px) and (hover: none) and (pointer: coarse)')
 const compactInspector = ref(compactViewport.matches)
 const panelOpen = computed(() => !fleetPicking.value && (!!armyTarget.value || detailsOpen.value))
 const modalInspector = computed(() => compactInspector.value && panelOpen.value)
@@ -99,6 +99,22 @@ const inspectorBody = ref<HTMLDivElement>()
 const loadedTerritory = ref('')
 let previousFocus: HTMLElement | undefined
 const historyOpen = ref(false)
+const controls = ref<HTMLElement>()
+const dispatchButton = ref<HTMLButtonElement>()
+const layers = ref<HTMLDetailsElement>()
+let controlsObserver: ResizeObserver | undefined
+
+function closeDispatches() {
+  historyOpen.value = false
+  dispatchButton.value?.focus({ preventScroll: true })
+}
+
+function closeLayers() {
+  if (!layers.value?.open) return
+  layers.value.open = false
+  layers.value.querySelector('summary')?.focus({ preventScroll: true })
+}
+
 let refreshPending = false
 let refreshQueued = false
 let timer: ReturnType<typeof setInterval> | undefined
@@ -437,6 +453,20 @@ function chooseAtlasRegion(id: string) {
   else if (atlasEntry.value) chooseAtlasCountry(atlasEntry.value.country.id)
 }
 
+function closeDetails() {
+  const restoreFocus = !modalInspector.value
+  select('', '')
+  if (restoreFocus) countryPicker.value?.focus({ preventScroll: true })
+}
+
+function locateTerritory() {
+  const width = modalInspector.value ? 0 : panelClose.value?.closest('aside')?.clientWidth ?? 0
+  map.value?.focus(selected.value, width)
+  if (layers.value) layers.value.open = false
+  historyOpen.value = false
+  if (modalInspector.value) closeDetails()
+}
+
 function resetAtlas() {
   select('', '')
   map.value?.home()
@@ -476,23 +506,35 @@ async function openCause(id: string) {
   const at = date.value
   if (!current) return
   try {
-    const entry = await request<WorldEvent>(path(current) + '/event?eventId=' + encodeURIComponent(id))
+    const parameters = new URLSearchParams({ eventId: id })
+    if (at) parameters.set('date', at)
+    const entry = await request<WorldEvent>(path(current) + '/event?' + parameters)
     if (scenario.value?.id === current && territoryId === selected.value && at === date.value &&
         world.value && entry.date <= world.value.date) cause.value = entry
   } catch (reason) {
-    report(reason)
+    if (scenario.value?.id === current && territoryId === selected.value && at === date.value) report(reason)
   }
 }
 
 function openNews(entry: WorldEvent) {
   const owner = world.value?.countries.find(item => item.id === entry.countryId)
-  const affected = owner?.regions.find(item => item.id === entry.regionId)
+  const affected = entry.regionId ? atlasIndex.value.get(entry.regionId)?.region
+    ?? owner?.regions.find(item => item.id === entry.regionId) : undefined
   if (affected) select(affected.id, affected.name, true)
   else if (owner) select(owner.id, owner.name, true)
   cause.value = entry
 }
 
 function keyboard(event: KeyboardEvent) {
+  if (event.target instanceof Element && event.target.closest('dialog')) return
+  if (event.key === 'Escape' && !modalInspector.value) {
+    if (layers.value?.open) return closeLayers()
+    if (historyOpen.value) return closeDispatches()
+    if (detailsOpen.value && !armyTarget.value) {
+      closeDetails()
+      return
+    }
+  }
   if (event.key === 'Escape' && armyTarget.value) {
     if (fleetPicking.value) fleetPicking.value = false
     else closeArmy()
@@ -500,7 +542,7 @@ function keyboard(event: KeyboardEvent) {
   }
   if (!canControl.value || modalInspector.value || event.code !== 'Space' || event.repeat || !isLive.value || !world.value) return
   if (event.target instanceof HTMLElement &&
-    (event.target.closest('input, textarea, select, button, a') || event.target.isContentEditable)) return
+    (event.target.closest('input, textarea, select, button, a, summary') || event.target.isContentEditable)) return
   event.preventDefault()
   void command(world.value.paused ? 'play' : 'pause')
 }
@@ -536,7 +578,7 @@ watch(date, () => {
 })
 watch([selected, regionalMetrics], () => { void refresh(true) })
 const needsHistoricalProfile = computed(() => tab.value === 'profile' || tab.value === 'economy' || tab.value === 'diplomacy' && !region.value)
-watch([() => scenario.value?.id, selected, date, needsHistoricalProfile, () => world.value?.date.slice(0, 7)], async ([id, territoryId, at, active], previous, onCleanup) => {
+watch([() => scenario.value?.id, selected, date, needsHistoricalProfile, () => world.value?.date], async ([id, territoryId, at, active], previous, onCleanup) => {
   const [previousId, previousTerritory, previousDate] = previous ?? []
   if (id !== previousId || territoryId !== previousTerritory || at !== previousDate) historicalProfile.value = undefined
   if (!id || !scenario.value?.hasHistoricalProfile || !territoryId || !active) return
@@ -556,6 +598,12 @@ watch(metric, active => {
 })
 
 onMounted(async () => {
+  // Keep the map tools below the actual clock and pickers, even with text zoom.
+  controlsObserver = new ResizeObserver(([entry]) => {
+    const bar = entry?.target
+    bar?.parentElement?.style.setProperty('--toolbar-top', Math.ceil(bar.getBoundingClientRect().bottom + 8) + 'px')
+  })
+  if (controls.value) controlsObserver.observe(controls.value)
   compactViewport.addEventListener('change', updateInspectorLayout)
   document.addEventListener('keydown', keyboard)
   timer = setInterval(() => { now.value = performance.now() }, 100)
@@ -578,6 +626,7 @@ onMounted(async () => {
 
 onUnmounted(() => {
   stopped = true
+  controlsObserver?.disconnect()
   clearInterval(timer)
   clearInterval(fallback)
   compactViewport.removeEventListener('change', updateInspectorLayout)
@@ -587,39 +636,38 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="shell" :class="{ 'inspector-open': panelOpen, 'inspector-modal': modalInspector }">
-    <header class="masthead" :inert="modalInspector || undefined">
-      <div class="identity">
-        <span class="brand-mark" aria-hidden="true">◎</span>
-        <h1>World 2000</h1>
-      </div>
-      <label v-if="scenarios.length > 1" class="scenario-picker">
-        <span>Scenario</span>
-        <select aria-label="Scenario" :value="scenario?.id" @change="switchScenario(($event.target as HTMLSelectElement).value)">
-          <option v-for="item in scenarios" :key="item.id" :value="item.id">{{ item.name }}</option>
+  <div class="shell" :class="{ 'inspector-open': panelOpen, 'inspector-modal': modalInspector, archived: !!date }">
+    <div ref="controls" class="top-controls">
+      <header class="masthead" :inert="modalInspector || undefined">
+        <div class="identity">
+          <span class="brand-mark" aria-hidden="true">◎</span>
+          <h1>World 2000</h1>
+        </div>
+        <label v-if="scenarios.length > 1" class="scenario-picker">
+          <span>Scenario</span>
+          <select aria-label="Scenario" :value="scenario?.id" @change="switchScenario(($event.target as HTMLSelectElement).value)">
+            <option v-for="item in scenarios" :key="item.id" :value="item.id">{{ item.name }}</option>
+          </select>
+        </label>
+        <select
+          v-if="atlas" ref="countryPicker" class="country-picker" aria-label="Explore country" :value="atlasEntry?.country.id ?? otherTerritory?.id ?? ''"
+          @change="chooseAtlasCountry(($event.target as HTMLSelectElement).value)"
+        >
+          <option value="">Find a territory</option>
+          <option v-for="item in atlasCountries" :key="item.id" :value="item.id">{{ item.name }}</option>
+          <optgroup v-if="atlas.territories.length" label="Geographic areas">
+            <option v-for="item in atlas.territories" :key="item.id" :value="item.id">{{ item.name }}</option>
+          </optgroup>
         </select>
-      </label>
-      <select
-        v-if="atlas" ref="countryPicker" class="country-picker" aria-label="Explore country" :value="atlasEntry?.country.id ?? otherTerritory?.id ?? ''"
-        @change="chooseAtlasCountry(($event.target as HTMLSelectElement).value)"
-      >
-        <option value="">Find a territory</option>
-        <option v-for="item in atlasCountries" :key="item.id" :value="item.id">{{ item.name }}</option>
-        <optgroup v-if="atlas.territories.length" label="Geographic areas">
-          <option v-for="item in atlas.territories" :key="item.id" :value="item.id">{{ item.name }}</option>
-        </optgroup>
-      </select>
-    </header>
-
-    <main>
+      </header>
       <section class="clock" aria-label="Simulation clock" :inert="modalInspector || undefined">
         <div class="clock-date">
           <span class="eyebrow">{{ date ? 'Archived snapshot' : world?.paused ? 'World paused' : 'Simulation date' }}</span>
           <strong data-testid="simulation-date">{{ world ? displayDate(world.date) : 'Loading world…' }}</strong>
         </div>
         <div v-if="canControl" class="clock-actions">
-          <button class="primary" :disabled="!isLive || busy" @click="command(world?.paused ? 'play' : 'pause')">
-            <span aria-hidden="true">{{ world?.paused ? '▶' : 'Ⅱ' }}</span> {{ world?.paused ? 'Play' : 'Pause' }}
+          <button class="primary" :title="world?.paused ? 'Play (Space)' : 'Pause (Space)'" :disabled="!isLive || busy" @click="command(world?.paused ? 'play' : 'pause')">
+            <span aria-hidden="true" :class="world?.paused ? 'play-icon' : 'pause-icon'" /> {{ world?.paused ? 'Play' : 'Pause' }}
           </button>
           <button :disabled="!isLive || !world?.paused || busy" @click="command('step')">+1 day</button>
           <button :disabled="!isLive || !world?.paused || busy" @click="command('month')">Next month</button>
@@ -640,7 +688,9 @@ onUnmounted(() => {
         </div>
         <AccountPanel @administrator="canControl = $event" />
       </section>
+    </div>
 
+    <main>
       <p v-if="error" class="error" role="alert">{{ error }}</p>
 
       <div class="workspace">
@@ -660,6 +710,7 @@ onUnmounted(() => {
             :show-sea-regions="showSeaRegions || fleetPicking"
             :administration-regions="showAdministration ? world?.administration?.filter(item => item.administrator !== item.recognizedTerritory).map(item => item.regionId) ?? [] : []"
             :occupations="showAdministration ? world?.occupations ?? [] : []"
+            :contested-regions="showAdministration ? world?.contestedControl?.map(item => item.regionId) ?? [] : []"
             :cessions="world?.administration?.filter(item => item.sovereign && item.sovereign !== item.recognizedTerritory) ?? []"
             :nuclear-reserves="showMilitary ? world?.nuclearReserves ?? [] : []"
             @select="selectMapRegion" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
@@ -682,7 +733,7 @@ onUnmounted(() => {
             <select v-model="level" aria-label="Territory level">
               <option value="auto">Auto level</option><option value="country">Countries</option><option value="region">Regions</option>
             </select>
-            <details class="map-layers">
+            <details ref="layers" class="map-layers">
               <summary>Map layers</summary>
               <div class="map-layer-options">
                 <select
@@ -711,10 +762,13 @@ onUnmounted(() => {
                 <label v-if="scenario?.hasPublicSafety"><input v-model="showCivic" type="checkbox"> Civic life</label>
                 <label v-if="scenario?.hasSecurity"><input v-model="showBattles" type="checkbox"> Active battles</label>
                 <label v-if="scenario?.hasSecurity"><input v-model="showMilitary" type="checkbox"> Military</label>
+                <p v-if="showMilitary && scenario?.map === 'earth'" class="map-layer-hint">
+                  Flag badges show national personnel totals. Zoom in or select a country for regional detail.
+                </p>
                 <label v-if="scenario?.hasSeaRegions"><input v-model="showSeaRegions" type="checkbox"> Sea regions</label>
                 <label v-if="scenario?.hasSecurity"><input v-model="showMilitaryPorts" type="checkbox"> Military ports</label>
                 <label v-if="scenario?.hasSecurity"><input v-model="showMilitaryAirfields" type="checkbox"> Military airfields</label>
-                <label v-if="world?.administration?.length || world?.occupations?.length"><input v-model="showAdministration" type="checkbox"> Territorial control and administration</label>
+                <label v-if="world?.administration?.length || world?.occupations?.length || world?.contestedControl?.length"><input v-model="showAdministration" type="checkbox"> Territorial control and administration</label>
                 <label v-if="scenario?.hasTourism"><input v-model="passengers" type="checkbox"> Passenger links</label>
                 <label v-if="scenario?.hasCivilTransport"><input v-model="terminals" type="checkbox"> Civil terminals</label>
                 <label v-if="scenario?.hasHistoricalInfrastructure">
@@ -738,18 +792,23 @@ onUnmounted(() => {
             </details>
           </div>
           <div class="map-tools">
-            <button aria-label="Reset world view" @click="resetAtlas">⌂</button>
-            <label v-if="basemap === 'combined'" class="opacity">Borders overlay
-              <input v-model.number="opacity" type="range" min="0.15" max="0.9" step="0.01">
-            </label>
+            <button aria-label="Reset world view" title="Reset world view" @click="resetAtlas">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18" />
+              </svg>
+            </button>
           </div>
           <div class="map-footer">
+            <label v-if="basemap === 'combined'" class="opacity">Overlay opacity
+              <input v-model.number="opacity" type="range" min="0.15" max="0.9" step="0.01">
+            </label>
             <div v-if="fleetPicking" class="legend fleet-picker">
-              <span>Choose a sea region or a port on the map.</span>
+              <span>Choose a destination on the map.</span>
               <button type="button" @click="fleetPicking = false">Cancel</button>
             </div>
             <span v-else-if="showSeaRegions && selectedSea">{{ selectedSea.name }} · {{ numbers.format(Math.round(selectedSea.area)) }} km²</span>
             <div v-if="showAdministration && world?.occupations?.length" class="legend">Striped regions indicate military occupation</div>
+            <div v-if="showAdministration && world?.contestedControl?.length" class="legend">Dashed amber borders indicate contested control</div>
             <div v-if="physicalLayer" class="legend" :aria-label="physicalLayers[physicalLayer].label">
               <div v-for="(color, label) in physicalLayers[physicalLayer].colors" :key="label"><i :style="{ background: color }" />{{ label }}</div>
             </div>
@@ -778,7 +837,7 @@ onUnmounted(() => {
               </div>
             </header>
             <div ref="inspectorBody" class="inspector-body">
-              <div v-if="canControl && isLive && scenario.map === 'fiction'" class="army-clock">
+              <div v-if="canControl && isLive" class="army-clock">
                 <button v-if="!world.paused" type="button" :disabled="busy" @click="command('pause')">Pause world</button>
                 <button v-else type="button" :disabled="busy" @click="command('step')">Advance one day</button>
               </div>
@@ -791,7 +850,7 @@ onUnmounted(() => {
               <ArmyPanel
                 :key="armyTarget.countryId + '/' + armyTarget.regionId"
                 :world-id="scenario.id" :country-id="armyTarget.countryId" :region-id="armyTarget.regionId"
-                :archive-date="date" :revision="world.revision" :can-control="canControl"
+                :archive-date="date" :revision="world.revision" :can-control="canControl" :paused="world.paused"
                 :fleet-destination="fleetDestination" @pick-fleet-destination="beginFleetPick"
                 @defense="openArmyDefense" @ordered="refresh(true)"
               />
@@ -802,9 +861,9 @@ onUnmounted(() => {
         <aside
           v-else-if="detailsOpen" key="territory-panel" class="inspector" aria-label="Territory details"
           :role="modalInspector ? 'dialog' : undefined" :aria-modal="modalInspector || undefined"
-          @keydown.esc.stop="detailsOpen = false"
+          @keydown.esc.stop="closeDetails"
         >
-          <button ref="panelClose" class="panel-close" aria-label="Close details" @click="detailsOpen = false">×</button>
+          <button ref="panelClose" class="panel-close" aria-label="Close details" @click="closeDetails">×</button>
           <section v-if="selectedInfrastructure" class="inspector-content" aria-label="Infrastructure">
             <header class="inspector-header">
               <div class="inspector-heading">
@@ -875,6 +934,7 @@ onUnmounted(() => {
                       <time v-if="territory && world" :datetime="world.date">
                         {{ date ? 'Snapshot · ' : '' }}{{ displayDate(world.date) }}
                       </time>
+                      <button v-if="atlasEntry" type="button" class="text-button locate-territory" @click="locateTerritory">Show on map</button>
                     </p>
                   </div>
                 </div>
@@ -1024,7 +1084,7 @@ onUnmounted(() => {
 
       <div class="lower" :class="{ 'history-open': historyOpen }" :inert="modalInspector || undefined">
         <section class="timeline" aria-label="Archive">
-          <button :aria-expanded="historyOpen" @click="historyOpen = !historyOpen">Dispatches</button>
+          <button ref="dispatchButton" aria-controls="world-dispatches" :aria-expanded="historyOpen" @click="historyOpen = !historyOpen">Dispatches</button>
           <label><span>Saved snapshot</span>
             <select v-model="date" aria-label="Saved snapshot">
               <option value="">Live view</option>
@@ -1034,8 +1094,8 @@ onUnmounted(() => {
           <button v-if="date" @click="date = ''">Back to live</button>
         </section>
         <DispatchPanel
-          v-show="historyOpen" :key="scenario?.id" :events="world?.events ?? []"
-          :location-name="dispatchLocation" :format-date="displayDate" @open="openNews"
+          v-show="historyOpen" id="world-dispatches" :key="scenario?.id" :events="world?.events ?? []"
+          :location-name="dispatchLocation" :format-date="displayDate" @open="openNews" @close="closeDispatches"
         />
       </div>
     </main>

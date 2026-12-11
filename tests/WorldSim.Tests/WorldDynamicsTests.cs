@@ -31,10 +31,14 @@ public sealed class WorldDynamicsTests
             var shipment = state.FoodMarket!.Flows.Single(flow =>
                 flow.FromRegionId == route.FromRegionId && flow.ToRegionId == route.ToRegionId);
             Assert.InRange(shipment.Delivered, 0, route.MonthlyCapacity);
-            Assert.Equal(shipment.Delivered, food.Imports, 8);
-            Assert.Equal(shipment.Delivered, supply.Exports, 8);
-            Assert.Equal(Region(before, prague.Id).FoodStock + Region(before, bohemia.Id).FoodStock
-                + food.Harvest + supply.Harvest - food.Consumed - supply.Consumed, food.ClosingStock + supply.ClosingStock, 8);
+            Assert.Equal(state.FoodMarket.Flows.Where(flow => flow.ToRegionId == prague.Id).Sum(flow => flow.Delivered),
+                food.Imports, 8);
+            Assert.Equal(state.FoodMarket.Flows.Where(flow => flow.FromRegionId == bohemia.Id).Sum(flow => flow.Delivered),
+                supply.Exports, 8);
+            Assert.Equal(Region(before, prague.Id).FoodStock + food.Harvest + food.Imports + food.AidReceived
+                - food.Exports - food.AidSent - food.Consumed, food.ClosingStock, 8);
+            Assert.Equal(Region(before, bohemia.Id).FoodStock + supply.Harvest + supply.Imports + supply.AidReceived
+                - supply.Exports - supply.AidSent - supply.Consumed, supply.ClosingStock, 8);
             delivered += shipment.Delivered;
 
             var referral = state.PublicServices!.Referrals.Single(item =>
@@ -84,7 +88,8 @@ public sealed class WorldDynamicsTests
     [Fact]
     public void NeighboringHarvestsShareWeatherAndKeepTheirHistoricalDrought()
     {
-        var scenario = Earth.Value;
+        var historical = Earth.Value;
+        var scenario = historical with { HarvestWeather = historical.HarvestWeather! with { ObservedHarvests = null } };
         var engine = new WorldEngine(scenario);
         var before = Advance(engine, engine.Create(), new(2000, 8, 31));
         var observed = engine.Advance(before, true);

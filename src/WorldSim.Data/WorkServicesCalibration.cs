@@ -42,7 +42,7 @@ internal sealed class WorkServicesCalibration(IReadOnlyDictionary<string, WorkSe
             var row = regions[region.Id];
             var wageRatio = row.MonthlyWageIndex!.Value * baselineWage * ResidentsAtWork(region) / region.MonthlyOutputMillions;
             return new RegionalLaborBaseline(row.IndustrialJobShare!.Value, row.MonthlyHoursPerJob!.Value,
-                Math.Clamp(wageRatio, 0.6, 1.35));
+                Math.Clamp(wageRatio, 0.6, 1.35), region.Labor?.ReferenceMonthlyHoursPerJob ?? region.Labor?.MonthlyHoursPerJob);
         }, StringComparer.Ordinal);
         var wageScale = observations.Sum(region => region.MonthlyOutputMillions * labor[region.Id].WageMultiplier) /
             observations.Sum(region => region.MonthlyOutputMillions);
@@ -53,15 +53,17 @@ internal sealed class WorkServicesCalibration(IReadOnlyDictionary<string, WorkSe
         };
     }
 
-    public ServiceCapacityDefinition? School(string id) => regions.GetValueOrDefault(id) is
+    public ServiceCapacityDefinition? School(string id, int pupilsPerTeacher) => regions.GetValueOrDefault(id) is
     { AnnualSchoolEntrants: { } entrants, AnnualSchoolPlaces: { } places, IntakeTeachers: { } teachers }
-        ? new(entrants, entrants, places, teachers, 18, 0.13) : null;
+        ? new(entrants, entrants, places, teachers, pupilsPerTeacher, 0.13) : null;
 
-    public ServiceCapacityDefinition? Hospital(string id, long inhabitants, double coverage)
+    public double? CurativeBeds(string id) => regions.GetValueOrDefault(id)?.CurativeBeds;
+
+    public ServiceCapacityDefinition? Hospital(string id, long inhabitants, double coverage, double stayDays, int? estimatedBeds)
     {
-        if (regions.GetValueOrDefault(id)?.CurativeBeds is not { } beds) return null;
+        if ((CurativeBeds(id) ?? estimatedBeds) is not { } beds) return null;
         // Estimate completed inpatient stays from the bed stock and typical occupancy and length of stay.
-        var physical = (int)Math.Round(beds * (365d / 12) * 0.85 / 9.5);
+        var physical = (int)Math.Round(beds * (365d / 12) * 0.85 / stayDays);
         var demand = (int)Math.Round(inhabitants * 0.013);
         var funded = (int)Math.Round(demand * Math.Clamp(coverage, 0.15, 1));
         return new(demand, funded, physical, physical / 10d, 10, 0.1);

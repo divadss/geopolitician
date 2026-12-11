@@ -10,7 +10,10 @@
   "electionCatalog": "competitive-calendars.json",
   "seasonalHouseholdEnergy": true,
   "globalCalibration": true,
+  "eventCatalog": "events.cs.json",
+  "eventSeed": 2000,
   "workServicesCatalog": "work-services-2000.json",
+  "openingCalibrationCatalog": "opening-calibration-2000.json",
   "openingRelationsCatalog": "opening-relations-2000.json",
   "migration": {
     "regions": [

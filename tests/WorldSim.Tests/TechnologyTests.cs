@@ -36,6 +36,28 @@ public sealed class TechnologyTests
         Assert.Equal(known, yearTwo.Technology.Frontier);
     }
 
+    [Fact]
+    public void OnlyDeliveredTradeCarriesKnowledgeThroughASettlementAndRestart()
+    {
+        var scenario = Fixture() with { EnergyLinks = [], FoodMarket = null, CivilTransport = null,
+            IndustrialTrade = [new("VES-01", "LYD-01", 0.01)], Technology = new(0, 0.12, 1) };
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var technology = opening.Technology!;
+        var leader = technology.Countries[2] with { Knowledge = new(1.5, 1.25) };
+        var seeded = opening with { Technology = technology with { Countries = technology.Countries.SetItem(2, leader) } };
+        var february = Advance(engine, seeded, new(2000, 2, 1));
+        Assert.Equal(new TradeContact(1, 2), Assert.Single(february.Technology!.TradeContacts!.Value));
+        var json = System.Text.Json.JsonSerializer.Serialize(february, ScenarioLoader.JsonOptions);
+        var restored = System.Text.Json.JsonSerializer.Deserialize<WorldState>(json, ScenarioLoader.JsonOptions)!;
+        var isolated = new WorldEngine(scenario with { IndustrialTrade = [] });
+        var next = Advance(isolated, restored, new(2001, 1, 1));
+        Assert.Null(next.Technology!.TradeContacts);
+        Assert.True(next.Technology.Countries[1].Knowledge.Industry > 1);
+        Assert.Equal(1, next.Technology.Countries[0].Knowledge.Industry);
+        Assert.Equal(1, Advance(isolated, seeded, new(2001, 1, 1)).Technology!.Countries[1].Knowledge.Industry);
+    }
+
     private static Scenario Fixture() =>
         ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "fixtures", "laboratory.json"));
 

@@ -5,7 +5,8 @@ namespace WorldSim.Core;
 public sealed record ServiceCapacityDefinition(int Demand, int FundedUnits, int PhysicalUnits, double StaffFte,
     int UnitsPerFte, double PublicBudgetShare);
 
-public sealed record RegionalServiceDefinition(string RegionId, ServiceCapacityDefinition? Education, ServiceCapacityDefinition? Healthcare);
+public sealed record RegionalServiceDefinition(string RegionId, ServiceCapacityDefinition? Education, ServiceCapacityDefinition? Healthcare,
+    int? AdmissionMonth = null);
 public sealed record HealthcareLink(string ResidenceRegionId, string ProviderRegionId, int MonthlyCapacity, int TravelMinutes);
 public sealed record SchoolStaffShortage(string RegionId, DateOnly Month, double UnavailableFte);
 public sealed record HealthcareRestriction(string ResidenceRegionId, string ProviderRegionId, DateOnly Month, double LostShare);

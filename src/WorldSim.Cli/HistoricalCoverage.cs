@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using WorldSim.Core;
 using WorldSim.Data;
@@ -20,6 +21,51 @@ internal static partial class HistoricalCoverage
     private static readonly string[] OpeningAdministrationAreas = ["KOS", "TLS", "PSX", "PS-WBK", "PS-GZZ", "SAH", "SDS"];
     private const string CensusAllocation = "Census regional share reconciled to national population";
     private const string EstimateAllocation = "Published regional population share reconciled to national population";
+
+    public static JsonObject RefreshStatistics(Scenario scenario, JsonElement benchmark, string fingerprint)
+    {
+        var catalog = JsonNode.Parse(benchmark.GetRawText())!.AsObject();
+        if (catalog["opening"]?.GetValue<string>() != scenario.Start.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))
+            throw new InvalidDataException("The statistical benchmarks must cover the opening date.");
+        var rows = catalog["countries"]!.AsObject();
+        var rates = scenario.Currencies.ToDictionary(currency => currency.Id, currency => currency.UnitsPerDollar);
+        foreach (var country in scenario.Countries)
+        {
+            var row = rows[country.Id]?.AsObject() ?? throw new InvalidDataException($"Missing statistical benchmarks for {country.Id}.");
+            var population = country.Regions.Sum(region => region.Population);
+            var regional = country.Regions.Select(region => (region.Population, Stats: region.Opening ?? country.Opening ?? OpeningStatistics.Default)).ToArray();
+            var labor = regional.Sum(item => item.Population * item.Stats.LaborForceShare);
+            var rate = rates[country.CurrencyId];
+            var output = country.Regions.Sum(region => region.MonthlyOutputMillions) * 12_000_000;
+            Update("population", population);
+            Update("areaKm2", country.Regions.Sum(region => region.AreaKm2));
+            Update("annualOutputUsd", output / rate);
+            Update("employment", regional.Sum(item => item.Population * item.Stats.LaborForceShare * item.Stats.Employment) / labor);
+            Update("laborForceShare", labor / population);
+            Update("purchasingPower", Weighted(stats => stats.PurchasingPower));
+            Update("satisfaction", Weighted(stats => stats.Satisfaction));
+            Update("educationCoverage", Weighted(stats => stats.EducationCoverage));
+            Update("healthCoverage", Weighted(stats => stats.HealthCoverage));
+            Update("industrialShare", country.Regions.Sum(region => region.IndustrialShare * region.Population) / population);
+            Update("exchangeRate", rate);
+            Update("debtShare", country.OpeningDebtMillions * 1_000_000 / output);
+
+            double Weighted(Func<OpeningStatistics, double> selector) =>
+                regional.Sum(item => item.Population * selector(item.Stats)) / population;
+
+            void Update(string key, double actual)
+            {
+                var comparison = row[key]!.AsObject();
+                comparison["opening"] = double.Parse(actual.ToString("G10", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+                comparison["quality"] = comparison["reference"] is { } reference
+                    ? Math.Abs(actual - reference.GetValue<double>()) <= Math.Max(1e-8, Math.Abs(reference.GetValue<double>()) * 0.00005)
+                        ? "Matches period reference" : "Differs from period reference"
+                    : "No matching period observation in this extract";
+            }
+        }
+        catalog["scenarioSha256"] = fingerprint;
+        return catalog;
+    }
 
     public static bool Write(Scenario scenario, HistoricalInfrastructure infrastructure, JsonElement statistics, JsonElement artwork,
         JsonElement population, string publicDirectory, TextWriter output, string? sheetPath)

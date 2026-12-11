@@ -211,7 +211,8 @@ internal static class SecurityData
                 (dispute.SideA == dispute.SideB) != (dispute.DomesticOpposition is not null) ||
                 string.IsNullOrWhiteSpace(dispute.ObjectiveA) || string.IsNullOrWhiteSpace(dispute.ObjectiveB) ||
                 dispute.ObjectiveA == dispute.ObjectiveB || !Between(dispute.AttitudeA, -100, 100) ||
-                !Between(dispute.AttitudeB, -100, 100) || dispute.WarSince > scenario.Start || dispute.Fronts.IsDefaultOrEmpty ||
+                !Between(dispute.AttitudeB, -100, 100) || dispute.WarSince > scenario.Start ||
+                dispute.OpeningPeaceReviewOn < scenario.Start || dispute.Fronts.IsDefaultOrEmpty ||
                 dispute.Fronts.Select(front => front.RegionId).Distinct(StringComparer.Ordinal).Count() != dispute.Fronts.Length)
                 throw new InvalidDataException("Invalid opening dispute records.");
 
@@ -355,6 +356,7 @@ internal static class SecurityData
                 (string.IsNullOrWhiteSpace(recovery.ResidentRegionId) ||
                  regions.GetValueOrDefault(recovery.ResidentRegionId) != loss.CountryId ||
                  recovery.DeathsPerActiveDay < 0 || recovery.DeathsPerActiveDay > loss.PersonnelPerActiveDay ||
+                 recovery.EstimatedFatalShare is { } share && (recovery.DeathsPerActiveDay != 0 || !Between(share, 0, 1)) ||
                  recovery.RecoveryDays is < 1 or > 3_650 || !Between(recovery.ReturnToServiceShare, 0, 1) ||
                  !Between(recovery.MonthlyVeteranBenefitMillions, 0, 1) || recovery.VeteranBenefitMonths is < 0 or > 120 ||
                  (recovery.MonthlyVeteranBenefitMillions > 0) != (recovery.VeteranBenefitMonths > 0)))

@@ -1,0 +1,65 @@
+# Audit hry k 11. prosinci 2026
+
+Oba scénáře prošly 3 653 denními kroky od 1. ledna 2000 do 1. ledna 2010. V každém z nich proběhlo 120 měsíčních uzávěrek bez porušení níže uvedených kontrol. Historická věrnost závisí na pokrytí dat a na odhadech jednotlivých modelů.
+
+Prošlo 265 testů .NET, 11 referenčních scénářů, kontrola M3 a 50 testů v Chromiu. Po posledních úpravách rozložení se cíleně opakovaly testy zpráv, úzkých displejů, profilu, mapových vrstev a veřejné bezpečnosti. Sestavení, kontrola typů a lint prošly. Vite upozorňuje na velikost hlavního souboru JavaScriptu, který má po kompresi gzip přibližně 400 kB.
+
+## Kontroly a opravy
+
+| Oblast | Co jsme ověřili a změnili |
+| --- | --- |
+| M0 · Čas, mapa a archiv | Detail události respektuje datum archivu. Neplatné území vrací chybu. Pozdní odpověď serveru už nepřepíše novější výběr. Při oddálení se mapa řídí načtením zdrojů popisků. |
+| M1 · Ekonomika a služby | Obě metody výpočtu HDP, peněžní toky státu, dluh, zásoby, energie, jídlo, doprava, ubytování, školství a zdravotnictví prošly měsíčními kontrolami. Opravy zahrnují váhy zaměstnanosti, řecký spotřební koš po přijetí eura, příčinu nedostatku energie a obnovu zásob po načtení hry. Odstranění minimální spotřeby pro 80 osob odstranilo v prvním měsíci umělý nedostatek v šesti malých regionech. |
+| M2 · Politika a bezpečnost | Testy pokrývají volby, předání vlády, reformy, shromáždění a soudy. Bezpečnostní ukazatele používají populaci v příslušném období. Účast na shromáždění omezuje počet obyvatel regionu i po změně správy. |
+| M3 · Historické podklady | Kontrola mapy, vstupních dat a první uzávěrky prošla pro 198 vlád a 3 470 regionů. Podklady pro dobové hranice, vlajky, dopravní kapacity, měny a instituce jsou stále neúplné. Viz [M3](M3.md). |
+| M4 · Diplomacie a konflikty | Testy pokrývají vztahy včetně nesousedících zemí, příměří, převody území, vysídlení, obnovu a pomoc. U pomoci rozlišujeme slíbený objem, dodanou splátku a dosavadní součet. Historický scénář zahrnuje jen část konfliktů a ztrát. |
+| M5 · Dlouhodobá simulace | Přenos technologií zohledňuje skutečné dodávky průmyslu, jídla a energie v celém roce. Investice pro zavádění technologií používají stálé ceny. Opraveny podmínky událostí, popis vlivu na úvěry i sdílení limitů migračních tras. |
+| M6 · Ukládání a porovnání | Testy ověřují historické pohledy, rekonstrukci stavu a porovnání energetického scénáře. Trvalé alternativní větve zbývají v plánu. |
+| M7–M8 · Účty a zásahy | Testovací přihlášení, přístupová práva a připsání kreditů jednou denně. Produkční poskytovatel OAuth vyžaduje ověření při nasazení. Utrácení kreditů a provádění zásahů zůstávají mimo aktivní hru. |
+
+## Rozhraní
+
+Kontrola v Chromiu zahrnula obrazovky 320 × 640, 390 × 780, 844 × 390, 1 024 × 768 a 1 440 × 900. Po první uzávěrce jsme při šířce 320 pixelů prošli všech 13 dostupných sekcí českého profilu. Automatický test kontroluje polohu horních ovladačů i to, zda do jejich středu skutečně dopadne kliknutí. Rozměry mobilů jsou simulované v prohlížeči.
+
+- Hlavička přizpůsobuje šířku obou výběrů a polohu mapových nástrojů skutečné výšce hodin. Na nízkém displeji má profil vlastní plochu. Volba **Show on map** vycentruje mapu na území. Po zavření lze stejnou zemi ihned znovu vybrat.
+- Politická mapa používá tlumenější paletu. Všech 198 barev zůstává odlišných. Přehledové značky zobrazují součet za zemi. Po přiblížení nebo výběru země jsou dostupné regionální značky. Ukazatele a tematické vrstvy mají vlastní barevné stupnice.
+- Zprávy se čtou ve svislém seznamu. **Clear filters** zruší všechny filtry. Klávesa Escape zavře nabídku nebo panel. Mezerník na rozbalovací nabídce už současně nespustí čas.
+- Na úzkých displejích se částky státního rozpočtu zobrazují pod názvy položek. Ve veřejné bezpečnosti je zvýrazněná otevřená karta.
+
+## Obyvatelstvo a události ve World 2000
+
+Počátečních 6 162 507 398 obyvatel plus 1 394 929 072 narozených po odečtení 539 958 488 běžných úmrtí a 31 samostatně evidovaných úmrtí v simulovaných konfliktech dává **7 017 477 951 obyvatel**. Průměrný roční přírůstek činí 1,31 %. Počet obětí vypovídá jen o pokrytí herních událostí. Při každé uzávěrce se součet příchodů rovnal součtu odchodů a změna světové populace odpovídala narozením a úmrtím.
+
+Po skončení řady WDI v roce 2005 používá simulace průměr posledních tří dostupných ročních sald. Jde o herní odhad. Bez tří pozorování pokračují pouze běžné trasy. V prosinci 2006 se uskutečnilo 375 160 přeshraničních přesunů. [Zdroje a předpoklady](DATA.md#closing-calibration-for-20002005)
+
+V běhu se seedem 2000 nastalo 15 359 pseudonáhodných událostí ze 427 různých typů. Katalog má 500 pravidel. Jeden běh nezaručuje splnění všech podmínek ani výskyt vzácných jevů.
+
+## Kalibrace a otevřená rizika
+
+Roční reálný růst v roce 2001 vychází z poměru součtů dvanácti měsíčních reálných výstupů za roky 2001 a 2000. Referenční hodnoty pocházejí z [WDI](https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG) uvedených v [podkladech](DATA.md).
+
+| Země | Simulace | Bez náhodných událostí | WDI |
+| --- | ---: | ---: | ---: |
+| Česko | 3,11 % | 3,05 % | 2,92 % |
+| Německo | 1,86 % | 1,87 % | 1,64 % |
+| USA | 2,57 % | 2,59 % | 0,96 % |
+| Polsko | −0,17 % | −0,18 % | 1,23 % |
+| Slovensko | 2,27 % | 2,29 % | 2,93 % |
+
+V prosinci 2009 činil součet měsíční reálné produkce při výchozích kurzech 92,1 % výchozí úrovně. Výsledek bez náhodných událostí byl 92,0 %. Výrazný pokles nastává již při první uzávěrce. Při dalším ladění je třeba ověřit počáteční využití kapacit, dostupnost energie a investice. Tento poměr měsíčních úrovní nelze zaměňovat za roční růst HDP.
+
+Na konci běhu mělo 29 vlád nezaplacené závazky a 10 bankovních sektorů záporný vlastní kapitál. Ve 133 regionech zůstala část poptávky po jídle neuspokojená. Nedostatek energie zaznamenaly domácnosti v 7 regionech a průmysl ve 180 regionech. Účty těchto regionů se uzavírají. Četnost a závažnost krizí vyžadují další srovnání s daty. Další nedokončené funkce eviduje [stav vývoje](STATUS.md).
+
+## Opakování kontrol
+
+Spusťte z kořene repozitáře. Příkaz `audit` zakládá izolovaný svět a vrací JSON. Denně kontroluje identitu a datum událostí, měsíčně stav účtů a populace. Při chybě vrací kód 1 a vypíše nejvýše 20 příkladů. Číselná tolerance účetních rovností je 10⁻⁸ násobená větší absolutní hodnotou obou stran, nejméně však 10⁻⁸. Vzorky uvádějí kumulativní narození a úmrtí od začátku hry a přeshraniční pohyb za právě uzavřený měsíc.
+
+```sh
+dotnet test tests/WorldSim.Tests -c Release
+dotnet run -c Release --project src/WorldSim.Cli -- verify-scenarios --file data/fixtures/reference-scenarios.cs.json
+dotnet run -c Release --project src/WorldSim.Cli -- m3-coverage data/scenarios/00-world.json web/public
+dotnet run -c Release --project src/WorldSim.Cli -- audit data/scenarios/00-world.json 3653
+dotnet run -c Release --project src/WorldSim.Cli -- audit data/scenarios/10-m4-laboratory.json 3653
+```
+
+Doplňkové porovnání růstu používá samostatný běh se stejnými vstupy a vypnutým katalogem náhodných událostí. Standardní příkaz `audit` používá nastavení zvoleného scénáře.

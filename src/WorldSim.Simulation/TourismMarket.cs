@@ -39,7 +39,7 @@ internal sealed class TourismMarket
 
     public TourismSettlement Close(WorldState world, DateOnly month, ReadOnlySpan<double> serviceCapacity,
         ReadOnlySpan<double> availableFunding, bool restrictionEnabled, CivilTransportNetwork.TerminalMonth? terminals = null,
-        bool recordTerminals = true)
+        bool recordTerminals = true, RandomEventMonth? randomEvents = null)
     {
         var restriction = restrictionEnabled && _definition.Restriction?.Month == month ? _definition.Restriction : null;
         var regionCount = _regions.Length;
@@ -78,6 +78,7 @@ internal sealed class TourismMarket
             var originPriceRatio = localPriceToUsd * Exchange(world, route.From) / _regions[route.From].ReferenceExchangeRate;
             var demandFactor = Math.Clamp(incomeRatio / originPriceRatio, 0, 3) * route.Destination.SeasonWeights[month.Month - 1];
 
+            demandFactor *= randomEvents?.Get("tourism", route.To).Factor ?? 1;
             var overnight = link.AnnualOvernightDemand * demandFactor;
             var sameDay = link.AnnualDayDemand * demandFactor;
             var requested = overnight + sameDay;

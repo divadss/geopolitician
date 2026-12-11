@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace WorldSim.Core;
 
 public sealed record AdministrationAgreement(string Id, string RegionId, string From, string To,
@@ -12,4 +14,11 @@ public sealed record RegionalOccupation(string RegionId, string Sovereign, strin
     public bool CanNegotiate(SecurityState security) => CessionOn is null &&
         security.Disputes.Any(item => item.Id == DisputeId && item.PeaceOn is null &&
             (item.ActiveWarId ?? item.Id) == WarId);
+}
+
+public sealed record RegionalControlClaim(string CountryId, string DisputeId, string WarId);
+
+public sealed record RegionalControlDispute(string RegionId, DateOnly Since, ImmutableArray<RegionalControlClaim> Claims)
+{
+    public IEnumerable<string> Claimants => Claims.Select(item => item.CountryId).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
 }

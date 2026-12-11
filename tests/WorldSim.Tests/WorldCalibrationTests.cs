@@ -33,6 +33,22 @@ public sealed class WorldCalibrationTests
             Assert.NotNull(force.Reserves);
         }
 
+        foreach (var countryId in (string[])["CRI", "ISL", "PAN"])
+        {
+            var force = state.Security.Defense.Single(item => item.CountryId == countryId);
+            Assert.Equal(0, force.ActivePersonnel);
+            Assert.Equal(0, force.Reserves);
+            Assert.Equal(0, force.ApprovedMonthlyBudget);
+            Assert.Empty(force.Composition!.Presence);
+        }
+        foreach (var countryId in (string[])["CZE", "FIN", "SVK"])
+        {
+            var force = state.Security.Defense.Single(item => item.CountryId == countryId);
+            Assert.NotNull(force.ServiceSystem);
+            Assert.NotNull(force.CommitmentMonths);
+            Assert.True(force.Composition!.Services.Single(service => service.Plan.Branch == MilitaryBranch.Unallocated).Plan.Reserves > 0);
+        }
+
         while (state.Date < scenario.Start.AddMonths(1)) state = engine.Advance(state, true);
 
         Assert.All(state.Countries, country =>
@@ -48,7 +64,33 @@ public sealed class WorldCalibrationTests
             Assert.NotNull(accounts.Food);
             Assert.InRange(accounts.PublicServiceWages, 0, accounts.Expenditure.GovernmentConsumption);
         });
+        var tiny = scenario.Countries.SelectMany(country => country.Regions).Single(region => region.Id == "HMD");
+        var food = state.Regions.Single(region => region.Id == tiny.Id).Accounts!.Food!;
+        Assert.Equal(tiny.Population / 40_000d, food.Demand, 10);
+        Assert.Equal(0, food.UnmetDemand, 10);
         Assert.Contains(state.Regions, region => region.Accounts!.PublicServiceWages > 0);
+        Assert.Equal(8, scenario.IndustrialTrade.Count);
+        foreach (var route in scenario.IndustrialTrade)
+        {
+            Assert.True(state.Regions.Single(region => region.Id == route.FromRegionId).Accounts!.IndustrialExports > 0);
+            Assert.True(state.Regions.Single(region => region.Id == route.ToRegionId).Accounts!.IndustrialImports > 0);
+        }
+        Assert.Contains("JP-13", scenario.VolcanicRegions!);
+        Assert.DoesNotContain("CZ-10", scenario.VolcanicRegions!);
+        var australianRegions = scenario.Countries.Single(country => country.Id == "AUS").Regions.Select(region => region.Id).ToHashSet();
+        Assert.All(scenario.PublicServices.Regions.Where(region => australianRegions.Contains(region.RegionId)),
+            region => Assert.Equal(2, region.AdmissionMonth));
+        Assert.Contains(state.Migration!.Flows, move => move.Id.StartsWith("historical-net-", StringComparison.Ordinal) && move.Moved > 0);
+        Assert.Equal(state.Migration.Regions.Sum(region => region.Arrivals), state.Migration.Regions.Sum(region => region.Departures));
+        var pragueVitals = state.Security!.VitalBalances!.Value.Single(region => region.RegionId == "CZ-10");
+        Assert.True(pragueVitals.LastMonthBirths > 0);
+        Assert.Equal(pragueVitals.LastMonthBirths, pragueVitals.ChildrenBelow(6));
+        Assert.Equal(pragueVitals.ChildrenBelow(6), pragueVitals.ChildrenBelow(15));
+        var next = state;
+        while (next.Date < scenario.Start.AddMonths(2)) next = engine.Advance(next, true);
+        var profiles = scenario.FoodMarket.Regions.ToDictionary(item => item.RegionId);
+        Assert.Contains(next.Regions, region => Math.Abs(region.Accounts!.Food!.Demand - profiles[region.Id].MonthlyDemand) > 1e-6);
+        Assert.Same(next, engine.RestoreStapleStocks(next));
         Assert.Contains(state.CivilTransport!.Movements, item => item.Traffic == "passengers" && item.Delivered > 0);
         Assert.Contains(scenario.CivilTransport!.Connections, item => item.Traffic == "food");
         Assert.Contains(scenario.CivilTransport.Connections, item => item.Traffic == "energy" &&
@@ -56,6 +98,149 @@ public sealed class WorldCalibrationTests
         Assert.Contains(scenario.Security.Disputes, item => item.Modeled);
         Assert.True(scenario.Security.AutomaticAirRaids);
         Assert.Contains(scenario.Security.TransportRestrictions!.Value, item => item.ScenarioTemplate && item.IssuerCountryId is not null);
+    }
+
+    [Fact]
+    public void OpeningEvidenceReachesTheFirstMonthlyAccounts()
+    {
+        var scenario = Load();
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var prague = opening.Regions.Single(region => region.Id == "CZ-10");
+        var german = scenario.Countries.Single(country => country.Id == "DEU").Regions.First();
+        var berlin = scenario.Countries.Single(country => country.Id == "DEU").Regions.Single(region => region.Id == "DE-BE");
+        Assert.Equal(0.958, prague.Employment, 8);
+        Assert.Equal(0.84, opening.Regions.Single(region => region.Id == "CZ-42").Employment, 8);
+        Assert.InRange(prague.PurchasingPower, 230, 238);
+        Assert.InRange(prague.Technology, 0.71, 0.73);
+        Assert.Equal(prague.Technology, prague.TechnologyReference);
+        Assert.Equal(prague.Technology, opening.Technology!.Countries.Single(country => country.CountryId == "CZE").Knowledge.Industry);
+        Assert.Equal(scenario.Countries.Single(country => country.Id == "CZE").Regions.Single(region => region.Id == "CZ-10")
+            .MonthlyOutputMillions, prague.NominalOutput);
+        Assert.Equal(122.16148374, german.Labor!.MonthlyHoursPerJob, 8);
+        Assert.Equal(0.041, opening.Countries.Single(country => country.Id == "DEU").Banking!.Balance.CapitalRatio, 10);
+        Assert.Contains(opening.Regions, region => region.EnergyCoverage < 1);
+        Assert.All(opening.EnergyFlows, flow => Assert.Equal(0, flow));
+        Assert.Empty(opening.Events);
+
+        var beforeClose = opening with { Date = new(2000, 1, 31) };
+        var settled = engine.Advance(beforeClose, true);
+        var germanAccounts = settled.Regions.Single(region => region.Id == german.Id).Accounts!;
+        Assert.Equal(german.Labor.MonthlyHoursPerJob,
+            germanAccounts.Production.Services.AvailableHours / germanAccounts.Production.Services.Jobs, 8);
+        var januaryEnergy = berlin.HouseholdEnergySeason![0] * berlin.EssentialEnergy;
+        var settledBerlin = settled.Regions.Single(region => region.Id == berlin.Id);
+        Assert.Equal(januaryEnergy, settledBerlin.Accounts!.EnergyHouseholdDemand!.Value, 8);
+        Assert.Equal(Math.Round(24_170 * (365d / 12) * 0.85 / 10.1), settledBerlin.PublicServices!.Healthcare!.Capacity.PhysicalUnits);
+        var withoutInflation = scenario with
+        {
+            Countries = [.. scenario.Countries.Select(country => country.Id == "DEU" ? country with
+            {
+                Regions = [.. country.Regions.Select(region => region with { OpeningInflation = null })],
+            } : country)],
+        };
+        var comparison = new WorldEngine(withoutInflation).Advance(beforeClose, true);
+        Assert.True(settledBerlin.PriceIndex > comparison.Regions.Single(region => region.Id == berlin.Id).PriceIndex);
+        var shorterHours = scenario with
+        {
+            Countries = [.. scenario.Countries.Select(country => country.Id == "DEU" ? country with
+            {
+                Regions = [.. country.Regions.Select(region => region.Id == berlin.Id ? region with
+                {
+                    Labor = region.Labor! with { MonthlyHoursPerJob = region.Labor!.MonthlyHoursPerJob * 0.5 },
+                } : region)],
+            } : country)],
+        };
+        var shorter = new WorldEngine(shorterHours).Advance(beforeClose, true).Regions.Single(region => region.Id == berlin.Id).Accounts!;
+        Assert.True(shorter.Production.Services.RealOutput < settledBerlin.Accounts.Production.Services.RealOutput);
+        Assert.Equal(settledBerlin.Accounts.Production.Services.AvailableHours * 0.5,
+            shorter.Production.Services.AvailableHours, 6);
+        Assert.Contains(settled.Migration!.Flows,
+            flow => flow.FromRegionId == "CZ-32" && flow.ToRegionId == "DE-BY" && flow.Moved > 0);
+        var research = settled.Technology!.Countries.Single(country => country.CountryId == "CZE");
+        Assert.InRange(research.FundedResearch / research.ResearchOutput, 0.0001, 0.01104);
+
+        var destinations = scenario.Tourism!.Destinations;
+        Assert.Equal(0.1324, destinations.Single(item => item.RegionId == "DE-BE").SeasonWeights[7], 4);
+        Assert.Equal(0.1390, destinations.Single(item => item.RegionId == "AT-9").SeasonWeights[7], 4);
+        var april = engine.Advance(opening with { Date = new(2000, 4, 30) }, true);
+        Assert.Equal(new DateOnly(2000, 4, 1), april.Regions.Single(region => region.Id == "JP-13").PublicServices!.Education!.IntakeMonth);
+        Assert.Null(april.Regions.Single(region => region.Id == "CZ-10").PublicServices!.Education);
+    }
+
+    [Fact]
+    public void NationalFoodCalibrationPreservesPilotsAndAccountsForTheHistoricalDroughtOnce()
+    {
+        var scenario = Load();
+        var market = scenario.FoodMarket!;
+        var prague = market.Regions.Single(item => item.RegionId == "CZ-10");
+        Assert.Equal(31.429, prague.MonthlyDemand);
+        Assert.Equal(24.207, prague.AnnualHarvest);
+        Check("CZE", 3300.109, 3693.519, 2814.795, 0);
+        Check("SVK", 1565.194, 1258.583, 1058.118, 0.298);
+
+        var engine = new WorldEngine(scenario);
+        var next = engine.Advance(engine.Create() with { Date = new(2000, 8, 31) }, true);
+        Assert.Equal(3693.519, Harvest("CZE"), 6);
+        Assert.Equal(1258.583, Harvest("SVK"), 6);
+
+        double Harvest(string id)
+        {
+            var regions = scenario.Countries.Single(country => country.Id == id).Regions.Select(region => region.Id).ToHashSet();
+            return next.Regions.Where(region => regions.Contains(region.Id)).Sum(region => region.Accounts!.Food!.Harvest);
+        }
+
+        void Check(string id, double demand, double harvest, double stock, double drought)
+        {
+            var regions = scenario.Countries.Single(country => country.Id == id).Regions.Select(region => region.Id).ToHashSet();
+            var food = market.Regions.Where(region => regions.Contains(region.RegionId)).ToArray();
+            Assert.Equal(demand, food.Sum(item => item.MonthlyDemand) * 12, 6);
+            Assert.Equal(harvest, food.Sum(item => item.AnnualHarvest) * (1 - drought), 6);
+            Assert.Equal(stock, food.Sum(item => item.OpeningStock), 6);
+        }
+    }
+
+    [Fact]
+    public void SlovakRestructuringExchangesImpairedLoansForAClaimInJuneOnly()
+    {
+        var engine = new WorldEngine(Load());
+        var opening = engine.Create();
+        var june = engine.Advance(opening with { Date = new(2000, 6, 30) }, true);
+        var original = opening.Countries.Single(country => country.Id == "SVK").Banking!.Balance;
+        var updated = june.Countries.Single(country => country.Id == "SVK").Banking!;
+        var flows = updated.Flows!;
+        Assert.Equal(22_700, flows.ImpairedLoansTransferred);
+        Assert.Equal(original.OtherAssets + flows.ImpairedLoansTransferred - flows.AssetSaleProceeds - flows.AssetSaleLoss,
+            updated.Balance.OtherAssets, 7);
+        Assert.Equal(original.Loans - flows.ImpairedLoansTransferred - flows.PrincipalPaid - flows.WrittenOff + flows.NewLoans,
+            updated.Balance.Loans, 7);
+        Assert.Equal(updated.Balance.Assets, updated.Balance.LiabilitiesAndEquity, 7);
+        var july = engine.Advance(june with { Date = new(2000, 7, 31) }, true);
+        Assert.Equal(0, july.Countries.Single(country => country.Id == "SVK").Banking!.Flows!.ImpairedLoansTransferred);
+    }
+
+    [Fact]
+    public void ReadinessSensitivityPreservesOrderingAfterOneMonth()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "10-m4-laboratory.json"));
+        var rules = scenario.Security!;
+        var force = rules.Defense.Single(item => item.CountryId == "ARV");
+        var low = Close(40);
+        var baseline = Close(50);
+        var high = Close(60);
+        Assert.True(low < baseline && baseline < high);
+
+        double Close(double readiness)
+        {
+            var engine = new WorldEngine(scenario with
+            {
+                Security = rules with { Defense = rules.Defense.Replace(force, force with { OpeningReadiness = readiness }) },
+            });
+            var opening = engine.Create();
+            Assert.Equal(readiness, opening.Security!.Defense.Single(item => item.CountryId == force.CountryId).Readiness);
+            var settled = engine.Advance(opening with { Date = scenario.Start.AddMonths(1).AddDays(-1) }, false);
+            return settled.Security!.Defense.Single(item => item.CountryId == force.CountryId).Readiness;
+        }
     }
 
     [Fact]

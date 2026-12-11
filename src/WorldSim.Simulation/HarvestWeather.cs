@@ -14,7 +14,8 @@ internal sealed class HarvestWeather
         var owners = scenario.Countries.SelectMany(country => country.Regions.Select(region => (region.Id, country.Id)))
             .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
         var profiles = (scenario.FoodMarket?.Regions ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
-        _historicalHarvests = (scenario.SeasonalHarvestShortfalls ?? []).Select(item => (item.CountryId, item.Month)).ToHashSet();
+        _historicalHarvests = (scenario.SeasonalHarvestShortfalls ?? []).Select(item => (item.CountryId, item.Month))
+            .Concat((definition.ObservedHarvests ?? []).Select(item => (item.CountryId, item.Month))).ToHashSet();
         _harvests = definition.Areas.SelectMany(area => area.RegionIds
             .Where(id => indexes.ContainsKey(id) && profiles.GetValueOrDefault(id)?.AnnualHarvest != 0)
             .GroupBy(id => profiles.GetValueOrDefault(id)?.HarvestMonth ?? SeasonalHarvestShortfall.HarvestMonth)

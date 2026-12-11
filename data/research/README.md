@@ -2,6 +2,8 @@
 
 Tato složka je předávací místo pro agenta s přístupem k internetu. Rešerše vyžaduje jen čtení zdrojů, editaci textu a Git. Katalogy načítané hrou se aktualizují při samostatné integraci na počítači s buildem.
 
+Dobové příklady a pracovní odhady k opakovaným hodnotám shrnuje [rešerše výchozího stavu World 2000](OPENING-DEFAULTS.md).
+
 ```text
 data/research/
   README.md

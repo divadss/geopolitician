@@ -12,7 +12,8 @@ internal static class MigrationData
         var policies = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in migration.Regions)
             if (!known.Contains(item.RegionId) || !policies.Add(item.RegionId) || item.HousingCapacity < 0 ||
-                !double.IsFinite(item.MonthlyDepartureShare) || item.MonthlyDepartureShare is < 0 or > 1)
+                !double.IsFinite(item.MonthlyDepartureShare) || item.MonthlyDepartureShare is < 0 or > 1 ||
+                !double.IsFinite(item.AnnualHousingGrowth) || item.AnnualHousingGrowth is < 0 or > 0.1)
                 throw new InvalidDataException($"Invalid migration policy for {item.RegionId}.");
 
         var ids = new HashSet<string>(StringComparer.Ordinal);

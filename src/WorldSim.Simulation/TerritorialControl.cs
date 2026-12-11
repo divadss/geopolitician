@@ -8,28 +8,15 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
 {
     public SecurityState Advance(SecurityState state, DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
-        if (state.BattleUpdates.IsDefaultOrEmpty && state.Occupations is not { IsEmpty: false }) return state;
+        var closingDate = date.AddDays(-1);
         var newResults = state.Disputes.Where(dispute => dispute.DomesticOpposition is null)
-            .SelectMany(dispute => dispute.Battles.Where(battle => battle.ClosedOn == date && Math.Abs(battle.Score) == 100)
+            .SelectMany(dispute => dispute.Battles.Where(battle => battle.ClosedOn == closingDate && Math.Abs(battle.Score) == 100)
                 .Select(battle => (Dispute: dispute, Battle: battle))).ToArray();
-        if (newResults.Length == 0 && state.Occupations is not { IsEmpty: false }) return state;
+        if (newResults.Length == 0 && state.Occupations is not { IsEmpty: false } &&
+            state.ContestedControl is not { IsEmpty: false }) return state;
 
         var occupations = (state.Occupations ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
         var administration = (state.Administration ?? []).ToDictionary(item => item.RegionId, StringComparer.Ordinal);
-        foreach (var (dispute, battle) in newResults)
-        {
-            var region = battle.RegionId;
-            var sovereign = administration.GetValueOrDefault(region)?.Sovereign ?? openingOwners[region];
-            var winner = battle.Score > 0 ? dispute.SideA : dispute.SideB;
-            if (region == openingOwners[region] || occupations.ContainsKey(region) || winner == sovereign ||
-                (sovereign != dispute.SideA && sovereign != dispute.SideB))
-                continue;
-            var occupation = new RegionalOccupation(region, sovereign, winner, dispute.Id, dispute.ActiveWarId ?? dispute.Id, battle.Id, date);
-            occupations.Add(region, occupation);
-            Publish(occupation, date, events, "region_occupied", "Region comes under military control",
-                "The result changes control of the region. Sovereignty and fiscal authority continue under the previous settlement.");
-        }
-
         var offers = state.TerritorialOffers?.ToBuilder();
         foreach (var occupation in occupations.Values.ToArray())
         {
@@ -96,10 +83,64 @@ internal sealed class TerritorialControl(IReadOnlyDictionary<string, string> ope
             Publish(occupation, date, events, "territorial_cession_effective", "Region transferred under the peace agreement",
                 "The new sovereignty and fiscal authority take effect.", decision.SettlementEventId);
         }
+        var currentWars = state.Disputes.Where(item => item.PeaceOn is null)
+            .Select(item => (item.Id, WarId: item.ActiveWarId ?? item.Id)).ToHashSet();
+        var contested = new Dictionary<string, RegionalControlDispute>(StringComparer.Ordinal);
+        foreach (var item in state.ContestedControl ?? [])
+        {
+            if (administration.GetValueOrDefault(item.RegionId)?.EffectiveOn >= item.Since) continue;
+            var remaining = item with { Claims = [.. item.Claims.Where(claim => currentWars.Contains((claim.DisputeId, claim.WarId)))] };
+            if (remaining.Claimants.Skip(1).Any()) contested.Add(remaining.RegionId, remaining);
+            else
+                events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-region_control_claims_ended-{item.RegionId}"),
+                    "region_control_claims_ended", date,
+                    administration.GetValueOrDefault(item.RegionId)?.Sovereign ?? openingOwners[item.RegionId],
+                    item.RegionId, "Competing claims ended", "The end of the competing claims preserves the existing settlement.", null));
+        }
+        foreach (var group in newResults.GroupBy(item => item.Battle.RegionId, StringComparer.Ordinal))
+        {
+            var region = group.Key;
+            var arrangement = administration.GetValueOrDefault(region);
+            if (arrangement?.EffectiveOn >= closingDate) continue;
+            var sovereign = arrangement?.Sovereign ?? openingOwners[region];
+            var candidates = group.Where(item => item.Dispute.PeaceOn is null &&
+                    (item.Dispute.SideA == sovereign || item.Dispute.SideB == sovereign))
+                .Select(item => (item.Dispute, item.Battle, Winner: item.Battle.Score > 0 ? item.Dispute.SideA : item.Dispute.SideB))
+                .OrderBy(item => item.Battle.Id, StringComparer.Ordinal).ToArray();
+            if (candidates.Length == 0) continue;
+
+            var previous = contested.GetValueOrDefault(region);
+            var claims = candidates.Select(item => new RegionalControlClaim(item.Winner, item.Dispute.Id,
+                    item.Dispute.ActiveWarId ?? item.Dispute.Id)).Concat(previous?.Claims ?? []);
+            if (occupations.TryGetValue(region, out var currentOccupation))
+                claims = claims.Append(new(currentOccupation.Controller, currentOccupation.DisputeId, currentOccupation.WarId));
+            var competing = new RegionalControlDispute(region, previous?.Since ?? date,
+                [.. claims.Distinct().OrderBy(claim => claim.CountryId, StringComparer.Ordinal)
+                    .ThenBy(claim => claim.DisputeId, StringComparer.Ordinal)]);
+            if (competing.Claimants.Skip(1).Any())
+            {
+                contested[region] = competing;
+                if (previous is null || !previous.Claimants.SequenceEqual(competing.Claimants))
+                    events.Add(new(FormattableString.Invariant($"{date:yyyy-MM-dd}-region_control_contested-{region}"),
+                        "region_control_contested", date, sovereign, region, "Regional control is contested",
+                        "Competing claims await a settlement. The current fiscal authority continues.", null));
+                continue;
+            }
+
+            var (dispute, battle, winner) = candidates[0];
+            if (occupations.ContainsKey(region) || winner == sovereign || dispute.PeaceOn is not null) continue;
+            var occupation = new RegionalOccupation(region, sovereign, winner, dispute.Id, dispute.ActiveWarId ?? dispute.Id, battle.Id, date);
+            occupations.Add(region, occupation);
+            Publish(occupation, date, events, "region_occupied", "Region comes under military control",
+                "The result changes control of the region. Sovereignty and fiscal authority continue under the previous settlement.",
+                FormattableString.Invariant($"{closingDate:yyyy-MM-dd}-battle_closed-{battle.Id}"));
+        }
+
         return state with
         {
             Occupations = [.. occupations.Values],
             Administration = [.. administration.Values],
+            ContestedControl = contested.Count == 0 ? null : [.. contested.Values],
             TerritorialOffers = offers?.ToImmutable()
         };
     }

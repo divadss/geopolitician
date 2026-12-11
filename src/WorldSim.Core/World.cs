@@ -7,9 +7,11 @@ public sealed record RegionDefinition(
     string Id, string Name, long Population, double AreaKm2, double IndustrialShare,
     double MonthlyOutputMillions, double EnergyProduction, double EssentialEnergy,
     double IndustrialEnergy, double OpeningEnergyStock, double Longitude, double Latitude, OpeningStatistics? Opening = null,
-    PoliticalPreferences? Preferences = null, RegionalLaborBaseline? Labor = null);
+    PoliticalPreferences? Preferences = null, RegionalLaborBaseline? Labor = null,
+    double OpeningTechnology = 1, double? OpeningInflation = null, IReadOnlyList<double>? HouseholdEnergySeason = null);
 
-public sealed record RegionalLaborBaseline(double IndustrialJobShare, double MonthlyHoursPerJob, double WageMultiplier);
+public sealed record RegionalLaborBaseline(double IndustrialJobShare, double MonthlyHoursPerJob, double WageMultiplier,
+    double? ReferenceMonthlyHoursPerJob = null);
 
 public sealed record CountryDefinition(
     string Id, string Name, string CurrencyId, string Flag, string Regime,
@@ -18,7 +20,14 @@ public sealed record CountryDefinition(
     ExecutiveElectionLaw? ExecutiveElectionLaw = null, ParliamentaryProfile? ParliamentaryProfile = null,
     CompetitiveElections? CompetitiveElections = null, LeadershipProfile? Leadership = null, AssemblyDefinition? Assembly = null,
     PoliticalAffiliations? Affiliations = null, SafetyCalibration? Safety = null, InstitutionalProfile? Institutions = null,
-    InstitutionEvidence? InstitutionEvidence = null, bool ModeledPolitics = false, FiscalBaseline? Fiscal = null);
+    InstitutionEvidence? InstitutionEvidence = null, bool ModeledPolitics = false, FiscalBaseline? Fiscal = null,
+    double? ResearchOutputShare = null, OpeningDemandCalibration? OpeningDemand = null,
+    IReadOnlyList<HistoricalYearCalibration>? Historical = null);
+
+public sealed record HistoricalYearCalibration(int Year, double? BirthRate = null, double? DeathRate = null,
+    double? Inflation = null, int? NetMigration = null);
+
+public sealed record OpeningDemandCalibration(double ConsumptionShare, double InvestmentShare, double PotentialGrowth, double GrossSavingShare);
 
 public sealed record OpeningStatistics(double Employment, double LaborForceShare, double PurchasingPower,
     double Satisfaction, double EducationCoverage, double HealthCoverage, double GovernmentSupport)
@@ -44,13 +53,23 @@ public sealed record Scenario(
     ImmutableArray<SeasonalHarvestShortfall>? SeasonalHarvestShortfalls = null, PublicInvestmentDefinition? PublicInvestment = null,
     bool SeasonalHouseholdEnergy = false, HarvestWeatherDefinition? HarvestWeather = null,
     ImmutableArray<PensionDefinition>? Pensions = null, bool GlobalCalibration = false, string? WorkServicesCatalog = null,
-    string? OpeningRelationsCatalog = null)
+    string? OpeningRelationsCatalog = null, string? EventCatalog = null, int EventSeed = 2000,
+    string? OpeningCalibrationCatalog = null)
 {
+    [JsonIgnore]
+    public IReadOnlyList<EventDefinition>? RandomEvents { get; init; }
+
     [JsonIgnore]
     public IReadOnlyDictionary<string, double>? OriginalRegionalOutput { get; init; }
 
     [JsonIgnore]
     public int? OriginalEnergyRouteCount { get; init; }
+
+    [JsonIgnore]
+    public IReadOnlyList<IndustrialTradeLink> IndustrialTrade { get; init; } = [];
+
+    [JsonIgnore]
+    public IReadOnlySet<string>? VolcanicRegions { get; init; }
 }
 
 public sealed record RegionState(
@@ -59,7 +78,8 @@ public sealed record RegionState(
     double NominalOutput, double RealOutput, double OutputExpenditure, double Technology,
     double FoodStock, double EducationCoverage, double HealthCoverage, double TourismOutput,
     string? CauseId, MonthlyAccounts? Accounts = null, RegionalPublicServices? PublicServices = null,
-    TechnologyAdoption? TechnologyAdoption = null);
+    TechnologyAdoption? TechnologyAdoption = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? TechnologyReference = null);
 
 public sealed record CountryState(
     string Id, double GovernmentSupport, double IncomeTaxRate, double IncomeBaseRatio,
@@ -75,7 +95,8 @@ public sealed record CurrencyState(string Id, double PolicyRate, double UnitsPer
 
 public sealed record WorldEvent(
     string Id, string Type, DateOnly Date, string CountryId, string? RegionId,
-    string Title, string Explanation, string? CauseId, ElectionCandidate? ElectionWinner = null);
+    string Title, string Explanation, string? CauseId, ElectionCandidate? ElectionWinner = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? PartnerCountryId = null);
 
 public sealed record WorldState(
     DateOnly Date, long Revision, ImmutableArray<RegionState> Regions,
@@ -83,7 +104,8 @@ public sealed record WorldState(
     ImmutableArray<WorldEvent> Events, FoodMarketState? FoodMarket = null, TourismState? Tourism = null,
     PublicServicesState? PublicServices = null, CivilTransportState? CivilTransport = null, SecurityState? Security = null,
     TechnologyState? Technology = null, MigrationState? Migration = null, ImmutableArray<PublicProjectAccount>? PublicProjects = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<PublicMaintenanceAccount>? PublicMaintenance = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<PublicMaintenanceAccount>? PublicMaintenance = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<RandomEventOccurrence>? RandomEvents = null);
 
 public sealed record RunState(
     Guid RunId, Guid BranchId, string ScenarioId, bool ShockEnabled, WorldState World,

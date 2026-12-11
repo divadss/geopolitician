@@ -45,7 +45,7 @@ internal sealed class PublicServiceModel
 
     public PublicServiceSettlement Close(WorldState world, DateOnly month, bool staffingShockEnabled, bool connectionShockEnabled,
         IReadOnlyDictionary<string, ConflictPressure>? conflict = null, IReadOnlyDictionary<string, long>? presence = null,
-        PublicInvestmentModel.Month? investment = null, double[]? fiscalFunding = null)
+        PublicInvestmentModel.Month? investment = null, double[]? fiscalFunding = null, RandomEventMonth? randomEvents = null)
     {
         var date = month.AddMonths(1);
         var staffing = staffingShockEnabled && _definition.SchoolStaffShortage?.Month == month ? _definition.SchoolStaffShortage : null;
@@ -57,6 +57,7 @@ internal sealed class PublicServiceModel
         var available = new double[_regions.Length];
         var demand = new double[_regions.Length];
         var events = ImmutableArray.CreateBuilder<WorldEvent>();
+        var preschool = (world.Security?.VitalBalances ?? []).ToDictionary(balance => balance.RegionId, balance => balance.ChildrenBelow(6));
 
         foreach (var (index, settings) in _profiles)
         {
@@ -65,12 +66,15 @@ internal sealed class PublicServiceModel
             var appropriation = Economy.PublicServiceBudget(_regions[index].MonthlyOutputMillions, previous.PriceIndex) *
                 (fiscalFunding?[index] ?? 1);
             schools[index] = previous.PublicServices?.Education;
-            if (settings.Education is { } education && month.Month == _definition.AdmissionMonth)
+            if (settings.Education is { } education && month.Month == (settings.AdmissionMonth ?? _definition.AdmissionMonth))
             {
                 var lostFte = staffing?.RegionId == settings.RegionId ? staffing.UnavailableFte : 0;
-                var places = Prepare(education, appropriation, lostFte, present, settings.RegionId, PublicCapacityKind.Education, investment);
+                var effect = randomEvents?.Get("school", index) ?? default;
+                var schoolPopulation = present - (double)preschool.GetValueOrDefault(settings.RegionId) / _regions[index].Population;
+                var places = AdjustCapacity(Prepare(education, appropriation, lostFte, schoolPopulation, settings.RegionId,
+                    PublicCapacityKind.Education, investment), effect.Factor);
                 var admitted = Math.Min(places.Demand, places.UsableUnits);
-                string? cause = null;
+                var cause = effect.Cause;
                 if (lostFte > 0)
                 {
                     cause = EventId(date, "teacher_shortage", settings.RegionId);
@@ -83,7 +87,8 @@ internal sealed class PublicServiceModel
 
             if (settings.Healthcare is { } healthcare)
             {
-                var care = Prepare(healthcare, appropriation, 0, present, settings.RegionId, PublicCapacityKind.Healthcare, investment);
+                var care = AdjustCapacity(Prepare(healthcare, appropriation, 0, present, settings.RegionId,
+                    PublicCapacityKind.Healthcare, investment), randomEvents?.Get("care", index).Factor ?? 1);
                 var pressure = conflict?.GetValueOrDefault(settings.RegionId) ?? default;
                 care = care with
                 {
@@ -139,7 +144,7 @@ internal sealed class PublicServiceModel
             HealthcareMonth? care = null;
             if (capacity[index] is { } health)
             {
-                var cause = conflict?.GetValueOrDefault(settings.RegionId).CauseId;
+                var cause = randomEvents?.Get("care", index).Cause ?? conflict?.GetValueOrDefault(settings.RegionId).CauseId;
                 if (routeCause is not null && normalAway[index] > treatedAway[index])
                 {
                     cause = EventId(date, "healthcare_referrals_lost", settings.RegionId);
@@ -159,6 +164,14 @@ internal sealed class PublicServiceModel
         CapacityAllocator.Allocate(routes, available, demand, new double[demand.Length], new double[available.Length]);
 
     private static long WholeUnits(double value) => (long)Math.Floor(Math.BitIncrement(value));
+
+    private static ServiceCapacity AdjustCapacity(ServiceCapacity capacity, double factor) =>
+        factor == 1 ? capacity : capacity with
+        {
+            PhysicalUnits = (int)Math.Min(int.MaxValue, Math.Floor(capacity.PhysicalUnits * factor)),
+            FundedUnits = (int)Math.Min(int.MaxValue, Math.Floor(capacity.FundedUnits * factor)),
+            StaffFte = capacity.StaffFte * factor,
+        };
 
     private static ServiceCapacity Prepare(ServiceCapacityDefinition settings, double appropriation, double lostFte, double presence,
         string region, PublicCapacityKind kind, PublicInvestmentModel.Month? investment)

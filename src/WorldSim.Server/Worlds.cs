@@ -109,7 +109,7 @@ internal sealed record ConfidenceAgreementView(IReadOnlyList<string> Parties, bo
 internal sealed record AssemblyOpeningView(string Chamber, DateOnly Date);
 internal sealed record CandidateView(string Affiliation);
 internal sealed record EventView(string Id, string Type, DateOnly Date, string CountryId, string? RegionId,
-    string Title, string Explanation, string? CauseId);
+    string Title, string Explanation, string? CauseId, string? PartnerCountryId);
 internal sealed record ParliamentaryView(OfficeView HeadOfGovernment, OfficeView HeadOfState, IReadOnlyList<string> GoverningParties);
 internal sealed record OfficeView(string Title, string Affiliation, DateOnly InOfficeSince, int? TermYears = null);
 internal sealed record ExecutiveView(string Office, string Affiliation, DateOnly TermStarted, int TermYears,
@@ -146,6 +146,7 @@ internal sealed record WorldView(
     IReadOnlyList<HealthcareRouteView> HealthcareRoutes, CivilTransportView? CivilTransport, IReadOnlyList<CivicMarkerView> CivicMarkers,
     IReadOnlyList<BattleMarkerView> BattleMarkers, IReadOnlyList<MilitaryMarkerView> MilitaryMarkers,
     IReadOnlyList<RegionalAdministration> Administration, IReadOnlyList<RegionalOccupation> Occupations,
+    IReadOnlyList<RegionalControlDispute> ContestedControl,
     IReadOnlyList<NuclearReserveView> NuclearReserves, IReadOnlyList<MigrationRouteView> MigrationRoutes,
     object? PopulationBalance, IReadOnlyList<DisplacementRouteView> DisplacementRoutes);
 
@@ -265,7 +266,8 @@ internal static class WorldViews
         var nextTermYears = pending?.TermYears ?? rules.TermYears;
         var holder = cycle.Officeholder;
         var openingAffiliation = holder.Name == law.OpeningOfficeholder.Name ? definition.Affiliations?.Executive : null;
-        return new(law.Office, PoliticalViews.Affiliation(definition, holder.Party, holder.PartyId, openingAffiliation), holder.TermStarted, termYears,
+        return new(holder.Acting ? $"Acting {law.Office.ToLowerInvariant()}" : law.Office,
+            PoliticalViews.Affiliation(definition, holder.Party, holder.PartyId, openingAffiliation), holder.TermStarted, termYears,
             cycle.NextElection == DateOnly.MaxValue ? null : cycle.NextElection, !law.Estimated && cycle.NextElection == law.FirstElection,
             pending?.Inauguration,
             pending?.Winner is { } winner ? PoliticalViews.Candidate(definition, winner) : null,
@@ -273,7 +275,8 @@ internal static class WorldViews
                 ? [PoliticalViews.Candidate(definition, runoff.First), PoliticalViews.Candidate(definition, runoff.Second)] :
             selected && pending is null
                 ? DisplayCandidates(definition, definition.CompetitiveElections?.Presidency, cycle.NextElection,
-                    candidate => rules.CanStand(cycle, candidate.Name)) : null,
+                    candidate => rules.CanStand(cycle, candidate.Name) &&
+                        (candidate.Name is null || cycle.DeceasedOfficeholders?.Contains(candidate.Name, StringComparer.Ordinal) != true)) : null,
             nextTermYears == termYears ? null : nextTermYears,
             rules.MaximumTerms == int.MaxValue ? null : rules.MaximumTerms, rules.LifetimeLimit, cycle.Runoff is not null);
     }
@@ -345,7 +348,7 @@ internal static class WorldViews
             {
                 var value = world.Regions[stateIndex++];
                 var present = region.Population + presence.GetValueOrDefault(region.Id);
-                var regionalLaborForce = present * (region.Opening ?? opening).LaborForceShare;
+                var regionalLaborForce = value.Accounts?.LaborForce ?? present * (region.Opening ?? opening).LaborForceShare;
                 laborForce += regionalLaborForce;
                 employment += regionalLaborForce * value.Employment;
                 suppliedIndustry += value.EnergyCoverage * region.IndustrialEnergy;
@@ -400,11 +403,11 @@ internal static class WorldViews
             var nationalServices = schoolDemand == 0 && careDemand == 0 ? null : new ServiceIndicators(
                 schoolDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Education?.Admitted ?? 0) / schoolDemand : null,
                 careDemand > 0 ? (double)regions.Sum(region => region.PublicServices?.Healthcare?.ResidentTreatments ?? 0) / careDemand : null);
-            var safety = SafetyViews.Summary(state.Safety, people);
+            var safety = SafetyViews.Summary(state.Safety, residents);
             countries.Add(new(state.Id, definition.Name, currency.Id, currency.UnitsPerDollar, referenceExchangeRate,
                 currency.PolicyRate, definition.Flag, InstitutionViews.Regime(definition, government),
                 regions.Sum(r => r.AreaKm2), people, state.GovernmentSupport,
-                employment / laborForce,
+                laborForce > 0 ? employment / laborForce : 0,
                 regions.Sum(r => r.PurchasingPower * r.PresentPopulation) / residents,
                 regions.Sum(r => r.Satisfaction * r.PresentPopulation) / residents,
                 realOutput * 12_000_000 / referenceExchangeRate / residents, realOutput, nominalOutput, foodStock,
@@ -432,7 +435,7 @@ internal static class WorldViews
                 selected && chamberReopening is not null ? new(chamberReopening.ReplacementChamber, chamberReopening.ConvenesOn) :
                 selected && isState && opens is { } scheduled && scheduled > world.Date
                     ? new(definition.Assembly!.Chamber ?? definition.ElectionLaw!.Chamber, scheduled) : null,
-                safety, selected ? SafetyViews.Detail(state.Safety, people, definition.Name, world.Date, safety) : null,
+                safety, selected ? SafetyViews.Detail(state.Safety, residents, definition.Name, world.Date, safety) : null,
                 InstitutionViews.Scores(government?.Practice.Axes ?? institutions.Practice.Axes),
                 selected ? InstitutionViews.Describe(definition, state, institutions, government, world.Date) : null, isState, usesMoney, residents,
                 TechnologyProgress: frontier is not null && knowledge is not null ? new(
@@ -564,7 +567,7 @@ internal static class WorldViews
             (double)run.ClockRemainder / SimulationClock.Day, achieved, countries,
             runner.Events(world.Date).Select(item => DescribeEvent(scenario, item)).ToArray(), routes, foodMarket,
             passengerRoutes, healthcareRoutes, civilTransport, civicMarkers, battleMarkers, militaryMarkers, administration,
-            world.Security?.Occupations ?? [], (scenario.Security?.NuclearReserves ?? []).Select(item =>
+            world.Security?.Occupations ?? [], world.Security?.ContestedControl ?? [], (scenario.Security?.NuclearReserves ?? []).Select(item =>
                 new NuclearReserveView(territories[item.RegionId], SecurityViews.AvailableReserve(item, world.Security))).ToArray(),
             (migration?.Flows ?? []).Where(item => item.FromRegionId == territoryId || item.ToRegionId == territoryId ||
                 item.FromCountryId == territoryId || item.ToCountryId == territoryId)

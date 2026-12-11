@@ -20,9 +20,10 @@ internal static class ExecutiveCalendar
         if (state.ExecutiveCycle is { } saved)
         {
             var officeholder = WithOpeningParty(saved.Officeholder, definition);
-            if (officeholder.Name is null && definition.Leadership is { } leadership)
+            if (officeholder is { Name: null, Acting: false } && definition.Leadership is { } leadership)
             {
-                officeholder = officeholder with { Name = leadership.NameFor(officeholder.TermStarted, law.Office) };
+                var name = leadership.NameFor(officeholder.TermStarted, law.Office);
+                if (IsLivingCandidate(saved, name)) officeholder = officeholder with { Name = name };
             }
             var cycle = ReferenceEquals(officeholder, saved.Officeholder) ? saved : saved with { Officeholder = officeholder };
             return RestoreTerms(cycle, law, date);
@@ -53,6 +54,31 @@ internal static class ExecutiveCalendar
                 if (amendment.EffectiveDate == date) return true;
         return false;
     }
+
+    public static CountryState Succeed(CountryState state, CountryDefinition definition, DateOnly date,
+        string cause, ImmutableArray<WorldEvent>.Builder events)
+    {
+        if (state.ExecutiveCycle is not { Officeholder: { Name: { } departed, Acting: false } } cycle) return state;
+        var deceased = (cycle.DeceasedOfficeholders ?? []).Append(departed).ToArray();
+        var successor = definition.Leadership?.NameFor(date, "Acting president", departed);
+        if (successor is null || deceased.Contains(successor, StringComparer.Ordinal))
+            successor = definition.Leadership?.FictionalNames.FirstOrDefault(name => !deceased.Contains(name, StringComparer.Ordinal));
+        events.Add(new(ElectionCalendar.EventId(date, "acting_president", definition.Id), "acting_president", date,
+            definition.Id, null, "Dočasné převzetí prezidentského úřadu",
+            successor is null ? "Prezidentské pravomoci dočasně vykonává zastupující úřad." :
+                $"{successor} dočasně přebírá prezidentské pravomoci.", cause));
+        return state with
+        {
+            ExecutiveCycle = cycle with
+            {
+                Officeholder = new(successor, date, 0, cycle.Officeholder.PartyId, cycle.Officeholder.Party, Acting: true),
+                DeceasedOfficeholders = deceased,
+            },
+        };
+    }
+
+    public static bool IsLivingCandidate(ExecutiveCycle cycle, string? name) =>
+        name is null || cycle.DeceasedOfficeholders?.Contains(name, StringComparer.Ordinal) != true;
 
     public static CountryState Advance(CountryState state, CountryDefinition definition, DateOnly date,
         ImmutableArray<WorldEvent>.Builder? events = null)
@@ -86,7 +112,7 @@ internal static class ExecutiveCalendar
         }
 
         var rules = law.RulesFor(date, date);
-        var canRun = rules.CanStand(cycle, cycle.Officeholder.Name);
+        var canRun = !cycle.Officeholder.Acting && rules.CanStand(cycle, cycle.Officeholder.Name);
         var incumbentFavored = state.GovernmentSupport >= 50;
         var roster = definition.CompetitiveElections?.Presidency;
         ElectionCandidate? winner;
@@ -98,7 +124,7 @@ internal static class ExecutiveCalendar
             reformId ??= ElectionCalendar.EventId(runoff.FirstRound, "executive_first_round", definition.Id);
         }
         else if (law.RunoffDelayDays is { } delay &&
-            Candidates(definition, state, date, roster, law.Estimated).Where(candidate => rules.CanStand(cycle, candidate.Name))
+            Candidates(definition, state, date, roster, law.Estimated).Where(candidate => Eligible(candidate.Name))
                 .GroupBy(candidate => candidate.PartyId, StringComparer.Ordinal).Select(group => group.First())
                 .Select(candidate => (Candidate: candidate, Votes: candidate.Weight *
                     (candidate.PartyId == cycle.Officeholder.PartyId ? (50 + state.GovernmentSupport) / 100 : 1)))
@@ -128,7 +154,7 @@ internal static class ExecutiveCalendar
         else
         {
             winner = CandidateSelection.Choose(roster, date, definition.Id, cycle.Officeholder.PartyId, incumbentFavored,
-                candidate => rules.CanStand(cycle, candidate.Name));
+                candidate => Eligible(candidate.Name));
         }
         var reelected = winner is null
             ? canRun && incumbentFavored
@@ -142,6 +168,7 @@ internal static class ExecutiveCalendar
         var inauguration = ProjectInauguration(law, rules.Inauguration, firstPoll);
         if (inauguration <= date) inauguration = FollowingDay(date);
         var nextElection = ProjectElection(law, firstPoll, rules.TermYears);
+        bool Eligible(string? name) => rules.CanStand(cycle, name) && IsLivingCandidate(cycle, name);
         return state with
         {
             ExecutiveCycle = cycle with
@@ -168,6 +195,9 @@ internal static class ExecutiveCalendar
     private static ExecutiveCycle Inaugurate(ExecutiveCycle cycle, ExecutiveElectionLaw law, CountryDefinition definition, DateOnly date,
         ExecutiveTransition transition, ImmutableArray<WorldEvent>.Builder? events)
     {
+        var successor = transition.Winner?.Name ?? definition.Leadership?.NameFor(date, law.Office, cycle.Officeholder.Name);
+        if (!IsLivingCandidate(cycle, successor))
+            successor = definition.Leadership?.FictionalNames.FirstOrDefault(name => IsLivingCandidate(cycle, name));
         var officeholder = transition.IncumbentReelected
             ? cycle.Officeholder with
             {
@@ -175,10 +205,9 @@ internal static class ExecutiveCalendar
                 ConsecutiveTerms = cycle.Officeholder.ConsecutiveTerms + 1,
                 PartyId = transition.Winner?.PartyId ?? cycle.Officeholder.PartyId,
                 Party = transition.Winner?.Party ?? cycle.Officeholder.Party,
+                Acting = false,
             }
-            : new ExecutiveOfficeholder(transition.Winner?.Name ??
-                definition.Leadership?.NameFor(date, law.Office, cycle.Officeholder.Name),
-                date, 1, transition.Winner?.PartyId, transition.Winner?.Party);
+            : new ExecutiveOfficeholder(successor, date, 1, transition.Winner?.PartyId, transition.Winner?.Party);
         var earlierTerms = cycle.EarlierTerms;
         if (law.LifetimeLimit && !transition.IncumbentReelected && cycle.Officeholder.Name is { } outgoing)
         {

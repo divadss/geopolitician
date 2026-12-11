@@ -8,6 +8,28 @@ namespace WorldSim.Tests;
 public sealed class PublicSafetyTests
 {
     [Fact]
+    public void MigrationChangesSafetyExposureAndWorkforceAtTheFollowingClose()
+    {
+        var scenario = LoadScenario();
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var country = scenario.Countries[0];
+        var origin = country.Regions[0];
+        var destination = scenario.Countries[1].Regions[0];
+        var moved = origin.Population / 2;
+        var migration = new MigrationState(scenario.Start.AddMonths(-1),
+            [new(origin.Id, 0, moved, 0, moved), new(destination.Id, moved, 0, moved, 0)], []);
+        var state = AdvanceTo(engine, scenario.Start.AddMonths(1), opening with { Migration = migration });
+        var baseline = AdvanceTo(engine, scenario.Start.AddMonths(1), opening);
+        var report = state.Countries[0].Safety!.Months[0];
+        var comparison = baseline.Countries[0].Safety!.Months[0];
+        Assert.Equal(country.Regions.Sum(region => region.Population) - moved, report.Population);
+        Assert.True(report.Crime.Sum(item => item.Incidents) < comparison.Crime.Sum(item => item.Incidents));
+        Assert.True(report.CourtCapacity < comparison.CourtCapacity);
+        Assert.Equal(baseline.Regions[0].Accounts!.LaborForce / 2, state.Regions[0].Accounts!.LaborForce);
+    }
+
+    [Fact]
     public void MonthlyCasesBalanceAndAnAdoptedReportingReformPreservesIncidence()
     {
         var fixture = LoadScenario();

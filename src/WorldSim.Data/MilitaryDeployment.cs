@@ -27,7 +27,7 @@ internal static class MilitaryDeployment
                 item.NavalRegion is { } navy && !country.Regions.Any(region => region.Id == navy))
                 throw new InvalidDataException($"Invalid military personnel observation for {item.CountryId}.");
             var prior = original.GetValueOrDefault(item.CountryId)
-                ?? new DefenseDefinition(item.CountryId, item.ActivePersonnel, null, null, 50);
+                ?? new DefenseDefinition(item.CountryId, item.ActivePersonnel, null, null, 50, EstimateOpeningReadiness: true);
             prior = prior with { ActivePersonnel = prior.ActivePersonnel ?? item.ActivePersonnel };
             if (prior.ActivePersonnel > 0 && prior.Composition?.Presence.Any(row => row.Personnel > 0) != true)
             {

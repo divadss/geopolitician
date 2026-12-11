@@ -129,13 +129,7 @@ public sealed class WorldRunner
                 command is { Speed: null, Army: null, Peace: null, Ceasefire: null, Trade: { ExpectedRevision: >= 0 } order } &&
                 !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.CaseId),
             "ceasefire-propose" or "ceasefire-accept" or "ceasefire-decline" => ValidCeasefireOrder(command),
-            "fleet-transfer" => command is
-            {
-                Speed: null, Peace: null, Trade: null, Ceasefire: null,
-                Army: { ExpectedRevision: >= 0, Personnel: null, MergeWith: null } fleet
-            } &&
-                !string.IsNullOrWhiteSpace(fleet.CountryId) && !string.IsNullOrWhiteSpace(fleet.FormationId) &&
-                !string.IsNullOrWhiteSpace(fleet.DestinationRegionId),
+            "fleet-transfer" or "army-move" or "army-split" or "army-merge" => ValidArmyOrder(command),
             "equipment-buy" => command is
             {
                 Speed: null, Army: null, Peace: null, Trade: null, Ceasefire: null,
@@ -144,6 +138,15 @@ public sealed class WorldRunner
                 !string.IsNullOrWhiteSpace(purchase.CountryId) && !string.IsNullOrWhiteSpace(purchase.RegionId) &&
                 Enum.IsDefined(purchase.Type) && Enum.IsDefined(purchase.CrewSource),
             _ => false
+        };
+
+    private static bool ValidArmyOrder(WorldCommand command) =>
+        command is { Speed: null, Peace: null, Trade: null, Ceasefire: null, Army: { ExpectedRevision: >= 0 } order } &&
+        !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.FormationId) && command.Kind switch
+        {
+            "army-split" => order is { Personnel: > 0, DestinationRegionId: null, MergeWith: null },
+            "army-merge" => order is { Personnel: null, DestinationRegionId: null } && !string.IsNullOrWhiteSpace(order.MergeWith),
+            _ => order is { Personnel: null, MergeWith: null } && !string.IsNullOrWhiteSpace(order.DestinationRegionId)
         };
 
     private static bool ValidCeasefireOrder(WorldCommand command) =>
@@ -183,14 +186,14 @@ public sealed class WorldRunner
             if (command.Peace is not null || command.Trade is not null || command.Ceasefire is not null || command.Equipment is not null ||
                 command.Army is not null)
             {
-                if (!_current.Paused && command.Equipment is null && command.Army is null)
-                    throw new InvalidOperationException("Pause the world before negotiating or taking a trade action.");
+                if (!_current.Paused && command.Equipment is null && command.Kind != "fleet-transfer")
+                    throw new InvalidOperationException("Pause the world before issuing this order.");
                 var ordered = command switch
                 {
                     { Peace: not null } => _engine.NegotiatePeace(_current.World, command),
                     { Ceasefire: not null } => _engine.NegotiateCeasefire(_current.World, command),
                     { Equipment: not null } => _engine.OrderEquipment(_current.World, command),
-                    { Army: not null } => _engine.OrderFleet(_current.World, command),
+                    { Army: not null } => _engine.OrderArmy(_current.World, command),
                     _ => _engine.OrderTrade(_current.World, command)
                 };
                 var next = _current with { World = ordered };

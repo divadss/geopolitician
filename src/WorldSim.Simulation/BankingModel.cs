@@ -3,17 +3,26 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 internal readonly record struct InvestmentCredit(double Share, double Limit, double InternalFunds, double LendingRate,
-    double ReferenceRate);
+    double ReferenceRate, double DebtService, double HouseholdDepositIncome);
 
-internal sealed class BankingModel(BankingDefinition definition, double referencePolicyRate)
+internal sealed class BankingModel(BankingDefinition definition, double referencePolicyRate, bool calibrated = false)
 {
     public BankingState Open() => Describe(definition.ObservedOn, definition.Opening, definition.ReferenceLoanRate,
         definition.OpeningPortfolioRate, definition.ReferenceDepositRate);
 
     public BankingMonth Prepare(BankingState state, DateOnly month, double policyRate, double privateSurplus,
-        double proportionOfOutputLost, double? openingTreasuryCash, double? sovereignBorrowingLimit = null)
+        double proportionOfOutputLost, double? openingTreasuryCash, double? sovereignBorrowingLimit = null,
+        double creditFactor = 1, double? businessOutput = null, double sovereignInterest = 0, double privateCapitalBudget = 0)
     {
         var old = state.Balance;
+        var transfer = (definition.LoanTransfers ?? []).FirstOrDefault(item => item.Month == month);
+        var transferred = Math.Min(old.NonperformingLoans, transfer?.CarryingAmount ?? 0);
+        old = old with
+        {
+            Loans = old.Loans - transferred,
+            NonperformingLoans = old.NonperformingLoans - transferred,
+            OtherAssets = old.OtherAssets + transferred,
+        };
         var shock = (definition.Shocks ?? []).FirstOrDefault(item => item.Month == month);
         var requested = Math.Min(old.Deposits, (state.Flows?.UnpaidWithdrawals ?? 0) +
             old.Deposits * (shock?.DepositWithdrawalShare ?? 0) + (shock?.DepositWithdrawalAmount ?? 0));
@@ -26,41 +35,50 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
         var deposits = old.Deposits - paidWithdrawals;
         var performing = old.Loans - old.NonperformingLoans;
         var uncommittedDeposits = Math.Max(0, deposits - (requested - paidWithdrawals));
-        var fundsForPayments = Math.Min(uncommittedDeposits, privateSurplus * 0.37);
+        var fundsForPayments = Math.Min(uncommittedDeposits, privateSurplus * (calibrated ? 0.55 : 0.37));
         var interestDue = performing * MonthlyRate(state.PortfolioRate);
         var interestPaid = Math.Min(interestDue, fundsForPayments);
         var principalDue = performing * definition.MonthlyPrincipalShare;
         var principalPaid = Math.Min(principalDue, fundsForPayments - interestPaid);
         var depositRate = Math.Clamp(definition.ReferenceDepositRate + 0.5 * (policyRate - referencePolicyRate), 0, 1);
-        var depositInterest = deposits * MonthlyRate(depositRate);
+        var depositInterest = deposits * (definition.InterestBearingDepositShare ?? 1) * MonthlyRate(depositRate);
         var newlyNonperforming = Math.Min(performing - principalPaid,
             (performing - principalPaid) * (definition.MonthlyDefaultShare + 0.03 * proportionOfOutputLost +
-                (shock?.ExtraDefaultShare ?? 0)) + principalDue - principalPaid);
+                (shock?.ExtraDefaultShare ?? 0)) + (principalDue - principalPaid) * (calibrated ? 0.18 : 1));
         var writtenOff = old.NonperformingLoans * definition.MonthlyWriteOffShare;
+        var cured = calibrated ? (old.NonperformingLoans - writtenOff) * 0.02 * (1 - proportionOfOutputLost) : 0;
+        var securitiesInterest = calibrated ? Math.Min(Math.Max(0, sovereignInterest) * 0.45,
+            old.OtherAssets * 0.5 * MonthlyRate(Math.Max(0, policyRate))) : 0;
         var settled = old with
         {
             Loans = old.Loans - principalPaid - writtenOff,
-            NonperformingLoans = old.NonperformingLoans + newlyNonperforming - writtenOff,
-            LiquidAssets = old.LiquidAssets + saleProceeds - paidWithdrawals,
+            NonperformingLoans = old.NonperformingLoans + newlyNonperforming - writtenOff - cured,
+            LiquidAssets = old.LiquidAssets + saleProceeds - paidWithdrawals + securitiesInterest,
             OtherAssets = old.OtherAssets - assetsSold,
             Deposits = deposits - interestPaid - principalPaid + depositInterest,
-            Equity = old.Equity + interestPaid - depositInterest - writtenOff - saleLoss
+            Equity = old.Equity + interestPaid - depositInterest - writtenOff - saleLoss + securitiesInterest
         };
         var intervention = BankInterventions.Apply(definition, settled, month, openingTreasuryCash,
             policyRate, requested - paidWithdrawals, state.Facility, sovereignBorrowingLimit);
         settled = intervention.Balance;
         paidWithdrawals += intervention.WithdrawalsPaid;
-        var capitalRoom = settled.Equity / definition.MinimumCapitalRatio - settled.Assets;
+        var lendingTarget = calibrated ? Math.Min(0.99, definition.MinimumCapitalRatio * 1.18) : definition.MinimumCapitalRatio;
+        var privateEquity = privateCapitalBudget > 0 && settled.CapitalRatio < definition.MinimumCapitalRatio
+            ? Math.Min(privateCapitalBudget, Math.Max(0, (settled.Assets * lendingTarget - settled.Equity) / (1 - lendingTarget))) : 0;
+        settled = settled with { LiquidAssets = settled.LiquidAssets + privateEquity, Equity = settled.Equity + privateEquity };
+        var capitalRoom = settled.Equity / lendingTarget - settled.Assets;
         var liquidityRoom = settled.LiquidAssets / definition.MinimumLiquidityRatio - settled.Deposits;
-        var credit = Math.Max(0, Math.Min(capitalRoom, liquidityRoom));
+        var credit = Math.Max(0, Math.Min(capitalRoom, liquidityRoom)) * Math.Min(1, creditFactor);
         var newRate = Math.Clamp(definition.ReferenceLoanRate + policyRate - referencePolicyRate +
             0.10 * (settled.NonperformingShare - definition.Opening.NonperformingShare) +
             0.5 * Math.Max(0, definition.MinimumCapitalRatio - settled.CapitalRatio) +
             0.08 * Math.Max(0, definition.MinimumLiquidityRatio - (settled.LiquidityRatio ?? 0)), 0, 1);
+        newRate = Math.Clamp(newRate / creditFactor, 0, 1);
         var flows = new BankingFlows(month, credit, 0, principalPaid, interestPaid, depositInterest,
             newlyNonperforming, writtenOff, paidWithdrawals, Math.Max(0, requested - paidWithdrawals), saleProceeds, saleLoss,
-            intervention.Flows);
-        return new(this, settled, flows, newRate, state.PortfolioRate, depositRate, intervention.Facility);
+            intervention.Flows, cured, securitiesInterest, transferred, privateEquity);
+        var reference = businessOutput is { } output ? Economy.Adjust(state.ReferenceBusinessOutput ?? output, output, 0.15) : (double?)null;
+        return new(this, settled, flows, newRate, state.PortfolioRate, depositRate, intervention.Facility, reference);
     }
 
     private BankingState Describe(DateOnly date, BankingBalance balance, double newRate, double portfolioRate,
@@ -72,14 +90,19 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
     private static double MonthlyRate(double annual) => Math.Pow(1 + annual, 1.0 / 12) - 1;
 
     internal sealed class BankingMonth(BankingModel model, BankingBalance beforeCredit, BankingFlows flows,
-        double rate, double portfolioRate, double depositRate, BankFacilityState? facility)
+        double rate, double portfolioRate, double depositRate, BankFacilityState? facility, double? reference)
     {
         public BankInterventionFlows? Intervention => flows.Intervention;
 
-        public InvestmentCredit Terms(double regionShare, double currencyRate, double privateSurplus) =>
-            new(model.Policy.InvestmentCreditShare, flows.CreditAvailable * regionShare / currencyRate,
-                Math.Max(0, 0.37 * privateSurplus - (flows.PrincipalPaid + flows.LoanInterestPaid) * regionShare / currencyRate),
-                rate, model.Policy.ReferenceLoanRate);
+        public InvestmentCredit Terms(double regionShare, double currencyRate, double privateSurplus)
+        {
+            var service = (flows.PrincipalPaid + flows.LoanInterestPaid) * regionShare / currencyRate;
+            var depositIncome = model.Policy.InterestBearingDepositShare.HasValue
+                ? 0.65 * flows.DepositInterest * regionShare / currencyRate : 0;
+            return new(model.Policy.InvestmentCreditShare, flows.CreditAvailable * regionShare / currencyRate,
+                Math.Max(0, 0.37 * privateSurplus - service), rate, model.Policy.ReferenceLoanRate, service,
+                depositIncome);
+        }
 
         public BankingState Close(DateOnly date, double newLoans)
         {
@@ -91,7 +114,11 @@ internal sealed class BankingModel(BankingDefinition definition, double referenc
             var performing = beforeCredit.Loans - beforeCredit.NonperformingLoans;
             var newPortfolioRate = performing + newLoans > 0
                 ? (performing * portfolioRate + newLoans * rate) / (performing + newLoans) : rate;
-            return model.Describe(date, balance, rate, newPortfolioRate, depositRate, flows with { NewLoans = newLoans }, facility);
+            return model.Describe(date, balance, rate, newPortfolioRate, depositRate,
+                flows with { NewLoans = newLoans }, facility) with
+            {
+                ReferenceBusinessOutput = reference,
+            };
         }
     }
 

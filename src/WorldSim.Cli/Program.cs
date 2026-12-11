@@ -2,7 +2,9 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using WorldSim.Cli;
 using WorldSim.Data;
 using WorldSim.Simulation;
@@ -47,8 +49,23 @@ if (args.Length is 3 or 4 && args[0] == "m3-coverage")
         if (string.IsNullOrWhiteSpace(regionalFile) || regionalFile != Path.GetFileName(regionalFile))
             throw new InvalidDataException("A regional population comparison is required.");
         using var regional = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(catalog, regionalFile)));
+        var refresh = args.Length == 4 && args[3] == "--refresh-comparisons";
         var scenarioText = File.ReadAllText(args[1]).Replace("\r\n", "\n", StringComparison.Ordinal);
         var hash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(scenarioText)));
+        if (refresh)
+        {
+            var updated = HistoricalCoverage.RefreshStatistics(historicalScenario, statistics.RootElement, hash);
+            var people = JsonNode.Parse(regional.RootElement.GetRawText())!.AsObject();
+            people["scenarioSha256"] = hash;
+            using var updatedStatistics = JsonDocument.Parse(updated.ToJsonString());
+            using var updatedPopulation = JsonDocument.Parse(people.ToJsonString());
+            if (!HistoricalCoverage.Write(historicalScenario, infrastructure, updatedStatistics.RootElement, artwork.RootElement,
+                updatedPopulation.RootElement, args[2], Console.Out, null)) return 1;
+            var json = new JsonSerializerOptions(ScenarioLoader.JsonOptions) { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+            File.WriteAllText(Path.Combine(catalog, "opening-statistics-audit-2000.json"), updated.ToJsonString(json) + "\n");
+            File.WriteAllText(Path.Combine(catalog, regionalFile), people.ToJsonString(new(json) { WriteIndented = true }) + "\n");
+            return 0;
+        }
         if (hash != statistics.RootElement.GetProperty("scenarioSha256").GetString())
             throw new InvalidDataException("The statistical comparison must be regenerated for this opening scenario.");
         if (hash != regional.RootElement.GetProperty("scenarioSha256").GetString())
@@ -77,12 +94,12 @@ if (args is ["institution-coverage", var scenarioPath])
     }
 }
 
-if (args.Length != 3 || args[0] is not ("run" or "benchmark")
+if (args.Length != 3 || args[0] is not ("run" or "benchmark" or "audit")
     || !int.TryParse(args[2], CultureInfo.InvariantCulture, out var days) || days < 1)
 {
-    Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark] <scenario.json> <days>");
+    Console.Error.WriteLine("Usage: WorldSim.Cli [run|benchmark|audit] <scenario.json> <days>");
     Console.Error.WriteLine("       WorldSim.Cli institution-coverage <scenario.json>");
-    Console.Error.WriteLine("       WorldSim.Cli m3-coverage <scenario.json> <web/public> [flag-sheet.html]");
+    Console.Error.WriteLine("       WorldSim.Cli m3-coverage <scenario.json> <web/public> [flag-sheet.html|--refresh-comparisons]");
     return 2;
 }
 
@@ -94,6 +111,7 @@ if (days > DateOnly.MaxValue.DayNumber - scenario.Start.DayNumber)
 }
 
 var engine = new WorldEngine(scenario);
+if (args[0] == "audit") return SimulationAudit.Run(scenario, engine, days, Console.Out) ? 0 : 1;
 if (args[0] == "run")
 {
     Run(days, printEvents: true);

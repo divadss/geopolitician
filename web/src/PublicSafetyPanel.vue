@@ -54,7 +54,7 @@ function month(value: string) { return monthFormat.format(new Date(value + 'T00:
   <section class="safety" aria-label="Public safety and civic life">
     <h3>Public safety and civic life</h3>
     <p v-if="regional" class="comparison-note">Crime and justice totals cover {{ report.territory }}.</p>
-    <div class="tabs" aria-label="Public safety view">
+    <div class="tabs" role="group" aria-label="Public safety view">
       <button :aria-pressed="view === 'crime'" @click="view = 'crime'">Crime</button>
       <button :aria-pressed="view === 'justice'" @click="view = 'justice'">Police and courts</button>
       <button :aria-pressed="view === 'civic'" @click="view = 'civic'">Civic life</button>
@@ -141,6 +141,9 @@ function month(value: string) { return monthFormat.format(new Date(value + 'T00:
 </template>
 
 <style scoped>
+.tabs { display: flex; gap: 5px; flex-wrap: wrap; margin-block: 10px 14px; }
+.tabs button { flex: 1 0 auto; padding: 6px; font-size: 13px; }
+.tabs button[aria-pressed="true"] { color: var(--mint); background: #29423f; border-color: #588579; font-weight: 600; }
 .safety-period { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: 12px; }
 .safety-period select { min-height: 28px; }
 .safety meter { display: block; width: min(100%, 70px); height: 7px; margin-left: auto; accent-color: var(--mint); }

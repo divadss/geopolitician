@@ -21,6 +21,7 @@ internal static class BankingData
                 Math.Abs(balance.Assets - balance.LiabilitiesAndEquity) > 1e-10 * balance.Assets ||
                 !Share(item.ReferenceLoanRate) || !Share(item.OpeningPortfolioRate) || !Share(item.ReferenceDepositRate) ||
                 !Share(item.InvestmentCreditShare) || item.InvestmentCreditShare <= 0 ||
+                item.InterestBearingDepositShare is { } bearing && !Share(bearing) ||
                 !Share(item.MinimumCapitalRatio) || item.MinimumCapitalRatio <= 0 ||
                 !Share(item.MinimumLiquidityRatio) || item.MinimumLiquidityRatio <= 0 ||
                 !Share(item.MonthlyPrincipalShare) || !Share(item.MonthlyDefaultShare) || !Share(item.MonthlyWriteOffShare) ||
@@ -51,6 +52,11 @@ internal static class BankingData
                 if (!months.Add(sale.Month) || !Month(sale.Month) ||
                     !Share(sale.ShareOfOtherAssets) || sale.ShareOfOtherAssets <= 0 || !Share(sale.Discount))
                     throw new InvalidDataException($"Invalid banking asset sale schedule for {item.CountryId}.");
+
+            months.Clear();
+            foreach (var transfer in item.LoanTransfers ?? [])
+                if (!months.Add(transfer.Month) || !Month(transfer.Month) || !Nonnegative(transfer.CarryingAmount) || transfer.CarryingAmount <= 0)
+                    throw new InvalidDataException($"Invalid bank loan transfer schedule for {item.CountryId}.");
 
             months.Clear();
             foreach (var recapitalization in item.Recapitalizations ?? [])
