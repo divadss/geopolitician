@@ -1,0 +1,838 @@
+{
+  "schema_version": 1,
+  "task_id": "m5-demography-migration",
+  "batch_id": "usti-saxony-housing-and-residential-migration-pilot-2000",
+  "state": "ready",
+  "summary": "Historický pilot změn bydliště mezi Ústeckým krajem a Saskem. Doložené roční směry a statistiky bytů nesou populačně přerozdělené měsíční odhady a rozlišené kapacity tras.",
+  "sources": [
+    {
+      "id": "bamf-migrationsbericht-2005",
+      "publisher": "Bundesamt für Migration und Flüchtlinge, Statistisches Bundesamt, Bundesagentur für Arbeit",
+      "title": "Migrationsbericht 2005",
+      "url": "https://www.bamf.de/SharedDocs/Anlagen/DE/Forschung/Migrationsberichte/migrationsbericht-2005.pdf?__blob=publicationFile&v=12",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "cze-residence-act-326-1999",
+      "publisher": "Sbírka zákonů České republiky, přepis Sagit",
+      "title": "Zákon č. 326/1999 Sb., o pobytu cizinců na území České republiky",
+      "url": "https://www.sagit.cz/info/sb99326",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "czso-yearbook-2002",
+      "publisher": "Český statistický úřad, Krajská reprezentace Ostrava",
+      "title": "Statistická ročenka Moravskoslezského kraje 2002",
+      "url": "https://csu.gov.cz/docs/107508/7cbb9e59-da10-6832-11d8-fd97ab43a9d9/13-810102.pdf?version=1.0#page=265",
+      "accessed_on": "2026-12-11",
+      "edition": "Prosinec 2002, kód 13-8101-02, údaje k 30. 9. 2002"
+    },
+    {
+      "id": "destatis-mikrozensus-2002",
+      "publisher": "Statistisches Bundesamt",
+      "title": "Bestand und Struktur der Wohneinheiten, Wohnsituation der Haushalte, Fachserie 5 Heft 1, Mikrozensus-Zusatzerhebung 2002",
+      "url": "https://www.statistischebibliothek.de/mir/servlets/MCRFileNodeServlet/DEHeft_derivate_00061240/FS-5-MZ02-1.pdf#page=32",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "world-opening-regions",
+      "publisher": "World 2000",
+      "title": "Výchozí obyvatelstvo regionů v dobovém atlasu scénáře",
+      "url": "https://github.com/divadss/geopolitician/blob/d1d5bba5049cd2c774842789e27ee83e58645cc8/data/scenarios/00-world.json",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "usti-saxony-migration-saxony-dwellings",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "region",
+        "id": "DE-SN",
+        "source_label": "Sasko",
+        "mapping": "exact"
+      },
+      "metric": "housing.stock.residential-dwellings",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-04-01",
+        "end": "2002-04-01",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 2330000,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "destatis-mikrozensus-2002",
+          "locator": "Tabulka 1, tištěná s. 28 / PDF s. 32, řádek Sachsen, sloupce Wohngebäuden bez ubytoven a z nich leerstehend. Hodnoty jsou v tisících."
+        }
+      ],
+      "notes": "Bytové jednotky v obytných budovách mimo ubytovny. Výběrový Mikrozensus, publikováno zaokrouhleně na tisíce."
+    },
+    {
+      "id": "usti-saxony-migration-saxony-vacant",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "region",
+        "id": "DE-SN",
+        "source_label": "Sasko",
+        "mapping": "exact"
+      },
+      "metric": "housing.stock.vacant-residential-dwellings",
+      "period": {
+        "kind": "as-of",
+        "start": "2002-04-01",
+        "end": "2002-04-01",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": 409000,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "destatis-mikrozensus-2002",
+          "locator": "Tabulka 1, tištěná s. 28 / PDF s. 32, řádek Sachsen, sloupce Wohngebäuden bez ubytoven a z nich leerstehend. Hodnoty jsou v tisících."
+        }
+      ],
+      "notes": "Neobsazené jednotky jen v obytných budovách. Širší výkaz včetně ostatních prostor uvádí 415 tisíc a do odhadu nevstupuje."
+    },
+    {
+      "id": "usti-saxony-migration-usti-nonpermanent",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "housing.census.dwellings-without-permanent-occupancy",
+      "period": {
+        "kind": "as-of",
+        "start": "2001-03-01",
+        "end": "2001-03-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 36563,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Ústecký, 5. sloupec s údaji. Metodika s. 256–257."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Ústecký, 6. sloupec s údaji. Metodika s. 256–257."
+        }
+      ],
+      "notes": "Celkový bytový fond minus trvale obydlené byty. Obsahuje i byty pro příležitostné užívání."
+    },
+    {
+      "id": "usti-saxony-migration-cze-housing-reserve",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "housing.migration.planning-available-stock",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 3656,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Ústecký, 5. sloupec s údaji. Metodika s. 256–257."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Ústecký, 6. sloupec s údaji. Metodika s. 256–257."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena německá směrová evidence, regionální statistika bydlení, územní demografie a dobový rámec pobytu. Přímá měření regionálního toku a dostupných bytů ke dni startu chybí.",
+        "method": "České sčítání 2001 dává blízký výchozí ukazatel neobsazenosti. Zvolena desetina vykázaných jednotek. Rozpětí je 5–20 % vykázaného stavu.",
+        "assumptions": [
+          "Rozpětí zohledňuje příležitostné užívání, kvalitu, dostupnost a časový posun sčítání."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1828,
+          "upper": 7313
+        }
+      },
+      "notes": "Modelová rezerva k otevření scénáře. Počet skutečně nabízených volných bytů se ze souboru nedá přímo určit."
+    },
+    {
+      "id": "usti-saxony-migration-cze-housing-capacity",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "housing.migration.pilot-population-capacity",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 814185,
+      "unit": "resident",
+      "citations": [
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Ústecký, 5. sloupec s údaji. Metodika s. 256–257."
+        },
+        {
+          "source_id": "czso-yearbook-2002",
+          "locator": "ČSÚ, tabulka 12-7, s. 265, dokončení tabulky, řádek Ústecký, 6. sloupec s údaji. Metodika s. 256–257."
+        },
+        {
+          "source_id": "world-opening-regions",
+          "locator": "countries[CZE].regions[CZ-42] a countries[DEU].regions[DE-SN], výchozí populace a jmenovatele součtu regionů."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena německá směrová evidence, regionální statistika bydlení, územní demografie a dobový rámec pobytu. Přímá měření regionálního toku a dostupných bytů ke dni startu chybí.",
+        "method": "Výchozí obyvatelstvo 810529 plus plánovací rezerva 3656 bytů. Do simulace se za jeden byt přičítá jedno nové místo.",
+        "assumptions": [
+          "Jeden obyvatel na disponibilní jednotku je konzervativní převod pro malý pilot."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 812357,
+          "upper": 817842
+        }
+      },
+      "notes": "Herní bytová kapacita je strop v počtu obyvatel a platí pro celou modelovanou oblast."
+    },
+    {
+      "id": "usti-saxony-migration-deu-housing-reserve",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "region",
+        "id": "DE-SN",
+        "source_label": "Sasko",
+        "mapping": "exact"
+      },
+      "metric": "housing.migration.planning-available-stock",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 40900,
+      "unit": "dwelling",
+      "citations": [
+        {
+          "source_id": "destatis-mikrozensus-2002",
+          "locator": "Tabulka 1, tištěná s. 28 / PDF s. 32, řádek Sachsen, sloupce Wohngebäuden bez ubytoven a z nich leerstehend. Hodnoty jsou v tisících."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena německá směrová evidence, regionální statistika bydlení, územní demografie a dobový rámec pobytu. Přímá měření regionálního toku a dostupných bytů ke dni startu chybí.",
+        "method": "Německý Mikrozensus 2002 dává blízký výchozí ukazatel neobsazenosti. Zvolena desetina vykázaných jednotek. Rozpětí je 5–20 % vykázaného stavu s desetiprocentní časovou rezervou.",
+        "assumptions": [
+          "Rozpětí zohledňuje příležitostné užívání, kvalitu, dostupnost a časový posun sčítání."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 18405,
+          "upper": 89980
+        }
+      },
+      "notes": "Modelová rezerva k otevření scénáře. Počet skutečně nabízených volných bytů se ze souboru nedá přímo určit."
+    },
+    {
+      "id": "usti-saxony-migration-deu-housing-capacity",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "region",
+        "id": "DE-SN",
+        "source_label": "Sasko",
+        "mapping": "exact"
+      },
+      "metric": "housing.migration.pilot-population-capacity",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 4503193,
+      "unit": "resident",
+      "citations": [
+        {
+          "source_id": "destatis-mikrozensus-2002",
+          "locator": "Tabulka 1, tištěná s. 28 / PDF s. 32, řádek Sachsen, sloupce Wohngebäuden bez ubytoven a z nich leerstehend. Hodnoty jsou v tisících."
+        },
+        {
+          "source_id": "world-opening-regions",
+          "locator": "countries[CZE].regions[CZ-42] a countries[DEU].regions[DE-SN], výchozí populace a jmenovatele součtu regionů."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena německá směrová evidence, regionální statistika bydlení, územní demografie a dobový rámec pobytu. Přímá měření regionálního toku a dostupných bytů ke dni startu chybí.",
+        "method": "Výchozí obyvatelstvo 4462293 plus plánovací rezerva 40900 bytů. Do simulace se za jeden byt přičítá jedno nové místo.",
+        "assumptions": [
+          "Jeden obyvatel na disponibilní jednotku je konzervativní převod pro malý pilot."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 4480698,
+          "upper": 4552273
+        }
+      },
+      "notes": "Herní bytová kapacita je strop v počtu obyvatel a platí pro celou modelovanou oblast."
+    },
+    {
+      "id": "usti-saxony-migration-cze-country-annual",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "route",
+        "id": "CZE-DEU-migration",
+        "source_label": "Česko → Německo",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.inflow-czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12252,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep. Rok 2000."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "usti-saxony-migration-cze-pilot-annual",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "route",
+        "id": "CZ-42-DE-SN-migration",
+        "source_label": "Ústecký kraj → Sasko",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.pilot-annual-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 156,
+      "unit": "resident_per_year",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep. Rok 2000."
+        },
+        {
+          "source_id": "world-opening-regions",
+          "locator": "countries[CZE].regions[CZ-42] a countries[DEU].regions[DE-SN], výchozí populace a jmenovatele součtu regionů."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena německá směrová evidence, regionální statistika bydlení, územní demografie a dobový rámec pobytu. Přímá měření regionálního toku a dostupných bytů ke dni startu chybí.",
+        "method": "Z celostátního toku 12252 se vyčlení společný podíl podle výchozího obyvatelstva 0.004290. Součin populačních podílů je pro tuto sousední dvojici zvýšen faktorem tři a znovu normalizován k celostátnímu toku.",
+        "assumptions": [
+          "Faktory jedna až šest zachycují širokou citlivost na koncentraci migrace podél společné hranice. Přímá směrová pozorování po regionech chybí."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 53,
+          "upper": 309
+        }
+      },
+      "notes": "Hrubý odhad celkového počtu stěhování pro konkrétní směr koridoru."
+    },
+    {
+      "id": "usti-saxony-migration-cze-pilot-base-demand",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "route",
+        "id": "CZ-42-DE-SN-migration",
+        "source_label": "Ústecký kraj → Sasko",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.pilot-base-monthly-demand",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 13,
+      "unit": "resident_per_month",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep. Rok 2000."
+        },
+        {
+          "source_id": "world-opening-regions",
+          "locator": "countries[CZE].regions[CZ-42] a countries[DEU].regions[DE-SN], výchozí populace a jmenovatele součtu regionů."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena německá směrová evidence, regionální statistika bydlení, územní demografie a dobový rámec pobytu. Přímá měření regionálního toku a dostupných bytů ke dni startu chybí.",
+        "method": "Střed odhadu ročního toku se vydělí dvanácti a zaokrouhlí na celé osoby.",
+        "assumptions": [
+          "Výchozí pilot používá úhrnný průměr bez kalibrované sezónnosti."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 4,
+          "upper": 26
+        }
+      },
+      "notes": "Základní měsíční poptávka může existovat oběma směry. Spádovost zvyšuje poptávku v rámci volné kapacity koridoru."
+    },
+    {
+      "id": "usti-saxony-migration-cze-pilot-capacity",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "route",
+        "id": "CZ-42-DE-SN-migration",
+        "source_label": "Ústecký kraj → Sasko",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.pilot-monthly-capacity",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 26,
+      "unit": "resident_per_month",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep. Rok 2000."
+        },
+        {
+          "source_id": "world-opening-regions",
+          "locator": "countries[CZE].regions[CZ-42] a countries[DEU].regions[DE-SN], výchozí populace a jmenovatele součtu regionů."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena německá směrová evidence, regionální statistika bydlení, územní demografie a dobový rámec pobytu. Přímá měření regionálního toku a dostupných bytů ke dni startu chybí.",
+        "method": "Horní hranice odhadu toku s vyšší koncentrací v příhraničí slouží jako kapacitní strop. Citlivost odpovídá rozšíření řádového limitu kolem střední hodnoty.",
+        "assumptions": [
+          "Strop vyjadřuje volnou rezervu při vyšší poptávce a nemá povahu právního omezení přijímání."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 13,
+          "upper": 36
+        }
+      },
+      "notes": "Maximální počet modelovaných přesunů po trase za měsíc. Jde o kalibrační kapacitu pro malý regionální pilot."
+    },
+    {
+      "id": "usti-saxony-migration-cze-pilot-departure-share",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "region",
+        "id": "CZ-42",
+        "source_label": "Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.pilot-maximum-departure-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 3.3e-05,
+      "unit": "resident_share_per_month",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 16, str. 111, Zuzüge, země původního bydliště Tschechische Rep. Rok 2000."
+        },
+        {
+          "source_id": "world-opening-regions",
+          "locator": "countries[CZE].regions[CZ-42] a countries[DEU].regions[DE-SN], výchozí populace a jmenovatele součtu regionů."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena německá směrová evidence, regionální statistika bydlení, územní demografie a dobový rámec pobytu. Přímá měření regionálního toku a dostupných bytů ke dni startu chybí.",
+        "method": "Kapacita odchozí trasy dělená výchozím počtem obyvatel a zaokrouhlená nahoru na miliontinu.",
+        "assumptions": [
+          "Rezerva brání tomu, aby zaokrouhlení výchozí populace dodatečně snížilo kapacitu odchozí trasy."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1.604e-05,
+          "upper": 4.542e-05
+        }
+      },
+      "notes": "Výchozí omezení odchodů je regionální a zahrnuje jen účast v tomto pilotu."
+    },
+    {
+      "id": "usti-saxony-migration-deu-country-annual",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "route",
+        "id": "DEU-CZE-migration",
+        "source_label": "Německo → Česko",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.outflow-czech-residence",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9368,
+      "unit": "registered_move",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep. Rok 2000."
+        }
+      ],
+      "notes": "Registrovaná změna bydliště podle německého výkazu. Země bydliště a občanství jsou vedeny samostatně."
+    },
+    {
+      "id": "usti-saxony-migration-deu-pilot-annual",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "route",
+        "id": "DE-SN-CZ-42-migration",
+        "source_label": "Sasko → Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.pilot-annual-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 120,
+      "unit": "resident_per_year",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep. Rok 2000."
+        },
+        {
+          "source_id": "world-opening-regions",
+          "locator": "countries[CZE].regions[CZ-42] a countries[DEU].regions[DE-SN], výchozí populace a jmenovatele součtu regionů."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena německá směrová evidence, regionální statistika bydlení, územní demografie a dobový rámec pobytu. Přímá měření regionálního toku a dostupných bytů ke dni startu chybí.",
+        "method": "Z celostátního toku 9368 se vyčlení společný podíl podle výchozího obyvatelstva 0.004290. Součin populačních podílů je pro tuto sousední dvojici zvýšen faktorem tři a znovu normalizován k celostátnímu toku.",
+        "assumptions": [
+          "Faktory jedna až šest zachycují širokou citlivost na koncentraci migrace podél společné hranice. Přímá směrová pozorování po regionech chybí."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 40,
+          "upper": 236
+        }
+      },
+      "notes": "Hrubý odhad celkového počtu stěhování pro konkrétní směr koridoru."
+    },
+    {
+      "id": "usti-saxony-migration-deu-pilot-base-demand",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "route",
+        "id": "DE-SN-CZ-42-migration",
+        "source_label": "Sasko → Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.pilot-base-monthly-demand",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 10,
+      "unit": "resident_per_month",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep. Rok 2000."
+        },
+        {
+          "source_id": "world-opening-regions",
+          "locator": "countries[CZE].regions[CZ-42] a countries[DEU].regions[DE-SN], výchozí populace a jmenovatele součtu regionů."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena německá směrová evidence, regionální statistika bydlení, územní demografie a dobový rámec pobytu. Přímá měření regionálního toku a dostupných bytů ke dni startu chybí.",
+        "method": "Střed odhadu ročního toku se vydělí dvanácti a zaokrouhlí na celé osoby.",
+        "assumptions": [
+          "Výchozí pilot používá úhrnný průměr bez kalibrované sezónnosti."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 3,
+          "upper": 20
+        }
+      },
+      "notes": "Základní měsíční poptávka může existovat oběma směry. Spádovost zvyšuje poptávku v rámci volné kapacity koridoru."
+    },
+    {
+      "id": "usti-saxony-migration-deu-pilot-capacity",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "route",
+        "id": "DE-SN-CZ-42-migration",
+        "source_label": "Sasko → Ústecký kraj",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.pilot-monthly-capacity",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 20,
+      "unit": "resident_per_month",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep. Rok 2000."
+        },
+        {
+          "source_id": "world-opening-regions",
+          "locator": "countries[CZE].regions[CZ-42] a countries[DEU].regions[DE-SN], výchozí populace a jmenovatele součtu regionů."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena německá směrová evidence, regionální statistika bydlení, územní demografie a dobový rámec pobytu. Přímá měření regionálního toku a dostupných bytů ke dni startu chybí.",
+        "method": "Horní hranice odhadu toku s vyšší koncentrací v příhraničí slouží jako kapacitní strop. Citlivost odpovídá rozšíření řádového limitu kolem střední hodnoty.",
+        "assumptions": [
+          "Strop vyjadřuje volnou rezervu při vyšší poptávce a nemá povahu právního omezení přijímání."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 10,
+          "upper": 27
+        }
+      },
+      "notes": "Maximální počet modelovaných přesunů po trase za měsíc. Jde o kalibrační kapacitu pro malý regionální pilot."
+    },
+    {
+      "id": "usti-saxony-migration-deu-pilot-departure-share",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "region",
+        "id": "DE-SN",
+        "source_label": "Sasko",
+        "mapping": "exact"
+      },
+      "metric": "demography.residential-moves.pilot-maximum-departure-share",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 5e-06,
+      "unit": "resident_share_per_month",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 17, str. 115, Fortzüge, země cílového bydliště Tschechische Rep. Rok 2000."
+        },
+        {
+          "source_id": "world-opening-regions",
+          "locator": "countries[CZE].regions[CZ-42] a countries[DEU].regions[DE-SN], výchozí populace a jmenovatele součtu regionů."
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena německá směrová evidence, regionální statistika bydlení, územní demografie a dobový rámec pobytu. Přímá měření regionálního toku a dostupných bytů ke dni startu chybí.",
+        "method": "Kapacita odchozí trasy dělená výchozím počtem obyvatel a zaokrouhlená nahoru na miliontinu.",
+        "assumptions": [
+          "Rezerva brání tomu, aby zaokrouhlení výchozí populace dodatečně snížilo kapacitu odchozí trasy."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 2.24e-06,
+          "upper": 7.05e-06
+        }
+      },
+      "notes": "Výchozí omezení odchodů je regionální a zahrnuje jen účast v tomto pilotu."
+    },
+    {
+      "id": "usti-saxony-migration-cze-residence-rule",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "demography.foreign-residence.long-stay-framework",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Při dlouhodobém pobytu přicházelo podle účelu v úvahu vízum k pobytu nad 90 dnů podle § 30 a další pobytové režimy zákona.",
+      "citations": [
+        {
+          "source_id": "cze-residence-act-326-1999",
+          "locator": "§ 30, vízum nad 90 dnů, a § 190, účinnost od 1. 1. 2000."
+        }
+      ],
+      "notes": "Ustanovení platné od začátku scénáře. Počet vydaných víz a pobytů není odvozen z evidence stěhování."
+    },
+    {
+      "id": "usti-saxony-migration-deu-residence-rule",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Německo",
+        "mapping": "exact"
+      },
+      "metric": "demography.foreign-residence.long-stay-framework",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Na konci roku 2000 platil Ausländergesetz s různými typy pobytových oprávnění. Připojení rodinných příslušníků upravovaly § 17 až 23.",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Oddíl 2.2, s. 34, poznámka 15 a s. 105–106, režimy do konce roku 2004."
+        }
+      ],
+      "notes": "Pobytové tituly jsou jiné statistické počty než každoroční změny bydliště."
+    },
+    {
+      "id": "usti-saxony-migration-cze-legal-quota",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Czechia",
+        "mapping": "exact"
+      },
+      "metric": "demography.foreign-residence.comparable-monthly-legal-admission-limit",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "cze-residence-act-326-1999",
+          "locator": "§ 30, vízum nad 90 dnů, a § 190, účinnost od 1. 1. 2000."
+        }
+      ],
+      "notes": "Použité zákonné přehledy vymezují účely a podmínky pobytu. Srovnatelný společný měsíční počet pro příhraniční trasu z nich nelze určit."
+    },
+    {
+      "id": "usti-saxony-migration-deu-legal-quota",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Germany",
+        "mapping": "exact"
+      },
+      "metric": "demography.foreign-residence.comparable-monthly-legal-admission-limit",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "unresolved",
+      "value": null,
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Oddíl 2.2, s. 34 a oddíl 5, s. 105–106, pobytové režimy do 2004."
+        }
+      ],
+      "notes": "Použité zákonné přehledy vymezují účely a podmínky pobytu. Srovnatelný společný měsíční počet pro příhraniční trasu z nich nelze určit."
+    },
+    {
+      "id": "usti-saxony-migration-commuter-permits",
+      "record_set": "usti-saxony-migration",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Deutschland",
+        "mapping": "exact"
+      },
+      "metric": "demography.german-register.commuter-permits-first-time-czech",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1675,
+      "unit": "permit",
+      "citations": [
+        {
+          "source_id": "bamf-migrationsbericht-2005",
+          "locator": "Tab. 41, str. 155, Česká republika, řádek pod davon: erstmalig beschäftigt. Rok 2000."
+        }
+      ],
+      "notes": "První pracovní povolení k přeshraniční práci v Německu se zachováním českého bydliště. Řada se do stěhování nepřičítá."
+    }
+  ],
+  "open_questions": [
+    "Dohledat správní záznamy, které přímo propojují český kraj a německou spolkovou zemi v letech 1999–2001.",
+    "Dohledat použitelnou část neobsazených bytů po důvodu neobsazenosti přímo k začátku scénáře.",
+    "Doplnit české zrcadlové počty podle předchozího bydliště a dobové změny povolovacích režimů v čase."
+  ]
+}

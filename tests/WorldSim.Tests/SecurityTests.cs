@@ -402,6 +402,31 @@ public sealed class SecurityTests
     }
 
     [Fact]
+    public void MigrationBaseDemandAllowsTwoWayMovesWithinRouteAndAdmissionLimits()
+    {
+        var scenario = StrategicFixture();
+        var policy = scenario.Migration!;
+        var configured = policy with
+        {
+            Routes =
+            [
+                policy.Routes[0] with { MonthlyCapacity = 22, BaseMonthlyDemand = 22 },
+                new("west-bay-north-coast", "VES-01", "ARV-01", 31, BaseMonthlyDemand: 11)
+            ],
+            EntryRules = [new("VES", scenario.Start, null, 10)]
+        };
+
+        var world = Advance(new WorldEngine(scenario with { Migration = configured }), scenario.Start.AddMonths(1));
+        var flows = world.Migration!.Flows;
+        var outbound = flows.Single(flow => flow.FromCountryId == "ARV");
+        var inbound = flows.Single(flow => flow.FromCountryId == "VES");
+        Assert.Equal(22, outbound.Requested);
+        Assert.Equal(10, outbound.Moved);
+        Assert.Equal(11, inbound.Requested);
+        Assert.Equal(11, inbound.Moved);
+    }
+
+    [Fact]
     public void HistoricalBirthAndDeathEstimatesCoverTheAtlasAndSettleAgainstCurrentPopulation()
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));

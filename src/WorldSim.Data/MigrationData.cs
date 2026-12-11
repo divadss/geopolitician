@@ -20,6 +20,7 @@ internal static class MigrationData
         foreach (var item in migration.Routes)
             if (string.IsNullOrWhiteSpace(item.Id) || !ids.Add(item.Id) || !policies.Contains(item.FromRegionId) ||
                 !policies.Contains(item.ToRegionId) || item.FromRegionId == item.ToRegionId || item.MonthlyCapacity <= 0 ||
+                item.BaseMonthlyDemand < 0 || item.BaseMonthlyDemand > item.MonthlyCapacity ||
                 !pairs.Add((item.FromRegionId, item.ToRegionId)))
                 throw new InvalidDataException($"Invalid migration route {item.Id}.");
 

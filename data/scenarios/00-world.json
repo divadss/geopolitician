@@ -9,6 +9,16 @@
   "historicalCatalog": "world-2000-profile.json",
   "electionCatalog": "competitive-calendars.json",
   "seasonalHouseholdEnergy": true,
+  "migration": {
+    "regions": [
+      { "regionId": "CZ-42", "housingCapacity": 814185, "monthlyDepartureShare": 0.000033 },
+      { "regionId": "DE-SN", "housingCapacity": 4503193, "monthlyDepartureShare": 0.000005 }
+    ],
+    "routes": [
+      { "id": "usti-to-saxony", "fromRegionId": "CZ-42", "toRegionId": "DE-SN", "monthlyCapacity": 26, "baseMonthlyDemand": 13 },
+      { "id": "saxony-to-usti", "fromRegionId": "DE-SN", "toRegionId": "CZ-42", "monthlyCapacity": 20, "baseMonthlyDemand": 10 }
+    ]
+  },
   "harvestWeather": {
     "seed": 2000,
     "areas": [

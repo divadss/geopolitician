@@ -36,7 +36,8 @@ internal sealed class MigrationMarket(Scenario scenario, MigrationDefinition def
             var pay = (target.PurchasingPower - origin.PurchasingPower) / Math.Max(100, Math.Max(target.PurchasingPower, origin.PurchasingPower));
             var safety = exposure.GetValueOrDefault(origin.Id) - exposure.GetValueOrDefault(target.Id);
             var attractiveness = Math.Clamp(target.Employment - origin.Employment + pay * 0.25 + safety, 0, 1);
-            var requested = (int)Math.Floor(route.MonthlyCapacity * attractiveness);
+            var remainingCapacity = route.MonthlyCapacity - route.BaseMonthlyDemand;
+            var requested = route.BaseMonthlyDemand + (int)Math.Floor(remainingCapacity * attractiveness);
             return new Offer(route, Owner(origin.Id), Owner(target.Id), requested, requested);
         }).ToArray();
 

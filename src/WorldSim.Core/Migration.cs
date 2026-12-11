@@ -7,7 +7,8 @@ public sealed record MigrationDefinition(ImmutableArray<MigrationRegion> Regions
 
 public sealed record MigrationRegion(string RegionId, long HousingCapacity, double MonthlyDepartureShare);
 
-public sealed record MigrationRoute(string Id, string FromRegionId, string ToRegionId, int MonthlyCapacity);
+public sealed record MigrationRoute(string Id, string FromRegionId, string ToRegionId, int MonthlyCapacity,
+    int BaseMonthlyDemand = 0);
 
 public sealed record MigrationEntryRule(string CountryId, DateOnly From, DateOnly? Until, int MonthlyAdmissions);
 
