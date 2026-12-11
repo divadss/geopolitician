@@ -14,6 +14,7 @@ const crewSource = ref<CrewSource>('Infantry')
 const pending = ref(false)
 const message = ref('')
 const procurement = computed(() => props.army.procurement)
+const localOrders = computed(() => procurement.value.orders.filter(({ order }) => order.regionId === props.army.regionId))
 const selected = computed(() => procurement.value.offers.find(offer => offer.type === type.value))
 const unitPrice = computed(() => (selected.value?.basePrice ?? 0) * (0.5 + techPower.value / 100))
 const totalPrice = computed(() => unitPrice.value * quantity.value)
@@ -54,7 +55,7 @@ async function order() {
 
 <template>
   <section
-    v-if="(canControl && procurement.canOrder && procurement.offers.length) || procurement.orders.length"
+    v-if="(canControl && procurement.canOrder && procurement.offers.length) || localOrders.length"
     class="equipment-procurement" aria-label="Equipment procurement"
   >
     <h3>Equipment procurement</h3>
@@ -85,11 +86,9 @@ async function order() {
       <button type="submit" :disabled="!valid || pending">Order equipment</button>
       <p v-if="message" role="status">{{ message }}</p>
     </form>
-    <p v-if="procurement.lastSpending > 0">Equipment spending last month · {{ money(procurement.lastSpending) }}</p>
-    <ul v-if="procurement.orders.length" aria-label="Equipment orders">
-      <li v-for="{ order: entry, region } in procurement.orders" :key="entry.id">
-        {{ number.format(entry.quantity) }} × {{ equipmentTypeNames[entry.type] }} · {{ entry.techPower }} / 100
-        · {{ region }} · {{ entry.status }}
+    <ul v-if="localOrders.length" aria-label="Equipment orders">
+      <li v-for="{ order: entry } in localOrders" :key="entry.id">
+        {{ number.format(entry.quantity) }} × {{ equipmentTypeNames[entry.type] }} · {{ entry.techPower }} / 100 · {{ entry.status }}
         <template v-if="entry.settledOn"> · {{ entry.settledOn }}</template>
         <template v-if="entry.reason"> · {{ entry.reason }}</template>
       </li>

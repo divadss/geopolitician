@@ -3,7 +3,8 @@ import { computed } from 'vue'
 import type { TerritoryProfile } from './api'
 import { flagAsset } from './map-assets'
 
-const props = defineProps<{ profile: TerritoryProfile; regional: boolean }>()
+const props = defineProps<{ profile: TerritoryProfile; regional: boolean; section: 'place' | 'currency' | 'diplomacy' }>()
+const labels = { place: 'Territory profile', currency: 'Currency and monetary policy', diplomacy: 'International status' }
 const numbers = new Intl.NumberFormat('en', { maximumFractionDigits: 1 })
 const exchange = new Intl.NumberFormat('en', { maximumSignificantDigits: 5 })
 const percentages = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 })
@@ -14,52 +15,61 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
 </script>
 
 <template>
-  <section aria-label="Territory profile">
-    <dl v-if="profile.identity.administration || profile.identity.status !== 'Sovereign government'">
-      <div><dt>Territorial status</dt><dd>{{ profile.identity.status }}</dd></div>
-      <div v-if="profile.identity.administration"><dt>Administration</dt><dd>{{ profile.identity.administration }}</dd></div>
-    </dl>
+  <section :aria-label="labels[section]">
+    <template v-if="section === 'place'">
+      <dl v-if="profile.identity.administration || profile.identity.status !== 'Sovereign government'">
+        <div><dt>Territorial status</dt><dd>{{ profile.identity.status }}</dd></div>
+        <div v-if="profile.identity.administration"><dt>Administration</dt><dd>{{ profile.identity.administration }}</dd></div>
+      </dl>
 
-    <section v-if="profile.openingAdministration" aria-label="Opening civil administration">
-      <h3>Civil administration on {{ profile.openingAdministration.opening }}</h3>
-      <template v-for="item in profile.openingAdministration.cases" :key="item.id">
-        <h4>{{ item.title }}</h4>
-        <p>{{ item.geographicScope }}</p>
+      <section v-if="profile.openingAdministration" aria-label="Opening civil administration">
+        <h3>Civil administration on {{ profile.openingAdministration.opening }}</h3>
+        <template v-for="item in profile.openingAdministration.cases" :key="item.id">
+          <h4>{{ item.title }}</h4>
+          <p>{{ item.geographicScope }}</p>
+          <dl>
+            <div v-for="evidence in item.evidence" :key="evidence.title">
+              <dt>{{ evidence.title }}</dt>
+              <dd><time v-if="evidence.on" :datetime="evidence.on">{{ evidence.on }} · </time>{{ evidence.detail }}</dd>
+              <dd><a :href="evidence.sourceUrl" target="_blank" rel="noopener noreferrer">{{ evidence.source }} · {{ evidence.locator }}</a></dd>
+            </div>
+          </dl>
+        </template>
+      </section>
+
+      <template v-if="profile.terrain">
+        <h3>Terrain and access</h3>
         <dl>
-          <div v-for="evidence in item.evidence" :key="evidence.title">
-            <dt>{{ evidence.title }}</dt>
-            <dd><time v-if="evidence.on" :datetime="evidence.on">{{ evidence.on }} · </time>{{ evidence.detail }}</dd>
-            <dd><a :href="evidence.sourceUrl" target="_blank" rel="noopener noreferrer">{{ evidence.source }} · {{ evidence.locator }}</a></dd>
-          </div>
+          <div><dt>Mean elevation</dt><dd>{{ numbers.format(profile.terrain.meanElevation) }} m</dd></div>
+          <div><dt>Land above 1,000 m</dt><dd>{{ percentages.format(profile.terrain.highlandShare) }}</dd></div>
+          <div><dt>Rugged terrain</dt><dd>{{ percentages.format(profile.terrain.ruggedShare) }}</dd></div>
+          <div><dt>Transport access</dt><dd>{{ percentages.format(profile.terrain.transportAccess) }}</dd></div>
+          <div><dt>Surface freight capacity</dt><dd>{{ percentages.format(profile.terrain.surfaceCapacity) }}</dd></div>
+        </dl>
+        <details v-if="climate.length">
+          <summary>Climate zones</summary>
+          <dl>
+            <div v-for="[name, share] in climate" :key="name"><dt>{{ name }}</dt><dd>{{ percentages.format(share) }}</dd></div>
+          </dl>
+        </details>
+        <details v-if="landCover.length">
+          <summary>Land cover</summary>
+          <dl>
+            <div v-for="[name, share] in landCover" :key="name"><dt>{{ name }}</dt><dd>{{ percentages.format(share) }}</dd></div>
+          </dl>
+        </details>
+      </template>
+
+      <template v-if="!regional && religions.length">
+        <h3>Religion</h3>
+        <dl>
+          <div v-for="[name, share] in religions" :key="name"><dt>{{ name }}</dt><dd>{{ percentages.format(share) }}</dd></div>
         </dl>
       </template>
-    </section>
-
-    <template v-if="profile.terrain">
-      <h3>Terrain and access</h3>
-      <dl>
-        <div><dt>Mean elevation</dt><dd>{{ numbers.format(profile.terrain.meanElevation) }} m</dd></div>
-        <div><dt>Land above 1,000 m</dt><dd>{{ percentages.format(profile.terrain.highlandShare) }}</dd></div>
-        <div><dt>Rugged terrain</dt><dd>{{ percentages.format(profile.terrain.ruggedShare) }}</dd></div>
-        <div><dt>Transport access</dt><dd>{{ percentages.format(profile.terrain.transportAccess) }}</dd></div>
-        <div><dt>Surface freight capacity</dt><dd>{{ percentages.format(profile.terrain.surfaceCapacity) }}</dd></div>
-      </dl>
-      <details v-if="climate.length">
-        <summary>Climate zones</summary>
-        <dl>
-          <div v-for="[name, share] in climate" :key="name"><dt>{{ name }}</dt><dd>{{ percentages.format(share) }}</dd></div>
-        </dl>
-      </details>
-      <details v-if="landCover.length">
-        <summary>Land cover</summary>
-        <dl>
-          <div v-for="[name, share] in landCover" :key="name"><dt>{{ name }}</dt><dd>{{ percentages.format(share) }}</dd></div>
-        </dl>
-      </details>
     </template>
 
-    <template v-if="profile.currency">
-      <h3>Currency</h3>
+    <template v-else-if="section === 'currency' && profile.currency">
+      <h3>Currency and monetary policy</h3>
       <dl>
         <div><dt>Currency</dt><dd>{{ profile.currency.activeName }}</dd></div>
         <div>
@@ -90,13 +100,8 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
       </details>
     </template>
 
-    <template v-if="!regional && profile.nuclearPolicy">
-      <h3>Religion</h3>
-      <dl v-if="religions.length">
-        <div v-for="[name, share] in religions" :key="name"><dt>{{ name }}</dt><dd>{{ percentages.format(share) }}</dd></div>
-      </dl>
-      <p v-else>Opening composition unavailable.</p>
-      <h3>International organizations</h3>
+    <template v-else-if="section === 'diplomacy' && !regional">
+      <h3 v-if="profile.organizations?.length">International organizations</h3>
       <ul v-if="profile.organizations?.length" class="profile-list">
         <li v-for="organization in profile.organizations" :key="organization.id">
           <div v-if="organization.flag" class="flag" aria-hidden="true">
@@ -112,9 +117,8 @@ const climate = computed(() => Object.entries(props.profile.terrain?.climate ?? 
           </details>
         </li>
       </ul>
-      <p v-else>No membership in the organizations tracked here.</p>
-      <h3>Nuclear policy</h3>
-      <dl>
+      <h3 v-if="profile.nuclearPolicy">Nuclear policy and treaties</h3>
+      <dl v-if="profile.nuclearPolicy">
         <div><dt>Public status</dt><dd>{{ profile.nuclearPolicy.publicStatus }}</dd></div>
         <div><dt>Non-Proliferation Treaty</dt><dd>{{ profile.nuclearPolicy.nptStatus }}</dd></div>
         <div v-if="profile.nuclearPolicy.ctbtStatus"><dt>Comprehensive Nuclear-Test-Ban Treaty</dt><dd>{{ profile.nuclearPolicy.ctbtStatus }}</dd></div>

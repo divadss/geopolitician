@@ -91,6 +91,7 @@ internal sealed record AuthorityFacilityView(string Currency, double UnitsPerDol
 
 internal sealed record MigrationView(DateOnly Month, long Arrivals, long Departures, double NetPerThousand);
 internal sealed record MigrationRouteView(string Id, string From, string To, int Requested, int Moved, string? CauseId);
+internal sealed record DisplacementRouteView(string Id, string From, string To, int Away, long Displaced, long Returned);
 
 internal sealed record AccountingTerritoryView(long Population, double NominalOutput, double FoodStock);
 internal sealed record TechnologyView(SectorTechnology InUse, SectorTechnology Knowledge, SectorTechnology Frontier,
@@ -145,7 +146,8 @@ internal sealed record WorldView(
     IReadOnlyList<HealthcareRouteView> HealthcareRoutes, CivilTransportView? CivilTransport, IReadOnlyList<CivicMarkerView> CivicMarkers,
     IReadOnlyList<BattleMarkerView> BattleMarkers, IReadOnlyList<MilitaryMarkerView> MilitaryMarkers,
     IReadOnlyList<RegionalAdministration> Administration, IReadOnlyList<RegionalOccupation> Occupations,
-    IReadOnlyList<NuclearReserveView> NuclearReserves, IReadOnlyList<MigrationRouteView> MigrationRoutes);
+    IReadOnlyList<NuclearReserveView> NuclearReserves, IReadOnlyList<MigrationRouteView> MigrationRoutes,
+    object? PopulationBalance, IReadOnlyList<DisplacementRouteView> DisplacementRoutes);
 
 internal static class WorldViews
 {
@@ -314,6 +316,7 @@ internal static class WorldViews
         var migrationIn = crossBorder.ToLookup(item => item.ToCountryId, StringComparer.Ordinal);
         var migrationOut = crossBorder.ToLookup(item => item.FromCountryId, StringComparer.Ordinal);
         var stateIndex = 0;
+        CountryDefinition? inspectedCountry = null;
         var countries = new List<CountryView>(scenario.Countries.Length);
         for (var index = 0; index < scenario.Countries.Length; index++)
         {
@@ -324,6 +327,7 @@ internal static class WorldViews
             var currency = currencies[definition.CurrencyId];
             var referenceExchangeRate = referenceRates[definition.CurrencyId];
             var selected = territoryId is not null && (definition.Id == territoryId || definition.Regions.Any(region => region.Id == territoryId));
+            if (selected) inspectedCountry = definition;
             var opens = definition.Assembly?.ConvenesOn;
             var institutions = InstitutionProfiles.Opening(definition);
             var government = state.Institutions;
@@ -565,7 +569,13 @@ internal static class WorldViews
             (migration?.Flows ?? []).Where(item => item.FromRegionId == territoryId || item.ToRegionId == territoryId ||
                 item.FromCountryId == territoryId || item.ToCountryId == territoryId)
                 .Select(item => new MigrationRouteView(item.Id, territories[item.FromRegionId].Name, territories[item.ToRegionId].Name,
-                    item.Requested, item.Moved, item.CauseId)).ToArray());
+                    item.Requested, item.Moved, item.CauseId)).ToArray(),
+            inspectedCountry is null ? null : SecurityViews.PopulationBalance(scenario, world, territoryId!, inspectedCountry),
+            territoryId is null || inspectedCountry is null ? [] : SecurityViews.DisplacementFor(world.Security, territoryId,
+                    territoryId == inspectedCountry.Id ? inspectedCountry.Regions.Select(item => item.Id).ToHashSet(StringComparer.Ordinal) : null)
+                .Select(item => new DisplacementRouteView(item.OriginRegionId + "/" + item.HostRegionId,
+                    territories[item.OriginRegionId].Name, territories[item.HostRegionId].Name, item.Away,
+                    item.LastMonthDisplaced, item.LastMonthReturned)).ToArray());
 
         (RouteEndpoint From, RouteEndpoint To) Endpoints(string traffic, string source, string destination)
         {

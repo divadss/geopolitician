@@ -9,11 +9,19 @@ public sealed record EnergyBalance(double HouseholdUse, double IndustrialUse, do
 
 public static class Economy
 {
+    internal const double PublicWageShare = 0.60;
+
     internal static double PublicServiceBudget(double referenceOutput, double priceIndex) =>
         referenceOutput * 0.20 * Math.Pow(priceIndex, 0.60);
 
-    internal static double ReferenceHouseholdIncome(double output, double referenceIncomeTaxRate, double payrollContributionRate) =>
-        output * (0.77 * 0.71 * Math.Max(0, 1 - referenceIncomeTaxRate * TaxCollection - payrollContributionRate) + 0.23);
+    internal static double ReferenceHouseholdIncome(double output, double referenceIncomeTaxRate, double payrollContributionRate,
+        double wageMultiplier = 1, double? civilPurchasesShare = null)
+    {
+        var privateWages = 0.77 * 0.71 * wageMultiplier;
+        var payroll = privateWages + (civilPurchasesShare ?? 0) * PublicWageShare;
+        var otherIncome = civilPurchasesShare.HasValue ? 0.63 * Math.Max(0, 0.77 - privateWages) + 0.035 : 0.23;
+        return output * (payroll * Math.Max(0, 1 - referenceIncomeTaxRate * TaxCollection - payrollContributionRate) + otherIncome);
+    }
 
     public static BudgetAccounts SettleBudget(double revenue, double publicConsumption, double transfers, double interest,
         double openingDebt, double openingCash, double publicInvestment = 0)

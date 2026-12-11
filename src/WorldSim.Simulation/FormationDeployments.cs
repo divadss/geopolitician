@@ -11,6 +11,8 @@ internal sealed class FormationDeployments(Scenario scenario, FormationNetwork n
     private readonly FormationRoutes _routes = new(scenario, network);
     private readonly IReadOnlyDictionary<string, string> _owners = ArmyFormations.RegionOwners(scenario);
 
+    public FormationRoutes Routes => _routes;
+
     public DefenseState Advance(DefenseState force, SecurityState security, IEnumerable<FormationFront> requests, bool hasGovernment,
         DateOnly date, ImmutableArray<WorldEvent>.Builder events)
     {
@@ -40,8 +42,8 @@ internal sealed class FormationDeployments(Scenario scenario, FormationNetwork n
             {
                 var forward = group.Branch == MilitaryBranch.Land && group.Mission is { } active &&
                     fronts.Any(item => item.BattleId == active.BattleId && item.MayEnter && item.RegionId == movement.DestinationRegionId);
-                var permitted = (forward || accessible.Contains(movement.DestinationRegionId)) &&
-                    (movement.Route?.Skip(1).SkipLast(1).All(accessible.Contains) ?? true);
+                var permitted = forward ? _routes.IntermediateAccess(group.Branch, movement, accessible)
+                    : _routes.CanComplete(group.Branch, movement, accessible);
                 var open = _routes.IsOpen(group.Branch, movement, date);
                 group = permitted && !open && date < DateOnly.MaxValue
                     ? group with { Movement = movement with { ArrivesOn = date.AddDays(1) } }

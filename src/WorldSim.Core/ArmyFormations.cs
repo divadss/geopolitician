@@ -22,13 +22,21 @@ public enum MarchPurpose { Transfer, Deployment, Return }
 public sealed record FormationMission(string BattleId, string RegionId, bool Defending);
 
 public sealed record FormationMovement(string DestinationRegionId, DateOnly ArrivesOn, string OrderId,
-    MarchPurpose Purpose = MarchPurpose.Transfer, ImmutableArray<string>? Route = null);
+    MarchPurpose Purpose = MarchPurpose.Transfer, ImmutableArray<string>? Route = null, DateOnly? StartedOn = null,
+    ImmutableArray<int>? LegArrivalDays = null);
 
 public sealed record FormationLink(string From, string To, bool SeaCrossing = false, bool FleetOnly = false,
     int? SeaDistanceKm = null);
 
 public sealed record FormationNetwork(ImmutableArray<FormationLink> Links, ImmutableArray<string>? Airfields = null,
-    ImmutableArray<string>? Ports = null, double DistanceScale = 1);
+    ImmutableArray<string>? Ports = null, double DistanceScale = 1, ImmutableArray<SeaRegion>? SeaRegions = null);
+
+public sealed record SeaRegion(string Id, double Longitude, double Latitude, double West, double South, double East, double North)
+{
+    public string Name => "Sea " + Id[4..];
+    public double AreaKm2 => 6_371d * 6_371 * (East - West) * Math.PI / 180 *
+        (Math.Sin(North * Math.PI / 180) - Math.Sin(South * Math.PI / 180));
+}
 
 public sealed record BasingPermit(string CountryId, string RegionId, DateOnly From, DateOnly Until, string Basis);
 

@@ -94,7 +94,9 @@ public static class EquipmentRoster
         var crews = (force.Composition?.Formations ?? []).Where(item => item.EquipmentPurchaseId is not null)
             .ToLookup(item => item.EquipmentPurchaseId);
         foreach (var category in purchases.Where(item => item.Status == ProcurementStatus.Delivered && item.SettledOn <= date &&
-            (regionId is null || item.RegionId == regionId)).GroupBy(item => CategoryOf(item.Type)!.Value).OrderBy(group => group.Key))
+            (regionId is null || (crews.Contains(item.Id)
+                ? crews[item.Id].Any(crew => crew.RegionId == regionId) : item.RegionId == regionId)))
+            .GroupBy(item => CategoryOf(item.Type)!.Value).OrderBy(group => group.Key))
         {
             var groups = category.GroupBy(item => (item.Type, item.TechPower)).OrderBy(group => group.Key.Type)
                 .ThenBy(group => group.Key.TechPower).Select(group => new EquipmentTechGroup(group.Key.Type,

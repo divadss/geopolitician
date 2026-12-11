@@ -96,6 +96,7 @@ const fiscal = computed(() => {
           <dt>Investment funded by bank loans</dt><dd>{{ money(accounts.investmentBorrowing) }}</dd>
         </div>
         <div><dt>Household savings</dt><dd>{{ money(accounts.householdSavings) }}</dd></div>
+        <div v-if="accounts.publicServiceWages != null"><dt>Public-service wages</dt><dd>{{ money(accounts.publicServiceWages) }}</dd></div>
         <div v-if="accounts.payrollContributions != null"><dt>Payroll contributions</dt><dd>{{ money(accounts.payrollContributions) }}</dd></div>
         <div v-if="accounts.pensionPayments != null"><dt>Pensions received by households</dt><dd>{{ money(accounts.pensionPayments) }}</dd></div>
         <div v-if="accounts.publicMaintenance != null"><dt>Public maintenance spending</dt><dd>{{ money(accounts.publicMaintenance) }}</dd></div>
@@ -132,6 +133,8 @@ const fiscal = computed(() => {
     </dl>
   </section>
   <p v-else-if="regional || !banking" class="comparison-note">Detailed accounts become available after the first month.</p>
+  <slot name="jurisdiction" />
+  <slot name="currency" />
   <section v-if="publicProjects?.length" aria-label="Public construction">
     <h3>Public construction</h3>
     <details v-for="project in publicProjects" :key="project.id" class="ballot">

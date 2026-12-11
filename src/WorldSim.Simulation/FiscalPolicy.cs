@@ -4,6 +4,8 @@ namespace WorldSim.Simulation;
 
 internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFunding, double FlexibleTransfers, SovereignCredit? Credit = null)
 {
+    private static readonly int[] ReviewHorizons = [3, 12, 36];
+
     public static FiscalPolicy For(CountryDefinition country, CountryState government, DateOnly month,
         double openingOutput, double currentOutput, double openingTaxShare, double policyRate, double openingCoupon)
     {
@@ -45,6 +47,60 @@ internal readonly record struct FiscalPolicy(double PayrollRate, double CivilFun
         }
         return new(payrollRate, funding, 1 - pressure * spendingAdjustment, credit);
     }
+
+    public static TaxDecision? ReviewIncomeTax(CountryDefinition country, CountryState government, DateOnly date,
+        BudgetAccounts budget, double monthlyOutput, double purchasingPower)
+    {
+        if (date.Month != 1 || country.Fiscal is null || country.IncomeTaxRate <= 0 || monthlyOutput <= 0 ||
+            government.Institutions is { HasState: false } or { UsesMoney: false } ||
+            government.GovernmentSupport < 35 || government.Assembly?.Caretaker == true) return null;
+
+        var current = government.IncomeTaxRate;
+        var lower = Math.Min(current, Math.Max(Math.Max(0.005, country.IncomeTaxRate - 0.035), current - 0.01));
+        var upper = Math.Max(current, Math.Min(Math.Min(0.50, country.IncomeTaxRate + 0.05), current + 0.01));
+        var deficit = Math.Max(0, -budget.Balance / monthlyOutput);
+        var overdue = budget.PaymentArrears / monthlyOutput;
+        var power = country.Opening?.PurchasingPower ?? OpeningStatistics.Default.PurchasingPower;
+        var householdPressure = Math.Clamp(1 - purchasingPower / Math.Max(1, power), 0, 1);
+        var market = (PartyPlatform.ForGovernment(country, government, date)?.EconomicFreedom ??
+            government.Institutions?.Practice.Axes.MarketCoordination ?? 60) / 100;
+        var fiscalWeight = 0.45 + 1.65 * Math.Clamp(deficit / 0.10 + overdue, 0, 1);
+        var householdWeight = 0.45 + 0.60 * market + householdPressure;
+        var baseRatio = Math.Max(0.01, government.IncomeBaseRatio);
+        var normalizedBase = government.IncomeTaxCollected / Math.Max(current * baseRatio, 0.001) / monthlyOutput;
+        var currentTarget = TaxBase(current);
+        var best = (Rate: current, Score: 0d, Label: "keep the current rate");
+        var nearest = (Score: double.NegativeInfinity, Label: best.Label);
+        Evaluate(lower, "reduce the rate");
+        Evaluate(upper, "raise the rate");
+        return best.Rate == current ? null : new(best.Rate, nearest.Label);
+
+        double TaxBase(double rate) => Economy.TaxTargetRatio(country.IncomeTaxRate, rate, Economy.IncomeElasticity);
+
+        void Evaluate(double rate, string label)
+        {
+            var delta = rate - current;
+            if (Math.Abs(delta) < 0.0001 || (delta < 0 && (overdue > 0 || deficit > 0.025))) return;
+            var target = TaxBase(rate);
+            double net = 0;
+            foreach (var months in ReviewHorizons)
+            {
+                var weight = Math.Pow(1 - Economy.BaseAdjustment, months);
+                var without = current * (currentTarget * (1 - weight) + baseRatio * weight);
+                var with = rate * (target * (1 - weight) + baseRatio * weight);
+                net += normalizedBase * (with - without) / ReviewHorizons.Length;
+            }
+            var score = fiscalWeight * net - householdWeight * delta * normalizedBase - 0.00035;
+            if (score > best.Score)
+            {
+                nearest = (best.Score, best.Label);
+                best = (rate, score, label);
+            }
+            else if (score > nearest.Score) nearest = (score, label);
+        }
+    }
 }
 
 internal readonly record struct SovereignCredit(double OutstandingCoupon, double NewRate, double Limit, double OpeningArrears);
+
+internal readonly record struct TaxDecision(double Rate, string Alternative);

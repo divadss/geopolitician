@@ -38,7 +38,8 @@ public sealed record MonthlyAccounts(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] double? EnergyHouseholdDemand = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PensionPayments = 0,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PublicMaintenance = 0,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PayrollContributions = 0)
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PayrollContributions = 0,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] double PublicServiceWages = 0)
 {
     public double StatisticalDiscrepancy => Production.Gdp - Expenditure.Gdp;
     public double GdpDeflator => RealGdp > 0 ? 100 * Production.Gdp / RealGdp : 0;

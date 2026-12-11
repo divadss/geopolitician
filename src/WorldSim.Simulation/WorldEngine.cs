@@ -57,7 +57,8 @@ public sealed partial class WorldEngine
         _economies = [.. scenario.Countries.SelectMany(country => country.Regions.Select(region =>
             new RegionalEconomy(region, scenario.Currencies[currencies[country.CurrencyId]].UnitsPerDollar,
                 region.Opening ?? country.Opening, scenario.SeasonalHouseholdEnergy,
-                country.Fiscal?.PayrollContributionRate ?? 0)))];
+                country.Fiscal?.PayrollContributionRate ?? 0, scenario.GlobalCalibration,
+                scenario.GlobalCalibration ? country.Fiscal?.CivilPurchasesShare : null)))];
         _countryRegions = new (int[], double)[scenario.Countries.Length];
         var offset = 0;
         for (var index = 0; index < _countryRegions.Length; index++)
@@ -223,6 +224,9 @@ public sealed partial class WorldEngine
         _security?.OrderTrade(state, command) ?? throw new InvalidOperationException("This world has no trade consultations.");
 
     public WorldState OrderEquipment(WorldState state, WorldCommand command) => EquipmentPurchasing.Order(_scenario, state, command);
+
+    public WorldState OrderFleet(WorldState state, WorldCommand command) => _security?.OrderFleet(state, command)
+        ?? throw new InvalidOperationException("This world has no maritime regions.");
 
     public WorldState Advance(WorldState state, bool shockEnabled, bool harvestShortfallEnabled = true,
         bool transportRestrictionEnabled = true, bool schoolStaffShortageEnabled = true, bool healthcareRestrictionEnabled = true,
@@ -400,7 +404,7 @@ public sealed partial class WorldEngine
                         previousCountry.Institutions?.HasState == false ? 0 : previousCountry.IncomeTaxRate, ratio,
                         food?.Supplies[index], defense.Regions?.GetValueOrDefault(previous.Id) ?? default, aid.Regions?[index] ?? default,
                         conflict.Pressure?.GetValueOrDefault(previous.Id).ProductionLoss ?? 0, populationChange, pensions,
-                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers);
+                        fiscal[countryIndex].PayrollRate, fiscal[countryIndex].FlexibleTransfers, fiscal[countryIndex].CivilFunding);
                     if (previousCountry.Institutions?.UsesMoney == false) travelFunding[index] = 0;
                 }
             }
@@ -604,6 +608,9 @@ public sealed partial class WorldEngine
             if (hasState) updated = ElectionCalendar.Advance(updated, definition, date, events, previous.GovernmentSupport);
             var closed = hasState ? CloseCountry(updated, date, nominal, ratio, incomeTax, salesTax, budget, definition.Fiscal is null)
                 : updated with { IncomeTaxCollected = 0, SalesTaxCollected = 0, BudgetBalance = 0 };
+            var taxDecision = _scenario.GlobalCalibration && hasState && people > 0
+                ? FiscalPolicy.ReviewIncomeTax(definition, closed, date, budget, nominal, purchasingPower / people) : null;
+            if (taxDecision is { } decision) closed = closed with { IncomeTaxRate = decision.Rate };
             if (_safety[index] is { } civic && previous.Safety is { } safetyState)
             {
                 var reviewed = civic.IsDue(safetyState, date) ? civic.Advance(safetyState, date, events) : safetyState;
@@ -623,10 +630,11 @@ public sealed partial class WorldEngine
             }
             if (closed.IncomeTaxRate != previous.IncomeTaxRate)
             {
+                var explanation = FormattableString.Invariant($"The government changed the income tax rate from {previous.IncomeTaxRate:P1} to {closed.IncomeTaxRate:P1}. The new rate applies to the next monthly settlement.");
+                if (taxDecision is { } reviewedTax)
+                    explanation += FormattableString.Invariant($" The latest monthly budget balance was {budget.Balance:F2} million {definition.CurrencyId}. The closest alternative was to {reviewedTax.Alternative}.");
                 events.Add(new(EventId(date, "income_tax_reform", definition.Id), "income_tax_reform", date,
-                    definition.Id, null, "Income tax reform",
-                    FormattableString.Invariant($"The government changed the income tax rate from {previous.IncomeTaxRate:P0} to {closed.IncomeTaxRate:P0}. The new rate applies to the next monthly settlement."),
-                    null));
+                    definition.Id, null, "Income tax reform", explanation, null));
             }
             if (budget.BorrowingLimit == 0 && previous.Budget?.BorrowingLimit != 0 && budget.PaymentArrears > 0)
                 events.Add(new(EventId(date, "sovereign_credit_closed", definition.Id), "sovereign_credit_closed", date, definition.Id,

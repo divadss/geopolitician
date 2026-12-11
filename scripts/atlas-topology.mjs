@@ -2,6 +2,17 @@ function arcIds(arcs) {
   return arcs.flat(Infinity).map(index => index < 0 ? ~index : index)
 }
 
+export function ringContains(ring, longitude, latitude) {
+  let contained = false
+  for (let index = 1; index < ring.length; index++) {
+    const [x, y] = ring[index]
+    const [previousX, previousY] = ring[index - 1]
+    if ((y > latitude) !== (previousY > latitude) &&
+        longitude < x + (previousX - x) * (latitude - y) / (previousY - y)) contained = !contained
+  }
+  return contained
+}
+
 export function validateBoundary(countryShapes, units) {
   const arcCounts = new Map(countryShapes.map(shape => [shape.properties.countryId, new Map()]))
   for (const unit of units) {

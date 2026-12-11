@@ -72,15 +72,26 @@ internal static class SecurityData
             .ToDictionary(item => item.Item1, item => item.Item2, StringComparer.Ordinal);
         if (security.FormationNetwork is { } network)
         {
+            var seas = new HashSet<string>(StringComparer.Ordinal);
+            var ports = (network.Ports ?? []).ToHashSet(StringComparer.Ordinal);
             var links = new HashSet<(string From, string To, bool FleetOnly)>();
-            if (!double.IsFinite(network.DistanceScale) || network.DistanceScale <= 0 || network.Links.IsDefault ||
+            if ((network.SeaRegions ?? []).Any(sea => !sea.Id.StartsWith("sea-", StringComparison.Ordinal) ||
+                    regions.ContainsKey(sea.Id) || !seas.Add(sea.Id) ||
+                    !Between(sea.West, -180, 180) || !Between(sea.East, -180, 180) || sea.West >= sea.East ||
+                    !Between(sea.South, -90, 90) || !Between(sea.North, -90, 90) || sea.South >= sea.North ||
+                    !Between(sea.Longitude, sea.West, sea.East) || !Between(sea.Latitude, sea.South, sea.North)) ||
+                !double.IsFinite(network.DistanceScale) || network.DistanceScale <= 0 || network.Links.IsDefault ||
                 (network.Airfields ?? []).Concat(network.Ports ?? []).Any(item => !regions.ContainsKey(item)) ||
-                network.Links.Any(item => item.From == item.To || !regions.ContainsKey(item.From) || !regions.ContainsKey(item.To) ||
-                    item.SeaCrossing && (network.Ports?.Contains(item.From) != true || network.Ports?.Contains(item.To) != true) ||
+                network.Links.Any(item => item.From == item.To ||
+                    (item.SeaCrossing ? !WaterEndpoint(item.From) || !WaterEndpoint(item.To) ||
+                        (!item.FleetOnly && (seas.Contains(item.From) || seas.Contains(item.To)))
+                        : !regions.ContainsKey(item.From) || !regions.ContainsKey(item.To)) ||
                     !item.SeaCrossing && (item.FleetOnly || item.SeaDistanceKm is not null) || item.SeaDistanceKm is <= 0 ||
                     !links.Add(string.CompareOrdinal(item.From, item.To) < 0 ? (item.From, item.To, item.FleetOnly) :
                         (item.To, item.From, item.FleetOnly))))
                 throw new InvalidDataException("Invalid formation network.");
+
+            bool WaterEndpoint(string id) => seas.Contains(id) || ports.Contains(id);
         }
         foreach (var permit in security.BasingPermits ?? [])
         {

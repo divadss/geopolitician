@@ -23,8 +23,8 @@ Subsequent economic work covers calibration of workforce, wages, fares, service 
 
 | Milestone | Follow-up and evidence of completion |
 | --- | --- |
-| M1 | Calibrate workforce, wages, fares, civil services and terminals against period evidence and verify that both sides of each affected market reconcile. |
-| M2 | Preserve uncertainty for estimated regional preferences, ballots and initial public-safety inputs. M3 advances their historical calibration, and M5 expands civic events and their links to economic outcomes. |
+| M1 | Czech workplace and wage data drive labor calibration. Period school, hospital and terminal observations anchor regional capacity where available. Unit costs stabilize prices, and weaker demand reduces worked hours and subsequently employment. Extend period evidence for wages, fares and services in additional regions. |
+| M2 | In World 2000, governments compare holding, lowering and raising income tax according to their program and confirmed accounts. Safety baselines vary across countries, and financing changes case capacity. Extend the decision model to other policy options and add historical calibration for regional preferences, ballots and safety. |
 | M3 | Verify dated national and regional boundaries, national flag evidence, regional socioeconomic data, issuer details and comparable transport capacity. Regional flag research is deferred. Verify each new input through the opening audit and couple treaty additions to a simulated outcome. |
 
 ## Verification

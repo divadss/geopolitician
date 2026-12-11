@@ -4,6 +4,15 @@ namespace WorldSim.Data;
 
 internal sealed partial class WorldCalibration
 {
+    private static SafetyCalibration Safety(Nation nation)
+    {
+        var institution = nation.Country.Institutions ?? InstitutionProfiles.Opening(nation.Country);
+        var courts = Math.Clamp(institution.Practice.Axes.Economic.Contracts / 100, 0, 1);
+        var resources = nation.Prosperity;
+        return new(1_650 + 900 * resources, 620 - 360 * courts, 110 + 270 * resources, 140 - 100 * courts,
+            0.30 + 0.33 * courts, 0.70 + 0.24 * courts, 55 + 95 * resources, 105 + 185 * courts);
+    }
+
     private CountryDefinition Politics(CountryDefinition country)
     {
         var representative = country.Regime is "Liberal democracy" or "Electoral democracy" or "Electoral autocracy"

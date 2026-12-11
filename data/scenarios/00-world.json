@@ -10,6 +10,8 @@
   "electionCatalog": "competitive-calendars.json",
   "seasonalHouseholdEnergy": true,
   "globalCalibration": true,
+  "workServicesCatalog": "work-services-2000.json",
+  "openingRelationsCatalog": "opening-relations-2000.json",
   "migration": {
     "regions": [
       { "regionId": "CZ-42", "housingCapacity": 814185, "monthlyDepartureShare": 0.000033 },

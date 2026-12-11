@@ -98,6 +98,7 @@ api.MapGet("/worlds", (Worlds worlds) => worlds.All.Select(runner => new
     HasPhysicalAtlas = runner.Scenario.History?.PhysicalAtlas is not null,
     HasCivilTransport = runner.Scenario.CivilTransport is not null,
     HasSecurity = runner.Scenario.Security is not null,
+    HasSeaRegions = runner.Scenario.Security?.FormationNetwork?.SeaRegions is { IsEmpty: false },
     HasMigration = runner.Scenario.Migration is not null,
     HasPublicSafety = runner.Scenario.Map == "earth" || runner.Scenario.Countries.Any(country => country.Safety is not null) ||
         runner.Scenario.CivicInputs is { Count: > 0 }
@@ -146,6 +147,7 @@ world.MapGet("/history", (string id, Worlds worlds) =>
     worlds.Find(id) is { } runner ? Results.Ok(runner.Checkpoints()) : Results.NotFound());
 world.MapGet("/security", SecurityViews.Profile);
 world.MapGet("/armies/{countryId}/{regionId}", SecurityViews.Army);
+world.MapGet("/sea-regions", SecurityViews.SeaRegions);
 world.MapGet("/battles", SecurityViews.List);
 world.MapGet("/battles/{battleId}", SecurityViews.Detail);
 world.MapGet("/battles/{battleId}/history", SecurityViews.History);

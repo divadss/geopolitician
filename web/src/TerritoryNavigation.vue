@@ -6,11 +6,11 @@ import type { TerritoryTab } from './territory-tabs'
 const props = defineProps<{ active: TerritoryTab; available: TerritoryTab[] }>()
 const emit = defineEmits<{ select: [tab: TerritoryTab] }>()
 
-const primary: TerritoryTab[] = ['overview', 'profile', 'politics', 'diplomacy', 'economy']
+const primary: TerritoryTab[] = ['overview', 'economy', 'politics', 'diplomacy', 'military']
 const groups: { name: string; tabs: TerritoryTab[] }[] = [
-  { name: 'Government and security', tabs: ['military', 'safety'] },
-  { name: 'Economy and infrastructure', tabs: ['tax', 'energy', 'food', 'tourism', 'terminals'] },
-  { name: 'Public services', tabs: ['services'] },
+  { name: 'People and places', tabs: ['profile', 'services', 'safety'] },
+  { name: 'Economy and resources', tabs: ['tax', 'energy', 'food'] },
+  { name: 'Transport and travel', tabs: ['terminals', 'tourism'] },
 ]
 const menu = ref<HTMLDetailsElement>()
 const visiblePrimary = computed(() => primary.filter(tab => props.available.includes(tab)))
@@ -50,7 +50,7 @@ function escape(event: KeyboardEvent) {
     >{{ territoryTabLabels[tab] }}</button>
     <details v-if="visibleGroups.length" ref="menu" class="territory-menu" @focusout="blurMenu">
       <summary aria-label="More sections" class="territory-tab" :class="{ 'has-active-view': moreActive }">
-        More <span aria-hidden="true" class="territory-chevron" />
+        {{ moreActive ? territoryTabLabels[activeView] : 'More' }} <span aria-hidden="true" class="territory-chevron" />
       </summary>
       <div class="territory-menu-panel">
         <section v-for="group in visibleGroups" :key="group.name">

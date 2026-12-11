@@ -8,11 +8,14 @@ import EquipmentPurchasePanel from './EquipmentPurchasePanel.vue'
 
 const props = defineProps<{
   worldId: string; countryId: string; regionId: string; archiveDate: string; revision: number; canControl: boolean
+  fleetDestination?: { id: string; name: string }
 }>()
-const emit = defineEmits<{ defense: [id: string, name: string]; ordered: [] }>()
+const emit = defineEmits<{ defense: [id: string, name: string]; ordered: []; pickFleetDestination: [] }>()
 const army = shallowRef<RegionalArmy>()
-const equipmentScope = ref<'national' | 'regional'>('national')
 const error = ref('')
+const selectedFleet = ref('')
+const fleetMessage = ref('')
+const fleetPending = ref(false)
 const traveling = computed(() => army.value?.formations.reduce((sum, item) => sum + (item.movement ? item.personnel : 0), 0) ?? 0)
 const number = new Intl.NumberFormat('en')
 const branches: Record<string, string> = {
@@ -25,6 +28,36 @@ const unitTypes: Record<string, string> = {
   Navy: 'Crews and shore support',
   Air: 'Aircrew and ground support',
   Joint: 'Command, logistics and medical support',
+}
+
+function pickDestination(formationId: string) {
+  selectedFleet.value = formationId
+  fleetMessage.value = ''
+  emit('pickFleetDestination')
+}
+
+async function moveFleet() {
+  if (!props.canControl || !army.value?.commandable || !props.fleetDestination || !selectedFleet.value || fleetPending.value) return
+  fleetPending.value = true
+  fleetMessage.value = ''
+  try {
+    await request('/' + encodeURIComponent(props.worldId) + '/commands', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: crypto.randomUUID(), kind: 'fleet-transfer', army: {
+          countryId: props.countryId, formationId: selectedFleet.value,
+          destinationRegionId: props.fleetDestination.id, expectedRevision: army.value.revision,
+        },
+      }),
+    })
+    selectedFleet.value = ''
+    fleetMessage.value = 'Fleet transfer recorded.'
+    emit('ordered')
+  } catch (reason) {
+    fleetMessage.value = reason instanceof Error ? reason.message : String(reason)
+  } finally {
+    fleetPending.value = false
+  }
 }
 
 watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, props.revision],
@@ -57,41 +90,7 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
         <template v-if="traveling"> · {{ number.format(traveling) }} in transit</template>
       </p>
       <p v-else>No active personnel from this country in the region.</p>
-      <section v-if="army.nationalEquipment.length || army.equipment.length || army.airDefense" class="army-equipment" aria-label="Equipment">
-        <h3>Equipment</h3>
-        <div class="equipment-scope" role="group" aria-label="Inventory scope">
-          <button type="button" :aria-pressed="equipmentScope === 'national'" @click="equipmentScope = 'national'">
-            National inventory
-          </button>
-          <button type="button" :aria-pressed="equipmentScope === 'regional'" @click="equipmentScope = 'regional'">
-            In this region
-          </button>
-        </div>
-        <EquipmentTable v-if="equipmentScope === 'national' && army.nationalEquipment.length" :equipment="army.nationalEquipment" />
-        <EquipmentTable
-          v-else-if="equipmentScope === 'regional' && (army.equipment.length || army.airDefense)"
-          :equipment="army.equipment" :air-defense="army.airDefense"
-        />
-        <p v-else>No equipment recorded for this inventory.</p>
-      </section>
-      <EquipmentPurchasePanel :army="army" :world-id="worldId" :can-control="canControl && !archiveDate" @ordered="emit('ordered')" />
-      <table v-if="army.units.length" aria-label="Types of units">
-        <thead>
-          <tr>
-            <th scope="col">Service</th>
-            <th scope="col">Unit types</th>
-            <th scope="col">Personnel</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="unit in army.units" :key="unit.branch">
-            <th scope="row">{{ branches[unit.branch] ?? unit.branch }}</th>
-            <td>{{ unitTypes[unit.branch] ?? 'Unspecified' }}</td>
-            <td>{{ number.format(unit.personnel) }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p v-if="army.nationalPersonnel != null">Total national force · {{ number.format(army.nationalPersonnel) }}</p>
+      <p v-if="army.seaAreaKm2">Sea region · {{ number.format(Math.round(army.seaAreaKm2)) }} km²</p>
       <template v-if="army.formations.length">
         <h3>Formations</h3>
         <ul aria-label="Formation roster">
@@ -103,12 +102,40 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
             <template v-else-if="item.mission">
               · {{ item.branch !== 'Land' ? 'Supporting' : item.mission.defending ? 'Defending' : 'Deployed in' }} {{ item.mission.region }}
             </template>
-            <template v-else> · Based in {{ item.home }}</template>
+            <template v-else> · Stationed in {{ item.home }}</template>
             <template v-if="item.branch === 'Land' && !item.equipmentCrew"> · {{ item.mobility ?? 'Infantry' }}</template>
+            <template v-if="canControl && army.commandable && item.branch === 'Navy' && !item.movement && !item.mission">
+              <button type="button" class="text-button" :disabled="fleetPending" @click="pickDestination(item.id)">Move fleet</button>
+              <div v-if="selectedFleet === item.id && fleetDestination">
+                Destination · {{ fleetDestination.name }}
+                <button type="button" :disabled="fleetPending || fleetDestination.id === regionId" @click="moveFleet">Confirm transfer</button>
+              </div>
+            </template>
           </li>
         </ul>
+        <p v-if="fleetMessage" role="status">{{ fleetMessage }}</p>
       </template>
-      <button type="button" class="text-button" @click="emit('defense', army.countryId, army.country)">National defense accounts</button>
+      <details v-if="army.units.length" class="security-relation">
+        <summary>Personnel by service</summary>
+        <table aria-label="Types of units">
+          <thead><tr><th scope="col">Service</th><th scope="col">Unit types</th><th scope="col">Personnel</th></tr></thead>
+          <tbody>
+            <tr v-for="unit in army.units" :key="unit.branch">
+              <th scope="row">{{ branches[unit.branch] ?? unit.branch }}</th>
+              <td>{{ unitTypes[unit.branch] ?? 'Support personnel' }}</td>
+              <td>{{ number.format(unit.personnel) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </details>
+      <section v-if="army.equipment.length || army.airDefense" class="army-equipment" aria-label="Regional equipment">
+        <h3>Regional equipment</h3>
+        <EquipmentTable :equipment="army.equipment" :air-defense="army.airDefense" />
+      </section>
+      <EquipmentPurchasePanel :army="army" :world-id="worldId" :can-control="canControl && !archiveDate" @ordered="emit('ordered')" />
+      <button type="button" class="overview-link" @click="emit('defense', army.countryId, army.country)">
+        {{ army.country }} military overview <span aria-hidden="true">&rarr;</span>
+      </button>
     </template>
     <p v-else role="status">Loading regional army…</p>
   </section>
@@ -120,15 +147,5 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
 }
 .army-equipment h3 {
   margin-bottom: .45rem;
-}
-.equipment-scope {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .4rem;
-  margin-bottom: .6rem;
-}
-.equipment-scope button[aria-pressed="true"] {
-  border-color: var(--mint);
-  color: var(--mint);
 }
 </style>

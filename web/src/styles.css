@@ -126,6 +126,7 @@ progress::-webkit-progress-value { background: var(--gold); }
 .opacity input { accent-color: var(--mint); }
 .map-footer { position: absolute; left: 12px; bottom: 61px; display: grid; gap: 6px; color: #d0dbde; font-size: 10px; pointer-events: none; }
 .map-footer > span, .legend { background: #121b25e8; border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; width: fit-content; }
+.map-footer .fleet-picker { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
 .legend { display: flex; flex-wrap: wrap; gap: 5px 8px; }
 .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 2px; }
 .legend .missing { background: #39434b; }
@@ -451,7 +452,7 @@ button.infrastructure-marker:focus-visible, button.infrastructure-marker:hover {
   .overview-indicators { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .overview-indicators dd { font-size: clamp(17px, 1.4vw, 24px); }
 }
-@container (max-width: 350px) {
+@container (max-width: 470px) {
   .territory-navigation {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -477,6 +478,10 @@ dd { margin: 0; text-align: right; }
 .security-panel h4 { margin: 0 0 3px; }
 .security-relation { margin-top: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; }
 .security-relation button, .security-panel table + button { margin-top: 10px; }
+.bilateral-relations { margin-block: 1.15rem; }
+.relationship-search { display: grid; gap: 5px; }
+.relationship-search input { width: 100%; }
+.bilateral-relations td { font-variant-numeric: tabular-nums; }
 button.battle-marker { min-height: 26px; min-width: 26px; padding: 0 5px; background: #522f3b; color: #ffe8d9; border-color: #dfab8a; font-weight: 700; }
 .battle-marker.maplibregl-marker, .battle-group { z-index: 1; }
 .ballot { margin-top: 10px; font-size: 12px; }

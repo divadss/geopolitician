@@ -1,10 +1,11 @@
 import { readFile, writeFile } from 'node:fs/promises'
-import { neighborsOf } from './atlas-topology.mjs'
+import { neighborsOf, ringContains } from './atlas-topology.mjs'
 
 const file = name => new URL('../' + name, import.meta.url)
 const read = async name => JSON.parse(await readFile(file(name), 'utf8'))
-const [{ features }, { countries }, { sites }] = await Promise.all([
+const [{ features }, { features: neutral }, { countries }, { sites }] = await Promise.all([
   read('web/public/maps/regions.geojson'),
+  read('web/public/maps/neutral.geojson'),
   read('data/scenarios/00-world.json'),
   read('data/catalogs/transport-2000.json'),
 ])
@@ -20,7 +21,7 @@ const cell = (x, y) => y * width + (x + width) % width
 const row = latitude => Math.min(height - 1, Math.max(0, Math.floor(latitude + 90)))
 
 const latitudeBands = Array.from({ length: height }, () => [])
-for (const { properties, geometry } of features) {
+for (const { properties, geometry } of [...features, ...neutral]) {
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates
   for (const rings of polygons) {
     const outer = rings[0]
@@ -33,21 +34,10 @@ for (const { properties, geometry } of features) {
   }
 }
 
-function inside(ring, longitude, latitude) {
-  let contained = false
-  for (let index = 1; index < ring.length; index++) {
-    const [x, y] = ring[index]
-    const [previousX, previousY] = ring[index - 1]
-    if ((y > latitude) !== (previousY > latitude) &&
-        longitude < x + (previousX - x) * (latitude - y) / (previousY - y)) contained = !contained
-  }
-  return contained
-}
-
 function landAt(longitude, latitude) {
   return latitudeBands[row(latitude)].find(({ west, east, south, north, rings }) =>
     longitude >= west && longitude <= east && latitude >= south && latitude <= north &&
-    inside(rings[0], longitude, latitude) && !rings.slice(1).some(ring => inside(ring, longitude, latitude)))
+    ringContains(rings[0], longitude, latitude) && !rings.slice(1).some(ring => ringContains(ring, longitude, latitude)))
 }
 
 const water = new Uint8Array(cellCount)
@@ -86,7 +76,6 @@ for (const index of shoreline) {
 }
 
 const ports = new Map()
-const portAtSeaCell = new Map()
 for (const { longitude, latitude, kind } of sites) {
   if (kind !== 'port') continue
   const direct = landAt(longitude, latitude)
@@ -98,34 +87,97 @@ for (const { longitude, latitude, kind } of sites) {
   const y = row(latitude)
   // Use the nearest open cell in this coarse map, without publishing facility coordinates.
   const offsets = [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]]
-  const waterCell = offsets.map(([dx, dy]) => cell(x + dx, y + dy))
+  const waterCell = offsets.filter(([, dy]) => y + dy >= 0 && y + dy < height)
+    .map(([dx, dy]) => cell(x + dx, y + dy))
     .find(index => ocean.has(index))
   if (waterCell === undefined || ports.has(region)) continue
   ports.set(region, waterCell)
-  const names = portAtSeaCell.get(waterCell) ?? []
-  names.push(region)
-  portAtSeaCell.set(waterCell, names)
 }
 
-// These regional links use game distances from a coarse coastline. They enable fleet movement;
-// a separate scenario-defined crossing remains necessary for shipping ground formations.
-for (const [from, origin] of [...ports].sort(([a], [b]) => a.localeCompare(b, 'en'))) {
-  const cells = [origin]
-  const steps = new Map([[origin, 0]])
-  for (const here of cells) {
-    const count = steps.get(here)
-    for (const to of portAtSeaCell.get(here) ?? []) {
-      if (from < to) links.push({ from, to, seaCrossing: true, fleetOnly: true, seaDistanceKm: Math.max(50, count * 110) })
-    }
-    if (count === 24) continue
-    for (const next of waterNeighbors(here)) {
-      if (steps.has(next)) continue
-      steps.set(next, count + 1)
-      cells.push(next)
+// Surface area on a sphere is proportional to the longitude span times the change in sin(latitude).
+const columns = 72
+const bands = 36
+const toDegrees = 180 / Math.PI
+const latitudeAt = edge => Math.asin(2 * edge / bands - 1) * toDegrees
+const longitudeAt = edge => 360 * edge / columns - 180
+const point = index => [index % width - 179.5, Math.floor(index / width) - 89.5]
+const slot = index => {
+  const [longitude, latitude] = point(index)
+  const band = Math.floor((1 + Math.sin(latitude / toDegrees)) * bands / 2)
+  return band * columns + Math.floor((longitude + 180) * columns / 360)
+}
+const candidates = Array.from({ length: columns * bands }, () => [])
+const seen = new Set()
+for (const start of ocean) {
+  if (seen.has(start)) continue
+  const tile = slot(start)
+  const patch = [start]
+  seen.add(start)
+  for (const index of patch) {
+    for (const next of waterNeighbors(index)) {
+      if (slot(next) !== tile || seen.has(next)) continue
+      seen.add(next)
+      patch.push(next)
     }
   }
+  // Keep the connected water surface with the greatest sampled area in this tile.
+  const size = patch.reduce((sum, index) => sum + Math.cos(point(index)[1] / toDegrees), 0)
+  candidates[tile].push({ patch, size })
+}
+
+const seaRegions = []
+const regionByPoint = new Map()
+for (let index = 0; index < candidates.length; index++) {
+  const largest = candidates[index].sort((a, b) => b.size - a.size)[0]
+  if (!largest) continue
+  const column = index % columns
+  const band = Math.floor(index / columns)
+  const west = longitudeAt(column), south = latitudeAt(band)
+  const east = longitudeAt(column + 1), north = latitudeAt(band + 1)
+  const longitudeMidpoint = (west + east) / 2, latitudeMidpoint = (south + north) / 2
+  const anchorDistance = index => {
+    const [longitude, latitude] = point(index)
+    return ((longitude - longitudeMidpoint) * Math.cos(latitudeMidpoint / toDegrees)) ** 2 + (latitude - latitudeMidpoint) ** 2
+  }
+  const [longitude, latitude] = point(largest.patch.reduce((closest, next) =>
+    anchorDistance(next) < anchorDistance(closest) ? next : closest))
+  const id = `sea-${band + 1}-${column + 1}`
+  seaRegions.push({ id, longitude, latitude, west, south, east, north })
+  for (const sample of largest.patch) regionByPoint.set(sample, id)
+}
+
+// Small coastal passages still connect the nearest stationable sectors on the water graph.
+const represented = [...regionByPoint.keys()]
+const coastalSteps = new Map()
+for (const sample of represented) {
+  for (const next of waterNeighbors(sample)) {
+    if (regionByPoint.has(next)) continue
+    regionByPoint.set(next, regionByPoint.get(sample))
+    coastalSteps.set(next, (coastalSteps.get(sample) ?? 0) + 1)
+    represented.push(next)
+  }
+}
+const edges = new Map()
+for (const [sample, from] of regionByPoint) {
+  for (const next of waterNeighbors(sample)) {
+    const to = regionByPoint.get(next)
+    if (to && from < to) {
+      const edge = `${from}/${to}`
+      const steps = (coastalSteps.get(sample) ?? 0) + (coastalSteps.get(next) ?? 0)
+      edges.set(edge, Math.min(steps, edges.get(edge) ?? Infinity))
+    }
+  }
+}
+for (const [edge, steps] of [...edges].sort(([a], [b]) => a.localeCompare(b, 'en'))) {
+  const [from, to] = edge.split('/')
+  links.push({ from, to, seaCrossing: true, fleetOnly: true, ...(steps ? { seaDistanceKm: (steps + 3) * 110 } : {}) })
+}
+for (const [from, sample] of ports) {
+  const to = regionByPoint.get(sample)
+  links.push({ from, to, seaCrossing: true, fleetOnly: true, seaDistanceKm: 160 + (coastalSteps.get(sample) ?? 0) * 110 })
 }
 
 await writeFile(file('data/catalogs/formation-network-2000.json'),
   '{\n  "ports": ' + JSON.stringify([...ports.keys()].sort()) +
+  ',\n  "seaRegions": [\n    ' + seaRegions.map(region => JSON.stringify(region)).join(',\n    ') + '\n  ]' +
   ',\n  "links": [\n    ' + links.map(link => JSON.stringify(link)).join(',\n    ') + '\n  ]\n}\n')

@@ -11,13 +11,15 @@ internal sealed partial class WorldCalibration
         var airfields = (security.FormationNetwork?.Airfields ?? []).ToHashSet(StringComparer.Ordinal);
         var forces = _nations.Select(nation => Force(nation, known.GetValueOrDefault(nation.Id),
             security.EquipmentEstimates?.GetValueOrDefault(nation.Id), airfields, security.FormationNetwork is not null)).ToImmutableArray();
-        var disputes = Disputes(security);
+        var openingRelationships = Relationships(security);
+        var disputes = Disputes(security, openingRelationships);
         var fronts = disputes.SelectMany(dispute => dispute.Fronts).Select(front => front.RegionId).Distinct(StringComparer.Ordinal).ToArray();
         var active = forces.ToDictionary(force => force.CountryId, StringComparer.Ordinal);
         return security with
         {
             Defense = forces,
             Disputes = disputes,
+            OpeningRelationships = openingRelationships,
             AutomaticAirRaids = security.FormationNetwork is not null && fronts.Length > 0,
             VitalRates = VitalRates(security),
             CivilianImpacts = Complete(security.CivilianImpacts ?? [], item => item.RegionId, fronts.Select(CivilianRisk)),
@@ -133,7 +135,8 @@ internal sealed partial class WorldCalibration
             Math.Clamp(Math.Log10(1 + region.Population / Math.Max(1, region.AreaKm2)) / 3, 0, 1);
     }
 
-    private ImmutableArray<DisputeDefinition> Disputes(SecurityDefinition security)
+    private ImmutableArray<DisputeDefinition> Disputes(SecurityDefinition security,
+        Dictionary<string, ImmutableArray<BilateralRelationship>> relationships)
     {
         var known = security.Disputes.Where(item => item.SideA != item.SideB).Select(item => Ordered(item.SideA, item.SideB)).ToHashSet();
         var boundaries = (security.FormationNetwork?.Links ?? []).Where(link => !link.SeaCrossing &&
@@ -149,10 +152,14 @@ internal sealed partial class WorldCalibration
             if (neighbor is not null) boundaries.Add((Ordered(nation.Id, neighbor.Id), nation.Hub.Id));
         }
         return [.. security.Disputes, .. boundaries.Where(item => known.Add(item.Key)).Select(item =>
-            new DisputeDefinition("relations-" + item.Key.Item1 + "-" + item.Key.Item2, "Regional relations",
-                item.Key.Item1, item.Key.Item2, "Resolve the bilateral dispute", "Maintain regional authority", -8, -8, null,
+        {
+            var (first, second) = item.Key;
+            var opening = relationships[first].First(row => row.PartnerId == second);
+            return new DisputeDefinition("relations-" + first + "-" + second, "Regional relations",
+                first, second, "Manage bilateral relations", "Maintain regional authority", opening.TowardPartner, opening.FromPartner, null,
                 [new(item.Region, 0.18, 0.18, OpeningIntensity: BattleIntensity.Low,
-                    IncludesNavalEquipment: _owners[item.Region].Port?.Id == item.Region)], Modeled: true))];
+                    IncludesNavalEquipment: _owners[item.Region].Port?.Id == item.Region)], Modeled: true);
+        })];
 
         static (string, string) Ordered(string a, string b) => string.CompareOrdinal(a, b) < 0 ? (a, b) : (b, a);
     }

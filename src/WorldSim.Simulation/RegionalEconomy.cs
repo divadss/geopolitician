@@ -3,7 +3,7 @@ using WorldSim.Core;
 namespace WorldSim.Simulation;
 
 internal sealed class RegionalEconomy(RegionDefinition region, double referenceExchangeRate, OpeningStatistics? opening,
-    bool seasonalHouseholdEnergy, double referencePayrollContributionRate)
+    bool seasonalHouseholdEnergy, double referencePayrollContributionRate, bool calibratedMarket, double? civilPurchasesShare)
 {
     public const double EnergyPriceUsd = 0.025;
     private const double HoursPerJob = 160;
@@ -18,6 +18,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     private readonly double _services = region.MonthlyOutputMillions * 0.77 * (1 - region.IndustrialShare);
     private readonly OpeningStatistics _opening = opening ?? OpeningStatistics.Default;
     private readonly double _workers = region.Population * (opening ?? OpeningStatistics.Default).LaborForceShare;
+    private readonly double _industryJobs = region.Labor?.IndustrialJobShare ?? region.IndustrialShare;
+    private readonly double _wageMultiplier = region.Labor?.WageMultiplier ?? 1;
     private readonly double _satisfactionTarget = opening?.Satisfaction ?? 67;
 
     public RegionState Create(double foodStock) => new(region.Id, region.OpeningEnergyStock, 1, 0, 0,
@@ -49,13 +51,13 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     public (double Services, double Funding) AssessTravel(RegionState old, EnergyBalance energy,
         double exchangeRate, double incomeTaxRate, double taxBaseRatio, FoodSupply? staple, DefenseAllocation defense = default,
         FoodAidAllocation foodAid = default, double productionLoss = 0, long populationChange = 0, double pensionPayments = 0,
-        double payrollContributionRate = 0, double flexibleTransfers = 1)
+        double payrollContributionRate = 0, double flexibleTransfers = 1, double publicFinancing = 1)
     {
         var shortage = 1 - energy.IndustrialCoverage(region.IndustrialEnergy);
         var civilianWorkers = Math.Max(0, Workforce(populationChange) - defense.Personnel - defense.RecoveringWorkers);
         var industry = PlanIndustryLabor(old, shortage, civilianWorkers);
         var services = PlanServiceLabor(old, shortage, civilianWorkers);
-        var payroll = (industry.WageBase + services.WageBase) * WageScale(old) + defense.Payroll;
+        var payroll = (industry.WageBase + services.WageBase) * WageScale(old) + defense.Payroll + PublicPayroll(old, publicFinancing);
         var incomeTax = IncomeTax(payroll, incomeTaxRate, taxBaseRatio);
         var savings = old.Accounts?.HouseholdSavings ?? region.MonthlyOutputMillions * 0.5;
         // The lower bound excludes uncertain dividends and protects the full staple requirement.
@@ -98,7 +100,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         var wageScale = WageScale(old);
         var industryWages = industry.WageBase * wageScale;
         var serviceWages = services.WageBase * wageScale;
-        var payroll = industryWages + serviceWages + defense.Payroll;
+        var publicWages = usesMoney ? PublicPayroll(old, publicFinancing) : 0;
+        var payroll = industryWages + serviceWages + defense.Payroll + publicWages;
         var incomeTax = IncomeTax(payroll, incomeTaxRate, taxBaseRatio);
         var payrollContributions = payroll * payrollContributionRate;
 
@@ -118,7 +121,8 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         transfers += energyAssistance;
         disposableIncome += energyAssistance;
         var householdResources = openingSavings + disposableIncome;
-        var referenceIncome = Economy.ReferenceHouseholdIncome(resources, referenceIncomeTaxRate, referencePayrollContributionRate);
+        var referenceIncome = Economy.ReferenceHouseholdIncome(resources, referenceIncomeTaxRate, referencePayrollContributionRate,
+            _wageMultiplier, civilPurchasesShare);
         var demand = Math.Clamp((past?.HouseholdIncome ?? referenceIncome) / referenceIncome, 0.1, 2);
         var effectiveSalesTax = salesTaxRate * Economy.TaxCollection;
 
@@ -224,9 +228,18 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
             var restored = capitalLoss > 0 ? 0 : Math.Min(damagedCapital, Math.Max(0, capitalGoods - depreciation));
             recovery = new(damagedCapital - restored, restored, restored * prices.Industry);
         }
+        var industrialOrders = goodsOrders + investmentOrders + constructionOrders;
+        var serviceDemand = serviceOrders + travelServices;
+        var localUnitLaborCost = Math.Pow(old.PriceIndex, 0.4) / Math.Sqrt(Math.Max(0.01, old.Technology));
+        var importCost = Math.Sqrt(exchangeRate / referenceExchangeRate);
         var nextPrices = new GoodsPrices(
-            NextPrice(prices.Industry, goodsOrders + investmentOrders + constructionOrders, industryAvailable, shortage * 0.02),
-            NextPrice(prices.Services, serviceOrders + travelServices, serviceCapacity, shortage * 0.01),
+            calibratedMarket ? CalibratedPrice(prices.Industry, industrialOrders,
+                Math.Max(0, industryAvailable - _industry * InventoryTargetShare),
+                0.75 * localUnitLaborCost + 0.25 * importCost, shortage)
+                : NextPrice(prices.Industry, industrialOrders, industryAvailable, shortage * 0.02),
+            calibratedMarket ? CalibratedPrice(prices.Services, serviceDemand, serviceCapacity,
+                0.92 * localUnitLaborCost + 0.08 * importCost, shortage * 0.4)
+                : NextPrice(prices.Services, serviceDemand, serviceCapacity, shortage * 0.01),
             staple.HasValue ? foodPrice / foodBasePrice : NextPrice(prices.Food, foodDemand, Math.Min(foodDemand, foodAvailable), 0));
 
         var consumerPrices = 0.35 * nextPrices.Industry + 0.40 * nextPrices.Services
@@ -244,7 +257,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
                 : null,
             visitors?.Accounts, foodDemand > 0 ? foodConsumed / foodDemand : null, defense.Personnel, capitalLoss, recovery, borrowing,
             defense.RecoveringWorkers, defense.VeteranBenefits, _householdEnergy?[month.Month - 1],
-            pensionPayments, publicMaintenance, payrollContributions);
+            pensionPayments, publicMaintenance, payrollContributions, publicWages);
 
         var employment = availableWorkers > 0 ? (industry.Jobs + services.Jobs + defense.Personnel) / availableWorkers : 0;
         return new(old.Id, closingEnergy, coverage, imports, exports, employment,
@@ -255,19 +268,27 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
     private double Workforce(long populationChange) => _workers * (1 + (double)populationChange / region.Population);
 
     private Labor PlanServiceLabor(RegionState old, double shortage, double workers) =>
-        Hire(workers * (1 - region.IndustrialShare), old.Accounts?.Production.Services.Jobs, old.Employment,
-            _opening.Employment - shortage * 0.02, 0.26, _services, _workers * (1 - region.IndustrialShare));
+        Hire(workers * (1 - _industryJobs), old.Accounts?.Production.Services.Jobs, old.Employment,
+            _opening.Employment - shortage * 0.02 + LaborDemand(old.Accounts?.Production.Services),
+            0.26, _services, _workers * (1 - _industryJobs));
 
     private Labor PlanIndustryLabor(RegionState old, double shortage, double workers) =>
-        Hire(workers * region.IndustrialShare, old.Accounts?.Production.Industry.Jobs, old.Employment,
-            _opening.Employment - shortage * 0.26, 0.52, _industry, _workers * region.IndustrialShare);
+        Hire(workers * _industryJobs, old.Accounts?.Production.Industry.Jobs, old.Employment,
+            _opening.Employment - shortage * 0.26 + LaborDemand(old.Accounts?.Production.Industry),
+            0.52, _industry, _workers * _industryJobs);
+
+    private double LaborDemand(SectorAccounts? prior) => calibratedMarket && prior is { AvailableHours: > 0 }
+        ? Math.Clamp((prior.WorkedHours / prior.AvailableHours - 0.75) * 0.085, -0.06, 0.02) : 0;
 
     private double FoodPrice(RegionState old, double exchangeRate, FoodSupply? staple) =>
         staple is { } supplied ? supplied.UnitPriceUsd * exchangeRate
             : region.MonthlyOutputMillions * HarvestPrice * (old.Accounts?.NextPrices.Food ?? old.PriceIndex);
 
-    private static double WageScale(RegionState old) =>
-        Math.Sqrt(old.Technology) * Math.Pow(old.PriceIndex, 0.4) * 0.71;
+    private double WageScale(RegionState old) =>
+        Math.Sqrt(old.Technology) * Math.Pow(old.PriceIndex, 0.4) * 0.71 * _wageMultiplier;
+
+    private double PublicPayroll(RegionState old, double financing) => civilPurchasesShare.HasValue
+        ? Economy.PublicServiceBudget(region.MonthlyOutputMillions, old.PriceIndex) * financing * Economy.PublicWageShare : 0;
 
     private static double IncomeTax(double payroll, double rate, double taxBaseRatio) =>
         payroll * taxBaseRatio * rate * Economy.TaxCollection;
@@ -282,6 +303,14 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
         return price * (1 + Math.Clamp(pressure * 0.20 + costChange * 0.30, -0.15, 0.15));
     }
 
+    private static double CalibratedPrice(double price, double demand, double supply, double unitCost, double disruption)
+    {
+        var volume = Math.Max(demand, supply);
+        var pressure = volume > 0 ? (demand - supply) / volume : 0;
+        var target = unitCost * (1 + 0.22 * pressure + 0.08 * disruption);
+        return price * (1 + Math.Clamp(0.24 * (target / price - 1), -0.075, 0.075));
+    }
+
     private Labor Hire(double workforce, double? previousJobs, double openingEmployment, double target,
         double adjustment, double referenceOutput, double referenceWorkforce)
     {
@@ -292,7 +321,7 @@ internal sealed class RegionalEconomy(RegionDefinition region, double referenceE
 
         var jobs = Math.Min(workforce, Economy.Adjust(previousJobs ?? openingEmployment * workforce, Math.Max(0, target) * workforce, adjustment));
         var utilization = jobs / (referenceWorkforce * _opening.Employment);
-        return new(jobs, jobs * HoursPerJob, utilization, referenceOutput * utilization);
+        return new(jobs, jobs * (region.Labor?.MonthlyHoursPerJob ?? HoursPerJob), utilization, referenceOutput * utilization);
     }
 
     private readonly record struct Labor(double Jobs, double AvailableHours, double AvailableShare, double WageBase)

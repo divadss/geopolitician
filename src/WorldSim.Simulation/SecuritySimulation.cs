@@ -78,7 +78,7 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
             var force = defense[input.CountryId];
             return active.Contains(input.CountryId) && force.Governance?.CanContinue != false
                 ? force with { ActiveDaysThisMonth = 1 } : force;
-        })], disputes);
+        })], disputes, BilateralBaselinesApplied: definition.OpeningRelationships is not null);
         if (_membership is not null) state = _membership.Open(state, scenario.Start);
         if (_aid is not null) state = _aid.Pledge(state, scenario.Start);
         if (_sanctions is not null) state = _sanctions.Advance(state, scenario.Start, null, null);
@@ -106,6 +106,7 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
 
     public SecurityState RestoreDefense(SecurityState saved, ImmutableArray<CountryState> countries, DateOnly date)
     {
+        saved = RestoreRelationships(saved, date);
         var stored = saved.Defense.ToDictionary(item => item.CountryId, StringComparer.Ordinal);
         bool NeedsDeployment(DefenseDefinition item) =>
             item.Composition?.Presence.Any(row => row.Personnel > 0) == true &&
@@ -295,6 +296,11 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
         }, allocations);
     }
 
+    public WorldState OrderFleet(WorldState world, WorldCommand command) => _deployments is { } deployments &&
+        definition.FormationNetwork?.SeaRegions is { IsEmpty: false }
+        ? ArmyFormationOperations.OrderFleet(scenario, _administrators, deployments.Routes, world, command)
+        : throw new InvalidOperationException("This world has no maritime regions.");
+
     public SecurityState Advance(SecurityState state, ImmutableArray<CountryState> countries, DateOnly date,
         ImmutableArray<WorldEvent>.Builder events, MigrationState? migration = null)
     {
@@ -322,7 +328,7 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
             var composition = input.Composition;
             var opening = item.Composition ?? MilitaryAccounting.Open(input, item.ApprovedMonthlyBudget);
             var stationing = MilitaryAccounting.Move(opening, composition, date);
-            var presence = ArmyFormationOperations.Arrive(scenario, state, item, stationing, date, events);
+            var presence = ArmyFormationOperations.Arrive(scenario, state, item, stationing, _administrators, _deployments?.Routes, date, events);
             if (presence == opening) return presence == item.Composition ? item : item with { Composition = presence };
             if (stationing == opening) return item with { Composition = presence };
             const string type = "military_presence_changed";
@@ -728,12 +734,35 @@ internal sealed class SecuritySimulation(Scenario scenario, SecurityDefinition d
             CeasefireUntil: warId is null ? front.Ceasefire?.ReviewOn : null, MandatedIntensity: front.OpeningIntensity,
             MoraleA: front.MoraleA, MoraleB: front.MoraleB, OpeningAgreement: warId is null ? front.Ceasefire : null))];
 
+    private SecurityState RestoreRelationships(SecurityState saved, DateOnly date)
+    {
+        if (saved.BilateralBaselinesApplied || definition.OpeningRelationships is null) return saved;
+        const double legacyBaseline = -8;
+        return saved with
+        {
+            BilateralBaselinesApplied = true,
+            Disputes = [.. saved.Disputes.Select(dispute =>
+            {
+                if (_disputes.GetValueOrDefault(dispute.Id) is not { Modeled: true } input ||
+                    dispute.WarSince is not null || dispute.PeaceOn is not null || !dispute.Battles.IsEmpty) return dispute;
+                var restored = dispute with
+                {
+                    AttitudeA = Math.Clamp(input.AttitudeA + (dispute.AttitudeA - legacyBaseline), -100, 100),
+                    AttitudeB = Math.Clamp(input.AttitudeB + (dispute.AttitudeB - legacyBaseline), -100, 100),
+                    Decision = dispute.Decision == "Diplomatic dispute" ? "Bilateral relations" : dispute.Decision
+                };
+                return date == scenario.Start ? _diplomacy.Review(restored with { Escalation = null }, date) : restored;
+            })]
+        };
+    }
+
     private DisputeState OpenDispute(DisputeDefinition input, DateOnly opened)
     {
         var ongoing = input.WarSince is not null || input.OngoingAtOpening;
         return _diplomacy.Review(new(input.Id, input.Name, input.SideA, input.SideB, input.ObjectiveA, input.ObjectiveB,
             input.AttitudeA, input.AttitudeB, ongoing ? input.WarSince ?? scenario.Start : null, null, null,
-            ongoing ? "War underway at opening" : "Diplomatic dispute", ongoing ? OpenFronts(input, opened) : [],
+            ongoing ? "War underway at opening" : input.Modeled ? "Bilateral relations" : "Diplomatic dispute",
+            ongoing ? OpenFronts(input, opened) : [],
             WarStartKnown: !ongoing || input.WarSince is not null, DomesticOpposition: input.DomesticOpposition), opened);
     }
 

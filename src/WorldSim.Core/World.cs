@@ -7,7 +7,9 @@ public sealed record RegionDefinition(
     string Id, string Name, long Population, double AreaKm2, double IndustrialShare,
     double MonthlyOutputMillions, double EnergyProduction, double EssentialEnergy,
     double IndustrialEnergy, double OpeningEnergyStock, double Longitude, double Latitude, OpeningStatistics? Opening = null,
-    PoliticalPreferences? Preferences = null);
+    PoliticalPreferences? Preferences = null, RegionalLaborBaseline? Labor = null);
+
+public sealed record RegionalLaborBaseline(double IndustrialJobShare, double MonthlyHoursPerJob, double WageMultiplier);
 
 public sealed record CountryDefinition(
     string Id, string Name, string CurrencyId, string Flag, string Regime,
@@ -41,7 +43,8 @@ public sealed record Scenario(
     MigrationDefinition? Migration = null, ImmutableArray<BankingDefinition>? Banking = null,
     ImmutableArray<SeasonalHarvestShortfall>? SeasonalHarvestShortfalls = null, PublicInvestmentDefinition? PublicInvestment = null,
     bool SeasonalHouseholdEnergy = false, HarvestWeatherDefinition? HarvestWeather = null,
-    ImmutableArray<PensionDefinition>? Pensions = null, bool GlobalCalibration = false)
+    ImmutableArray<PensionDefinition>? Pensions = null, bool GlobalCalibration = false, string? WorkServicesCatalog = null,
+    string? OpeningRelationsCatalog = null)
 {
     [JsonIgnore]
     public IReadOnlyDictionary<string, double>? OriginalRegionalOutput { get; init; }

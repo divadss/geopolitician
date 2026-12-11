@@ -12,6 +12,7 @@ import type { Basemap, MapLevel, Metric } from './map-metrics'
 import { physicalLayers, waterColors } from './physical-layers'
 import type { PhysicalLayer } from './physical-layers'
 import type { NuclearReserveMarker } from './api'
+import { request } from './api'
 
 const props = defineProps<{
   scenario: Scenario
@@ -44,6 +45,7 @@ const props = defineProps<{
   showMilitary: boolean
   showMilitaryPorts: boolean
   showMilitaryAirfields: boolean
+  showSeaRegions: boolean
   administrationRegions: string[]
   occupations: RegionalOccupation[]
   cessions: RegionalAdministration[]
@@ -61,6 +63,7 @@ const emit = defineEmits<{
   battle: [id: string, regionId: string, name: string]
   military: [id: string, name: string]
   army: [countryId: string, regionId: string, regionName: string]
+  sea: [regionId: string, name: string, area: number]
 }>()
 const container = ref<HTMLDivElement>()
 const error = ref('')
@@ -88,6 +91,9 @@ let regionsRequested = false
 let landscapeRequested = false
 let regionalLakesRequested = false
 let placesRequested = false
+let seaRegionsRequested = false
+let seaRegionsApplied = false
+let seaRegionGeometry: FeatureCollection | undefined
 const missingColor = '#39434b'
 const geographicLandColor = '#887d69'
 const labelLayers = ['region-labels', 'country-labels', 'territory-labels']
@@ -299,6 +305,27 @@ function paintLabelOpacity() {
 
 function choose(id: string, name: string) {
   emit('select', id, name)
+}
+
+function showSeaRegionLayer() {
+  if (!props.scenario.hasSeaRegions) return
+  if (props.showSeaRegions && !seaRegionsRequested) {
+    seaRegionsRequested = true
+    void request<FeatureCollection>('/' + encodeURIComponent(props.scenario.id) + '/sea-regions').then(geometry => {
+      seaRegionGeometry = geometry
+      showSeaRegionLayer()
+    }).catch(() => {
+      seaRegionsRequested = false
+      if (map) error.value = 'Sea regions could not be loaded.'
+    })
+  }
+  if (!map || !ready) return
+  if (seaRegionGeometry && !seaRegionsApplied) {
+    map.getSource<GeoJSONSource>('sea-regions')?.setData(seaRegionGeometry)
+    seaRegionsApplied = true
+  }
+  map.setLayoutProperty('sea-regions-fill', 'visibility', props.showSeaRegions ? 'visible' : 'none')
+  map.setLayoutProperty('sea-regions-border', 'visibility', props.showSeaRegions ? 'visible' : 'none')
 }
 
 function drawNuclearReserves() {
@@ -575,9 +602,10 @@ function drawMilitary() {
     button.className = 'military-marker'
     button.dataset.armyRegion = id
     button.title = `${entry.country} · ${name} · ${militaryCount.format(entry.personnel)} personnel`
-    if (entries.length > 1) button.title = name + ' · Armies of ' + entries.length + ' countries'
+    if (entries.length > 1) button.title = name + (entry.service === 'Navy' ? ' · Fleets of ' : ' · Armies of ') + entries.length + ' countries'
     button.setAttribute('aria-label', button.title)
     for (const army of entries.slice(0, 3)) if (army.flag) button.append(flagIcon(army.flag))
+    if (entry.service === 'Navy') button.append('⚓ ')
     button.append(entries.length === 1 ? compactMilitaryCount.format(entry.personnel).replace(/K$/, 'k') : String(entries.length))
     button.addEventListener('click', event => {
       event.stopPropagation()
@@ -842,6 +870,7 @@ onMounted(() => {
           'landscape-labels': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           'regional-lakes': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           places: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+          'sea-regions': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
           regions: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, tolerance: 0 },
           rivers: props.scenario.map === 'earth' ? source('rivers') :
             { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
@@ -861,6 +890,10 @@ onMounted(() => {
             id, type: 'raster' as const, source: id, layout: { visibility: 'none' as const },
             paint: { 'raster-opacity': 0.88, 'raster-fade-duration': 0 },
           })) : []),
+          { id: 'sea-regions-fill', type: 'fill', source: 'sea-regions', layout: { visibility: 'none' },
+            paint: { 'fill-color': '#3f799a', 'fill-opacity': 0.12 } },
+          { id: 'sea-regions-border', type: 'line', source: 'sea-regions', layout: { visibility: 'none' },
+            paint: { 'line-color': '#73a9c5', 'line-opacity': 0.55, 'line-width': 1 } },
           { id: 'neutral-land', type: 'fill', source: 'neutral',
             paint: { 'fill-color': geographicLandColor, 'fill-outline-color': '#5d5547' } },
           { id: 'countries-fill', type: 'fill', source: 'countries', paint: { 'fill-color': politicalColor } },
@@ -938,6 +971,7 @@ onMounted(() => {
         map?.getSource<GeoJSONSource>('territory-labels')?.setData(mapAsset('territory-labels.geojson'))
       }
       styleMap()
+      showSeaRegionLayer()
       drawTrade()
       drawPassengers()
       drawTerminals()
@@ -979,11 +1013,16 @@ onMounted(() => {
         if (item.layer.id === 'passenger-links') emit('passenger', id, name)
         else if (item.layer.id === 'places') choose(id, String(item.properties.territory))
         else choose(id, name)
+      } else if (props.showSeaRegions) {
+        const sea = map?.queryRenderedFeatures(event.point, { layers: ['sea-regions-fill'] })[0]?.properties
+        if (sea?.id) emit('sea', String(sea.id), String(sea.name), Number(sea.areaKm2))
       }
     })
     map.on('mousemove', event => {
       if (map && ready) map.getCanvas().style.cursor =
-        map.queryRenderedFeatures(event.point, { layers: labelsVisible ? hitLayers : hitLayersWithoutLabels }).length ? 'pointer' : ''
+        map.queryRenderedFeatures(event.point, { layers: props.showSeaRegions
+          ? [...(labelsVisible ? hitLayers : hitLayersWithoutLabels), 'sea-regions-fill']
+          : labelsVisible ? hitLayers : hitLayersWithoutLabels }).length ? 'pointer' : ''
     })
     map.on('error', event => {
       if (!ready) error.value = event.error.message
@@ -993,6 +1032,7 @@ onMounted(() => {
   }
 })
 
+watch(() => props.showSeaRegions, showSeaRegionLayer)
 watch([
   () => props.atlasCountries, () => props.selected, () => props.basemap, () => props.metric, () => props.level, () => props.opacity, () => props.rivers,
   () => props.physicalLayer, () => props.lakes, () => props.landscapeNames, () => props.showPlaces, () => props.politicalBorders,
@@ -1035,6 +1075,7 @@ onBeforeUnmount(() => {
   motionPreference?.removeEventListener('change', restartMotion)
   infrastructureMarkers.clear()
   map?.remove()
+  map = undefined
 })
 </script>
 

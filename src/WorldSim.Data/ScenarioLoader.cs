@@ -15,7 +15,7 @@ public static class ScenarioLoader
         scenario = PoliticalCatalogLoader.Apply(scenario, path);
         scenario = HistoricalWorldLoader.Apply(scenario, path);
         scenario = SecurityData.Apply(scenario, path);
-        if (scenario.GlobalCalibration) scenario = WorldCalibration.Apply(scenario);
+        if (scenario.GlobalCalibration) scenario = WorldCalibration.Apply(scenario, path);
         Validate(scenario);
         InstitutionalData.Validate(scenario);
         SecurityData.Validate(scenario);

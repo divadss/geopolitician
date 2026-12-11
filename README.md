@@ -24,7 +24,7 @@ The archive retains every annual checkpoint by default. Set `Archive__RetainedCh
 4. Open **Energy** for the selected territory’s coverage, stocks and current deliveries. Turn on **Energy links** to see contract routes.
 5. Use **Saved snapshot** to inspect the state recorded on 1 January of an archived year. Return to the live view to control time again. **Tax** shows current rates and collections.
 
-The world starts from year-2000 national statistics and uses estimates for gaps in coverage. After the first month, **Diplomacy** shows births, baseline deaths and net natural change under **Population balance**. Employment, purchasing power and satisfaction evolve from each territory’s opening profile. The **Economy** panel shows regional jobs, hours, two measures of GDP and the difference between them. The national view shows public-service purchases, transfers, interest, debt financing and treasury cash.
+The world starts from year-2000 national statistics and uses estimates for gaps in coverage. **Overview → Population change** groups births, ordinary deaths, migration and displacement. Monthly totals appear after the first settlement. **Economy** shows regional jobs, hours, two measures of GDP and currency information. At country level it also shows public-service purchases, transfers, interest, debt financing and treasury cash.
 
 In **World 2000**, turn on **Infrastructure** under **Map layers** to inspect historical ports, airports, rail infrastructure and canals. Choose a map marker or use **Find a site**. The Port of Hamburg and Port of Singapore also show their recorded container vessel calls for 2000.
 
@@ -34,7 +34,7 @@ In **Diplomacy → Trade dispute settlement**, WTO membership determines access 
 
 In the **Fictional conflict laboratory**, advance a month and open Vesper or West Bay to inspect permanent arrivals, departures and confirmed route totals. The **Net migration per 1,000 residents** map indicator shows the settled monthly balance.
 
-Click an army marker to open its own panel on the right. In the **Fictional conflict laboratory**, pause the world to issue orders. Split a formation by personnel, merge stationary formations from the same service in the same region, or choose a destination. Advance one day from the army panel to carry out movement orders.
+Click an army marker to inspect the formations and equipment in that region. Open the country's **Military** view for its total force and inventory. In **World 2000**, turn on **Sea regions** under **Map layers** to see the maritime grid. An administrator can open a stationary naval formation, choose **Move fleet**, select a sea region or an accessible port, and confirm the transfer. The fleet changes location as the simulation advances.
 
 Select **Fictional conflict laboratory** in the scenario picker to follow an occupation and a peace settlement. At the opening, the Highlands marker shows two nuclear game units. Advance to 1 February 2000 to inspect the incident dispatches, remaining reserve and occupied Industrial Valley. Use **Diplomacy** during the occupation to propose returning or ceding Industrial Valley. Open the other government's diplomacy view to accept or decline. After peace, a cession appears on the map when it takes effect at the monthly boundary.
 

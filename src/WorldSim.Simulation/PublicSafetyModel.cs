@@ -10,6 +10,8 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
     private static readonly SafetyCalibration Default = new(2100, 360, 235, 70, 0.47, 0.88, 85, 180);
     private readonly SafetyCalibration _calibration = country.Safety ?? Default;
     private readonly long _population = country.Regions.Sum(region => region.Population);
+    private readonly double? _referenceServices = country.Fiscal is { CivilPurchasesShare: > 0 } fiscal
+        ? country.Regions.Sum(region => region.MonthlyOutputMillions) * fiscal.CivilPurchasesShare : null;
     private readonly double _startingTrust = Math.Clamp(25 + (country.Opening ?? OpeningStatistics.Default).GovernmentSupport * 0.5, 0, 100);
     private readonly ILookup<DateOnly, CivicInput> _inputs = inputs.OrderBy(input => input.Id, StringComparer.Ordinal).ToLookup(input => input.Date);
 
@@ -24,8 +26,11 @@ internal sealed class PublicSafetyModel(CountryDefinition country, IReadOnlyList
         var incomePressure = Math.Clamp(1 - purchasingPower / initialPower, -1, 1);
         var funding = Math.Max(0, publicSpending) * 0.025;
         var staffingTarget = _population * _calibration.PoliceFtePer100k / 100_000;
-        var availability = funding > 0 ? 0.875 : 0;
-        var fte = Economy.Adjust(state.PoliceFte, staffingTarget * (funding > 0 ? 1 : 0.6), 0.12);
+        var fundingRatio = _referenceServices is > 0
+            ? Math.Clamp(publicSpending / _referenceServices.Value, 0, 1.15)
+            : funding > 0 ? 1 : 0;
+        var availability = Math.Min(1, 0.875 * fundingRatio);
+        var fte = Economy.Adjust(state.PoliceFte, staffingTarget * (0.6 + 0.4 * fundingRatio), 0.12);
         var capacity = Whole(fte * 16 * availability);
         var quality = Math.Clamp(state.PoliceTrust / 100, 0, 1);
         var recording = _calibration.Recording;

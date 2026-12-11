@@ -11,6 +11,7 @@ export interface Scenario {
   hasCivilTransport: boolean
   hasPublicSafety: boolean
   hasSecurity: boolean
+  hasSeaRegions: boolean
   hasMigration: boolean
 }
 
@@ -260,6 +261,7 @@ export interface MonthlyAccounts {
   energyHouseholdUse: number
   pensionPayments?: number
   payrollContributions?: number
+  publicServiceWages?: number
   publicMaintenance?: number
   food: FoodAccounts | null
   tourism: TourismAccounts | null
@@ -665,7 +667,17 @@ export interface CivicMarker {
   status: string
 }
 
+export interface PopulationBalance {
+  regions: number; calibratedRegions: number; settledRegions: number; month: string | null
+  births: number | null; baselineDeaths: number | null; militaryDeaths: number | null
+  baselines: { evidence: { areaId: string; area: string; year: number; source: string; regional: boolean;
+    publisher: string | null; publication: string | null; coverage: string | null }; regions: number;
+    birthsPerThousand: number; deathsPerThousand: number }[]
+}
+
 export interface World {
+  populationBalance?: PopulationBalance | null
+  displacementRoutes?: { id: string; from: string; to: string; away: number; displaced: number; returned: number }[]
   civicMarkers: CivicMarker[]
   battleMarkers: BattleMarker[]
   migrationRoutes: { id: string; from: string; to: string; requested: number; moved: number; causeId: string | null }[]
@@ -724,7 +736,7 @@ export interface ArmyProcurement {
   canOrder: boolean; currencyId: string; unitsPerDollar: number; availableBudget: number; lastSpending: number
   infantry: number; unallocated: number
   offers: { type: EquipmentType; crewPerUnit: number; basePrice: number }[]
-  orders: { region: string; order: { id: string; type: EquipmentType; quantity: number; techPower: number; crewPerUnit: number;
+  orders: { region: string; order: { id: string; regionId: string; type: EquipmentType; quantity: number; techPower: number; crewPerUnit: number;
     costMillions: number; crewSource: CrewSource; orderedOn: string; status: 'Pending' | 'Delivered' | 'Cancelled';
     settledOn: string | null; reason: string | null } }[]
 }
@@ -739,7 +751,7 @@ export interface InterceptionOutcome {
 }
 export interface RegionalArmy {
   countryId: string; country: string; flag: string; regionId: string; region: string; date: string
-  revision: number; personnel: number; nationalPersonnel: number | null
+  revision: number; personnel: number; nationalPersonnel: number | null; commandable: boolean; seaAreaKm2: number | null
   units: { branch: string; personnel: number }[]
   nationalEquipment: ArmyEquipment[]
   equipment: ArmyEquipment[]
@@ -827,7 +839,7 @@ export interface SecurityProfile {
     until: string | null; active: boolean; changedOn: string }[]
   civilianControl: number | null
   crisisInvestmentRisk: number
-  presence: { owner: string; regionId: string; branch: string; personnel: number; approximateSite: boolean;
+  presence: { countryId: string; owner: string; regionId: string; region: string; branch: string; personnel: number; approximateSite: boolean;
     sharedTerminalId: string | null; siteName: string | null }[]
   guarantees: { title: string; provider: string; recipient: string; since: string; until: string | null;
     credibility: number; source: string; active: boolean }[]
@@ -865,11 +877,7 @@ export interface SecurityProfile {
     injuries: number | null; recovering: number | null; returnedToService: number | null; returnedToCivilianLife: number | null }[]
   trade: TradeDocket | null
   ceasefires: CeasefireCase[]
-  populationBalance: { regions: number; calibratedRegions: number; settledRegions: number; month: string | null;
-    births: number | null; baselineDeaths: number | null; militaryDeaths: number | null;
-    baselines: { evidence: { areaId: string; area: string; year: number; source: string; regional: boolean;
-      publisher: string | null; publication: string | null; coverage: string | null }; regions: number;
-      birthsPerThousand: number; deathsPerThousand: number }[] } | null
+  populationBalance: PopulationBalance | null
   vitalBalances: { region: string; record: { regionId: string; lastMonthBirths: number; lastMonthDeaths: number; month: string } }[]
   basingPermits: { country: string; region: string; from: string; until: string; basis: string; active: boolean }[]
   reconstructionGrants: { id: string; region: string; authorizedOn: string; pledgedMillionsUsd: number; source: string;
@@ -877,7 +885,8 @@ export interface SecurityProfile {
   periodEvidence: { kind: string; on: string; title: string; source: string }[]
   coalitionInvolvement: { battleId: string; war: string; regionId: string; region: string; status: string; ally: string;
     joinedOn: string; leftOn: string | null; reason: string }[]
-  relations: { id: string; name: string; partner: string; towardPartner: number; fromPartner: number;
+  relationships?: { countryId: string; country: string; towardPartner: number; fromPartner: number }[]
+  relations: { id: string; name: string; partner: string; towardPartner: number; fromPartner: number; modeled?: boolean;
     decision: string; warSince: string | null; warStartKnown: boolean; peaceOn: string | null;
     lastConsultation: string | null; openingSource: string | null;
     escalation: { on: string; towardPartner: EscalationAssessment; fromPartner: EscalationAssessment }[]

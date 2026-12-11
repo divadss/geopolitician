@@ -25,7 +25,12 @@ public sealed record SecurityDefinition(ImmutableArray<DefenseDefinition> Defens
 {
     [JsonIgnore]
     public IReadOnlyDictionary<string, EquipmentEstimate>? EquipmentEstimates { get; init; }
+
+    [JsonIgnore]
+    public IReadOnlyDictionary<string, ImmutableArray<BilateralRelationship>>? OpeningRelationships { get; init; }
 }
+
+public sealed record BilateralRelationship(string PartnerId, double TowardPartner, double FromPartner);
 
 public sealed record NavalInventory(string CountryId, DateOnly EffectiveOn, int? SurfaceFleet, int? Submarines,
     EvidenceStatus Evidence, string Source, DateOnly? ObservedOn = null, int? AircraftCarriers = null);
@@ -257,7 +262,8 @@ public sealed record SecurityState(ImmutableArray<DefenseState> Defense, Immutab
     ImmutableArray<ServiceRecoveryCohort>? ServiceRecovery = null, ImmutableArray<VeteranBenefitCohort>? VeteranBenefits = null,
     ImmutableDictionary<string, long>? ServiceDeathsByResidence = null, ConflictTransportState? Transport = null,
     ImmutableArray<TradeCaseDefinition>? ModeledTradeCases = null,
-    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<EnergyExportCut>? EnergyExportCuts = null);
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableArray<EnergyExportCut>? EnergyExportCuts = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool BilateralBaselinesApplied = false);
 
 public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? Reserves, double? ApprovedMonthlyBudget,
     double Readiness, int ActiveDaysThisMonth = 0, double? LastMonthlySpending = null, DateOnly? SettledMonth = null,

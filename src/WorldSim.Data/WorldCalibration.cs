@@ -14,6 +14,8 @@ internal sealed partial class WorldCalibration
     private readonly RegionDefinition[] _regions;
     private readonly Dictionary<string, Nation> _owners;
     private readonly Dictionary<string, RegionDefinition> _regionById;
+    private readonly WorkServicesCalibration _workServices;
+    private readonly OpeningDiplomacy _openingDiplomacy;
 
     private sealed record Nation(CountryDefinition Country, CurrencyDefinition Currency, RegionDefinition Hub, RegionDefinition? Port)
     {
@@ -24,9 +26,11 @@ internal sealed partial class WorldCalibration
             Currency.UnitsPerDollar / Math.Max(1, Population) / 500) / 2, 0, 1);
     }
 
-    private WorldCalibration(Scenario world)
+    private WorldCalibration(Scenario world, string path)
     {
         _world = world;
+        _workServices = WorkServicesCalibration.Load(world.WorkServicesCatalog, path);
+        _openingDiplomacy = OpeningDiplomacy.Load(world.OpeningRelationsCatalog, path);
         var currencies = world.Currencies.ToDictionary(item => item.Id, StringComparer.Ordinal);
         var ports = (world.Security?.FormationNetwork?.Ports ?? []).ToHashSet(StringComparer.Ordinal);
         _nations = world.Countries.Select(country => new Nation(country, currencies[country.CurrencyId],
@@ -38,7 +42,7 @@ internal sealed partial class WorldCalibration
             .ToDictionary(item => item.Id, item => item.nation, StringComparer.Ordinal);
     }
 
-    public static Scenario Apply(Scenario world) => new WorldCalibration(world).Apply();
+    public static Scenario Apply(Scenario world, string path) => new WorldCalibration(world, path).Apply();
 
     private Scenario Apply()
     {
@@ -52,7 +56,11 @@ internal sealed partial class WorldCalibration
         var services = Services();
         return _world with
         {
-            Countries = [.. _nations.Select(nation => Politics(nation.Country) with { Fiscal = nation.Country.Fiscal ?? Fiscal(nation) })],
+            Countries = [.. _nations.Select(nation => Politics(_workServices.CalibrateLabor(nation.Country)) with
+            {
+                Fiscal = nation.Country.Fiscal ?? Fiscal(nation),
+                Safety = nation.Country.Safety ?? Safety(nation)
+            })],
             Pensions = Complete(_world.Pensions ?? [], item => item.CountryId, _nations.Select(Pension)),
             Banking = Banking(),
             FoodMarket = Food(routes.Concat(portRoutes)),
@@ -182,9 +190,10 @@ internal sealed partial class WorldCalibration
                 var distance = Distance(from, to);
                 var air = _owners[route.From].Id != _owners[route.To].Id;
                 var size = Math.Min(from.Population, to.Population);
+                var priceLevel = 0.76 + 0.48 * (_owners[route.From].Prosperity + _owners[route.To].Prosperity) / 2;
                 return new PassengerLink(route.From, route.To, air ? "air" : "road", Count(size * (air ? 0.012 : 0.035)),
                     size * (air ? 0.022 : 0.065), size * (air ? 0.009 : 0.14), air ? 4 : 2,
-                    air ? 8 + 0.045 * distance : 0.6 + 0.018 * distance);
+                    (air ? 8 + 0.045 * distance : 0.6 + 0.018 * distance) * priceLevel);
             });
         return original with { Destinations = capacity, Links = Complete(original.Links, item => (item.FromRegionId, item.ToRegionId), estimated) };
     }
@@ -221,20 +230,28 @@ internal sealed partial class WorldCalibration
         var port = original.Terminals.Where(item => item.Mode == "port")
             .GroupBy(item => item.RegionId).ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
         var coastalRegions = (_world.Security?.FormationNetwork?.Ports ?? []).ToHashSet(StringComparer.Ordinal);
+        foreach (var region in _regions)
+        {
+            var passengers = _workServices.AirportPassengers(region.Id);
+            if (passengers <= 0) continue;
+            airport.TryAdd(region.Id, new("estimated-air-" + region.Id, region.Name + " air terminal", "airport", region.Id,
+                region.Longitude, region.Latitude, new(Count(passengers / 12d * 1.25), 0, 0), Estimated: true));
+        }
         foreach (var nation in _nations)
         {
             var hub = nation.Hub;
             airport.TryAdd(hub.Id, new("estimated-air-" + hub.Id, hub.Name + " air terminal", "airport", hub.Id,
                 hub.Longitude, hub.Latitude, new(Count(hub.Population * 0.032), 0, 0), Estimated: true));
             if (nation.Port is not { } coast) continue;
+            var foodCapacity = Math.Max(0.02, coast.Population / 40_000d * _workServices.PortCapacityFactor(coast.Id));
             if (port.TryGetValue(coast.Id, out var existing))
                 port[coast.Id] = existing with
                 {
                     MonthlyCapacity = existing.MonthlyCapacity with
-                    { Food = Math.Max(existing.MonthlyCapacity.Food, coast.Population / 40_000d) }
+                    { Food = Math.Max(existing.MonthlyCapacity.Food, foodCapacity) }
                 };
             else port.Add(coast.Id, new("estimated-port-" + coast.Id, coast.Name + " freight terminal", "port", coast.Id,
-                coast.Longitude, coast.Latitude, new(0, 0, Math.Max(0.02, coast.Population / 40_000d)), Estimated: true));
+                coast.Longitude, coast.Latitude, new(0, 0, foodCapacity), Estimated: true));
         }
         var coasts = _nations.Where(nation => nation.Port is not null).ToArray();
         var foodPilots = (_world.FoodMarket?.Regions ?? []).Select(item => item.RegionId).ToHashSet(StringComparer.Ordinal);
@@ -295,8 +312,11 @@ internal sealed partial class WorldCalibration
         {
             var known = prior.GetValueOrDefault(region.Id);
             var opening = region.Opening ?? _owners[region.Id].Country.Opening ?? OpeningStatistics.Default;
-            return new RegionalServiceDefinition(region.Id, known?.Education ?? Capacity(region.Population * 0.014,
-                opening.EducationCoverage, 18, 0.13), known?.Healthcare ?? Capacity(region.Population * 0.013, opening.HealthCoverage, 10, 0.1));
+            var education = known?.Education ?? _workServices.School(region.Id) ??
+                Capacity(region.Population * 0.014, opening.EducationCoverage, 18, 0.13);
+            var healthcare = known?.Healthcare ?? _workServices.Hospital(region.Id, region.Population, opening.HealthCoverage) ??
+                Capacity(region.Population * 0.013, opening.HealthCoverage, 10, 0.1);
+            return new RegionalServiceDefinition(region.Id, education, healthcare);
         }).ToImmutableArray();
         var pilots = original.HealthcareLinks.SelectMany(item => new[] { item.ResidenceRegionId, item.ProviderRegionId })
             .ToHashSet(StringComparer.Ordinal);

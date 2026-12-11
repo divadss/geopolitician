@@ -54,6 +54,10 @@ const showBattles = ref((localStorage.getItem('worldsim.showBattles') ?? localSt
 const showMilitary = ref(localStorage.getItem('worldsim.showMilitary') !== 'false')
 const showMilitaryPorts = ref(localStorage.getItem('worldsim.showMilitaryPorts') !== 'false')
 const showMilitaryAirfields = ref(localStorage.getItem('worldsim.showMilitaryAirfields') !== 'false')
+const showSeaRegions = ref(false)
+const selectedSea = ref<{ id: string; name: string; area: number }>()
+const fleetPicking = ref(false)
+const fleetDestination = ref<{ id: string; name: string }>()
 const showAdministration = ref(true)
 const selectedBattle = ref('')
 const armyTarget = ref<{ countryId: string; regionId: string; name: string }>()
@@ -87,7 +91,7 @@ const infrastructureKinds = Object.keys(infrastructureLabels) as InfrastructureK
 const detailsOpen = ref(false)
 const compactViewport = matchMedia('(max-width: 790px), (max-width: 980px) and (hover: none) and (pointer: coarse)')
 const compactInspector = ref(compactViewport.matches)
-const panelOpen = computed(() => !!armyTarget.value || detailsOpen.value)
+const panelOpen = computed(() => !fleetPicking.value && (!!armyTarget.value || detailsOpen.value))
 const modalInspector = computed(() => compactInspector.value && panelOpen.value)
 const countryPicker = ref<HTMLSelectElement>()
 const panelClose = ref<HTMLButtonElement>()
@@ -323,12 +327,17 @@ function chooseOverlays(preset: 'trade' | 'military' | 'all' | 'none') {
 function selectInfrastructure(id: string) {
   selectedInfrastructureId.value = id
   if (!selectedInfrastructure.value) return
+  fleetPicking.value = false
+  fleetDestination.value = undefined
   armyTarget.value = undefined
   cause.value = undefined
   detailsOpen.value = !!id
 }
 
 function select(id: string, name: string, focus = false) {
+  fleetPicking.value = false
+  fleetDestination.value = undefined
+  selectedSea.value = undefined
   armyTarget.value = undefined
   battleReturn.value = undefined
   focusedCivicIssue.value = ''
@@ -340,6 +349,24 @@ function select(id: string, name: string, focus = false) {
   tab.value = 'overview'
   detailsOpen.value = !!id
   if (focus) map.value?.focus(id)
+}
+
+function beginFleetPick() {
+  fleetDestination.value = undefined
+  fleetPicking.value = true
+}
+
+function selectMapRegion(id: string, name: string) {
+  if (!fleetPicking.value) return select(id, name)
+  fleetDestination.value = { id, name }
+  fleetPicking.value = false
+}
+
+function selectSeaRegion(id: string, name: string, area: number) {
+  if (fleetPicking.value) return selectMapRegion(id, name)
+  selectedSea.value = { id, name, area }
+  const fleet = world.value?.militaryMarkers.find(item => !item.national && item.territory.id === id)
+  if (fleet) openArmy(fleet.countryId, id, name)
 }
 
 function chooseAtlasCountry(id: string) {
@@ -380,6 +407,8 @@ function openMilitary(id: string, name: string) {
 }
 
 function openArmy(countryId: string, regionId: string, name: string) {
+  if (fleetPicking.value) return selectMapRegion(regionId, name)
+  fleetDestination.value = undefined
   armyTarget.value = { countryId, regionId, name }
   void nextTick(() => panelClose.value?.focus({ preventScroll: true }))
 }
@@ -387,7 +416,9 @@ function openArmy(countryId: string, regionId: string, name: string) {
 function closeArmy() {
   const regionId = armyTarget.value?.regionId
   closingArmy = true
+  fleetPicking.value = false
   armyTarget.value = undefined
+  fleetDestination.value = undefined
   void nextTick(() => {
     closingArmy = false
     if (modalInspector.value) panelClose.value?.focus({ preventScroll: true })
@@ -463,7 +494,8 @@ function openNews(entry: WorldEvent) {
 
 function keyboard(event: KeyboardEvent) {
   if (event.key === 'Escape' && armyTarget.value) {
-    closeArmy()
+    if (fleetPicking.value) fleetPicking.value = false
+    else closeArmy()
     return
   }
   if (!canControl.value || modalInspector.value || event.code !== 'Space' || event.repeat || !isLive.value || !world.value) return
@@ -491,7 +523,7 @@ watch(modalInspector, async open => {
 })
 watch([selected, tab, selectedInfrastructureId, () => armyTarget.value?.regionId], () => inspectorBody.value?.scrollTo(0, 0), { flush: 'post' })
 watch(territoryTabs, available => {
-  if (tab.value === 'food' && !available.includes('food')) tab.value = 'overview'
+  if (tab.value !== 'battle' && !available.includes(tab.value)) tab.value = 'overview'
 })
 watch(cause, entry => {
   if (!entry || !causeCard.value) return
@@ -503,10 +535,11 @@ watch(date, () => {
   void refresh(true)
 })
 watch([selected, regionalMetrics], () => { void refresh(true) })
-watch([() => scenario.value?.id, selected, date, tab, () => world.value?.date.slice(0, 7)], async ([id, territoryId, at, active], previous, onCleanup) => {
+const needsHistoricalProfile = computed(() => tab.value === 'profile' || tab.value === 'economy' || tab.value === 'diplomacy' && !region.value)
+watch([() => scenario.value?.id, selected, date, needsHistoricalProfile, () => world.value?.date.slice(0, 7)], async ([id, territoryId, at, active], previous, onCleanup) => {
   const [previousId, previousTerritory, previousDate] = previous ?? []
   if (id !== previousId || territoryId !== previousTerritory || at !== previousDate) historicalProfile.value = undefined
-  if (!id || !scenario.value?.hasHistoricalProfile || !territoryId || active !== 'profile') return
+  if (!id || !scenario.value?.hasHistoricalProfile || !territoryId || !active) return
   const controller = new AbortController()
   onCleanup(() => controller.abort())
   const parameters = new URLSearchParams({ territory: territoryId })
@@ -614,7 +647,7 @@ onUnmounted(() => {
         <section class="atlas" aria-label="World atlas" :inert="modalInspector || undefined">
           <MapCanvas
             v-if="scenario" :key="scenario.id" ref="map" :scenario="scenario"
-            :countries="world?.countries ?? []" :atlas-countries="atlasCountries" :basemap="basemap" :physical-layer="physicalLayer" :metric="metric" :level="level"
+            :countries="world?.countries ?? []" :atlas-countries="atlasCountries" :basemap="basemap" :physical-layer="physicalLayer" :metric="metric" :level="fleetPicking ? 'region' : level"
             :selected="selected" :opacity="opacity" :routes="world?.energyRoutes ?? []" :trade="trade" :passenger-routes="world?.passengerRoutes ?? []"
             :show-passengers="passengers" :civil-transport="world?.civilTransport ?? null" :show-terminals="terminals"
             :infrastructure-sites="infrastructureSites" :focused-infrastructure="selectedInfrastructure"
@@ -624,11 +657,12 @@ onUnmounted(() => {
             :battle-markers="world?.battleMarkers ?? []" :show-battles="showBattles"
             :military-markers="world?.militaryMarkers ?? []" :show-military="showMilitary"
             :show-military-ports="showMilitaryPorts" :show-military-airfields="showMilitaryAirfields"
+            :show-sea-regions="showSeaRegions || fleetPicking"
             :administration-regions="showAdministration ? world?.administration?.filter(item => item.administrator !== item.recognizedTerritory).map(item => item.regionId) ?? [] : []"
             :occupations="showAdministration ? world?.occupations ?? [] : []"
             :cessions="world?.administration?.filter(item => item.sovereign && item.sovereign !== item.recognizedTerritory) ?? []"
             :nuclear-reserves="showMilitary ? world?.nuclearReserves ?? [] : []"
-            @select="select" @battle="openBattle" @military="openMilitary" @army="openArmy"
+            @select="selectMapRegion" @sea="selectSeaRegion" @battle="openBattle" @military="openMilitary" @army="openArmy"
             @passenger="selectPassengerDestination" @terminal="selectTerminal" @infrastructure="selectInfrastructure" @civic="selectCivicIssue"
           />
           <div class="map-toolbar">
@@ -677,6 +711,7 @@ onUnmounted(() => {
                 <label v-if="scenario?.hasPublicSafety"><input v-model="showCivic" type="checkbox"> Civic life</label>
                 <label v-if="scenario?.hasSecurity"><input v-model="showBattles" type="checkbox"> Active battles</label>
                 <label v-if="scenario?.hasSecurity"><input v-model="showMilitary" type="checkbox"> Military</label>
+                <label v-if="scenario?.hasSeaRegions"><input v-model="showSeaRegions" type="checkbox"> Sea regions</label>
                 <label v-if="scenario?.hasSecurity"><input v-model="showMilitaryPorts" type="checkbox"> Military ports</label>
                 <label v-if="scenario?.hasSecurity"><input v-model="showMilitaryAirfields" type="checkbox"> Military airfields</label>
                 <label v-if="world?.administration?.length || world?.occupations?.length"><input v-model="showAdministration" type="checkbox"> Territorial control and administration</label>
@@ -709,6 +744,11 @@ onUnmounted(() => {
             </label>
           </div>
           <div class="map-footer">
+            <div v-if="fleetPicking" class="legend fleet-picker">
+              <span>Choose a sea region or a port on the map.</span>
+              <button type="button" @click="fleetPicking = false">Cancel</button>
+            </div>
+            <span v-else-if="showSeaRegions && selectedSea">{{ selectedSea.name }} · {{ numbers.format(Math.round(selectedSea.area)) }} km²</span>
             <div v-if="showAdministration && world?.occupations?.length" class="legend">Striped regions indicate military occupation</div>
             <div v-if="physicalLayer" class="legend" :aria-label="physicalLayers[physicalLayer].label">
               <div v-for="(color, label) in physicalLayers[physicalLayer].colors" :key="label"><i :style="{ background: color }" />{{ label }}</div>
@@ -725,7 +765,7 @@ onUnmounted(() => {
         </section>
 
         <aside
-          v-if="armyTarget && scenario && world" key="army-panel" class="inspector" aria-labelledby="army-title"
+          v-if="armyTarget && scenario && world" v-show="!fleetPicking" key="army-panel" class="inspector" aria-labelledby="army-title"
           :role="modalInspector ? 'dialog' : undefined" :aria-modal="modalInspector || undefined"
           @keydown.esc.stop="closeArmy"
         >
@@ -752,6 +792,7 @@ onUnmounted(() => {
                 :key="armyTarget.countryId + '/' + armyTarget.regionId"
                 :world-id="scenario.id" :country-id="armyTarget.countryId" :region-id="armyTarget.regionId"
                 :archive-date="date" :revision="world.revision" :can-control="canControl"
+                :fleet-destination="fleetDestination" @pick-fleet-destination="beginFleetPick"
                 @defense="openArmyDefense" @ordered="refresh(true)"
               />
             </div>
@@ -858,19 +899,30 @@ onUnmounted(() => {
                 <TerritoryOverview
                   v-if="tab === 'overview'" :key="selected" :country="country" :region="region"
                   :migration-routes="loadedTerritory === selected && world ? world.migrationRoutes : []"
+                  :population-balance="loadedTerritory === selected ? world?.populationBalance : null"
+                  :displacement-routes="loadedTerritory === selected ? world?.displacementRoutes ?? [] : []"
                   :control="regionalControl" @select="tab = $event" @cause="openCause"
                 />
                 <template v-else-if="tab === 'profile'">
-                  <TerritoryProfilePanel v-if="historicalProfile" :profile="historicalProfile" :regional="!!region" />
+                  <TerritoryProfilePanel v-if="historicalProfile" :profile="historicalProfile" :regional="!!region" section="place" />
                   <p v-else role="status">{{ historicalProfileError || 'Loading territory profile…' }}</p>
                 </template>
                 <SecurityPanel
                   v-else-if="scenario?.hasSecurity && world && (tab === 'diplomacy' || tab === 'military' || tab === 'battle')"
                   :mode="tab" :world-id="scenario.id" :territory-id="selected" :archive-date="date" :current-date="world.date"
+                  :country-name="country.name"
                   :revision="world.revision" :paused="world.paused" :can-control="canControl" :battle-id="selectedBattle"
                   @updated="refresh(true)" @diplomat="openDiplomacy" @battle="openBattle" @back="tab = 'diplomacy'" @economy="tab = 'economy'"
-                  @country="openBattleParticipant"
-                />
+                  @country="openBattleParticipant" @military="openMilitary"
+                  @army="openArmy"
+                >
+                  <template #treaties>
+                    <TerritoryProfilePanel
+                      v-if="tab === 'diplomacy' && !region && historicalProfile"
+                      :profile="historicalProfile" :regional="false" section="diplomacy"
+                    />
+                  </template>
+                </SecurityPanel>
                 <PoliticsPanel
                   v-else-if="tab === 'politics' && country.institutions" :profile="country.institutions" :country="country"
                   :region="region" @cause="openCause"
@@ -882,7 +934,21 @@ onUnmounted(() => {
                   :national-output="country.nominalOutput" :technology="(region ?? country).technologyProgress ?? null" :banking="country.banking"
                   :authority-facility="country.authorityFacility" :banking-evidence="country.bankingEvidence"
                   :public-projects="country.publicProjects" :public-maintenance="country.publicMaintenance"
-                />
+                >
+                  <template #currency>
+                    <TerritoryProfilePanel v-if="historicalProfile?.currency" :profile="historicalProfile" :regional="!!region" section="currency" />
+                  </template>
+                  <template #jurisdiction>
+                    <details v-if="country.accounting && !region" class="overview-disclosure">
+                      <summary>Fiscal jurisdiction</summary>
+                      <dl>
+                        <div><dt>Population under this fiscal authority</dt><dd>{{ numbers.format(country.accounting.population) }}</dd></div>
+                        <div><dt>Output under this fiscal authority</dt><dd>{{ formatMoney(country.accounting.nominalOutput, country.currency, country.unitsPerDollar) }}</dd></div>
+                        <div><dt>Food stocks under this fiscal authority</dt><dd>{{ numbers.format(country.accounting.foodStock) }} food units</dd></div>
+                      </dl>
+                    </details>
+                  </template>
+                </EconomicPanel>
                 <template v-else-if="tab === 'energy'">
                   <dl aria-label="Energy balance">
                     <template v-if="region?.accounts?.energyHouseholdDemand != null">
@@ -929,8 +995,8 @@ onUnmounted(() => {
                   v-else-if="tab === 'safety' && country.safety" :report="country.safety"
                   :currency="country.currency" :units-per-dollar="country.unitsPerDollar" :regional="!!region" :focused-issue="focusedCivicIssue" @cause="openCause"
                 />
-                <template v-else>
-                  <h3>National taxes</h3>
+                <template v-else-if="tab === 'tax'">
+                  <p v-if="region && country.isState">Tax rates and collections for {{ country.name }}.</p>
                   <p v-if="!country.isState">State taxes do not apply.</p>
                   <dl v-else aria-label="Current taxes">
                     <div><dt>Current sales tax</dt><dd>{{ percent(country.salesTaxRate) }}</dd></div>
@@ -941,11 +1007,6 @@ onUnmounted(() => {
                       <dt>Payroll contributions</dt><dd>{{ formatMoney(country.budget.payrollContributions, country.currency, country.unitsPerDollar) }}</dd>
                     </div>
                     <div><dt>Budget balance</dt><dd>{{ formatMoney(country.budgetBalance, country.currency, country.unitsPerDollar) }}</dd></div>
-                    <template v-if="country.accounting && !region">
-                      <div><dt>Population under this fiscal authority</dt><dd>{{ numbers.format(country.accounting.population) }}</dd></div>
-                      <div><dt>Output under this fiscal authority</dt><dd>{{ formatMoney(country.accounting.nominalOutput, country.currency, country.unitsPerDollar) }}</dd></div>
-                      <div><dt>Food stocks under this fiscal authority</dt><dd>{{ numbers.format(country.accounting.foodStock) }} food units</dd></div>
-                    </template>
                   </dl>
                 </template>
               </template>
