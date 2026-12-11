@@ -1,0 +1,310 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-military-bases",
+  "batch_id": "nato-status-of-forces-domestic-treaty-chronology-1955-2000",
+  "state": "ready",
+  "summary": "Další celostátní právní doklady o účasti a přistoupení k dohodě upravující postavení zahraničních sil.",
+  "sources": [
+    {
+      "id": "pol-sofa-ratification-announcement",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej, Sejm",
+      "title": "Oświadczenie rządowe z dnia 31 grudnia 1999 r. w sprawie ratyfikacji Umowy NATO SOFA",
+      "url": "https://api.sejm.gov.pl/eli/acts/DU/2000/258/text/O/D20000258.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "Dz.U. 2000 nr 21 poz. 258, vyhlášené znění."
+    },
+    {
+      "id": "pol-sofa-eli-status",
+      "publisher": "Dziennik Ustaw Rzeczypospolitej Polskiej, Elektroniczny Dziennik Ustaw",
+      "title": "Umowa dotycząca statusu sił zbrojnych NATO, metadaty ELI",
+      "url": "https://eli.gov.pl/eli/DU/2000/257/ogl",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "cze-nato-sofa-1-2002",
+      "publisher": "Ministerstvo zahraničních věcí České republiky, přepis Sbírky mezinárodních smluv Sagit",
+      "title": "Sdělení č. 1/2002 Sb. m. s. k dohodě o statutu ozbrojených sil",
+      "url": "https://www.sagit.cz/info/ss02001",
+      "accessed_on": "2026-12-11",
+      "published_on": "2002-01-11"
+    },
+    {
+      "id": "hun-act-cxvii-1999",
+      "publisher": "Magyar Közlöny, přepis Wolters Kluwer Jogtár",
+      "title": "1999. évi CXVII. törvény az Észak-atlanti Szerződés tagállamai közötti, fegyveres erőik jogállásáról szóló Megállapodásról",
+      "url": "https://net.jogtar.hu/jogszabaly?docid=99900117.tv",
+      "accessed_on": "2026-12-11",
+      "published_on": "1999-12-23"
+    }
+  ],
+  "records": [
+    {
+      "id": "nato-sofa-legal-dnk-nato-status-of-forces-entry-into-force",
+      "record_set": "nato-sofa-legal-dnk",
+      "subject": {
+        "kind": "government",
+        "id": "DNK",
+        "source_label": "Dania",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1955-06-27",
+        "end": "1955-06-27",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1955-06-27",
+      "citations": [
+        {
+          "source_id": "pol-sofa-ratification-announcement",
+          "locator": "Poz. 258, str. 1282, odst. 3, Dania."
+        }
+      ],
+      "notes": "Datum, kdy se stát stal stranou dohody o právním postavení sil podle vyhlášeného vládního seznamu stran."
+    },
+    {
+      "id": "nato-sofa-legal-esp-nato-status-of-forces-entry-into-force",
+      "record_set": "nato-sofa-legal-esp",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Hiszpania",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1987-09-09",
+        "end": "1987-09-09",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1987-09-09",
+      "citations": [
+        {
+          "source_id": "pol-sofa-ratification-announcement",
+          "locator": "Poz. 258, str. 1282, odst. 3, Hiszpania."
+        }
+      ],
+      "notes": "Datum, kdy se stát stal stranou dohody o právním postavení sil podle vyhlášeného vládního seznamu stran."
+    },
+    {
+      "id": "nato-sofa-legal-ita-nato-status-of-forces-entry-into-force",
+      "record_set": "nato-sofa-legal-ita",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Włochy",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1956-01-21",
+        "end": "1956-01-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1956-01-21",
+      "citations": [
+        {
+          "source_id": "pol-sofa-ratification-announcement",
+          "locator": "Poz. 258, str. 1282, odst. 3, Włochy."
+        }
+      ],
+      "notes": "Datum, kdy se stát stal stranou dohody o právním postavení sil podle vyhlášeného vládního seznamu stran."
+    },
+    {
+      "id": "nato-sofa-legal-prt-nato-status-of-forces-entry-into-force",
+      "record_set": "nato-sofa-legal-prt",
+      "subject": {
+        "kind": "government",
+        "id": "PRT",
+        "source_label": "Portugalia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1955-12-22",
+        "end": "1955-12-22",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1955-12-22",
+      "citations": [
+        {
+          "source_id": "pol-sofa-ratification-announcement",
+          "locator": "Poz. 258, str. 1282, odst. 3, Portugalia."
+        }
+      ],
+      "notes": "Datum, kdy se stát stal stranou dohody o právním postavení sil podle vyhlášeného vládního seznamu stran."
+    },
+    {
+      "id": "nato-sofa-legal-deu-nato-status-of-forces-entry-into-force",
+      "record_set": "nato-sofa-legal-deu",
+      "subject": {
+        "kind": "government",
+        "id": "DEU",
+        "source_label": "Republika Federalna Niemiec",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1963-07-01",
+        "end": "1963-07-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1963-07-01",
+      "citations": [
+        {
+          "source_id": "pol-sofa-ratification-announcement",
+          "locator": "Poz. 258, str. 1282, odst. 3, Republika Federalna Niemiec."
+        }
+      ],
+      "notes": "Datum, kdy se stát stal stranou dohody o právním postavení sil podle vyhlášeného vládního seznamu stran."
+    },
+    {
+      "id": "nato-sofa-legal-pol-nato-status-of-forces-accession-deposit",
+      "record_set": "nato-sofa-legal-pol",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-accession-deposit",
+      "period": {
+        "kind": "event",
+        "start": "1999-09-21",
+        "end": "1999-09-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-09-21",
+      "citations": [
+        {
+          "source_id": "pol-sofa-ratification-announcement",
+          "locator": "Poz. 258, str. 1282, odst. 1, uložení polské listiny."
+        }
+      ],
+      "notes": "Den uložení listiny o přistoupení u depozitáře."
+    },
+    {
+      "id": "nato-sofa-legal-pol-nato-status-of-forces-entry-into-force",
+      "record_set": "nato-sofa-legal-pol",
+      "subject": {
+        "kind": "government",
+        "id": "POL",
+        "source_label": "Rzeczpospolita Polska",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "1999-10-21",
+        "end": "1999-10-21",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "1999-10-21",
+      "citations": [
+        {
+          "source_id": "pol-sofa-ratification-announcement",
+          "locator": "Poz. 258, str. 1282, odst. 1 a čl. XVIII odst. 3."
+        },
+        {
+          "source_id": "pol-sofa-eli-status",
+          "locator": "Data wejścia w życie: 1999-10-21."
+        }
+      ],
+      "notes": "Datum platnosti dohody pro Polsko. Samostatné vládní oznámení bylo vyhlášeno později."
+    },
+    {
+      "id": "nato-sofa-legal-cze-nato-status-of-forces-accession-deposit",
+      "record_set": "nato-sofa-legal-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-accession-deposit",
+      "period": {
+        "kind": "event",
+        "start": "2000-10-31",
+        "end": "2000-10-31",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-10-31",
+      "citations": [
+        {
+          "source_id": "cze-nato-sofa-1-2002",
+          "locator": "Úvodní sdělení ministerstva, doručení listiny o přístupu depozitáři."
+        }
+      ],
+      "notes": "Skutečné uložení listiny v říjnu 2000."
+    },
+    {
+      "id": "nato-sofa-legal-cze-nato-status-of-forces-entry-into-force",
+      "record_set": "nato-sofa-legal-cze",
+      "subject": {
+        "kind": "government",
+        "id": "CZE",
+        "source_label": "Česká republika",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-entry-into-force",
+      "period": {
+        "kind": "event",
+        "start": "2000-11-30",
+        "end": "2000-11-30",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "2000-11-30",
+      "citations": [
+        {
+          "source_id": "cze-nato-sofa-1-2002",
+          "locator": "Úvodní sdělení ministerstva, účinnost pro Českou republiku podle čl. XVIII odst. 3."
+        }
+      ],
+      "notes": "Nabytí platnosti po výchozím dni 1. ledna 2000. Ústavní novela o schvalování zahraničních sil má vlastní datum."
+    },
+    {
+      "id": "nato-sofa-legal-hun-nato-status-of-forces-accession-domestic-approval",
+      "record_set": "nato-sofa-legal-hun",
+      "subject": {
+        "kind": "government",
+        "id": "HUN",
+        "source_label": "Magyar Köztársaság",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.nato-status-of-forces-accession-domestic-approval",
+      "period": {
+        "kind": "event",
+        "start": "1999-12-23",
+        "end": "1999-12-23",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "hun-act-cxvii-1999",
+          "locator": "§ 1 a závěrečné ustanovení o vyhlášení 23. prosince 1999."
+        }
+      ],
+      "notes": "Vyhlášení zákona o přistoupení. Datum mezinárodní účinnosti vyžaduje samostatný doklad podle čl. XVIII odst. 3."
+    }
+  ],
+  "open_questions": [
+    "Dohledat samostatnou maďarskou vyhlášku o mezinárodní účinnosti a dřívější právní podklad pro český výchozí rok.",
+    "Navázat doloženými veřejnými celostátními právními rámci v dalších státech."
+  ]
+}
