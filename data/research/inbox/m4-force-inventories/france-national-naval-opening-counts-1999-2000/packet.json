@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-force-inventories",
+  "batch_id": "france-national-naval-opening-counts-1999-2000",
+  "state": "ready",
+  "summary": "Dobové rozbory francouzského Senátu dokládají celostátní evidenci ponorek a výchozí počet letadlových lodí.",
+  "sources": [
+    {
+      "id": "senat-1999-sous-marins",
+      "publisher": "Sénat de la République française",
+      "title": "Avis n° 92 (1999–2000), tome VIII – Marine, chapitre III, I",
+      "url": "https://www.senat.fr/rap/a99-0928/a99-09288.html",
+      "accessed_on": "2026-12-11",
+      "published_on": "1999-11-25"
+    },
+    {
+      "id": "senat-1999-porte-avions",
+      "publisher": "Sénat de la République française",
+      "title": "Avis n° 92 (1999–2000), tome VIII – Marine, chapitre III, II",
+      "url": "https://www.senat.fr/rap/a99-0928/a99-09289.html",
+      "accessed_on": "2026-12-11",
+      "published_on": "1999-11-25"
+    },
+    {
+      "id": "senat-2000-sous-marins",
+      "publisher": "Sénat de la République française",
+      "title": "Avis n° 95 (2000–2001), tome VIII – Marine, chapitre III, I.B",
+      "url": "https://www.senat.fr/rap/a00-095-8/a00-095-810.html",
+      "accessed_on": "2026-12-11",
+      "published_on": "2000-11-23"
+    },
+    {
+      "id": "senat-2000-porte-avions",
+      "publisher": "Sénat de la République française",
+      "title": "Avis n° 95 (2000–2001), tome VIII – Marine, chapitre III, II.A",
+      "url": "https://www.senat.fr/rap/a00-095-8/a00-095-811.html",
+      "accessed_on": "2026-12-11",
+      "published_on": "2000-11-23"
+    }
+  ],
+  "records": [
+    {
+      "id": "fra-opening-submarines-november-1999-aggregate",
+      "record_set": "fra-opening-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Francie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines",
+      "period": {
+        "kind": "as-of",
+        "start": "1999-11-25",
+        "end": "1999-11-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 12,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "senat-1999-sous-marins",
+          "locator": "Chapitre III, I.A, format de la force et I.B, bâtiments restant en service"
+        }
+      ],
+      "notes": "Součet kategorií plavidel popsaných ve dvou pododdílech dobového rozpočtového rozboru. Jde o celostátní počet trupů ve službě."
+    },
+    {
+      "id": "fra-opening-submarines-opening-estimate",
+      "record_set": "fra-opening-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Francie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 12,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "senat-1999-sous-marins",
+          "locator": "Chapitre III, I.A, format de la force et I.B, bâtiments restant en service"
+        },
+        {
+          "source_id": "senat-2000-sous-marins",
+          "locator": "Chapitre III, I.B, Premier paragraphe, retrait intervenu dans le courant de 2000"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány podzimní rozbory Senátu z let 1999 a 2000.",
+        "method": "Použit součet kategorií plavidel ve výkazu z listopadu 1999. Následující zpráva potvrzuje, že jedno z nich bylo vyřazeno v průběhu roku 2000.",
+        "assumptions": [
+          "Výchozí součet zahrnuje všechny v prameni vykázané kategorie ponorek."
+        ],
+        "confidence": "high",
+        "interval": {
+          "lower": 12,
+          "upper": 12
+        }
+      },
+      "notes": "Výchozí počet všech ponorek evidovaných ve francouzské službě."
+    },
+    {
+      "id": "fra-opening-aircraft-carriers-opening-estimate",
+      "record_set": "fra-opening-aircraft-carriers",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "Francie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft-carriers.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "senat-1999-porte-avions",
+          "locator": "Chapitre III, II.A et introduction à la section II, état des admissions au service actif"
+        },
+        {
+          "source_id": "senat-2000-porte-avions",
+          "locator": "Chapitre III, II.A, calendrier de mise en service et cession du bâtiment précédent"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány dva po sobě jdoucí dobové rozpočtové rozbory Senátu.",
+        "method": "K přelomu let 1999 a 2000 je doložena služba jediného nosiče. Jeho nástupce zůstával ve zkouškách i v listopadu 2000.",
+        "assumptions": [
+          "Nosiče ve zkouškách se počítají od přijetí do aktivní služby."
+        ],
+        "confidence": "high",
+        "interval": {
+          "lower": 1,
+          "upper": 1
+        }
+      },
+      "notes": "Celostátní počet letadlových lodí v aktivní službě k počátku roku."
+    }
+  ],
+  "open_questions": [
+    "Je třeba ověřit celkový počet hladinových plavidel ve stejné definici k 1. lednu 2000."
+  ]
+}
