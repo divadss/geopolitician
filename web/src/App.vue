@@ -751,7 +751,8 @@ onUnmounted(() => {
               <ArmyPanel
                 :key="armyTarget.countryId + '/' + armyTarget.regionId"
                 :world-id="scenario.id" :country-id="armyTarget.countryId" :region-id="armyTarget.regionId"
-                :archive-date="date" :revision="world.revision" @defense="openArmyDefense"
+                :archive-date="date" :revision="world.revision" :can-control="canControl"
+                @defense="openArmyDefense" @ordered="refresh(true)"
               />
             </div>
           </div>

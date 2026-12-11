@@ -4,8 +4,9 @@ import { request } from './api'
 import type { BattleDay, BattleDetail, SecurityProfile, TerritorialTerm } from './api'
 import { formatMoney } from './money'
 import { flagAsset } from './map-assets'
-import { equipmentNames } from './equipment'
+import { equipmentNames, equipmentTypeNames } from './equipment'
 import BattleHistoryChart from './BattleHistoryChart.vue'
+import EquipmentTable from './EquipmentTable.vue'
 import TradePanel from './TradePanel.vue'
 import CeasefirePanel from './CeasefirePanel.vue'
 
@@ -260,9 +261,22 @@ async function showDay(date: string) {
             <table v-if="view.battle.latest.calculation.equipment?.length" aria-label="Equipment comparison">
               <thead><tr><th scope="col">Equipment</th><th scope="col">Side A</th><th scope="col">Side B</th><th scope="col">Balance</th></tr></thead>
               <tbody>
-                <tr v-for="group in view.battle.latest.calculation.equipment" :key="group.category + '/' + group.opposingCategory">
-                  <th scope="row">{{ equipmentNames[group.category] }}<template v-if="group.opposingCategory"> / {{ equipmentNames[group.opposingCategory] }}</template></th>
-                  <td>{{ numbers.format(group.sideA) }}</td><td>{{ numbers.format(group.sideB) }}</td>
+                <tr
+                  v-for="group in view.battle.latest.calculation.equipment"
+                  :key="group.category + '/' + group.opposingCategory + '/' + group.type"
+                >
+                  <th scope="row">
+                    {{ group.type ? equipmentTypeNames[group.type] : equipmentNames[group.category] }}
+                    <template v-if="group.opposingCategory"> / {{ equipmentNames[group.opposingCategory] }}</template>
+                  </th>
+                  <td>
+                    {{ numbers.format(group.sideA) }}
+                    <small v-if="group.unitsA != null">({{ numbers.format(group.unitsA) }} units)</small>
+                  </td>
+                  <td>
+                    {{ numbers.format(group.sideB) }}
+                    <small v-if="group.unitsB != null">({{ numbers.format(group.unitsB) }} units)</small>
+                  </td>
                   <td>{{ numbers.format(group.adjustment) }}</td>
                 </tr>
               </tbody>
@@ -382,24 +396,7 @@ async function showDay(date: string) {
       </section>
       <section v-if="profile.equipment.length" aria-label="Equipment">
         <h3>Equipment</h3>
-        <table aria-label="Equipment inventory">
-          <thead><tr><th scope="col">Category</th><th scope="col">Count</th><th scope="col">Level</th></tr></thead>
-          <tbody>
-            <tr v-for="item in profile.equipment" :key="item.category + '/' + (item.model ?? '')">
-              <th scope="row">{{ item.model ?? equipmentNames[item.category] }}<small v-if="item.model"> {{ equipmentNames[item.category] }}</small></th>
-              <td>
-                {{ count(item.count, item.evidence) }}
-                <a v-if="item.source" :href="item.source" rel="noreferrer" target="_blank">
-                  {{ item.observedOn ? 'Source · ' + item.observedOn : 'Source' }}
-                </a>
-              </td>
-              <td>
-                {{ item.level != null ? item.level + ' / 100' : '—' }}
-                <a v-if="item.levelSource" :href="item.levelSource" rel="noreferrer" target="_blank">Source</a>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <EquipmentTable :equipment="profile.equipment" />
       </section>
       <section v-if="navy || fleet" aria-label="Naval fleet">
         <h3>Navy</h3>

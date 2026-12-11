@@ -115,20 +115,28 @@ public sealed class WorldRunner
     public IReadOnlyList<WorldEvent> Events(DateOnly through) => _store.ReadEvents(Current.BranchId, through, 50);
     public WorldEvent? Event(string id) => _store.ReadEvent(Current.BranchId, id);
 
-    public static bool IsValid(WorldCommand command) => command.Id != Guid.Empty && command.Kind switch
-    {
-        "speed" => command is { Army: null, Peace: null, Trade: null, Ceasefire: null, Speed: { } speed } &&
-            SimulationClock.IsValidSpeed(speed),
-        "play" or "pause" or "step" or "month" => command is { Speed: null, Army: null, Peace: null, Trade: null, Ceasefire: null },
-        "peace-propose" or "peace-accept" or "peace-decline" =>
-            command is { Speed: null, Army: null, Trade: null, Ceasefire: null } && ValidPeaceOrder(command),
-        "trade-request" or "trade-reply" or "trade-talk" or "trade-agree" or "trade-panel" or "trade-appeal"
-            or "trade-implement" or "trade-review" =>
-            command is { Speed: null, Army: null, Peace: null, Ceasefire: null, Trade: { ExpectedRevision: >= 0 } order } &&
-            !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.CaseId),
-        "ceasefire-propose" or "ceasefire-accept" or "ceasefire-decline" => ValidCeasefireOrder(command),
-        _ => false
-    };
+    public static bool IsValid(WorldCommand command) => command.Id != Guid.Empty &&
+        (command.Equipment is not null) == (command.Kind == "equipment-buy") && command.Kind switch
+        {
+            "speed" => command is { Army: null, Peace: null, Trade: null, Ceasefire: null, Speed: { } speed } &&
+                SimulationClock.IsValidSpeed(speed),
+            "play" or "pause" or "step" or "month" => command is { Speed: null, Army: null, Peace: null, Trade: null, Ceasefire: null },
+            "peace-propose" or "peace-accept" or "peace-decline" =>
+                command is { Speed: null, Army: null, Trade: null, Ceasefire: null } && ValidPeaceOrder(command),
+            "trade-request" or "trade-reply" or "trade-talk" or "trade-agree" or "trade-panel" or "trade-appeal"
+                or "trade-implement" or "trade-review" =>
+                command is { Speed: null, Army: null, Peace: null, Ceasefire: null, Trade: { ExpectedRevision: >= 0 } order } &&
+                !string.IsNullOrWhiteSpace(order.CountryId) && !string.IsNullOrWhiteSpace(order.CaseId),
+            "ceasefire-propose" or "ceasefire-accept" or "ceasefire-decline" => ValidCeasefireOrder(command),
+            "equipment-buy" => command is
+            {
+                Speed: null, Army: null, Peace: null, Trade: null, Ceasefire: null,
+                Equipment: { ExpectedRevision: >= 0, Quantity: > 0, TechPower: >= 0 and <= 100 } purchase
+            } &&
+                !string.IsNullOrWhiteSpace(purchase.CountryId) && !string.IsNullOrWhiteSpace(purchase.RegionId) &&
+                Enum.IsDefined(purchase.Type) && Enum.IsDefined(purchase.CrewSource),
+            _ => false
+        };
 
     private static bool ValidCeasefireOrder(WorldCommand command) =>
         command is { Speed: null, Army: null, Peace: null, Trade: null, Ceasefire: { ExpectedRevision: >= 0 } order } &&
@@ -164,13 +172,15 @@ public sealed class WorldRunner
                 return entry.Result;
             }
 
-            if (command.Peace is not null || command.Trade is not null || command.Ceasefire is not null)
+            if (command.Peace is not null || command.Trade is not null || command.Ceasefire is not null || command.Equipment is not null)
             {
-                if (!_current.Paused) throw new InvalidOperationException("Pause the world before negotiating or taking a trade action.");
+                if (!_current.Paused && command.Equipment is null)
+                    throw new InvalidOperationException("Pause the world before negotiating or taking a trade action.");
                 var ordered = command switch
                 {
                     { Peace: not null } => _engine.NegotiatePeace(_current.World, command),
                     { Ceasefire: not null } => _engine.NegotiateCeasefire(_current.World, command),
+                    { Equipment: not null } => _engine.OrderEquipment(_current.World, command),
                     _ => _engine.OrderTrade(_current.World, command)
                 };
                 var next = _current with { World = ordered };

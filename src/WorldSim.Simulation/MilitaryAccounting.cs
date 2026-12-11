@@ -28,8 +28,9 @@ internal static class MilitaryAccounting
             foreach (var (transfer, ordinal) in due.Select((item, index) => (item, index)))
             {
                 if (groups.Where(item => item.Branch == transfer.Branch && item.RegionId == transfer.FromRegionId &&
-                    item.Movement is null).Sum(item => item.Personnel) < transfer.Personnel) continue;
-                ConflictRecoveryCalendar.RemovePersonnel(groups, transfer.Branch, transfer.FromRegionId, transfer.Personnel, includeMoving: false);
+                    item.Movement is null && item.EquipmentPurchaseId is null).Sum(item => item.Personnel) < transfer.Personnel) continue;
+                ConflictRecoveryCalendar.RemovePersonnel(groups, transfer.Branch, transfer.FromRegionId, transfer.Personnel,
+                    includeMoving: false, includeEquipmentCrews: false);
                 groups.Add(new(FormattableString.Invariant($"schedule-{date:yyyy-MM-dd}-{ordinal}"),
                     transfer.ToRegionId, transfer.Branch, transfer.Personnel, HomeRegionId: transfer.ToRegionId));
             }

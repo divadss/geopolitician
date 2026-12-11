@@ -39,6 +39,8 @@ internal static class SecurityData
             security = HistoricalVitalRates.ApplyRegional(scenario, security, CatalogPath(regionalVitalRates));
         if (security?.VitalRatesCatalog is { } vitalRates)
             security = HistoricalVitalRates.Apply(scenario, security, CatalogPath(vitalRates));
+        if (security?.EquipmentEstimatesCatalog is { } equipment)
+            security = EquipmentEstimates.Apply(scenario, security, CatalogPath(equipment));
         if (security?.VotingBodies is not { } bodies) return scenario with { Security = security };
         security = security with
         {
@@ -133,6 +135,7 @@ internal static class SecurityData
         foreach (var item in security.EquipmentModelInventories ?? [])
         {
             if (!security.Defense.Any(force => force.CountryId == item.CountryId) || !Enum.IsDefined(item.Category) ||
+                item.Type is { } type && EquipmentRoster.CategoryOf(type) != item.Category ||
                 string.IsNullOrWhiteSpace(item.Model) || item.Model != item.Model.Trim() ||
                 !modelDates.Add((item.CountryId, item.Category, item.Model.ToUpperInvariant(), item.EffectiveOn)) ||
                 item.EffectiveOn < scenario.Start || item.ObservedOn > item.EffectiveOn ||

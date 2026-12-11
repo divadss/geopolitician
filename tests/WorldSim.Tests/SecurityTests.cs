@@ -698,7 +698,223 @@ public sealed class SecurityTests
     }
 
     [Fact]
-    public void HistoricalEquipmentRespectsObservationDatesAndUsesRatedCategoriesOnly()
+    public void EquipmentOrdersReserveFundsAndCrewAndSurviveSettlementAndReload()
+    {
+        var fixture = StrategicFixture();
+        var scenario = fixture with
+        {
+            Security = fixture.Security! with
+            {
+                Disputes = [],
+                StrategicIncidents = [],
+                ServiceLosses = [],
+                TransportRestrictions = [],
+                ReconstructionGrants = []
+            }
+        };
+        var directory = Directory.CreateTempSubdirectory("worldsim-equipment-purchase-");
+        var path = Path.Combine(directory.FullName, "world.db");
+        try
+        {
+            using var store = new SqliteRunStore(path);
+            var runner = new WorldRunner(scenario, store, TimeProvider.System);
+            var opening = Force(runner.Current.World);
+            var tank = EquipmentMarket.Offers.Single(item => item.Type == EquipmentType.MainBattleTanks);
+            Assert.True(tank.UnitPrice(85) > tank.UnitPrice(35));
+            var localInfantry = EquipmentMarket.CrewAvailable(opening.Composition!, CrewSource.Infantry, "ARV-01");
+            var unused = EquipmentMarket.CrewAvailable(opening.Composition!, CrewSource.Unallocated, "ARV-01");
+            var first = Order(EquipmentType.MainBattleTanks, 1, 50, CrewSource.Infantry);
+            var ticket = runner.Execute(first);
+            Assert.Equal(ticket, runner.Execute(first));
+            Assert.Throws<InvalidOperationException>(() => runner.Execute(first with { Id = Guid.NewGuid() }));
+            Assert.Throws<InvalidOperationException>(() =>
+                runner.Execute(Order(EquipmentType.MainBattleTanks, 2, 100, CrewSource.Infantry)));
+            runner.Execute(Order(EquipmentType.TowedArtillery, 1, 50, CrewSource.Unallocated));
+            var queued = Force(runner.Current.World);
+            Assert.Equal(localInfantry - 4, EquipmentMarket.AvailableCrew(queued, CrewSource.Infantry, "ARV-01"));
+            Assert.Equal(unused - 4, EquipmentMarket.AvailableCrew(queued, CrewSource.Unallocated, "ARV-01"));
+            Assert.Equal(EquipmentMarket.AvailableBudget(opening) - 4.5, EquipmentMarket.AvailableBudget(queued), 10);
+            Assert.Empty(EquipmentRoster.PurchasesAt(queued, runner.Current.World.Date));
+
+            runner = new WorldRunner(scenario, store, TimeProvider.System);
+            runner.Execute(new(Guid.NewGuid(), "month", null));
+            var finished = runner.Current.World;
+            var force = Force(finished);
+            Assert.All(force.EquipmentPurchases!.Value, item => Assert.Equal(ProcurementStatus.Delivered, item.Status));
+            Assert.Equal(4.5, force.EquipmentSpending, 10);
+            var composition = force.Composition!;
+            var crews = ArmyFormations.For(composition).Where(item => item.EquipmentPurchaseId is not null).ToArray();
+            Assert.Equal(8, crews.Sum(item => item.Personnel));
+            Assert.Equal(localInfantry - 4, EquipmentMarket.CrewAvailable(composition, CrewSource.Infantry, "ARV-01"));
+            Assert.Equal(unused - 4, EquipmentMarket.CrewAvailable(composition, CrewSource.Unallocated, "ARV-01"));
+            Assert.Equal(opening.ActivePersonnel, force.ActivePersonnel);
+            Assert.Equal(opening.Composition!.UnassignedPersonnel - 4, composition.UnassignedPersonnel);
+            var purchased = EquipmentRoster.PurchasesAt(force, finished.Date).ToArray();
+            Assert.Equal(2, purchased.Sum(item => item.Count));
+            Assert.Contains(purchased.SelectMany(item => item.Groups!), group =>
+                group is { Type: EquipmentType.MainBattleTanks, Count: 1, TechPower: 50, ReadyCount: 1 });
+            Assert.Empty(EquipmentRoster.PurchasesAt(force, finished.Date, "ARV-02"));
+            var afterLoss = force with
+            {
+                Composition = composition with
+                { Formations = ArmyFormations.For(composition).RemoveAll(item => item.EquipmentPurchaseId == first.Id) }
+            };
+            Assert.Contains(EquipmentRoster.PurchasesAt(afterLoss, finished.Date).SelectMany(item => item.Groups!), group =>
+                group is { Type: EquipmentType.MainBattleTanks, Count: 1, ReadyCount: 0 });
+
+            var baseline = Force(Advance(new WorldEngine(scenario), finished.Date));
+            Assert.Equal(baseline.LastMonthlySpending, force.LastMonthlySpending);
+            Assert.Equal(baseline.Capacity!.PendingInvestments.Sum(item => item.Millions) - 4.5,
+                force.Capacity!.PendingInvestments.Sum(item => item.Millions), 10);
+            Assert.Equal(force.EquipmentPurchases!.Value.ToArray(),
+                Force(new WorldRunner(scenario, store, TimeProvider.System).Current.World).EquipmentPurchases!.Value.ToArray());
+
+            WorldCommand Order(EquipmentType type, int quantity, int power, CrewSource source) =>
+                new(Guid.NewGuid(), "equipment-buy", null, Equipment:
+                    new("ARV", "ARV-01", type, quantity, power, source, runner.Current.World.Revision));
+        }
+        finally
+        {
+            using var connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, DefaultTimeout = 5 }.ToString());
+            SqliteConnection.ClearPool(connection);
+            directory.Delete(recursive: true);
+        }
+
+        static DefenseState Force(WorldState world) => world.Security!.Defense.Single(item => item.CountryId == "ARV");
+    }
+
+    [Fact]
+    public void World2000EquipmentProcurementUsesTheOrdinaryDefenseBudget()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var force = Force(opening);
+        var region = Assert.IsType<MilitaryCompositionState>(force.Composition)
+            .Presence.First(item => item.Branch == MilitaryBranch.Land && item.Personnel > 0).RegionId;
+        var command = new WorldCommand(Guid.NewGuid(), "equipment-buy", null,
+            Equipment: new("SVK", region, EquipmentType.ArmoredPersonnelCarriers, 1, 35, CrewSource.Infantry, opening.Revision));
+        var queued = engine.OrderEquipment(opening, command);
+        var state = queued;
+        while (state.Date.Month == opening.Date.Month) state = engine.Advance(state, false);
+        Assert.Equal(ProcurementStatus.Delivered, Assert.Single(Force(state).EquipmentPurchases!.Value).Status);
+        var purchased = Assert.Single(EquipmentRoster.PurchasesAt(Force(state), state.Date, region));
+        Assert.Equal(EquipmentCategory.ArmoredVehicles, purchased.Category);
+        Assert.Equal(new EquipmentTechGroup(EquipmentType.ArmoredPersonnelCarriers, 1, 35, 1), Assert.Single(purchased.Groups!));
+
+        var lastDay = new DateOnly(opening.Date.Year, opening.Date.Month, DateTime.DaysInMonth(opening.Date.Year, opening.Date.Month));
+        var blocked = engine.Advance(queued with
+        {
+            Date = lastDay,
+            Countries = [.. queued.Countries.Select(item => item.Id == "SVK" && item.Institutions is { } government
+                ? item with { Institutions = government with { Practice = government.Practice with { Authority = InstitutionRules.Community } } }
+                : item)]
+        }, false);
+        Assert.Equal(ProcurementStatus.Cancelled, Assert.Single(Force(blocked).EquipmentPurchases!.Value).Status);
+        Assert.Equal(0, Force(blocked).EquipmentSpending);
+
+        static DefenseState Force(WorldState world) => world.Security!.Defense.Single(item => item.CountryId == "SVK");
+    }
+
+    [Fact]
+    public void BattleCountsPurchasedEquipmentOnlyWhenItHasCrews()
+    {
+        var scenario = StrategicFixture();
+        var engine = new WorldEngine(scenario);
+        var opening = engine.Create();
+        var force = opening.Security!.Defense.Single(item => item.CountryId == "ARV");
+        var purchase = new EquipmentPurchase(Guid.NewGuid(), EquipmentType.MainBattleTanks, 5, 90, "ARV-01",
+            CrewSource.Infantry, 4, 10, scenario.Start, ProcurementStatus.Delivered, scenario.Start);
+
+        Assert.Equal(40, TanksInBattle(0), 10);
+        Assert.Equal(42, TanksInBattle(8), 10);
+
+        double TanksInBattle(int crew)
+        {
+            var composition = force.Composition!;
+            var updated = force with { EquipmentPurchases = [purchase] };
+            if (crew > 0)
+            {
+                var formations = ArmyFormations.For(composition).Select(item => item is { Branch: MilitaryBranch.Land, RegionId: "ARV-01" }
+                    ? item with { Personnel = item.Personnel - crew } : item);
+                updated = updated with
+                {
+                    Composition = ArmyFormations.Apply(composition,
+                    formations.Append(new("purchased-crews", "ARV-01", MilitaryBranch.Land, crew, EquipmentPurchaseId: purchase.Id)),
+                    scenario.Start)
+                };
+            }
+            var state = opening with { Security = opening.Security! with { Defense = opening.Security.Defense.Replace(force, updated) } };
+            var battle = Assert.Single(engine.Advance(state, false).Security!.BattleUpdates);
+            var comparison = Assert.Single(battle.Calculation!.Equipment!, item => item.Type == EquipmentType.MainBattleTanks);
+            return comparison.UnitsA!.Value / Share(battle, "ARV");
+        }
+    }
+
+    [Fact]
+    public void WorldEquipmentBreakdownPreservesTotalsAndKeepsTechnologyGroupsSeparate()
+    {
+        var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
+        var rules = scenario.Security!;
+        var engine = new WorldEngine(scenario);
+        var day = engine.Advance(engine.Create(), false);
+        Assert.Equal(scenario.Countries.Length, rules.EquipmentEstimates!.Count);
+        Assert.Equal(140, rules.EquipmentEstimates["SRB"].ArmoredVehicles);
+        Assert.Empty(EquipmentRoster.DetailedAt(rules, "USA", scenario.Start.AddDays(-1)));
+
+        foreach (var country in scenario.Countries)
+        {
+            var inventory = EquipmentRoster.DetailedAt(rules, country.Id, day.Date);
+            Assert.All(inventory.Where(item => item.Count > 0), item =>
+            {
+                var groups = Assert.IsAssignableFrom<IReadOnlyList<EquipmentTechGroup>>(item.Groups);
+                Assert.Equal(item.Count, groups.Sum(group => group.Count));
+                Assert.Equal(groups.Count, groups.DistinctBy(group => (group.Type, group.TechPower)).Count());
+                Assert.All(groups, group =>
+                {
+                    Assert.True(group.Count > 0);
+                    Assert.InRange(group.TechPower, 0, 100);
+                });
+            });
+        }
+
+        var usa = EquipmentRoster.DetailedAt(rules, "USA", day.Date);
+        var aircraft = Assert.Single(usa, item => item.Category == EquipmentCategory.Aircraft);
+        Assert.Equal(8000, aircraft.Count);
+        Assert.Equal(3560, aircraft.Groups!.Where(group => group.Type is EquipmentType.Bombers or EquipmentType.Fighters)
+            .Sum(group => group.Count));
+        Assert.Equal(400, aircraft.Groups!.Where(group => group.Type == EquipmentType.AttackHelicopters).Sum(group => group.Count));
+        Assert.Equal(6, aircraft.Groups!.DistinctBy(group => group.Type).Count());
+
+        var usaTanks = Assert.Single(usa, item => item.Category == EquipmentCategory.Tanks);
+        var uganda = EquipmentRoster.DetailedAt(rules, "UGA", day.Date);
+        var ugandaTanks = Assert.Single(uganda, item => item.Category == EquipmentCategory.Tanks);
+        var usaPower = usaTanks.Groups!.Where(group => group.Type == EquipmentType.MainBattleTanks).Select(group => group.TechPower);
+        var ugandaPower = ugandaTanks.Groups!.Where(group => group.Type == EquipmentType.MainBattleTanks).Select(group => group.TechPower);
+        Assert.True(ugandaPower.Max() < usaPower.Max());
+        Assert.True(usaPower.Count() > 1);
+
+        var australia = EquipmentRoster.DetailedAt(rules, "AUS", day.Date);
+        var submarines = Assert.Single(australia, item => item.Category == EquipmentCategory.Submarines);
+        Assert.Equal(4, submarines.Count);
+        Assert.NotNull(submarines.Source);
+        var japan = EquipmentRoster.DetailedAt(rules, "JPN", day.Date);
+        Assert.Equal(128, japan.Where(item => item.Category is EquipmentCategory.SurfaceShips or EquipmentCategory.AircraftCarriers)
+            .Sum(item => item.Count));
+
+        var force = day.Security!.Defense.Single(item => item.CountryId == "USA");
+        var composition = force.Composition!;
+        var airRegion = composition.Presence.First(item => item.Branch == MilitaryBranch.Air && item.Personnel > 0);
+        var regional = Assert.Single(EquipmentRoster.ForRegion(usa, composition, airRegion.RegionId),
+            item => item.Category == EquipmentCategory.Aircraft);
+        Assert.Equal(regional.Count, regional.Groups!.Sum(group => group.Count));
+        Assert.All(regional.Groups!, group =>
+            Assert.Contains(aircraft.Groups!, national => national.Type == group.Type && national.TechPower == group.TechPower &&
+                national.Count >= group.Count));
+    }
+
+    [Fact]
+    public void HistoricalBattlesUseOpeningEquipmentAndApplyDatedEquipmentRatings()
     {
         var scenario = ScenarioLoader.Load(Path.Combine(AppContext.BaseDirectory, "data", "scenarios", "00-world.json"));
         var rules = scenario.Security!;
@@ -721,19 +937,24 @@ public sealed class SecurityTests
                 [
                     new("ETH", EquipmentCategory.Tanks, scenario.Start, 80, EvidenceStatus.Estimated, source, Level: 60),
                     new("ERI", EquipmentCategory.Tanks, scenario.Start, 20, EvidenceStatus.Estimated, source),
-                    new("ERI", EquipmentCategory.Tanks, dated, 20, EvidenceStatus.Estimated, source, Level: 40)
+                    new("ERI", EquipmentCategory.Tanks, dated, 20, EvidenceStatus.Estimated, source, Level: 100)
                 ]
             }
         };
         var engine = new WorldEngine(withEntries);
         var first = engine.Advance(engine.Create(), false);
         var before = Assert.Single(first.Security!.BattleUpdates, item => item.BattleId == dispute.Id + "-ET-TI");
-        Assert.Null(before.Calculation!.Equipment);
+        var openingTanks = Assert.Single(before.Calculation!.Equipment!, row => row.Type == EquipmentType.MainBattleTanks);
+        Assert.Contains(before.Calculation.Equipment!, row => row.Category == EquipmentCategory.Artillery);
+        Assert.DoesNotContain(before.Calculation.Equipment!, row =>
+            row.Type == EquipmentType.TrainerAircraft || EquipmentRoster.UsesFleetRegister(row.Category));
         var updated = engine.Advance(first, false);
         var after = Assert.Single(updated.Security!.BattleUpdates, item => item.BattleId == before.BattleId);
-        var match = Assert.Single(after.Calculation!.Equipment!);
+        var match = Assert.Single(after.Calculation!.Equipment!, row => row.Type == EquipmentType.MainBattleTanks);
         Assert.Equal(EquipmentCategory.Tanks, match.Category);
-        Assert.True(match.SideA > match.SideB);
+        Assert.Equal(18, openingTanks.UnitsB!.Value / Share(before, "ERI"), 10);
+        Assert.Equal(18, match.UnitsB!.Value / Share(after, "ERI"), 10);
+        Assert.True(match.SideB / match.UnitsB > openingTanks.SideB / openingTanks.UnitsB);
     }
 
     [Fact]
@@ -763,11 +984,17 @@ public sealed class SecurityTests
         var upgraded = new WorldEngine(fixture with { Security = upgradedRules });
         var after = Assert.Single(upgraded.Advance(upgraded.Create(), false).Security!.BattleUpdates);
         var calculation = Assert.IsType<BattleCalculation>(after.Calculation);
-        var tanks = Assert.Single(calculation.Equipment!);
+        var tanks = Assert.Single(calculation.Equipment!, row => row.Type == EquipmentType.MainBattleTanks);
         Assert.Equal(EquipmentCategory.Tanks, tanks.Category);
-        Assert.Equal(34, tanks.SideA, 10);
-        Assert.Equal(10, tanks.SideB, 10);
-        Assert.Equal(4 * (34d - 10) / (34 + 10), calculation.EquipmentAdjustment, 10);
+        var shareA = Share(after, first.CountryId);
+        var shareB = Share(after, input.Defense[1].CountryId);
+        Assert.Equal(36 * shareA, tanks.UnitsA!.Value, 10);
+        Assert.Equal(36 * shareB, tanks.UnitsB!.Value, 10);
+        Assert.Equal(shareA * (12 * 0.715 + 15 * 0.85 + 9 * 0.9625), tanks.SideA, 10);
+        Assert.Equal(shareB * (33 * 0.25 + 3 * 0.3625), tanks.SideB, 10);
+        var rows = calculation.Equipment!;
+        Assert.Equal(rows.Sum(row => row.Adjustment * (row.UnitsA!.Value + row.UnitsB!.Value)) /
+            (40 * (shareA + shareB)), calculation.EquipmentAdjustment, 10);
         Assert.True(after.Score > before.Score);
     }
 
@@ -779,11 +1006,13 @@ public sealed class SecurityTests
         var dispute = Assert.Single(security.Disputes);
         var front = Assert.Single(dispute.Fronts);
 
-        var withFleet = Calculate(scenario);
+        var day = Calculate(scenario);
+        var withFleet = day.Calculation!;
         var surfaceVsSubmarine = Assert.Single(withFleet.Equipment!, row =>
             row is { Category: EquipmentCategory.SurfaceShips, OpposingCategory: EquipmentCategory.Submarines });
-        Assert.Equal(4 * (0.25 + 0.75 * 0.45), surfaceVsSubmarine.SideA, 10);
-        Assert.Equal(2 * (0.25 + 0.75 * 0.62), surfaceVsSubmarine.SideB, 10);
+        Assert.Equal(4 * Share(day, "ARV"), surfaceVsSubmarine.SideA, 10);
+        Assert.Equal(2 * Share(day, "LYD"), surfaceVsSubmarine.SideB, 10);
+        Assert.Contains(withFleet.Equipment!, row => row.Type == EquipmentType.SurfaceCombatants);
         Assert.DoesNotContain(withFleet.Equipment!, row =>
             row is { Category: EquipmentCategory.Submarines, OpposingCategory: EquipmentCategory.SurfaceShips });
         Assert.Contains(withFleet.Equipment!, row =>
@@ -792,20 +1021,23 @@ public sealed class SecurityTests
         var landOnly = Calculate(scenario with
         {
             Security = security with { Disputes = [dispute with { Fronts = [front with { IncludesNavalEquipment = false }] }] }
-        });
+        }).Calculation!;
         Assert.DoesNotContain(landOnly.Equipment!, row => EquipmentRoster.UsesFleetRegister(row.Category) ||
             row.OpposingCategory is { } opponent && EquipmentRoster.UsesFleetRegister(opponent));
         Assert.Contains(landOnly.Equipment!, row =>
             row is { Category: EquipmentCategory.Tanks, OpposingCategory: EquipmentCategory.Aircraft });
         Assert.NotEqual(landOnly.EquipmentAdjustment, withFleet.EquipmentAdjustment);
 
-        static BattleCalculation Calculate(Scenario input)
+        static BattleDay Calculate(Scenario input)
         {
             var engine = new WorldEngine(input);
             var active = engine.Advance(engine.Create(), false);
-            return Assert.IsType<BattleCalculation>(Assert.Single(active.Security!.BattleUpdates).Calculation);
+            return Assert.Single(active.Security!.BattleUpdates);
         }
     }
+
+    private static double Share(BattleDay day, string countryId) =>
+        Assert.Single(day.Participation!.Value, item => item.CountryId == countryId).AllocatedShare;
 
     [Fact]
     public void FictionalRecoveryAccountsReconcileServiceLossesPopulationFundingAndFood()

@@ -8,7 +8,7 @@ public sealed record ArmyOrder(string CountryId, string FormationId, long Expect
 
 public sealed record ArmyFormation(string Id, string RegionId, MilitaryBranch Branch, int Personnel,
     FormationMovement? Movement = null, string? HomeRegionId = null, GroundMobility? Mobility = null,
-    FormationMission? Mission = null, string? DetachmentOf = null)
+    FormationMission? Mission = null, string? DetachmentOf = null, Guid? EquipmentPurchaseId = null)
 {
     public string Home => HomeRegionId ?? RegionId;
 }

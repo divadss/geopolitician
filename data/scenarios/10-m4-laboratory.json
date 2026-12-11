@@ -142,9 +142,9 @@
       { "first": "SurfaceShips", "second": "Submarines" }
     ],
     "equipmentModelInventories": [
-      { "countryId": "ARV", "category": "Tanks", "model": "Cairn A1", "effectiveOn": "2000-01-01", "count": 12, "level": 35, "evidence": "Reported", "source": "Fictional laboratory equipment register" },
-      { "countryId": "ARV", "category": "Tanks", "model": "Rook M2", "effectiveOn": "2000-01-01", "count": 16, "level": 60, "evidence": "Reported", "source": "Fictional laboratory equipment register" },
-      { "countryId": "ARV", "category": "Tanks", "model": "Bastion C3", "effectiveOn": "2000-01-01", "count": 12, "level": 85, "evidence": "Reported", "source": "Fictional laboratory equipment register" }
+      { "countryId": "ARV", "category": "Tanks", "type": "MainBattleTanks", "model": "Cairn A1", "effectiveOn": "2000-01-01", "count": 12, "level": 35, "evidence": "Reported", "source": "Fictional laboratory equipment register" },
+      { "countryId": "ARV", "category": "Tanks", "type": "MainBattleTanks", "model": "Rook M2", "effectiveOn": "2000-01-01", "count": 16, "level": 60, "evidence": "Reported", "source": "Fictional laboratory equipment register" },
+      { "countryId": "ARV", "category": "Tanks", "type": "MainBattleTanks", "model": "Bastion C3", "effectiveOn": "2000-01-01", "count": 12, "level": 85, "evidence": "Reported", "source": "Fictional laboratory equipment register" }
     ],
     "navalInventories": [
       { "countryId": "ARV", "effectiveOn": "2000-01-01", "surfaceFleet": 4, "aircraftCarriers": 0, "submarines": 0, "evidence": "Reported", "source": "Fictional laboratory fleet register" },

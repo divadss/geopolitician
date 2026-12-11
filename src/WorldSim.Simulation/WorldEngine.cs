@@ -182,6 +182,8 @@ public sealed class WorldEngine
     public WorldState OrderTrade(WorldState state, WorldCommand command) =>
         _security?.OrderTrade(state, command) ?? throw new InvalidOperationException("This world has no trade consultations.");
 
+    public WorldState OrderEquipment(WorldState state, WorldCommand command) => EquipmentPurchasing.Order(_scenario, state, command);
+
     public WorldState Advance(WorldState state, bool shockEnabled, bool harvestShortfallEnabled = true,
         bool transportRestrictionEnabled = true, bool schoolStaffShortageEnabled = true, bool healthcareRestrictionEnabled = true,
         bool terminalDisruptionEnabled = true)
@@ -249,7 +251,7 @@ public sealed class WorldEngine
         var defenseRegions = movedRegions?.Select((indexes, index) => (_scenario.Countries[index].Id, Regions: indexes.Select(i => _regions[i]).ToArray()))
             .ToDictionary(item => item.Id, item => item.Regions, StringComparer.Ordinal);
         var defense = _security is not null && state.Security is { } securityState
-            ? _security.Close(securityState, month, state, defenseRegions, presence) : default;
+            ? _security.Close(securityState, month, state, defenseRegions, presence, events) : default;
         var aid = defense.State is { } closedSecurity ? _security!.DeliverAid(state, closedSecurity, month, date, events) : default;
         var terminals = _civilTransport?.Open(month, terminalDisruptionEnabled, state.Security?.Transport?.Exposure, investment);
         var shockActive = shock is not null && state.Date >= shock.Start && state.Date < shock.End;

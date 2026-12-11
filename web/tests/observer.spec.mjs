@@ -555,6 +555,9 @@ test('shows model inventories and keeps army commands automatic', async ({ page,
   await expect(page.getByRole('complementary', { name: 'Territory details' })).toHaveCount(0)
   await expect(page.getByRole('region', { name: 'World atlas' })).toHaveJSProperty('inert', false)
   const inventory = sidebar.getByRole('table', { name: 'Equipment inventory' })
+  await expect(sidebar.getByRole('button', { name: 'National inventory' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(inventory.getByRole('row').filter({ hasText: 'Bastion C3' }).getByRole('cell').first()).toHaveText('12')
+  await sidebar.getByRole('button', { name: 'In this region' }).click()
   const icons = new Set()
   for (const [model, count, level] of [['Bastion C3', '5', '85'], ['Cairn A1', '5', '35'], ['Rook M2', '7', '60']]) {
     const row = inventory.getByRole('row').filter({ hasText: model })
@@ -576,9 +579,14 @@ test('shows model inventories and keeps army commands automatic', async ({ page,
   for (const name of ['Aircraft', 'Other surface ships', 'Aircraft carriers', 'Submarines']) {
     await expect(fleet.getByRole('rowheader', { name, exact: true }).locator('svg')).toBeVisible()
   }
+  await fleet.locator('summary[aria-label="Aircraft estimated breakdown"]').click()
+  const aircraft = fleet.getByRole('table', { name: 'Aircraft tech groups' })
+  await expect(aircraft.getByRole('columnheader', { name: 'Tech power' })).toBeVisible()
+  await expect(aircraft.getByRole('rowheader', { name: 'Fighters' }).first()).toBeVisible()
 
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: /Lydia · Industrial Valley · .* personnel/ }).click()
+  await page.getByRole('button', { name: 'In this region' }).click()
   const airDefense = page.getByRole('table', { name: 'Equipment inventory' }).getByRole('row').filter({ hasText: 'Air defense systems' })
   await expect(airDefense.getByRole('cell')).toHaveText(['4', '45 / 100'])
   await expect(airDefense.locator('svg')).toBeVisible()
@@ -597,6 +605,31 @@ test('shows model inventories and keeps army commands automatic', async ({ page,
     const response = await postCommand(request, endpoint, { id: crypto.randomUUID(), kind, army: { ...order, ...detail } })
     expect(response.status()).toBe(400)
   }
+})
+
+test('orders equipment from the army panel and staffs it at monthly settlement', async ({ page, request }) => {
+  const world = '/api/v1/worlds/m4-laboratory'
+  expect((await postCommand(request, world, { id: randomUUID(), kind: 'pause' })).ok()).toBeTruthy()
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
+  await page.getByRole('button', { name: /Arvenia · North Coast · .* personnel/ }).click()
+  const panel = page.getByRole('region', { name: 'Equipment procurement' })
+  await panel.getByLabel('Equipment type').selectOption('TowedArtillery')
+  await panel.getByLabel('Crew source').selectOption('Unallocated')
+  await expect(panel.getByText(/500,000 SOL.*per unit/)).toBeVisible()
+  await panel.getByLabel('Tech power').fill('80')
+  await expect(panel.getByText(/650,000 SOL.*4 crew required/)).toBeVisible()
+  await panel.getByRole('button', { name: 'Order equipment' }).click()
+  await expect(panel.getByRole('list', { name: 'Equipment orders' }).getByText(/Pending/)).toBeVisible()
+  const advance = await postCommand(request, world, { id: randomUUID(), kind: 'month' })
+  expect(advance.ok()).toBeTruthy()
+  await expect(panel.getByRole('list', { name: 'Equipment orders' }).getByText(/Delivered/)).toBeVisible()
+  const { nationalEquipment, formations } = await (await request.get(world + '/armies/ARV/ARV-01')).json()
+  expect(nationalEquipment).toEqual(expect.arrayContaining([
+    expect.objectContaining({ category: 'Artillery', purchased: true,
+      groups: [expect.objectContaining({ type: 'TowedArtillery', count: 1, techPower: 80, readyCount: 1 })] }),
+  ]))
+  expect(formations).toEqual(expect.arrayContaining([expect.objectContaining({ equipmentCrew: true, personnel: 4 })]))
 })
 
 test('places towns and cadastres transferred after 2000 in their opening Czech regions', async ({ request }) => {
@@ -1815,7 +1848,9 @@ test('opens a national naval summary and separates current fleet counts from the
   const world = '/api/v1/worlds/m4-laboratory'
   const historical = await (await request.get('/api/v1/worlds/world-2000/security?territory=AUS&date=2000-01-01')).json()
   expect(historical.navalInventory).toMatchObject([{ submarines: 4, aircraftCarriers: null, observedOn: '1999-06-30' }])
-  expect(historical.equipment).toMatchObject([{ category: 'Submarines', count: 4, level: null, observedOn: '1999-06-30' }])
+  expect(historical.equipment).toEqual(expect.arrayContaining([
+    expect.objectContaining({ category: 'Submarines', count: 4, level: null, observedOn: '1999-06-30' }),
+  ]))
 
   await page.goto('/')
   await page.getByRole('combobox', { name: 'Scenario', exact: true }).selectOption('m4-laboratory')
@@ -1856,6 +1891,7 @@ test('opens a national naval summary and separates current fleet counts from the
   const days = await (await request.get(world + '/battles/' + encodeURIComponent(battle.id) + '/history?date=2000-01-10')).json()
   const calculation = days.find(day => day.calculation?.equipment?.length)?.calculation
   expect(calculation?.equipment).toEqual(expect.arrayContaining([
+    expect.objectContaining({ category: 'Tanks', type: 'MainBattleTanks', unitsA: expect.any(Number), unitsB: expect.any(Number) }),
     expect.objectContaining({ category: 'Tanks', opposingCategory: 'Aircraft' }),
     expect.objectContaining({ category: 'Aircraft', opposingCategory: 'Tanks' }),
     expect.objectContaining({ category: 'Aircraft', opposingCategory: 'AircraftCarriers' }),

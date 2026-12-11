@@ -108,6 +108,7 @@ internal sealed class FormationDeployments(Scenario scenario, FormationNetwork n
             {
                 if (groups.Any(group => group.Branch == branch && group.Mission?.BattleId == front.BattleId)) return;
                 var candidates = groups.Where(group => group.Branch == branch && group.Mission is null && group.Movement is null &&
+                    group.EquipmentPurchaseId is null &&
                     (group.Home == front.RegionId || DeploymentLogistics.CanDeploy(force, front.RegionId, date)) &&
                     (group.RegionId == front.RegionId || !threatened.Contains(group.RegionId)));
                 var best = candidates.Select(group => (Group: group, Personnel: Deployable(group, front)))

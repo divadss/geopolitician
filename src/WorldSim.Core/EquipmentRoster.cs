@@ -11,9 +11,10 @@ public static class EquipmentRoster
         var result = new List<EquipmentInventoryEntry>();
         foreach (var category in Enum.GetValues<EquipmentCategory>())
         {
+            if (category == EquipmentCategory.Artillery && !national.Contains(category)) continue;
             var branch = category switch
             {
-                EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles => MilitaryBranch.Land,
+                EquipmentCategory.Tanks or EquipmentCategory.ArmoredVehicles or EquipmentCategory.Artillery => MilitaryBranch.Land,
                 EquipmentCategory.Aircraft => MilitaryBranch.Air,
                 _ => MilitaryBranch.Navy
             };
@@ -28,7 +29,23 @@ public static class EquipmentRoster
                 _ => null
             }, null));
             foreach (var entry in entries)
-                result.Add(entry with { Count = entry.Count is { } count ? RegionalCount(count, regions, service?.Personnel, regionId) : null });
+            {
+                if (entry.Groups is { } groups)
+                {
+                    var local = groups.Select(group => group with
+                    {
+                        Count = RegionalCount(group.Count, regions, service?.Personnel, regionId)
+                    })
+                        .Where(group => group.Count > 0).ToArray();
+                    result.Add(entry with { Count = local.Sum(group => group.Count), Groups = local });
+                }
+                else
+                    result.Add(entry with
+                    {
+                        Count = entry.Count is { } count ?
+                        RegionalCount(count, regions, service?.Personnel, regionId) : null
+                    });
+            }
         }
         return result;
     }
@@ -57,11 +74,80 @@ public static class EquipmentRoster
     public static bool UsesFleetRegister(EquipmentCategory category) =>
         category is EquipmentCategory.SurfaceShips or EquipmentCategory.AircraftCarriers or EquipmentCategory.Submarines;
 
+    public static EquipmentCategory? CategoryOf(EquipmentType type) => type switch
+    {
+        EquipmentType.MainBattleTanks or EquipmentType.LightTanks => EquipmentCategory.Tanks,
+        EquipmentType.InfantryFightingVehicles or EquipmentType.ArmoredPersonnelCarriers
+            or EquipmentType.ArmoredReconnaissanceVehicles => EquipmentCategory.ArmoredVehicles,
+        EquipmentType.TowedArtillery or EquipmentType.SelfPropelledArtillery or EquipmentType.RocketArtillery => EquipmentCategory.Artillery,
+        EquipmentType.Bombers or EquipmentType.Fighters or EquipmentType.TransportAircraft or EquipmentType.TrainerAircraft
+            or EquipmentType.ReconnaissanceAircraft or EquipmentType.AttackHelicopters => EquipmentCategory.Aircraft,
+        EquipmentType.SurfaceCombatants or EquipmentType.PatrolAndSupportShips => EquipmentCategory.SurfaceShips,
+        EquipmentType.AircraftCarriers => EquipmentCategory.AircraftCarriers,
+        EquipmentType.Submarines => EquipmentCategory.Submarines,
+        _ => null
+    };
+
+    public static IEnumerable<EquipmentInventoryEntry> PurchasesAt(DefenseState? force, DateOnly date, string? regionId = null)
+    {
+        if (force?.EquipmentPurchases is not { IsEmpty: false } purchases) yield break;
+        var crews = (force.Composition?.Formations ?? []).Where(item => item.EquipmentPurchaseId is not null)
+            .ToLookup(item => item.EquipmentPurchaseId);
+        foreach (var category in purchases.Where(item => item.Status == ProcurementStatus.Delivered && item.SettledOn <= date &&
+            (regionId is null || item.RegionId == regionId)).GroupBy(item => CategoryOf(item.Type)!.Value).OrderBy(group => group.Key))
+        {
+            var groups = category.GroupBy(item => (item.Type, item.TechPower)).OrderBy(group => group.Key.Type)
+                .ThenBy(group => group.Key.TechPower).Select(group => new EquipmentTechGroup(group.Key.Type,
+                    group.Sum(item => item.Quantity), group.Key.TechPower, group.Sum(item => Math.Min(item.Quantity,
+                        crews[item.Id].Sum(crew => crew.Personnel) / item.CrewPerUnit)))).ToArray();
+            yield return new(category.Key, groups.Sum(group => group.Count), null, Groups: groups, Purchased: true);
+        }
+    }
+
+    public static IReadOnlyList<EquipmentInventoryEntry> DetailedAt(SecurityDefinition rules, string countryId, DateOnly date)
+    {
+        var force = rules.Defense.FirstOrDefault(item => item.CountryId == countryId);
+        var estimate = rules.EquipmentEstimates?.GetValueOrDefault(countryId);
+        if (estimate is { } pending && pending.EffectiveOn > date) estimate = null;
+        var entries = At(rules, force, date);
+        if (estimate is { } baseline)
+        {
+            var fleet = NavalAt(rules, countryId, date);
+            var services = force?.Composition?.Services ?? [];
+            var air = services.FirstOrDefault(item => item.Branch == MilitaryBranch.Air);
+            var navy = services.FirstOrDefault(item => item.Branch == MilitaryBranch.Navy);
+            var carriers = fleet?.AircraftCarriers ?? baseline.AircraftCarriers;
+            var surface = fleet?.SurfaceFleet ?? navy?.SurfaceFleet ?? baseline.SurfaceFleet;
+            var counts = new Dictionary<EquipmentCategory, int>
+            {
+                [EquipmentCategory.Tanks] = baseline.Tanks,
+                [EquipmentCategory.ArmoredVehicles] = baseline.ArmoredVehicles,
+                [EquipmentCategory.Aircraft] = air?.Aircraft ?? baseline.Aircraft,
+                [EquipmentCategory.SurfaceShips] = Math.Max(0, surface - carriers),
+                [EquipmentCategory.AircraftCarriers] = fleet?.AircraftCarriers ?? Math.Min(carriers, surface),
+                [EquipmentCategory.Submarines] = navy?.Submarines ?? baseline.Submarines,
+                [EquipmentCategory.Artillery] = baseline.Artillery
+            };
+            var documented = entries.ToLookup(item => item.Category);
+            entries = counts.SelectMany(pair =>
+            {
+                var existing = documented[pair.Key].Where(item => item.Count is not null).ToArray();
+                if (existing.Length > 0) return existing;
+                var rated = documented[pair.Key].FirstOrDefault();
+                return [new EquipmentInventoryEntry(pair.Key, pair.Value, rated?.Level,
+                    Evidence: EvidenceStatus.Estimated, LevelSource: rated?.LevelSource)];
+            }).ToArray();
+        }
+
+        return entries.Select(item => item is { Model: null, Count: > 0 } &&
+                (estimate is not null || force?.Equipment is not null)
+            ? item with { Groups = EquipmentBreakdown.Estimate(item, estimate) } : item).ToArray();
+    }
+
     public static IReadOnlyList<EquipmentInventoryEntry> At(SecurityDefinition rules, DefenseDefinition? force, DateOnly date)
     {
         if (force is null) return [];
-        var fleet = (rules.NavalInventories ?? []).Where(item => item.CountryId == force.CountryId && item.EffectiveOn <= date)
-            .MaxBy(item => item.EffectiveOn);
+        var fleet = NavalAt(rules, force.CountryId, date);
         var entries = (force.Equipment ?? []).ToDictionary(item => item.Category,
             item => new EquipmentInventoryEntry(item.Category, item.Count, item.Level));
         if (fleet is not null)
@@ -103,7 +189,7 @@ public static class EquipmentRoster
             if (aggregate?.Count is { } total && total > detailedCount)
                 result.Add(aggregate with { Count = (int)(total - detailedCount), Level = null, LevelSource = null });
             result.AddRange(variants.Select(item => new EquipmentInventoryEntry(category, item.Count, item.Level,
-                item.ObservedOn ?? item.EffectiveOn, item.Evidence, item.Source, item.LevelSource, item.Model)));
+                item.ObservedOn ?? item.EffectiveOn, item.Evidence, item.Source, item.LevelSource, item.Model, Type: item.Type)));
         }
         return result;
 
@@ -116,4 +202,8 @@ public static class EquipmentRoster
             entries[category] = new(category, count, basis?.Level, fleet.ObservedOn ?? fleet.EffectiveOn, fleet.Evidence, source);
         }
     }
+
+    private static NavalInventory? NavalAt(SecurityDefinition rules, string countryId, DateOnly date) =>
+        (rules.NavalInventories ?? []).Where(item => item.CountryId == countryId && item.EffectiveOn <= date)
+            .MaxBy(item => item.EffectiveOn);
 }

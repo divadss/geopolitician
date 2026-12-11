@@ -21,7 +21,11 @@ public sealed record SecurityDefinition(ImmutableArray<DefenseDefinition> Defens
     FormationNetwork? FormationNetwork = null, ImmutableArray<EquipmentObservation>? EquipmentInventories = null,
     ImmutableArray<EquipmentModelObservation>? EquipmentModelInventories = null,
     bool AutomaticAirRaids = false, ImmutableArray<RegionalAirDefense>? AirDefenses = null,
-    ImmutableArray<ConflictTransportRestriction>? TransportRestrictions = null);
+    ImmutableArray<ConflictTransportRestriction>? TransportRestrictions = null, string? EquipmentEstimatesCatalog = null)
+{
+    [JsonIgnore]
+    public IReadOnlyDictionary<string, EquipmentEstimate>? EquipmentEstimates { get; init; }
+}
 
 public sealed record NavalInventory(string CountryId, DateOnly EffectiveOn, int? SurfaceFleet, int? Submarines,
     EvidenceStatus Evidence, string Source, DateOnly? ObservedOn = null, int? AircraftCarriers = null);
@@ -47,7 +51,21 @@ public sealed record DefenseDefinition(string CountryId, int? ActivePersonnel, i
     MilitaryGovernancePolicy? Governance = null, DeploymentLogisticsPolicy? Logistics = null);
 
 [JsonConverter(typeof(JsonStringEnumConverter<EquipmentCategory>))]
-public enum EquipmentCategory { Tanks, ArmoredVehicles, Aircraft, SurfaceShips, AircraftCarriers, Submarines }
+public enum EquipmentCategory { Tanks, ArmoredVehicles, Aircraft, SurfaceShips, AircraftCarriers, Submarines, Artillery }
+
+[JsonConverter(typeof(JsonStringEnumConverter<EquipmentType>))]
+public enum EquipmentType
+{
+    MainBattleTanks, LightTanks, InfantryFightingVehicles, ArmoredPersonnelCarriers, ArmoredReconnaissanceVehicles,
+    TowedArtillery, SelfPropelledArtillery, RocketArtillery, Bombers, Fighters, TransportAircraft, TrainerAircraft,
+    ReconnaissanceAircraft, AttackHelicopters, SurfaceCombatants, PatrolAndSupportShips, AircraftCarriers, Submarines
+}
+
+public sealed record EquipmentTechGroup(EquipmentType Type, int Count, int TechPower, int? ReadyCount = null);
+
+public sealed record EquipmentEstimate(DateOnly EffectiveOn, int Tanks, int ArmoredVehicles, int Artillery,
+    int CombatAircraft, int AttackHelicopters, int Aircraft, int Warships, int SurfaceFleet, int Submarines,
+    int AircraftCarriers, int TechBaseline, int BomberShare);
 
 public sealed record GameEquipment(EquipmentCategory Category, int Level, int? Count = null);
 public sealed record EquipmentObservation(string CountryId, EquipmentCategory Category, DateOnly EffectiveOn,
@@ -55,14 +73,19 @@ public sealed record EquipmentObservation(string CountryId, EquipmentCategory Ca
 
 public sealed record EquipmentModelObservation(string CountryId, EquipmentCategory Category, string Model,
     DateOnly EffectiveOn, int Count, int Level, EvidenceStatus Evidence, string Source, DateOnly? ObservedOn = null,
-    string? LevelSource = null);
+    string? LevelSource = null, EquipmentType? Type = null);
 
 public sealed record EquipmentInventoryEntry(EquipmentCategory Category, int? Count, int? Level,
-    DateOnly? ObservedOn = null, EvidenceStatus? Evidence = null, string? Source = null, string? LevelSource = null, string? Model = null);
+    DateOnly? ObservedOn = null, EvidenceStatus? Evidence = null, string? Source = null, string? LevelSource = null,
+    string? Model = null, IReadOnlyList<EquipmentTechGroup>? Groups = null, EquipmentType? Type = null, bool Purchased = false);
 
 public sealed record GameEquipmentMatch(EquipmentCategory First, EquipmentCategory Second);
 public sealed record EquipmentComparison(EquipmentCategory Category, double SideA, double SideB, double Adjustment,
-    EquipmentCategory? OpposingCategory = null);
+    EquipmentCategory? OpposingCategory = null, EquipmentType? Type = null, double? UnitsA = null, double? UnitsB = null)
+{
+    [JsonIgnore]
+    internal double ComparisonWeight => (UnitsA ?? 0) + (UnitsB ?? 0);
+}
 
 public sealed record BranchAssignment(DateOnly Month, MilitaryBranch From, MilitaryBranch To, int Personnel);
 
@@ -228,7 +251,8 @@ public sealed record DefenseState(string CountryId, int? ActivePersonnel, int? R
     ImmutableArray<ReserveCohort>? ReserveCohorts = null, DefenseAuthorization? PendingBudget = null,
     DefenseAuthorization? BudgetAuthority = null, ImmutableArray<DefenseLedgerMonth>? BudgetHistory = null,
     double? SpendingYearAgo = null, double? StandingPayroll = null, double LastVeteranBenefits = 0,
-    DefenseCapacity? Capacity = null, MilitaryGovernanceState? Governance = null, DeploymentSupply? DeploymentSupply = null);
+    DefenseCapacity? Capacity = null, MilitaryGovernanceState? Governance = null, DeploymentSupply? DeploymentSupply = null,
+    ImmutableArray<EquipmentPurchase>? EquipmentPurchases = null, double EquipmentSpending = 0);
 
 public sealed record ReserveCohort(DateOnly CalledOn, int Personnel);
 
@@ -262,6 +286,13 @@ public sealed record BattleCalculation(double PreviousScore, double Participatio
     double? StandingAvailability = null, IReadOnlyList<RegionalAccessRestriction>? AccessRestrictions = null,
     IReadOnlyList<EquipmentComparison>? Equipment = null)
 {
-    public double EquipmentAdjustment => Equipment?.Count > 0 ? Equipment.Average(item => item.Adjustment) : 0;
+    public double EquipmentAdjustment => Equipment?.Count > 0
+        ? Equipment.GroupBy(item => (item.Category, item.OpposingCategory)).Average(group =>
+        {
+            var weight = group.Sum(item => item.ComparisonWeight);
+            return weight > 0 ? group.Sum(item => item.Adjustment * item.ComparisonWeight) / weight
+                : group.Average(item => item.Adjustment);
+        })
+        : 0;
     public double Difference => Participation + Readiness + Morale + Exhaustion + EquipmentAdjustment;
 }

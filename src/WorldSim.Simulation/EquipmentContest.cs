@@ -4,40 +4,88 @@ namespace WorldSim.Simulation;
 
 internal static class EquipmentContest
 {
-    public static IReadOnlyList<EquipmentComparison>? Compare(IReadOnlyList<BattleParticipation> a,
-        IReadOnlyList<BattleParticipation> b, IReadOnlyDictionary<string, DefenseDefinition> forces,
-        SecurityDefinition rules, bool includesNavalEquipment, DateOnly date)
-    {
-        var first = Strength(a);
-        var second = Strength(b);
-        if (first.Count == 0 || second.Count == 0) return null;
+    private sealed record Contribution(string CountryId, double Share, EquipmentInventoryEntry Entry);
 
-        var rows = first.Keys.Intersect(second.Keys).Order().Select(category => ComparePair(category, category)).ToList();
+    public static IReadOnlyList<EquipmentComparison>? Compare(IReadOnlyList<BattleParticipation> a,
+        IReadOnlyList<BattleParticipation> b, SecurityDefinition rules, IReadOnlyDictionary<string, DefenseState> forces,
+        bool includesNavalEquipment, DateOnly date)
+    {
+        var first = Inventory(a);
+        var second = Inventory(b);
+        var rows = new List<EquipmentComparison>();
+        foreach (var category in first.Select(group => group.Key).Intersect(second.Select(group => group.Key)).Order())
+        {
+            if (first[category].All(HasTypes) && second[category].All(HasTypes))
+            {
+                var typesA = ByType(first[category]);
+                var typesB = ByType(second[category]);
+                foreach (var type in typesA.Keys.Union(typesB.Keys).Order())
+                {
+                    if (type == EquipmentType.TrainerAircraft) continue;
+                    var left = typesA.GetValueOrDefault(type);
+                    var right = typesB.GetValueOrDefault(type);
+                    var limit = type is EquipmentType.TransportAircraft or EquipmentType.ReconnaissanceAircraft
+                        or EquipmentType.PatrolAndSupportShips ? 1 : 4;
+                    rows.Add(new(category, left.Strength, right.Strength, Balance(left.Strength, right.Strength, limit),
+                        Type: type, UnitsA: left.Units, UnitsB: right.Units));
+                }
+            }
+            else if (RatedStrength(first[category]) is { } left && RatedStrength(second[category]) is { } right)
+                rows.Add(new(category, left, right, Balance(left, right, 4)));
+        }
+
         foreach (var match in rules.EquipmentMatches ?? [])
         {
-            if (first.ContainsKey(match.First) && second.ContainsKey(match.Second))
-                rows.Add(ComparePair(match.First, match.Second));
-            if (first.ContainsKey(match.Second) && second.ContainsKey(match.First))
-                rows.Add(ComparePair(match.Second, match.First));
+            CompareQuantities(match.First, match.Second);
+            CompareQuantities(match.Second, match.First);
         }
         return rows.Count == 0 ? null : rows;
 
-        EquipmentComparison ComparePair(EquipmentCategory left, EquipmentCategory right)
-        {
-            var aStrength = first[left];
-            var bStrength = second[right];
-            return new(left, aStrength, bStrength, 4 * (aStrength - bStrength) / Math.Max(1, aStrength + bStrength),
-                left == right ? null : right);
-        }
-
-        Dictionary<EquipmentCategory, double> Strength(IReadOnlyList<BattleParticipation> participants) =>
-            participants.SelectMany(member => EquipmentRoster.At(rules, forces.GetValueOrDefault(member.CountryId), date)
-                    .Where(item => item is { Count: > 0, Level: not null } &&
+        ILookup<EquipmentCategory, Contribution> Inventory(IReadOnlyList<BattleParticipation> participants) =>
+            participants.SelectMany(member => EquipmentRoster.DetailedAt(rules, member.CountryId, date)
+                    .Concat(EquipmentRoster.PurchasesAt(forces.GetValueOrDefault(member.CountryId), date))
+                    .Where(item => item.Count is not null &&
                         (includesNavalEquipment || !EquipmentRoster.UsesFleetRegister(item.Category))),
-                (member, item) => (member.CountryId, member.AllocatedShare, Item: item))
-                .GroupBy(entry => entry.Item.Category)
-                .ToDictionary(group => group.Key, group => group.Sum(entry =>
-                    entry.Item.Count.GetValueOrDefault() * (0.25 + 0.75 * entry.Item.Level.GetValueOrDefault() / 100d) * entry.AllocatedShare) /
-                    group.DistinctBy(entry => entry.CountryId).Sum(entry => entry.AllocatedShare));
+                (member, entry) => new Contribution(member.CountryId, member.AllocatedShare, entry))
+                .ToLookup(item => item.Entry.Category);
+
+        void CompareQuantities(EquipmentCategory category, EquipmentCategory opposing)
+        {
+            var left = first[category].Sum(item => ReadyUnits(item.Entry) * item.Share);
+            var right = second[opposing].Sum(item => ReadyUnits(item.Entry) * item.Share);
+            if (left > 0 && right > 0)
+                rows.Add(new(category, left, right, Balance(left, right, 4), opposing));
+        }
     }
+
+    private static bool HasTypes(Contribution item) => item.Entry is { Count: 0 } or { Groups: not null }
+        or { Type: not null, Level: not null };
+
+    private static Dictionary<EquipmentType, (double Units, double Strength)> ByType(IEnumerable<Contribution> contributions) =>
+        contributions.Where(item => item.Entry.Count > 0)
+            .SelectMany(item => Groups(item.Entry), (item, group) =>
+                (group.Type, Units: (group.ReadyCount ?? group.Count) * item.Share, group.TechPower))
+            .Where(item => item.Units > 0)
+            .GroupBy(item => item.Type)
+            .ToDictionary(group => group.Key, group => (group.Sum(item => item.Units),
+                group.Sum(item => item.Units * Grade(item.TechPower))));
+
+    private static IReadOnlyList<EquipmentTechGroup> Groups(EquipmentInventoryEntry entry) =>
+        entry.Groups ?? [new(entry.Type!.Value, entry.Count!.Value, entry.Level!.Value)];
+
+    private static int ReadyUnits(EquipmentInventoryEntry entry) =>
+        entry.Groups?.Sum(group => group.ReadyCount ?? group.Count) ?? entry.Count.GetValueOrDefault();
+
+    private static double? RatedStrength(IEnumerable<Contribution> contributions)
+    {
+        var rated = contributions.Where(item => item.Entry is { Count: > 0, Level: not null }).ToArray();
+        return rated.Length == 0 ? null : rated.Sum(item =>
+            item.Entry.Count!.Value * Grade(item.Entry.Level!.Value) * item.Share) /
+            rated.DistinctBy(item => item.CountryId).Sum(item => item.Share);
+    }
+
+    private static double Grade(int techPower) => 0.25 + 0.75 * techPower / 100;
+
+    private static double Balance(double left, double right, double limit) =>
+        limit * (left - right) / Math.Max(1, left + right);
 }

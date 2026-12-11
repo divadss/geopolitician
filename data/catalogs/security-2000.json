@@ -1,5 +1,6 @@
 {
   "personnelCatalog": "armed-forces-1999.json",
+  "equipmentEstimatesCatalog": "equipment-2000.tsv",
   "formationNetworkCatalog": "formation-network-2000.json",
   "navalInventories": [
     {

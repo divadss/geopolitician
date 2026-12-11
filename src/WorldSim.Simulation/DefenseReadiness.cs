@@ -22,7 +22,7 @@ internal static class DefenseReadiness
         var services = force.Composition?.Services ?? [];
         var operations = Math.Max(0, services.Sum(service => service.Operations.GetValueOrDefault())
             - (force.DeploymentSupply?.LastMonthSpending ?? 0));
-        var investment = services.Sum(service => service.Investment.GetValueOrDefault());
+        var investment = Math.Max(0, services.Sum(service => service.Investment.GetValueOrDefault()) - force.EquipmentSpending);
         var old = force.Capacity;
         var queue = old?.PendingInvestments ?? [];
         var commissioned = queue.Where(item => item.AvailableMonth <= month).Sum(item => item.Millions);

@@ -71,9 +71,13 @@ internal static class SecurityViews
         var scenario = runner.Scenario;
         var regions = scenario.Countries.SelectMany(item => item.Regions).ToDictionary(item => item.Id, StringComparer.Ordinal);
         var inventory = scenario.Security is { } rules
-            ? EquipmentRoster.At(rules, rules.Defense.FirstOrDefault(item => item.CountryId == countryId), run.World.Date) : [];
+            ? EquipmentRoster.DetailedAt(rules, countryId, run.World.Date) : [];
         var equipment = EquipmentRoster.ForRegion(inventory, composition, regionId)
-            .Select(item => new { item.Category, item.Count, item.Level, item.Model });
+            .Concat(EquipmentRoster.PurchasesAt(force, run.World.Date, regionId))
+            .Select(item => new { item.Category, item.Count, item.Level, item.Model, item.Groups, item.Type, item.Purchased });
+        var government = run.World.Countries.First(item => item.Id == countryId);
+        var controller = ArmyFormations.Controllers(security).GetValueOrDefault(regionId, country.Regions.Any(item => item.Id == regionId) ? countryId : "");
+        var currency = run.World.Currencies.First(item => item.Id == country.CurrencyId);
         var airDefense = (scenario.Security?.AirDefenses ?? [])
             .FirstOrDefault(item => item.CountryId == countryId && item.RegionId == regionId);
         var roster = ArmyFormations.For(composition).Where(item => item.RegionId == regionId).Select(item => new
@@ -83,6 +87,7 @@ internal static class SecurityViews
             item.Branch,
             item.Personnel,
             item.Mobility,
+            EquipmentCrew = item.EquipmentPurchaseId is not null,
             Home = regions[item.Home].Name,
             Detachment = item.DetachmentOf is not null,
             Mission = item.Mission is { } mission ? new { mission.BattleId, mission.Defending, Region = regions[mission.RegionId].Name } : null,
@@ -109,8 +114,25 @@ internal static class SecurityViews
             Units = units,
             Commandable = false,
             Formations = roster,
+            NationalEquipment = inventory.Concat(EquipmentRoster.PurchasesAt(force, run.World.Date)),
             Equipment = equipment,
-            AirDefense = airDefense
+            AirDefense = airDefense,
+            Procurement = new
+            {
+                CanOrder = date is null && run.World.Date is not { Year: 9999, Month: 12 } && controller == countryId &&
+                    force.ApprovedMonthlyBudget > 0 && force.Governance?.CanAuthorize != false &&
+                    government.Institutions is not ({ HasState: false } or { UsesMoney: false }),
+                CurrencyId = country.CurrencyId,
+                currency.UnitsPerDollar,
+                AvailableBudget = EquipmentMarket.AvailableBudget(force),
+                LastSpending = force.EquipmentSpending,
+                Infantry = EquipmentMarket.AvailableCrew(force, CrewSource.Infantry, regionId),
+                Unallocated = EquipmentMarket.AvailableCrew(force, CrewSource.Unallocated, regionId),
+                Offers = EquipmentMarket.Offers.Where(item => EquipmentMarket.CanStation(composition, item.Branch, regionId))
+                    .Select(item => new { item.Type, item.CrewPerUnit, BasePrice = item.BasePriceUsdMillions * currency.UnitsPerDollar }),
+                Orders = (force.EquipmentPurchases ?? []).Reverse()
+                    .Select(item => new { Order = item, Region = regions[item.RegionId].Name })
+            }
         });
     }
 
@@ -211,7 +233,7 @@ internal static class SecurityViews
                     transportActions[rule.Id].ChangedOn
                 }),
             Equipment = runner.Scenario.Security is { } rules
-                ? EquipmentRoster.At(rules, rules.Defense.FirstOrDefault(item => item.CountryId == country.Id), run.World.Date) : [],
+                ? EquipmentRoster.DetailedAt(rules, country.Id, run.World.Date).Concat(EquipmentRoster.PurchasesAt(defense, run.World.Date)) : [],
             NavalInventory = (runner.Scenario.Security?.NavalInventories ?? [])
                 .Where(item => item.CountryId == country.Id && item.EffectiveOn <= run.World.Date)
                 .OrderBy(item => item.EffectiveOn).ToArray(),

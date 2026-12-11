@@ -3,14 +3,15 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { request } from './api'
 import type { RegionalArmy } from './api'
 import { flagAsset } from './map-assets'
-import EquipmentIcon from './EquipmentIcon.vue'
-import { equipmentNames } from './equipment'
+import EquipmentTable from './EquipmentTable.vue'
+import EquipmentPurchasePanel from './EquipmentPurchasePanel.vue'
 
 const props = defineProps<{
-  worldId: string; countryId: string; regionId: string; archiveDate: string; revision: number
+  worldId: string; countryId: string; regionId: string; archiveDate: string; revision: number; canControl: boolean
 }>()
-const emit = defineEmits<{ defense: [id: string, name: string] }>()
+const emit = defineEmits<{ defense: [id: string, name: string]; ordered: [] }>()
 const army = shallowRef<RegionalArmy>()
+const equipmentScope = ref<'national' | 'regional'>('national')
 const error = ref('')
 const traveling = computed(() => army.value?.formations.reduce((sum, item) => sum + (item.movement ? item.personnel : 0), 0) ?? 0)
 const number = new Intl.NumberFormat('en')
@@ -56,48 +57,24 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
         <template v-if="traveling"> · {{ number.format(traveling) }} in transit</template>
       </p>
       <p v-else>No active personnel from this country in the region.</p>
-      <section v-if="army.equipment.length || army.airDefense" class="army-equipment" aria-label="Equipment">
+      <section v-if="army.nationalEquipment.length || army.equipment.length || army.airDefense" class="army-equipment" aria-label="Equipment">
         <h3>Equipment</h3>
-        <table aria-label="Equipment inventory">
-          <thead>
-            <tr>
-              <th scope="col">Type</th>
-              <th scope="col">Quantity</th>
-              <th scope="col">Strength</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in army.equipment" :key="item.category + '/' + (item.model ?? '')">
-              <th scope="row">
-                <span class="equipment-type">
-                  <EquipmentIcon :category="item.category" :model="item.model" />
-                  <span>
-                    {{ item.model ?? equipmentNames[item.category] }}
-                    <small v-if="item.model">{{ equipmentNames[item.category] }}</small>
-                  </span>
-                </span>
-              </th>
-              <td>{{ item.count == null ? '—' : number.format(item.count) }}</td>
-              <td>
-                <span v-if="item.level != null" class="equipment-score">
-                  {{ item.level }}<span> / 100</span>
-                </span>
-                <span v-else>—</span>
-              </td>
-            </tr>
-            <tr v-if="army.airDefense">
-              <th scope="row">
-                <span class="equipment-type">
-                  <EquipmentIcon category="AirDefense" :model="null" />
-                  Air defense systems
-                </span>
-              </th>
-              <td>{{ number.format(army.airDefense.systems) }}</td>
-              <td class="equipment-score">{{ army.airDefense.level }}<span> / 100</span></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="equipment-scope" role="group" aria-label="Inventory scope">
+          <button type="button" :aria-pressed="equipmentScope === 'national'" @click="equipmentScope = 'national'">
+            National inventory
+          </button>
+          <button type="button" :aria-pressed="equipmentScope === 'regional'" @click="equipmentScope = 'regional'">
+            In this region
+          </button>
+        </div>
+        <EquipmentTable v-if="equipmentScope === 'national' && army.nationalEquipment.length" :equipment="army.nationalEquipment" />
+        <EquipmentTable
+          v-else-if="equipmentScope === 'regional' && (army.equipment.length || army.airDefense)"
+          :equipment="army.equipment" :air-defense="army.airDefense"
+        />
+        <p v-else>No equipment recorded for this inventory.</p>
       </section>
+      <EquipmentPurchasePanel :army="army" :world-id="worldId" :can-control="canControl && !archiveDate" @ordered="emit('ordered')" />
       <table v-if="army.units.length" aria-label="Types of units">
         <thead>
           <tr>
@@ -119,7 +96,7 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
         <h3>Formations</h3>
         <ul aria-label="Formation roster">
           <li v-for="item in army.formations" :key="item.id">
-            {{ branches[item.branch] ?? item.branch }}<template v-if="item.detachment"> detachment</template> · {{ number.format(item.personnel) }}
+            {{ item.equipmentCrew ? 'Equipment crew' : (branches[item.branch] ?? item.branch) }}<template v-if="item.detachment"> detachment</template> · {{ number.format(item.personnel) }}
             <template v-if="item.movement">
               · {{ movements[item.movement.purpose] }} {{ item.movement.destination }} · arrival {{ item.movement.arrivesOn }}
             </template>
@@ -127,7 +104,7 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
               · {{ item.branch !== 'Land' ? 'Supporting' : item.mission.defending ? 'Defending' : 'Deployed in' }} {{ item.mission.region }}
             </template>
             <template v-else> · Based in {{ item.home }}</template>
-            <template v-if="item.branch === 'Land'"> · {{ item.mobility ?? 'Infantry' }}</template>
+            <template v-if="item.branch === 'Land' && !item.equipmentCrew"> · {{ item.mobility ?? 'Infantry' }}</template>
           </li>
         </ul>
       </template>
@@ -144,37 +121,14 @@ watch(() => [props.worldId, props.countryId, props.regionId, props.archiveDate, 
 .army-equipment h3 {
   margin-bottom: .45rem;
 }
-.army-equipment th + th,
-.army-equipment td {
-  text-align: right;
-}
-.army-equipment td {
-  vertical-align: middle;
-  font-variant-numeric: tabular-nums;
-}
-.equipment-type {
+.equipment-scope {
   display: flex;
-  align-items: center;
-  gap: .55rem;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-bottom: .6rem;
 }
-.equipment-type small {
-  display: block;
-  color: var(--muted);
-  font-weight: normal;
-}
-.equipment-type svg {
-  flex: none;
-  width: 2rem;
-  height: 1.75rem;
-  padding: .2rem;
-  border-radius: .35rem;
-  background: #29444a;
-  color: #b6e3d3;
-}
-.equipment-score {
-  white-space: nowrap;
-}
-.equipment-score span {
-  color: var(--muted);
+.equipment-scope button[aria-pressed="true"] {
+  border-color: var(--mint);
+  color: var(--mint);
 }
 </style>

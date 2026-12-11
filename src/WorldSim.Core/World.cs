@@ -85,5 +85,5 @@ public sealed record RunState(
     IReadOnlyDictionary<string, double>? OpeningRegionalOutput = null);
 
 public sealed record WorldCommand(Guid Id, string Kind, int? Speed, ArmyOrder? Army = null, PeaceOrder? Peace = null,
-    TradeOrder? Trade = null, CeasefireOrder? Ceasefire = null);
+    TradeOrder? Trade = null, CeasefireOrder? Ceasefire = null, EquipmentOrder? Equipment = null);
 public sealed record CommandResult(Guid Id, long Revision, DateOnly Date);

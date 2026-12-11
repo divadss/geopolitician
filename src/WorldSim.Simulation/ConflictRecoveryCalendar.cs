@@ -164,13 +164,14 @@ internal sealed class ConflictRecoveryCalendar(Scenario scenario, SecurityDefini
         };
 
     internal static int RemovePersonnel(ImmutableArray<ArmyFormation>.Builder groups, MilitaryBranch branch, string region, int requested,
-        bool includeMoving = true)
+        bool includeMoving = true, bool includeEquipmentCrews = true)
     {
         var remaining = requested;
         for (var index = groups.Count - 1; index >= 0 && remaining > 0; index--)
         {
             var group = groups[index];
-            if (group.Branch != branch || group.RegionId != region || !includeMoving && group.Movement is not null) continue;
+            if (group.Branch != branch || group.RegionId != region || !includeMoving && group.Movement is not null ||
+                !includeEquipmentCrews && group.EquipmentPurchaseId is not null) continue;
             var removed = Math.Min(remaining, group.Personnel);
             if (removed == group.Personnel) groups.RemoveAt(index);
             else groups[index] = group with { Personnel = group.Personnel - removed };

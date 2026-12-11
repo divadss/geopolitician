@@ -613,7 +613,7 @@ V záložce **Hospodářství** zobraz na první obrazovce reálný růst na oby
 | Politika | Civilní kontrola, legitimita, důvěra, závislost kabinetu na armádě, pravomoc jmenovat vedení a schvalovat mandát | Při ústavní krizi zvaž setrvání vlády, vyjednaný přechod, vojenskou správu nebo obnovu civilní kontroly. |
 | Společnost | Souhrnné ztráty, vysídlení, výdaje na veterány, návrat do civilní práce, dopad na služby a důvěru | Změna zdravotních a sociálních výdajů, pracovní síly, migrace a veřejné podpory může přetrvat i po dohodě. |
 
-Vyhodnocuj konflikt na strategické úrovni států a celých regionů. Sleduj politické cíle, zdroje, mezinárodní podporu, délku, intenzitu, hospodářskou zátěž a ochotu jednat. Výsledky mohou zahrnovat pat, dohodu, změnu správy a dlouhodobý spor. Detail jednotek, výzbroje a taktických operací je mimo rozsah.
+Vyhodnocuj konflikt na strategické úrovni států a celých regionů. Sleduj politické cíle, zdroje, mezinárodní podporu, délku, intenzitu, hospodářskou zátěž a ochotu jednat. Výsledky mohou zahrnovat pat, dohodu, změnu správy a dlouhodobý spor. Jednotky a operace popisuj ve státních a regionálních souhrnech. Výzbroj eviduj podle typu, počtu kusů a tech power na škále 0 až 100. Tech power porovnávej v rámci stejného typu.
 
 #### Složení ozbrojených sil a jejich zobrazení
 

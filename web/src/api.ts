@@ -701,9 +701,25 @@ export interface MilitaryMarker {
   personnel: number; national: boolean; approximateSite: boolean; administrator: string | null
   sharedTerminalId: string | null; siteName: string | null; submarines: number | null
 }
-export type EquipmentCategory = 'Tanks' | 'ArmoredVehicles' | 'Aircraft' | 'SurfaceShips' | 'AircraftCarriers' | 'Submarines'
+export type EquipmentCategory = 'Tanks' | 'ArmoredVehicles' | 'Aircraft' | 'SurfaceShips' | 'AircraftCarriers' | 'Submarines' | 'Artillery'
+export type EquipmentType = 'MainBattleTanks' | 'LightTanks' | 'InfantryFightingVehicles' | 'ArmoredPersonnelCarriers'
+  | 'ArmoredReconnaissanceVehicles' | 'TowedArtillery' | 'SelfPropelledArtillery' | 'RocketArtillery' | 'Bombers'
+  | 'Fighters' | 'TransportAircraft' | 'TrainerAircraft' | 'ReconnaissanceAircraft' | 'AttackHelicopters'
+  | 'SurfaceCombatants' | 'PatrolAndSupportShips' | 'AircraftCarriers' | 'Submarines'
 export interface ArmyEquipment {
   category: EquipmentCategory; count: number | null; level: number | null; model: string | null
+  groups: { type: EquipmentType; count: number; techPower: number; readyCount?: number | null }[] | null
+  type?: EquipmentType | null; observedOn?: string | null; evidence?: string | null; source?: string | null; levelSource?: string | null
+  purchased?: boolean
+}
+export type CrewSource = 'Infantry' | 'Unallocated'
+export interface ArmyProcurement {
+  canOrder: boolean; currencyId: string; unitsPerDollar: number; availableBudget: number; lastSpending: number
+  infantry: number; unallocated: number
+  offers: { type: EquipmentType; crewPerUnit: number; basePrice: number }[]
+  orders: { region: string; order: { id: string; type: EquipmentType; quantity: number; techPower: number; crewPerUnit: number;
+    costMillions: number; crewSource: CrewSource; orderedOn: string; status: 'Pending' | 'Delivered' | 'Cancelled';
+    settledOn: string | null; reason: string | null } }[]
 }
 export interface RegionalAirDefense {
   systems: number; level: number
@@ -712,9 +728,12 @@ export interface RegionalArmy {
   countryId: string; country: string; flag: string; regionId: string; region: string; date: string
   revision: number; personnel: number; nationalPersonnel: number | null
   units: { branch: string; personnel: number }[]
+  nationalEquipment: ArmyEquipment[]
   equipment: ArmyEquipment[]
   airDefense: RegionalAirDefense | null
+  procurement: ArmyProcurement
   formations: { id: string; branch: string; personnel: number; mobility: 'Infantry' | 'Mechanized' | null; home: string; detachment: boolean;
+    equipmentCrew: boolean;
     mission: { battleId: string; defending: boolean; region: string } | null;
     movement: { destinationRegionId: string; destination: string; arrivesOn: string; purpose: 'Transfer' | 'Deployment' | 'Return' } | null }[]
 }
@@ -765,8 +784,7 @@ export interface CeasefireCase {
 }
 
 export interface SecurityProfile {
-  equipment: (ArmyEquipment & { observedOn: string | null;
-    evidence: string | null; source: string | null; levelSource: string | null })[]
+  equipment: ArmyEquipment[]
   navalInventory: { effectiveOn: string; observedOn: string | null; surfaceFleet: number | null;
     submarines: number | null; aircraftCarriers: number | null; evidence: string; source: string }[]
   date: string
@@ -870,7 +888,10 @@ export interface BattleDay {
   participation: { countryId: string; side: 'A' | 'B'; allocatedShare: number; readiness: number; morale: number; actorName: string | null; deployedPersonnel: number | null }[] | null
   calculation: { previousScore: number; participation: number; readiness: number; morale: number; exhaustion: number;
     noise: number; availability: number; baseChange: number; difference: number; standingAvailability: number | null;
-    equipmentAdjustment: number; equipment: { category: EquipmentCategory; opposingCategory: EquipmentCategory | null; sideA: number; sideB: number; adjustment: number }[] | null;
+    equipmentAdjustment: number; equipment: {
+      category: EquipmentCategory; opposingCategory: EquipmentCategory | null; type: EquipmentType | null;
+      unitsA: number | null; unitsB: number | null; sideA: number; sideB: number; adjustment: number
+    }[] | null;
     accessRestrictions: { id: string; from: string; until: string; factor: number; reason: string }[] | null } | null
 }
 
