@@ -352,6 +352,7 @@ internal static class WorldViews
                 laborForce += regionalLaborForce;
                 employment += regionalLaborForce * value.Employment;
                 suppliedIndustry += value.EnergyCoverage * region.IndustrialEnergy;
+                var domestic = value.Accounts?.DomesticEnergyNet ?? 0;
                 valueAdded += value.NominalOutput - (value.Accounts?.Production.ProductTaxes ?? 0);
                 if (selected && value.Accounts is { EnergyHouseholdDemand: { } energyDemand } energyAccounts)
                 {
@@ -366,7 +367,8 @@ internal static class WorldViews
                 regions.Add(new(region.Id, region.Name, region.Population, region.AreaKm2, region.Longitude, region.Latitude,
                     value.Employment, value.PurchasingPower, value.Satisfaction,
                     value.RealOutput * 12_000_000 / referenceExchangeRate / present,
-                    value.EnergyCoverage, value.EnergyStock, value.EnergyImports, value.EnergyExports,
+                    value.EnergyCoverage, value.EnergyStock,
+                    value.EnergyImports - Math.Max(0, domestic), value.EnergyExports - Math.Max(0, -domestic),
                     value.RealOutput, value.NominalOutput, value.FoodStock, value.Technology,
                     value.EducationCoverage, value.HealthCoverage, value.TourismOutput, value.CauseId,
                     region.Id == territoryId || tourism is not null || (scenario.Map == "fiction" && world.Tourism is not null)

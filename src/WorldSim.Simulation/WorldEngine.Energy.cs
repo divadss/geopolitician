@@ -25,11 +25,60 @@ public sealed partial class WorldEngine
             imports[route.To] += flows[index];
             exports[route.From] += flows[index];
         }
+        BalanceDomesticEnergy(world, month, AccountingRegions(world.Security), imports, exports);
         return [.. world.Regions.Select((region, index) => region with
         {
             EnergyCoverage = _economies[index].AllocateEnergy(region, month.Month, imports[index], exports[index])
                 .IndustrialCoverage(_regions[index].IndustrialEnergy),
         })];
+    }
+
+    // Estimate domestic grid capacity from the normal regional imbalance after contracted routes.
+    // A cut on an external route cannot increase the capacity available to its importer.
+    private double[]? BalanceDomesticEnergy(WorldState world, DateOnly month, int[][]? moved,
+        double[] imports, double[] exports)
+    {
+        if (_domesticEnergy is null) return null;
+        var net = new double[_regions.Length];
+        for (var country = 0; country < _countryRegions.Length; country++)
+        {
+            var indexes = moved?[country] ?? _countryRegions[country].RegionIndexes;
+            double available = 0, required = 0;
+            foreach (var index in indexes)
+            {
+                var capacity = _domesticEnergy[index];
+                if (_regionCountries[index] != country || Math.Abs(capacity) < 1e-9) continue;
+                var region = _regions[index];
+                var remaining = world.Regions[index].EnergyStock + region.EnergyProduction + imports[index] - exports[index]
+                    - _economies[index].HouseholdEnergyDemand(month.Month) - region.IndustrialEnergy;
+                if (capacity > 0)
+                {
+                    net[index] = -Math.Clamp(remaining, 0, capacity);
+                    available -= net[index];
+                }
+                else
+                {
+                    net[index] = Math.Clamp(-remaining, 0, -capacity);
+                    required += net[index];
+                }
+            }
+
+            var quantity = Math.Min(available, required);
+            foreach (var index in indexes)
+            {
+                if (net[index] > 0)
+                {
+                    net[index] *= quantity / required;
+                    imports[index] += net[index];
+                }
+                else if (net[index] < 0)
+                {
+                    net[index] *= quantity / available;
+                    exports[index] -= net[index];
+                }
+            }
+        }
+        return net;
     }
 
     private ImmutableArray<EnergyExportCut>? ProtectDomesticEnergy(WorldState state, DateOnly month, DateOnly date,

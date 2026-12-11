@@ -180,8 +180,10 @@ public sealed partial class WorldEngine
             var trend = old?.Trend ?? 1;
             if (date >= _scenario.Start.AddYears(5))
             {
-                var growth = 0.012 + (share - 0.16) * 0.12 + (education - 0.5) * 0.015
-                    + research * 0.22 + (observation.Employment - 0.88) * 0.04 - (1 - energy) * 0.04;
+                // Research already raises sector productivity via technology adoption.
+                // Only investment above the replacement benchmark adds to this trend.
+                var growth = 0.006 + (share - 0.20) * 0.12 + (education - 0.5) * 0.015
+                    + (observation.Employment - 0.88) * 0.04 - (1 - energy) * 0.04;
                 trend *= Math.Pow(1 + Math.Clamp(growth, -0.025, 0.055), 1d / 12);
             }
             var fertility = Math.Clamp(ages.WorkingAge / (basis * ages.InitialWorkingShare) *

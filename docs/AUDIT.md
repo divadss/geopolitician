@@ -1,6 +1,34 @@
 # Audit hry k 11. prosinci 2026
 
-## World 2000 po rozšíření M5
+## Kalibrace výchozího roku ve World 2000
+
+Výchozí měsíční produkce vychází z ročního HDP za rok 2000 děleného dvanácti. Proto porovnáváme i součet dvanácti uzávěrek se stejnou roční základnou. Obě řady používají výchozí měnové kurzy. Výsledky vycházejí ze simulace se seedem 2000.
+
+| Ukazatel | Před úpravou (`d70a75e`) | Po úpravě |
+| --- | ---: | ---: |
+| Leden 2000 vůči výchozímu měsíci | 90,07 % | 97,91 % |
+| Prosinec 2000 vůči výchozímu měsíci | 83,56 % | 98,63 % |
+| Rok 2000 vůči výchozímu roku | 84,16 % | 99,14 % |
+| Meziroční reálný růst v roce 2001 | 2,68 % | 1,97 % |
+
+U investic se dříve plošně odečítalo 15 %. Nově se odečítá plán veřejné výstavby. Podniky zadržují peníze na investice podle stavu hotovosti. Výpočet spotřeby porovnává příjmy domácností s referenčními příjmy. Kalibrace odvodů používá stejný základ jako výpočet mezd a tržeb. Vnitrostátní převody umožňují pokrýt část nedostatku energie z přebytků ostatních regionů. Podrobnosti, omezení a odhady uvádějí [podklady](DATA.md#opening-output-and-domestic-energy).
+
+Kontrolní běh s vypnutým katalogem náhodných událostí dosáhl v roce 2000 hodnoty 99,16 % a v roce 2001 růstu 1,96 %. Shoda celosvětového součtu s výchozími daty nevypovídá o přesnosti jednotlivých zemí. Přehled porovnává meziroční růst v roce 2001 s [WDI](https://data.worldbank.org/indicator/NY.GDP.MKTP.KD.ZG).
+
+| Země | Simulace | Bez náhodných událostí | WDI |
+| --- | ---: | ---: | ---: |
+| Česko | 1,38 % | 1,37 % | 2,92 % |
+| Německo | 1,60 % | 1,62 % | 1,64 % |
+| USA | 2,36 % | 2,32 % | 0,96 % |
+| Polsko | 2,50 % | 2,50 % | 1,23 % |
+| Slovensko | 1,39 % | 1,43 % | 2,93 % |
+| Japonsko | −0,04 % | −0,05 % | 0,28 % |
+
+Audit za 7 305 dní do 1. ledna 2020 ověřil všech 240 měsíčních uzávěrek. Domácí převody energie mají v každé zemi nulový součet a zbytek odpovídá skutečným dodávkám na trasách. Roční výstup dosáhl v roce 2009 hodnoty 134,67 % výchozího roku a v roce 2019 hodnoty 190,71 %. V lednu 2020 měla simulace 7 686 851 574 obyvatel, osm vlád s nedoplatky a sedm bankovních sektorů se záporným kapitálem. Dlouhodobý růst i výskyt krizí jsou modelové výsledky.
+
+Prošlo 273 testů .NET včetně mezí výstupu v prvním roce a kontroly energetických převodů při nedostatku. Dále prošlo 11 referenčních scénářů, M3, desetiletý audit laboratoře, sestavení, kontrola typů, lint a tři cílené testy v Chromiu.
+
+## Předchozí audit po rozšíření M5 (`d70a75e`)
 
 Běhy na 3 653 a 7 305 dní se shodují ve všech publikovaných vzorcích za společných deset let. V delším běhu prošlo všech 240 měsíčních uzávěrek bez porušení kontrol včetně nových kontrol věkové bilance, pokrytí průmyslových vstupů a datace výsledků. Samostatný desetiletý audit laboratoře, 11 referenčních scénářů a kontrola M3 rovněž prošly. M3 ověřuje připravenost podkladů k simulaci. Otevřené otázky historické přesnosti trvají.
 
@@ -10,7 +38,7 @@ Běhy na 3 653 a 7 305 dní se shodují ve všech publikovaných vzorcích za sp
 | 1. 1. 2010 | 6 951 367 990 | 121,3 | 420 | 19 | 5 | 113 |
 | 1. 1. 2020 | 7 686 434 858 | 185,9 | 725 | 9 | 8 | 141 |
 
-Výstup za prosinec 2009 se při výchozích kurzech změnil z 92,1 % původní úrovně ve staré verzi na 121,3 %. Poměr porovnává úrovně jednotlivých měsíců. Při první uzávěrce dosahuje jen 90,1 % a v prosinci 2000 dále klesá. Takto prudký počáteční propad zůstává otevřeným problémem kalibrace. Citlivost dlouhodobého růstu na investice, chování domácností a technologické změny vyžaduje další historické srovnání.
+Výstup za prosinec 2009 se při výchozích kurzech změnil z 92,1 % původní úrovně ve staré verzi na 121,3 %. Poměr porovnává úrovně jednotlivých měsíců. Při první uzávěrce dosahuje jen 90,1 % a v prosinci 2000 dále klesá. Tento propad vedl k nové kalibraci popsané výše. Citlivost dlouhodobého růstu na investice, chování domácností a technologické změny vyžaduje další historické srovnání.
 
 Prošlo 272 testů .NET, sestavení serveru i klienta, kontrola typů a lint. V Chromiu jsme cíleně ověřili deník, porovnání dvou zemí, omezení dat podle archivního snímku, ovládání na úzkých displejích a průzkumník regionů. Hlavní soubor JavaScriptu má po kompresi gzip přibližně 404 kB.
 

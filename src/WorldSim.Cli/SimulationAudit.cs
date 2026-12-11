@@ -12,6 +12,8 @@ internal static class SimulationAudit
         var regions = scenario.Countries.SelectMany(country => country.Regions).ToArray();
         var rates = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
         var openingOutput = scenario.Countries.Sum(c => c.Regions.Sum(r => r.MonthlyOutputMillions) / rates[c.CurrencyId]);
+        var regionRates = scenario.Countries.SelectMany(c => c.Regions.Select(_ => rates[c.CurrencyId])).ToArray();
+        var outputWindow = new Queue<double>(24);
         var openingPopulation = regions.Sum(region => region.Population);
         var regionIds = regions.Select(region => region.Id).ToHashSet(StringComparer.Ordinal);
         var world = engine.Create();
@@ -110,13 +112,39 @@ internal static class SimulationAudit
                 }
             }
 
+            double realOutput = 0;
+            var offset = 0;
+            foreach (var country in scenario.Countries)
+            {
+                double grid = 0;
+                foreach (var _ in country.Regions)
+                {
+                    var current = world.Regions[offset];
+                    grid += current.Accounts!.DomesticEnergyNet;
+                    realOutput += current.RealOutput / regionRates[offset++];
+                }
+                Check(Balanced(grid, 0), country.Id, "domestic energy transfers");
+            }
+            Check(Balanced(world.Regions.Sum(r => r.EnergyImports - Math.Max(0, r.Accounts!.DomesticEnergyNet)),
+                world.EnergyFlows.Sum()), "world", "energy imports and routes");
+            Check(Balanced(world.Regions.Sum(r => r.EnergyExports - Math.Max(0, -r.Accounts!.DomesticEnergyNet)),
+                world.EnergyFlows.Sum()), "world", "energy exports and routes");
+            if (scenario.GlobalCalibration)
+                Check(Balanced(realOutput, world.Countries.Sum(c => c.Development?.Observation.RealOutputUsd ?? 0)),
+                    "world", "regional and published real output");
+            if (outputWindow.Count == 24) outputWindow.Dequeue();
+            outputWindow.Enqueue(realOutput);
             Check(ReferenceEquals(world, engine.RestoreStapleStocks(world)), "world", "stock changed on restore");
             if (months == 1 || world.Date.Month == 1 || world.Date.Month == cutoff.Month && world.Date.Year == cutoff.Year)
                 samples.Add(new
                 {
                     world.Date,
                     population,
-                    realOutputRatio = scenario.GlobalCalibration ? world.Countries.Sum(c => c.Development?.Observation.RealOutputUsd ?? 0) / openingOutput : (double?)null,
+                    realOutputRatio = openingOutput > 0 ? realOutput / openingOutput : (double?)null,
+                    annualRealOutputRatio = outputWindow.Count >= 12 && openingOutput > 0
+                        ? outputWindow.TakeLast(12).Average() / openingOutput : (double?)null,
+                    annualRealGrowth = outputWindow.Count == 24 && outputWindow.Take(12).Sum() > 0
+                        ? outputWindow.TakeLast(12).Sum() / outputWindow.Take(12).Sum() - 1 : (double?)null,
                     milestones = world.Countries.Sum(c => c.Development?.Milestones.Length ?? 0),
                     totalBirths = births,
                     totalOrdinaryDeaths = ordinaryDeaths,

@@ -259,6 +259,7 @@ export interface MonthlyAccounts {
   investmentBorrowing: number | null
   energyHouseholdDemand?: number
   energyHouseholdUse: number
+  domesticEnergyNet?: number
   pensionPayments?: number
   payrollContributions?: number
   publicServiceWages?: number

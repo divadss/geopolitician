@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
@@ -42,6 +43,34 @@ public sealed class EconomicAccountsTests
         Assert.Equal(0, deficit.Cash);
     }
 
+    [Fact]
+    public void DomesticSupplyUsesOnlyLocalSurplusAndPreservesContractedTrade()
+    {
+        var scenario = LoadScenario("laboratory.json");
+        var countries = scenario.Countries.Select(c => c with
+        {
+            Regions = [.. c.Regions.Select(r => r with
+            {
+                EnergyProduction = r.EnergyProduction + (r.Id switch
+                {
+                    "ARV-01" => 10, "ARV-02" => -15, "LYD-02" => 40, _ => 0
+                })
+            })]
+        }).ToImmutableArray();
+        var engine = new WorldEngine(scenario with { Countries = countries, GlobalCalibration = true });
+        var opening = engine.Create();
+        var settled = AdvanceMonth(engine, opening, false);
+        var supplier = settled.Regions.Single(r => r.Id == "ARV-01");
+        var buyer = settled.Regions.Single(r => r.Id == "ARV-02");
+        CloseEnough(-10, supplier.Accounts!.DomesticEnergyNet);
+        CloseEnough(10, buyer.Accounts!.DomesticEnergyNet);
+        CloseEnough(25d / 30, buyer.EnergyCoverage);
+        CloseEnough(opening.Regions.Single(r => r.Id == buyer.Id).EnergyCoverage, buyer.EnergyCoverage);
+        CloseEnough(0, settled.Regions.Single(r => r.Id == "LYD-02").Accounts!.DomesticEnergyNet);
+        CloseEnough(76, settled.EnergyFlows.Sum());
+        CloseEnough(86, supplier.EnergyExports);
+    }
+
     [Theory]
     [InlineData("00-world.json")]
     [InlineData("laboratory.json")]
@@ -52,6 +81,9 @@ public sealed class EconomicAccountsTests
         var state = engine.Create();
         var definitions = scenario.Countries.SelectMany(country => country.Regions.Select(region =>
             (Region: region, (region.Opening ?? country.Opening ?? OpeningStatistics.Default).LaborForceShare, country.Id))).ToArray();
+        var rates = scenario.Currencies.ToDictionary(c => c.Id, c => c.UnitsPerDollar);
+        var openingOutput = scenario.Countries.Sum(c => c.Regions.Sum(r => r.MonthlyOutputMillions) / rates[c.CurrencyId]);
+        var monthlyRatios = new List<double>();
         var historicalSample = scenario.Countries.Where(country => country.Id is "CZE" or "DEU" or "JPN" or "POL" or "SVK" or "USA")
             .ToDictionary(country => country.Id, _ => new double[2]);
         for (var month = 0; month < 24; month++)
@@ -136,7 +168,23 @@ public sealed class EconomicAccountsTests
                 offset += definition.Regions.Length;
             }
             CloseEnough(exportsInDollars, importsInDollars);
+            if (scenario.GlobalCalibration)
+            {
+                var ratio = next.Countries.Sum(c => c.Development!.Observation.RealOutputUsd) / openingOutput;
+                monthlyRatios.Add(ratio);
+                CloseEnough(0, next.Regions.Sum(r => r.Accounts!.DomesticEnergyNet), next.EnergyFlows.Sum());
+            }
             state = next;
+        }
+        if (scenario.GlobalCalibration)
+        {
+            // Opening data describe the year 2000, so compare a full year's volume at opening
+            // exchange rates as well as the first close and the worst monthly dislocation.
+            var firstYear = monthlyRatios.Take(12).Average();
+            Assert.InRange(monthlyRatios[0], 0.96, 1.04);
+            Assert.All(monthlyRatios.Take(12), ratio => Assert.InRange(ratio, 0.93, 1.10));
+            Assert.InRange(firstYear, 0.98, 1.02);
+            Assert.InRange(monthlyRatios.Skip(12).Average() / firstYear - 1, 0, 0.06);
         }
         foreach (var (country, output) in historicalSample)
         {

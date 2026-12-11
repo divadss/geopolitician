@@ -1022,6 +1022,10 @@ onUnmounted(() => {
                     </template>
                     <div><dt>Industrial energy coverage</dt><dd>{{ percent(region?.energyCoverage ?? country.energy.coverage) }}</dd></div>
                     <div><dt>Energy stock</dt><dd>{{ numbers.format(region?.energyStock ?? country.energy.stock) }} units</dd></div>
+                    <div v-if="region?.accounts?.domesticEnergyNet">
+                      <dt>{{ region.accounts.domesticEnergyNet > 0 ? 'Received from other regions' : 'Sent to other regions' }}</dt>
+                      <dd>{{ numbers.format(Math.abs(region.accounts.domesticEnergyNet)) }} units</dd>
+                    </div>
                     <div><dt>Imports</dt><dd>{{ numbers.format(region?.energyImports ?? country.energy.imports) }} units</dd></div>
                     <div><dt>Exports</dt><dd>{{ numbers.format(region?.energyExports ?? country.energy.exports) }} units</dd></div>
                   </dl>

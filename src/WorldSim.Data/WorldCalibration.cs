@@ -56,11 +56,13 @@ internal sealed partial class WorldCalibration
         var energyRoutes = EnergyRoutes();
         var transport = Transport(tourism, energyRoutes, out var portRoutes);
         var services = Services();
+        var defense = _world.Security is { } security ? Security(security, transport) : null;
+        var standing = defense?.Defense.ToDictionary(row => row.CountryId, row => (row.BudgetShare ?? 0) * 0.75);
         return _world with
         {
             Countries = [.. _nations.Select(nation => Politics(nation.Country) with
             {
-                Fiscal = nation.Country.Fiscal ?? Fiscal(nation),
+                Fiscal = nation.Country.Fiscal ?? Fiscal(nation, standing?.GetValueOrDefault(nation.Id) ?? 0),
                 Safety = nation.Country.Safety ?? Safety(nation)
             })],
             Pensions = Complete(_world.Pensions ?? [], item => item.CountryId, _nations.Select(Pension)),
@@ -76,7 +78,7 @@ internal sealed partial class WorldCalibration
             PublicServices = services,
             CivilTransport = transport,
             PublicInvestment = Investment(services, transport),
-            Security = _world.Security is { } security ? Security(security, transport) : null
+            Security = defense
         };
     }
 
@@ -86,13 +88,26 @@ internal sealed partial class WorldCalibration
         return new(nation.Id, nation.MonthlyOutput * 12 * (0.009 + 0.045 * nation.Prosperity), beneficiaries, PensionSource);
     }
 
-    private static FiscalBaseline Fiscal(Nation nation)
+    private FiscalBaseline Fiscal(Nation nation, double defenseShare)
     {
         var country = nation.Country;
         var spending = 0.075 + 0.075 * nation.Prosperity;
-        var revenue = 0.13 + 0.115 * nation.Prosperity;
-        var existingReceipts = 0.45 * country.IncomeTaxRate + 0.60 * country.SalesTaxRate;
-        return new(Math.Clamp((revenue - existingReceipts) / 0.5, 0, 0.34), spending);
+        var observations = _opening.Countries.GetValueOrDefault(country.Id);
+        // Gross national savings include foreign income. Treat the residual as a bounded
+        // estimate of government consumption, excluding separately budgeted defense.
+        if (observations is { ConsumptionShare: { } consumption, GrossSavingShare: { } savings })
+            spending = Math.Clamp(1 - consumption - savings - defenseShare, 0.07, 0.10 + 0.13 * nation.Prosperity);
+        var transfers = Math.Max(0.03, 0.009 + 0.045 * nation.Prosperity);
+        var interest = country.OpeningDebtMillions / nation.MonthlyOutput *
+            (Math.Pow(1 + nation.Currency.ReferenceRate, 1d / 12) - 1);
+        var revenue = Math.Min(0.17 + 0.15 * nation.Prosperity,
+            spending + defenseShare + transfers + Math.Clamp(interest, 0, 0.025));
+        // Use the same payroll and tax-inclusive retail bases as the regional settlement.
+        var wageBase = 0.77 * 0.71 + spending * 0.60;
+        var salesTax = 0.9 * country.SalesTaxRate;
+        var productTaxes = country.OpeningDemand!.ConsumptionShare * salesTax / (1 + salesTax);
+        var contribution = (revenue - productTaxes) / wageBase - 0.9 * country.IncomeTaxRate;
+        return new(Math.Clamp(contribution, 0, 0.34), spending);
     }
 
     private ImmutableArray<BankingDefinition> Banking()
@@ -122,11 +137,14 @@ internal sealed partial class WorldCalibration
         var capital = observedCapital ?? (0.095 + 0.025 * share + 0.01 * Math.Min(1, loansToOutput));
         var equity = capital * assets;
         var policyRate = Math.Clamp(nation.Currency.ReferenceRate, 0, 0.35);
+        // Deeper credit markets include more long-term loans. Approximate a mixed
+        // amortization schedule of five to twenty years for estimated balance sheets.
+        var repaymentMonths = 60 + 180 * Math.Min(1, loansToOutput);
         return new(nation.Id, _world.Start, new(loans, loans * (0.1 - 0.068 * share), liquidity,
             assets - loans - liquidity, deposits, assets - deposits - equity, equity), policyRate + 0.025,
             policyRate + 0.035, policyRate * 0.65, 0.18 + 0.27 * share,
             MinimumCapitalRatio: Math.Min(0.055 + 0.008 * (1 - share), capital * 0.68),
-            MinimumLiquidityRatio: 0.08, MonthlyPrincipalShare: 0.016 + 0.01 * (1 - share),
+            MinimumLiquidityRatio: 0.08, MonthlyPrincipalShare: 1 / repaymentMonths,
             MonthlyDefaultShare: 0.0014 + 0.0018 * (1 - share), MonthlyWriteOffShare: 0.008, Source: BankSource,
             LiquidityFacility: new(_world.Start, new DateOnly(9998, 12, 1), assets * 0.12, 0.45, 0.018, 0.15),
             Evidence: observedCapital is null

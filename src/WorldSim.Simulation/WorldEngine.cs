@@ -13,6 +13,7 @@ public sealed partial class WorldEngine
     private readonly int[] _regionCurrencies;
     private readonly int[] _regionCountries;
     private readonly int[][] _outboundEnergyRoutes;
+    private readonly double[]? _domesticEnergy;
     private readonly int[] _currencyAnchors;
     private readonly (int Currency, int Anchor, DateOnly On, double Ratio)[] _datedCurrencyConversions;
     private readonly (int[] RegionIndexes, double Satisfaction)[] _countryRegions;
@@ -79,6 +80,15 @@ public sealed partial class WorldEngine
         _energyRoutes = [.. scenario.EnergyLinks.Select(link => (
             regionIndex[link.FromRegionId], regionIndex[link.ToRegionId], link.MonthlyUnits * RouteAccess(scenario.History, link),
             sourceRegions.Contains(link.FromRegionId)))];
+        if (scenario.GlobalCalibration)
+        {
+            _domesticEnergy = [.. _regions.Select(r => r.EnergyProduction - r.EssentialEnergy - r.IndustrialEnergy)];
+            foreach (var route in _energyRoutes)
+            {
+                _domesticEnergy[route.From] -= route.Units;
+                _domesticEnergy[route.To] += route.Units;
+            }
+        }
         _importersExposedToShock = _energyRoutes.Where(route => route.ShockSource).Select(route => route.To).ToHashSet();
         _outboundEnergyRoutes = [.. Enumerable.Range(0, _energyRoutes.Length).GroupBy(index => _energyRoutes[index].From)
             .Select(group => group.ToArray())];
@@ -137,7 +147,8 @@ public sealed partial class WorldEngine
             countries,
             [.. _scenario.Currencies.Select(currency => new CurrencyState(currency.Id, currency.ReferenceRate, currency.UnitsPerDollar))],
             [.. new double[_energyRoutes.Length]], [], Security: _security?.Open(countries), Technology: _technology.Open(regions));
-        return _scenario.OpeningCalibrationCatalog is null ? world : world with { Regions = OpeningEnergyCoverage(world) };
+        return _scenario.GlobalCalibration || _scenario.OpeningCalibrationCatalog is not null
+            ? world with { Regions = OpeningEnergyCoverage(world) } : world;
     }
 
     public bool CanRestore(WorldState state) =>
@@ -356,6 +367,7 @@ public sealed partial class WorldEngine
             exports[route.From] += volume;
         }
 
+        var domesticEnergy = BalanceDomesticEnergy(state, month, movedRegions, imports, exports);
         var regions = new RegionState[_regions.Length];
         var countries = ImmutableArray.CreateBuilder<CountryState>(_countryRegions.Length);
         var crisisRisk = CrisisDiplomacy.InvestmentRisk(state.Security);
@@ -495,6 +507,8 @@ public sealed partial class WorldEngine
                 var productionCause = randomEvents?.Get("production", regionIndex).Cause ?? pressure.CauseId;
                 if (productionCause is not null) next = next with { CauseId = productionCause };
                 var accounts = next.Accounts!;
+                if (domesticEnergy is not null && domesticEnergy[regionIndex] != 0)
+                    accounts = accounts with { DomesticEnergyNet = domesticEnergy[regionIndex] };
                 if (seasonalHarvest?.CauseId is { } seasonalCause && accounts.Food is { } seasonalFood)
                     accounts = accounts with { Food = seasonalFood with { CauseId = seasonalCause } };
                 if (terminals?.ImporterCause(TerminalTraffic.Food, region.Id) is { } foodRestrictionCause && accounts.Food is { } staples)

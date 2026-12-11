@@ -18,7 +18,7 @@ internal sealed partial class WorldCalibration
             ResearchOutputShare = national?.ResearchOutputShare ?? country.ResearchOutputShare,
             Historical = national?.Historical ?? country.Historical,
             OpeningDemand = new(Math.Clamp(national?.ConsumptionShare ?? 0.60, 0.38, 0.72),
-                Math.Clamp((national?.InvestmentShare ?? 0.24) * 0.85, 0.09, 0.29),
+                Math.Clamp(national?.InvestmentShare ?? 0.24, 0.09, 0.40),
                 Math.Clamp(national?.PreOpeningGrowth ?? 0.02, 0, 0.05), national?.GrossSavingShare ?? 0.20),
             Regions = [.. country.Regions.Select(region =>
             {

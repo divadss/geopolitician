@@ -2157,6 +2157,16 @@ test('shows settled pensions, maintenance and household energy in World 2000', a
   await page.getByRole('combobox', { name: 'Explore region' }).selectOption('CZ-10')
   await chooseAdditionalSection(page, 'Energy')
   await expect(page.getByLabel('Energy balance').getByText('Household energy demand', { exact: true })).toBeVisible()
+
+  const snapshot = await (await request.get(world, { params: { territory: 'US-AK' } })).json()
+  const usa = snapshot.countries.find(item => item.id === 'USA')
+  const alaska = usa.regions.find(item => item.id === 'US-AK')
+  expect(alaska.accounts.domesticEnergyNet).toBeLessThan(0)
+  expect(usa.energy.exports).toBeCloseTo(usa.regions.reduce((sum, item) => sum + item.energyExports, 0), 8)
+  await page.getByRole('combobox', { name: 'Explore country' }).selectOption('USA')
+  await page.getByRole('combobox', { name: 'Explore region' }).selectOption('US-AK')
+  await chooseAdditionalSection(page, 'Energy')
+  await expect(page.getByLabel('Energy balance').getByText('Sent to other regions', { exact: true })).toBeVisible()
 })
 
 test('loads equal-area sea regions and shows a transferred fleet at sea', async ({ page, request }) => {
