@@ -1,0 +1,3208 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-force-inventories",
+  "batch_id": "priority-national-personnel-source-comparison-1999-2000",
+  "state": "ready",
+  "summary": "Historické celostátní součty vojenského personálu WDI a COW pro sedmnáct prioritních zemí v letech 1999–2000, původní jednotky a kontrola rozdílů obou publikací.",
+  "sources": [
+    {
+      "id": "wdi-personnel-1999",
+      "publisher": "World Bank, World Development Indicators",
+      "title": "Armed forces personnel, total (MS.MIL.TOTL.P1), 1999",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/MS.MIL.TOTL.P1?date=1999&per_page=400&format=json",
+      "accessed_on": "2026-12-11",
+      "edition": "API v2, lastupdated=2026-11-11."
+    },
+    {
+      "id": "wdi-personnel-2000",
+      "publisher": "World Bank, World Development Indicators",
+      "title": "Armed forces personnel, total (MS.MIL.TOTL.P1), 2000",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/MS.MIL.TOTL.P1?date=2000&per_page=400&format=json",
+      "accessed_on": "2026-12-11",
+      "edition": "API v2, lastupdated=2026-11-11."
+    },
+    {
+      "id": "wdi-personnel-definition",
+      "publisher": "World Bank, World Development Indicators",
+      "title": "Metadata for indicator MS.MIL.TOTL.P1",
+      "url": "https://api.worldbank.org/v2/indicator/MS.MIL.TOTL.P1?format=json",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "cow-nmc-v7",
+      "publisher": "Correlates of War Project",
+      "title": "National Material Capabilities, version 7.0",
+      "url": "https://correlatesofwar.org/wp-content/uploads/NMCv7.zip",
+      "accessed_on": "2026-12-11",
+      "edition": "Verze 7.0. NMC-70-wsupplementary.csv a NMC_Documentation_v7.pdf."
+    }
+  ],
+  "records": [
+    {
+      "id": "usa-personnel-1999-wdi",
+      "record_set": "usa-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1575000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=USA, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "usa-personnel-1999-cow",
+      "record_set": "usa-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States of America",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1490,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=USA, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p99."
+    },
+    {
+      "id": "usa-personnel-1999-difference",
+      "record_set": "usa-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 85000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=USA, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=USA, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "usa-personnel-2000-wdi",
+      "record_set": "usa-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1454800,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=USA, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "usa-personnel-2000-cow",
+      "record_set": "usa-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States of America",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1366,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=USA, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001/2002."
+    },
+    {
+      "id": "usa-personnel-2000-difference",
+      "record_set": "usa-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "USA",
+        "source_label": "United States",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 88800,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=USA, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=USA, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "rus-personnel-1999-wdi",
+      "record_set": "rus-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1482100,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=RUS, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "rus-personnel-1999-cow",
+      "record_set": "rus-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 900,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=RUS, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 91."
+    },
+    {
+      "id": "rus-personnel-1999-difference",
+      "record_set": "rus-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 582100,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=RUS, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=RUS, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "rus-personnel-2000-wdi",
+      "record_set": "rus-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1427100,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=RUS, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "rus-personnel-2000-cow",
+      "record_set": "rus-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1004,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=RUS, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "rus-personnel-2000-difference",
+      "record_set": "rus-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "RUS",
+        "source_label": "Russian Federation",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 423100,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=RUS, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=RUS, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "chn-personnel-1999-wdi",
+      "record_set": "chn-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3820000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=CHN, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "chn-personnel-1999-cow",
+      "record_set": "chn-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2400,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=CHN, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 67."
+    },
+    {
+      "id": "chn-personnel-1999-difference",
+      "record_set": "chn-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1420000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=CHN, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=CHN, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "chn-personnel-2000-wdi",
+      "record_set": "chn-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3910000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=CHN, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "chn-personnel-2000-cow",
+      "record_set": "chn-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2810,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=CHN, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "chn-personnel-2000-difference",
+      "record_set": "chn-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CHN",
+        "source_label": "China",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1100000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=CHN, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=CHN, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "gbr-personnel-1999-wdi",
+      "record_set": "gbr-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 218000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=GBR, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "gbr-personnel-1999-cow",
+      "record_set": "gbr-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 218,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=UKG, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 98."
+    },
+    {
+      "id": "gbr-personnel-1999-difference",
+      "record_set": "gbr-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=GBR, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=UKG, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "gbr-personnel-2000-wdi",
+      "record_set": "gbr-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 212500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=GBR, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "gbr-personnel-2000-cow",
+      "record_set": "gbr-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 212,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=UKG, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "gbr-personnel-2000-difference",
+      "record_set": "gbr-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GBR",
+        "source_label": "United Kingdom",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=GBR, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=UKG, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "fra-personnel-1999-wdi",
+      "record_set": "fra-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 411600,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=FRA, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "fra-personnel-1999-cow",
+      "record_set": "fra-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 421,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=FRN, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 73."
+    },
+    {
+      "id": "fra-personnel-1999-difference",
+      "record_set": "fra-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -9400,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=FRA, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=FRN, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "fra-personnel-2000-wdi",
+      "record_set": "fra-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 389400,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=FRA, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "fra-personnel-2000-cow",
+      "record_set": "fra-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 294,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=FRN, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "fra-personnel-2000-difference",
+      "record_set": "fra-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "FRA",
+        "source_label": "France",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 95400,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=FRA, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=FRN, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "ind-personnel-1999-wdi",
+      "record_set": "ind-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2263000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=IND, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "ind-personnel-1999-cow",
+      "record_set": "ind-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1300,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=IND, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 76."
+    },
+    {
+      "id": "ind-personnel-1999-difference",
+      "record_set": "ind-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 963000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=IND, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=IND, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "ind-personnel-2000-wdi",
+      "record_set": "ind-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2372000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=IND, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "ind-personnel-2000-cow",
+      "record_set": "ind-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1303,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=IND, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "ind-personnel-2000-difference",
+      "record_set": "ind-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "IND",
+        "source_label": "India",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1069000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=IND, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=IND, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "pak-personnel-1999-wdi",
+      "record_set": "pak-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 834000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=PAK, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "pak-personnel-1999-cow",
+      "record_set": "pak-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 590,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=PAK, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 88."
+    },
+    {
+      "id": "pak-personnel-1999-difference",
+      "record_set": "pak-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 244000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=PAK, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=PAK, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "pak-personnel-2000-wdi",
+      "record_set": "pak-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 900000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=PAK, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "pak-personnel-2000-cow",
+      "record_set": "pak-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 612,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=PAK, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "pak-personnel-2000-difference",
+      "record_set": "pak-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PAK",
+        "source_label": "Pakistan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 288000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=PAK, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=PAK, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "jpn-personnel-1999-wdi",
+      "record_set": "jpn-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 254600,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=JPN, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "jpn-personnel-1999-cow",
+      "record_set": "jpn-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 240,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=JPN, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 79."
+    },
+    {
+      "id": "jpn-personnel-1999-difference",
+      "record_set": "jpn-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 14600,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=JPN, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=JPN, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "jpn-personnel-2000-wdi",
+      "record_set": "jpn-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 248700,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=JPN, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "jpn-personnel-2000-cow",
+      "record_set": "jpn-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 237,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=JPN, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "jpn-personnel-2000-difference",
+      "record_set": "jpn-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11700,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=JPN, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=JPN, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "eth-personnel-1999-wdi",
+      "record_set": "eth-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 325500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ETH, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "eth-personnel-1999-cow",
+      "record_set": "eth-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 300,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ETH, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 72."
+    },
+    {
+      "id": "eth-personnel-1999-difference",
+      "record_set": "eth-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 25500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ETH, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ETH, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "eth-personnel-2000-wdi",
+      "record_set": "eth-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 352500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ETH, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "eth-personnel-2000-cow",
+      "record_set": "eth-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 352,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ETH, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "eth-personnel-2000-difference",
+      "record_set": "eth-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ETH",
+        "source_label": "Ethiopia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ETH, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ETH, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "eri-personnel-1999-wdi",
+      "record_set": "eri-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 200000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ERI, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "eri-personnel-1999-cow",
+      "record_set": "eri-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 215,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ERI, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 71."
+    },
+    {
+      "id": "eri-personnel-1999-difference",
+      "record_set": "eri-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -15000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ERI, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ERI, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "eri-personnel-2000-wdi",
+      "record_set": "eri-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 200000,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ERI, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "eri-personnel-2000-cow",
+      "record_set": "eri-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 200,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ERI, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2000-2001."
+    },
+    {
+      "id": "eri-personnel-2000-difference",
+      "record_set": "eri-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ERI",
+        "source_label": "Eritrea",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ERI, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ERI, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "cod-personnel-1999-wdi",
+      "record_set": "cod-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Congo, Dem. Rep.",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 92900,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=COD, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "cod-personnel-1999-cow",
+      "record_set": "cod-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 55,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=DRC, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 68. Poznámka vydavatele: DROC in IISS."
+    },
+    {
+      "id": "cod-personnel-1999-difference",
+      "record_set": "cod-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Congo, Dem. Rep.",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 37900,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=COD, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=DRC, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "cod-personnel-2000-wdi",
+      "record_set": "cod-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Congo, Dem. Rep.",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 92900,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=COD, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "cod-personnel-2000-cow",
+      "record_set": "cod-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Democratic Republic of the Congo",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 56,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=DRC, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "cod-personnel-2000-difference",
+      "record_set": "cod-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COD",
+        "source_label": "Congo, Dem. Rep.",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 36900,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=COD, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=DRC, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "sle-personnel-1999-wdi",
+      "record_set": "sle-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3800,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=SLE, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "sle-personnel-1999-cow",
+      "record_set": "sle-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=SIE, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2000-2001."
+    },
+    {
+      "id": "sle-personnel-1999-difference",
+      "record_set": "sle-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 800,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=SLE, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=SIE, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "sle-personnel-2000-wdi",
+      "record_set": "sle-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3800,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=SLE, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "sle-personnel-2000-cow",
+      "record_set": "sle-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=SIE, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "sle-personnel-2000-difference",
+      "record_set": "sle-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLE",
+        "source_label": "Sierra Leone",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 800,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=SLE, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=SIE, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "ago-personnel-1999-wdi",
+      "record_set": "ago-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 127500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=AGO, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "ago-personnel-1999-cow",
+      "record_set": "ago-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 100,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ANG, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 60."
+    },
+    {
+      "id": "ago-personnel-1999-difference",
+      "record_set": "ago-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 27500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=AGO, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ANG, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "ago-personnel-2000-wdi",
+      "record_set": "ago-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 117500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=AGO, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "ago-personnel-2000-cow",
+      "record_set": "ago-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 108,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ANG, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "ago-personnel-2000-difference",
+      "record_set": "ago-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AGO",
+        "source_label": "Angola",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 9500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=AGO, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ANG, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "aus-personnel-1999-wdi",
+      "record_set": "aus-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 56200,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=AUS, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "aus-personnel-1999-cow",
+      "record_set": "aus-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 55,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=AUL, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2000-2001."
+    },
+    {
+      "id": "aus-personnel-1999-difference",
+      "record_set": "aus-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1200,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=AUS, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=AUL, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "aus-personnel-2000-wdi",
+      "record_set": "aus-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 51600,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=AUS, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "aus-personnel-2000-cow",
+      "record_set": "aus-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 51,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=AUL, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "aus-personnel-2000-difference",
+      "record_set": "aus-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AUS",
+        "source_label": "Australia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 600,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=AUS, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=AUL, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "esp-personnel-1999-wdi",
+      "record_set": "esp-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 262260,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ESP, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "esp-personnel-1999-cow",
+      "record_set": "esp-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 155,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=SPN, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 94."
+    },
+    {
+      "id": "esp-personnel-1999-difference",
+      "record_set": "esp-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 107260,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ESP, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=SPN, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "esp-personnel-2000-wdi",
+      "record_set": "esp-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 241800,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ESP, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "esp-personnel-2000-cow",
+      "record_set": "esp-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 166,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=SPN, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "esp-personnel-2000-difference",
+      "record_set": "esp-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ESP",
+        "source_label": "Spain",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 75800,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ESP, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=SPN, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "ita-personnel-1999-wdi",
+      "record_set": "ita-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 521200,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ITA, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "ita-personnel-1999-cow",
+      "record_set": "ita-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 391,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ITA, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 78."
+    },
+    {
+      "id": "ita-personnel-1999-difference",
+      "record_set": "ita-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 130200,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ITA, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ITA, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "ita-personnel-2000-wdi",
+      "record_set": "ita-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 503100,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ITA, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "ita-personnel-2000-cow",
+      "record_set": "ita-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 251,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ITA, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "ita-personnel-2000-difference",
+      "record_set": "ita-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ITA",
+        "source_label": "Italy",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 252100,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ITA, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ITA, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "isr-personnel-1999-wdi",
+      "record_set": "isr-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Israel",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 179550,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ISR, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření. Celostátní součet se shoduje s herním katalogem armed-forces-1999.json."
+    },
+    {
+      "id": "isr-personnel-1999-cow",
+      "record_set": "isr-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Israel",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 173,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ISR, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: ACDA 2002, p 78."
+    },
+    {
+      "id": "isr-personnel-1999-difference",
+      "record_set": "isr-personnel-1999",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Israel",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6550,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ISR, date=1999"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ISR, year=1999, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    },
+    {
+      "id": "isr-personnel-2000-wdi",
+      "record_set": "isr-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Israel",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.wdi",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 180500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ISR, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        }
+      ],
+      "notes": "Celostátní roční součet WDI. Definice počítá i vybrané polovojenské složky, pokud mohou podpořit nebo nahradit pravidelné síly. API uvádí roční období bez denního data měření."
+    },
+    {
+      "id": "isr-personnel-2000-cow",
+      "record_set": "isr-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Israel",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 172,
+      "unit": "thousand_people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ISR, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Původní jednotka jsou tisíce osob. Metodika cílí na začátek roku a připouští použití okolních dat. COW zpravidla vylučuje rezervy a nepravidelné složky. Vlastní zdroj řádku COW: IISS 2001-2002."
+    },
+    {
+      "id": "isr-personnel-2000-difference",
+      "record_set": "isr-personnel-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ISR",
+        "source_label": "Israel",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.validation.wdi-minus-cow",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8500,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, countryiso3code=ISR, date=2000"
+        },
+        {
+          "source_id": "wdi-personnel-definition",
+          "locator": "sourceNote a sourceOrganization"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=ISR, year=2000, milper a milpersource; NMC_Documentation_v7.pdf, Military Personnel, s. 12–13"
+        }
+      ],
+      "notes": "Aritmetický rozdíl WDI minus COW po převodu jednotky. Obě publikace mohou čerpat ze stejné ročenky IISS. Příčinu rozdílu pro jednotlivý řádek by musel doložit původní výkaz."
+    }
+  ],
+  "open_questions": [
+    "Kde jsou původní národní výkazy s jednotným datem měření a samostatným vymezením aktivního personálu?",
+    "U kterých rozdílů lze doložit změnu definice, pokrytí nebo skutečnou změnu mezi roky?"
+  ]
+}

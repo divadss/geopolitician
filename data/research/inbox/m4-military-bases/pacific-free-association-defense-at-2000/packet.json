@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-military-bases",
+  "batch_id": "pacific-free-association-defense-at-2000",
+  "state": "ready",
+  "summary": "Dobová smluvní a ústavní odpovědnost za obranu ve čtyřech tichomořských jurisdikcích.",
+  "sources": [
+    {
+      "id": "us-original-compact-99-239",
+      "publisher": "United States Congress, Statutes at Large",
+      "title": "Compact of Free Association Act of 1985, Public Law 99-239",
+      "url": "https://www.govinfo.gov/content/pkg/STATUTE-99/pdf/STATUTE-99-Pg1770.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "99 Stat. 1770 a násl., schváleno 14. ledna 1986."
+    },
+    {
+      "id": "us-doi-fsm",
+      "publisher": "U.S. Department of the Interior, Office of Insular Affairs",
+      "title": "Federated States of Micronesia, Political Status",
+      "url": "https://www.doi.gov/oia/islands/fsm",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "us-doi-mhl",
+      "publisher": "U.S. Department of the Interior, Office of Insular Affairs",
+      "title": "Republic of the Marshall Islands, Political Status",
+      "url": "https://www.doi.gov/oia/islands/marshallislands",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "mfat-cook-islands",
+      "publisher": "New Zealand Ministry of Foreign Affairs and Trade",
+      "title": "Cook Islands",
+      "url": "https://www.mfat.govt.nz/en/countries-and-regions/australia-and-pacific/cook-islands",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "mfat-niue",
+      "publisher": "New Zealand Ministry of Foreign Affairs and Trade",
+      "title": "Niue",
+      "url": "https://www.mfat.govt.nz/en/countries-and-regions/australia-and-pacific/niue",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "cia-factbook-1999",
+      "publisher": "Central Intelligence Agency, Project Gutenberg transcription",
+      "title": "The 1999 CIA World Factbook",
+      "url": "https://www.gutenberg.org/cache/epub/27676/pg27676.txt",
+      "accessed_on": "2026-12-11",
+      "edition": "Vydání 1999."
+    }
+  ],
+  "records": [
+    {
+      "id": "fsm-free-association-compact-year",
+      "record_set": "fsm-free-association",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.framework-entered-into-force-year",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1986-01-01",
+        "end": "1986-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "1986",
+      "citations": [
+        {
+          "source_id": "us-doi-fsm",
+          "locator": "Political Status, údaj o dohodě z roku 1986"
+        }
+      ],
+      "notes": "Americké ministerstvo vnitra datuje počátek tohoto režimu volného přidružení do roku 1986."
+    },
+    {
+      "id": "fsm-free-association-defense-counterparty",
+      "record_set": "fsm-free-association",
+      "subject": {
+        "kind": "government",
+        "id": "FSM",
+        "source_label": "Federated States of Micronesia",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.treaty-external-defense-counterparty",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "USA",
+      "citations": [
+        {
+          "source_id": "us-original-compact-99-239",
+          "locator": "Title Three, Article I, § 311(a), 99 Stat. 1822"
+        },
+        {
+          "source_id": "us-doi-fsm",
+          "locator": "Political Status, vývoj dohody"
+        }
+      ],
+      "notes": "Původní dohoda výslovně přisuzuje Spojeným státům smluvní odpovědnost za bezpečnost a obranu. Údaj má státní a právní rozsah."
+    },
+    {
+      "id": "mhl-free-association-compact-year",
+      "record_set": "mhl-free-association",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Republic of the Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.framework-entered-into-force-year",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1986-01-01",
+        "end": "1986-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "1986",
+      "citations": [
+        {
+          "source_id": "us-doi-mhl",
+          "locator": "Political Status, údaj o dohodě z roku 1986"
+        }
+      ],
+      "notes": "Americké ministerstvo vnitra datuje počátek tohoto režimu volného přidružení do roku 1986."
+    },
+    {
+      "id": "mhl-free-association-defense-counterparty",
+      "record_set": "mhl-free-association",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Republic of the Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.treaty-external-defense-counterparty",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "USA",
+      "citations": [
+        {
+          "source_id": "us-original-compact-99-239",
+          "locator": "Title Three, Article I, § 311(a), 99 Stat. 1822"
+        },
+        {
+          "source_id": "us-doi-mhl",
+          "locator": "Political Status, vývoj dohody"
+        }
+      ],
+      "notes": "Původní dohoda výslovně přisuzuje Spojeným státům smluvní odpovědnost za bezpečnost a obranu. Údaj má státní a právní rozsah."
+    },
+    {
+      "id": "cok-free-association-constitutional-year",
+      "record_set": "cok-free-association",
+      "subject": {
+        "kind": "government",
+        "id": "COK",
+        "source_label": "Cook Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.free-association-constitutional-year",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1965-01-01",
+        "end": "1965-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "1965",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Cook Islands, Government, Constitution a Dependency status"
+        }
+      ],
+      "notes": "Dobový přehled uvádí ústavní rok režimu samosprávy ve volném přidružení."
+    },
+    {
+      "id": "cok-free-association-assistance-counterparty",
+      "record_set": "cok-free-association",
+      "subject": {
+        "kind": "government",
+        "id": "COK",
+        "source_label": "Cook Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.defense-assistance-on-request-counterparty",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "NZL",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Cook Islands, Government, Dependency status a Military, Military--note"
+        },
+        {
+          "source_id": "mfat-cook-islands",
+          "locator": "Vztahy s Novým Zélandem, odstavec začínající „Although the Cook Islands“"
+        }
+      ],
+      "notes": "Nový Zéland je protistrana pro obrannou pomoc na žádost. Dobový popis dokládá volné přidružení, ministerstvo zahraničí upřesňuje podmínku žádosti."
+    },
+    {
+      "id": "niu-free-association-constitutional-year",
+      "record_set": "niu-free-association",
+      "subject": {
+        "kind": "government",
+        "id": "NIU",
+        "source_label": "Niue",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.free-association-constitutional-year",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1974-01-01",
+        "end": "1974-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "1974",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Niue, Government, Constitution a Dependency status"
+        }
+      ],
+      "notes": "Dobový přehled uvádí ústavní rok režimu samosprávy ve volném přidružení."
+    },
+    {
+      "id": "niu-free-association-assistance-counterparty",
+      "record_set": "niu-free-association",
+      "subject": {
+        "kind": "government",
+        "id": "NIU",
+        "source_label": "Niue",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.defense-assistance-on-request-counterparty",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "NZL",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Niue, Government, Dependency status a Military, Military--note"
+        },
+        {
+          "source_id": "mfat-niue",
+          "locator": "Vztahy s Novým Zélandem, odstavec odkazující na Niue Constitution Act 1974"
+        }
+      ],
+      "notes": "Nový Zéland je protistrana pro obrannou pomoc na žádost. Dobový popis dokládá volné přidružení, ministerstvo zahraničí upřesňuje podmínku žádosti."
+    }
+  ],
+  "open_questions": [
+    "Kde je původní znění novozélandských ústavních aktů s přesným zněním ustanovení z let 1965 a 1974?",
+    "Které další dobové národní a smluvní prameny dokládají správní příslušnost k výchozímu datu?"
+  ]
+}
