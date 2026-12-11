@@ -9,6 +9,33 @@
       "submarines": 4,
       "evidence": "Estimated",
       "source": "https://www.govinfo.gov/content/pkg/GOVPUB-D-PURL-LPS31261/pdf/GOVPUB-D-PURL-LPS31261.pdf#page=39"
+    },
+    {
+      "countryId": "JPN",
+      "effectiveOn": "2000-01-01",
+      "surfaceFleet": 128,
+      "submarines": 16,
+      "aircraftCarriers": 0,
+      "evidence": "Estimated",
+      "source": "https://www.clearing.mod.go.jp/hakusho_data/2000/siryo/img/dg12040a.jpg"
+    }
+  ],
+  "equipmentInventories": [
+    {
+      "countryId": "JPN",
+      "category": "Tanks",
+      "effectiveOn": "2000-01-01",
+      "count": 1070,
+      "evidence": "Estimated",
+      "source": "https://www.clearing.mod.go.jp/hakusho_data/2000/siryo/img/dg12039a.jpg"
+    },
+    {
+      "countryId": "JPN",
+      "category": "ArmoredVehicles",
+      "effectiveOn": "2000-01-01",
+      "count": 690,
+      "evidence": "Estimated",
+      "source": "https://www.clearing.mod.go.jp/hakusho_data/2000/siryo/img/dg12039a.jpg"
     }
   ],
   "vitalRatesCatalog": "vital-rates-2000.json",
