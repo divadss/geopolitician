@@ -1,0 +1,550 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-force-inventories",
+  "batch_id": "national-personnel-followup-11-historical-gaps",
+  "state": "ready",
+  "summary": "Druhá kontrola jedenácti chybějících historických celostátních součtů za roky 1999–2000. Dobová správní a institucionální působnost a meze statistického přiřazení.",
+  "sources": [
+    {
+      "id": "un-1244",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1244 (1999)",
+      "url": "https://digitallibrary.un.org/record/274488/files/S_RES_1244%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-06-10"
+    },
+    {
+      "id": "un-1272",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1272 (1999)",
+      "url": "https://digitallibrary.un.org/record/291410/files/S_RES_1272%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-10-25"
+    },
+    {
+      "id": "oslo-ii",
+      "publisher": "Government of Israel and the Palestine Liberation Organization / United Nations",
+      "title": "A/51/889–S/1997/357, Annex: Israeli-Palestinian Interim Agreement on the West Bank and the Gaza Strip",
+      "url": "https://www.peaceagreements.org/media/documents/ag410_55f2a2ade857a.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "un-1282",
+      "publisher": "United Nations Security Council",
+      "title": "S/RES/1282 (1999)",
+      "url": "https://digitallibrary.un.org/record/404354/files/S_RES_1282%281999%29-EN.pdf",
+      "accessed_on": "2026-12-10",
+      "published_on": "1999-12-14"
+    },
+    {
+      "id": "sudan-khartoum-1997",
+      "publisher": "Government of Sudan and parties to the 1997 Sudan Peace Agreement (PA-X archive)",
+      "title": "1997 Sudan Peace Agreement",
+      "url": "https://www.peaceagreements.org/media/documents/ag550_562f80a87ab23.pdf",
+      "accessed_on": "2026-12-10"
+    },
+    {
+      "id": "wdi-personnel-1999",
+      "publisher": "World Bank, World Development Indicators",
+      "title": "Armed forces personnel, total (MS.MIL.TOTL.P1), 1999",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/MS.MIL.TOTL.P1?date=1999&per_page=400&format=json",
+      "accessed_on": "2026-12-11",
+      "edition": "API v2, lastupdated=2026-11-11."
+    },
+    {
+      "id": "wdi-personnel-2000",
+      "publisher": "World Bank, World Development Indicators",
+      "title": "Armed forces personnel, total (MS.MIL.TOTL.P1), 2000",
+      "url": "https://api.worldbank.org/v2/country/all/indicator/MS.MIL.TOTL.P1?date=2000&per_page=400&format=json",
+      "accessed_on": "2026-12-11",
+      "edition": "API v2, lastupdated=2026-11-11."
+    },
+    {
+      "id": "cow-nmc-v7",
+      "publisher": "Correlates of War Project",
+      "title": "National Material Capabilities, version 7.0",
+      "url": "https://correlatesofwar.org/wp-content/uploads/NMCv7.zip",
+      "accessed_on": "2026-12-11",
+      "edition": "NMC-70-wsupplementary.csv a NMC_Documentation_v7.pdf."
+    },
+    {
+      "id": "cia-factbook-1999",
+      "publisher": "Central Intelligence Agency, Project Gutenberg transcription",
+      "title": "The 1999 CIA World Factbook",
+      "url": "https://www.gutenberg.org/cache/epub/27676/pg27676.txt",
+      "accessed_on": "2026-12-11",
+      "edition": "Dobové vydání 1999."
+    },
+    {
+      "id": "mfat-cook-islands",
+      "publisher": "New Zealand Ministry of Foreign Affairs and Trade",
+      "title": "Cook Islands",
+      "url": "https://www.mfat.govt.nz/en/countries-and-regions/australia-and-pacific/cook-islands",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "mfat-niue",
+      "publisher": "New Zealand Ministry of Foreign Affairs and Trade",
+      "title": "Niue",
+      "url": "https://www.mfat.govt.nz/en/countries-and-regions/australia-and-pacific/niue",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "vat-lateran-1929",
+      "publisher": "Holy See, Secretariat of State",
+      "title": "Patti Lateranensi, 11 febbraio 1929",
+      "url": "https://www.vatican.va/roman_curia/secretariat_state/archivio/documents/rc_seg-st_19290211_patti-lateranensi_it.html",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "cok-personnel-1999-2000-followup-missing-national-total",
+      "record_set": "cok-personnel-1999-2000-followup",
+      "subject": {
+        "kind": "government",
+        "id": "COK",
+        "source_label": "Cook Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.followup",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Cook Islands, Military branches a Military--note"
+        },
+        {
+          "source_id": "mfat-cook-islands",
+          "locator": "Odstavec o volném přidružení a obranné pomoci na žádost"
+        },
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, date=1999, entity=COK"
+        },
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, date=2000, entity=COK"
+        }
+      ],
+      "notes": "Dobový profil popisuje místní bezpečnostní instituci a smluvní odpovědnost Nového Zélandu. V dostupných podkladech chybí počet domácího vojenského personálu. Novozélandská pomoc má odlišné vymezení."
+    },
+    {
+      "id": "com-personnel-1999-2000-followup-missing-national-total",
+      "record_set": "com-personnel-1999-2000-followup",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Comoros",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.followup",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Comoros, Military, Military branches"
+        },
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, Comoros, 1999–2000, milper; NMC_Documentation_v7.pdf, 2010 Update, bod Comoros"
+        },
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, date=1999, entity=COM"
+        },
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, date=2000, entity=COM"
+        }
+      ],
+      "notes": "COW vykazuje u obou cílových let kód chybějící hodnoty. Dobový Factbook potvrzuje bezpečnostní instituci. Metodika COW v komentáři k pozdějšímu období výslovně odlišuje institucionální existenci od chybějícího počtu."
+    },
+    {
+      "id": "kos-personnel-1999-2000-followup-missing-national-total",
+      "record_set": "kos-personnel-1999-2000-followup",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.followup",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-1244",
+          "locator": "Operativní odst. 5 a 10, rámec mezinárodní bezpečnostní a civilní přítomnosti"
+        },
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, date=1999, entity=KOS"
+        },
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, date=2000, entity=KOS"
+        }
+      ],
+      "notes": "Rezoluce potvrzuje odlišný mandát OSN. Globální prameny neposkytují srovnatelný domácí státní součet pro Kosovo v tomto správním režimu."
+    },
+    {
+      "id": "mne-personnel-1999-2000-followup-missing-national-total",
+      "record_set": "mne-personnel-1999-2000-followup",
+      "subject": {
+        "kind": "government",
+        "id": "MNE",
+        "source_label": "Montenegro",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.followup",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=YUG, 1999–2000, statenme a milper"
+        },
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Serbia and Montenegro, dobové vymezení profilu"
+        },
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, date=1999, entity=MNE"
+        },
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, date=2000, entity=MNE"
+        }
+      ],
+      "notes": "Celostátní historický řádek COW se týká federální Jugoslávie. Podklad pro vlastní černohorský celostátní výkaz nebo podíl na federálním součtu chybí."
+    },
+    {
+      "id": "niu-personnel-1999-2000-followup-missing-national-total",
+      "record_set": "niu-personnel-1999-2000-followup",
+      "subject": {
+        "kind": "government",
+        "id": "NIU",
+        "source_label": "Niue",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.followup",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Niue, Military branches a Military--note"
+        },
+        {
+          "source_id": "mfat-niue",
+          "locator": "Odstavec o Niue Constitution Act 1974 a obranné pomoci"
+        },
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, date=1999, entity=NIU"
+        },
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, date=2000, entity=NIU"
+        }
+      ],
+      "notes": "Dobový profil rozlišuje místní policejní instituci a vnější obrannou odpovědnost Nového Zélandu. Samostatný historický výkaz počtu domácího vojenského personálu chybí."
+    },
+    {
+      "id": "psx-personnel-1999-2000-followup-missing-national-total",
+      "record_set": "psx-personnel-1999-2000-followup",
+      "subject": {
+        "kind": "government",
+        "id": "PSX",
+        "source_label": "Palestine",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.followup",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "oslo-ii",
+          "locator": "Tištěná s. 18, čl. XII odst. 1, vymezení policejní a obranné odpovědnosti"
+        },
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, date=1999, entity=PSE (West Bank and Gaza)"
+        },
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, date=2000, entity=PSE (West Bank and Gaza)"
+        }
+      ],
+      "notes": "Mezitímní dohoda popisuje oddělené odpovědnosti za palestinskou policii a vnější obranu. Tato ujednání neurčují skutečný počet samostatného státního vojenského personálu."
+    },
+    {
+      "id": "sah-personnel-1999-2000-followup-missing-national-total",
+      "record_set": "sah-personnel-1999-2000-followup",
+      "subject": {
+        "kind": "government",
+        "id": "SAH",
+        "source_label": "Western Sahara",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.followup",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-1282",
+          "locator": "Operativní odst. 1, rozsah dobového mandátu MINURSO"
+        },
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, date=1999, entity=ESH"
+        },
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, date=2000, entity=ESH"
+        }
+      ],
+      "notes": "Rezoluce dokládá mezinárodní mandát, jehož personál spadá do jiné statistické kategorie. Samostatný historický výkaz za celý herní celek chybí."
+    },
+    {
+      "id": "sds-personnel-1999-2000-followup-missing-national-total",
+      "record_set": "sds-personnel-1999-2000-followup",
+      "subject": {
+        "kind": "government",
+        "id": "SDS",
+        "source_label": "South Sudan",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.followup",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "sudan-khartoum-1997",
+          "locator": "Definitions, Southern States; Chapter Five, section 7"
+        },
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, date=1999, entity=SSD"
+        },
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, date=2000, entity=SSD"
+        }
+      ],
+      "notes": "Dobový dokument vymezuje jižní státy a jejich instituce v rámci tehdejšího Súdánu. Celostátní súdánský údaj má širší rozsah. Chybí zdroj pro historické územní rozdělení tohoto součtu."
+    },
+    {
+      "id": "srb-personnel-1999-2000-followup-missing-national-total",
+      "record_set": "srb-personnel-1999-2000-followup",
+      "subject": {
+        "kind": "government",
+        "id": "SRB",
+        "source_label": "Serbia",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.followup",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cow-nmc-v7",
+          "locator": "NMC-70-wsupplementary.csv, stateabb=YUG, 1999–2000, statenme a milper"
+        },
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Serbia and Montenegro, dobový společný profil"
+        },
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, date=1999, entity=SRB"
+        },
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, date=2000, entity=SRB"
+        }
+      ],
+      "notes": "COW uvádí federální Jugoslávii. WDI používá moderní štítek Serbia bez dostatečného historického vymezení členského území. Přiřazení celého federálního součtu vytváří neověřenou územní shodu."
+    },
+    {
+      "id": "tls-personnel-1999-2000-followup-missing-national-total",
+      "record_set": "tls-personnel-1999-2000-followup",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "East Timor",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.followup",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "un-1272",
+          "locator": "Operativní odst. 1–2, přechodná správa a odpovědnost za bezpečnost"
+        },
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, date=1999, entity=TLS"
+        },
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, date=2000, entity=TLS"
+        }
+      ],
+      "notes": "Dobový mandát mezinárodní přechodné správy dokládá oddělenou správní působnost. Ve srovnávaných pramenech zůstává stav domácích státních ozbrojených sil číselně nedoložený."
+    },
+    {
+      "id": "vat-personnel-1999-2000-followup-missing-national-total",
+      "record_set": "vat-personnel-1999-2000-followup",
+      "subject": {
+        "kind": "government",
+        "id": "VAT",
+        "source_label": "Vatican City",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.followup",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "unresolved",
+      "value": null,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "vat-lateran-1929",
+          "locator": "Trattato, Art. 24, mezinárodní status území"
+        },
+        {
+          "source_id": "wdi-personnel-1999",
+          "locator": "MS.MIL.TOTL.P1, date=1999, entity=VAT"
+        },
+        {
+          "source_id": "wdi-personnel-2000",
+          "locator": "MS.MIL.TOTL.P1, date=2000, entity=VAT"
+        }
+      ],
+      "notes": "Lateránská smlouva dokládá neutralitu a nedotknutelnost území. Pro srovnatelný celostátní vojenský souhrn tento právní údaj nestačí."
+    },
+    {
+      "id": "niu-domestic-regular-forces-1999-2000-institutional-proxy",
+      "record_set": "niu-domestic-regular-forces-1999-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NIU",
+        "source_label": "Niue",
+        "mapping": "exact"
+      },
+      "metric": "defense.personnel.national.domestic-standing-regular-estimate",
+      "period": {
+        "kind": "interval",
+        "start": "1999-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "people",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Niue, Military branches a Military--note"
+        },
+        {
+          "source_id": "mfat-niue",
+          "locator": "Niue Constitution Act 1974 a odpovědnost za obrannou pomoc"
+        }
+      ],
+      "estimation": {
+        "search": "Hledán vlastní národní součet ve WDI, COW a dobovém institucionálním popisu; samostatný výkaz chybí.",
+        "method": "Dobový profil uvádí jako jedinou domácí instituci v položce Military branches policii a přisuzuje vnější obranu Novému Zélandu. Pro úzce vymezenou zkoumanou kategorii je proto pracovní bodový odhad nula.",
+        "assumptions": [
+          "Dobový přehled institucionálně pokrývá pravidelné domácí složky.",
+          "Mezi vydáním přehledu a koncem roku 2000 nedošlo ke vzniku vlastních stálých pravidelných ozbrojených sil."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Odhad pro úzce vymezený stav vlastních stálých pravidelných ozbrojených sil. Policejní personál a pomoc Nového Zélandu patří do jiných kategorií."
+    }
+  ],
+  "open_questions": [
+    "Kde jsou dobové národní či územně vymezené výkazy, které přímo dokládají počet personálu v roce 1999 nebo 2000?"
+  ]
+}
