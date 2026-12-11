@@ -1,0 +1,911 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-defense-finance",
+  "batch_id": "opening-small-polities-and-missing-budget-estimates",
+  "state": "ready",
+  "summary": "Další národní odhady s dobovými kotvami a modelové vstupy pro úzké rozpočtové vymezení vlastních pravidelných sil u malých celků.",
+  "sources": [
+    {
+      "id": "cia-factbook-1999",
+      "publisher": "Central Intelligence Agency, Project Gutenberg transcription",
+      "title": "The 1999 CIA World Factbook",
+      "url": "https://www.gutenberg.org/cache/epub/27676/pg27676.txt",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "cia-factbook-2000",
+      "publisher": "Central Intelligence Agency, Project Gutenberg transcription",
+      "title": "The 2000 CIA World Factbook",
+      "url": "https://www.gutenberg.org/cache/epub/3672/pg3672.txt",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "sipri-milex-2025",
+      "publisher": "Stockholm International Peace Research Institute",
+      "title": "SIPRI Military Expenditure Database 1949–2025",
+      "url": "https://www.sipri.org/sites/default/files/SIPRI-Milex-data-1949-2025_v1.2.xlsx",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "wdi-nominal-gdp",
+      "publisher": "World Bank, World Development Indicators",
+      "title": "GDP (current US$), NY.GDP.MKTP.CD",
+      "url": "https://api.worldbank.org/v2/en/indicator/NY.GDP.MKTP.CD?downloadformat=csv",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "opening-narrow-fiscal-com-2000-aggregate-expenditure-opening-estimate",
+      "record_set": "opening-narrow-fiscal-com-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COM",
+        "source_label": "Comoros",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.aggregate-expenditure-opening-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 3.236,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Comoros, Military expenditures, dollar figure, 1994, dobový odhad."
+        },
+        {
+          "source_id": "wdi-nominal-gdp",
+          "locator": "NY.GDP.MKTP.CD, COM, 1994 a 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Historické ročenky CIA a současná databáze SIPRI. Starší číselná kotva je dostupná ve Factbooku.",
+        "method": "Při přibližně stálém podílu na nominálním HDP přepočítávám dobovou částku poměrem domácího HDP. Pro nepřesnost rozsahu používám scénáře 0,5–1,5násobku středu.",
+        "assumptions": [
+          "Historické pokrytí rozpočtu a HDP je orientačně použitelné.",
+          "Institucionální a metodické změny mohou vést k odchylkám."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1.618,
+          "upper": 4.853
+        }
+      },
+      "notes": "Orientační přepočet nejbližšího rozpočtového podkladu z roku 1994 na měřítko roku 2000."
+    },
+    {
+      "id": "opening-narrow-fiscal-smr-2000-aggregate-expenditure-opening-estimate",
+      "record_set": "opening-narrow-fiscal-smr-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SMR",
+        "source_label": "San Marino",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.aggregate-expenditure-opening-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0.673,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "San Marino, Military expenditures, dollar figure, 1998, vykázaná hodnota fiskálního roku."
+        },
+        {
+          "source_id": "wdi-nominal-gdp",
+          "locator": "NY.GDP.MKTP.CD, SMR, 1998 a 2000."
+        }
+      ],
+      "estimation": {
+        "search": "Historické ročenky CIA a současná databáze SIPRI. Starší číselná kotva je dostupná ve Factbooku.",
+        "method": "Při přibližně stálém podílu na nominálním HDP přepočítávám dobovou částku poměrem domácího HDP. Pro nepřesnost rozsahu používám scénáře 0,5–1,5násobku středu.",
+        "assumptions": [
+          "Historické pokrytí rozpočtu a HDP je orientačně použitelné.",
+          "Institucionální a metodické změny mohou vést k odchylkám."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 0.336,
+          "upper": 1.009
+        }
+      },
+      "notes": "Orientační přepočet nejbližšího rozpočtového podkladu z roku 1998 na měřítko roku 2000."
+    },
+    {
+      "id": "opening-narrow-fiscal-prk-2000-aggregate-expenditure-opening-estimate",
+      "record_set": "opening-narrow-fiscal-prk-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "North Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.aggregate-expenditure-opening-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 4300,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Korea, Government: konvenční název DPRK. Military expenditures: 3,7–4,9 mld. USD, FY98 est."
+        },
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Korea, North, Military expenditures, 5–7 mld. USD za 1997, est."
+        }
+      ],
+      "estimation": {
+        "search": "SIPRI pro rok 2000 neuvádí číselnou hodnotu. Factbook nabízí dvě sousední historická rozpětí.",
+        "method": "Střed novějšího intervalu FY98, bez dalšího růstového předpokladu. Širší rozpětí zahrnuje oba publikované odhady v letech 1997–1998.",
+        "assumptions": [
+          "Měřítko celkových výdajů z konce devadesátých let přibližně zastupuje rok 2000.",
+          "Rozsah a měnový přepočet dobového zdroje mají významnou nejistotu."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 3700,
+          "upper": 7000
+        }
+      },
+      "notes": "Hrubý národní výdajový vstup pro rok 2000 ze dvou po sobě jdoucích dobových vydání."
+    },
+    {
+      "id": "opening-narrow-fiscal-and-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-and-2000",
+      "subject": {
+        "kind": "government",
+        "id": "AND",
+        "source_label": "Andorra",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Andorra, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-dma-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-dma-2000",
+      "subject": {
+        "kind": "government",
+        "id": "DMA",
+        "source_label": "Dominica",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Dominica, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-grd-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-grd-2000",
+      "subject": {
+        "kind": "government",
+        "id": "GRD",
+        "source_label": "Grenada",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Grenada, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-kir-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-kir-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KIR",
+        "source_label": "Kiribati",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Kiribati, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-lie-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-lie-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LIE",
+        "source_label": "Liechtenstein",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Liechtenstein, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-mhl-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-mhl-2000",
+      "subject": {
+        "kind": "government",
+        "id": "MHL",
+        "source_label": "Marshall Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Marshall Islands, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-nru-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-nru-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NRU",
+        "source_label": "Nauru",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Nauru, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-plw-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-plw-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PLW",
+        "source_label": "Palau",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Palau, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-lca-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-lca-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LCA",
+        "source_label": "Saint Lucia",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Saint Lucia, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-vct-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-vct-2000",
+      "subject": {
+        "kind": "government",
+        "id": "VCT",
+        "source_label": "Saint Vincent and the Grenadines",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Saint Vincent and the Grenadines, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-wsm-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-wsm-2000",
+      "subject": {
+        "kind": "government",
+        "id": "WSM",
+        "source_label": "Samoa",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-1999",
+          "locator": "Samoa, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-slb-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-slb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLB",
+        "source_label": "Solomon Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Solomon Islands, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-tuv-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-tuv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TUV",
+        "source_label": "Tuvalu",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Tuvalu, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-vut-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-vut-2000",
+      "subject": {
+        "kind": "government",
+        "id": "VUT",
+        "source_label": "Vanuatu",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Vanuatu, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-cok-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-cok-2000",
+      "subject": {
+        "kind": "government",
+        "id": "COK",
+        "source_label": "Cook Islands",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Cook Islands, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-niu-2000-domestic-standing-force-core-budget-proxy",
+      "record_set": "opening-narrow-fiscal-niu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NIU",
+        "source_label": "Niue",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.domestic-standing-force-core-budget-proxy",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Niue, Military, popis vlastních pravidelných ozbrojených sil nebo odpovědnosti za vnější obranu."
+        }
+      ],
+      "estimation": {
+        "search": "Ověřeno dobové institucionální vymezení ve Factbooku. Samostatnou domácí armádní rozpočtovou řadu zdroj pro rok 2000 neuvádí.",
+        "method": "Při popsané absenci pravidelných domácích sil nebo zajišťování vnější obrany jiným státem nastavím výchozí rozpočet vlastních pravidelných sil na nulu.",
+        "assumptions": [
+          "Modelová položka používá úzké vymezení vlastních pravidelných ozbrojených sil a jejich základního rozpočtu."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Výchozí modelová položka jen pro pravidelné vlastní ozbrojené síly. Výdaje policie, zahraniční pomoci a obranných dohod mohou mít samostatný účetní základ."
+    },
+    {
+      "id": "opening-narrow-fiscal-kna-2000-aggregate-expenditure-opening-estimate",
+      "record_set": "opening-narrow-fiscal-kna-2000",
+      "subject": {
+        "kind": "government",
+        "id": "KNA",
+        "source_label": "Saint Kitts and Nevis",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.aggregate-expenditure-opening-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 2.831,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BB72, Jamaica, 2000."
+        },
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BB64, Belize, 2000."
+        },
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BB87, Guyana, 2000."
+        },
+        {
+          "source_id": "wdi-nominal-gdp",
+          "locator": "NY.GDP.MKTP.CD, KNA, 2000."
+        },
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Saint Kitts and Nevis, Military, evidence existence pravidelných domácích sil."
+        }
+      ],
+      "estimation": {
+        "search": "SIPRI bez vlastní historické řady, dobový Factbook potvrzuje vlastní síly a WDI uvádí nominální HDP.",
+        "method": "Medián podílu na HDP u tří regionálních sousedních států násobím domácím HDP. Krajní podíly tvoří rozpětí.",
+        "assumptions": [
+          "Předpokládám přibližně srovnatelné účetní měřítko států se samostatnými ozbrojenými silami.",
+          "Velikost státu a konkrétní domácí podmínky snižují přenositelnost."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 2.051,
+          "upper": 7.447
+        }
+      },
+      "notes": "Modelové předběžné měřítko pro malý stát s vlastními silami."
+    },
+    {
+      "id": "opening-narrow-fiscal-ton-2000-aggregate-expenditure-opening-estimate",
+      "record_set": "opening-narrow-fiscal-ton-2000",
+      "subject": {
+        "kind": "government",
+        "id": "TON",
+        "source_label": "Tonga",
+        "mapping": "exact"
+      },
+      "metric": "defense.finance.aggregate-expenditure-opening-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 3.294,
+      "unit": "million_USD_current",
+      "citations": [
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BB95, Fiji, 2000."
+        },
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BB97, Papua New Guinea, 2000."
+        },
+        {
+          "source_id": "sipri-milex-2025",
+          "locator": "Share of GDP!BB119, Philippines, 2000."
+        },
+        {
+          "source_id": "wdi-nominal-gdp",
+          "locator": "NY.GDP.MKTP.CD, TON, 2000."
+        },
+        {
+          "source_id": "cia-factbook-2000",
+          "locator": "Tonga, Military, evidence existence pravidelných domácích sil."
+        }
+      ],
+      "estimation": {
+        "search": "SIPRI bez vlastní historické řady, dobový Factbook potvrzuje vlastní síly a WDI uvádí nominální HDP.",
+        "method": "Medián podílu na HDP u tří regionálních sousedních států násobím domácím HDP. Krajní podíly tvoří rozpětí.",
+        "assumptions": [
+          "Předpokládám přibližně srovnatelné účetní měřítko států se samostatnými ozbrojenými silami.",
+          "Velikost státu a konkrétní domácí podmínky snižují přenositelnost."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1.309,
+          "upper": 3.598
+        }
+      },
+      "notes": "Modelové předběžné měřítko pro malý stát s vlastními silami."
+    }
+  ],
+  "open_questions": [
+    "Dohledat originální vládní závěrečné účty a částky obranných příspěvků, je-li odpovědnost přenesena na jiný stát.",
+    "U mezer jako dočasná správa nebo sporná území ověřit instituci, jejíž výdaje mají patřit do pilotu."
+  ]
+}
