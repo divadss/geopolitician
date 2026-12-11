@@ -18,6 +18,15 @@
       "aircraftCarriers": 0,
       "evidence": "Estimated",
       "source": "https://www.clearing.mod.go.jp/hakusho_data/2000/siryo/img/dg12040a.jpg"
+    },
+    {
+      "countryId": "FRA",
+      "effectiveOn": "2000-01-01",
+      "observedOn": "1999-11-25",
+      "submarines": 12,
+      "aircraftCarriers": 1,
+      "evidence": "Estimated",
+      "source": "https://www.senat.fr/rap/a99-0928/a99-0928.html"
     }
   ],
   "equipmentInventories": [
@@ -36,6 +45,70 @@
       "count": 690,
       "evidence": "Estimated",
       "source": "https://www.clearing.mod.go.jp/hakusho_data/2000/siryo/img/dg12039a.jpg"
+    },
+    {
+      "countryId": "CZE",
+      "category": "Tanks",
+      "effectiveOn": "2000-01-01",
+      "count": 792,
+      "evidence": "Estimated",
+      "source": "https://www.unroca.org/en/czech-republic/report/1999/"
+    },
+    {
+      "countryId": "CZE",
+      "category": "ArmoredVehicles",
+      "effectiveOn": "2000-01-01",
+      "count": 1506,
+      "evidence": "Estimated",
+      "source": "https://www.unroca.org/en/czech-republic/report/1999/"
+    },
+    {
+      "countryId": "SVK",
+      "category": "Tanks",
+      "effectiveOn": "2000-01-01",
+      "count": 275,
+      "evidence": "Estimated",
+      "source": "https://www.unroca.org/en/slovakia/report/1999/"
+    },
+    {
+      "countryId": "SVK",
+      "category": "ArmoredVehicles",
+      "effectiveOn": "2000-01-01",
+      "count": 622,
+      "evidence": "Estimated",
+      "source": "https://www.unroca.org/en/slovakia/report/1999/"
+    },
+    {
+      "countryId": "DEU",
+      "category": "Tanks",
+      "effectiveOn": "2000-01-01",
+      "count": 2815,
+      "evidence": "Estimated",
+      "source": "https://www.unroca.org/en/germany/report/1999/"
+    },
+    {
+      "countryId": "DEU",
+      "category": "ArmoredVehicles",
+      "effectiveOn": "2000-01-01",
+      "count": 3994,
+      "evidence": "Estimated",
+      "source": "https://www.unroca.org/en/germany/report/1999/"
+    },
+    {
+      "countryId": "POL",
+      "category": "Tanks",
+      "effectiveOn": "2000-01-01",
+      "count": 1674,
+      "evidence": "Estimated",
+      "source": "https://www.unroca.org/en/poland/report/1999/"
+    },
+    {
+      "countryId": "POL",
+      "category": "ArmoredVehicles",
+      "effectiveOn": "2000-01-01",
+      "count": 1437,
+      "evidence": "Estimated",
+      "source": "https://www.unroca.org/en/poland/report/1999/"
     }
   ],
   "vitalRatesCatalog": "vital-rates-2000.json",
