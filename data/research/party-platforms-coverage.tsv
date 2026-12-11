@@ -17,14 +17,14 @@ ARG	Argentina	open	2026-12-10	-	-	0	-
 ARM	Armenia	open	2026-12-10	-	-	0	-
 ATG	Antigua and Barbuda	open	2026-12-10	-	-	0	-
 AUS	Australia	open	2026-12-10	-	-	0	-
-AUT	Austria	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 5 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+AUT	Austria	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	4	4	Všech 4 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 AZE	Azerbaijan	open	2026-12-10	-	-	0	-
 BDI	Burundi	open	2026-12-10	-	-	0	-
-BEL	Belgium	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 14 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+BEL	Belgium	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	11	11	Všech 11 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 BEN	Benin	open	2026-12-10	-	-	0	-
 BFA	Burkina Faso	open	2026-12-10	-	-	0	-
 BGD	Bangladesh	open	2026-12-10	-	-	0	-
-BGR	Bulgaria	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 6 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+BGR	Bulgaria	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	5	5	Všech 5 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 BHR	Bahrain	open	2026-12-10	-	-	0	-
 BHS	The Bahamas	open	2026-12-10	-	-	0	-
 BIH	Bosnia and Herzegovina	open	2026-12-10	-	-	0	-
@@ -53,18 +53,18 @@ CUB	Cuba	open	2026-12-10	-	-	0	-
 CYP	Cyprus	open	2026-12-10	-	-	0	-
 DJI	Djibouti	open	2026-12-10	-	-	0	-
 DMA	Dominica	open	2026-12-10	-	-	0	-
-DNK	Denmark	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 12 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+DNK	Denmark	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	10	10	Všech 10 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 DOM	Dominican Republic	open	2026-12-10	-	-	0	-
 DZA	Algeria	open	2026-12-10	-	-	0	-
 ECU	Ecuador	open	2026-12-10	-	-	0	-
 EGY	Egypt	open	2026-12-10	-	-	0	-
 ERI	Eritrea	open	2026-12-10	-	-	0	-
-ESP	Spain	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 16 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+ESP	Spain	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	11	11	Všech 11 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 EST	Estonia	open	2026-12-10	-	-	0	-
 ETH	Ethiopia	open	2026-12-10	-	-	0	-
-FIN	Finland	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 11 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+FIN	Finland	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	9	9	Všech 9 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 FJI	Fiji	open	2026-12-10	-	-	0	-
-FRA	France	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 14 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+FRA	France	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	8	8	Všech 8 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 FSM	Federated States of Micronesia	open	2026-12-10	-	-	0	-
 GAB	Gabon	open	2026-12-10	-	-	0	-
 GEO	Georgia	open	2026-12-10	-	-	0	-
@@ -73,22 +73,22 @@ GIN	Guinea	open	2026-12-10	-	-	0	-
 GMB	The Gambia	open	2026-12-10	-	-	0	-
 GNB	Guinea-Bissau	open	2026-12-10	-	-	0	-
 GNQ	Equatorial Guinea	open	2026-12-10	-	-	0	-
-GRC	Greece	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 6 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+GRC	Greece	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	5	5	Všech 5 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 GRD	Grenada	open	2026-12-10	-	-	0	-
 GTM	Guatemala	open	2026-12-10	-	-	0	-
 GUY	Guyana	open	2026-12-10	-	-	0	-
 HND	Honduras	open	2026-12-10	-	-	0	-
 HRV	Croatia	open	2026-12-10	-	-	0	-
 HTI	Haiti	open	2026-12-10	-	-	0	-
-HUN	Hungary	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 6 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+HUN	Hungary	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	7	7	Všech 7 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 IDN	Indonesia	open	2026-12-10	-	-	0	-
 IND	India	open	2026-12-10	-	-	0	-
-IRL	Ireland	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 7 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+IRL	Ireland	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	8	8	Všech 8 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 IRN	Iran	open	2026-12-10	-	-	0	-
 IRQ	Iraq	open	2026-12-10	-	-	0	-
 ISL	Iceland	open	2026-12-10	-	-	0	-
 ISR	Israel	open	2026-12-10	-	-	0	-
-ITA	Italy	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 22 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+ITA	Italy	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	7	7	Všech 7 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 JAM	Jamaica	open	2026-12-10	-	-	0	-
 JOR	Jordan	open	2026-12-10	-	-	0	-
 KAZ	Kazakhstan	open	2026-12-10	-	-	0	-
@@ -108,9 +108,9 @@ LCA	Saint Lucia	open	2026-12-10	-	-	0	-
 LIE	Liechtenstein	open	2026-12-10	-	-	0	-
 LKA	Sri Lanka	open	2026-12-10	-	-	0	-
 LSO	Lesotho	open	2026-12-10	-	-	0	-
-LTU	Lithuania	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 14 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
-LUX	Luxembourg	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 6 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
-LVA	Latvia	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 8 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+LTU	Lithuania	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	13	13	Všech 13 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
+LUX	Luxembourg	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	6	6	Všech 6 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
+LVA	Latvia	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	6	6	Všech 6 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 MAR	Morocco	open	2026-12-10	-	-	0	-
 MCO	Monaco	open	2026-12-10	-	-	0	-
 MDA	Moldova	open	2026-12-10	-	-	0	-
@@ -134,7 +134,7 @@ NER	Niger	open	2026-12-10	-	-	0	-
 NGA	Nigeria	open	2026-12-10	-	-	0	-
 NIC	Nicaragua	open	2026-12-10	-	-	0	-
 NIU	Niue	open	2026-12-10	-	-	0	-
-NLD	Netherlands	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 12 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+NLD	Netherlands	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	9	9	Všech 9 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 NOR	Norway	open	2026-12-10	-	-	0	-
 NPL	Nepal	open	2026-12-10	-	-	0	-
 NRU	Nauru	open	2026-12-10	-	-	0	-
@@ -147,11 +147,11 @@ PHL	Philippines	open	2026-12-10	-	-	0	-
 PLW	Palau	open	2026-12-10	-	-	0	-
 PNG	Papua New Guinea	open	2026-12-10	-	-	0	-
 PRK	North Korea	open	2026-12-10	-	-	0	-
-PRT	Portugal	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 5 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+PRT	Portugal	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	5	5	Všech 5 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 PRY	Paraguay	open	2026-12-10	-	-	0	-
 PSX	Palestine	open	2026-12-10	-	-	0	-
 QAT	Qatar	open	2026-12-10	-	-	0	-
-ROU	Romania	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 7 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+ROU	Romania	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	7	7	Všech 7 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 RUS	Russia	open	2026-12-10	-	-	0	-
 RWA	Rwanda	open	2026-12-10	-	-	0	-
 SAH	Western Sahara	open	2026-12-10	-	-	0	-
@@ -168,8 +168,8 @@ SOM	Somalia	open	2026-12-10	-	-	0	-
 SRB	Serbia	open	2026-12-10	-	-	0	-
 STP	São Tomé and Príncipe	open	2026-12-10	-	-	0	-
 SUR	Suriname	open	2026-12-10	-	-	0	-
-SVN	Slovenia	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 8 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
-SWE	Sweden	partial	2026-12-10	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json	-	0	CHES zachycuje 8 stranických subjektů v dobových vlnách. Zbývají přímé programové profily podle evidence.
+SVN	Slovenia	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	8	8	Všech 8 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
+SWE	Sweden	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	7	7	Všech 7 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 SWZ	Eswatini	open	2026-12-10	-	-	0	-
 SYC	Seychelles	open	2026-12-10	-	-	0	-
 SYR	Syria	open	2026-12-10	-	-	0	-
