@@ -54,6 +54,13 @@
           "on": "1999-10-25"
         },
         {
+          "title": "Transitional Administrator arrives",
+          "detail": "Sérgio Vieira de Mello arrived in East Timor and began consultations on East Timorese participation in the administration.",
+          "source": "timorDistricts",
+          "locator": "paragraph 4, page 2",
+          "on": "1999-11-16"
+        },
+        {
           "title": "National Consultative Council",
           "detail": "The Council advised the Transitional Administrator on the exercise of executive and legislative powers.",
           "source": "timorCouncil",
@@ -66,6 +73,12 @@
           "source": "timorDistricts",
           "locator": "paragraph 4, Establishment of the National Consultative Council",
           "on": "1999-12-02"
+        },
+        {
+          "title": "Judicial training in December 1999",
+          "detail": "Twenty East Timorese took part in a legal training programme in preparation for rebuilding the judicial service.",
+          "source": "timorDistricts",
+          "locator": "paragraph 44, page 10"
         },
         {
           "title": "District administration",

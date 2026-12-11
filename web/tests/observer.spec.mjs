@@ -207,6 +207,10 @@ test('shows opening civil administration at the scope of each territory', async 
     { on: '1999-12-15', title: 'Joint administration agreed' },
   ] }] })
   expect(profiles['TL-BO']).toEqual(profiles.TLS)
+  expect(profiles.TLS.cases[0].evidence).toEqual(expect.arrayContaining([
+    expect.objectContaining({ title: 'Transitional Administrator arrives', on: '1999-11-16', locator: 'paragraph 4, page 2' }),
+    expect.objectContaining({ title: 'Judicial training in December 1999', on: null, locator: 'paragraph 44, page 10' }),
+  ]))
   expect(caseIds('PSX')).toEqual(['palestinian-interim', 'west-bank', 'gaza'])
   expect(caseIds('PS-WBK')).toEqual(['palestinian-interim', 'west-bank'])
   expect(caseIds('PS-GZZ')).toEqual(['palestinian-interim', 'gaza'])
@@ -228,6 +232,10 @@ test('shows opening civil administration at the scope of each territory', async 
   await expect(authority.getByRole('heading', { name: 'West Bank areas A, B and C' })).toHaveCount(0)
   await expect(authority.getByText(/the atlas shows|in the game/i)).toHaveCount(0)
   await expect(authority.getByRole('link', { name: /Article XVII/ })).toHaveAttribute('href', /^https:\/\/www\.peaceagreements\.org\//)
+  await countries.selectOption('TLS')
+  await page.getByRole('button', { name: 'Profile', exact: true }).click()
+  await expect(authority.getByText('Transitional Administrator arrives')).toBeVisible()
+  await expect(authority.getByText('Judicial training in December 1999')).toBeVisible()
 })
 
 test('distinguishes historical monetary authority, currency and banknote issuance', async ({ page, request }) => {
