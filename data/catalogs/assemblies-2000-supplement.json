@@ -1984,7 +1984,13 @@
   "CUB": {
     "parties": {
       "communist-party-of-cuba-and-independents": {
-        "name": "Communist Party of Cuba and independents"
+        "name": "Communist Party of Cuba and independents",
+        "platform": {
+          "from": "2000-01-01",
+          "until": "2001-01-01",
+          "economicFreedom": 35,
+          "socialProgress": 45
+        }
       }
     },
     "opening": {
@@ -3727,7 +3733,13 @@
   "CHN": {
     "parties": {
       "communist-party-of-china": {
-        "name": "Communist Party of China"
+        "name": "Communist Party of China",
+        "platform": {
+          "from": "2000-01-01",
+          "until": "2001-01-01",
+          "economicFreedom": 57,
+          "socialProgress": 40
+        }
       },
       "nonpartisan-members": {
         "name": "Nonpartisan members",
@@ -6828,7 +6840,13 @@
   "SGP": {
     "parties": {
       "peoples-action-party": {
-        "name": "People's Action Party"
+        "name": "People's Action Party",
+        "platform": {
+          "from": "2000-01-01",
+          "until": "2001-01-01",
+          "economicFreedom": 77,
+          "socialProgress": 40
+        }
       },
       "workers-party": {
         "name": "Workers' Party"
@@ -8187,7 +8205,13 @@
   "VNM": {
     "parties": {
       "communist-party-of-vietnam": {
-        "name": "Communist Party of Vietnam"
+        "name": "Communist Party of Vietnam",
+        "platform": {
+          "from": "2000-01-01",
+          "until": "2001-01-01",
+          "economicFreedom": 54,
+          "socialProgress": 45
+        }
       },
       "nonpartisan-members": {
         "name": "Nonpartisan members",

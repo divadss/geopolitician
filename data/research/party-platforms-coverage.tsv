@@ -8,194 +8,194 @@ USA	United States of America	partial	2026-12-11	inbox/m2-party-platforms/four-gl
 JPN	Japan	partial	2026-12-11	inbox/m2-party-platforms/four-global-pilot-legislatures-rough-platforms-2000/packet.json	11	8	Celkem 8 profilů, šest pro výchozí den a dva pro volby 2000. Tři časově neověřené herní položky a skupina nezávislých čekají na přiřazení.
 ZAF	South Africa	partial	2026-12-11	inbox/m2-party-platforms/four-global-pilot-legislatures-rough-platforms-2000/packet.json	13	13	Všech 13 výchozích katalogových stran má 22 položek. Ověřit klubová hlasování, členy vládních aliancí a aktualizace po roce 2000.
 BRA	Brazil	partial	2026-12-11	inbox/m2-party-platforms/four-global-pilot-legislatures-rough-platforms-2000/packet.json	18	18	Celkem 18 výchozích stran má 22 položek. Tři jsou v herních mandátech vedeny v souhrnu dalších stran. Ověřit definitivní počty mandátů, koalice a změny v čase.
-AFG	Afghanistan	open	2026-12-10	-	-	0	-
-AGO	Angola	open	2026-12-10	-	-	0	-
-ALB	Albania	open	2026-12-10	-	-	0	-
-AND	Andorra	open	2026-12-10	-	-	0	-
-ARE	United Arab Emirates	open	2026-12-10	-	-	0	-
-ARG	Argentina	open	2026-12-10	-	-	0	-
-ARM	Armenia	open	2026-12-10	-	-	0	-
-ATG	Antigua and Barbuda	open	2026-12-10	-	-	0	-
-AUS	Australia	open	2026-12-10	-	-	0	-
+AFG	Afghanistan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+AGO	Angola	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	12	12	Vyhodnoceno 12 jmenovitých profilů, z toho 12 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+ALB	Albania	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	10	10	Vyhodnoceno 10 jmenovitých profilů, z toho 10 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+AND	Andorra	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+ARE	United Arab Emirates	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+ARG	Argentina	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	17	17	Vyhodnoceno 17 jmenovitých profilů, z toho 17 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+ARM	Armenia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	6	6	Vyhodnoceno 6 jmenovitých profilů, z toho 6 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+ATG	Antigua and Barbuda	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+AUS	Australia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 AUT	Austria	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	4	4	Všech 4 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-AZE	Azerbaijan	open	2026-12-10	-	-	0	-
-BDI	Burundi	open	2026-12-10	-	-	0	-
+AZE	Azerbaijan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	8	8	Vyhodnoceno 8 jmenovitých profilů, z toho 6 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+BDI	Burundi	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 BEL	Belgium	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	11	11	Všech 11 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-BEN	Benin	open	2026-12-10	-	-	0	-
-BFA	Burkina Faso	open	2026-12-10	-	-	0	-
-BGD	Bangladesh	open	2026-12-10	-	-	0	-
+BEN	Benin	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	9	9	Vyhodnoceno 9 jmenovitých profilů, z toho 9 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+BFA	Burkina Faso	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	4	4	Vyhodnoceno 4 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+BGD	Bangladesh	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	4	4	Vyhodnoceno 4 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 BGR	Bulgaria	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	5	5	Všech 5 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-BHR	Bahrain	open	2026-12-10	-	-	0	-
-BHS	The Bahamas	open	2026-12-10	-	-	0	-
-BIH	Bosnia and Herzegovina	open	2026-12-10	-	-	0	-
-BLR	Belarus	open	2026-12-10	-	-	0	-
-BLZ	Belize	open	2026-12-10	-	-	0	-
-BOL	Bolivia	open	2026-12-10	-	-	0	-
-BRB	Barbados	open	2026-12-10	-	-	0	-
-BRN	Brunei	open	2026-12-10	-	-	0	-
-BTN	Bhutan	open	2026-12-10	-	-	0	-
-BWA	Botswana	open	2026-12-10	-	-	0	-
-CAF	Central African Republic	open	2026-12-10	-	-	0	-
-CAN	Canada	open	2026-12-10	-	-	0	-
-CHE	Switzerland	open	2026-12-10	-	-	0	-
-CHL	Chile	open	2026-12-10	-	-	0	-
-CHN	People's Republic of China	open	2026-12-10	-	-	0	-
-CIV	Ivory Coast	open	2026-12-10	-	-	0	-
-CMR	Cameroon	open	2026-12-10	-	-	0	-
-COD	Democratic Republic of the Congo	open	2026-12-10	-	-	0	-
-COG	Republic of the Congo	open	2026-12-10	-	-	0	-
-COK	Cook Islands	open	2026-12-10	-	-	0	-
-COL	Colombia	open	2026-12-10	-	-	0	-
-COM	Comoros	open	2026-12-10	-	-	0	-
-CPV	Cape Verde	open	2026-12-10	-	-	0	-
-CRI	Costa Rica	open	2026-12-10	-	-	0	-
-CUB	Cuba	open	2026-12-10	-	-	0	-
-CYP	Cyprus	open	2026-12-10	-	-	0	-
-DJI	Djibouti	open	2026-12-10	-	-	0	-
-DMA	Dominica	open	2026-12-10	-	-	0	-
+BHR	Bahrain	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+BHS	The Bahamas	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+BIH	Bosnia and Herzegovina	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	10	10	Vyhodnoceno 10 jmenovitých profilů, z toho 10 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+BLR	Belarus	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+BLZ	Belize	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+BOL	Bolivia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	7	7	Vyhodnoceno 7 jmenovitých profilů, z toho 7 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+BRB	Barbados	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+BRN	Brunei	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+BTN	Bhutan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+BWA	Botswana	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+CAF	Central African Republic	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+CAN	Canada	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	6	6	Vyhodnoceno 6 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+CHE	Switzerland	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	13	13	Vyhodnoceno 13 jmenovitých profilů, z toho 13 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+CHL	Chile	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+CHN	People's Republic of China	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+CIV	Ivory Coast	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+CMR	Cameroon	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	4	4	Vyhodnoceno 4 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+COD	Democratic Republic of the Congo	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+COG	Republic of the Congo	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+COK	Cook Islands	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+COL	Colombia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	14	14	Vyhodnoceno 14 jmenovitých profilů, z toho 14 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+COM	Comoros	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 0 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+CPV	Cape Verde	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+CRI	Costa Rica	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	7	7	Vyhodnoceno 7 jmenovitých profilů, z toho 7 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+CUB	Cuba	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+CYP	Cyprus	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+DJI	Djibouti	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+DMA	Dominica	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 DNK	Denmark	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	10	10	Všech 10 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-DOM	Dominican Republic	open	2026-12-10	-	-	0	-
-DZA	Algeria	open	2026-12-10	-	-	0	-
-ECU	Ecuador	open	2026-12-10	-	-	0	-
-EGY	Egypt	open	2026-12-10	-	-	0	-
-ERI	Eritrea	open	2026-12-10	-	-	0	-
+DOM	Dominican Republic	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+DZA	Algeria	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	10	10	Vyhodnoceno 10 jmenovitých profilů, z toho 10 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+ECU	Ecuador	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	8	8	Vyhodnoceno 8 jmenovitých profilů, z toho 8 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+EGY	Egypt	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	6	6	Vyhodnoceno 6 jmenovitých profilů, z toho 6 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+ERI	Eritrea	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 ESP	Spain	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	11	11	Všech 11 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-EST	Estonia	open	2026-12-10	-	-	0	-
-ETH	Ethiopia	open	2026-12-10	-	-	0	-
+EST	Estonia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	7	7	Vyhodnoceno 7 jmenovitých profilů, z toho 7 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+ETH	Ethiopia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 3 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 FIN	Finland	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	9	9	Všech 9 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-FJI	Fiji	open	2026-12-10	-	-	0	-
+FJI	Fiji	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 FRA	France	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	8	8	Všech 8 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-FSM	Federated States of Micronesia	open	2026-12-10	-	-	0	-
-GAB	Gabon	open	2026-12-10	-	-	0	-
-GEO	Georgia	open	2026-12-10	-	-	0	-
-GHA	Ghana	open	2026-12-10	-	-	0	-
-GIN	Guinea	open	2026-12-10	-	-	0	-
-GMB	The Gambia	open	2026-12-10	-	-	0	-
-GNB	Guinea-Bissau	open	2026-12-10	-	-	0	-
-GNQ	Equatorial Guinea	open	2026-12-10	-	-	0	-
+FSM	Federated States of Micronesia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+GAB	Gabon	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+GEO	Georgia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	4	4	Vyhodnoceno 4 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+GHA	Ghana	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	8	8	Vyhodnoceno 8 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+GIN	Guinea	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+GMB	The Gambia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	4	4	Vyhodnoceno 4 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+GNB	Guinea-Bissau	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	8	8	Vyhodnoceno 8 jmenovitých profilů, z toho 8 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+GNQ	Equatorial Guinea	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 GRC	Greece	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	5	5	Všech 5 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-GRD	Grenada	open	2026-12-10	-	-	0	-
-GTM	Guatemala	open	2026-12-10	-	-	0	-
-GUY	Guyana	open	2026-12-10	-	-	0	-
-HND	Honduras	open	2026-12-10	-	-	0	-
-HRV	Croatia	open	2026-12-10	-	-	0	-
-HTI	Haiti	open	2026-12-10	-	-	0	-
+GRD	Grenada	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+GTM	Guatemala	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	6	6	Vyhodnoceno 6 jmenovitých profilů, z toho 6 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+GUY	Guyana	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+HND	Honduras	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+HRV	Croatia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	10	10	Vyhodnoceno 10 jmenovitých profilů, z toho 6 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+HTI	Haiti	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
 HUN	Hungary	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	7	7	Všech 7 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-IDN	Indonesia	open	2026-12-10	-	-	0	-
-IND	India	open	2026-12-10	-	-	0	-
+IDN	Indonesia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	8	8	Vyhodnoceno 8 jmenovitých profilů, z toho 8 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+IND	India	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	25	25	Vyhodnoceno 25 jmenovitých profilů, z toho 25 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 IRL	Ireland	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	8	8	Všech 8 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-IRN	Iran	open	2026-12-10	-	-	0	-
-IRQ	Iraq	open	2026-12-10	-	-	0	-
-ISL	Iceland	open	2026-12-10	-	-	0	-
-ISR	Israel	open	2026-12-10	-	-	0	-
+IRN	Iran	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+IRQ	Iraq	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	4	4	Vyhodnoceno 4 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+ISL	Iceland	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+ISR	Israel	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	15	15	Vyhodnoceno 15 jmenovitých profilů, z toho 15 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 ITA	Italy	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	7	7	Všech 7 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-JAM	Jamaica	open	2026-12-10	-	-	0	-
-JOR	Jordan	open	2026-12-10	-	-	0	-
-KAZ	Kazakhstan	open	2026-12-10	-	-	0	-
-KEN	Kenya	open	2026-12-10	-	-	0	-
-KGZ	Kyrgyzstan	open	2026-12-10	-	-	0	-
-KHM	Cambodia	open	2026-12-10	-	-	0	-
-KIR	Kiribati	open	2026-12-10	-	-	0	-
-KNA	Saint Kitts and Nevis	open	2026-12-10	-	-	0	-
-KOR	South Korea	open	2026-12-10	-	-	0	-
-KOS	Kosovo	open	2026-12-10	-	-	0	-
-KWT	Kuwait	open	2026-12-10	-	-	0	-
-LAO	Laos	open	2026-12-10	-	-	0	-
-LBN	Lebanon	open	2026-12-10	-	-	0	-
-LBR	Liberia	open	2026-12-10	-	-	0	-
-LBY	Libya	open	2026-12-10	-	-	0	-
-LCA	Saint Lucia	open	2026-12-10	-	-	0	-
-LIE	Liechtenstein	open	2026-12-10	-	-	0	-
-LKA	Sri Lanka	open	2026-12-10	-	-	0	-
-LSO	Lesotho	open	2026-12-10	-	-	0	-
+JAM	Jamaica	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+JOR	Jordan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+KAZ	Kazakhstan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+KEN	Kenya	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	10	10	Vyhodnoceno 10 jmenovitých profilů, z toho 10 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+KGZ	Kyrgyzstan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+KHM	Cambodia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+KIR	Kiribati	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+KNA	Saint Kitts and Nevis	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	4	4	Vyhodnoceno 4 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+KOR	South Korea	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	7	7	Vyhodnoceno 7 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+KOS	Kosovo	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	4	4	Vyhodnoceno 4 jmenovitých profilů, z toho 0 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+KWT	Kuwait	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+LAO	Laos	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+LBN	Lebanon	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	10	10	Vyhodnoceno 10 jmenovitých profilů, z toho 10 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+LBR	Liberia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	6	6	Vyhodnoceno 6 jmenovitých profilů, z toho 6 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+LBY	Libya	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+LCA	Saint Lucia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+LIE	Liechtenstein	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+LKA	Sri Lanka	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	7	7	Vyhodnoceno 7 jmenovitých profilů, z toho 7 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+LSO	Lesotho	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 LTU	Lithuania	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	13	13	Všech 13 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 LUX	Luxembourg	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	6	6	Všech 6 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 LVA	Latvia	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	6	6	Všech 6 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-MAR	Morocco	open	2026-12-10	-	-	0	-
-MCO	Monaco	open	2026-12-10	-	-	0	-
-MDA	Moldova	open	2026-12-10	-	-	0	-
-MDG	Madagascar	open	2026-12-10	-	-	0	-
-MDV	Maldives	open	2026-12-10	-	-	0	-
-MEX	Mexico	open	2026-12-10	-	-	0	-
-MHL	Marshall Islands	open	2026-12-10	-	-	0	-
-MKD	North Macedonia	open	2026-12-10	-	-	0	-
-MLI	Mali	open	2026-12-10	-	-	0	-
-MLT	Malta	open	2026-12-10	-	-	0	-
-MMR	Myanmar	open	2026-12-10	-	-	0	-
-MNE	Montenegro	open	2026-12-10	-	-	0	Ověřit dobovou politickou správu, vazbu na příslušný zastupitelský sbor a účast místních stran v relevantních obdobích.
-MNG	Mongolia	open	2026-12-10	-	-	0	-
-MOZ	Mozambique	open	2026-12-10	-	-	0	-
-MRT	Mauritania	open	2026-12-10	-	-	0	-
-MUS	Mauritius	open	2026-12-10	-	-	0	-
-MWI	Malawi	open	2026-12-10	-	-	0	-
-MYS	Malaysia	open	2026-12-10	-	-	0	-
-NAM	Namibia	open	2026-12-10	-	-	0	-
-NER	Niger	open	2026-12-10	-	-	0	-
-NGA	Nigeria	open	2026-12-10	-	-	0	-
-NIC	Nicaragua	open	2026-12-10	-	-	0	-
-NIU	Niue	open	2026-12-10	-	-	0	-
+MAR	Morocco	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	8	8	Vyhodnoceno 8 jmenovitých profilů, z toho 8 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MCO	Monaco	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MDA	Moldova	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	4	4	Vyhodnoceno 4 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MDG	Madagascar	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	9	9	Vyhodnoceno 9 jmenovitých profilů, z toho 9 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MDV	Maldives	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+MEX	Mexico	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	10	10	Vyhodnoceno 10 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MHL	Marshall Islands	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+MKD	North Macedonia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	6	6	Vyhodnoceno 6 jmenovitých profilů, z toho 6 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MLI	Mali	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	8	8	Vyhodnoceno 8 jmenovitých profilů, z toho 8 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MLT	Malta	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MMR	Myanmar	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 0 pro výchozí sněmovnu. V mandátech je 3 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MNE	Montenegro	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MNG	Mongolia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MOZ	Mozambique	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MRT	Mauritania	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MUS	Mauritius	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	7	7	Vyhodnoceno 7 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MWI	Malawi	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+MYS	Malaysia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+NAM	Namibia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+NER	Niger	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+NGA	Nigeria	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+NIC	Nicaragua	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+NIU	Niue	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 NLD	Netherlands	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	9	9	Všech 9 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-NOR	Norway	open	2026-12-10	-	-	0	-
-NPL	Nepal	open	2026-12-10	-	-	0	-
-NRU	Nauru	open	2026-12-10	-	-	0	-
-NZL	New Zealand	open	2026-12-10	-	-	0	-
-OMN	Oman	open	2026-12-10	-	-	0	-
-PAK	Pakistan	open	2026-12-10	-	-	0	-
-PAN	Panama	open	2026-12-10	-	-	0	-
-PER	Peru	open	2026-12-10	-	-	0	-
-PHL	Philippines	open	2026-12-10	-	-	0	-
-PLW	Palau	open	2026-12-10	-	-	0	-
-PNG	Papua New Guinea	open	2026-12-10	-	-	0	-
-PRK	North Korea	open	2026-12-10	-	-	0	-
+NOR	Norway	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	8	8	Vyhodnoceno 8 jmenovitých profilů, z toho 8 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+NPL	Nepal	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+NRU	Nauru	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+NZL	New Zealand	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	7	7	Vyhodnoceno 7 jmenovitých profilů, z toho 7 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+OMN	Oman	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+PAK	Pakistan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	10	10	Vyhodnoceno 10 jmenovitých profilů, z toho 0 pro výchozí sněmovnu. V mandátech je 4 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+PAN	Panama	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+PER	Peru	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	17	17	Vyhodnoceno 17 jmenovitých profilů, z toho 13 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+PHL	Philippines	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+PLW	Palau	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+PNG	Papua New Guinea	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	9	9	Vyhodnoceno 9 jmenovitých profilů, z toho 9 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+PRK	North Korea	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 PRT	Portugal	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	5	5	Všech 5 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-PRY	Paraguay	open	2026-12-10	-	-	0	-
-PSX	Palestine	open	2026-12-10	-	-	0	-
-QAT	Qatar	open	2026-12-10	-	-	0	-
+PRY	Paraguay	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+PSX	Palestine	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+QAT	Qatar	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
 ROU	Romania	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	7	7	Všech 7 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-RUS	Russia	open	2026-12-10	-	-	0	-
-RWA	Rwanda	open	2026-12-10	-	-	0	-
-SAH	Western Sahara	open	2026-12-10	-	-	0	-
-SAU	Saudi Arabia	open	2026-12-10	-	-	0	-
-SDN	Sudan	open	2026-12-10	-	-	0	-
-SDS	South Sudan	open	2026-12-10	-	-	0	Ověřit dobovou politickou správu, vazbu na příslušný zastupitelský sbor a účast místních stran v relevantních obdobích.
-SEN	Senegal	open	2026-12-10	-	-	0	-
-SGP	Singapore	open	2026-12-10	-	-	0	-
-SLB	Solomon Islands	open	2026-12-10	-	-	0	-
-SLE	Sierra Leone	open	2026-12-10	-	-	0	-
-SLV	El Salvador	open	2026-12-10	-	-	0	-
-SMR	San Marino	open	2026-12-10	-	-	0	-
-SOM	Somalia	open	2026-12-10	-	-	0	-
-SRB	Serbia	open	2026-12-10	-	-	0	-
-STP	São Tomé and Príncipe	open	2026-12-10	-	-	0	-
-SUR	Suriname	open	2026-12-10	-	-	0	-
+RUS	Russia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	14	14	Vyhodnoceno 14 jmenovitých profilů, z toho 11 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+RWA	Rwanda	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+SAH	Western Sahara	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+SAU	Saudi Arabia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+SDN	Sudan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+SDS	South Sudan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+SEN	Senegal	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	11	11	Vyhodnoceno 11 jmenovitých profilů, z toho 11 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+SGP	Singapore	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+SLB	Solomon Islands	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+SLE	Sierra Leone	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	6	6	Vyhodnoceno 6 jmenovitých profilů, z toho 6 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+SLV	El Salvador	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	10	10	Vyhodnoceno 10 jmenovitých profilů, z toho 8 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+SMR	San Marino	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	6	6	Vyhodnoceno 6 jmenovitých profilů, z toho 6 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+SOM	Somalia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+SRB	Serbia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	11	11	Vyhodnoceno 11 jmenovitých profilů, z toho 8 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+STP	São Tomé and Príncipe	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+SUR	Suriname	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
 SVN	Slovenia	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	8	8	Všech 8 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
 SWE	Sweden	partial	2026-12-11	inbox/m2-party-platforms/europe-ches-party-expert-positions-1999-and-2002/packet.json;inbox/m2-party-platforms/europe-ches-opening-parliaments-rough-platforms-2000/packet.json	7	7	Všech 7 výchozích položek má hrubý profil pro první období. Zbývají další kandidátky, pozdější programová data a doložení stranických hlasování.
-SWZ	Eswatini	open	2026-12-10	-	-	0	-
-SYC	Seychelles	open	2026-12-10	-	-	0	-
-SYR	Syria	open	2026-12-10	-	-	0	-
-TCD	Chad	open	2026-12-10	-	-	0	-
-TGO	Togo	open	2026-12-10	-	-	0	-
-THA	Thailand	open	2026-12-10	-	-	0	-
-TJK	Tajikistan	open	2026-12-10	-	-	0	-
-TKM	Turkmenistan	open	2026-12-10	-	-	0	-
-TLS	East Timor	open	2026-12-10	-	-	0	-
-TON	Tonga	open	2026-12-10	-	-	0	-
-TTO	Trinidad and Tobago	open	2026-12-10	-	-	0	-
-TUN	Tunisia	open	2026-12-10	-	-	0	-
-TUR	Turkey	open	2026-12-10	-	-	0	-
-TUV	Tuvalu	open	2026-12-10	-	-	0	-
-TWN	Taiwan	open	2026-12-10	-	-	0	-
-TZA	Tanzania	open	2026-12-10	-	-	0	-
-UGA	Uganda	open	2026-12-10	-	-	0	-
-UKR	Ukraine	open	2026-12-10	-	-	0	-
-URY	Uruguay	open	2026-12-10	-	-	0	-
-UZB	Uzbekistan	open	2026-12-10	-	-	0	-
-VAT	Vatican City	open	2026-12-10	-	-	0	-
-VCT	Saint Vincent and the Grenadines	open	2026-12-10	-	-	0	-
-VEN	Venezuela	open	2026-12-10	-	-	0	-
-VNM	Vietnam	open	2026-12-10	-	-	0	-
-VUT	Vanuatu	open	2026-12-10	-	-	0	-
-WSM	Samoa	open	2026-12-10	-	-	0	-
-YEM	Yemen	open	2026-12-10	-	-	0	-
-ZMB	Zambia	open	2026-12-10	-	-	0	-
-ZWE	Zimbabwe	open	2026-12-10	-	-	0	-
+SWZ	Eswatini	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+SYC	Seychelles	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+SYR	Syria	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+TCD	Chad	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	10	10	Vyhodnoceno 10 jmenovitých profilů, z toho 10 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+TGO	Togo	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+THA	Thailand	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	11	11	Vyhodnoceno 11 jmenovitých profilů, z toho 11 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+TJK	Tajikistan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	4	4	Vyhodnoceno 4 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+TKM	Turkmenistan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+TLS	East Timor	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+TON	Tonga	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+TTO	Trinidad and Tobago	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+TUN	Tunisia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	6	6	Vyhodnoceno 6 jmenovitých profilů, z toho 6 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+TUR	Turkey	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+TUV	Tuvalu	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+TWN	Taiwan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+TZA	Tanzania	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+UGA	Uganda	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+UKR	Ukraine	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	20	20	Vyhodnoceno 20 jmenovitých profilů, z toho 20 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+URY	Uruguay	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	4	4	Vyhodnoceno 4 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 0 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+UZB	Uzbekistan	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	6	6	Vyhodnoceno 6 jmenovitých profilů, z toho 6 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+VAT	Vatican City	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	-	0	Prověřena výchozí souhrnná nebo nezařazená komora a její časová platnost. Jmenovitý soupis stran zůstává otevřený.
+VCT	Saint Vincent and the Grenadines	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+VEN	Venezuela	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	20	20	Vyhodnoceno 20 jmenovitých profilů, z toho 14 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+VNM	Vietnam	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	1	1	Vyhodnoceno 1 jmenovitých profilů, z toho 1 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+VUT	Vanuatu	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+WSM	Samoa	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	3	3	Vyhodnoceno 3 jmenovitých profilů, z toho 3 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+YEM	Yemen	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	5	5	Vyhodnoceno 5 jmenovitých profilů, z toho 5 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+ZMB	Zambia	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	4	4	Vyhodnoceno 4 jmenovitých profilů, z toho 4 pro výchozí sněmovnu. V mandátech je 2 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
+ZWE	Zimbabwe	partial	2026-12-11	inbox/m2-party-platforms/world-2000-remaining-named-party-opening-estimates/packet.json	2	2	Vyhodnoceno 2 jmenovitých profilů, z toho 2 pro výchozí sněmovnu. V mandátech je 1 souhrnných nebo nezávislých položek. Prověřit jejich složení, další kandidátky, programové změny a hlasování.
