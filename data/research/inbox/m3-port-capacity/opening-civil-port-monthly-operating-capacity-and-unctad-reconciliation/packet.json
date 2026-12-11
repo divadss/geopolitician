@@ -1,0 +1,1873 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-port-capacity",
+  "batch_id": "opening-civil-port-monthly-operating-capacity-and-unctad-reconciliation",
+  "state": "ready",
+  "summary": "Dobová kontejnerová překládka pěti pilotních přístavů, porovnání publikovaných řad a odhady měsíční kapacity podle vykázaného civilního provozu.",
+  "sources": [
+    {
+      "id": "unctad-maritime-transport-2000",
+      "publisher": "UN Trade and Development (UNCTAD)",
+      "title": "Review of Maritime Transport 2000",
+      "url": "https://unctad.org/system/files/official-document/rmt2000_en.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "unctad-maritime-transport-2001",
+      "publisher": "UN Trade and Development (UNCTAD)",
+      "title": "Review of Maritime Transport 2001",
+      "url": "https://unctad.org/system/files/official-document/rmt2001_en.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "unctad-maritime-transport-2002",
+      "publisher": "UN Trade and Development (UNCTAD)",
+      "title": "Review of Maritime Transport 2002",
+      "url": "https://unctad.org/system/files/official-document/rmt2002_en.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "eurostat-mass-be",
+      "publisher": "Eurostat",
+      "title": "Gross weight of goods transported to/from main ports (mar_go_am_be)",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/mar_go_am_be?lang=EN&freq=A&rep_mar=BE_0BEANR&par_mar=TOTAL&natvessr=TOTAL&time=1999&time=2000&time=2001",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "eurostat-mass-de",
+      "publisher": "Eurostat",
+      "title": "Gross weight of goods transported to/from main ports (mar_go_am_de)",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/mar_go_am_de?lang=EN&freq=A&rep_mar=DE_1DEHAM&par_mar=TOTAL&natvessr=TOTAL&time=1999&time=2000&time=2001",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "eurostat-mass-nl",
+      "publisher": "Eurostat",
+      "title": "Gross weight of goods transported to/from main ports (mar_go_am_nl)",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/mar_go_am_nl?lang=EN&freq=A&rep_mar=NL_0NLRTM&par_mar=TOTAL&natvessr=TOTAL&time=1999&time=2000&time=2001",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "eurostat-mass-uk",
+      "publisher": "Eurostat",
+      "title": "Gross weight of goods transported to/from main ports (mar_go_am_uk)",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/mar_go_am_uk?lang=EN&freq=A&rep_mar=UK_1GBFXT&par_mar=TOTAL&natvessr=TOTAL&time=1999&time=2000&time=2001",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "mar-go-qm-c2002",
+      "publisher": "Eurostat",
+      "title": "Volume of containers transported to/from main ports (mar_go_qm_c2002)",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/mar_go_qm_c2002?lang=EN&rep_mar=BE_0BEANR&rep_mar=DE_1DEHAM&rep_mar=NL_0NLRTM&rep_mar=UK_1GBFXT&par_mar=TOTAL&sinceTimePeriod=2000-Q1&untilTimePeriod=2001-Q4",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "port-singapore-1998-containers-throughput-unctad-edition-2000",
+      "record_set": "port-singapore-1998",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-singapore",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2000",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15100000,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2000",
+          "locator": "Tab. 43, str. 71, Singapore, TEU 1998."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-singapore-1999-containers-throughput-unctad-edition-2000",
+      "record_set": "port-singapore-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-singapore",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2000",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15900000,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2000",
+          "locator": "Tab. 43, str. 71, Singapore, TEU 1999."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-singapore-1999-containers-throughput-unctad-edition-2001",
+      "record_set": "port-singapore-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-singapore",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2001",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15944793,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Singapore, TEU 1999."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-singapore-2000-containers-throughput-unctad-edition-2001",
+      "record_set": "port-singapore-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-singapore",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2001",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 17040000,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Singapore, TEU 2000."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-singapore-2001-containers-throughput-unctad-edition-2002",
+      "record_set": "port-singapore-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-singapore",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2002",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 15520000,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2002",
+          "locator": "Tab. 43, str. 72, Singapore, TEU 2001."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-singapore-2000-containers-throughput-monthly-mean",
+      "record_set": "port-singapore-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-singapore",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1420000,
+      "unit": "TEU_per_month",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Singapore, 1999 a 2000."
+        }
+      ],
+      "notes": "Roční vykázaný provoz UNCTAD dělený dvanácti."
+    },
+    {
+      "id": "port-singapore-2000-containers-capacity-operational-monthly-estimate",
+      "record_set": "port-singapore-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-singapore",
+        "source_label": "Singapore",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 1562000,
+      "unit": "TEU_per_month",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Singapore, 1999 a 2000."
+        },
+        {
+          "source_id": "unctad-maritime-transport-2002",
+          "locator": "Tab. 43, str. 72, Singapore, 2001."
+        }
+      ],
+      "estimation": {
+        "search": "Dobové UNCTAD uvádí výkony 1999–2001. Eurostat uvádí čtvrtletní výkony pro evropské piloty. Jmenovitá měsíční kapacita přístavu nebyla v těchto tabulkách uvedena.",
+        "method": "Dolní kotvou je vyšší hodnota z měsíčního průměru roku 2000 a odvozeného průměru nejvyššího čtvrtletí. Střed použije 10 % plánovací rezervu nebo vyšší doložený roční průměr sousedního roku. Horní scénář pracuje s rezervou až 20 % nad kotvou nebo 10 % nad sousedním maximem.",
+        "assumptions": [
+          "Sousední roky tvoří hrubou kontrolu řádu velikosti.",
+          "Rozdíly mezi přístavními definicemi jsou zvlášť vykázány tam, kde existují dvě řady."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1420000,
+          "upper": 1704000
+        }
+      },
+      "notes": "Obvyklá modelová kapacita kontejnerového provozu kolem roku 2000, oddělená od pozorovaného výkonu."
+    },
+    {
+      "id": "port-rotterdam-1998-containers-throughput-unctad-edition-2000",
+      "record_set": "port-rotterdam-1998",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-rotterdam",
+        "source_label": "Rotterdam",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2000",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6010500,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2000",
+          "locator": "Tab. 43, str. 71, Rotterdam, TEU 1998."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-rotterdam-1999-containers-throughput-unctad-edition-2000",
+      "record_set": "port-rotterdam-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-rotterdam",
+        "source_label": "Rotterdam",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2000",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6400000,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2000",
+          "locator": "Tab. 43, str. 71, Rotterdam, TEU 1999."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-rotterdam-1999-containers-throughput-unctad-edition-2001",
+      "record_set": "port-rotterdam-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-rotterdam",
+        "source_label": "Rotterdam",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2001",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6343242,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Rotterdam, TEU 1999."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-rotterdam-2000-containers-throughput-unctad-edition-2001",
+      "record_set": "port-rotterdam-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-rotterdam",
+        "source_label": "Rotterdam",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2001",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 6275000,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Rotterdam, TEU 2000."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-rotterdam-2001-containers-throughput-unctad-edition-2002",
+      "record_set": "port-rotterdam-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-rotterdam",
+        "source_label": "Rotterdam",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2002",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 5944950,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2002",
+          "locator": "Tab. 43, str. 72, Rotterdam, TEU 2001."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-rotterdam-2000-containers-throughput-unctad-minus-eurostat",
+      "record_set": "port-rotterdam-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-rotterdam",
+        "source_label": "Rotterdam",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-minus-eurostat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 21698,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Rotterdam, 1999 a 2000."
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=NL_0NLRTM, time=2000-Q1"
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=NL_0NLRTM, time=2000-Q2"
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=NL_0NLRTM, time=2000-Q3"
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=NL_0NLRTM, time=2000-Q4"
+        }
+      ],
+      "notes": "Přímé porovnání roční kompilace UNCTAD a součtu čtyř čtvrtletí Eurostatu. Rozdíl může odrážet pokrytí i zaokrouhlení."
+    },
+    {
+      "id": "port-rotterdam-2000-containers-throughput-monthly-mean",
+      "record_set": "port-rotterdam-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-rotterdam",
+        "source_label": "Rotterdam",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 522917,
+      "unit": "TEU_per_month",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Rotterdam, 1999 a 2000."
+        }
+      ],
+      "notes": "Roční vykázaný provoz UNCTAD dělený dvanácti."
+    },
+    {
+      "id": "port-rotterdam-2000-containers-capacity-operational-monthly-estimate",
+      "record_set": "port-rotterdam-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-rotterdam",
+        "source_label": "Rotterdam",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 584637,
+      "unit": "TEU_per_month",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Rotterdam, 1999 a 2000."
+        },
+        {
+          "source_id": "unctad-maritime-transport-2002",
+          "locator": "Tab. 43, str. 72, Rotterdam, 2001."
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=NL_0NLRTM, time=2000-Q2"
+        }
+      ],
+      "estimation": {
+        "search": "Dobové UNCTAD uvádí výkony 1999–2001. Eurostat uvádí čtvrtletní výkony pro evropské piloty. Jmenovitá měsíční kapacita přístavu nebyla v těchto tabulkách uvedena.",
+        "method": "Dolní kotvou je vyšší hodnota z měsíčního průměru roku 2000 a odvozeného průměru nejvyššího čtvrtletí. Střed použije 10 % plánovací rezervu nebo vyšší doložený roční průměr sousedního roku. Horní scénář pracuje s rezervou až 20 % nad kotvou nebo 10 % nad sousedním maximem.",
+        "assumptions": [
+          "Sousední roky tvoří hrubou kontrolu řádu velikosti.",
+          "Rozdíly mezi přístavními definicemi jsou zvlášť vykázány tam, kde existují dvě řady."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 531488,
+          "upper": 637786
+        }
+      },
+      "notes": "Obvyklá modelová kapacita kontejnerového provozu kolem roku 2000, oddělená od pozorovaného výkonu."
+    },
+    {
+      "id": "port-rotterdam-2000-dry-bulk-throughput-monthly-mean",
+      "record_set": "port-rotterdam-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-rotterdam",
+        "source_label": "Rotterdam",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.dry-bulk.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7287917,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-nl",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=NL_0NLRTM, time=2000"
+        }
+      ],
+      "notes": "Doložená roční překládka přepočtená na měsíční průměr."
+    },
+    {
+      "id": "port-rotterdam-2000-dry-bulk-capacity-operational-monthly-estimate",
+      "record_set": "port-rotterdam-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-rotterdam",
+        "source_label": "Rotterdam",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.dry-bulk.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 8016708,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-nl",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=NL_0NLRTM, time=1999"
+        },
+        {
+          "source_id": "eurostat-mass-nl",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=NL_0NLRTM, time=2000"
+        },
+        {
+          "source_id": "eurostat-mass-nl",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=NL_0NLRTM, time=2001"
+        }
+      ],
+      "estimation": {
+        "search": "Eurostat Comext a britské přístavní statistiky, roční překládka sypkých a kapalných kategorií v dobovém období.",
+        "method": "Měsíční průměr roku 2000 tvoří dolní mez. Střed použije 10 % plánovací rezervu nebo vyšší doložený sousední průměr. Horní scénář přidává 20 % k původnímu nebo 10 % k nejsilnějšímu pozorování.",
+        "assumptions": [
+          "Přepočet ročního výkonu na měsíce předpokládá reprezentativní průměrnou sezónu.",
+          "Obě skupiny zahrnují více komodit s různými typy zařízení."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 7287917,
+          "upper": 8745500
+        }
+      },
+      "notes": "Orientační plánovací průchodnost nákladové kategorie."
+    },
+    {
+      "id": "port-rotterdam-2000-liquid-bulk-throughput-monthly-mean",
+      "record_set": "port-rotterdam-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-rotterdam",
+        "source_label": "Rotterdam",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.liquid-bulk.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 12104583,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-nl",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=NL_0NLRTM, time=2000"
+        }
+      ],
+      "notes": "Doložená roční překládka přepočtená na měsíční průměr."
+    },
+    {
+      "id": "port-rotterdam-2000-liquid-bulk-capacity-operational-monthly-estimate",
+      "record_set": "port-rotterdam-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-rotterdam",
+        "source_label": "Rotterdam",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.liquid-bulk.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 13315042,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-nl",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=NL_0NLRTM, time=1999"
+        },
+        {
+          "source_id": "eurostat-mass-nl",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=NL_0NLRTM, time=2000"
+        },
+        {
+          "source_id": "eurostat-mass-nl",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=NL_0NLRTM, time=2001"
+        }
+      ],
+      "estimation": {
+        "search": "Eurostat Comext a britské přístavní statistiky, roční překládka sypkých a kapalných kategorií v dobovém období.",
+        "method": "Měsíční průměr roku 2000 tvoří dolní mez. Střed použije 10 % plánovací rezervu nebo vyšší doložený sousední průměr. Horní scénář přidává 20 % k původnímu nebo 10 % k nejsilnějšímu pozorování.",
+        "assumptions": [
+          "Přepočet ročního výkonu na měsíce předpokládá reprezentativní průměrnou sezónu.",
+          "Obě skupiny zahrnují více komodit s různými typy zařízení."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 12104583,
+          "upper": 14525500
+        }
+      },
+      "notes": "Orientační plánovací průchodnost nákladové kategorie."
+    },
+    {
+      "id": "port-hamburg-1998-containers-throughput-unctad-edition-2000",
+      "record_set": "port-hamburg-1998",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-hamburg",
+        "source_label": "Hamburg",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2000",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3550000,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2000",
+          "locator": "Tab. 43, str. 71, Hamburg, TEU 1998."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-hamburg-1999-containers-throughput-unctad-edition-2000",
+      "record_set": "port-hamburg-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-hamburg",
+        "source_label": "Hamburg",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2000",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3750000,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2000",
+          "locator": "Tab. 43, str. 71, Hamburg, TEU 1999."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-hamburg-1999-containers-throughput-unctad-edition-2001",
+      "record_set": "port-hamburg-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-hamburg",
+        "source_label": "Hamburg",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2001",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3738307,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Hamburg, TEU 1999."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-hamburg-2000-containers-throughput-unctad-edition-2001",
+      "record_set": "port-hamburg-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-hamburg",
+        "source_label": "Hamburg",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2001",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4248000,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Hamburg, TEU 2000."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-hamburg-2001-containers-throughput-unctad-edition-2002",
+      "record_set": "port-hamburg-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-hamburg",
+        "source_label": "Hamburg",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2002",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4688669,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2002",
+          "locator": "Tab. 43, str. 72, Hamburg, TEU 2001."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-hamburg-2000-containers-throughput-unctad-minus-eurostat",
+      "record_set": "port-hamburg-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-hamburg",
+        "source_label": "Hamburg",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-minus-eurostat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -26563,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Hamburg, 1999 a 2000."
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=DE_1DEHAM, time=2000-Q1"
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=DE_1DEHAM, time=2000-Q2"
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=DE_1DEHAM, time=2000-Q3"
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=DE_1DEHAM, time=2000-Q4"
+        }
+      ],
+      "notes": "Přímé porovnání roční kompilace UNCTAD a součtu čtyř čtvrtletí Eurostatu. Rozdíl může odrážet pokrytí i zaokrouhlení."
+    },
+    {
+      "id": "port-hamburg-2000-containers-throughput-monthly-mean",
+      "record_set": "port-hamburg-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-hamburg",
+        "source_label": "Hamburg",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 354000,
+      "unit": "TEU_per_month",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Hamburg, 1999 a 2000."
+        }
+      ],
+      "notes": "Roční vykázaný provoz UNCTAD dělený dvanácti."
+    },
+    {
+      "id": "port-hamburg-2000-containers-capacity-operational-monthly-estimate",
+      "record_set": "port-hamburg-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-hamburg",
+        "source_label": "Hamburg",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 410915,
+      "unit": "TEU_per_month",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Hamburg, 1999 a 2000."
+        },
+        {
+          "source_id": "unctad-maritime-transport-2002",
+          "locator": "Tab. 43, str. 72, Hamburg, 2001."
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=DE_1DEHAM, time=2000-Q4"
+        }
+      ],
+      "estimation": {
+        "search": "Dobové UNCTAD uvádí výkony 1999–2001. Eurostat uvádí čtvrtletní výkony pro evropské piloty. Jmenovitá měsíční kapacita přístavu nebyla v těchto tabulkách uvedena.",
+        "method": "Dolní kotvou je vyšší hodnota z měsíčního průměru roku 2000 a odvozeného průměru nejvyššího čtvrtletí. Střed použije 10 % plánovací rezervu nebo vyšší doložený roční průměr sousedního roku. Horní scénář pracuje s rezervou až 20 % nad kotvou nebo 10 % nad sousedním maximem.",
+        "assumptions": [
+          "Sousední roky tvoří hrubou kontrolu řádu velikosti.",
+          "Rozdíly mezi přístavními definicemi jsou zvlášť vykázány tam, kde existují dvě řady."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 373559,
+          "upper": 448271
+        }
+      },
+      "notes": "Obvyklá modelová kapacita kontejnerového provozu kolem roku 2000, oddělená od pozorovaného výkonu."
+    },
+    {
+      "id": "port-hamburg-2000-dry-bulk-throughput-monthly-mean",
+      "record_set": "port-hamburg-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-hamburg",
+        "source_label": "Hamburg",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.dry-bulk.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2069500,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-de",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=DE_1DEHAM, time=2000"
+        }
+      ],
+      "notes": "Doložená roční překládka přepočtená na měsíční průměr."
+    },
+    {
+      "id": "port-hamburg-2000-dry-bulk-capacity-operational-monthly-estimate",
+      "record_set": "port-hamburg-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-hamburg",
+        "source_label": "Hamburg",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.dry-bulk.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 2276450,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-de",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=DE_1DEHAM, time=2000"
+        },
+        {
+          "source_id": "eurostat-mass-de",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=DE_1DEHAM, time=2001"
+        }
+      ],
+      "estimation": {
+        "search": "Eurostat Comext a britské přístavní statistiky, roční překládka sypkých a kapalných kategorií v dobovém období.",
+        "method": "Měsíční průměr roku 2000 tvoří dolní mez. Střed použije 10 % plánovací rezervu nebo vyšší doložený sousední průměr. Horní scénář přidává 20 % k původnímu nebo 10 % k nejsilnějšímu pozorování.",
+        "assumptions": [
+          "Přepočet ročního výkonu na měsíce předpokládá reprezentativní průměrnou sezónu.",
+          "Obě skupiny zahrnují více komodit s různými typy zařízení."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 2069500,
+          "upper": 2483400
+        }
+      },
+      "notes": "Orientační plánovací průchodnost nákladové kategorie."
+    },
+    {
+      "id": "port-hamburg-2000-liquid-bulk-throughput-monthly-mean",
+      "record_set": "port-hamburg-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-hamburg",
+        "source_label": "Hamburg",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.liquid-bulk.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 967833,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-de",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=DE_1DEHAM, time=2000"
+        }
+      ],
+      "notes": "Doložená roční překládka přepočtená na měsíční průměr."
+    },
+    {
+      "id": "port-hamburg-2000-liquid-bulk-capacity-operational-monthly-estimate",
+      "record_set": "port-hamburg-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-hamburg",
+        "source_label": "Hamburg",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.liquid-bulk.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 1134083,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-de",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=DE_1DEHAM, time=2000"
+        },
+        {
+          "source_id": "eurostat-mass-de",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=DE_1DEHAM, time=2001"
+        }
+      ],
+      "estimation": {
+        "search": "Eurostat Comext a britské přístavní statistiky, roční překládka sypkých a kapalných kategorií v dobovém období.",
+        "method": "Měsíční průměr roku 2000 tvoří dolní mez. Střed použije 10 % plánovací rezervu nebo vyšší doložený sousední průměr. Horní scénář přidává 20 % k původnímu nebo 10 % k nejsilnějšímu pozorování.",
+        "assumptions": [
+          "Přepočet ročního výkonu na měsíce předpokládá reprezentativní průměrnou sezónu.",
+          "Obě skupiny zahrnují více komodit s různými typy zařízení."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 967833,
+          "upper": 1247492
+        }
+      },
+      "notes": "Orientační plánovací průchodnost nákladové kategorie."
+    },
+    {
+      "id": "port-antwerp-1998-containers-throughput-unctad-edition-2000",
+      "record_set": "port-antwerp-1998",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-antwerp",
+        "source_label": "Antwerp",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2000",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3265750,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2000",
+          "locator": "Tab. 43, str. 71, Antwerp, TEU 1998."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-antwerp-1999-containers-throughput-unctad-edition-2000",
+      "record_set": "port-antwerp-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-antwerp",
+        "source_label": "Antwerp",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2000",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3614260,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2000",
+          "locator": "Tab. 43, str. 71, Antwerp, TEU 1999."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-antwerp-1999-containers-throughput-unctad-edition-2001",
+      "record_set": "port-antwerp-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-antwerp",
+        "source_label": "Antwerp",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2001",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3614246,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Antwerp, TEU 1999."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-antwerp-2000-containers-throughput-unctad-edition-2001",
+      "record_set": "port-antwerp-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-antwerp",
+        "source_label": "Antwerp",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2001",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4082334,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Antwerp, TEU 2000."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-antwerp-2001-containers-throughput-unctad-edition-2002",
+      "record_set": "port-antwerp-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-antwerp",
+        "source_label": "Antwerp",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2002",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4218176,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2002",
+          "locator": "Tab. 43, str. 72, Antwerp, TEU 2001."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-antwerp-2000-containers-throughput-unctad-minus-eurostat",
+      "record_set": "port-antwerp-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-antwerp",
+        "source_label": "Antwerp",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-minus-eurostat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1441642,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Antwerp, 1999 a 2000."
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=BE_0BEANR, time=2000-Q1"
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=BE_0BEANR, time=2000-Q2"
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=BE_0BEANR, time=2000-Q3"
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=BE_0BEANR, time=2000-Q4"
+        }
+      ],
+      "notes": "Přímé porovnání roční kompilace UNCTAD a součtu čtyř čtvrtletí Eurostatu. Rozdíl může odrážet pokrytí i zaokrouhlení."
+    },
+    {
+      "id": "port-antwerp-2000-containers-throughput-monthly-mean",
+      "record_set": "port-antwerp-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-antwerp",
+        "source_label": "Antwerp",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 340194,
+      "unit": "TEU_per_month",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Antwerp, 1999 a 2000."
+        }
+      ],
+      "notes": "Roční vykázaný provoz UNCTAD dělený dvanácti."
+    },
+    {
+      "id": "port-antwerp-2000-containers-capacity-operational-monthly-estimate",
+      "record_set": "port-antwerp-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-antwerp",
+        "source_label": "Antwerp",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 374214,
+      "unit": "TEU_per_month",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Antwerp, 1999 a 2000."
+        },
+        {
+          "source_id": "unctad-maritime-transport-2002",
+          "locator": "Tab. 43, str. 72, Antwerp, 2001."
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=BE_0BEANR, time=2000-Q2"
+        }
+      ],
+      "estimation": {
+        "search": "Dobové UNCTAD uvádí výkony 1999–2001. Eurostat uvádí čtvrtletní výkony pro evropské piloty. Jmenovitá měsíční kapacita přístavu nebyla v těchto tabulkách uvedena.",
+        "method": "Dolní kotvou je vyšší hodnota z měsíčního průměru roku 2000 a odvozeného průměru nejvyššího čtvrtletí. Střed použije 10 % plánovací rezervu nebo vyšší doložený roční průměr sousedního roku. Horní scénář pracuje s rezervou až 20 % nad kotvou nebo 10 % nad sousedním maximem.",
+        "assumptions": [
+          "Sousední roky tvoří hrubou kontrolu řádu velikosti.",
+          "Rozdíly mezi přístavními definicemi jsou zvlášť vykázány tam, kde existují dvě řady."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 340194,
+          "upper": 408233
+        }
+      },
+      "notes": "Obvyklá modelová kapacita kontejnerového provozu kolem roku 2000, oddělená od pozorovaného výkonu."
+    },
+    {
+      "id": "port-antwerp-2000-dry-bulk-throughput-monthly-mean",
+      "record_set": "port-antwerp-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-antwerp",
+        "source_label": "Antwerp",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.dry-bulk.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2105667,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-be",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=BE_0BEANR, time=2000"
+        }
+      ],
+      "notes": "Doložená roční překládka přepočtená na měsíční průměr."
+    },
+    {
+      "id": "port-antwerp-2000-dry-bulk-capacity-operational-monthly-estimate",
+      "record_set": "port-antwerp-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-antwerp",
+        "source_label": "Antwerp",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.dry-bulk.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 2316233,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-be",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=BE_0BEANR, time=1999"
+        },
+        {
+          "source_id": "eurostat-mass-be",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=BE_0BEANR, time=2000"
+        },
+        {
+          "source_id": "eurostat-mass-be",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=BE_0BEANR, time=2001"
+        }
+      ],
+      "estimation": {
+        "search": "Eurostat Comext a britské přístavní statistiky, roční překládka sypkých a kapalných kategorií v dobovém období.",
+        "method": "Měsíční průměr roku 2000 tvoří dolní mez. Střed použije 10 % plánovací rezervu nebo vyšší doložený sousední průměr. Horní scénář přidává 20 % k původnímu nebo 10 % k nejsilnějšímu pozorování.",
+        "assumptions": [
+          "Přepočet ročního výkonu na měsíce předpokládá reprezentativní průměrnou sezónu.",
+          "Obě skupiny zahrnují více komodit s různými typy zařízení."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 2105667,
+          "upper": 2526800
+        }
+      },
+      "notes": "Orientační plánovací průchodnost nákladové kategorie."
+    },
+    {
+      "id": "port-antwerp-2000-liquid-bulk-throughput-monthly-mean",
+      "record_set": "port-antwerp-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-antwerp",
+        "source_label": "Antwerp",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.liquid-bulk.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2771000,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-be",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=BE_0BEANR, time=2000"
+        }
+      ],
+      "notes": "Doložená roční překládka přepočtená na měsíční průměr."
+    },
+    {
+      "id": "port-antwerp-2000-liquid-bulk-capacity-operational-monthly-estimate",
+      "record_set": "port-antwerp-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-antwerp",
+        "source_label": "Antwerp",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.liquid-bulk.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 3048100,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-be",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=BE_0BEANR, time=1999"
+        },
+        {
+          "source_id": "eurostat-mass-be",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=BE_0BEANR, time=2000"
+        },
+        {
+          "source_id": "eurostat-mass-be",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=BE_0BEANR, time=2001"
+        }
+      ],
+      "estimation": {
+        "search": "Eurostat Comext a britské přístavní statistiky, roční překládka sypkých a kapalných kategorií v dobovém období.",
+        "method": "Měsíční průměr roku 2000 tvoří dolní mez. Střed použije 10 % plánovací rezervu nebo vyšší doložený sousední průměr. Horní scénář přidává 20 % k původnímu nebo 10 % k nejsilnějšímu pozorování.",
+        "assumptions": [
+          "Přepočet ročního výkonu na měsíce předpokládá reprezentativní průměrnou sezónu.",
+          "Obě skupiny zahrnují více komodit s různými typy zařízení."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 2771000,
+          "upper": 3325200
+        }
+      },
+      "notes": "Orientační plánovací průchodnost nákladové kategorie."
+    },
+    {
+      "id": "port-felixstowe-1998-containers-throughput-unctad-edition-2000",
+      "record_set": "port-felixstowe-1998",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-felixstowe",
+        "source_label": "Felixstowe",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2000",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1998-01-01",
+        "end": "1998-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2523640,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2000",
+          "locator": "Tab. 43, str. 71, Felixstowe, TEU 1998."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-felixstowe-1999-containers-throughput-unctad-edition-2000",
+      "record_set": "port-felixstowe-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-felixstowe",
+        "source_label": "Felixstowe",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2000",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2700000,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2000",
+          "locator": "Tab. 43, str. 71, Felixstowe, TEU 1999."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-felixstowe-1999-containers-throughput-unctad-edition-2001",
+      "record_set": "port-felixstowe-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-felixstowe",
+        "source_label": "Felixstowe",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2001",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2696659,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Felixstowe, TEU 1999."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-felixstowe-2000-containers-throughput-unctad-edition-2001",
+      "record_set": "port-felixstowe-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-felixstowe",
+        "source_label": "Felixstowe",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2001",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2800000,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Felixstowe, TEU 2000."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-felixstowe-2001-containers-throughput-unctad-edition-2002",
+      "record_set": "port-felixstowe-2001",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-felixstowe",
+        "source_label": "Felixstowe",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-edition-2002",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2800000,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2002",
+          "locator": "Tab. 43, str. 72, Felixstowe, TEU 2001."
+        }
+      ],
+      "notes": "Dobové vydání UNCTAD, v tabulce uváděný roční výkon přístavu."
+    },
+    {
+      "id": "port-felixstowe-2000-containers-throughput-unctad-minus-eurostat",
+      "record_set": "port-felixstowe-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-felixstowe",
+        "source_label": "Felixstowe",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.unctad-minus-eurostat",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": -25367,
+      "unit": "TEU",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Felixstowe, 1999 a 2000."
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=UK_1GBFXT, time=2000-Q1"
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=UK_1GBFXT, time=2000-Q2"
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=UK_1GBFXT, time=2000-Q3"
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=UK_1GBFXT, time=2000-Q4"
+        }
+      ],
+      "notes": "Přímé porovnání roční kompilace UNCTAD a součtu čtyř čtvrtletí Eurostatu. Rozdíl může odrážet pokrytí i zaokrouhlení."
+    },
+    {
+      "id": "port-felixstowe-2000-containers-throughput-monthly-mean",
+      "record_set": "port-felixstowe-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-felixstowe",
+        "source_label": "Felixstowe",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 233333,
+      "unit": "TEU_per_month",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Felixstowe, 1999 a 2000."
+        }
+      ],
+      "notes": "Roční vykázaný provoz UNCTAD dělený dvanácti."
+    },
+    {
+      "id": "port-felixstowe-2000-containers-capacity-operational-monthly-estimate",
+      "record_set": "port-felixstowe-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-felixstowe",
+        "source_label": "Felixstowe",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.containers.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 265184,
+      "unit": "TEU_per_month",
+      "citations": [
+        {
+          "source_id": "unctad-maritime-transport-2001",
+          "locator": "Tab. 42, str. 67, Felixstowe, 1999 a 2000."
+        },
+        {
+          "source_id": "unctad-maritime-transport-2002",
+          "locator": "Tab. 43, str. 72, Felixstowe, 2001."
+        },
+        {
+          "source_id": "mar-go-qm-c2002",
+          "locator": "freq=Q, par_mar=TOTAL, direct=TOTAL, cargo=TOTAL, loadstat=TOTAL, unit=TEU, rep_mar=UK_1GBFXT, time=2000-Q2"
+        }
+      ],
+      "estimation": {
+        "search": "Dobové UNCTAD uvádí výkony 1999–2001. Eurostat uvádí čtvrtletní výkony pro evropské piloty. Jmenovitá měsíční kapacita přístavu nebyla v těchto tabulkách uvedena.",
+        "method": "Dolní kotvou je vyšší hodnota z měsíčního průměru roku 2000 a odvozeného průměru nejvyššího čtvrtletí. Střed použije 10 % plánovací rezervu nebo vyšší doložený roční průměr sousedního roku. Horní scénář pracuje s rezervou až 20 % nad kotvou nebo 10 % nad sousedním maximem.",
+        "assumptions": [
+          "Sousední roky tvoří hrubou kontrolu řádu velikosti.",
+          "Rozdíly mezi přístavními definicemi jsou zvlášť vykázány tam, kde existují dvě řady."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 241076,
+          "upper": 289292
+        }
+      },
+      "notes": "Obvyklá modelová kapacita kontejnerového provozu kolem roku 2000, oddělená od pozorovaného výkonu."
+    },
+    {
+      "id": "port-felixstowe-2000-dry-bulk-throughput-monthly-mean",
+      "record_set": "port-felixstowe-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-felixstowe",
+        "source_label": "Felixstowe",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.dry-bulk.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 3750,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-uk",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=UK_1GBFXT, time=2000"
+        }
+      ],
+      "notes": "Doložená roční překládka přepočtená na měsíční průměr."
+    },
+    {
+      "id": "port-felixstowe-2000-dry-bulk-capacity-operational-monthly-estimate",
+      "record_set": "port-felixstowe-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-felixstowe",
+        "source_label": "Felixstowe",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.dry-bulk.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 4125,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-uk",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=UK_1GBFXT, time=2000"
+        },
+        {
+          "source_id": "eurostat-mass-uk",
+          "locator": "freq=A, direct=TOTAL, cargo=DBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=UK_1GBFXT, time=2001"
+        }
+      ],
+      "estimation": {
+        "search": "Eurostat Comext a britské přístavní statistiky, roční překládka sypkých a kapalných kategorií v dobovém období.",
+        "method": "Měsíční průměr roku 2000 tvoří dolní mez. Střed použije 10 % plánovací rezervu nebo vyšší doložený sousední průměr. Horní scénář přidává 20 % k původnímu nebo 10 % k nejsilnějšímu pozorování.",
+        "assumptions": [
+          "Přepočet ročního výkonu na měsíce předpokládá reprezentativní průměrnou sezónu.",
+          "Obě skupiny zahrnují více komodit s různými typy zařízení."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 3750,
+          "upper": 4500
+        }
+      },
+      "notes": "Orientační plánovací průchodnost nákladové kategorie."
+    },
+    {
+      "id": "port-felixstowe-2000-liquid-bulk-throughput-monthly-mean",
+      "record_set": "port-felixstowe-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-felixstowe",
+        "source_label": "Felixstowe",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.liquid-bulk.throughput.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 16167,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-uk",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=UK_1GBFXT, time=2000"
+        }
+      ],
+      "notes": "Doložená roční překládka přepočtená na měsíční průměr."
+    },
+    {
+      "id": "port-felixstowe-2000-liquid-bulk-capacity-operational-monthly-estimate",
+      "record_set": "port-felixstowe-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "port-felixstowe",
+        "source_label": "Felixstowe",
+        "mapping": "exact"
+      },
+      "metric": "transport.port.liquid-bulk.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 17783,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "eurostat-mass-uk",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=UK_1GBFXT, time=2000"
+        },
+        {
+          "source_id": "eurostat-mass-uk",
+          "locator": "freq=A, direct=TOTAL, cargo=LBK, natvessr=TOTAL, unit=THS_T, par_mar=TOTAL, rep_mar=UK_1GBFXT, time=2001"
+        }
+      ],
+      "estimation": {
+        "search": "Eurostat Comext a britské přístavní statistiky, roční překládka sypkých a kapalných kategorií v dobovém období.",
+        "method": "Měsíční průměr roku 2000 tvoří dolní mez. Střed použije 10 % plánovací rezervu nebo vyšší doložený sousední průměr. Horní scénář přidává 20 % k původnímu nebo 10 % k nejsilnějšímu pozorování.",
+        "assumptions": [
+          "Přepočet ročního výkonu na měsíce předpokládá reprezentativní průměrnou sezónu.",
+          "Obě skupiny zahrnují více komodit s různými typy zařízení."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 16167,
+          "upper": 19400
+        }
+      },
+      "notes": "Orientační plánovací průchodnost nákladové kategorie."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové jmenovité limity jednotlivých terminálů a singapurské řady sypkých a kapalných nákladů.",
+    "U evropských terminálů oddělit energie a potraviny pomocí komoditní evidence."
+  ]
+}
