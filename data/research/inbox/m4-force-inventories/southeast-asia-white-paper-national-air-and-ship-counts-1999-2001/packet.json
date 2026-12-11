@@ -1,0 +1,2331 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-force-inventories",
+  "batch_id": "southeast-asia-white-paper-national-air-and-ship-counts-1999-2001",
+  "state": "ready",
+  "summary": "Srovnatelné dobové součty bojových letadel a námořních plavidel deseti zemí jihovýchodní Asie z japonské obranné bílé knihy 1999–2001.",
+  "sources": [
+    {
+      "id": "jpnwp-sea-1999",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 1999, 第1–15図 東南アジアにおける兵力状況（概数）",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/1999/zuhyo/main/az111015.htm",
+      "accessed_on": "2026-12-11",
+      "edition": "Poznámka 1 uvádí The Military Balance 1998–1999 a další zdroje."
+    },
+    {
+      "id": "jpnwp-sea-2000",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 2000, 第1–21図 東南アジアにおける兵力状況（概数）",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/2000/zuhyo/main/az121021.htm",
+      "accessed_on": "2026-12-11",
+      "edition": "Poznámka 1 uvádí The Military Balance 1999–2000 a další zdroje."
+    },
+    {
+      "id": "jpnwp-sea-2001",
+      "publisher": "Japan Defense Agency (防衛庁)",
+      "title": "防衛白書 2001, 第1–12図 東南アジアにおける兵力状況（概数）",
+      "url": "https://www.clearing.mod.go.jp/hakusho_data/2001/zuhyo/main/az131012.htm",
+      "accessed_on": "2026-12-11",
+      "edition": "Poznámka 1 uvádí The Military Balance 2000–2001 a další zdroje."
+    }
+  ],
+  "records": [
+    {
+      "id": "brn-jpnwp-sea-combat-aircraft-edition-1999",
+      "record_set": "brn-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunej",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ブルネイ, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "U bojových letadel je výslovně uvedeno 保有せず, bez držby. Formulace platí pro tuto kategorii."
+    },
+    {
+      "id": "brn-jpnwp-sea-combat-aircraft-edition-2000",
+      "record_set": "brn-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunej",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 0,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ブルネイ, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "U bojových letadel je výslovně uvedeno 保有せず, bez držby. Formulace platí pro tuto kategorii."
+    },
+    {
+      "id": "brn-jpnwp-sea-combat-aircraft-opening-estimate",
+      "record_set": "brn-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunej",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 0,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ブルネイ, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ブルネイ, 作戦機, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 0,
+          "upper": 0
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání. Stav nula vychází z výslovného údaje ve vydáních 1999 a 2000. Vydání 2001 vynechává leteckou položku."
+    },
+    {
+      "id": "brn-jpnwp-sea-naval-vessels-edition-1999",
+      "record_set": "brn-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunej",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ブルネイ, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "brn-jpnwp-sea-naval-vessels-edition-2000",
+      "record_set": "brn-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunej",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ブルネイ, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "brn-jpnwp-sea-naval-vessels-edition-2001",
+      "record_set": "brn-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunej",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, ブルネイ, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "brn-jpnwp-sea-naval-vessels-opening-estimate",
+      "record_set": "brn-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "BRN",
+        "source_label": "Brunej",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 10,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ブルネイ, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ブルネイ, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, ブルネイ, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 10,
+          "upper": 10
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "idn-jpnwp-sea-combat-aircraft-edition-1999",
+      "record_set": "idn-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonésie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 140,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, インドネシア, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "idn-jpnwp-sea-combat-aircraft-edition-2000",
+      "record_set": "idn-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonésie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 140,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, インドネシア, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "idn-jpnwp-sea-combat-aircraft-edition-2001",
+      "record_set": "idn-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonésie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 140,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, インドネシア, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "idn-jpnwp-sea-combat-aircraft-opening-estimate",
+      "record_set": "idn-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "IDN",
+        "source_label": "Indonésie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 140,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, インドネシア, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, インドネシア, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, インドネシア, 作戦機, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 140,
+          "upper": 140
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "khm-jpnwp-sea-combat-aircraft-edition-1999",
+      "record_set": "khm-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kambodža",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 30,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, カンボジア, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "khm-jpnwp-sea-combat-aircraft-edition-2000",
+      "record_set": "khm-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kambodža",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 20,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, カンボジア, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "khm-jpnwp-sea-combat-aircraft-edition-2001",
+      "record_set": "khm-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kambodža",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 20,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, カンボジア, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "khm-jpnwp-sea-combat-aircraft-opening-estimate",
+      "record_set": "khm-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kambodža",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 20,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, カンボジア, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, カンボジア, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, カンボジア, 作戦機, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 20,
+          "upper": 30
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "khm-jpnwp-sea-naval-vessels-edition-1999",
+      "record_set": "khm-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kambodža",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, カンボジア, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "khm-jpnwp-sea-naval-vessels-edition-2000",
+      "record_set": "khm-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kambodža",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, カンボジア, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "khm-jpnwp-sea-naval-vessels-edition-2001",
+      "record_set": "khm-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kambodža",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 10,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, カンボジア, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "khm-jpnwp-sea-naval-vessels-opening-estimate",
+      "record_set": "khm-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "KHM",
+        "source_label": "Kambodža",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 10,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, カンボジア, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, カンボジア, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, カンボジア, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 10,
+          "upper": 10
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "lao-jpnwp-sea-combat-aircraft-edition-1999",
+      "record_set": "lao-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Laos",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 30,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ラオス, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "lao-jpnwp-sea-combat-aircraft-edition-2000",
+      "record_set": "lao-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Laos",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 30,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ラオス, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "lao-jpnwp-sea-combat-aircraft-edition-2001",
+      "record_set": "lao-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Laos",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 70,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, ラオス, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "lao-jpnwp-sea-combat-aircraft-opening-estimate",
+      "record_set": "lao-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "LAO",
+        "source_label": "Laos",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 30,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ラオス, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ラオス, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, ラオス, 作戦機, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 30,
+          "upper": 70
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "mmr-jpnwp-sea-combat-aircraft-edition-1999",
+      "record_set": "mmr-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 90,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ミャンマー, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "mmr-jpnwp-sea-combat-aircraft-edition-2000",
+      "record_set": "mmr-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ミャンマー, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "mmr-jpnwp-sea-combat-aircraft-edition-2001",
+      "record_set": "mmr-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, ミャンマー, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "mmr-jpnwp-sea-combat-aircraft-opening-estimate",
+      "record_set": "mmr-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ミャンマー, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ミャンマー, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, ミャンマー, 作戦機, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 80,
+          "upper": 90
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "mmr-jpnwp-sea-naval-vessels-edition-1999",
+      "record_set": "mmr-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ミャンマー, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "mmr-jpnwp-sea-naval-vessels-edition-2000",
+      "record_set": "mmr-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ミャンマー, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "mmr-jpnwp-sea-naval-vessels-edition-2001",
+      "record_set": "mmr-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, ミャンマー, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "mmr-jpnwp-sea-naval-vessels-opening-estimate",
+      "record_set": "mmr-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "MMR",
+        "source_label": "Myanmar",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ミャンマー, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ミャンマー, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, ミャンマー, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 80,
+          "upper": 80
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "mys-jpnwp-sea-combat-aircraft-edition-1999",
+      "record_set": "mys-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malajsie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 90,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, マレイシア, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "mys-jpnwp-sea-combat-aircraft-edition-2000",
+      "record_set": "mys-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malajsie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 90,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, マレイシア, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "mys-jpnwp-sea-combat-aircraft-edition-2001",
+      "record_set": "mys-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malajsie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, マレイシア, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "mys-jpnwp-sea-combat-aircraft-opening-estimate",
+      "record_set": "mys-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malajsie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 90,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, マレイシア, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, マレイシア, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, マレイシア, 作戦機, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 80,
+          "upper": 90
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "mys-jpnwp-sea-naval-vessels-edition-1999",
+      "record_set": "mys-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malajsie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 90,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, マレイシア, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "mys-jpnwp-sea-naval-vessels-edition-2000",
+      "record_set": "mys-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malajsie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 90,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, マレイシア, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "mys-jpnwp-sea-naval-vessels-edition-2001",
+      "record_set": "mys-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malajsie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, マレイシア, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "mys-jpnwp-sea-naval-vessels-opening-estimate",
+      "record_set": "mys-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "MYS",
+        "source_label": "Malajsie",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 90,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, マレイシア, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, マレイシア, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, マレイシア, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 80,
+          "upper": 90
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "phl-jpnwp-sea-combat-aircraft-edition-1999",
+      "record_set": "phl-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Filipíny",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 60,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, フィリピン, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "phl-jpnwp-sea-combat-aircraft-edition-2000",
+      "record_set": "phl-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Filipíny",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 50,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, フィリピン, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "phl-jpnwp-sea-combat-aircraft-edition-2001",
+      "record_set": "phl-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Filipíny",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 60,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, フィリピン, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "phl-jpnwp-sea-combat-aircraft-opening-estimate",
+      "record_set": "phl-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Filipíny",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 50,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, フィリピン, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, フィリピン, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, フィリピン, 作戦機, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 50,
+          "upper": 60
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "phl-jpnwp-sea-naval-vessels-edition-1999",
+      "record_set": "phl-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Filipíny",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, フィリピン, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "phl-jpnwp-sea-naval-vessels-edition-2000",
+      "record_set": "phl-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Filipíny",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, フィリピン, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "phl-jpnwp-sea-naval-vessels-edition-2001",
+      "record_set": "phl-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Filipíny",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, フィリピン, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "phl-jpnwp-sea-naval-vessels-opening-estimate",
+      "record_set": "phl-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "PHL",
+        "source_label": "Filipíny",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 80,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, フィリピン, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, フィリピン, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, フィリピン, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 80,
+          "upper": 80
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "sgp-jpnwp-sea-combat-aircraft-edition-1999",
+      "record_set": "sgp-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapur",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 140,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, シンガポール, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "sgp-jpnwp-sea-combat-aircraft-edition-2000",
+      "record_set": "sgp-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapur",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 160,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, シンガポール, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "sgp-jpnwp-sea-combat-aircraft-edition-2001",
+      "record_set": "sgp-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapur",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 130,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, シンガポール, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "sgp-jpnwp-sea-combat-aircraft-opening-estimate",
+      "record_set": "sgp-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapur",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 160,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, シンガポール, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, シンガポール, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, シンガポール, 作戦機, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 130,
+          "upper": 160
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "sgp-jpnwp-sea-naval-vessels-edition-1999",
+      "record_set": "sgp-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapur",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 150,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, シンガポール, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "sgp-jpnwp-sea-naval-vessels-edition-2000",
+      "record_set": "sgp-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapur",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 150,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, シンガポール, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "sgp-jpnwp-sea-naval-vessels-edition-2001",
+      "record_set": "sgp-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapur",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 150,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, シンガポール, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "sgp-jpnwp-sea-naval-vessels-opening-estimate",
+      "record_set": "sgp-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "SGP",
+        "source_label": "Singapur",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 150,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, シンガポール, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, シンガポール, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, シンガポール, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 150,
+          "upper": 150
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "tha-jpnwp-sea-combat-aircraft-edition-1999",
+      "record_set": "tha-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thajsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 250,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, タイ, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "tha-jpnwp-sea-combat-aircraft-edition-2000",
+      "record_set": "tha-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thajsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 230,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, タイ, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "tha-jpnwp-sea-combat-aircraft-edition-2001",
+      "record_set": "tha-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thajsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 220,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, タイ, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "tha-jpnwp-sea-combat-aircraft-opening-estimate",
+      "record_set": "tha-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thajsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 230,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, タイ, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, タイ, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, タイ, 作戦機, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 220,
+          "upper": 250
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "tha-jpnwp-sea-naval-vessels-edition-1999",
+      "record_set": "tha-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thajsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 180,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, タイ, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "tha-jpnwp-sea-naval-vessels-edition-2000",
+      "record_set": "tha-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thajsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 180,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, タイ, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "tha-jpnwp-sea-naval-vessels-edition-2001",
+      "record_set": "tha-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thajsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 180,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, タイ, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "tha-jpnwp-sea-naval-vessels-opening-estimate",
+      "record_set": "tha-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thajsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 180,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, タイ, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, タイ, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, タイ, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 180,
+          "upper": 180
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "vnm-jpnwp-sea-combat-aircraft-edition-1999",
+      "record_set": "vnm-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 200,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ヴィエトナム, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "vnm-jpnwp-sea-combat-aircraft-edition-2000",
+      "record_set": "vnm-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 190,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ヴィエトナム, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "vnm-jpnwp-sea-combat-aircraft-edition-2001",
+      "record_set": "vnm-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 190,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, ヴィエトナム, 作戦機, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný celostátní součet bojových letadel. Podle poznámky 2 zahrnuje námořní letadla."
+    },
+    {
+      "id": "vnm-jpnwp-sea-combat-aircraft-opening-estimate",
+      "record_set": "vnm-jpnwp-sea-combat-aircraft",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 190,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ヴィエトナム, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ヴィエトナム, 作戦機, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, ヴィエトナム, 作戦機, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 190,
+          "upper": 200
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    },
+    {
+      "id": "vnm-jpnwp-sea-naval-vessels-edition-1999",
+      "record_set": "vnm-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 70,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ヴィエトナム, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "vnm-jpnwp-sea-naval-vessels-edition-2000",
+      "record_set": "vnm-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 70,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ヴィエトナム, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "vnm-jpnwp-sea-naval-vessels-edition-2001",
+      "record_set": "vnm-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2001-01-01",
+        "end": "2001-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 70,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, ヴィエトナム, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "notes": "Přibližný počet plavidel v námořním sloupci. Oddělené počty hladinových a podhladinových plavidel ročenka v této kartě nerozepisuje."
+    },
+    {
+      "id": "vnm-jpnwp-sea-naval-vessels-opening-estimate",
+      "record_set": "vnm-jpnwp-sea-naval-vessels",
+      "subject": {
+        "kind": "government",
+        "id": "VNM",
+        "source_label": "Vietnam",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.naval-vessels.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 70,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "jpnwp-sea-1999",
+          "locator": "Obr. 1–15, ヴィエトナム, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2000",
+          "locator": "Obr. 1–21, ヴィエトナム, 艦艇・隻数, poznámky 1–2"
+        },
+        {
+          "source_id": "jpnwp-sea-2001",
+          "locator": "Obr. 1–12, ヴィエトナム, 艦艇・隻数, poznámky 1–2"
+        }
+      ],
+      "estimation": {
+        "search": "Porovnány roční mapové přehledy japonské obranné bílé knihy za 1999 až 2001.",
+        "method": "Převzato vydání 2000. Minimum a maximum počtu vyjadřují hodnoty dostupných srovnatelných vydání.",
+        "assumptions": [
+          "Dostupné vydání přibližně vystihuje výchozí stav scénáře.",
+          "Výsledek zachovává rozsah příslušného historického ukazatele."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 70,
+          "upper": 70
+        }
+      },
+      "notes": "Odhad v rozsahu japonské ročenky podle nejbližšího dobového vydání. Rozpětí zachycuje ostatní srovnatelná vydání."
+    }
+  ],
+  "open_questions": [
+    "Přehled neuvádí počet plavidel Laosu. Námořní položka nezachycuje zvlášť letadlové lodě, všechny hladinové lodě nebo ponorky.",
+    "V Bruneji je absence bojových letadel doložena ve vydáních 1999 a 2000. Vynechání položky ve vydání 2001 má vlastní rozsah.",
+    "Indonéský součet plavidel je shodný s přehledem hlavních zemí téže bílé knihy a je vedený v této dřívější dávce."
+  ]
+}
