@@ -1,0 +1,920 @@
+{
+  "schema_version": 1,
+  "task_id": "m3-airport-capacity",
+  "batch_id": "opening-monthly-airport-passenger-cargo-and-movement-capacity",
+  "state": "ready",
+  "summary": "Měsíční průměry a kapacitní proxy civilních pilotních letišť, s pozorovanými špičkami Narity a zpětným odhadem varšavského nákladu.",
+  "sources": [
+    {
+      "id": "avia-gooa",
+      "publisher": "Eurostat",
+      "title": "Freight and mail air transport by main airports",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_gooa?lang=EN&freq=A&rep_airp=CZ_LKPR&rep_airp=DE_EDDF&rep_airp=PL_EPWA&time=2002&time=2003&time=2004&time=2005&time=2006",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "avia-paoa",
+      "publisher": "Eurostat",
+      "title": "Passenger air transport by main airports",
+      "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/avia_paoa?lang=EN&freq=A&rep_airp=CZ_LKPR&rep_airp=DE_EDDF&rep_airp=PL_EPWA&time=2002&time=2003&time=2004&time=2005&time=2006",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "chiba-h13",
+      "publisher": "Chiba Prefecture, Statistics Division and Japan Civil Aviation Bureau",
+      "title": "Chiba Statistical Yearbook Heisei 13, table 114, air traffic at Narita",
+      "url": "https://www.pref.chiba.lg.jp/toukei/toukeidata/nenkan/nenkan-h13/documents/114n.xls",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "icao-1999-airport-traffic",
+      "publisher": "International Civil Aviation Organization",
+      "title": "Air traffic forecasts, major airport traffic tables",
+      "url": "https://www.icao.int/Meetings/ansconf2000/Documents/wp58e.pdf#page=65",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "md-icao-airports",
+      "publisher": "Ministerstvo dopravy ČR, zdroj ICAO",
+      "title": "Ročenka dopravy 2003, tabulka 5.4.4 Počty odbavených cestujících na významných letištích",
+      "url": "https://www.sydos.cz/cs/rocenka-2003/Rocenka/htm_cz/cz03_544.htm",
+      "accessed_on": "2026-12-11",
+      "edition": "Ročenka dopravy 2003, údaje 1995–2000 v milionech cestujících"
+    },
+    {
+      "id": "udi-2000",
+      "publisher": "Ústav dopravního inženýrství hlavního města Prahy, archiv TSK",
+      "title": "Ročenka dopravy Praha 2000",
+      "url": "https://cdn.tsk-praha.cz/portal/2025/03/udi-rocenka-2000-cz.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "Dobová ročenka dopravy za rok 2000"
+    }
+  ],
+  "records": [
+    {
+      "id": "airport-prague-ruzyne-2000-passengers-traffic-monthly-mean",
+      "record_set": "airport-prague-ruzyne-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.traffic.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 462833,
+      "unit": "person_per_month",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, odstavec začínající V roce 2000 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Pozorovaný roční civilní provoz vydělený 12. Jednotka představuje průměrné měsíční využití."
+    },
+    {
+      "id": "airport-prague-ruzyne-2000-passengers-terminal-capacity-nominal-monthly-equivalent",
+      "record_set": "airport-prague-ruzyne-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.terminal.capacity.nominal-monthly-equivalent",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 516667,
+      "unit": "person_per_month",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, první odstavec."
+        }
+      ],
+      "notes": "Měsíční účetní přepočet zveřejněné roční terminálové kapacity."
+    },
+    {
+      "id": "airport-prague-ruzyne-2000-freight-and-mail-traffic-monthly-mean",
+      "record_set": "airport-prague-ruzyne-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.traffic.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2908,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, odstavec začínající V roce 2000 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Pozorovaný roční civilní provoz vydělený 12. Jednotka představuje průměrné měsíční využití."
+    },
+    {
+      "id": "airport-prague-ruzyne-2000-freight-and-mail-capacity-operational-monthly-estimate",
+      "record_set": "airport-prague-ruzyne-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 3231,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, odstavec začínající V roce 2000 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "estimation": {
+        "search": "Dobové výkazy uvádějí roční nebo měsíční provoz. Přímý měsíční jmenovitý limit nebyl ve zvoleném prameni uveden.",
+        "method": "Střed používá roční měsíční průměr při 90% využití, nejméně doložený měsíční vrchol. Rozpětí sahá od pozorované kotvy po průměr při 80% využití.",
+        "assumptions": [
+          "Plánovací míry využití 80–100 % jsou modelový předpoklad.",
+          "Je-li dostupný vrchol, musí dolní mez dosahovat jeho velikosti."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 2908,
+          "upper": 3635
+        }
+      },
+      "notes": "Orientační plánovací hodnota v běžném měsíci z dobového provozu."
+    },
+    {
+      "id": "airport-prague-ruzyne-2000-flight-operations-traffic-monthly-mean",
+      "record_set": "airport-prague-ruzyne-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.flight-operations.traffic.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 7843,
+      "unit": "movement_per_month",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, odstavec začínající V roce 2000 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "notes": "Pozorovaný roční civilní provoz vydělený 12. Jednotka představuje průměrné měsíční využití."
+    },
+    {
+      "id": "airport-prague-ruzyne-2000-flight-operations-capacity-operational-monthly-estimate",
+      "record_set": "airport-prague-ruzyne-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-prague-ruzyne",
+        "source_label": "Praha–Ruzyně",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.flight-operations.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 8715,
+      "unit": "movement_per_month",
+      "citations": [
+        {
+          "source_id": "udi-2000",
+          "locator": "Kap. Letecká doprava, s. 51, odstavec začínající V roce 2000 bylo na letišti Praha–Ruzyně."
+        }
+      ],
+      "estimation": {
+        "search": "Dobové výkazy uvádějí roční nebo měsíční provoz. Přímý měsíční jmenovitý limit nebyl ve zvoleném prameni uveden.",
+        "method": "Střed používá roční měsíční průměr při 90% využití, nejméně doložený měsíční vrchol. Rozpětí sahá od pozorované kotvy po průměr při 80% využití.",
+        "assumptions": [
+          "Plánovací míry využití 80–100 % jsou modelový předpoklad.",
+          "Je-li dostupný vrchol, musí dolní mez dosahovat jeho velikosti."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 7843,
+          "upper": 9804
+        }
+      },
+      "notes": "Orientační plánovací hodnota v běžném měsíci z dobového provozu."
+    },
+    {
+      "id": "airport-waw-2000-passengers-traffic-monthly-mean",
+      "record_set": "airport-waw-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Varšava–Okęcie",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.traffic.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 360833,
+      "unit": "person_per_month",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Polsko (Warsaw Okecie), sloupec 2000, v milionech."
+        }
+      ],
+      "notes": "Pozorovaný roční civilní provoz vydělený 12. Jednotka představuje průměrné měsíční využití."
+    },
+    {
+      "id": "airport-waw-2000-passengers-capacity-operational-monthly-estimate",
+      "record_set": "airport-waw-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Varšava–Okęcie",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 400926,
+      "unit": "person_per_month",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Polsko (Warsaw Okecie), sloupec 2000, v milionech."
+        }
+      ],
+      "estimation": {
+        "search": "Dobové výkazy uvádějí roční nebo měsíční provoz. Přímý měsíční jmenovitý limit nebyl ve zvoleném prameni uveden.",
+        "method": "Střed používá roční měsíční průměr při 90% využití, nejméně doložený měsíční vrchol. Rozpětí sahá od pozorované kotvy po průměr při 80% využití.",
+        "assumptions": [
+          "Plánovací míry využití 80–100 % jsou modelový předpoklad.",
+          "Je-li dostupný vrchol, musí dolní mez dosahovat jeho velikosti."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 360833,
+          "upper": 451042
+        }
+      },
+      "notes": "Orientační plánovací hodnota v běžném měsíci z dobového provozu."
+    },
+    {
+      "id": "airport-frankfurt-2000-passengers-traffic-monthly-mean",
+      "record_set": "airport-frankfurt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.traffic.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4080266,
+      "unit": "person_per_month",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_CRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=TOTAL, time=2000"
+        }
+      ],
+      "notes": "Pozorovaný roční civilní provoz vydělený 12. Jednotka představuje průměrné měsíční využití."
+    },
+    {
+      "id": "airport-frankfurt-2000-passengers-capacity-operational-monthly-estimate",
+      "record_set": "airport-frankfurt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 4533629,
+      "unit": "person_per_month",
+      "citations": [
+        {
+          "source_id": "avia-paoa",
+          "locator": "freq=A, unit=PAS, tra_meas=PAS_CRD, rep_airp=DE_EDDF, schedule=TOTAL, tra_cov=TOTAL, time=2000"
+        }
+      ],
+      "estimation": {
+        "search": "Dobové výkazy uvádějí roční nebo měsíční provoz. Přímý měsíční jmenovitý limit nebyl ve zvoleném prameni uveden.",
+        "method": "Střed používá roční měsíční průměr při 90% využití, nejméně doložený měsíční vrchol. Rozpětí sahá od pozorované kotvy po průměr při 80% využití.",
+        "assumptions": [
+          "Plánovací míry využití 80–100 % jsou modelový předpoklad.",
+          "Je-li dostupný vrchol, musí dolní mez dosahovat jeho velikosti."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 4080266,
+          "upper": 5100332
+        }
+      },
+      "notes": "Orientační plánovací hodnota v běžném měsíci z dobového provozu."
+    },
+    {
+      "id": "airport-frankfurt-2000-freight-and-mail-traffic-monthly-mean",
+      "record_set": "airport-frankfurt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.traffic.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 141949,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_LD_NLD, schedule=TOTAL, tra_cov=TOTAL, rep_airp=DE_EDDF, time=2000"
+        }
+      ],
+      "notes": "Pozorovaný roční civilní provoz vydělený 12. Jednotka představuje průměrné měsíční využití."
+    },
+    {
+      "id": "airport-frankfurt-2000-freight-and-mail-capacity-operational-monthly-estimate",
+      "record_set": "airport-frankfurt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-frankfurt",
+        "source_label": "Frankfurt",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 157721,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "avia-gooa",
+          "locator": "freq=A, unit=T, tra_meas=FRM_LD_NLD, schedule=TOTAL, tra_cov=TOTAL, rep_airp=DE_EDDF, time=2000"
+        }
+      ],
+      "estimation": {
+        "search": "Dobové výkazy uvádějí roční nebo měsíční provoz. Přímý měsíční jmenovitý limit nebyl ve zvoleném prameni uveden.",
+        "method": "Střed používá roční měsíční průměr při 90% využití, nejméně doložený měsíční vrchol. Rozpětí sahá od pozorované kotvy po průměr při 80% využití.",
+        "assumptions": [
+          "Plánovací míry využití 80–100 % jsou modelový předpoklad.",
+          "Je-li dostupný vrchol, musí dolní mez dosahovat jeho velikosti."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 141949,
+          "upper": 177437
+        }
+      },
+      "notes": "Orientační plánovací hodnota v běžném měsíci z dobového provozu."
+    },
+    {
+      "id": "airport-nrt-2000-passengers-traffic-monthly-mean",
+      "record_set": "airport-nrt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-nrt",
+        "source_label": "Narita",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.traffic.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2282493,
+      "unit": "person_per_month",
+      "citations": [
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, D13, rok 2000."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, D23, rok 2000, měsíc 08."
+        }
+      ],
+      "notes": "Pozorovaný roční civilní provoz vydělený 12. Jednotka představuje průměrné měsíční využití."
+    },
+    {
+      "id": "airport-nrt-2000-passengers-traffic-monthly-peak-observed",
+      "record_set": "airport-nrt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-nrt",
+        "source_label": "Narita",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.traffic.monthly-peak-observed",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2579218,
+      "unit": "person_per_month",
+      "citations": [
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, D13, rok 2000."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, D23, rok 2000, měsíc 08."
+        }
+      ],
+      "notes": "Nejvyšší doložený měsíc úplné řady."
+    },
+    {
+      "id": "airport-nrt-2000-passengers-capacity-operational-monthly-estimate",
+      "record_set": "airport-nrt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-nrt",
+        "source_label": "Narita",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.passengers.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 2579218,
+      "unit": "person_per_month",
+      "citations": [
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, D13, rok 2000."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, D23, rok 2000, měsíc 08."
+        }
+      ],
+      "estimation": {
+        "search": "Dobové výkazy uvádějí roční nebo měsíční provoz. Přímý měsíční jmenovitý limit nebyl ve zvoleném prameni uveden.",
+        "method": "Střed používá roční měsíční průměr při 90% využití, nejméně doložený měsíční vrchol. Rozpětí sahá od pozorované kotvy po průměr při 80% využití.",
+        "assumptions": [
+          "Plánovací míry využití 80–100 % jsou modelový předpoklad.",
+          "Je-li dostupný vrchol, musí dolní mez dosahovat jeho velikosti."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 2579218,
+          "upper": 2853116
+        }
+      },
+      "notes": "Orientační plánovací hodnota v běžném měsíci z dobového provozu."
+    },
+    {
+      "id": "airport-nrt-2000-freight-and-mail-traffic-monthly-mean",
+      "record_set": "airport-nrt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-nrt",
+        "source_label": "Narita",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.traffic.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 161058,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, L13, rok 2000."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, Q13, rok 2000."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, L17, rok 2000, měsíc 03."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, Q17, rok 2000, měsíc 03."
+        }
+      ],
+      "notes": "Pozorovaný roční civilní provoz vydělený 12. Jednotka představuje průměrné měsíční využití."
+    },
+    {
+      "id": "airport-nrt-2000-freight-and-mail-traffic-monthly-peak-observed",
+      "record_set": "airport-nrt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-nrt",
+        "source_label": "Narita",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.traffic.monthly-peak-observed",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 172744,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, L13, rok 2000."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, Q13, rok 2000."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, L17, rok 2000, měsíc 03."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, Q17, rok 2000, měsíc 03."
+        }
+      ],
+      "notes": "Nejvyšší doložený měsíc úplné řady."
+    },
+    {
+      "id": "airport-nrt-2000-freight-and-mail-capacity-operational-monthly-estimate",
+      "record_set": "airport-nrt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-nrt",
+        "source_label": "Narita",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 178953,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, L13, rok 2000."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, Q13, rok 2000."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, L17, rok 2000, měsíc 03."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, Q17, rok 2000, měsíc 03."
+        }
+      ],
+      "estimation": {
+        "search": "Dobové výkazy uvádějí roční nebo měsíční provoz. Přímý měsíční jmenovitý limit nebyl ve zvoleném prameni uveden.",
+        "method": "Střed používá roční měsíční průměr při 90% využití, nejméně doložený měsíční vrchol. Rozpětí sahá od pozorované kotvy po průměr při 80% využití.",
+        "assumptions": [
+          "Plánovací míry využití 80–100 % jsou modelový předpoklad.",
+          "Je-li dostupný vrchol, musí dolní mez dosahovat jeho velikosti."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 172744,
+          "upper": 201322
+        }
+      },
+      "notes": "Orientační plánovací hodnota v běžném měsíci z dobového provozu."
+    },
+    {
+      "id": "airport-nrt-2000-flight-operations-traffic-monthly-mean",
+      "record_set": "airport-nrt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-nrt",
+        "source_label": "Narita",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.flight-operations.traffic.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11116,
+      "unit": "movement_per_month",
+      "citations": [
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, V13, rok 2000."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, V17, rok 2000, měsíc 03."
+        }
+      ],
+      "notes": "Pozorovaný roční civilní provoz vydělený 12. Jednotka představuje průměrné měsíční využití."
+    },
+    {
+      "id": "airport-nrt-2000-flight-operations-traffic-monthly-peak-observed",
+      "record_set": "airport-nrt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-nrt",
+        "source_label": "Narita",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.flight-operations.traffic.monthly-peak-observed",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 11363,
+      "unit": "movement_per_month",
+      "citations": [
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, V13, rok 2000."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, V17, rok 2000, měsíc 03."
+        }
+      ],
+      "notes": "Nejvyšší doložený měsíc úplné řady."
+    },
+    {
+      "id": "airport-nrt-2000-flight-operations-capacity-operational-monthly-estimate",
+      "record_set": "airport-nrt-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-nrt",
+        "source_label": "Narita",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.flight-operations.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 12351,
+      "unit": "movement_per_month",
+      "citations": [
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, V13, rok 2000."
+        },
+        {
+          "source_id": "chiba-h13",
+          "locator": "Tab. 114, Sheet 1, V17, rok 2000, měsíc 03."
+        }
+      ],
+      "estimation": {
+        "search": "Dobové výkazy uvádějí roční nebo měsíční provoz. Přímý měsíční jmenovitý limit nebyl ve zvoleném prameni uveden.",
+        "method": "Střed používá roční měsíční průměr při 90% využití, nejméně doložený měsíční vrchol. Rozpětí sahá od pozorované kotvy po průměr při 80% využití.",
+        "assumptions": [
+          "Plánovací míry využití 80–100 % jsou modelový předpoklad.",
+          "Je-li dostupný vrchol, musí dolní mez dosahovat jeho velikosti."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 11363,
+          "upper": 13895
+        }
+      },
+      "notes": "Orientační plánovací hodnota v běžném měsíci z dobového provozu."
+    },
+    {
+      "id": "airport-waw-2000-freight-and-mail-traffic-monthly-mean-estimate",
+      "record_set": "airport-waw-2000",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-waw",
+        "source_label": "Varšava–Okęcie",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.freight-and-mail.traffic.monthly-mean-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 1641,
+      "unit": "tonne_per_month",
+      "citations": [
+        {
+          "source_id": "md-icao-airports",
+          "locator": "Tabulka 5.4.4, řádek Polsko (Warsaw Okecie), sloupec 2000, v milionech."
+        },
+        {
+          "source_id": "avia-gooa",
+          "locator": "avia_gooa, PL_EPWA, TOTAL, T, FRM_LD_NLD, 2004."
+        },
+        {
+          "source_id": "avia-paoa",
+          "locator": "avia_paoa, PL_EPWA, TOTAL, PAS, PAS_CRD, 2004."
+        },
+        {
+          "source_id": "avia-gooa",
+          "locator": "avia_gooa, PL_EPWA, TOTAL, T, FRM_LD_NLD, 2005."
+        },
+        {
+          "source_id": "avia-paoa",
+          "locator": "avia_paoa, PL_EPWA, TOTAL, PAS, PAS_CRD, 2005."
+        },
+        {
+          "source_id": "avia-gooa",
+          "locator": "avia_gooa, PL_EPWA, TOTAL, T, FRM_LD_NLD, 2006."
+        },
+        {
+          "source_id": "avia-paoa",
+          "locator": "avia_paoa, PL_EPWA, TOTAL, PAS, PAS_CRD, 2006."
+        }
+      ],
+      "estimation": {
+        "search": "Nejbližší úplné souběžné řady osob a naloženého a vyloženého nákladu v Eurostatu začínají v roce 2004.",
+        "method": "Počet cestujících v roce 2000 násobím mediánem pozdější tunáže na cestujícího a dělím 12. Interval přenáší nejnižší a nejvyšší pozdější poměr.",
+        "assumptions": [
+          "Celkové zatížení nákladem a poštou se v pilotním období měnilo přibližně s velikostí skupiny cestujících."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 1586,
+          "upper": 1861
+        }
+      },
+      "notes": "Zpětný průmět civilního nákladu letiště Varšava–Okęcie k roku 2000."
+    },
+    {
+      "id": "airport-singapore-changi-1999-international-passengers-traffic-monthly-mean",
+      "record_set": "airport-singapore-changi-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-singapore-changi",
+        "source_label": "Singapore Changi",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.international-passengers.traffic.monthly-mean",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 2040833,
+      "unit": "person_per_month",
+      "citations": [
+        {
+          "source_id": "icao-1999-airport-traffic",
+          "locator": "Tab. 3-2, Singapore Changi Airport, mezinárodní cestující 1999."
+        }
+      ],
+      "notes": "Pozorovaný roční civilní provoz vydělený 12. Jednotka představuje průměrné měsíční využití."
+    },
+    {
+      "id": "airport-singapore-changi-1999-international-passengers-capacity-operational-monthly-estimate",
+      "record_set": "airport-singapore-changi-1999",
+      "subject": {
+        "kind": "transport-site",
+        "id": "airport-singapore-changi",
+        "source_label": "Singapore Changi",
+        "mapping": "exact"
+      },
+      "metric": "transport.airport.international-passengers.capacity.operational-monthly-estimate",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "qualified-estimate",
+      "value": 2267593,
+      "unit": "person_per_month",
+      "citations": [
+        {
+          "source_id": "icao-1999-airport-traffic",
+          "locator": "Tab. 3-2, Singapore Changi Airport, mezinárodní cestující 1999."
+        }
+      ],
+      "estimation": {
+        "search": "Dobové výkazy uvádějí roční nebo měsíční provoz. Přímý měsíční jmenovitý limit nebyl ve zvoleném prameni uveden.",
+        "method": "Střed používá roční měsíční průměr při 90% využití, nejméně doložený měsíční vrchol. Rozpětí sahá od pozorované kotvy po průměr při 80% využití.",
+        "assumptions": [
+          "Plánovací míry využití 80–100 % jsou modelový předpoklad.",
+          "Je-li dostupný vrchol, musí dolní mez dosahovat jeho velikosti."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 2040833,
+          "upper": 2551042
+        }
+      },
+      "notes": "Orientační plánovací hodnota v běžném měsíci z dobového provozu."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobový singapurský skutečný provoz roku 2000, varšavskou evidenci nákladu, nominální kapacitu drah a terminálů ve Frankfurtu a Naritě.",
+    "U potravin ověřit samostatné objemy v civilních cargo statistikách."
+  ]
+}
