@@ -1,0 +1,908 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-force-inventories",
+  "batch_id": "east-asian-equipment-counts-nids-1999-2000",
+  "state": "ready",
+  "summary": "Dobové celostátní počty techniky v přehledech japonského NIDS pro Jižní Koreu, Severní Koreu, Tchaj-wan a Thajsko. Devět odhadů doplňuje dříve otevřené scénářové kombinace a tři další zachycují užší kategorie.",
+  "sources": [
+    {
+      "id": "nids-2000-korea",
+      "publisher": "National Institute for Defense Studies, Japan",
+      "title": "East Asian Strategic Review 2000, Chapter 5 The Korean Peninsula",
+      "url": "https://www.nids.mod.go.jp/english/publication/east-asian/pdf/2000/east-asian_e2000_5.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "Anglické vydání 2000."
+    },
+    {
+      "id": "nids-2000-china",
+      "publisher": "National Institute for Defense Studies, Japan",
+      "title": "East Asian Strategic Review 2000, Chapter 6 China",
+      "url": "https://www.nids.mod.go.jp/english/publication/east-asian/pdf/2000/east-asian_e2000_6.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "Anglické vydání 2000."
+    },
+    {
+      "id": "nids-2000-asean",
+      "publisher": "National Institute for Defense Studies, Japan",
+      "title": "East Asian Strategic Review 2000, Chapter 1 Post-Crisis Changes in Indonesia and ASEAN",
+      "url": "https://www.nids.mod.go.jp/english/publication/east-asian/pdf/2000/east-asian_e2000_1.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "Anglické vydání 2000."
+    },
+    {
+      "id": "nids-2001-korea",
+      "publisher": "National Institute for Defense Studies, Japan",
+      "title": "East Asian Strategic Review 2001, Chapter 5 The Korean Peninsula",
+      "url": "https://www.nids.mod.go.jp/english/publication/east-asian/pdf/2001/east-asian_e2001_5.pdf",
+      "accessed_on": "2026-12-11",
+      "edition": "Anglické vydání 2001."
+    }
+  ],
+  "records": [
+    {
+      "id": "kor-nids-opening-tanks-reported-holdings-edition-2000",
+      "record_set": "kor-nids-opening-tanks-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2130,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-korea",
+          "locator": "s. 178, Jižní Korea, tanky"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí."
+    },
+    {
+      "id": "kor-nids-opening-tanks-reported-holdings-edition-2001",
+      "record_set": "kor-nids-opening-tanks-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 2130,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2001-korea",
+          "locator": "s. 145, Jižní Korea, tanky"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí."
+    },
+    {
+      "id": "kor-nids-opening-tanks-reported-holdings-opening-estimate",
+      "record_set": "kor-nids-opening-tanks-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 2130,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-korea",
+          "locator": "s. 178, Jižní Korea, tanky"
+        },
+        {
+          "source_id": "nids-2001-korea",
+          "locator": "s. 145, Jižní Korea, tanky"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání East Asian Strategic Review 2000 a 2001 a celosvětová kontrola zdrojů UNROCA.",
+        "method": "Pro počátek roku 2000 použita hodnota ze zpětného přehledu roku 1999. Sousední vydání ukazují rozpětí 2130 až 2130.",
+        "assumptions": [
+          "Rozsah odpovídá dobovému názvu kategorie v ročence.",
+          "Roční hodnoty jsou použitelné jako přibližné měřítko pro začátek scénáře."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 2130,
+          "upper": 2130
+        }
+      },
+      "notes": "Výchozí celostátní hodnota pro tanky. Další kategorie techniky mají samostatný rozsah."
+    },
+    {
+      "id": "kor-nids-opening-combat-aircraft-reported-holdings-edition-2000",
+      "record_set": "kor-nids-opening-combat-aircraft-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 520,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-korea",
+          "locator": "s. 179, Jižní Korea, bojová letadla"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí."
+    },
+    {
+      "id": "kor-nids-opening-combat-aircraft-reported-holdings-opening-estimate",
+      "record_set": "kor-nids-opening-combat-aircraft-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 520,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-korea",
+          "locator": "s. 179, Jižní Korea, bojová letadla"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání East Asian Strategic Review 2000 a 2001 a celosvětová kontrola zdrojů UNROCA.",
+        "method": "Výchozí stav zastupuje nejbližší veřejný přehled roku 1999. Jediný ověřený dobový podklad neposkytuje věrohodné samostatné rozpětí.",
+        "assumptions": [
+          "Rozsah odpovídá dobovému názvu kategorie v ročence.",
+          "Roční hodnoty jsou použitelné jako přibližné měřítko pro začátek scénáře."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Výchozí celostátní hodnota pro bojová letadla. Další kategorie techniky mají samostatný rozsah."
+    },
+    {
+      "id": "kor-nids-opening-submarines-edition-2001",
+      "record_set": "kor-nids-opening-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2001-korea",
+          "locator": "s. 145, Jižní Korea, ponorky"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí."
+    },
+    {
+      "id": "kor-nids-opening-submarines-opening-estimate",
+      "record_set": "kor-nids-opening-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 8,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2001-korea",
+          "locator": "s. 145, Jižní Korea, ponorky"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání East Asian Strategic Review 2000 a 2001 a celosvětová kontrola zdrojů UNROCA.",
+        "method": "Výchozí stav zastupuje přehled sousedního roku 2000. Údaj o změnách během roku pro zpětný přepočet v prameni chybí.",
+        "assumptions": [
+          "Rozsah odpovídá dobovému názvu kategorie v ročence.",
+          "Roční hodnoty jsou použitelné jako přibližné měřítko pro začátek scénáře."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Výchozí celostátní hodnota pro ponorky. Další kategorie techniky mají samostatný rozsah."
+    },
+    {
+      "id": "kor-nids-opening-surface-ships-destroyers-edition-2001",
+      "record_set": "kor-nids-opening-surface-ships-destroyers",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.destroyers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 8,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2001-korea",
+          "locator": "s. 145, Jižní Korea, torpédoborce"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí."
+    },
+    {
+      "id": "kor-nids-opening-surface-ships-destroyers-opening-estimate",
+      "record_set": "kor-nids-opening-surface-ships-destroyers",
+      "subject": {
+        "kind": "government",
+        "id": "KOR",
+        "source_label": "Jižní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.destroyers.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 8,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2001-korea",
+          "locator": "s. 145, Jižní Korea, torpédoborce"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání East Asian Strategic Review 2000 a 2001 a celosvětová kontrola zdrojů UNROCA.",
+        "method": "Výchozí stav zastupuje přehled sousedního roku 2000. Údaj o změnách během roku pro zpětný přepočet v prameni chybí.",
+        "assumptions": [
+          "Rozsah odpovídá dobovému názvu kategorie v ročence.",
+          "Roční hodnoty jsou použitelné jako přibližné měřítko pro začátek scénáře."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Výchozí celostátní hodnota pro torpédoborce. Další kategorie techniky mají samostatný rozsah."
+    },
+    {
+      "id": "prk-nids-opening-tanks-reported-holdings-edition-2000",
+      "record_set": "prk-nids-opening-tanks-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "Severní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3000,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-korea",
+          "locator": "s. 185, Severní Korea, tanky"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí."
+    },
+    {
+      "id": "prk-nids-opening-tanks-reported-holdings-edition-2001",
+      "record_set": "prk-nids-opening-tanks-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "Severní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 3500,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2001-korea",
+          "locator": "s. 142, Severní Korea, tanky"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí."
+    },
+    {
+      "id": "prk-nids-opening-tanks-reported-holdings-opening-estimate",
+      "record_set": "prk-nids-opening-tanks-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "Severní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 3000,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-korea",
+          "locator": "s. 185, Severní Korea, tanky"
+        },
+        {
+          "source_id": "nids-2001-korea",
+          "locator": "s. 142, Severní Korea, tanky"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání East Asian Strategic Review 2000 a 2001 a celosvětová kontrola zdrojů UNROCA.",
+        "method": "Pro počátek roku 2000 použita hodnota ze zpětného přehledu roku 1999. Sousední vydání ukazují rozpětí 3000 až 3500.",
+        "assumptions": [
+          "Rozsah odpovídá dobovému názvu kategorie v ročence.",
+          "Roční hodnoty jsou použitelné jako přibližné měřítko pro začátek scénáře."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 3000,
+          "upper": 3500
+        }
+      },
+      "notes": "Výchozí celostátní hodnota pro tanky. Další kategorie techniky mají samostatný rozsah."
+    },
+    {
+      "id": "prk-nids-opening-combat-aircraft-reported-holdings-edition-2000",
+      "record_set": "prk-nids-opening-combat-aircraft-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "Severní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 610,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-korea",
+          "locator": "s. 185, Severní Korea, bojová letadla"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí."
+    },
+    {
+      "id": "prk-nids-opening-combat-aircraft-reported-holdings-edition-2001",
+      "record_set": "prk-nids-opening-combat-aircraft-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "Severní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 590,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2001-korea",
+          "locator": "s. 142, Severní Korea, bojová letadla"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí."
+    },
+    {
+      "id": "prk-nids-opening-combat-aircraft-reported-holdings-opening-estimate",
+      "record_set": "prk-nids-opening-combat-aircraft-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "PRK",
+        "source_label": "Severní Korea",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 610,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-korea",
+          "locator": "s. 185, Severní Korea, bojová letadla"
+        },
+        {
+          "source_id": "nids-2001-korea",
+          "locator": "s. 142, Severní Korea, bojová letadla"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání East Asian Strategic Review 2000 a 2001 a celosvětová kontrola zdrojů UNROCA.",
+        "method": "Pro počátek roku 2000 použita hodnota ze zpětného přehledu roku 1999. Sousední vydání ukazují rozpětí 590 až 610.",
+        "assumptions": [
+          "Rozsah odpovídá dobovému názvu kategorie v ročence.",
+          "Roční hodnoty jsou použitelné jako přibližné měřítko pro začátek scénáře."
+        ],
+        "confidence": "medium",
+        "interval": {
+          "lower": 590,
+          "upper": 610
+        }
+      },
+      "notes": "Výchozí celostátní hodnota pro bojová letadla. Další kategorie techniky mají samostatný rozsah."
+    },
+    {
+      "id": "tha-nids-opening-aircraft-carriers-edition-2000",
+      "record_set": "tha-nids-opening-aircraft-carriers",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thajsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft-carriers",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-asean",
+          "locator": "s. 55, Thajsko, letadlové lodě"
+        }
+      ],
+      "notes": "Ročenka uvádí jednu konkrétní letadlovou loď ve službě a datum jejího dřívějšího zařazení. Přímý tabulkový celostátní úhrn chybí."
+    },
+    {
+      "id": "tha-nids-opening-aircraft-carriers-opening-estimate",
+      "record_set": "tha-nids-opening-aircraft-carriers",
+      "subject": {
+        "kind": "government",
+        "id": "THA",
+        "source_label": "Thajsko",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.aircraft-carriers.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-asean",
+          "locator": "s. 55, Thajsko, letadlové lodě"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání East Asian Strategic Review 2000 a 2001 a celosvětová kontrola zdrojů UNROCA.",
+        "method": "Výchozí stav zastupuje nejbližší veřejný přehled roku 1999. Jediný ověřený dobový podklad neposkytuje věrohodné samostatné rozpětí.",
+        "assumptions": [
+          "Rozsah odpovídá dobovému názvu kategorie v ročence.",
+          "Roční hodnoty jsou použitelné jako přibližné měřítko pro začátek scénáře."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Výchozí celostátní hodnota pro letadlové lodě. Další kategorie techniky mají samostatný rozsah."
+    },
+    {
+      "id": "twn-nids-opening-tanks-reported-holdings-edition-2000",
+      "record_set": "twn-nids-opening-tanks-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1300,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-china",
+          "locator": "s. 227, Tchaj-wan, tanky"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí."
+    },
+    {
+      "id": "twn-nids-opening-tanks-reported-holdings-opening-estimate",
+      "record_set": "twn-nids-opening-tanks-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.tanks.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1300,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-china",
+          "locator": "s. 227, Tchaj-wan, tanky"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání East Asian Strategic Review 2000 a 2001 a celosvětová kontrola zdrojů UNROCA.",
+        "method": "Výchozí stav zastupuje nejbližší veřejný přehled roku 1999. Jediný ověřený dobový podklad neposkytuje věrohodné samostatné rozpětí.",
+        "assumptions": [
+          "Rozsah odpovídá dobovému názvu kategorie v ročence.",
+          "Roční hodnoty jsou použitelné jako přibližné měřítko pro začátek scénáře."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Výchozí celostátní hodnota pro tanky. Další kategorie techniky mají samostatný rozsah."
+    },
+    {
+      "id": "twn-nids-opening-combat-aircraft-reported-holdings-edition-2000",
+      "record_set": "twn-nids-opening-combat-aircraft-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "published-estimate",
+      "value": 560,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-china",
+          "locator": "s. 227, Tchaj-wan, bojová letadla"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí."
+    },
+    {
+      "id": "twn-nids-opening-combat-aircraft-reported-holdings-opening-estimate",
+      "record_set": "twn-nids-opening-combat-aircraft-reported-holdings",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.combat-aircraft.reported-holdings.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 560,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-china",
+          "locator": "s. 227, Tchaj-wan, bojová letadla"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání East Asian Strategic Review 2000 a 2001 a celosvětová kontrola zdrojů UNROCA.",
+        "method": "Výchozí stav zastupuje nejbližší veřejný přehled roku 1999. Jediný ověřený dobový podklad neposkytuje věrohodné samostatné rozpětí.",
+        "assumptions": [
+          "Rozsah odpovídá dobovému názvu kategorie v ročence.",
+          "Roční hodnoty jsou použitelné jako přibližné měřítko pro začátek scénáře."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Výchozí celostátní hodnota pro bojová letadla. Další kategorie techniky mají samostatný rozsah."
+    },
+    {
+      "id": "twn-nids-opening-submarines-edition-2000",
+      "record_set": "twn-nids-opening-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 4,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-china",
+          "locator": "s. 227, Tchaj-wan, ponorky"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí."
+    },
+    {
+      "id": "twn-nids-opening-submarines-opening-estimate",
+      "record_set": "twn-nids-opening-submarines",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.submarines.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 4,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-china",
+          "locator": "s. 227, Tchaj-wan, ponorky"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání East Asian Strategic Review 2000 a 2001 a celosvětová kontrola zdrojů UNROCA.",
+        "method": "Výchozí stav zastupuje nejbližší veřejný přehled roku 1999. Jediný ověřený dobový podklad neposkytuje věrohodné samostatné rozpětí.",
+        "assumptions": [
+          "Rozsah odpovídá dobovému názvu kategorie v ročence.",
+          "Roční hodnoty jsou použitelné jako přibližné měřítko pro začátek scénáře."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Výchozí celostátní hodnota pro ponorky. Další kategorie techniky mají samostatný rozsah."
+    },
+    {
+      "id": "twn-nids-opening-surface-ships-principal-combatants-edition-2000",
+      "record_set": "twn-nids-opening-surface-ships-principal-combatants",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.principal-combatants",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 30,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-china",
+          "locator": "s. 227, Tchaj-wan, hlavní hladinová bojová plavidla"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí. Rozsah odpovídá hlavním bojovým hladinovým plavidlům v textu ročenky."
+    },
+    {
+      "id": "twn-nids-opening-surface-ships-principal-combatants-opening-estimate",
+      "record_set": "twn-nids-opening-surface-ships-principal-combatants",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.surface-ships.principal-combatants.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 30,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-china",
+          "locator": "s. 227, Tchaj-wan, hlavní hladinová bojová plavidla"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání East Asian Strategic Review 2000 a 2001 a celosvětová kontrola zdrojů UNROCA.",
+        "method": "Výchozí stav zastupuje nejbližší veřejný přehled roku 1999. Jediný ověřený dobový podklad neposkytuje věrohodné samostatné rozpětí.",
+        "assumptions": [
+          "Rozsah odpovídá dobovému názvu kategorie v ročence.",
+          "Roční hodnoty jsou použitelné jako přibližné měřítko pro začátek scénáře."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Výchozí celostátní hodnota pro hlavní hladinová bojová plavidla. Další kategorie techniky mají samostatný rozsah."
+    },
+    {
+      "id": "twn-nids-opening-artillery-pieces-edition-2000",
+      "record_set": "twn-nids-opening-artillery-pieces",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.artillery.pieces",
+      "period": {
+        "kind": "calendar-year",
+        "start": "1999-01-01",
+        "end": "1999-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": 1400,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-china",
+          "locator": "s. 227, Tchaj-wan, dělostřelecké kusy v definici ročenky"
+        }
+      ],
+      "notes": "Dobová ročenka zachycuje celostátní údaje v době přípravy daného vydání. Přesný den výchozího stavu neuvádí. Ročenka u tohoto čísla nevymezuje ráži."
+    },
+    {
+      "id": "twn-nids-opening-artillery-pieces-opening-estimate",
+      "record_set": "twn-nids-opening-artillery-pieces",
+      "subject": {
+        "kind": "government",
+        "id": "TWN",
+        "source_label": "Tchaj-wan",
+        "mapping": "exact"
+      },
+      "metric": "defense.equipment.artillery.pieces.opening-estimate",
+      "period": {
+        "kind": "as-of",
+        "start": "2000-01-01",
+        "end": "2000-01-01",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 1400,
+      "unit": "units",
+      "citations": [
+        {
+          "source_id": "nids-2000-china",
+          "locator": "s. 227, Tchaj-wan, dělostřelecké kusy v definici ročenky"
+        }
+      ],
+      "estimation": {
+        "search": "Prověřena vydání East Asian Strategic Review 2000 a 2001 a celosvětová kontrola zdrojů UNROCA.",
+        "method": "Výchozí stav zastupuje nejbližší veřejný přehled roku 1999. Jediný ověřený dobový podklad neposkytuje věrohodné samostatné rozpětí.",
+        "assumptions": [
+          "Rozsah odpovídá dobovému názvu kategorie v ročence.",
+          "Roční hodnoty jsou použitelné jako přibližné měřítko pro začátek scénáře."
+        ],
+        "confidence": "low"
+      },
+      "notes": "Výchozí celostátní hodnota pro dělostřelecké kusy v definici ročenky. Další kategorie techniky mají samostatný rozsah."
+    }
+  ],
+  "open_questions": [
+    "Pro některé řádky se dochoval jen jeden roční součet. Přesný stav k 1. lednu 2000 a podložené samostatné rozpětí tam vyžadují další dobové prameny.",
+    "Tchajwanské dělostřelecké kusy, hlavní hladinová bojová plavidla a jihokorejské torpédoborce pokrývají užší či odlišně vymezené kategorie."
+  ]
+}
