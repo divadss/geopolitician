@@ -1,0 +1,676 @@
+{
+  "schema_version": 1,
+  "task_id": "m2-authority-transitions",
+  "batch_id": "kosovo-and-east-timor-civil-service-recovery-1999-2002",
+  "state": "ready",
+  "summary": "Dva pilotní průběhy civilní správy. Mandáty, pozorované veřejné služby, volby a předávání pravomocí mají vlastní datované záznamy.",
+  "sources": [
+    {
+      "id": "unsc-1244-1999",
+      "publisher": "United Nations Security Council",
+      "title": "Resolution 1244 (1999)",
+      "url": "https://digitallibrary.un.org/record/274488/files/S_RES_1244%281999%29-EN.pdf",
+      "accessed_on": "2026-12-11",
+      "published_on": "1999-06-10"
+    },
+    {
+      "id": "unsc-1272-1999",
+      "publisher": "United Nations Security Council",
+      "title": "Resolution 1272 (1999)",
+      "url": "https://digitallibrary.un.org/record/291410/files/S_RES_1272%281999%29-EN.pdf",
+      "accessed_on": "2026-12-11",
+      "published_on": "1999-10-25"
+    },
+    {
+      "id": "un-kos-2000-538",
+      "publisher": "United Nations Security Council",
+      "title": "Report of the Secretary-General on UNMIK, S/2000/538",
+      "url": "https://digitallibrary.un.org/record/415640/files/S_2000_538-EN.pdf",
+      "accessed_on": "2026-12-11",
+      "published_on": "2000-06-06"
+    },
+    {
+      "id": "un-kos-2000-1196",
+      "publisher": "United Nations Security Council",
+      "title": "Report of the Secretary-General on UNMIK, S/2000/1196",
+      "url": "https://digitallibrary.un.org/record/429713/files/S_2000_1196-EN.pdf?download=1",
+      "accessed_on": "2026-12-11",
+      "published_on": "2000-12-15"
+    },
+    {
+      "id": "un-kos-2002-62",
+      "publisher": "United Nations Security Council",
+      "title": "Report of the Secretary-General on UNMIK, S/2002/62",
+      "url": "https://digitallibrary.un.org/record/456521/files/S_2002_62-EN.pdf?download=1",
+      "accessed_on": "2026-12-11",
+      "published_on": "2002-01-15"
+    },
+    {
+      "id": "un-kos-2002-779",
+      "publisher": "United Nations Security Council",
+      "title": "Report of the Secretary-General on UNMIK, S/2002/779",
+      "url": "https://digitallibrary.un.org/record/469776/files/S_2002_779-EN.pdf?download=1",
+      "accessed_on": "2026-12-11",
+      "published_on": "2002-07-17"
+    },
+    {
+      "id": "un-tls-2000-53",
+      "publisher": "United Nations Security Council",
+      "title": "Report of the Secretary-General on UNTAET, S/2000/53",
+      "url": "https://digitallibrary.un.org/record/406631/files/S_2000_53-EN.pdf",
+      "accessed_on": "2026-12-11",
+      "published_on": "2000-01-26"
+    },
+    {
+      "id": "un-tls-2002-432",
+      "publisher": "United Nations Security Council",
+      "title": "Report of the Secretary-General on UNTAET, S/2002/432",
+      "url": "https://digitallibrary.un.org/record/462761/files/S_2002_432-EN.pdf?download=1",
+      "accessed_on": "2026-12-11",
+      "published_on": "2002-04-17"
+    },
+    {
+      "id": "timor-leste-constitution",
+      "publisher": "Democratic Republic of Timor-Leste",
+      "title": "Constitution of the Democratic Republic of Timor-Leste",
+      "url": "https://timor-leste.gov.tl/wp-content/uploads/2010/03/Constitution_RDTL_ENG.pdf",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "civil-authority-kos-interim-mandate",
+      "record_set": "civil-authority-kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.interim-mandate",
+      "period": {
+        "kind": "event",
+        "start": "1999-06-10",
+        "end": "1999-06-10",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Mandát OSN k dočasné civilní správě a obnově veřejných služeb.",
+      "citations": [
+        {
+          "source_id": "unsc-1244-1999",
+          "locator": "Odst. 10–11, mezinárodní civilní přítomnost, výkon základních správních funkcí a rozvoj institucí."
+        }
+      ],
+      "notes": "Datum schválení mandátu Rady bezpečnosti."
+    },
+    {
+      "id": "civil-authority-kos-interim-municipal-councils",
+      "record_set": "civil-authority-kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.interim-municipal-councils",
+      "period": {
+        "kind": "event",
+        "start": "2000-05-29",
+        "end": "2000-05-29",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 27,
+      "unit": "municipal_council",
+      "citations": [
+        {
+          "source_id": "un-kos-2000-538",
+          "locator": "Odst. 16, str. 3, stav obecních rad k 29. květnu."
+        }
+      ],
+      "notes": "Dočasné rady místních zástupců pod UNMIK, 27 z 30."
+    },
+    {
+      "id": "civil-authority-kos-interim-municipal-service-boards",
+      "record_set": "civil-authority-kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.interim-municipal-service-boards",
+      "period": {
+        "kind": "event",
+        "start": "2000-06-03",
+        "end": "2000-06-03",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 27,
+      "unit": "municipal_service_board",
+      "citations": [
+        {
+          "source_id": "un-kos-2000-538",
+          "locator": "Úvodní odst. 1 a odst. 16, str. 3, dosavadní správní rady obecních služeb."
+        }
+      ],
+      "notes": "Stav podle uzávěrky vykazovaného období. Působnost zahrnovala správu úseků obecních služeb."
+    },
+    {
+      "id": "civil-authority-kos-public-payroll-employees",
+      "record_set": "civil-authority-kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.public-payroll-employees",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-04-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 54000,
+      "unit": "employee",
+      "citations": [
+        {
+          "source_id": "un-kos-2000-538",
+          "locator": "Odst. 94, str. 16, březen a duben 2000."
+        }
+      ],
+      "notes": "Příjemci výplat z konsolidovaného kosovského rozpočtu za březen a duben."
+    },
+    {
+      "id": "civil-authority-kos-public-payroll-paid",
+      "record_set": "civil-authority-kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.public-payroll-paid",
+      "period": {
+        "kind": "interval",
+        "start": "2000-03-01",
+        "end": "2000-04-30",
+        "precision": "range"
+      },
+      "status": "documented",
+      "value": 26000000,
+      "unit": "DEM_current",
+      "citations": [
+        {
+          "source_id": "un-kos-2000-538",
+          "locator": "Odst. 94, str. 16, březen a duben 2000."
+        }
+      ],
+      "notes": "Skutečně vyplacené mzdy v přechodu od stipendií k pravidelnému rozpočtovému odměňování."
+    },
+    {
+      "id": "civil-authority-kos-municipal-election",
+      "record_set": "civil-authority-kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.municipal-election",
+      "period": {
+        "kind": "event",
+        "start": "2000-10-28",
+        "end": "2000-10-28",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 30,
+      "unit": "municipal_assembly",
+      "citations": [
+        {
+          "source_id": "un-kos-2000-1196",
+          "locator": "Odst. 2, komunální volby 28. října a 30 obecních shromáždění."
+        }
+      ],
+      "notes": "Založení volebního zastoupení v obcích, při účasti vymezené v původní zprávě."
+    },
+    {
+      "id": "civil-authority-kos-constitutional-framework",
+      "record_set": "civil-authority-kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.constitutional-framework",
+      "period": {
+        "kind": "event",
+        "start": "2001-05-15",
+        "end": "2001-05-15",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Ústavní rámec pro prozatímní samosprávu v Kosovu.",
+      "citations": [
+        {
+          "source_id": "un-kos-2002-779",
+          "locator": "Odst. 3, odkaz na UNMIK Regulation 2001/9 a kapitolu 5 rámce."
+        }
+      ],
+      "notes": "Datum přijetí rámce uvedené později ve zprávě o praktickém předávání."
+    },
+    {
+      "id": "civil-authority-kos-assembly-election",
+      "record_set": "civil-authority-kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.assembly-election",
+      "period": {
+        "kind": "event",
+        "start": "2001-11-17",
+        "end": "2001-11-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "un-kos-2002-62",
+          "locator": "Odst. 3, volby kosovského shromáždění."
+        }
+      ],
+      "notes": "Doložené konání voleb podle zprávy OSN."
+    },
+    {
+      "id": "civil-authority-kos-multiethnic-government-oath",
+      "record_set": "civil-authority-kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.multiethnic-government-oath",
+      "period": {
+        "kind": "event",
+        "start": "2002-06-12",
+        "end": "2002-06-12",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "un-kos-2002-779",
+          "locator": "Odst. 2, 12. červen, složení přísahy členy vlády."
+        }
+      ],
+      "notes": "Skutečná institucionální událost pozorovaná v přechodném období."
+    },
+    {
+      "id": "civil-authority-kos-government-service-responsibilities",
+      "record_set": "civil-authority-kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.government-service-responsibilities",
+      "period": {
+        "kind": "event",
+        "start": "2002-07-17",
+        "end": "2002-07-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Převod pravomocí podle kapitoly 5 na výkonnou moc prozatímní samosprávy, s rozdílným tempem po ministerstvech.",
+      "citations": [
+        {
+          "source_id": "un-kos-2002-779",
+          "locator": "Odst. 3, průběh předávání odpovědnosti a kontinuita veřejných služeb."
+        }
+      ],
+      "notes": "Datum zprávy a pozorovaný stav postupného předávání."
+    },
+    {
+      "id": "civil-authority-tls-interim-mandate",
+      "record_set": "civil-authority-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor / Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.interim-mandate",
+      "period": {
+        "kind": "event",
+        "start": "1999-10-25",
+        "end": "1999-10-25",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Mandát UNTAET k celkové civilní správě, veřejným službám a budování budoucích institucí.",
+      "citations": [
+        {
+          "source_id": "unsc-1272-1999",
+          "locator": "Odst. 1–3, ustavení UNTAET, úkoly a pravomoci."
+        }
+      ],
+      "notes": "Schválené pravomoci dočasné správy."
+    },
+    {
+      "id": "civil-authority-tls-administrative-interruption",
+      "record_set": "civil-authority-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor / Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.administrative-interruption",
+      "period": {
+        "kind": "interval",
+        "start": "1999-12-01",
+        "end": "1999-12-31",
+        "precision": "month"
+      },
+      "status": "documented",
+      "value": "Zničení veřejné infrastruktury a záznamů a odchod předchozí správy přerušily řadu civilních funkcí.",
+      "citations": [
+        {
+          "source_id": "un-tls-2000-53",
+          "locator": "Odst. 54, odchod indonéské správy v prosinci 1999."
+        }
+      ],
+      "notes": "Prosincová událost popsaná ve zprávě OSN."
+    },
+    {
+      "id": "civil-authority-tls-civil-water-service-dili",
+      "record_set": "civil-authority-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor / Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.civil-water-service-dili",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-26",
+        "end": "2000-01-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Obnovený vodovod v Dili provozovala bývalá místní vodárenská rada s pomocí humanitárních organizací.",
+      "citations": [
+        {
+          "source_id": "un-tls-2000-53",
+          "locator": "Odst. 31–32, str. 8, pitná voda a provoz v Dili."
+        }
+      ],
+      "notes": "Prokázaný provoz ke dni zprávy, předání správy UNTAET bylo ve fázi přípravy."
+    },
+    {
+      "id": "civil-authority-tls-education-districts-operating",
+      "record_set": "civil-authority-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor / Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.education-districts-operating",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-26",
+        "end": "2000-01-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 11,
+      "unit": "district",
+      "citations": [
+        {
+          "source_id": "un-tls-2000-53",
+          "locator": "Odst. 61, str. 14, poskytované vzdělávání v 11 distriktech."
+        }
+      ],
+      "notes": "Částečně obnovené základní a střední vzdělávání s podporou UNICEF, církve a komunit."
+    },
+    {
+      "id": "civil-authority-tls-education-pupils-served",
+      "record_set": "civil-authority-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor / Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.education-pupils-served",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-26",
+        "end": "2000-01-26",
+        "precision": "day"
+      },
+      "status": "published-estimate",
+      "value": 100000,
+      "unit": "pupil",
+      "citations": [
+        {
+          "source_id": "un-tls-2000-53",
+          "locator": "Odst. 61, str. 14, přibližně 100 000 žáků."
+        }
+      ],
+      "notes": "Dobový přibližný počet žáků s obnoveným vzděláváním, přibližně polovina předpokládaného souboru."
+    },
+    {
+      "id": "civil-authority-tls-health-fixed-facility-network-restoration",
+      "record_set": "civil-authority-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor / Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.health-fixed-facility-network-restoration",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-26",
+        "end": "2000-01-26",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": 52,
+      "unit": "facility",
+      "citations": [
+        {
+          "source_id": "un-tls-2000-53",
+          "locator": "Odst. 62, str. 14, rapid basic restoration of a network of 52 fixed health facilities."
+        }
+      ],
+      "notes": "Základní obnova pevné sítě. Zpráva souběžně uvádí mobilní kliniky, které v tomto ukazateli nesčítám."
+    },
+    {
+      "id": "civil-authority-tls-first-presidential-election",
+      "record_set": "civil-authority-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor / Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.first-presidential-election",
+      "period": {
+        "kind": "event",
+        "start": "2002-04-14",
+        "end": "2002-04-14",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "un-tls-2002-432",
+          "locator": "Odst. 7, precedentní prezidentské volby ze 14. dubna."
+        }
+      ],
+      "notes": "Skutečná volební událost na konci přechodné správy."
+    },
+    {
+      "id": "civil-authority-tls-delegated-executive-functions",
+      "record_set": "civil-authority-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor / Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.delegated-executive-functions",
+      "period": {
+        "kind": "event",
+        "start": "2002-04-17",
+        "end": "2002-04-17",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": "Většina výkonných a provozních funkcí předána Východotimořanům před nezávislostí.",
+      "citations": [
+        {
+          "source_id": "un-tls-2002-432",
+          "locator": "Odst. 2, stav předávání k dubnu 2002."
+        }
+      ],
+      "notes": "Souhrnné pozorování OSN ke dni zprávy."
+    },
+    {
+      "id": "civil-authority-tls-constitutional-effective-date",
+      "record_set": "civil-authority-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor / Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.constitutional-effective-date",
+      "period": {
+        "kind": "event",
+        "start": "2002-05-20",
+        "end": "2002-05-20",
+        "precision": "day"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "timor-leste-constitution",
+          "locator": "Čl. 170, Entry into force."
+        }
+      ],
+      "notes": "Datum účinnosti ústavy při vzniku nezávislé správy."
+    },
+    {
+      "id": "civil-authority-kos-partial-service-recovery-planning-days",
+      "record_set": "civil-authority-kos",
+      "subject": {
+        "kind": "government",
+        "id": "KOS",
+        "source_label": "Kosovo",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.partial-service-recovery-planning-days",
+      "period": {
+        "kind": "event",
+        "start": "2000-05-29",
+        "end": "2000-05-29",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 310,
+      "unit": "day",
+      "citations": [
+        {
+          "source_id": "unsc-1244-1999",
+          "locator": "Odst. 10–11, civilní mandát."
+        },
+        {
+          "source_id": "un-kos-2000-538",
+          "locator": "Odst. 16 a 94, pokrytí obecní správou a pravidelné mzdy."
+        }
+      ],
+      "estimation": {
+        "search": "Usnesení OSN vymezuje začátek mandátu. Zprávy uvádějí datované známky skutečně poskytovaných služeb.",
+        "method": "Počet dnů od mandátu do doloženého časového okna. Jako scénář používám střed okna.",
+        "assumptions": [
+          "Dílčí obnova probíhala postupně a datované systémy zastupují orientační provozní milník.",
+          "Okno používá nejbližší doložená pozorování a nevyjadřuje plnou obnovu."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 265,
+          "upper": 354
+        }
+      },
+      "notes": "Orientační čas od mandátu po většinové pokrytí dočasnými obecními radami a chod veřejné výplaty."
+    },
+    {
+      "id": "civil-authority-tls-partial-service-recovery-planning-days",
+      "record_set": "civil-authority-tls",
+      "subject": {
+        "kind": "government",
+        "id": "TLS",
+        "source_label": "Východní Timor / Timor-Leste",
+        "mapping": "exact"
+      },
+      "metric": "civil.authority.partial-service-recovery-planning-days",
+      "period": {
+        "kind": "event",
+        "start": "2000-01-26",
+        "end": "2000-01-26",
+        "precision": "day"
+      },
+      "status": "qualified-estimate",
+      "value": 65,
+      "unit": "day",
+      "citations": [
+        {
+          "source_id": "unsc-1272-1999",
+          "locator": "Odst. 1–3, zřízení UNTAET."
+        },
+        {
+          "source_id": "un-tls-2000-53",
+          "locator": "Odst. 54, 61 a 62, správní přerušení a doložená částečná veřejná obsluha."
+        }
+      ],
+      "estimation": {
+        "search": "Usnesení OSN vymezuje začátek mandátu. Zprávy uvádějí datované známky skutečně poskytovaných služeb.",
+        "method": "Počet dnů od mandátu do doloženého časového okna. Jako scénář používám střed okna.",
+        "assumptions": [
+          "Dílčí obnova probíhala postupně a datované systémy zastupují orientační provozní milník.",
+          "Okno používá nejbližší doložená pozorování a nevyjadřuje plnou obnovu."
+        ],
+        "confidence": "low",
+        "interval": {
+          "lower": 37,
+          "upper": 93
+        }
+      },
+      "notes": "Orientační čas od mandátu po částečnou obnovu základního vzdělávání a zdravotní sítě."
+    }
+  ],
+  "open_questions": [
+    "Dohledat krajské a měsíční řady služeb a datovat úplnost převodu jednotlivých pravomocí.",
+    "Navázat případem obnovy vnitrostátní civilní správy bez mezinárodního přechodného mandátu."
+  ]
+}
