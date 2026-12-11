@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "task_id": "m4-military-bases",
+  "batch_id": "constitutional-consent-and-status-of-forces-in-ten-jurisdictions",
+  "state": "ready",
+  "summary": "Další celostátní ústavní rámce parlamentního souhlasu, zákazu zahraničních základen a japonská veřejná dohoda o postavení sil.",
+  "sources": [
+    {
+      "id": "osce-albania-constitution",
+      "publisher": "OSCE Presence in Albania",
+      "title": "1998 Constitution of the Republic of Albania",
+      "url": "https://www.osce.org/files/f/documents/3/2/41888.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "seimas-lithuania-constitution",
+      "publisher": "Seimas of the Republic of Lithuania",
+      "title": "Constitution of the Republic of Lithuania",
+      "url": "https://www.lrs.lt/home/Konstitucija/Constitution.htm",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "oas-nicaragua-constitution",
+      "publisher": "Organization of American States, Georgetown Political Database of the Americas",
+      "title": "Constitución Política de Nicaragua, reformas de 1995 y 2000",
+      "url": "https://www.oas.org/dil/esp/Constitucion_Nicaragua.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "oas-salvador-constitution",
+      "publisher": "Organization of American States",
+      "title": "Constitución de la República de El Salvador (1983)",
+      "url": "https://www.oas.org/dil/esp/constitucion_de_la_republica_del_salvador_1983.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "oas-costarica-constitution",
+      "publisher": "Organization of American States",
+      "title": "Constitución Política de la República de Costa Rica 1949",
+      "url": "https://www.oas.org/dil/esp/Constitucion_Costa_Rica.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "oas-honduras-constitution",
+      "publisher": "Organization of American States",
+      "title": "Constitución de Honduras",
+      "url": "https://www.oas.org/dil/esp/Constitucion_de_Honduras.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "oas-peru-constitution",
+      "publisher": "Organization of American States",
+      "title": "Constitución Política del Perú de 1993",
+      "url": "https://www.oas.org/juridico/spanish/per_res17.pdf",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "paraguay-constituent-session-1992",
+      "publisher": "Biblioteca y Archivo Central del Congreso Nacional",
+      "title": "Convención Nacional Constituyente, sesión plenaria 43 del 17 de junio de 1992",
+      "url": "https://www.bacn.gov.py/constitucion/sesion-plenaria/ds-06-17-043.htm",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "uruguay-impo-constitution-art85",
+      "publisher": "Centro de Información Oficial (IMPO)",
+      "title": "Constitución de la República Oriental del Uruguay, artículo 85",
+      "url": "https://www.impo.com.uy/bases/constitucion/1967-1967/85",
+      "accessed_on": "2026-12-11"
+    },
+    {
+      "id": "japan-mofa-sofa-1960",
+      "publisher": "Ministry of Foreign Affairs of Japan",
+      "title": "Agreement under Article VI of the Treaty of Mutual Cooperation and Security regarding the Status of United States Armed Forces in Japan",
+      "url": "https://www.mofa.go.jp/region/n-america/us/q&a/ref/2.html",
+      "accessed_on": "2026-12-11"
+    }
+  ],
+  "records": [
+    {
+      "id": "legal-consent-alb-2000-foreign-force-consent-authority",
+      "record_set": "legal-consent-alb-2000",
+      "subject": {
+        "kind": "government",
+        "id": "ALB",
+        "source_label": "Republika e Shqipërisë",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-force-consent-authority",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Zákon schválený Shromážděním.",
+      "citations": [
+        {
+          "source_id": "osce-albania-constitution",
+          "locator": "Čl. 12 odst. 3, rozhodování zákonem. Překlad ústavy schválené v roce 1998."
+        }
+      ],
+      "notes": "Dobový celostátní ústavní mechanismus."
+    },
+    {
+      "id": "legal-consent-ltu-2000-foreign-base-constitutional-prohibition",
+      "record_set": "legal-consent-ltu-2000",
+      "subject": {
+        "kind": "government",
+        "id": "LTU",
+        "source_label": "Lietuvos Respublika",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-base-constitutional-prohibition",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "seimas-lithuania-constitution",
+          "locator": "Čl. 137, věta o zákazu zahraničních vojenských základen."
+        }
+      ],
+      "notes": "Dobový celostátní ústavní mechanismus."
+    },
+    {
+      "id": "legal-consent-nic-2000-foreign-base-constitutional-prohibition",
+      "record_set": "legal-consent-nic-2000",
+      "subject": {
+        "kind": "government",
+        "id": "NIC",
+        "source_label": "República de Nicaragua",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-base-constitutional-prohibition",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": true,
+      "citations": [
+        {
+          "source_id": "oas-nicaragua-constitution",
+          "locator": "Čl. 92 a poznámka o novele Ley No. 192 de 1995."
+        }
+      ],
+      "notes": "Dobový celostátní ústavní mechanismus."
+    },
+    {
+      "id": "legal-consent-slv-2000-foreign-troop-transit-approval-authority",
+      "record_set": "legal-consent-slv-2000",
+      "subject": {
+        "kind": "government",
+        "id": "SLV",
+        "source_label": "República de El Salvador",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-troop-transit-approval-authority",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Asamblea Legislativa.",
+      "citations": [
+        {
+          "source_id": "oas-salvador-constitution",
+          "locator": "Čl. 131 bod 29, pravomoci zákonodárného shromáždění."
+        }
+      ],
+      "notes": "Dobový celostátní ústavní mechanismus."
+    },
+    {
+      "id": "legal-consent-cri-2000-foreign-force-consent-authority",
+      "record_set": "legal-consent-cri-2000",
+      "subject": {
+        "kind": "government",
+        "id": "CRI",
+        "source_label": "República de Costa Rica",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-force-consent-authority",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Asamblea Legislativa.",
+      "citations": [
+        {
+          "source_id": "oas-costarica-constitution",
+          "locator": "Čl. 121 bod 5, souhlas zákonodárného shromáždění."
+        }
+      ],
+      "notes": "Dobový celostátní ústavní mechanismus."
+    },
+    {
+      "id": "legal-consent-hnd-2000-foreign-troop-transit-approval-authority",
+      "record_set": "legal-consent-hnd-2000",
+      "subject": {
+        "kind": "government",
+        "id": "HND",
+        "source_label": "República de Honduras",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-troop-transit-approval-authority",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Congreso Nacional.",
+      "citations": [
+        {
+          "source_id": "oas-honduras-constitution",
+          "locator": "Čl. 205 bod 26, pravomoc národního kongresu."
+        }
+      ],
+      "notes": "Dobový celostátní ústavní mechanismus."
+    },
+    {
+      "id": "legal-consent-per-2000-foreign-force-consent-authority",
+      "record_set": "legal-consent-per-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PER",
+        "source_label": "República del Perú",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-force-consent-authority",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Congreso de la República, s ústavní podmínkou zachování státní suverenity.",
+      "citations": [
+        {
+          "source_id": "oas-peru-constitution",
+          "locator": "Čl. 102 bod 8, souhlas Kongresu a podmínka státní suverenity."
+        }
+      ],
+      "notes": "Dobový celostátní ústavní mechanismus."
+    },
+    {
+      "id": "legal-consent-pry-2000-foreign-force-consent-authority",
+      "record_set": "legal-consent-pry-2000",
+      "subject": {
+        "kind": "government",
+        "id": "PRY",
+        "source_label": "República del Paraguay",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-force-consent-authority",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Cámara de Senadores.",
+      "citations": [
+        {
+          "source_id": "paraguay-constituent-session-1992",
+          "locator": "Jednání k čl. 224 bodu 5, výlučné pravomoci Senátu."
+        }
+      ],
+      "notes": "Dobový celostátní ústavní mechanismus."
+    },
+    {
+      "id": "legal-consent-ury-2000-foreign-force-consent-authority",
+      "record_set": "legal-consent-ury-2000",
+      "subject": {
+        "kind": "government",
+        "id": "URY",
+        "source_label": "República Oriental del Uruguay",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.foreign-force-consent-authority",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Asamblea General.",
+      "citations": [
+        {
+          "source_id": "uruguay-impo-constitution-art85",
+          "locator": "Čl. 85 odst. 11, pravomoc obou komor společně."
+        }
+      ],
+      "notes": "Dobový celostátní ústavní mechanismus."
+    },
+    {
+      "id": "legal-consent-jpn-2000-bilateral-status-of-forces-agreement",
+      "record_set": "legal-consent-jpn-2000",
+      "subject": {
+        "kind": "government",
+        "id": "JPN",
+        "source_label": "Japan",
+        "mapping": "exact"
+      },
+      "metric": "defense.basing.legal.bilateral-status-of-forces-agreement",
+      "period": {
+        "kind": "calendar-year",
+        "start": "2000-01-01",
+        "end": "2000-12-31",
+        "precision": "year"
+      },
+      "status": "documented",
+      "value": "Japonsko-americká dohoda o právním postavení sil navázaná na smlouvu o vzájemné spolupráci a bezpečnosti.",
+      "citations": [
+        {
+          "source_id": "japan-mofa-sofa-1960",
+          "locator": "Preambule a závěrečná ustanovení čl. XXVII–XXVIII, podepsáno 19. ledna 1960."
+        }
+      ],
+      "notes": "Dobový mezinárodní právní rámec postavení sil."
+    }
+  ],
+  "open_questions": [
+    "Dohledat dobové prováděcí právní předpisy v relevantních zemích.",
+    "Navázat schvalovacími dokumenty a veřejnými celostátními právními rámci v dalších státech."
+  ]
+}
